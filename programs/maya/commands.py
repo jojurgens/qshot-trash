@@ -13,6 +13,25 @@ from qshot.lib.dicts import odict
 if not 'qPlayer_clipTransparency' in p.optionVar:
 	p.optionVar['qPlayer_clipTransparency'] = 0.999
 
+
+"""
+# renumber shots
+import qshot.programs.maya.commands as qmc
+qmc.getShots()
+
+shots = p.sequenceManager(listShots=True)
+for i, s in enumerate(shots):
+	print i+1, s.shotName.get(), s.currentCamera.get()
+	s = s.rename('q029_5_s%03d_0'%(i+1))
+	s.shotName.unlock()
+	s.shotName.set('q029.5_s%03d.0'%(i+1))
+	s.shotName.lock()
+	s.currentCamera.get().rename('s%03d'%(i+1))
+
+
+	1368
+
+"""
 '''
 import imp
 from pprint import pformat
@@ -127,6 +146,8 @@ def getShots():
 	if not shots:
 		return []
 	return [getShotData(s) for s in shots]
+getAllShotData = getShots
+
 
 def getShotNodes():
 	shots = p.sequenceManager(listShots=True)
@@ -138,6 +159,8 @@ def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
 def getShotData(shot):
+	'''Returns dict of all attr vakues on given shotNode'''
+	shot = p.PyNode(shot)
 	data = {'shotNode':shot}
 	for k in p.listAttr(shot):
 		if k not in [u'caching',
@@ -146,10 +169,12 @@ def getShotData(shot):
 			data[k] = p.getAttr(shot+'.'+k)
 	return data
 
+
 def getShotIndex(shot):
 	'''Returns list index for given shot, based on the list that is returned by getShots'''
 	index = [i for i,s in enumerate(allShots) if s['shot']==thisShot]
 	return index and index[0] or None
+
 
 def getShotsAtSeqTime(startFrame=None, shots=None, track=-1): # getShotsAtSeqTime()
 	'''List the shots passed that start *exactly* on given frame.
@@ -249,14 +274,15 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 ##def getCurrentShots2(**kwargs):
 ##	kwargs['sequencer
 
-def getCurrentShot(**kwargs):
-	shot = getCurrentShots(**kwargs)
-	if shot:
-		return shot[0]
+##def getCurrentShot(**kwargs):
+##	shot = getCurrentShots(**kwargs)
+##	if shot:
+##		return shot[0]
 
 
 
 def fixNames():
+	print 'DECREPATED: qshot.programs.maya.commands.fixNames()'
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
 		camera = p.PyNode(namespace+':camera')
@@ -315,11 +341,10 @@ for shot in shots:
 
 """
 
-
 def hasShots(): # decrepate
+	print 'DECREPATED: qshot.programs.maya.commands.hasShots()'
 	shots = p.ls(type='shot')
 	return len(shots)>0
-
 
 def setShot(shotName, timeLineRange=True):
 	import playlist # avoid circular import
@@ -349,18 +374,43 @@ def setShot(shotName, timeLineRange=True):
 
 	setShotAudio(shotNode)
 
-
+#AUDIO_BETA = os.getenv('USERNAME') in ('jo','morten','yaprak')
+AUDIO_BETA = True
 def setShotAudio(shotNode):
+	if AUDIO_BETA:
+		return setShotAudio_BETA(shotNode)
+	if not all([('audioPath' in s) for s in getAllShotData()]):
+		return
+
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
-	audioNode = None
-	if any(['shotAudio' in attr.name() for attr in shotNode.listAttr(ud=True)]):
-		audioNode = shotNode.shotAudio.listConnections(skipConversionNodes=True)
-		audioNode = audioNode and audioNode[0] or None
-	if audioNode:
-		p.mel.setSoundDisplay(audioNode, 1)
-	return audioNode
 
+	audioNode = shotNode.audioPath.listConnections()
+	if audioNode:
+		p.mel.setSoundDisplay(audioNode[0], 1)
+	else:
+		return None
+	return audioNode[0]
+
+
+
+def setShotAudio_BETA(shotNode):
+
+	if not p.mel.exists('setSoundDisplay'):
+		p.mel.source('updateSoundMenu')
+
+	start = shotNode.sequenceStartFrame.get()
+	end   = shotNode.sequenceEndFrame.get()
+	offset = shotNode.startFrame.get()
+
+	seqAudio = p.sequenceManager(listSequencerAudio=True)[0]
+	#seqAudio.sourceStart.set(start)
+	#seqAudio.sourceEnd.set(end)
+	seqAudio.offset.set(offset-start)
+
+	p.mel.setSoundDisplay(seqAudio, 1)
+	print 'setShotAudio', seqAudio, start, end, offset
+	return seqAudio, start, end, offset
 
 
 def setPreferredCameraPanel(panel=''):
@@ -376,6 +426,7 @@ def getHandles():
 	example, the Maya timeline will have been set to one frame before til one
 	frame after the selected shot.'''
 	return p.optionVar.get('qPlayer_timelineHandleSize', 0)
+
 
 def setTimelineRange(shotName):
 	start = p.shot(shotName, q=1, startTime=True)
@@ -485,6 +536,9 @@ def getNextShot(currentShot):
 		return shots[index+1]
 
 def goToShot(whichShot, startEnd, blockScriptJobs=False):
+	'''Go to first or last frame of current shot, last frame o previous shot, or first frame of next.
+	Used by those buttons at the bottom of qPlayList.'''
+	# TODO: Merge with setShot?
 
 	def go(whichShot, startEnd):
 		p.melGlobals.initVar('string', 'qPlaylist_currentShot')
@@ -519,6 +573,7 @@ def goToShot(whichShot, startEnd, blockScriptJobs=False):
 		return shot
 
 	if blockScriptJobs:
+		# dont know if this is used anywhere
 		p.melGlobals.initVar('int', 'gBlockScriptJobs')
 		p.melGlobals['gBlockScriptJobs'] = 1
 
@@ -560,8 +615,9 @@ def tempIsolateSelectNoneHack(onOff):
 		p.modelEditor(panel, e=True, viewSelected=False)
 
 def doShit(cutData): # decrepate
+	print 'DECREPATED: qshot.programs.maya.commands.doShit()'
 	print pprint.pformat(cutData)
-	if hasShots():
+	if len(p.ls(type='shot')):
 		setGlobalRange(cutData['edit_in'], cutData['edit_out'])
 		setLocalRange(cutData['cut_in'], cutData['cut_out'])
 
@@ -581,47 +637,9 @@ def enableIsolate():
 		p.disconnectAttr(imPlane+'.message', ns + 'shot.clip')
 
 
-def setImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
-	yeah = []
-	for s in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
-		shotLength = s.endFrame.get() - s.startFrame.get() + 1
-		yeah.append('setAttr "%s" %s;' % (imPlane, shotLength))
-		imPlane.frameCache.set(shotLength)
-	print '\n'.join(yeah)
-
-def clearImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to 0.'''
-	yeah = []
-	for s in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
-		imPlane.frameCache.set(0)
-		yeah.append('setAttr "%s" %s;' % (imPlane, 0))
-	print '\n'.join(yeah)
-
-
 def getClip(s):
 	'''Returns imagePlane connected to given shot'''
 	return p.PyNode(p.mel.getShotsClip(s))
-
-
-def setClipTransparency(value=None): # setClipTransparency()
-	'''Sets transparency to some value (default: 0.999). This stops Maya from
-	 setting the active panel to isolateSelect when using the SequenceManager.'''
-	value = value or p.optionVar.get('qPlayer_clipTransparency')
-	for s  in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
-		imPlane.alphaGain.set(value)
-
-
-def setAspectRatio(value=1.777777777):  # setAspectRatio()
-	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
-	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
-	for s in p.sequenceManager(listShots=1): # s = p.sequenceManager(listShots=1)[0]
-		cam = s.currentCamera.get().getShape()
-		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
-
 
 def getTimelineShot(pymel=True):
 	mayaTime = m.currentTime(q=1)
@@ -679,3 +697,32 @@ def sourceMel(openWindow=False):
 	#p.mel.source(here + '/sequencer.mel')
 	if openWindow:
 		p.mel.qPlaylistWindow(1)
+
+
+
+# moved
+def setImagePlaneCache():
+	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
+	import qshot.programs.maya.sequencer_setup as setup
+	setup.setImagePlaneCache()
+
+# moved
+def clearImagePlaneCache():
+	'''Set the length of the frameCache for each imagePlane to 0.'''
+	import qshot.programs.maya.sequencer_setup as setup
+	setup.setImagePlaneCache()
+
+
+# moved
+def setClipTransparency(value=None): # setClipTransparency()
+	'''Sets transparency to some value (default: 0.999). This stops Maya from
+	setting the active panel to isolateSelect when using the SequenceManager.'''
+	import qshot.programs.maya.sequencer_setup as setup
+	setup.setClipTransparency(value)
+
+# moved
+def setAspectRatio(value=1.777777777):  # setAspectRatio()
+	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
+	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
+	import qshot.programs.maya.sequencer_setup as setup
+	setup.setClipTransparency(value)

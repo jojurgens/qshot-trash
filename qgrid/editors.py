@@ -109,6 +109,16 @@ class EditorMixin(object):
 
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
+    def __init__(self, parent):
+        super(TextLineEditor, self).__init__(parent)
+        #print 'TextLineEditor'
+        #self.setStyleSheet('background-color:red;color:yellow')
+        self._editing = False
+        self.textChanged.connect(self._onTextChanged)
+
+    def _onTextChanged(self, *x):
+        self._editing = True
+
     def setValue(self, value):
         if isinstance(value, (int,float,long)):
             value = str(value)

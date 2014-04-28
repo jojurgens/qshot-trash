@@ -29,4 +29,4 @@ def test_task__auto_set_link_type():
 	m.Project.session.flush()
 
 if __name__=='__main__':
-	test_note__link_tasks_to_note()
+	test_task__auto_set_link_type()

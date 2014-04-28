@@ -1,4 +1,4 @@
-from qshot.gui.pages.details_scratch import *
+from qshot.entities.project.page.project_details_scratch_orig import *
 
 def get_values(self):
 	values = {}

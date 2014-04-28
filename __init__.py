@@ -1,16 +1,16 @@
 import os as _os
+import sys as _sys
 from qshot.api import *
 
-
 __packagename__ = 'qShot'
-__previous_version__ = '2.1.1'
-__version__ = '2.1.2c'
-__version_code__ = '2012' # decrepate
-__version_letter__ = '2.1.2c'
+__previous_version__ = '2.2'
+__version__ = '2.2'
+__version_code__ = '2020' # decrepate
+__version_letter__ = '2.2'
 __version_string__ = '%s' % __version__
 
 # used when saving qt settings
-__id__ = ('qshot', '2.1.1')
+__id__ = ('qshot', '2.2')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
@@ -42,22 +42,22 @@ del(opd)
 # ------------------------------------------------------------------------------
 
 ##if 'jj' in __file__:
-##	sys.path.insert(0, os.path.dirname(__file__)+'/external')
-##	sys.path.insert(0, os.path.dirname(__file__)+'/external/Python27-32')
+##	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
+##	_sys.path.insert(0, os.path.dirname(__file__)+'/external/Python27-32')
 ##
-####	sys.path.insert(0, os.path.dirname(__file__)+'/external')
+####	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
 
 try:
 	import qconfig.environment as qenv
 except:
-	sys.path.append(rootdir_qscripts)
-	sys.path.append(rootdir_qscripts+'/packages')
+	_sys.path.append(rootdir_qscripts)
+	_sys.path.append(rootdir_qscripts+'/packages')
 	import qconfig.environment as qenv
 
 try:
 	from qshot.lib.qpath import Path, PathStr
 except:
-	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+	_sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 	from qshot.lib.qpath import Path, PathStr
 
 
@@ -74,10 +74,9 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot():
-	import sys
-	if 'maya' in sys.executable:
-		sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
-		sys.path.insert(0, r'C:\Python27\Lib\site-packages')
+	if 'maya' in _sys.executable:
+		_sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
+		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
 	gui.main.main()
 
@@ -121,7 +120,6 @@ def _get_page_module(page_type, projectname, what):
 
 
 def get_environment():
-	import sys
 	import qshot.qt
 	import MySQLdb
 	import sqlalchemy
@@ -140,7 +138,7 @@ def get_environment():
 	                qscripts_version = __qscripts_version__,
 	                pysideqt_version = qt.__version__[0],
 	                qt_version = qt.__version__[1],
-	                python_version = sys.version,
+	                python_version = _sys.version,
 	                qshot_path = _os.path.dirname(str(qshot).split("'")[3]),
 	                pyqt_path = _os.path.dirname(str(qt.PyQt_or_PySide).split("'")[3]),
 	                mysqldb_path = _os.path.dirname(str(MySQLdb).split("'")[3]),

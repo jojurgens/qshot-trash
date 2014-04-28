@@ -61,6 +61,10 @@ class ToolBar(QtGui.QToolBar):
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
+		for widget in self.__dict__.values():
+			if hasattr(widget, 'setFocusPolicy'):
+				widget.setFocusPolicy(Qt.NoFocus)
+
 	def add_spacer(self, width, height, expanding):
 		add_spacer(self.mainLayout, width, height, expanding)
 
@@ -90,10 +94,10 @@ class ToolBar(QtGui.QToolBar):
 
 
 	def add_playback_menu(self):
-		butt = QtGui.QPushButton('Playback')
-		butt.setMenu(PlaybackOptions(self, self.config_global))
-		self.mainLayout.addWidget(butt)
-		return butt
+		self.playback_menu_button = butt = QtGui.QPushButton('Playback')
+		self.playback_menu_button.setMenu(PlaybackOptions(self, self.config_global))
+		self.mainLayout.addWidget(self.playback_menu_button)
+		return self.playback_menu_button
 
 	def add_view_buttons(self):
 		if not self.view_controller:
@@ -306,9 +310,9 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 			butt.hide()
 
 	buttons['setviewLayout_box'].setStyleSheet((
-	    '{border-left: 1px solid transparent; '
-	    ' border-right: 1px solid transparent; '
-	    ' border-radius:0px;}'))
+	    'border-left: 1px solid transparent; '
+	    'border-right: 1px solid transparent; '
+	    'border-radius: 0px;'))
 	buttons['setView_grid'].setChecked(True)
 
 	buttong = QtGui.QButtonGroup(slef)

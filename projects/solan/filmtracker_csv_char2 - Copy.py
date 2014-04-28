@@ -8,9 +8,9 @@ from qshot.sql.model import Shot, Asset, Project
 
 #shots = Shot.find(Shot.projectname=='solan')
 PROJECT = Project.find_one(Project.code=='solan')
-solanm = Project(code='solan1_animatic',name='Solan1 Animatic')
-solanm.add_to_session()
-solanm.commit()
+##solanm = Project(code='solan1_animatic',name='Solan1 Animatic')
+##solanm.add_to_session()
+##solanm.commit()
 
 ##for x in sets:
 ##	intext, name = x.split('\t')
@@ -55,18 +55,46 @@ for n, line in enumerate(lines):
 		    'code': values[3],
 		    'tag1': values[2],
 		    'tag2': values[4],
+		    'tag2': values[4],
 		    'rig': values[5]
 		})
 tags = sorted(set([t for t in tags if t.split(':')[1]]))
 
 
 shots = Shot.find(Shot.projectname=='solan')
-assets = Asset.find(Asset.projectname=='solan')
+#assets = Asset.find(Asset.projectname=='solan')
 shots = dict((s.code, s) for s in shots)
-assets = dict((s.code, s) for s in assets)
+#assets = dict((s.code, s) for s in assets)
 
+skip =  ('','ordinary','ordinary head')
+cock = 0
+for row in data:
+	if row['chars']:
+		shot = shots.get(row['code'])
+		text = []
+		if shot:
+			cock += 1
+			for char in row['chars']:
+				if char['rig']:
+					shot.sm_rig = char['rig']
+					#print 'RIG',char['rig']
 
-# RIG NOTES
+				char['tag1'] = char['tag1'].lower()
+				char['tag2'] = char['tag2'].lower()
+				if char['tag1'] not in skip and char['tag2'] not in skip:
+					entry = '{code} ({tag1}, {tag2})'.format(**char)
+				elif char['tag1'] not in skip:
+					entry = '{code} ({tag1})'.format(**char)
+				elif char['tag2'] not in skip:
+					entry = '{code} ({tag2})'.format(**char)
+				else:
+					continue
+				text.append(entry)
+			if text:
+				print shot, '\n\t' + '\n\t'.join(sorted(text))
+				shot.sm_puppet = '\n'.join(sorted(text))
+
+			# RIG NOTES
 import qshot.api.note as api_note
 
 for shot in data:

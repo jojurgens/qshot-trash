@@ -20,19 +20,22 @@ class _ToolbarButtons(object):
 	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
-		return tb3.make_iconbutton(owner, layout, label,
-		                            qicons.film.play_darktheme,
-		                            self._emit_play,
-		                            #iconWidth=18, iconHeight=18,
-		                            tooltip = 'Play Sequence in Rv (Control+Spacebar)'
-		                            )
+		self.play_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons.film.play_darktheme,
+		                                self._emit_play,
+		                                #iconWidth=18, iconHeight=18,
+		                                tooltip = 'Play Sequence in Rv (Control+Spacebar)')
+		return self.play_button
 
 
 	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		return tb3.make_iconbutton(owner, layout, label,
-		                            qicons.film.play_smallArrow_darktheme,
-		                            self._emit_play_selected,
-		                            tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		self.play_selected_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons.film.play_smallArrow_darktheme,
+		                                self._emit_play_selected,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
 
 	def _emit_play(self, *x):
 		self.__signal('emit play')

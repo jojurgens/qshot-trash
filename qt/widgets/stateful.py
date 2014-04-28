@@ -53,6 +53,8 @@ class StatefulWidget(object):
 			data['currentIndex'] = self.currentIndex()
 		return data
 
+	def get_qsettings(self):
+		return QtCore.QSettings(*qshot.__id__).value('widgets', {}).get(self._WIDGETNAMEX)
 
 	def _settings_apply(self):
 		self.__debug('')
@@ -60,15 +62,15 @@ class StatefulWidget(object):
 			self.__debug('RV - cancel')
 			return True
 		try:
-			settings = QtCore.QSettings(*qshot.__id__).value('widgets').get(self._WIDGETNAMEX)
+			settings = self.get_qsettings()
 			if not settings:
 				return None
 			self.restoreGeometry(settings['geometry'])
 			if 'state' in settings:
 				self.restoreState(settings['state'])
-				return True
+				return settings
 		except Exception as err:
-			return False
+			return None
 
 
 class SplitterHandle(QtGui.QSplitterHandle):
@@ -152,7 +154,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		self.setDocumentMode(look['documentMode'])
 
 	def _settings_apply(self):
-		settings = StatefulWidget._settings_apply(self)
+		settings = self.get_qsettings()
 		if settings:
 			self.setCurrentIndex(settings['currentIndex'])
 

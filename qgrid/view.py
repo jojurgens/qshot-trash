@@ -147,6 +147,7 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def mouseReleaseEvent(self, event):
+		print 'DragDropMixin.mouseReleaseEvent'
 		super(self.__class__, self).mouseReleaseEvent(event)
 ##		if self._popupMessage and self._popupMessage.showWhileMouseDown:
 ##			self._popupMessage.hide()
@@ -726,8 +727,11 @@ class ViewBase(DragDropMixin):
 		self.__debug('')
 		self.CONTROLLER.clear()
 
-	def _mouseReleaseEvent(self):
+	def mouseReleaseEvent(self, event):
+		self.__class__.mouseReleaseEvent(self, event)
+		self.____mouseReleaseEvent(event)
 
+	def ____mouseReleaseEvent(self, event):
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
 		if selected != self.selectedRowsOnMouseDown:
 			self._emit_AFTER_selectionChanged()
@@ -1008,8 +1012,12 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				menu = first.columnConfig.cellContextMenu(self, position, selected,
-				                                          columnConfig=first.columnConfig)
+				try:
+					menu = first.columnConfig.cellContextMenu(self, position, selected,
+					                                          columnConfig=first.columnConfig)
+				except:
+					menu = first.columnConfig.cellContextMenu(self)
+					
 
 		elif self.classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1381,8 +1389,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 
-##	def keyReleaseEvent(self, event):
-##		super(TreeView, self).keyReleaseEvent(event)
+	def keyReleaseEvent(self, event):
+		super(TreeView, self).keyReleaseEvent(event)
+		self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
 	def onDoubleClicked(self, index):
 		# show contextMenu if required
@@ -1406,10 +1415,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 			#self.delegates.values()[0].delegateConfig['verticalHighlight'] = columnConfig.code
 
-
-	def mouseReleaseEvent(self, event):
-		QtGui.QTreeView.mouseReleaseEvent(self, event)
-		ViewBase._mouseReleaseEvent(self)
 
 
 	def clearSelection(self, blockSignals=False):
@@ -1515,10 +1520,16 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.__debug('')
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
-		if (event.modifiers() and Qt.ControlModifier):
+		if event.modifiers():# == Qt.ControlModifier:
 			if event.type() == keyPress:
 				if event.key() == Qt.Key_A:
 					self.selectAll()
+				elif event.key() == Qt.Key_Alt:
+					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
+
+			#self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
+			##				else:
+			##					self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 		elif event.type() == keyPress and event.key() == Qt.Key_Escape:
 			if self.hasFocus():
 				self.clearSelection()
@@ -1811,7 +1822,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 ##	def mouseReleaseEvent(self, event):
 ##		QtGui.QListView.mouseReleaseEvent(self, event)
-##		ViewBase._mouseReleaseEvent(self)
+##		ViewBase.____mouseReleaseEvent(self)
 
 
 ##	def isDraggable(self, event, indexAt, itemAt):

@@ -111,7 +111,8 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		self.__debug('')
 		self.stackedLayout.setCurrentWidget(self.emptyWidget)
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
@@ -245,7 +246,8 @@ class PageManager(QtGui.QWidget):
 		self.set_pagebuttons_checkstate.emit(page_type)
 
 		#previous_page.widget.hide()
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
@@ -261,7 +263,8 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		self.stackedLayout.currentWidget().hide()
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)
@@ -284,9 +287,7 @@ class PageManager(QtGui.QWidget):
 	def history_go(self, where):
 		self.__debug('history_go')
 		import qshot.gui.misc as misc
-		reload(misc)
 		misc.history_go(self, where)
-		#if where==1 and 1
 
 
 	def current_page(self):
@@ -326,7 +327,8 @@ class PageManager(QtGui.QWidget):
 				shitbuttons[what].setChecked(False)
 
 		self.__debug('PageManager._on_page_selected - done, processEvents')
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 
 if __name__=='__main__':

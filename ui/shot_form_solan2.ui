@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1388</width>
-    <height>771</height>
+    <height>846</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -25,11 +25,17 @@
   <layout class="QVBoxLayout" name="verticalLayout_4">
    <item>
     <widget class="QScrollArea" name="main_scrollArea">
+     <property name="focusPolicy">
+      <enum>Qt::NoFocus</enum>
+     </property>
      <property name="frameShape">
       <enum>QFrame::Panel</enum>
      </property>
+     <property name="verticalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
      <property name="horizontalScrollBarPolicy">
-      <enum>Qt::ScrollBarAlwaysOn</enum>
+      <enum>Qt::ScrollBarAlwaysOff</enum>
      </property>
      <property name="widgetResizable">
       <bool>true</bool>
@@ -40,7 +46,7 @@
         <x>0</x>
         <y>0</y>
         <width>1368</width>
-        <height>734</height>
+        <height>826</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -81,8 +87,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>610</width>
-            <height>789</height>
+            <width>583</width>
+            <height>826</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -135,8 +141,7 @@
                    </font>
                   </property>
                   <property name="styleSheet">
-                   <string notr="true">color: rgb(0, 170, 255);
-font-weight: bold;</string>
+                   <string notr="true">color: rgb(250, 250, 250);</string>
                   </property>
                   <property name="text">
                    <string>q001.0_s001.0</string>
@@ -149,7 +154,7 @@ font-weight: bold;</string>
                    <enum>Qt::Horizontal</enum>
                   </property>
                   <property name="sizeType">
-                   <enum>QSizePolicy::Fixed</enum>
+                   <enum>QSizePolicy::Expanding</enum>
                   </property>
                   <property name="sizeHint" stdset="0">
                    <size>
@@ -160,446 +165,122 @@ font-weight: bold;</string>
                  </spacer>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="f_title">
-                  <property name="minimumSize">
-                   <size>
-                    <width>273</width>
-                    <height>0</height>
-                   </size>
+                 <widget class="QLineEdit" name="f_id">
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
                   </property>
-                  <property name="palette">
-                   <palette>
-                    <active>
-                     <colorrole role="WindowText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Light">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>100</red>
-                        <green>100</green>
-                        <blue>100</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Midlight">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>83</red>
-                        <green>83</green>
-                        <blue>83</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Dark">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Mid">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>44</red>
-                        <green>44</green>
-                        <blue>44</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="BrightText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ButtonText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Shadow">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="AlternateBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>220</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </active>
-                    <inactive>
-                     <colorrole role="WindowText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Light">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>100</red>
-                        <green>100</green>
-                        <blue>100</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Midlight">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>83</red>
-                        <green>83</green>
-                        <blue>83</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Dark">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Mid">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>44</red>
-                        <green>44</green>
-                        <blue>44</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="BrightText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ButtonText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Shadow">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="AlternateBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>220</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </inactive>
-                    <disabled>
-                     <colorrole role="WindowText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Button">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Light">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>100</red>
-                        <green>100</green>
-                        <blue>100</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Midlight">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>83</red>
-                        <green>83</green>
-                        <blue>83</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Dark">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Mid">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>44</red>
-                        <green>44</green>
-                        <blue>44</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Text">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="BrightText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>255</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ButtonText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>33</red>
-                        <green>33</green>
-                        <blue>33</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Base">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Window">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="Shadow">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="AlternateBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>67</red>
-                        <green>67</green>
-                        <blue>67</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipBase">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>255</red>
-                        <green>255</green>
-                        <blue>220</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                     <colorrole role="ToolTipText">
-                      <brush brushstyle="SolidPattern">
-                       <color alpha="255">
-                        <red>0</red>
-                        <green>0</green>
-                        <blue>0</blue>
-                       </color>
-                      </brush>
-                     </colorrole>
-                    </disabled>
-                   </palette>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>11</pointsize>
-                    <weight>75</weight>
-                    <bold>true</bold>
-                   </font>
-                  </property>
-                  <property name="autoFillBackground">
-                   <bool>true</bool>
-                  </property>
-                  <property name="text">
-                   <string>S starts telling abour pope election</string>
+                  <property name="locale">
+                   <locale language="English" country="UnitedStates"/>
                   </property>
                   <property name="frame">
                    <bool>false</bool>
                   </property>
-                  <property name="alignment">
-                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  <property name="readOnly">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButton">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>64</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Duplicate the current shot, including all data</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Duplicate the current shot, including all data</string>
+                  </property>
+                  <property name="text">
+                   <string>Duplicate</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButton_5">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>64</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Copy all data (except notes) from current shot</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Copy all data (except notes) from current shot</string>
+                  </property>
+                  <property name="text">
+                   <string>Copy</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButton_4">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>64</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>9</pointsize>
+                   </font>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="toolTip">
+                   <string>Paste all data (except notes) from another shot</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Paste all data (except notes) from another shot</string>
+                  </property>
+                  <property name="text">
+                   <string>Paste</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButton_2">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>64</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                  <property name="text">
+                   <string>New</string>
                   </property>
                  </widget>
                 </item>
@@ -630,56 +311,449 @@ font-weight: bold;</string>
                   <number>0</number>
                  </property>
                  <item>
-                  <widget class="QPushButton" name="pushButton_5">
-                   <property name="maximumSize">
+                  <widget class="LineEdit" name="f_title">
+                   <property name="minimumSize">
                     <size>
-                     <width>64</width>
-                     <height>16777215</height>
+                     <width>345</width>
+                     <height>0</height>
                     </size>
+                   </property>
+                   <property name="palette">
+                    <palette>
+                     <active>
+                      <colorrole role="WindowText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Button">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Light">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>100</red>
+                         <green>100</green>
+                         <blue>100</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Midlight">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>83</red>
+                         <green>83</green>
+                         <blue>83</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Dark">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Mid">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>44</red>
+                         <green>44</green>
+                         <blue>44</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Text">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>240</red>
+                         <green>240</green>
+                         <blue>240</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="BrightText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ButtonText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Base">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Window">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Shadow">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="AlternateBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>220</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                     </active>
+                     <inactive>
+                      <colorrole role="WindowText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Button">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Light">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>100</red>
+                         <green>100</green>
+                         <blue>100</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Midlight">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>83</red>
+                         <green>83</green>
+                         <blue>83</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Dark">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Mid">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>44</red>
+                         <green>44</green>
+                         <blue>44</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Text">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>240</red>
+                         <green>240</green>
+                         <blue>240</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="BrightText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ButtonText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Base">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Window">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Shadow">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="AlternateBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>220</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                     </inactive>
+                     <disabled>
+                      <colorrole role="WindowText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Button">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Light">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>100</red>
+                         <green>100</green>
+                         <blue>100</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Midlight">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>83</red>
+                         <green>83</green>
+                         <blue>83</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Dark">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Mid">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>44</red>
+                         <green>44</green>
+                         <blue>44</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Text">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="BrightText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>255</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ButtonText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>33</red>
+                         <green>33</green>
+                         <blue>33</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Base">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Window">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="Shadow">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="AlternateBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>67</red>
+                         <green>67</green>
+                         <blue>67</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipBase">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>255</red>
+                         <green>255</green>
+                         <blue>220</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                      <colorrole role="ToolTipText">
+                       <brush brushstyle="SolidPattern">
+                        <color alpha="255">
+                         <red>0</red>
+                         <green>0</green>
+                         <blue>0</blue>
+                        </color>
+                       </brush>
+                      </colorrole>
+                     </disabled>
+                    </palette>
                    </property>
                    <property name="font">
                     <font>
-                     <pointsize>9</pointsize>
+                     <pointsize>11</pointsize>
+                     <weight>75</weight>
+                     <bold>true</bold>
                     </font>
                    </property>
-                   <property name="text">
-                    <string>Copy</string>
+                   <property name="statusTip">
+                    <string>Alt+I</string>
                    </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="pushButton_4">
-                   <property name="maximumSize">
-                    <size>
-                     <width>64</width>
-                     <height>16777215</height>
-                    </size>
+                   <property name="whatsThis">
+                    <string>Ql</string>
                    </property>
-                   <property name="font">
-                    <font>
-                     <pointsize>9</pointsize>
-                    </font>
+                   <property name="autoFillBackground">
+                    <bool>true</bool>
                    </property>
-                   <property name="text">
-                    <string>Paste</string>
+                   <property name="frame">
+                    <bool>false</bool>
                    </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="pushButton_6">
-                   <property name="maximumSize">
-                    <size>
-                     <width>64</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="font">
-                    <font>
-                     <pointsize>9</pointsize>
-                    </font>
-                   </property>
-                   <property name="text">
-                    <string>Search</string>
+                   <property name="alignment">
+                    <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
                    </property>
                   </widget>
                  </item>
@@ -729,7 +803,7 @@ font-weight: bold;</string>
                 <property name="maximumSize">
                  <size>
                   <width>16777215</width>
-                  <height>240</height>
+                  <height>16777215</height>
                  </size>
                 </property>
                 <property name="frameShape">
@@ -743,6 +817,9 @@ font-weight: bold;</string>
                   <layout class="QVBoxLayout" name="verticalLayout_18">
                    <item>
                     <widget class="QGroupBox" name="groupBox">
+                     <property name="enabled">
+                      <bool>false</bool>
+                     </property>
                      <property name="minimumSize">
                       <size>
                        <width>217</width>
@@ -751,7 +828,7 @@ font-weight: bold;</string>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>234</width>
+                       <width>16666</width>
                        <height>16666</height>
                       </size>
                      </property>
@@ -773,8 +850,11 @@ font-weight: bold;</string>
                             </property>
                             <property name="font">
                              <font>
-                              <pointsize>10</pointsize>
+                              <pointsize>9</pointsize>
                              </font>
+                            </property>
+                            <property name="focusPolicy">
+                             <enum>Qt::NoFocus</enum>
                             </property>
                             <item>
                              <property name="text">
@@ -816,8 +896,11 @@ font-weight: bold;</string>
                           </property>
                           <property name="font">
                            <font>
-                            <pointsize>10</pointsize>
+                            <pointsize>9</pointsize>
                            </font>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
                           </property>
                           <property name="verticalScrollBarPolicy">
                            <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -843,8 +926,11 @@ font-weight: bold;</string>
                             </property>
                             <property name="font">
                              <font>
-                              <pointsize>10</pointsize>
+                              <pointsize>9</pointsize>
                              </font>
+                            </property>
+                            <property name="focusPolicy">
+                             <enum>Qt::NoFocus</enum>
                             </property>
                             <property name="currentIndex">
                              <number>3</number>
@@ -889,8 +975,11 @@ font-weight: bold;</string>
                           </property>
                           <property name="font">
                            <font>
-                            <pointsize>10</pointsize>
+                            <pointsize>9</pointsize>
                            </font>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
                           </property>
                           <property name="verticalScrollBarPolicy">
                            <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -911,17 +1000,80 @@ font-weight: bold;</string>
                    <item>
                     <layout class="QVBoxLayout" name="verticalLayout_17">
                      <item>
-                      <widget class="QLabel" name="label_2">
-                       <property name="text">
-                        <string>Animation</string>
-                       </property>
-                      </widget>
+                      <layout class="QHBoxLayout" name="horizontalLayout_9">
+                       <item>
+                        <widget class="QLabel" name="label_2">
+                         <property name="text">
+                          <string>Animation</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <spacer name="horizontalSpacer_5">
+                         <property name="orientation">
+                          <enum>Qt::Horizontal</enum>
+                         </property>
+                         <property name="sizeHint" stdset="0">
+                          <size>
+                           <width>40</width>
+                           <height>20</height>
+                          </size>
+                         </property>
+                        </spacer>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="label_6">
+                         <property name="text">
+                          <string>Dialogue</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QRadioButton" name="rb_dialogueUnknown">
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
+                         <property name="text">
+                          <string>?</string>
+                         </property>
+                         <property name="checked">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QRadioButton" name="rb_dialogueYes">
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
+                         <property name="text">
+                          <string>Yes</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QRadioButton" name="rb_dialogueNo">
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
+                         <property name="text">
+                          <string>No</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
                      </item>
                      <item>
-                      <widget class="QPlainTextEdit" name="f_sm_take_2">
+                      <widget class="CompletionTextEdit" name="f_sm_anim">
+                       <property name="minimumSize">
+                        <size>
+                         <width>0</width>
+                         <height>71</height>
+                        </size>
+                       </property>
                        <property name="maximumSize">
                         <size>
-                         <width>234</width>
+                         <width>16777215</width>
                          <height>16777215</height>
                         </size>
                        </property>
@@ -929,6 +1081,22 @@ font-weight: bold;</string>
                         <font>
                          <pointsize>10</pointsize>
                         </font>
+                       </property>
+                       <property name="focusPolicy">
+                        <enum>Qt::StrongFocus</enum>
+                       </property>
+                       <property name="statusTip">
+                        <string>Alt+A - Notes for the animator</string>
+                       </property>
+                       <property name="tabChangesFocus">
+                        <bool>true</bool>
+                       </property>
+                       <property name="html">
+                        <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_anim (Alt+A)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                        </property>
                       </widget>
                      </item>
@@ -951,12 +1119,48 @@ font-weight: bold;</string>
                     </size>
                    </property>
                    <layout class="QVBoxLayout" name="verticalLayout_16">
+                    <property name="margin">
+                     <number>0</number>
+                    </property>
                     <item>
-                     <widget class="QPlainTextEdit" name="f_sm_take">
+                     <widget class="CompletionTextEdit" name="f_sm_notes">
+                      <property name="minimumSize">
+                       <size>
+                        <width>280</width>
+                        <height>0</height>
+                       </size>
+                      </property>
                       <property name="font">
                        <font>
                         <pointsize>10</pointsize>
                        </font>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::StrongFocus</enum>
+                      </property>
+                      <property name="toolTip">
+                       <string/>
+                      </property>
+                      <property name="statusTip">
+                       <string>Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker</string>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true">a:hover {
+  color: #1ab2ff;
+}</string>
+                      </property>
+                      <property name="tabChangesFocus">
+                       <bool>false</bool>
+                      </property>
+                      <property name="html">
+                       <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_notes (Alt+N)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                      </property>
+                      <property name="acceptRichText">
+                       <bool>false</bool>
                       </property>
                      </widget>
                     </item>
@@ -979,7 +1183,7 @@ font-weight: bold;</string>
                   <property name="maximumSize">
                    <size>
                     <width>16777215</width>
-                    <height>229</height>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="frameShape">
@@ -995,18 +1199,16 @@ font-weight: bold;</string>
                       <widget class="QLabel" name="label">
                        <property name="font">
                         <font>
-                         <pointsize>-1</pointsize>
+                         <pointsize>12</pointsize>
                          <weight>75</weight>
                          <bold>true</bold>
                         </font>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">color: rgb(0, 170, 255); 
-font-size:18px;
-font-weight: bold;</string>
+                        <string notr="true">color: rgb(0, 170, 255);</string>
                        </property>
                        <property name="text">
-                        <string>Art Dept</string>
+                        <string>Sets/Props</string>
                        </property>
                       </widget>
                      </item>
@@ -1043,9 +1245,54 @@ font-weight: bold;</string>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QComboBox" name="comboBox_8">
+                        <widget class="CompletionTextEdit" name="f_sm_set">
+                         <property name="font">
+                          <font>
+                           <pointsize>10</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="toolTip">
+                          <string/>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+E - Set comments</string>
+                         </property>
+                         <property name="tabChangesFocus">
+                          <bool>true</bool>
+                         </property>
+                         <property name="html">
+                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_set (Alt+E)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="f_location">
+                         <property name="font">
+                          <font>
+                           <pointsize>9</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::TabFocus</enum>
+                         </property>
+                         <property name="editable">
+                          <bool>true</bool>
+                         </property>
                          <property name="currentIndex">
                           <number>0</number>
+                         </property>
+                         <property name="maxVisibleItems">
+                          <number>20</number>
+                         </property>
+                         <property name="insertPolicy">
+                          <enum>QComboBox::InsertAtTop</enum>
                          </property>
                          <item>
                           <property name="text">
@@ -1144,18 +1391,6 @@ font-weight: bold;</string>
                          </item>
                         </widget>
                        </item>
-                       <item>
-                        <widget class="QPlainTextEdit" name="f_sm_set">
-                         <property name="font">
-                          <font>
-                           <pointsize>10</pointsize>
-                          </font>
-                         </property>
-                         <property name="plainText">
-                          <string>f_sm_set</string>
-                         </property>
-                        </widget>
-                       </item>
                       </layout>
                      </item>
                      <item>
@@ -1172,12 +1407,12 @@ font-weight: bold;</string>
                           <string>Animatable Props</string>
                          </property>
                          <property name="alignment">
-                          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
                          </property>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QPlainTextEdit" name="f_sm_animatable_props">
+                        <widget class="CompletionTextEdit" name="f_sm_prop_anim">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -1195,8 +1430,21 @@ font-weight: bold;</string>
                            <pointsize>10</pointsize>
                           </font>
                          </property>
-                         <property name="plainText">
-                          <string>f_sm_animatable_props</string>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+O - General props</string>
+                         </property>
+                         <property name="tabChangesFocus">
+                          <bool>false</bool>
+                         </property>
+                         <property name="html">
+                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_prop_anim (Alt+O)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
                        </item>
@@ -1212,12 +1460,12 @@ font-weight: bold;</string>
                           <string>Special Props</string>
                          </property>
                          <property name="alignment">
-                          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
                          </property>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QPlainTextEdit" name="f_sm_special_props">
+                        <widget class="CompletionTextEdit" name="f_sm_prop_special">
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
@@ -1229,8 +1477,21 @@ font-weight: bold;</string>
                            <pointsize>10</pointsize>
                           </font>
                          </property>
-                         <property name="plainText">
-                          <string>f_sm_special_props</string>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+L - Expensive props</string>
+                         </property>
+                         <property name="tabChangesFocus">
+                          <bool>false</bool>
+                         </property>
+                         <property name="html">
+                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;sm_prop_special (Alt+L)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
                        </item>
@@ -1252,7 +1513,7 @@ font-weight: bold;</string>
                   <property name="maximumSize">
                    <size>
                     <width>16777215</width>
-                    <height>229</height>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="frameShape">
@@ -1268,15 +1529,13 @@ font-weight: bold;</string>
                       <widget class="QLabel" name="label_3">
                        <property name="font">
                         <font>
-                         <pointsize>-1</pointsize>
+                         <pointsize>12</pointsize>
                          <weight>75</weight>
                          <bold>true</bold>
                         </font>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">color: rgb(0, 170, 255); 
-font-size:18px;
-font-weight: bold;</string>
+                        <string notr="true">color: rgb(0, 170, 255);</string>
                        </property>
                        <property name="text">
                         <string>Camera</string>
@@ -1319,7 +1578,7 @@ font-weight: bold;</string>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QPlainTextEdit" name="f_sm_camera">
+                        <widget class="CompletionTextEdit" name="f_sm_camera">
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
@@ -1331,8 +1590,21 @@ font-weight: bold;</string>
                            <pointsize>10</pointsize>
                           </font>
                          </property>
-                         <property name="plainText">
-                          <string>f_sm_camera</string>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+C - Notes for the camera crew</string>
+                         </property>
+                         <property name="tabChangesFocus">
+                          <bool>true</bool>
+                         </property>
+                         <property name="html">
+                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_camera (Alt+C)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
                        </item>
@@ -1340,34 +1612,6 @@ font-weight: bold;</string>
                      </item>
                      <item>
                       <layout class="QVBoxLayout" name="verticalLayout_9">
-                       <item>
-                        <widget class="QLabel" name="label_10">
-                         <property name="font">
-                          <font>
-                           <weight>75</weight>
-                           <bold>true</bold>
-                          </font>
-                         </property>
-                         <property name="text">
-                          <string>Camera Move</string>
-                         </property>
-                         <property name="alignment">
-                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QPlainTextEdit" name="f_sm_moco">
-                         <property name="font">
-                          <font>
-                           <pointsize>10</pointsize>
-                          </font>
-                         </property>
-                         <property name="plainText">
-                          <string>f_sm_moco</string>
-                         </property>
-                        </widget>
-                       </item>
                        <item>
                         <widget class="QLabel" name="focalLengthLabel_4">
                          <property name="font">
@@ -1385,7 +1629,21 @@ font-weight: bold;</string>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QComboBox" name="f_time_of_day">
+                        <widget class="ComboBox" name="f_time_of_day">
+                         <property name="font">
+                          <font>
+                           <pointsize>9</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+D - Time of day</string>
+                         </property>
+                         <property name="whatsThis">
+                          <string>Alt+D</string>
+                         </property>
                          <property name="editable">
                           <bool>true</bool>
                          </property>
@@ -1394,7 +1652,7 @@ font-weight: bold;</string>
                          </property>
                          <item>
                           <property name="text">
-                           <string>f_time_of_day</string>
+                           <string/>
                           </property>
                          </item>
                          <item>
@@ -1439,6 +1697,47 @@ font-weight: bold;</string>
                          </item>
                         </widget>
                        </item>
+                       <item>
+                        <widget class="QLabel" name="label_10">
+                         <property name="font">
+                          <font>
+                           <weight>75</weight>
+                           <bold>true</bold>
+                          </font>
+                         </property>
+                         <property name="text">
+                          <string>Camera Move</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="CompletionTextEdit" name="f_sm_moco">
+                         <property name="font">
+                          <font>
+                           <pointsize>10</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="statusTip">
+                          <string>Alt+M - Camera moves</string>
+                         </property>
+                         <property name="tabChangesFocus">
+                          <bool>false</bool>
+                         </property>
+                         <property name="html">
+                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_moco (Alt+M)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                         </property>
+                        </widget>
+                       </item>
                       </layout>
                      </item>
                     </layout>
@@ -1461,7 +1760,7 @@ font-weight: bold;</string>
                   <property name="maximumSize">
                    <size>
                     <width>16777215</width>
-                    <height>251</height>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="frameShape">
@@ -1477,15 +1776,13 @@ font-weight: bold;</string>
                       <widget class="QLabel" name="label_14">
                        <property name="font">
                         <font>
-                         <pointsize>-1</pointsize>
+                         <pointsize>12</pointsize>
                          <weight>75</weight>
                          <bold>true</bold>
                         </font>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">color: rgb(0, 170, 255); 
-font-size:18px;
-font-weight: bold;</string>
+                        <string notr="true">color: rgb(0, 170, 255);</string>
                        </property>
                        <property name="text">
                         <string>Puppets</string>
@@ -1506,7 +1803,414 @@ font-weight: bold;</string>
                       </spacer>
                      </item>
                      <item>
+                      <widget class="QFrame" name="frame">
+                       <property name="frameShape">
+                        <enum>QFrame::NoFrame</enum>
+                       </property>
+                       <property name="frameShadow">
+                        <enum>QFrame::Raised</enum>
+                       </property>
+                       <layout class="QHBoxLayout" name="horizontalLayout_3">
+                        <property name="margin">
+                         <number>0</number>
+                        </property>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_1">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Reodor Felgen</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Reodor Felgen</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Reodor Felgen</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Re</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_2">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Solan</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Solan</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Solan</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>So</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_3">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Ludvig</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Ludvig</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Ludvig</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Lu</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_4">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Frimand Plosen</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Frimand Plosen</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Frimand Plosen</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Plo</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_5">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Melvind Snerken</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Melvind Snerken</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Melvind Snerken</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Mel</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_6">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Emanuel Desperados</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Emanuel Desperados</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Emanuel Desperados</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Em</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_7">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Olram Slaapen</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Olram Slaapen</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Olram Slaapen</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Olr</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_8">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>Olvar Kleppvold</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>Olvar Kleppvold</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>Olvar Kleppvold</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>Kle</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_9">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="font">
+                           <font>
+                            <italic>true</italic>
+                           </font>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>No Hat</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>No Hat</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>no hat</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>nh</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="add_puppet_10">
+                          <property name="maximumSize">
+                           <size>
+                            <width>21</width>
+                            <height>20</height>
+                           </size>
+                          </property>
+                          <property name="font">
+                           <font>
+                            <italic>true</italic>
+                           </font>
+                          </property>
+                          <property name="focusPolicy">
+                           <enum>Qt::NoFocus</enum>
+                          </property>
+                          <property name="toolTip">
+                           <string>No Backpack</string>
+                          </property>
+                          <property name="statusTip">
+                           <string>No Backpack</string>
+                          </property>
+                          <property name="whatsThis">
+                           <string>no backpack</string>
+                          </property>
+                          <property name="styleSheet">
+                           <string notr="true">background-color: rgb(170, 170, 255);</string>
+                          </property>
+                          <property name="text">
+                           <string>nb</string>
+                          </property>
+                          <property name="flat">
+                           <bool>true</bool>
+                          </property>
+                         </widget>
+                        </item>
+                       </layout>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <widget class="CompletionTextEdit" name="f_sm_puppet">
+                     <property name="font">
+                      <font>
+                       <pointsize>10</pointsize>
+                      </font>
+                     </property>
+                     <property name="focusPolicy">
+                      <enum>Qt::StrongFocus</enum>
+                     </property>
+                     <property name="toolTip">
+                      <string/>
+                     </property>
+                     <property name="statusTip">
+                      <string>Alt+P - List of puppets and puppet properties. - This will be converted into a proper list of Assets.</string>
+                     </property>
+                     <property name="tabChangesFocus">
+                      <bool>false</bool>
+                     </property>
+                     <property name="html">
+                      <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_puppet (Alt+P)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                     </property>
+                     <property name="acceptRichText">
+                      <bool>false</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="horizontalLayout_6">
+                     <item>
+                      <widget class="QLabel" name="focalLengthLabel_35">
+                       <property name="font">
+                        <font>
+                         <weight>75</weight>
+                         <bold>true</bold>
+                        </font>
+                       </property>
+                       <property name="text">
+                        <string>Rig</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <spacer name="horizontalSpacer">
+                       <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
+                     </item>
+                     <item>
                       <widget class="QComboBox" name="comboBox">
+                       <property name="font">
+                        <font>
+                         <pointsize>9</pointsize>
+                        </font>
+                       </property>
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
+                       <property name="maxVisibleItems">
+                        <number>50</number>
+                       </property>
                        <item>
                         <property name="text">
                          <string/>
@@ -1519,12 +2223,37 @@ font-weight: bold;</string>
                        </item>
                        <item>
                         <property name="text">
+                         <string>Solan (sitting legs)</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
                          <string>Ludvig</string>
                         </property>
                        </item>
                        <item>
                         <property name="text">
+                         <string>Ludvig (no hat, no backpack)</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Ludvig (no hat)</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Ludvig (no backpack)</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
                          <string>Reodor Felgen</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Reodor Felgen (no hat)</string>
                         </property>
                        </item>
                        <item>
@@ -1612,67 +2341,11 @@ font-weight: bold;</string>
                     </layout>
                    </item>
                    <item>
-                    <widget class="QTreeWidget" name="treeWidget_2">
-                     <property name="font">
-                      <font>
-                       <pointsize>16</pointsize>
-                      </font>
-                     </property>
-                     <property name="indentation">
-                      <number>1</number>
-                     </property>
-                     <attribute name="headerVisible">
-                      <bool>false</bool>
-                     </attribute>
-                     <attribute name="headerMinimumSectionSize">
-                      <number>26</number>
-                     </attribute>
-                     <column>
-                      <property name="text">
-                       <string>What</string>
-                      </property>
-                     </column>
-                     <column>
-                      <property name="text">
-                       <string>Status</string>
-                      </property>
-                     </column>
-                     <item>
-                      <property name="text">
-                       <string>Solan</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Ludvig</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Snerken</string>
-                      </property>
-                     </item>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLabel" name="focalLengthLabel_34">
-                     <property name="font">
-                      <font>
-                       <weight>75</weight>
-                       <bold>true</bold>
-                      </font>
-                     </property>
-                     <property name="text">
-                      <string>Rig</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPlainTextEdit" name="f_sm_rig">
+                    <widget class="CompletionTextEdit" name="f_sm_rig">
                      <property name="maximumSize">
                       <size>
                        <width>16777215</width>
-                       <height>63</height>
+                       <height>16777215</height>
                       </size>
                      </property>
                      <property name="font">
@@ -1680,23 +2353,23 @@ font-weight: bold;</string>
                        <pointsize>10</pointsize>
                       </font>
                      </property>
-                     <property name="plainText">
-                      <string>f_sm_rig</string>
+                     <property name="focusPolicy">
+                      <enum>Qt::StrongFocus</enum>
+                     </property>
+                     <property name="statusTip">
+                      <string>Alt+R</string>
+                     </property>
+                     <property name="tabChangesFocus">
+                      <bool>false</bool>
+                     </property>
+                     <property name="html">
+                      <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_rig (Alt+R)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                      </property>
                     </widget>
-                   </item>
-                   <item>
-                    <spacer name="verticalSpacer">
-                     <property name="orientation">
-                      <enum>Qt::Vertical</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>20</width>
-                       <height>40</height>
-                      </size>
-                     </property>
-                    </spacer>
                    </item>
                   </layout>
                  </widget>
@@ -1712,7 +2385,7 @@ font-weight: bold;</string>
                   <property name="maximumSize">
                    <size>
                     <width>150</width>
-                    <height>251</height>
+                    <height>16777215</height>
                    </size>
                   </property>
                   <property name="frameShape">
@@ -1730,15 +2403,13 @@ font-weight: bold;</string>
                         <widget class="QLabel" name="label_9">
                          <property name="font">
                           <font>
-                           <pointsize>-1</pointsize>
+                           <pointsize>12</pointsize>
                            <weight>75</weight>
                            <bold>true</bold>
                           </font>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">color: rgb(0, 170, 255); 
-font-size:18px;
-font-weight: bold;</string>
+                          <string notr="true">color: rgb(0, 170, 255);</string>
                          </property>
                          <property name="text">
                           <string>Post</string>
@@ -1761,53 +2432,71 @@ font-weight: bold;</string>
                       </layout>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="f_sm_chromakey">
+                      <widget class="QCheckBox" name="f_vfx_chromakey">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
                        <property name="text">
                         <string>Chroma Key</string>
                        </property>
                       </widget>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="f_sm_mattepainting">
+                      <widget class="QCheckBox" name="f_vfx_mattepainting">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
                        <property name="text">
                         <string>Matte Painting</string>
                        </property>
                       </widget>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="f_sm_setextension">
+                      <widget class="QCheckBox" name="f_vfx_setextension">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
                        <property name="text">
                         <string>Set Extension</string>
                        </property>
                       </widget>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="f_sm_rigremoval">
+                      <widget class="QCheckBox" name="f_vfx_rigremoval">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
                        <property name="text">
                         <string>Rig Removal</string>
                        </property>
                       </widget>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="f_sm_cg">
-                       <property name="text">
-                        <string>CG</string>
+                      <widget class="QCheckBox" name="f_vfx_tracking">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
                        </property>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QCheckBox" name="f_sm_tracking">
                        <property name="text">
                         <string>Tracking</string>
                        </property>
                       </widget>
                      </item>
                      <item>
-                      <widget class="QPlainTextEdit" name="f_sm_vfx">
+                      <widget class="QCheckBox" name="f_vfx_cg">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
+                       <property name="text">
+                        <string>CG</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="CompletionTextEdit" name="f_sm_vfx">
                        <property name="maximumSize">
                         <size>
                          <width>16777215</width>
-                         <height>100</height>
+                         <height>16777215</height>
                         </size>
                        </property>
                        <property name="font">
@@ -1815,8 +2504,21 @@ font-weight: bold;</string>
                          <pointsize>10</pointsize>
                         </font>
                        </property>
-                       <property name="plainText">
-                        <string>f_sm_vfx</string>
+                       <property name="focusPolicy">
+                        <enum>Qt::StrongFocus</enum>
+                       </property>
+                       <property name="statusTip">
+                        <string>Alt+V</string>
+                       </property>
+                       <property name="tabChangesFocus">
+                        <bool>true</bool>
+                       </property>
+                       <property name="html">
+                        <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_vfx (Alt+V)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                        </property>
                       </widget>
                      </item>
@@ -1842,6 +2544,9 @@ font-weight: bold;</string>
            <height>16777215</height>
           </size>
          </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
          <layout class="QVBoxLayout" name="verticalLayout_5">
           <property name="topMargin">
            <number>0</number>
@@ -1857,7 +2562,36 @@ font-weight: bold;</string>
               <height>40</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <layout class="QHBoxLayout" name="horizontalLayout">
+             <item>
+              <widget class="QLabel" name="label_11">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="text">
+                <string>Shot:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="GridSelectCombo" name="gridCombo">
+               <property name="minimumSize">
+                <size>
+                 <width>202</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="statusTip">
+                <string>Select shot to display, out of the list of shots that match the current filters.</string>
+               </property>
+              </widget>
+             </item>
              <item>
               <spacer name="horizontalSpacer_4">
                <property name="orientation">
@@ -1872,131 +2606,233 @@ font-weight: bold;</string>
               </spacer>
              </item>
              <item>
-              <widget class="GridSelectCombo" name="gridCombo">
-               <property name="minimumSize">
-                <size>
-                 <width>202</width>
-                 <height>0</height>
-                </size>
+              <widget class="QPushButton" name="quicktimeSettingsButton">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="text">
+                <string>Quicktime Settings</string>
                </property>
               </widget>
              </item>
              <item>
-              <layout class="QVBoxLayout" name="verticalLayout_13">
-               <item>
-                <widget class="QPushButton" name="tearOff_2">
-                 <property name="maximumSize">
-                  <size>
-                   <width>20</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>../../../../gui/resources/gui/open_in_new_window.png</normaloff>../../../../gui/resources/gui/open_in_new_window.png</iconset>
-                 </property>
-                 <property name="flat">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <spacer name="verticalSpacer_3">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>20</width>
-                   <height>40</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-              </layout>
+              <widget class="QPushButton" name="helpButton">
+               <property name="maximumSize">
+                <size>
+                 <width>30</width>
+                 <height>16777215</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="text">
+                <string>?</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="tearOff_2">
+               <property name="maximumSize">
+                <size>
+                 <width>20</width>
+                 <height>20</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="statusTip">
+                <string>Show movie in separate window</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset>
+                 <normaloff>../../../../../../../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</normaloff>../../../../../../../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</iconset>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
              </item>
             </layout>
            </widget>
           </item>
           <item>
-           <widget class="QFrame" name="thumbnailContainer">
-            <property name="minimumSize">
-             <size>
-              <width>10</width>
-              <height>0</height>
-             </size>
+           <widget class="QScrollArea" name="scrollArea">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
             </property>
-            <property name="frameShadow">
-             <enum>QFrame::Raised</enum>
+            <property name="verticalScrollBarPolicy">
+             <enum>Qt::ScrollBarAsNeeded</enum>
             </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QWebView" name="webView">
-            <property name="minimumSize">
-             <size>
-              <width>300</width>
-              <height>200</height>
-             </size>
+            <property name="horizontalScrollBarPolicy">
+             <enum>Qt::ScrollBarAlwaysOff</enum>
             </property>
-            <property name="maximumSize">
-             <size>
-              <width>720</width>
-              <height>405</height>
-             </size>
+            <property name="widgetResizable">
+             <bool>true</bool>
             </property>
-            <property name="url">
-             <url>
-              <string>file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/ui/images/q013.0_s009.0_thumbnail_720.jpg</string>
-             </url>
-            </property>
+            <widget class="QWidget" name="scrollAreaWidgetContents_2">
+             <property name="geometry">
+              <rect>
+               <x>0</x>
+               <y>0</y>
+               <width>753</width>
+               <height>383</height>
+              </rect>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_21">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>9</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QFrame" name="thumbnailContainer">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>66</height>
+                 </size>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="statusTip">
+                 <string>Filmstrip thumbnail. Drag mouse horizontally to &quot;scrub&quot; the shot. Click to see the Quicktime</string>
+                </property>
+                <property name="frameShape">
+                 <enum>QFrame::NoFrame</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
+                </property>
+                <layout class="QVBoxLayout" name="verticalLayout_22">
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="FilmStripButton" name="thumbSucker23">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>720</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="text">
+                    <string/>
+                   </property>
+                   <property name="flat">
+                    <bool>true</bool>
+                   </property>
+                   <property name="pixmap" stdset="0">
+                    <pixmap/>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWebView" name="webView">
+                <property name="minimumSize">
+                 <size>
+                  <width>300</width>
+                  <height>200</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>720</width>
+                  <height>405</height>
+                 </size>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="url">
+                 <url>
+                  <string>file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/ui/images/q013.0_s009.0_thumbnail_720.jpg</string>
+                 </url>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
            </widget>
           </item>
           <item>
            <widget class="QTabWidget" name="tabWidget">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="currentIndex">
              <number>0</number>
             </property>
             <property name="documentMode">
              <bool>true</bool>
             </property>
-            <widget class="QWidget" name="S">
+            <widget class="QWidget" name="tab_shot">
              <attribute name="title">
               <string>Shots</string>
              </attribute>
              <layout class="QVBoxLayout" name="verticalLayout_20">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>9</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
               <item>
-               <widget class="QFrame" name="gridContainer">
-                <property name="frameShape">
-                 <enum>QFrame::NoFrame</enum>
+               <widget class="QLabel" name="debugLabel">
+                <property name="text">
+                 <string>debugLabel</string>
                 </property>
                </widget>
               </item>
-             </layout>
-            </widget>
-            <widget class="QWidget" name="tab_2">
-             <attribute name="title">
-              <string>Takes</string>
-             </attribute>
-            </widget>
-            <widget class="QWidget" name="tab">
-             <attribute name="title">
-              <string>Page</string>
-             </attribute>
-             <layout class="QVBoxLayout" name="verticalLayout_19">
               <item>
-               <widget class="QFrame" name="tasksContainer">
-                <property name="frameShape">
-                 <enum>QFrame::StyledPanel</enum>
-                </property>
-                <property name="frameShadow">
-                 <enum>QFrame::Raised</enum>
+               <widget class="QLabel" name="placeholder_shot_tab">
+                <property name="text">
+                 <string>tab_shot</string>
                 </property>
                </widget>
               </item>
@@ -2012,6 +2848,14 @@ font-weight: bold;</string>
     </widget>
    </item>
   </layout>
+  <action name="actionSetFocus_anim">
+   <property name="text">
+    <string>setFocus_anim</string>
+   </property>
+   <property name="shortcut">
+    <string>Alt+A</string>
+   </property>
+  </action>
  </widget>
  <customwidgets>
   <customwidget>
@@ -2024,7 +2868,60 @@ font-weight: bold;</string>
    <extends>QComboBox</extends>
    <header>qshot.qgrid.gridCombo</header>
   </customwidget>
+  <customwidget>
+   <class>FilmStripButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.qt.widgets.filmstrip</header>
+  </customwidget>
+  <customwidget>
+   <class>CompletionTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>LineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
  </customwidgets>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>comboBox</sender>
+   <signal>currentIndexChanged(int)</signal>
+   <receiver>f_sm_puppet</receiver>
+   <slot>setFocus()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>415</x>
+     <y>713</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>295</x>
+     <y>671</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>f_location</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>f_sm_set</receiver>
+   <slot>setFocus()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>91</x>
+     <y>514</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>91</x>
+     <y>438</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

@@ -32,10 +32,6 @@ sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout
 exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
 
 sqlalchemy.exc.InvalidRequestError: This transaction is inactive
-
-ONLY SEEN ONCE< oviDrop card view
-sqlalchemy.orm.exc.DetachedInstanceError: Instance <Asset at 0x8b9c050> is not bound to a Session; attribute refresh operation cannot proceed
-
 '''
 
 import sqlalchemy
@@ -78,44 +74,29 @@ from sqlalchemy.engine.default import DefaultDialect
 _DO_EXECUTE_ORIG = DefaultDialect.do_execute
 _DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
 
-ECHO = False#'jj' in __file__
+ECHO = False
 QUERIES = (None, [])['jj' in __file__]
 QUERY_CALLBACK = None
-from qshot.lib.error_handling import ERROR
 
 def do_execute(self, cursor, statement, parameters, context=None):
 	try:
 		statement_str = statement % parameters
-	except Exception as err:
-		statement_str = str(err)
-
-	if ECHO:
-		try:
+		if ECHO:
 			print '\n', statement_str
-		except:
-			pass
+	except:
+		statement_str = 'TypeError: not all arguments converted during string formatting'
+
 	result = cursor.execute(statement, parameters)
-	"""
-			try:
-			result = cursor.execute(statement, parameters)
-		except Exception as err:
-			if config.HANDLE_ERRORS:
-				ERROR(err, message='Sql query error:\n'+statement_str)
-			else:
-				raise(err)
-	"""
 
 	if QUERY_CALLBACK is not None:
 		QUERY_CALLBACK(statement_str, statement, parameters, result)
 
 	if QUERIES is not None:
-		QUERIES.append((statement_str, statement, parameters))
+		QUERIES.append((statement_str, statement, parameters, result))
 
+# maybe dont need this?
 def do_executemany(self, cursor, statement, parameters, context=None):
-	try:
-		statement_str = statement % parameters
-	except Exception as err:
-		statement_str = err
+	statement_str = statement % parameters
 
 	if ECHO:
 		try:
@@ -123,15 +104,6 @@ def do_executemany(self, cursor, statement, parameters, context=None):
 		except:
 			pass
 	result = cursor.execute(statement, parameters)
-	"""
-		try:
-		result = cursor.execute(statement, parameters)
-	except Exception as err:
-		if config.HANDLE_ERRORS:
-			ERROR(err, message='Sql query error:\n'+statement_str)
-		else:
-			raise(err)
-	"""
 
 	if QUERY_CALLBACK is not None:
 		QUERY_CALLBACK(statement_str, statement, parameters, result)
@@ -146,9 +118,10 @@ def override_queries(state):
 	else:
 		DefaultDialect.do_execute = _DO_EXECUTE_ORIG
 		DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
-
+"""
 if 'jj' in __file__:
 	override_queries(True)
+"""
 
 # ------------------------------------------------------------------------------
 
@@ -168,12 +141,12 @@ def setup_database(database = config.DATABASE,
                    in_memory = config.IN_MEMORY,
                    dbpath = config.SQLITE_PATH,
                    echo = True,
-                   create_all = True,
+                   create = True,
                    test_db = False):
 
 	import qshot.sql.model
 	session = init(database, in_memory, dbpath, echo,
-	               create_all, test_db)
+	               create, test_db)
 	return session
 
 
@@ -181,9 +154,8 @@ def setup_database(database = config.DATABASE,
 def init(database = config.DATABASE,
          in_memory = config.IN_MEMORY,
          dbpath = config.SQLITE_PATH,
-         scoped = False,
          echo = False,
-         create_all = False,
+         create = False,
          test_db = False,
          event_logging = True):
 
@@ -193,10 +165,10 @@ def init(database = config.DATABASE,
 		if in_memory:
 			# broken
 			engine = sqlalchemy.create_engine('sqlite:///:memory:')
-			create_all = True
+			create = True
 		else:
+			create = True#not os.path.exists(dbpath)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
-			create_all = True #not os.path.exists(dbpath)
 			#if not os.path.exists(dbpath):
 			#	create = True # create .db file with all tables if it doesnt exist
 
@@ -207,13 +179,11 @@ def init(database = config.DATABASE,
 		elif 'qshot%s'%DB_NUM not in mysql_url:
 			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
 		# +'?charset=utf8'
-		pool_recycle = None#[25200, 60]['jj' in __file__]
 		engine = sqlalchemy.create_engine(mysql_url+CHARSET,
 		                                  echo=echo,
-		                                  convert_unicode=True,
-		                                  pool_recycle=pool_recycle)
+		                                  convert_unicode=True)
 
-	if create_all:
+	if create:
 		# todo: check if table exists
 		tm = time.time()
 		import qshot.sql.base as _base
@@ -221,13 +191,8 @@ def init(database = config.DATABASE,
 		print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
-	session_factory = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
-	if scoped:
-		#session_factory = sessionmaker(bind=some_engine)
-		session = sqlalchemy.orm.scoped_session(session_factory)
-	else:
-		#session_factory = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
-		session = session_factory()
+	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
+	session = sessionmaker()
 
 	if event_logging:
 		#sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
@@ -278,11 +243,12 @@ EVENTLOG_SESSION = init(event_logging=False)
 
 if __name__=='__main__':
 	setup_database()
-	#import qshot.sql._unittests.test_timetracking as test_timetracking
-	#test_timetracking.test1()
-	#test_main.test2()
-	import qshot.sql.model as m
-	query = m.Project.query().filter(m.Project.id==324)
-	query = query.options(m.sq.orm.joinedload('users'))
-	entity = query.one()
-	entity
+
+	import 	qshot.sql.model as m
+	pr = m.Project('test')
+	s = m.Shot('test', project=pr)
+	a = m.Asset('test', project=pr)
+	s.assets = [a]
+	s.add_to_session()
+	s.commit()
+	s

@@ -65,6 +65,7 @@ class SideBar(sidebar.SideBar):
 		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()
 		if self._projectname and self._projectname not in prj_w_subtypes:
 			acc['asset_subtype'].hide()
+		acc['asset_subtype'].setCollapsed(True)
 
 ##		for box in self.boxes.values():
 ##			box.changed.connect(lambda x: self.sidebar_filters_changed.emit())

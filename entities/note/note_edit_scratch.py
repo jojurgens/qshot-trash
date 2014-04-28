@@ -10,6 +10,7 @@ import qshot.qt.icons as qicons
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
+import qshot.config as CONFIG
 Note, Reply = m.Note, m.Reply
 
 import qshot.qt.qthelpers as qth
@@ -231,7 +232,8 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.gui.f_content.show()
 	self.gui.f_subject.show()
 
-	QtGui.QApplication.processEvents()
+	if CONFIG.process_events:
+		QtGui.QApplication.processEvents() #
 	self.gui.f_content._autoFitHeight = True # wtf
 	self.gui.f_content.fitHeight()
 	self.gui.f_content.blockSignals(False)
@@ -542,7 +544,8 @@ def add_reply(self):
 	scroll = self.verticalScrollBar()
 	self.gui.add_reply_textedit.setPlainText('')
 	#scroll.setValue(2222)
-	QtGui.QApplication.processEvents()
+	if CONFIG.process_events:
+		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 
 
@@ -565,7 +568,8 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
-	QtGui.QApplication.processEvents()
+	if CONFIG.process_events:
+		QtGui.QApplication.processEvents() #
 	scroll.setSliderPosition(scroll.maximum())
 
 def DATA_save_reply(note_id, reply_text):

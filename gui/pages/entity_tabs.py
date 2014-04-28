@@ -16,6 +16,7 @@ import qshot.qt.icons as qicons
 import qshot.qt.widgets.stateful
 import qshot.loggers
 from qshot.config2 import look
+import qshot.config as CONFIG
 
 _LOGNAME = 'qgui.entity_tabs'
 
@@ -109,6 +110,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 class EntityTabWidget(TearOffableTabWidget):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
+	__critical  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
 	def __init__(self, parent, SUBTAB_ARGS):
 
@@ -146,10 +148,14 @@ class EntityTabWidget(TearOffableTabWidget):
 		ADD_TAB = self.addTab
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task'):
+			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
 			            qicons.filetypes.folders.folder_grey.getQIcon(),
 			            "File Browser")
+			print (''*80) + 'LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4)
+			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
+			self
 
 		# todo: only import/load entity tabs when tab first shown
 		if page_type in ('Shot', 'Task'):
@@ -209,9 +215,10 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def clear(self):
-		self.__debug('')
+		self.__debug('EntityTabWidget.clear() start')
 		for tab in self.tabs.values():
 			tab.clear()
+		self.__debug('EntityTabWidget.clear() done')
 
 	def _on_current_changed(self, *x):
 		if self._last_load_data:
@@ -457,8 +464,12 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 
 	def clear(self):
+		self.__debug('clear %s'%self._WIDGETNAMEX)
 		self.content.views().clear()
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			self.__debug('%s > processEvents start'%self._WIDGETNAMEX)
+			QtGui.QApplication.processEvents() #
+			self.__debug('%s > processEvents done'%self._WIDGETNAMEX)
 
 
 # dont need this class

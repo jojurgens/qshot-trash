@@ -31,7 +31,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
-	step      = sq.Column(sq.String(8))
+	step      = sq.Column(sq.String(16))
 	master    = sq.Column(sq.Boolean)
 	layer     = sq.Column(sq.String(64), nullable=True)
 	status    = sq.Column(sq.String(16))

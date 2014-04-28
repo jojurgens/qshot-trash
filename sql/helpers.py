@@ -8,7 +8,7 @@ from qshot.sql import whore
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None):
+            print_query=False, print_timing=False, session=None, caller=''):
 	#print 'EXECUTE',locals()
 	tm = time.time()
 	from qshot.sql.session import SESSION, init
@@ -29,7 +29,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	query_start = query_str.lower().strip().split(' ')[0]
 
-	if query_start not in ('update','insert'):
+	if query_start not in ('update','insert','delete'):
 		if as_dict:
 			data = []
 			for row in result.fetchall():
@@ -37,7 +37,12 @@ def execute(query_str, as_dict=True, scoped_session=False,
 			result = data
 
 	if print_query:
-		print query_str
+		if caller:
+			print caller, round(time.time()-tm, 3), '-', query_str
+		else:
+			print query_str
+	else:
+		query_start
 
 	if print_timing:
 		print 'executed query in %s seconds; found %i records' \
@@ -59,6 +64,16 @@ def setup_many_to_many(First, Second,
                        join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
                        prnt=False):
+	"""Set up a many to many relationship. ::
+
+	    >>> from qshot.model import Shot, Asset
+		>>> setup_many_to_many(Shot, Asset, lazy='select')
+		Table('x_Shot_Asset',
+			  MetaData(bind=None),
+			  Column('Shot_id', Integer(), ForeignKey('Shot.id'), table=<x_Shot_Asset>),
+			  Column('Asset_id', Integer(), ForeignKey('Asset.id'), table=<x_Shot_Asset>),
+			  schema=None)
+		"""
 	from sqlalchemy import Table, Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	from qshot.sql.base import DeclarativeBase
@@ -84,20 +99,28 @@ def setup_many_to_many(First, Second,
 
 	secondary_table_name = secondary_table_name or 'x_%s_%s' % (first_name, second_name)
 
+	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
+	        % (First.__tablename__, second_attr, second_name, first_attr))
+
 	if prnt:
-		print '''setattr({First}, {second_attr},
-	relationship({second_name},
-	             back_populates = {first_attr},
-	             secondary = {secondary_table_name},
-	             post_update = True,
-	             lazy = {lazy_first}))'''.format(**locals())
+		print '''setattr({first_name}, '{second_attr}',
+		    relationship({second_name},
+	                     back_populates = '{first_attr}',
+	                     secondary = '{secondary_table_name}',
+	                     post_update = True,
+	                     lazy = '{lazy_first}',
+	                     doc = '{doc}'))'''.format(**locals())
 
 	setattr(First, second_attr,
 		    relationship(second_name,
 		                 back_populates = first_attr,
 		                 secondary = secondary_table_name,
 		                 post_update = True,
-		                 lazy = lazy_first))
+		                 lazy = lazy_first,
+	                     doc = doc))
+	#getattr(First, second_attr).HELP = \
+	#    ('Many to many relationship between %s.%s and %s.%s'\
+	#    % (First.__tablename__, second_attr, second_name, first_attr))
 
 
 	if prnt:
@@ -108,12 +131,15 @@ def setup_many_to_many(First, Second,
 	             secondary = {secondary_table_name},
 	             lazy = {lazy_second}))'''.format(**locals())
 
+	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
+	       % (Second.__tablename__, first_attr, first_name, second_attr))
 	setattr(Second, first_attr,
 		    relationship(first_name,
 		                 back_populates = second_attr,
 		                 extension = events.AttributeExtension_ManyToMany(),
 		                 secondary = secondary_table_name,
-		                 lazy = lazy_second))
+		                 lazy = lazy_second,
+	                     doc = doc))
 	if join_table:
 		return join_table
 	else:
@@ -124,7 +150,19 @@ def setup_many_to_many(First, Second,
 
 
 
-def setup_one_to_many(Sequence, Shot):
+def setup_one_to_many(one, many):
+	"""Set up a one to many relationship.
+
+	For example: ::
+
+	  setup_one_to_many(Sequence, Shot)
+
+	...will create a ``sequence_id`` column on the Shot table. Sequence will have
+	a *shots* attribute (returns list), and Shot will have a *sequence* attribute
+	(returns single sequence)"""
+
+	Sequence, Shot = one, many
+
 	from sqlalchemy import Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	import qshot.sql.events as _events
@@ -136,26 +174,23 @@ def setup_one_to_many(Sequence, Shot):
 	one_plural  = '%ss' % one_lower
 	many_plural = '%ss' % many_name.lower()
 
+	doc = 'Many to one: ``%s.%s`` - ``%s.%s``' \
+	    % (many_name, one_lower, one_name, many_plural)
 	setattr(Shot, one_lower+'_id',
 		    Column(one_lower+'_id', Integer,
 		           ForeignKey(one_name+'.id', use_alter=True,
 		                      name='%s_%s_ik'%(many_name, one_name))))
+	getattr(Shot, one_lower+'_id').__doc__ = doc
+
+	doc = 'One to many: ``%s.%s`` - ``%s.%s``' \
+	    % (one_name, many_plural, many_name, one_lower)
 	setattr(Shot, one_lower,
 		    relationship(one_name,
 		                 primaryjoin='{many_name}.{one_lower}_id=={one_name}.id'.format(**locals()),
 		                 extension = _events.ChildrenAttributeExtension(),
 		                 post_update=True, uselist=False , backref = many_plural))
-	Sequence
+	getattr(Shot, one_lower).__doc__ = doc
 
-
-def Shot_Sequence(Shot, Sequence):
-	Shot.sequence_id = Column('sequence_id', Integer,
-		                      ForeignKey('Sequence.id', use_alter=True,
-		                                 name='shot_sequence_idik'))
-
-	Shot.sequence = relationship('Sequence', primaryjoin='Shot.sequence_id==Sequence.id',
-		                         extension = _events.ChildrenAttributeExtension(),
-		                         post_update=True, uselist=False , backref = 'shots')
 
 
 import logging, logging.handlers
@@ -165,10 +200,21 @@ def format_query(statement, bind=None):
 	"""
 	http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query
 
-	print a query, with values filled in
-	for debugging purposes *only*
-	for security, you should always separate queries from their values
-	please also note that this function is quite slow
+	Prints a nicely formatted query, with values inserted into the query statement.
+
+	This function is quite slow, so don't use it in production code!
+
+		>>> from qshot.sql.model import Project
+		>>> query = Project.query().filter(Project.code=='big_buck_bunny')
+		>>> print query
+		SELECT "Project".id AS "Project_id", "Project".code AS "Project_code",  (...)
+		FROM "Project"  WHERE ("Project".retired != :retired_1 OR "Project".retired IS NULL) AND "Project".code = :code_1
+		...
+		>>> print format_query(query)
+		SELECT `Project`.id, `Project`.code, `Project`.created_by_str,  (...)
+		FROM `Project`
+		WHERE (`Project`.retired != 1 OR `Project`.retired IS NULL)
+			AND `Project`.code = 'big_buck_bunny'
 	"""
 
 	class SwallowStdOut(object):
@@ -256,6 +302,7 @@ def format_query(statement, bind=None):
 
 
 def print_query(statement, bind=None):
+	"""Prints the result of ``format_query()``"""
 	print format_query(statement, bind=bind)
 
 

@@ -2,11 +2,13 @@ import qshot.sql.model as m
 from qshot import Path
 if __name__=='__main__':
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-	                    m.Shot.seqname=='q015.5',
+	                    m.Shot.seqname=='q002.5',
 	                    joinedload='versions')
 	# WHER JOIN VERSIONS.step != animatic
 
 	for s in shots:
+		if s.audio!='-1':
+			continue
 		audio_file = "N:/knutsen/editorial/sequences/%s/audio/%s_v00%i.wav" % (s.seqname,s.seqname,5)
 		if not Path(audio_file).exists():
 			audio_file = "N:/knutsen/editorial/sequences/%s/audio/%s_v00%i.wav" % (s.seqname,s.seqname,4)
@@ -20,10 +22,10 @@ if __name__=='__main__':
 		if s.code=='q005.0_s004.0':
 			continue
 		#for fuck in ('q015.5_s010.0',):
-##		if s.code in ('q015.5_s010.0','q015.5_s011.0','q015.5_s012.0','q015.5_s013.0','q015.5_s014.0','q015.5_s015.0',):
-##			audio_file = "N:/knutsen/editorial/sequences/q015.5/audio/%s_v001.wav" % s.code
-##			s.audio_offset = 0
-##			s.audio = audio_file
+		if s.code in ('q015.5_s010.0','q015.5_s011.0','q015.5_s012.0','q015.5_s013.0','q015.5_s014.0','q015.5_s015.0',):
+			audio_file = "N:/knutsen/editorial/sequences/q015.5/audio/%s_v001.wav" % s.code
+			s.audio_offset = 0
+			s.audio = audio_file
 
 ##				for v in s.versions:
 ##					v.audio = audio_file
@@ -33,6 +35,7 @@ if __name__=='__main__':
 
 			if s.audio != audio_file:
 				print 'CHANGE', s.audio, '>', audio_file
+				s.audio = audio_file
 			if s.audio_offset != s.edit_in:
 				print 'CHANGE', s, s.audio_offset,  s.edit_in
 			s.audio_offset = s.edit_in

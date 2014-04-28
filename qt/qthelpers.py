@@ -191,6 +191,9 @@ def setValue(widget, value, blockSignals=False):#, errors='strict'):
 	elif isinstance(widget, QtGui.QPlainTextEdit):
 		widget.setPlainText(to_str(value))
 
+	elif isinstance(widget, QtGui.QTextEdit):
+		widget.setText(to_str(value))
+
 	elif isinstance(widget, QtGui.QComboBox):
 		if isinstance(value, int):
 			widget.setCurrentIndex(value)

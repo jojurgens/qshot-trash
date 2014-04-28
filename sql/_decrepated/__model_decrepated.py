@@ -208,3 +208,113 @@ x_Shot_Version = Table("x_Shot_Version", _base.DeclarativeBase.metadata,
                        sq.Column("Version_id", sq.Integer, sq.ForeignKey("Version.id"))
 )
 """
+
+
+class __HARVEST:
+
+
+		def seconds_worked(self, *filters):
+			WorkEntry.query().filter(WorkEntry.project==self).filter(*filters).all()
+			query = WorkEntry.session.query(
+				                sq.func.sum(WorkEntry.seconds).label('sum')
+				                ).filter(WorkEntry.project==self)
+			if filters:
+				query = query.filter(*filters)
+			sum = query.one().sum
+			if sum is None:
+				return 0
+			return sum
+
+		def days_worked(self, *filters):
+			seconds = float(self.seconds_worked(*filters))
+			return round((seconds / 60.0 / 60 / 24), 1)
+		# ------------------------------------------------------------------------------
+		# ------------------------------------------------------------------------------
+
+		class WorkDay(EntityBase, DeclarativeBase):
+			__tablename__ =  whore('WorkDay')
+
+			date     = sq.Column(sq.Date, nullable=False)
+			username = sq.Column(sq.Unicode(64), nullable=True)
+
+			def __init__(self, date=None, user=None, **kwargs):
+				kwargs['code'] = '%s/%s' % (user.code, date)
+				super(WorkDay, self).__init__(date=date, user=user, **kwargs)
+
+
+
+		class WorkEntry(EntityBase, DeclarativeBase):
+			__tablename__ =  whore('WorkEntry')
+
+			date         = sq.Column(sq.Date, nullable=True)
+			projectname  = sq.Column(sq.Unicode(64), nullable=True)
+			client       = sq.Column(sq.Unicode(64), nullable=True)
+			taskname     = sq.Column(sq.Unicode(64), nullable=True)
+			seconds      = sq.Column(sq.Integer)
+			seconds_without_timer = sq.Column(sq.Integer)
+			harvest_id   = sq.Column(sq.Integer)
+			username     = sq.Column(sq.Unicode(64), nullable=True)
+			timetracker_id = sq.Column(sq.Integer)
+
+			def __init__(self, date=None, project=None, user=None, **kwargs):
+				projectname = kwargs.pop('projectname', None) \
+				    or (project and project.code or '')
+				username = kwargs.pop('username', None) \
+				    or (user and user.code or '')
+				code = '%s/%s/%s' % (projectname, username, date)
+				super(WorkEntry, self).__init__(code=code,
+				                               date=date,
+				                               project=project,
+				                               projectname=projectname,
+				                               user=user,
+				                               username=username,
+				                               **kwargs)
+
+		"""
+		WorkDay.work = sq.orm.relationship('WorkEntry', back_populates='day', lazy='subquery')
+		WorkEntry.day_id = sq.Column(sq.Integer, sq.ForeignKey('WorkDay.id'))
+		WorkEntry.day    = sq.orm.relationship('WorkDay',
+		                                  #primaryjoin='WorkEntry.user_id==User.id',
+		                                  back_populates='work',
+		                                  lazy='subquery')
+
+		# ------------------------------------
+
+		# WorkEntry < > Project
+		# Note: Project only relates to WorkEntry, not WorkDay, since you may work on
+		# several projects in one day
+
+
+		Project.work = sq.orm.relationship('WorkEntry',
+		                                  primaryjoin='WorkEntry.project_id==project.id',
+		                                  back_populates='Project')
+
+		WorkEntry.project_id = sq.Column(sq.Integer, sq.ForeignKey('project.id'))
+		WorkEntry.project    = sq.orm.relationship('Project',
+		                                  primaryjoin='WorkEntry.project_id==project.id',
+		                                  back_populates='work',
+		                                  lazy='subquery')
+
+		# ------------------------------------# user relations
+
+		# WorkEntry < > User
+		User.work = sq.orm.relationship('WorkEntry',
+		                                primaryjoin='WorkEntry.user_id==User.id',
+		                                back_populates='User')
+
+		WorkEntry.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
+		WorkEntry.user    = sq.orm.relationship('User',
+		                                        primaryjoin='WorkEntry.user_id==User.id',
+		                                        back_populates='work',
+		                                        lazy='subquery')
+
+		# WorkDay < > User
+		User.WorkDays = sq.orm.relationship('WorkDay',
+		                                    primaryjoin='WorkDay.user_id==User.id',
+		                                    back_populates='User')
+		WorkDay.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
+		WorkDay.user    = sq.orm.relationship('User',
+		                                      primaryjoin='WorkDay.user_id==User.id',
+		                                      back_populates='WorkDays',
+		                                      lazy='subquery')
+		"""

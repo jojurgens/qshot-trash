@@ -76,6 +76,7 @@ class EventLog(DeclarativeBase):
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
+			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
 
 		if not hasattr(cls._SESSION, '_shotgun_sync'):
@@ -174,7 +175,7 @@ def before_insert(mapper, connection, target):
 
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
-		raise RequiredFieldMissing("%s: 'code' not set" % target)
+		print RequiredFieldMissing("%s: 'code' not set" % target)
 
 	if 'project_id' in columnnames and not target.__tablename__=='Project'\
 	   and not target.project_id\

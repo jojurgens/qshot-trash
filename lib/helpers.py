@@ -354,9 +354,9 @@ class TimeFloat(float):
 
 def time_ago(when, suffix='ago', shitFuck_on_one=True):
 	"""
-	Get a datetime object or a int() Epoch timestamp and return a
-	pretty string like 'an hour ago', 'Yesterday', '3 months ago',
-	'just now', etc
+	Get a datetime object or an Epoch timestamp and return a
+	pretty string like *'an hour ago', 'Yesterday', '3 months ago',
+	'just now'*, etc
 
 	Adapted from http://stackoverflow.com/questions/1551382/python-user-friendly-time-format
 	"""
@@ -466,8 +466,7 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	'''
-	Convert a float representing seconds to string.
-	For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
+	Convert a float representing seconds to string. ::
 
 	  >>> sec2str(5000)
 	  '1 hours, 23 minutes, 20 seconds'
@@ -475,6 +474,8 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	  '1 hr, 23 min, 20 sec'
 	  >>> sec2str(5000, pretty=False)
 	  '01:23:20'
+	'''
+	'''
 
 	This is the same as: ::
 
@@ -549,9 +550,8 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 
 def wordwrap(text, width):
 	"""
-	A word-wrap function that preserves existing line breaks
-	and most spaces in the text. Expects that existing line
-	breaks are posix newlines (\n).
+	A word-wrap function that preserves existing line breaks and most spaces in
+	the text. Expects that existing line breaks are posix newlines (\n).
 
 	http://code.activestate.com/recipes/148061/
 	"""
@@ -563,6 +563,7 @@ def wordwrap(text, width):
 		           word),
 		          text.split(' ')
 		          )
+
 
 def assert_raises(exception, function, *args, **kw):
 	"""Assert that calling ``function`` with given arguments results in the

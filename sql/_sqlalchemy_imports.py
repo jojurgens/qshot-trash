@@ -1,3 +1,7 @@
+import sys
+if 'jj' in __file__:
+	sys.path.insert(0, r'C:\qvisten_pipeline\python\site-packages')
+import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
 from sqlalchemy import Column, Integer, Float, String, Unicode, Text, Boolean
 from sqlalchemy import Date, DateTime, PickleType, ForeignKey

@@ -1,37 +1,4 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
-'''
-todo: encoding error, sintel description Charges towards SM and her weapon swings down – SM catches it bluntly with his bare hand.
-'''
-
-
-
-"""
-SELECT sg AS id, `code`, project_type AS "Project Type", technique, `status`, agency FROM project WHERE sg IS NOT NULL ORDER BY CODE
-SELECT sg AS id, `code`,   technique, `status`, `client`, agency FROM project WHERE sg IS NOT NULL ORDER BY CODE
-SELECT sg AS id, description FROM project WHERE sg IS NOT NULL ORDER BY CODE
-SELECT sg AS id, YEAR FROM project WHERE sg IS NOT NULL AND YEAR IS NOT NULL ORDER BY CODE
-
-SELECT sg AS id, path_root AS "Path Root", path_online AS "Path Online", path_movie AS "Path Movie" FROM project  WHERE sg IS NOT NULL   ORDER BY project_type, CODE
-
-SELECT sg AS id, `crew_director` AS director FROM project  WHERE sg IS NOT NULL    AND crew_director IS NOT NULL   AND crew_director  != ''   ORDER BY project_type, CODE
-SELECT  sg AS id, `crew_art_director` AS "Art Director" FROM project  WHERE sg IS NOT NULL    AND crew_art_director IS NOT NULL   AND crew_art_director  != ''   ORDER BY project_type, CODE
-SELECT  sg AS id, `crew_production_manager` AS "Production Manager" FROM project  WHERE sg IS NOT NULL    AND crew_production_manager IS NOT NULL   AND crew_production_manager  != ''   ORDER BY project_type, CODE
-
-
-UPDATE project SET path_root = REPLACE(path_root, '\\', '/');
-UPDATE project SET path_online = REPLACE(path_online, '\\', '/');
-UPDATE project SET path_movie = REPLACE(path_movie, '\\', '/');
-
-WHERE your_field LIKE '%articles/updates/%'
-
-SELECT * FROM project WHERE `name` LIKE '%fara%' OR id=768
-SELECT * FROM project WHERE `code` LIKE '%knerten1%'
-
-
-SELECT `type`, COUNT(`type`) AS count_type FROM Asset WHERE projectname='big_buck_bunny' GROUP BY `type`
-SELECT `subtype`, COUNT(`subtype`) AS count_subtype FROM Asset WHERE projectname='big_buck_bunny' GROUP BY `subtype`
-"""
 
 SYNC_BUNNY_TASKS = True
 
@@ -249,7 +216,7 @@ class Entities(object):
 		if task_entity_type:
 			filters.append(['entity', 'type_is', task_entity_type])
 
-		# TODO: limit to SHot
+		# TODO: limit to Shot
 		entities = entity_class.find(filters=filters, fields=fields, exclude_omt=False)
 		self.sg_entities[entity_type] = dict((e.id,e) for e in entities)
 
@@ -487,12 +454,10 @@ class ShotgunSync(object):
 		else:
 			self._set_value(entity_type, sg_entity, sg_field, db_entity, db_field)
 
-
-
 	# --------------------------------------------------------------------------
 
-	def query(self, *piss):
-		return self.session.query(*piss)
+	def query(self, *args):
+		return self.session.query(*args)
 
 
 	def create_entity(self, entity_type, sg_entity):#code, project, sg_id, db_entitylist):
@@ -661,7 +626,7 @@ class ShotgunSync(object):
 			return
 
 		if sg_key=='created_by' and sg_entity.created_by:
-			#value = u'Shotgun/%s' % unicode_hackshit(sg_entity.created_by['name'])
+			#value = u'Shotgun/%s' % __unicode_hack(sg_entity.created_by['name'])
 			value = u'Shotgun/%s' % sg_entity.created_by['name']
 
 			if db_entity.created_by_str != value:
@@ -754,7 +719,7 @@ class SyncTasks(ShotgunSync):
 			                      % (db_entity, db_key))
 		else:
 			if NAGGY1:self.__debug('  set %s.%s = %s' \
-			                      % (db_entity, db_key, unicode_hackshit(value)))
+			                      % (db_entity, db_key, __unicode_hack(value)))
 			setattr(db_entity, db_key, value)
 
 
@@ -846,7 +811,7 @@ class SyncTasks(ShotgunSync):
 	       and sg_entity['entity']['type'] in ('Project', 'Asset', 'Sequence', 'Scene', 'Shot')
 
 
-def unicode_hackshit(value):
+def __unicode_hack(value):
 	try:
 		value = str(value)
 	except:
@@ -879,156 +844,23 @@ def set_shotlength():
 	SESSION.commit()
 	sg_shots.commit()
 
-
-def diff_entities(entity_type, fields=None):
-	entities = Entities()
-	fields = entities._fields.get(entity_type)
-
-	sg_projects = entities.get_from_shotgun(entity_type)
-	db_projects = entities.get_from_qshot(entity_type)
-
-	MISMATCH = []
-
-	print 'id\tKEY'
-	for sg_id, db_entity in db_projects.items():
-		sg_entity = sg_projects.get(sg_id)
-		if not sg_entity:
-			try:
-				print 'DB ONLY', db_entity
-				continue
-			except:
-				print 'DB ONLY', '<%s, %s, %s>' \
-			       % (entity_type, unicode_hackshit(db_entity.code), int(db_entity.id))
-		if hasattr(sg_entity, 'db_id'):
-			if db_entity.id != sg_entity['db_id']:
-				print 'MISSS', db_entity.__repr__(), db_entity.id, sg_entity['db_id']
-
-		for k in fields:
-			if entity_type=='Project' and k=='description' and db_entity.id==770:
-				continue
-##			elif k=='description':
-##				if db_entity.descrription.replace('\\\\','\\')==
-
-			if isinstance(k, basestring):
-				sg_key = db_key = k
-			else:
-				sg_key, db_key = k
-
-			if sg_key not in sg_entity.data.keys():
-				sg_key = 'sg_'+sg_key
-			if sg_key not in sg_entity.data.keys():
-				raise AttributeError(sg_key)
-
-			if sg_key in ('sg_db_id', 'users', 'tag_list', 'sg_year',
-			              'created_by', 'created_at', 'updated_at'):#,
-				#'sg_director', 'sg_art_director', 'sg_project_manager'):
-				continue
-			if entity_type=='Project':
-				_check_crew(sg_entity, db_entity, 'director', 'crew_director')
-				_check_crew(sg_entity, db_entity, 'art_director', 'crew_art_director')
-				_check_crew(sg_entity, db_entity, 'project_manager', 'crew_production_manager')
-			continue
-
-			if sg_key=='tag_list':
-				continue
-
-			if not equal(sg_entity[sg_key], db_entity[db_key]):
-				MISMATCH.append([(sg_entity, sg_key, sg_entity[sg_key]),
-				                 (db_entity, db_key, db_entity[db_key])])
-				try:
-					sg_value = sg_entity[sg_key]
-					if sg_value is None:
-						sg_value = ''
-					db_value = db_entity[db_key]
-					if db_value is None:
-						db_value = ''
-					if isinstance(sg_value, (int,float)):
-						sg_value = str(sg_value)
-						db_value = str(db_value)
-					#prinxt u'%s\t%s' % (db_entity.sg, db_value)
-					print unicode(db_entity).ljust(50), db_key.ljust(12), u'sg: {0} / db:{1}'\
-					      .format(unicode(sg_value).ljust(50), db_value)
-				except UnicodeEncodeError:
-					pass
-					print 'UNICODE FAIL', db_entity, db_key, (sg_entity[sg_key], db_entity[db_key])
-				except:
-					print 'FUCKING ERROR', sg_entity, db_entity
-
-	sg_projects
-
-def _check_crew(sg_entity, db_entity, sg_key, db_key):
-	if db_key in ('crew_director', 'crew_art_director', 'crew_production_manager'):
-		if sg_entity[sg_key]or db_entity[db_key]:
-			sg_names = ', '.join([x['name'] for x in sg_entity[sg_key]])
-			if sg_names!=db_entity[db_key]:
-				print '\nMISMATCH',db_key
-				print 'sg:', sg_entity[sg_key]
-				print 'db:', db_entity[db_key]
-				print
-
-def equal(sg_value, db_value):
-	print sg_value, db_value
-
-	if not sg_value and not db_value:
-		return True
-	elif not sg_value or not db_value:
-		return False
-	if isinstance(sg_value, dict):
-		return sg_value['id'] == db_value.sg
-
-	if isinstance(sg_value, (dt.date, dt.datetime)) \
-       or isinstance(db_value, (dt.date, dt.datetime)):
-		# hacky: can't compare offset-naive and offset-aware datetimes
-		if isinstance(sg_value, (dt.date, dt.datetime)):
-			sg_value = sg_value.strftime('%Y-%m-%d %H.%M.%S').replace(' 00.00.00','')
-		if db_value:
-			db_value = db_value.strftime('%Y-%m-%d %H.%M.%S').replace(' 00.00.00','')
-
-		return sg_value == db_value
-
-	elif isinstance(sg_value, list) and isinstance(db_value, list):
-		sg_ids = [e['id'] for e in sg_value]
-		db_sgs = [e.sg for e in db_value]
-		return sorted(sg_ids) == sorted(db_sgs)
-
-	elif isinstance(sg_value, dict) and isinstance(db_value, list):
-		sg_ids = [e['id'] for e in sg_value]
-		db_sgs = [e.sg for e in db_value]
-		return sorted(sg_ids) == sorted(db_sgs)
-
-	elif sg_value==[] and db_value is None:
-		return True
-
-	else:
-		return sg_value == db_value
+# decrepated diff_entities() here; it was dirty
 
 
 if __name__=='__main__':
-	diff_entities('Project')
-	#diff_entities('User')
-	#diff_entities('Asset')
-	#users = [u.extract() for u in m.User.find()]
-	#assets = [u.extract() for u in m.Asset.find(m.Asset.projectname=='big_buck_bunny')]
-
 	sync = ShotgunSync()#'big_buck_bunny')#, seqname='q002.0'
 	sync.SYNC('Project')
-##	sync = ShotgunSync('knutsen_animatic')#'big_buck_bunny')#, seqname='q002.0'
 	sync.SYNC('Asset')
-
 	sync.SYNC('User')
-##	sync.SYNC('Shot')
-	#sync.SYNC('Task')
-	#sync.SYNC('User') # updated_at FIX
-	#sync.SYNC('Sequence')
-##	sync.SYNC('Shot')
+	sync.SYNC('Shot')
+	sync.SYNC('Task')
+	sync.SYNC('User')
+	sync.SYNC('Sequence')
+	sync.SYNC('Shot')
 	sync.SYNC('Asset')
-	#sync.SYNC('Task')#, task_entity_type='Shot')
-	sync
-
-	#sync.SYNC('Task')
-
+	sync.SYNC('Task')
 
 
 '''
-Create failed for entity type [Asset]: PG::Error: ERROR: current transaction is aborted, commands ignored until end of transaction block : SELECT * FROM projects WHERE (projects."uuid" = '19448910-e438-11e0-aeff-00259000559e') LIMIT 1
+todo: encoding error, sintel description Charges towards SM and her weapon swings down – SM catches it bluntly with his bare hand.
 '''

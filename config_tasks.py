@@ -17,10 +17,6 @@ class Status(sdict):
 
 		self.code = code
 		self.name = name
-##		icon = get_step_icon(code)
-##		if icon:
-##			self.icon = icon
-##		else:
 		if code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		elif code=='view':
@@ -31,8 +27,6 @@ class Status(sdict):
 			self.icon = _qicons.shotgun.omt
 		elif code=='vwd':
 			self.icon = _qicons.qshot.green_check12
-		#elif code=='action_pose':
-		#	self.name = 'Action Pose'
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -116,8 +110,7 @@ STATUSES = Statuses()
 class GalleryStatuses(Statuses):
 	_statuses = [
 		('rev',  'To Approval'),
-	    ('view', 'View'),
-	    ('vwd',  'Viewed'),
+		('vwd',  'Viewed'),
 		('apr',  'Approved'),
 		('rej',  'Rejected'),
 		('ign',  'Ignore'),
@@ -203,9 +196,10 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic1',),
+                Shot = ('animatic2',),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
-                         'action_pose', 'model', 'block_out', 'sendoff', 'pedri', 'john_wright', 'semafor')
+                         'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
+                         'john_wright', 'semafor')
                 ),
             status = _solan_task_statuses_2
         ),
@@ -266,10 +260,10 @@ del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defa
 def get_step_icon(step): # decrepate this
 	import qshot.icons as qicons
 	icons = {
-	    'animatic': qicons.tasks.layout_12,
-	    'animatic1': qicons.tasks.layout_12,
-	    'animatic2': qicons.tasks.layout_12,
-	    'animatic3': qicons.tasks.layout_12,
+	    'animatic': qicons.qshot.cut,
+	    'animatic1': qicons.qshot.cut,
+	    'animatic2': qicons.qshot.cut,
+	    'animatic3': qicons.qshot.cut,
 
 	    'layout': qicons.tasks.layout_12,
 	    'block':  qicons.tasks.block_12,
@@ -382,7 +376,6 @@ class Steps2(Steps):
 	    ],
 	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
 	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress',
-
 	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
 	              'john_wright','pedri','semafor']
 	}

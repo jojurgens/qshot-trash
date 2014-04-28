@@ -19,8 +19,6 @@ def get_playlist_from_tasks(tasks, proxy):
 	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
 	import qshot.api
 	from qshot.entities.version import version
-	print 'qshot.entities.version'
-	reload(version)
 
 	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
 	shots = dict((s['id'], s) for s in shots)
@@ -140,8 +138,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 	#step = step or self.step
 	if self.page_type == 'Sequence':
 		import qshot.reader2
-		reload(qshot.reader2)
-		#if entities[0]['projectname']
+
 		entities = qshot.reader2.get_shots_in_sequences(
 		    entities, versions=True, step=self.step)
 
@@ -416,10 +413,6 @@ class PlayList(sdict):
 		if not isinstance(INPUT, list):
 			INPUT = [INPUT]
 
-##		# normalize initial audio offset lala
-##		#playlist_start = self.get_playlist_start(INPUT)
-##		AUDIO_OFFSETS = []
-
 		# TOTAL SESSION REFACTOR STARTS HERE
 		#source = inp.get('source', inp.get('image_sequence'))
 		try:
@@ -435,15 +428,10 @@ class PlayList(sdict):
 			for shot in INPUT:
 				audio = {}
 				self.set_shot_audio(shot)
-
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
-
 				self.cuts.append(shot)
-				#self.cuts[-1].update(shot)
-			reload(session)
-			sessionfile = session.session(self.cuts)#, rv_options=self.rv_options)
-			#print sessionfile.str.replace('/','\\')
-			#sessionfile.startfile()
+
+			sessionfile = session.session(self.cuts)
 			return sessionfile
 		else:
 			self.shot_strings = []

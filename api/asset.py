@@ -12,30 +12,23 @@ CRITICAL = _logger.critical
 
 def create(
        code        = '',
-       type        = '',
-       subtype     = '',
-       project     = '',
-       technique   = '',
-
-       status      = '',
-       #tag_str     = '',
-       int_ext     = None,
-       description = '',
-       #parents     = None,
-       #sub_assets  = None,
-
-       #thumbnail_path = '',
-       path_root      = '',
-       path_ref       = '',
-       url            = '',
-
        assert_unique = True,
-       commit = True):
+       commit = True,
+       **kwargs):
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
-	This only sets the main asset data and links to a project. Thunbnails,
-	tasks, shots, notes etc must be added to the new asset afterwards.'''
+	This only sets the main asset data and links to a project. Thumbnails,
+	tasks, shots, notes etc must be added to the new asset afterwards. ::
 
+	   >>> from qshot.api import asset, project
+	   >>> PROJECT = project.create('My Happy Project')
+	   >>> PROJECT
+	   Project(name='My Happy Project', code='my_happy_project', id=896)
+	   >>> asset.create(code='monkey', type='char', subtype='animal', project=PROJECT)
+	   Asset(code='monkey', id=4806)
+	   >>> asset.create(code='monkey', type='animal', project=PROJECT)
+	   qshot.api._base.UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
+	'''
 	CRITICAL('create ASSET')
 
 	args = locals().copy()
@@ -44,7 +37,10 @@ def create(
 		raise ValueError('Code field is empty')
 	project = base.resolve_entity('Project', project)
 
-	if assert_unique and project.id is not None:
+	if assert_unique:
+		if not project or project.id is None:
+			raise Exception('Cannot check uniqueness of asset name when no project'
+			                'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = sqh.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
@@ -65,6 +61,12 @@ def create(
 
 	return ENTITY
 
+def columns():
+	from sqlalchemy.orm import RelationshipProperty
+	columns = {}
+	for n,c in m.Asset.columns().items():
+		columns[n] = c.columns[0].type
+	return columns
 
 class AssetCache(object):
 	'''Holds various asset data. Fetches data the first time it is requested, then
@@ -88,7 +90,7 @@ class AssetCache(object):
 
 	def get_projects_with_subtypes(self, refresh=False):
 		"""List of projects that have assets where the subtype field is set.
-		This is so that qShot knows we want to show the SUbType filter in the
+		This is so that qShot knows we want to show the SubType filter in the
 		Asset page.::
 
 		  SELECT projectname FROM Asset WHERE subtype IS NOT NULL GROUP BY projectname
@@ -189,6 +191,9 @@ def _run_tests(mysql=False):
 	if mysql:
 		_mysql_test_assets_w_same_code()
 	_test_AssetCache()
+
+def _test_create():
+	1
 
 if __name__=='__main__':
 	_run_tests()

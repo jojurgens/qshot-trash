@@ -248,6 +248,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
+	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
 	                           stderr=subprocess.STDOUT,
 	                           creationflags=0x08000000)

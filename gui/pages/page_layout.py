@@ -3,7 +3,7 @@
 from qshot.qt import Qt, QtCore, QtGui
 import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
-import qshot.qt.widgets.stateful
+import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
 import qshot.config2 as CONFIG2
 from qshot.gui.widgetss.searchField import SearchField
@@ -31,11 +31,12 @@ if _LABELS:
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
 class _QtContext(object):
-	def __init__(self, parent=None, layout=None):
+	def __init__(self, parent=None, layout=None, objectName=''):
 		super(_QtContext, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._parent = parent
 		self._parentLayout = layout
+		self.setObjectName(objectName)
 		if hasattr(self, 'setMargin'):
 			self.setMargin(0)
 		if hasattr(self, 'setSpacing'):
@@ -44,6 +45,7 @@ class _QtContext(object):
 
 class qHBoxLayout(_QtContext, QtGui.QHBoxLayout):
 	pass
+
 class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
 	pass
 
@@ -58,14 +60,14 @@ class qTabWidget(_QtContext, QtGui.QTabWidget):
 	pass
 class qGroupBox(_QtContext, QtGui.QGroupBox):
 	pass
-class _StatefulSplitter(qshot.qt.widgets.stateful.StatefulSplitter):
+class _StatefulSplitter(stateful.StatefulSplitter):
 	def __enter__(self, *args): return self
 	def __exit__(self, *args): return self
 
 def WITH(x):
 	return True
 
-##class TabWidgetWithMenu(qshot.qt.widgets.stateful.StatefulTabWidget):
+##class TabWidgetWithMenu(stateful.StatefulTabWidget):
 ##	_name_ = 'TabWidgetWithMenu'
 ##	_WIDGET_NAME = 'TabWidgetWithMenu'
 ##	def __init__(self, parent=None, layout=None):
@@ -113,12 +115,13 @@ class PageLayout(qWidget):
 	def build(self):
 		self.__debug('')
 		#self.main_frame, self.main_layoutX = _silly_frame(self, 'main_layout',
-		self.main_layoutX = qHBoxLayout(self)#.main_layoutX
+		self.main_layoutX = qHBoxLayout(self, objectName='main_layoutX')#.main_layoutX
 
 		if self.main_area_tabs:
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
-			self.shitTab = QtGui.QTabWidget(self)
+			self.shitTab = stateful.StatefulTabWidget(
+			                         self, self.config_page['name']+'/shitTab')
 			#self.shitTab.setTabPosition(QtGui.QTabWidget.South)
 
 		if WITH(self.main_layoutX):
@@ -135,7 +138,6 @@ class PageLayout(qWidget):
 			self.main_layoutX.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
-		#self._add_main_tabwidget_tabs()
 
 
 	def _add_main_tabwidget(self):
@@ -262,10 +264,10 @@ class PageLayout(qWidget):
 	def insert_grid(self, grid):
 		self.grid_mainLayout = grid.views.setupLayout(self)
 		if self.main_area_tabs:
-			#self.shitTab = QtGui.QTabWidget(self)
-			#self.shitTab.setContentsMargins(22,111,11,11)
 			TIP(self.shitTab, 'shitTab 0303-2')
 			self.shitTab.setDocumentMode(True)
+			if _LABELS:
+				self._splitter_center__top_layout.addWidget(QtGui.QLabel('_splitter_center__top_layout/shitTab'))
 			self._splitter_center__top_layout.addWidget(self.shitTab)
 
 			gridWidget = QtGui.QWidget(self)
@@ -353,15 +355,17 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 
 	if direction=='vertical':
 		layout = QtGui.QVBoxLayout()
+		layout.setObjectName(name)
 	else:
 		layout = QtGui.QHBoxLayout()
+		layout.setObjectName(name)
 
 	widget.setLayout(layout)
 	layout.setContentsMargins(0,0,0,0)
 	return widget, layout
 
 
-class AssetDetails(object):
+class AssetDetails(object): # is this in use?
 	def __init__(self, parent):
 		self.widget = QtGui.QScrollArea(parent)
 
@@ -371,7 +375,6 @@ class AssetDetails(object):
 
 	def load(self, data):
 		import qshot.gui.scratch as scratch
-		reload(scratch)
 		scratch.AssetDetails__load(self, data)
 
 
@@ -385,7 +388,7 @@ class SidebarWidget(qWidget):
 		self.setMinimumWidth(config_page['sidebar_width'])
 		self.setMaximumWidth(config_page['sidebar_width'])
 
-		self.main_layout = qVBoxLayout(self)
+		self.main_layout = qVBoxLayout(self, objectName='SidebarWidget.main_layout')
 
 		if _DEBUG:
 			self.main_layout.addWidget(QtGui.QLabel('SidebarWidget.main_layout'))
@@ -497,6 +500,33 @@ class SidebarWidget(qWidget):
 			if not self.config_page['has_text_search']:
 				self.search_lineedit_UGLY.setDisabled(True)
 
+"""
+Spacing is all fucked
+	self.tab_shots.main_layoutX.setContentsMargins(0,0,0,0)
+	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout.kakkakak.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+	self.tab_shots.page_layout.kakkakak_widget.setContentsMargins(0,0,0,0)
+	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout.splitter_main_vertical.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout._widget_left.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout.main_tabWidget.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout.main_tabWidget.layout().setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+	self.tab_shots.page_layout._splitter_center.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout._layout_left.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout._splitter_center__top_frame.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+##	self.tab_shots.page_layout._splitter_center__top_layout.setContentsMargins(0,0,0,0)
+##	QtGui.QApplication.process Events()
+"""
 
 if __name__=='__main__':
 	def demo():

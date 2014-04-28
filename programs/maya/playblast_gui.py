@@ -8,6 +8,7 @@ import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
 import qshot.programs.maya.commands as qcm
+QSHOT = True
 
 def refresh():
 	reload(plb)
@@ -21,7 +22,7 @@ class PlayblastGui():
 		if p.window('qPlayBlastOptions', ex=1):
 			p.deleteUI('qPlayBlastOptions')
 
-		with p.window('qPlayBlastOptions', title='Submit Public Blast', toolbox=True) as self.window:
+		with p.window('qPlayBlastOptions', title='Submit qShot Blast', toolbox=True) as self.window:
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
 				self.opmn_step = wdg.Field2('optionMenu',
@@ -39,7 +40,7 @@ class PlayblastGui():
 					self.onSetTextures(p.checkBox(self.cb_textures, q=1, v=1))
 				self.cb_textures  = p.checkBox(l='Textures', v=1,
 				                               cc=_setTextures)
-				#self.cb_light     = p.checkBox(l='Light', v=0, en=0)
+				self.cb_lights       = p.checkBox(l='Lights', v=0)
 				self.cb_hud       = p.checkBox(l='Heads Up Display', v=1)
 				#self.cb_rvio      = p.checkBox(l='Convert to Quicktime', v=1)
 
@@ -67,12 +68,12 @@ class PlayblastGui():
 
 				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=0)
 				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=0, vis=0)
-				self.cb_rvio    = p.checkBox(l='Submit Movie', v=0, en=0)
-				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first frame of each shot, with the word 'test' added to the name of each file")
+				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=1)
+				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
-				self.cb_qshot      = p.checkBox(l='Update qShot', v=1, vis=0)
-				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=0)
+				self.cb_qshot      = p.checkBox(l='Update qShot', v=1, vis=QSHOT)
+				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=QSHOT)
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
@@ -133,15 +134,17 @@ class PlayblastGui():
 				step             = step,
 				smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
 				textures         = p.checkBox(self.cb_textures, q=1, v=1),
+		        lights           = p.checkBox(self.cb_lights, q=1, v=1),
 				quality          = self.getQuality(),
 				test             = p.checkBox(self.cb_test, q=1, v=1),
 				loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),
 				unloadReferences = p.checkBox(self.cb_unloadRefs, q=1, v=1),
 				hud              = p.checkBox(self.cb_hud, q=1, v=1),
+		        movie            = p.checkBox(self.cb_hud, q=1, v=1),
 		        rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
 		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
-		        updateQshot      = False,#p.checkBox(self.cb_qshot, q=1, v=1),
-		        updateThumbnails = False,#p.checkBox(self.cb_thumbnails, q=1, v=1),
+		        updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
+		        updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
 		)
 
 		import pprint

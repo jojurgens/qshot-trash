@@ -70,7 +70,7 @@ def _auto_session(func):
 def create_project(code, name='', commit=True, **kwargs):
 	kwargs.update(locals())
 	kwargs.pop('kwargs')
-	entity = m.Project(code=code, name=name, **kwargs)
+	entity = m.Project(**kwargs)
 	return entity
 
 @_auto_session

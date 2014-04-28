@@ -242,6 +242,7 @@ class CreateShotWindow(object):
 		m.sequenceManager(currentTime=m.currentTime(q=1))
 
 	def renumberShotsCB(self, *x):
+		pass
 
 
 

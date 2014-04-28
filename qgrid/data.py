@@ -32,6 +32,7 @@ class Row(DictMixin):
 ##		return self.__dict__.get(x, default)
 
 
+
 class Cell(DictMixin): # TODO: base dict; not sdict
 	_lazy = False
 	_inherit_from_columnConfig = (
@@ -71,18 +72,24 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		if not self._lazy:
 			self.set_data()
 
+	def __repr__(self):
+		return "%s('%s')" % (self.__class__.__name__, self._columnConfig['code'])
+
 	@property
 	def _column(self):
 		#prinxt 'desecrated: _column'
 		return self._columnConfig
+
 	@property
 	def _celldata(self):
 		#prinxt 'desecrated: _celldata'
 		return self.value
+
 	@property
 	def _cell(self):
 		#prinxt 'desecrated: _cell'
 		return self.value
+
 	@property
 	def _row_sourcedata(self):
 		#prinxt 'desecrated: _row_sourcedata'
@@ -133,7 +140,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##	highlight_color = (113,154,93) # ligh green
 	highlight_color = (93,129,75)
 
-	def highlightCell(self, model, color=None, duration=500):
+	def highlightCell(self, model, color=None, duration=1000):
 		#self.foregroundColor = Color2((71,127,83))
 		# self.highlight_color = (99,64,75)
 		color = color or self.highlight_color
@@ -182,6 +189,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			# goota improve this - pass tooltip as part of data
 			return self.value_display
 		return ''
+
+	def validate(self, value):
+		return value
 
 
 ##	def highlight(self, settings=None):

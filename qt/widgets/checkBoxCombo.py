@@ -27,6 +27,7 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 import qshot.loggers
+LOGGING = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
 
 
 class ComboModel(QStandardItemModel):
@@ -45,8 +46,10 @@ class ComboView(QtGui.QListView):
 	tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
-
-	__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
+	if LOGGING:
+		__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
+	else:
+		__debug = lambda x: x
 
 
 	def event(self, event):

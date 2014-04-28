@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from qshot.gui.pages.details import *
+from qshot.entities.project.page.project_details_orig import *
 
 class DetailsForm(Details):
 	def __init__(self, *args, **kwargs):

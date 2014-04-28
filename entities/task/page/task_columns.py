@@ -4,6 +4,7 @@ _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.qgrid
+import qshot.qgrid.data
 import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
 import qshot.entities.task.page.task_menu as task_menu
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
@@ -104,7 +105,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		]
 
 		self.do_that_thing()
-
 
 
 

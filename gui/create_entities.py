@@ -332,4 +332,5 @@ def show_dialog(parent, entity_type, project=None):
 
 
 if __name__=='__main__':
+	cuts = CreateUsers.launch(dark=True, project='knutsen')
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

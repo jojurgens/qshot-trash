@@ -35,16 +35,23 @@ import qshot
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
+SPLASH.showMessage('Loaded config', True)
 #import qshot.gui._imports
 if CONFIG.SCHEME=='white':
 	import qshot.gui.ui.qshot_white_ui as qshot_ui
 else:
 	import qshot.gui.ui.qshot7_ui as qshot_ui
+SPLASH.showMessage('Loaded ui', True)
 from qshot.lib.qpath import Path
+SPLASH.showMessage('Loaded qpath', True)
 import qshot.qt.window as qtwindow
+SPLASH.showMessage('Loaded qtwindow', True)
 import qshot.qt.icons as qicons
+SPLASH.showMessage('Loaded qicons', True)
 import qshot.gui.main_pages
+SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
+SPLASH.showMessage('Loaded misc', True)
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -124,6 +131,16 @@ class QshotWindow(qtwindow.MainWindow):
 		self._set_initial_page()
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
+##		self._stayin_alive()
+##
+##	def _stayin_alive(self):
+##		def do_that_thing(*x):
+##			import qshot.sql.model as m
+##			print "Stayin' alive"
+##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
+##		self._stayin_alive_timer = QtCore.QTimer(self)
+##		self._stayin_alive_timer.timeout.connect(do_that_thing)
+##		self._stayin_alive_timer.start(10000)
 
 
 	def toggleMaximize(self, *x):
@@ -229,12 +246,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
-
+		# stylesheet error
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 		self.showNormal()
 
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 		self.shown = True # decrepate?
 
 		SPLASH.hide()
@@ -249,6 +267,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
+
+##		self._keep_alive_thread = KeepAliveThread(self)
+##		self._keep_alive_thread.run()
 
 	if SHOW_DEBUG_TEXT:
 		# not in use - should decrepate, but maybe we'll decide to use it again
@@ -368,6 +389,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+Left',  lambda: self.current_page().set_sequence_prev(), 'Go to previous sequence (left arrow button)'),
 		    ('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
+		    ('Alt+Left Arrow',  lambda: self.pages.history_go(-1), 'Go to previous page'),
+		    ('Alt+Right Arrow', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
 		    ('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
@@ -382,11 +405,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
 		    ('-','-','-'),
 
-		    ('Alt+A',      lambda: self.pages.set_page('', 'Asset'),   'Go to Render page'),
-		    ('Alt+Q',      lambda: self.pages.set_page('', 'Sequence'), 'Go to Sequence page'),
-		    ('Alt+S',      lambda: self.pages.set_page('', 'Shot'),     'Go to Shot page'),
-		    ('Alt+T',      lambda: self.pages.set_page('', 'Task'),     'Go to Take page'),
-		    ('Alt+N',      lambda: self.pages.set_page('', 'Note'),     'Go to Note page'),
+##		    ('Alt+A',      lambda: self.pages.set_page('', 'Asset'),   'Go to Render page'),
+##		    ('Alt+Q',      lambda: self.pages.set_page('', 'Sequence'), 'Go to Sequence page'),
+##		    ('Alt+S',      lambda: self.pages.set_page('', 'Shot'),     'Go to Shot page'),
+##		    ('Alt+T',      lambda: self.pages.set_page('', 'Task'),     'Go to Take page'),
+##		    ('Alt+N',      lambda: self.pages.set_page('', 'Note'),     'Go to Note page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),
@@ -510,7 +533,8 @@ class QshotWindow(qtwindow.MainWindow):
 		# silly hack shit
 		width, height = self.width(), self.height()
 		self.resize(width, height-1)
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 
 	def closeEvent(self, event):
@@ -524,7 +548,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def settingsWrite(self):
-		'''Overrides ``qshot.qt.window.MainWindow`` method. QSettings are handled
+		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by Config, which is called directly from closeEvent'''
 		pass
 
@@ -569,7 +593,8 @@ class QshotWindow(qtwindow.MainWindow):
 		left_pos = (parent.width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 		return self.popup
 
 	def hide_info_popup(self):
@@ -762,7 +787,18 @@ class Config(DictMixin):
 		if 'session_beta' not in self.playback:
 			self.playback['session_beta'] = True
 
-
+		if 'quicktime' not in self.playback:
+			self.playback['quicktime'] = {
+			    'play_with_rv': False,
+			    'play_with_quicktime': True,
+			    'auto_load': False,
+			    'auto_play': True,
+			    'loop': False,
+			    'play_audio': True
+		}
+		self.playback['quicktime']['auto_load'] = False
+		if 'play_audio' not in self.playback['quicktime']:
+			self.playback['quicktime']['play_audio'] = True
 	def save(self):
 		self.__debug('')
 		tm = time.time()
@@ -870,6 +906,19 @@ class NoteCountThread(QtCore.QThread):
 			all_notes, new_notes = scratch.get_user_note_count()
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
+
+##class KeepAliveThread(QtCore.QThread):
+##	count = 1
+##	def run(self):
+##		while 1:
+##			import qshot.sql.model as m
+##			print "Stayin' alive", self.count
+##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
+##			self.count += 1
+##			if 'jj' in __file__:
+##				time.sleep(10)
+##			else:
+##				time.sleep(60)
 
 class Header(qshot_ui.Ui_MainWindow):
 	#signal_set_page = QtCore.pyqtSignal(str)
@@ -1069,20 +1118,23 @@ class Header(qshot_ui.Ui_MainWindow):
 			if hasattr(self, 'menubarLayout'):
 				self.verticalLayout.insertLayout(0, self.menubarLayout)
 
+
 	def _add_test_db_warning(self):
 		import qscripts_config
-		warning = ''
+		warning = 'qShot 2.2 '
+
+		self.test_db_warning.setStyleSheet('color:lightBlue; font-size:18;font-weight:bold')
 
 		if qshot.__qscripts_version__ != 'release':
-			warning = qshot.__qscripts_version__.upper()
+			warning += qshot.__qscripts_version__.upper()
 
 		if qscripts_config.mysql_test_database:
 			warning += ' - Using test database'
+			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
 
 		if 1:
 			self.test_db_warning.setText(warning)
-			self.test_db_warning.setStyleSheet('color:red; font-size:18;font-weight:bold')
-
+			#if hasattr(self, 'live_dangerously')
 			danger = self._parent.config_global.get('live_dangerously', True)
 			if isinstance(danger, basestring):
 				danger = danger == 'true'
@@ -1108,11 +1160,11 @@ class Header(qshot_ui.Ui_MainWindow):
 	                                              self._parent, self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		self.projectButton.setStyleSheet('''
-		QPushButton {
-		    color: rgb(255,227,117);}
-		QPushButton:pressed {
-		    background-color: transparent;
-		}''')
+		                        QPushButton {
+		                           color: rgb(255,227,117);}
+		                        QPushButton:pressed {
+		                            background-color: transparent;
+		                        }''')
 
 
 	def _add_toolMenuButton(self):
@@ -1279,7 +1331,6 @@ class HistoryMenu(QtGui.QMenu):
 
 	def showMenu(self, pos):
 		import qshot.gui.misc as misc
-		reload(misc)
 		misc.historyMenu__showMenu(self,pos)
 
 
@@ -1291,7 +1342,7 @@ class StatusBarContents(object):
 
 	def build(self):
 		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black }; ");
+		    "QStatusBar::item { border: 0px solid black; }");
 
 		self.info_thingy = QtGui.QLabel('')
 		self.info_thingy.setMinimumWidth(180)
@@ -1316,7 +1367,7 @@ class StatusBarContents(object):
 
 		if 'jj' in __file__:
 			self.qt_version = QtGui.QLabel(versionstr)
-			self.qt_version.setStyleSheet('border: 0px solid black;color:grey')
+			self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
 			self.qt_version.setMinimumWidth(240)
 			self.qt_version.setMaximumWidth(240)
 
@@ -1330,29 +1381,29 @@ class StatusBarContents(object):
 
 
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		#self.__debug('caller:%s'%caller)
+		#self.__debug('')
 		tm = time.time()
-		try:
-			from wmi import WMI
-			w = WMI('.')
-			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-				              "WHERE IDProcess=%d" % os.getpid()))
-			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-
-			if result > 1800:
-				if not hasattr(self, 'MEMORY_WARNING'):
-					self.show_message('My head is gonna explode',
-						              'qShot is running out of memory. Please restart')
-					self.MEMORY_WARNING = True
-
-			result = str(round(result, 2))
-			self.memory_thingy.setText(
-				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-			if not 'jj' in __file__:
-				self.memory_thingy.hide()
-			#prinxt 'wmi:', round(time.time()-tm, 4)
-		except:
-			pass
+##		try:
+##			from wmi import WMI
+##			w = WMI('.')
+##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+##				              "WHERE IDProcess=%d" % os.getpid()))
+##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+##
+##			if result > 1800:
+##				if not hasattr(self, 'MEMORY_WARNING'):
+##					self.show_message('My head is gonna explode',
+##						              'qShot is running out of memory. Please restart')
+##					self.MEMORY_WARNING = True
+##
+##			result = str(round(result, 2))
+##			self.memory_thingy.setText(
+##				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+##			if not 'jj' in __file__:
+##				self.memory_thingy.hide()
+##			#prinxt 'wmi:', round(time.time()-tm, 4)
+##		except:
+##			pass
 
 		if not info:
 			page = page or self.daddy.current_page() # calling owner class is for cowards

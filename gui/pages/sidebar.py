@@ -21,6 +21,9 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug('')
 		self.DICT = self.__dict__
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
+		if CONFIG.BETA_DELAYED_BUILD:
+			self.CALLBACK_WHEN_BUILT = None
+			self.BUILT = False
 
 		super(SideBar, self).__init__(parent, _WIDGETNAMEX, config_page)
 		self._projectname = config_page['projectname']
@@ -52,6 +55,11 @@ class SideBar(stateful.StatefulScrollArea):
 		self.frame = self
 		self.mainLayout.setContentsMargins(5,5,0,5) # l t r b
 
+		if not CONFIG.BETA_DELAYED_BUILD:
+			self.build_widgets()
+
+	def build_widgets(self):
+
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -75,6 +83,11 @@ class SideBar(stateful.StatefulScrollArea):
 ##			self.frame.setPalette(palette)
 
 		self.add_items()
+
+		if CONFIG.BETA_DELAYED_BUILD:
+			self.BUILT = True
+			if self.CALLBACK_WHEN_BUILT:
+				self.CALLBACK_WHEN_BUILT()
 
 	def has_filters(self):
 		return self.get_filters('SideBar.has_filters') != {}
@@ -157,7 +170,8 @@ class EntityListWidget(QtGui.QListWidget):
 
 	def mouseReleaseEvent(self, event):
 		'''Fired when selection is changed. We use ``mouseReleaseEvent`` instead
-		of ``selectionChanged`` to avoid firing while the user is drag selecting multiple rows.'''
+		of ``selectionChanged`` to avoid firing while the user is drag selecting
+		multiple rows.'''
 		super(EntityListWidget, self).mouseReleaseEvent(event)
 		self.entitylist_selection_changed.emit(self.selectedNames())
 

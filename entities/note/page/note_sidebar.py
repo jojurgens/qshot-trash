@@ -116,10 +116,8 @@ class Ui_Form(object):
 		self.button_inBox.setCheckable(True)
 		self.button_inBox.setChecked(True)
 		self.button_inBox.setFlat(False)
-		self.button_inBox.setObjectName(_fromUtf8("pushButton"))
 
 		self.buttonGroup = QtGui.QButtonGroup(Form)
-		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
 
 		self.buttonGroup.addButton(self.button_inBox)
 		self.verticalLayout.addWidget(self.button_inBox)
@@ -127,7 +125,6 @@ class Ui_Form(object):
 		self.button_sentNotes.setStyleSheet(STYLESHIT)
 		self.button_sentNotes.setCheckable(True)
 		self.button_sentNotes.setFlat(False)
-		self.button_sentNotes.setObjectName(_fromUtf8("pushButton_2"))
 
 		self.buttonGroup.addButton(self.button_sentNotes)
 		self.verticalLayout.addWidget(self.button_sentNotes)
@@ -135,19 +132,18 @@ class Ui_Form(object):
 		self.button_allNotes.setStyleSheet(STYLESHIT)
 		self.button_allNotes.setCheckable(True)
 		self.button_allNotes.setFlat(False)
-		self.button_allNotes.setObjectName(_fromUtf8("pushButton_3"))
 
 		self.buttonGroup.addButton(self.button_allNotes)
 		self.verticalLayout.addWidget(self.button_allNotes)
 		self.verticalLayout_2.addLayout(self.verticalLayout)
 		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
-		self.checkBox_activeProjectsOnly.setObjectName(_fromUtf8("checkBox"))
 		self.checkBox_activeProjectsOnly.hide()
 
 		self.verticalLayout_2.addWidget(self.checkBox_activeProjectsOnly)
 		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
-		self.checkBox_showClosedNotes.setObjectName(_fromUtf8("checkBox_2"))
+		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
 
+		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
 		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
 		spacerItem = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem)

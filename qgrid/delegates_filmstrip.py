@@ -16,7 +16,7 @@ if 1:
 		self.CALLS += 1
 		if index:
 			item = index.internalPointer()
-			data = item.get('thumbnail')#_rowSourceData['thumbnail']
+			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
 
 			if not data.value:
 				return

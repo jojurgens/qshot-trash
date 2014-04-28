@@ -39,7 +39,7 @@ class SideBar(sidebar.SideBar):
 	def add_items(self, seqlist_height=120):
 		# very ugly code: gonna refactor this, baby
 		self.__debug2('')
-		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'knerten2',
+		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
 		                                       'knerten3','kurt','kutoppen','knutsen'):
 			seqlist_height = 250
 
@@ -50,8 +50,15 @@ class SideBar(sidebar.SideBar):
 		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
+		if self.config_page['projectname'] in ('solan','solan2'):
+			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
+			accordions['sm'] = add('Search', boxes['sm'], False)
+
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
+
+		if self.config_page['projectname'] in ('solan','solan2'):
+			accordions['tasks'].hide()
 
 		for name in ('seqlist', 'tasks'):
 			accordions[name].clear_selection.connect(
@@ -89,7 +96,13 @@ class SideBar(sidebar.SideBar):
 
 	def fill_seqlist(self, seqnames):
 		self.__debug2('')
-		self.boxes['seqlist'].content.fill(seqnames)
+		if CONFIG.BETA_DELAYED_BUILD:
+			if not self.boxes: # delayed load
+				self.SEQUENCES = seqnames
+			else:
+				self.boxes['seqlist'].content.fill(seqnames)
+		else:
+			self.boxes['seqlist'].content.fill(seqnames)
 
 
 	def set_seqnames(self, seqnames, blockSignals=True):
@@ -127,7 +140,15 @@ class Box_SeqList(sidebar.Box):
 	def select_all(self):
 		self.content.selectAll()
 
+class Box_Sm(sidebar.Box):
+	def build(self):
+		super(Box_Sm, self).build()
+		import qshot.ui.shot_form_sm_search_ui as ui
 
+		Frame = QtGui.QWidget()
+		self.mainLayout.addWidget(Frame)
+		ui = ui.Ui_Form()
+		ui.setupUi(Frame)
 
 class Box_VersionFilters(sidebar.Box):
 	def build(self):

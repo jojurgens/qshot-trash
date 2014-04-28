@@ -449,17 +449,20 @@ def maya_cache_to_cutlist(cachefile):
 
 	map_keys = [
         ('_deleted','retired'),
+        ('sequenceStartFrame', 'edit_in'),
+        ('sequenceEndFrame',   'edit_out'),
         ('currentCamera','camera'),
         ('startFrame',   'cut_in'),
         ('endFrame',     'cut_out'),
-        ('sequenceStartFrame', 'edit_in'),
-        ('sequenceEndFrame',   'edit_out'),
         ('shotName',     'shotName'),
-        ('sceneName',        'sceneName'),
+        ('sceneName',    'sceneName'),
         ('hResolution',  'height'),
         ('shotName',     'code'),
-        ('svnRevision', 'animfile_svn_revision')
+        ('svnRevision',  'animfile_svn_revision'),
+        ('audioPath',    'audio'), # audio_file
+        ('audioStart',   'audio_offset') # audio_start
     ]
+
 	if not Path(cachefile).exists():
 		raise OSError(cachefile + 'doesn\'t exist')
 	cached_shots = imp.load_source('shots', cachefile).SHOTS
@@ -622,6 +625,10 @@ class Cutlist_to_Qshot(object):
 ##				print 'CHANGE %s.retired to %s' % (shot, cut.retired)
 ##				shot.retired = cut.retired
 ##				self.changed.append([shot.code, 'retired', True])
+			if cut.audio:
+				shot.audio = cut.audio
+				shot.audio_offset = cut.audio_offset
+
 			if shot.sequence.code != self.sequence.code:
 				# seriously, we dont actually want to change the seq, do we?
 				# should only allow when initially publishing the scene

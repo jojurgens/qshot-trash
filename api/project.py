@@ -2,9 +2,11 @@ from qshot.api._base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
 
 @_auto_session
-def create(code, name='', commit=True, **kwargs):
-	kwargs.update(locals())
-	kwargs.pop('kwargs')
+def create(code='', name='', commit=True, **kwargs):
+	if not name:
+		import qshot.lib.helpers as h
+		name = code
+		code = h.str_safe(code.lower())
 	entity = m.Project(code=code, name=name, **kwargs)
 	return entity
 

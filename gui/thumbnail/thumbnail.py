@@ -314,7 +314,6 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 ##		#elif entity['entity_type']=='Project':
 ##		#	args['project_id'] = entity['id']
 
-
 		no_fucking_unicode = {} # raymond bug fix
 		for k,v in args.items():
 			if isinstance(k, unicode):

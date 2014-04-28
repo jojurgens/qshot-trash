@@ -130,9 +130,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				#prinxt cmd
 				import subprocess
 				process = subprocess.Popen(cmd.strip(), shell=True,
+								           stdin=subprocess.PIPE,
 				                           stdout=subprocess.PIPE,
-				                           stderr=subprocess.STDOUT,
-				                           creationflags=0x08000000)
+				                           stderr=subprocess.STDOUT)
+				#creationflags=0x08000000)
+				# http://bugs.python.org/msg73408
+				process.stdin.close()
 				print 'imagemagick/montage', process.communicate()
 
 ##				try:
@@ -150,14 +153,22 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[0])
 				else:
 					source = Path(frames[int(len(frames)/2)])
-				try:
-					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w, source_width=1280, source_height=720, target_width=w, target_height=h)
+				if 'jj' in __file__:
+					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
+					                                source_width=1280, source_height=720,
+					                                target_width=w, target_height=h)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
+				else:
+					try:
+						thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
+						                                source_width=1280, source_height=720,
+						                                target_width=w, target_height=h)
+						entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 
-				except Exception as err:
-					# frame probably didnt exist. Strip existing thumbnail
-					# todo: maybe convert the old ones to bw?
-					_add_error_message('filmstrip', entry, err)
+					except Exception as err:
+						# frame probably didnt exist. Strip existing thumbnail
+						# todo: maybe convert the old ones to bw?
+						_add_error_message('filmstrip', entry, err)
 		else:
 			entry.update({'thumbnail_path':'',
 		                  'thumbnail_sizes':''})
@@ -204,8 +215,13 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False)
 		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 		if ' ' in v.path_base:
 			continue
-
-		Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+		if 'jj' in __file__:
+			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+		else:
+			try:
+				Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+			except Exception as err:
+				print 'THUMBNAIL ERROR', type(err), err
 
 	TM = time.time()-TM
 

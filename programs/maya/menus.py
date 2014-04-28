@@ -153,7 +153,7 @@ class qPlayerMenu(object): # junior = 1
 
 		# ----------------------------------------------------------------------
 
-		item = p.menuItem(l = "Fix Audio Bug",
+		item = p.menuItem(l = "Fix Pelle Audio Bug",
 		                  c = self.fixAudioBug,
 		                  ann = 'Try this if sound isn\'t playing')
 

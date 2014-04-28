@@ -68,15 +68,6 @@ CUT_IN_OUT_TEMPLATE = '''
 # cut_out 1116
 # proxy_cut_out + 1
 
-cutlist = [
-    {'cut_in': 1001, 'cut_out': 1116, 'audio_offset_seconds': 0,         'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s001.0/output_anim/v001/q003.0_s001.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24},
-    {'cut_in': 1301, 'cut_out': 1379, 'audio_offset_seconds': -4.83333,  'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s002.0/output_anim/v001/q003.0_s002.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24},
-    {'cut_in': 1501, 'cut_out': 1590, 'audio_offset_seconds': -8.125,    'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s003.0/output_anim/v001/q003.0_s003.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24},
-    {'cut_in': 1701, 'cut_out': 1812, 'audio_offset_seconds': -11.875,   'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s004.0/output_anim/v001/q003.0_s004.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24},
-    {'cut_in': 2001, 'cut_out': 2119, 'audio_offset_seconds': -16.5417,  'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s005.0/output_anim/v001/q003.0_s005.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24},
-    {'cut_in': 2301, 'cut_out': 2559, 'audio_offset_seconds': -21.5,     'source': 'N:/rulletrappen/footage/q003.0/shots/q003.0_s006.0/output_anim/v001/q003.0_s006.0_anim_v001.%04d.jpg', 'audio': 'N:/rulletrappen/editorial/sequences/q003.0/audio/q003.0_v01.wav', 'fps':  24}
-]
-
 
 def session(cutlist, write=True, path=''):
 	session_cuts = []

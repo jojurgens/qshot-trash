@@ -11,6 +11,8 @@ class ShotgunError(Exception):
 
 from config2 import look
 
+process_events = False
+
 #OLD_STYLE_SIGNALS_main_page = True
 #OLD_STYLE_SIGNALS_main = True
 
@@ -18,7 +20,6 @@ SCOPED_SESSION = True
 
 EMIT_DATA = True # decr
 DEMO = False
-
 GUI_DEBUG = False
 GUI_TIPS = False
 LAZY_DATA_INIT     = False
@@ -28,11 +29,11 @@ INJECT = True
 SPLIT_TAB_WIDGET = False
 
 SCHEME = 'dark'
-#STYLE = 'Motif'
 
 #SIDEBAR_DARK = False
 SHOT_TOOLBAR_SEQCOMBO = False
 
+BETA_DELAYED_BUILD = False
 #RUN_QUBE_THREAD = False
 
 #IMSEQ_BETA = False
@@ -57,10 +58,12 @@ debug = {
     'load_asset_sidebar': True,
     'build_subtabs': True,
 
-    'print_query_timing':  IS_DEV,
-    'print_build_timing':  IS_DEV,
+    'print_query_timing':  True,
+    'print_build_timing':  True,
+    'print_load_time':     True,
+    
+    'reload_details_scratch': True,    
     'reload_notes':        False,
-    'reload_details_scratch': False,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
@@ -70,7 +73,6 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'print_load_time':     False,
     'load_time_total':     False,
     'show_layout_labels':  False,
     'show_menu_labels':  False,
@@ -93,12 +95,18 @@ class ShotgunError(BaseException):
 database = 'mysql'
 
 # prolly decrepate: projectnames = ['solan', 'pelle2']
+#default_project =  {'type': 'Project',
+			#'name': 'Knutsen & Ludvigsen',
+			#'code': 'knutsen',
+			#'project_type': 'Feature',
+			#'status': 'ip',
+			#'id': 408}
 default_project =  {'type': 'Project',
-                    'name': 'Knutsen & Ludvigsen',
-                    'code': 'knutsen',
+                    'name': 'Solan og Ludvig 2',
+                    'code': 'solan2',
                     'project_type': 'Feature',
                     'status': 'ip',
-                    'id': 408}
+                    'id': 409}
 default_page = 'Help'
 
 fps = 24

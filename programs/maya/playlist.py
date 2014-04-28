@@ -2,11 +2,12 @@ VERSION = '1.5.3'
 
 import os
 import pymel.all as p
-import qshot.programs.maya.commands as qcm
+import qshot.programs.maya.commands as qmc
+import qshot.programs.maya.sequencer_setup as seqSetup
 import qshot.qt.icons as qicons
 
 import apps.maya.debug.refresh_modules as rfr
-reload(qcm)
+reload(qmc)
 
 
 def refresh():
@@ -24,14 +25,14 @@ def playlistTimeChanged_callback():
 	print "playlistTimeChanged_callback"
 
 	shots = p.sequenceManager(listShots=1) or []
-	localShots = qcm.getCurrentShots(False)
-	globalShots = qcm.getCurrentShots(True)
+	localShots = qmc.getCurrentShots(False)
+	globalShots = qmc.getCurrentShots(True)
 
 	seqManager = p.mel.getSequenceManager()
 	localRange = p.playbackOptions(q=1, min=True), p.playbackOptions(q=1, max=True)
 	globalRange = p.getAttr(seqManager+'.rangeMin'),  p.getAttr(seqManager+'.rangeMax')
-	#prinxt 'local:', qcm.getCurrentShots(False, name_range=True)
-	#prinxt 'global:',qcm.getCurrentShots(True, name_range=True)
+	#prinxt 'local:', qmc.getCurrentShots(False, name_range=True)
+	#prinxt 'global:',qmc.getCurrentShots(True, name_range=True)
 	offColor = 0.3
 	for s in shots:
 		#try:
@@ -83,23 +84,102 @@ def timeline_popup(which, shot, popup, widget):
 
 	start, end = shot.startFrame.get(), shot.endFrame.get()
 
-	def setTimelineStart(*x):
-		p.playbackOptions(min=start, ast=start)
-		playlistTimeChanged_callback()
-	def setTimelineEnd(*x):
-		p.playbackOptions(max=end, aet=end)
-		playlistTimeChanged_callback()
-
+	p.menuItem(l='Select shot node', c=lambda *x: p.select(shot))
+	p.menuItem(l='Select audio node', c=lambda *x: selectAudio(shot))
+	p.menuItem(d=1)
 	p.menuItem(l='Set timeline start frame (%s)'%start, c=setTimelineStart)
 	p.menuItem(l='Set timeline end frame (%s)'%end, c=setTimelineEnd)
-
-	'''p.menuItem(separator=True)
-	p.menuItem(l='Set timeline start frame (%s)'%start,
-			   c=lambda x: p.playbackOptions(min=start, ast=start))
-	p.menuItem(l='Set timeline end frame (%s)'%end,
-			   c=lambda x: p.playbackOptions(max=end, aet=end))'''
-#prinxt 'global:',p.sequenceManager(q=True, currentTime=True), qcm.getCurrentShots(True, name_range=True)
-#prinxt 'local:', p.currentTime(q=True),                       qcm.getCurrentShots(False, name_range=True)
+	p.menuItem(d=1)
+	p.menuItem(l='Connect this shot to selected audio', c=lambda *x: connectAudio(shot))
+	#p.menuItem(l='Connect selected shot to selected audio', c=connectSelected)
+	p.menuItem(l='Set selected as sequence audio', c=setSequenceAudio)
 
 
+
+def setTimelineStart(*x):
+	p.playbackOptions(min=start, ast=start)
+	playlistTimeChanged_callback()
+
+
+def setTimelineEnd(*x):
+	p.playbackOptions(max=end, aet=end)
+	playlistTimeChanged_callback()
+
+def selectAudio(shot):
+	shotNode = p.PyNode(shot)
+	connections = shotNode.audioPath.listConnections()
+	if connections:
+		p.select(connections[0])
+
+def setSequenceAudio(*x):
+	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	if len(audioNodes) != 1:
+		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
+		return
+	reload(seqSetup)
+	for s in p.sequenceManager(listShots=True):
+		seqSetup.connectAudio(s, audioNodes[0], 'Sequence')
+
+
+def connectAudio(shotName):
+	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	if len(audioNodes) != 1:
+		p.confirmDialog(m='Select a single audio node in the Camera Sequencer')
+		return
+	reload(seqSetup)
+	seqSetup.connectAudio(shotName, audioNodes[0], 'Shot', setOffset=True)
+
+
+def connectSelected(*x):
+	selection = p.ls(sl=True)
+	audioNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	shotNodes = [x for x in p.ls(sl=True) if x.nodeType()=='audio']
+	if len(audioNodes) != 1 or len(shotNodes)!=1 or len(selected)!=2:
+		p.confirmDialog(m='Select a single audio node and a single shot in the Camera Sequencer')
+		return
+	reload(seqSetup)
+	seqSetup.connectAudio(shotNodes[0], audioNodes[0], 'Shot', setOffset=True)
+
+connectSelected
+def shotPlaylistSetCameraField(shot, optionMenu):
+	"""
+	WTF, 2014 versionnot working at home. ::
+
+		2012
+		global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
+		{
+			string $cc = `shot -q -cc $shot`;
+			if ($cc == "")
+				return;
+
+			string $parent[] = `listRelatives -path -parent $cc`;
+			if (size($parent) > 0)
+			{
+				string $shapes[] = `listRelatives -path -shapes $parent[0]`;
+				if (size($shapes) == 1)
+					optionMenu -e -value $parent[0] $optionMenu;
+				else
+					optionMenu -e -value $cc $optionMenu;
+			}
+			else
+				optionMenu -e -value $cc $optionMenu;
+		}
+
+		// 2014
+		global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
+		{
+			string $cc = `shot -q -cc $shot`;
+			if ($cc == "")
+				return;
+
+			optionMenu -e -value $cc $optionMenu;
+		}
+	"""
+	#print (shot.split('|')[-1], optionMenu)
+	cc = p.shot(shot, q=1, currentCamera=True)
+	try:
+		p.mel.eval('optionMenu -e -value "%s" "%s"' % (cc, optionMenu))
+	except:
+		#print 'shotPlaylistSetCameraField bizarro error'
+		p.mel.eval('optionMenu -e -value "%s" "%s"' % (p.PyNode(cc).getParent(), optionMenu))
 

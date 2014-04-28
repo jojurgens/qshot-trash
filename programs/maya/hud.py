@@ -258,6 +258,35 @@ class qHuds(Huds):
 			return str(ratio)[:4]
 		return ''
 
+def hud_shotTime():
+	currentShot = qcm.getTimelineShot(False)
+	if not currentShot:
+		return ''
+	mayaTime = int(m.currentTime(q=1))
+	shotStart = m.getAttr(currentShot + '.startFrame')
+	shotTime = mayaTime - shotStart + 1
+	return 'shot: %s' % str(int(shotTime)).rjust(4)
+"""
+global proc string fitte(){
+	return python("'maya: %s' % str(int(p.currentTime(q=1))).zfill(4)");
+}
+
+headsUpDisplay -section          3
+               -block            2
+               -blockSize        "medium"
+               -label            "Position"
+               -labelFontSize    "large"
+               -command          "hud_shotTsime"
+               -event            "timeChanged"
+               fitt2x2e;
+
+
+global proc string hud_shotTsime(){
+	python("import qshot.programs.maya.hud as hud;reload(hud)");
+	return python("hud.hud_shotTime()");
+}
+print `hud_shotTime`
+"""
 
 
 def showHideHuds(create_main, create_all):

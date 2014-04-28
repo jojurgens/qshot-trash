@@ -19,6 +19,7 @@ RELOAD_THUMB = False
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 28
+
 	def paintText(self, painter, option, index, fontColor, data, text):
 		rect = option.rect
 		width, height = rect.width(), rect.height()
@@ -58,49 +59,54 @@ class HtmlDelegate(BaseDelegate):
 
 		painter.restore()
 
-	def createEditor(self, parent, option, index):
-		if not self.editable:
-			return
-##		if self._height < self._minimumWrapHeight:
-##			self._editor = QtGui.QPlainTextDocumentLayout(parent)
-##			self._editorType = 'QtGui.QLineEdit'
+##	def createEditor(self, parent, option, index):
+##		if not self.editable:
+##			return
+##		if not self.columnSingle.lineBreaks:
+##			return super(HtmlDelegate, self).createEditor(parent, option, index)
+####		if self._height < self._minimumWrapHeight:
+####			self._editor = QtGui.QPlainTextDocumentLayout(parent)
+####			self._editorType = 'QtGui.QLineEdit'
+####		else:
+##		self._editor = QtGui.QPlainTextEdit(parent)
+##		self._editor.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+##		self._editor.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+##		self._editor.setCenterOnScroll(True)
+##		self._editor.selectAll()
+##		self._editorType = 'QPlainTextEdit'
+##
+##
+##		return self._editor
+##
+##	def setEditorData(self, editor, index):
+##		if not self.columnSingle.lineBreaks:
+##			return super(HtmlDelegate, self).setEditorData(editor, index)
+##
+##		value = index.model().data(index, QtCore.Qt.EditRole)
+##
+##		if value is None:
+##			value = ''
+##
+##		if self._editorType == 'QPlainTextEdit':
+##			editor.setPlainText(value)
 ##		else:
-		self._editor = QtGui.QPlainTextEdit(parent)
-		self._editor.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-		self._editor.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self._editor.setCenterOnScroll(True)
-		self._editor.selectAll()
-		self._editorType = 'QPlainTextEdit'
-
-
-		return self._editor
-
-	def setEditorData(self, editor, index):
-		value = index.model().data(index, QtCore.Qt.EditRole)
-
-		if value is None:
-			value = ''
-
-		if self._editorType == 'QPlainTextEdit':
-			editor.setPlainText(value)
-		else:
-			editor.setText(value)
-
-		#cursor = QtGui.QTextCursor(self._editor)
-		cursor = self._editor.textCursor()
-		editor.selectAll()
-		#cursor.movePosition(QtGui.QTextCursor.Start);
-		#cursor.movePosition(QtGui.QTextCursor.EndOfLine, QtGui.QTextCursor.KeepAnchor);
-##		pos = cursor.position()
-		#cursor.setPosition(1);
-##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor);
+##			editor.setText(value)
+##
+##		#cursor = QtGui.QTextCursor(self._editor)
+##		cursor = self._editor.textCursor()
 ##		editor.selectAll()
-##		cursor.setPosition(0);
-##		self.setTextCursor(cursor);
-##		prinxt 'len(value)',len(value)
-##		editor.selectAll()
-##		cursor.setPosition(0)
-##		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
+##		#cursor.movePosition(QtGui.QTextCursor.Start);
+##		#cursor.movePosition(QtGui.QTextCursor.EndOfLine, QtGui.QTextCursor.KeepAnchor);
+####		pos = cursor.position()
+##		#cursor.setPosition(1);
+####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor);
+####		editor.selectAll()
+####		cursor.setPosition(0);
+####		self.setTextCursor(cursor);
+####		prinxt 'len(value)',len(value)
+####		editor.selectAll()
+####		cursor.setPosition(0)
+####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
 
 # ------------------------------------------------------------------------------

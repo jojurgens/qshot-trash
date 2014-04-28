@@ -294,11 +294,17 @@ class ViewManager(object):
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
 
+	def getSelected(self):
+		return self.currentView.getSelected()
+
+
+	def __view_commands():pass
+
 	def setAcceptDrops(self, *x):
 		[v.setAcceptDrops(*x) for v in self.views()]
 
-	def getSelected(self):
-		return self.currentView.getSelected()
+	def setSelectionMode(self, mode):
+		[v.setSelectionMode(mode) for v in self.views()]
 
 
 ##import menus

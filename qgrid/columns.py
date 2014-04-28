@@ -4,16 +4,22 @@ import qshot.loggers
 from qshot.lib.dicts import DictMixin
 
 class ColumnConfig(object):
+	"""
+	Helper class to build a list of columns to display in the grid.
+	"""
 	def do_that_thing(self):
 		self.columns = []
 		defaultWidths = self.args['defaultColumnWidths']
 		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
+		alwaysHideColumns = self.args['gridConfig'].get('alwaysHideColumns', {})
+
+		if alwaysHideColumns:
+			alwaysHideColumns
 
 		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				config = config or {}
-
 				col = {
 					'code':     code,
 					'name':     code,
@@ -46,33 +52,60 @@ class ColumnConfig(object):
 ##				else:
 ##					entry.width = defaultWidths.get(entry.code, 50)
 
+		for col in self.columns:
+			if col['code'] in alwaysHideColumns:
+				col['hidden'] = True
+
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		self
+
+		self.set_colors()
+		self.set_tooltip()
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
+	def set_colors(self):
+		pass
 
-{'SORT_FIELD': 0,
- 'code': 153,
- 'created_at': 50,
- 'created_by_str': 50,
- 'due_date': 115,
- 'duration_str': 72,
- 'estimate_str': 52,
- 'hack': 0,
- 'id': 40,
- 'projectname': 64,
- 'sg': 423,
- 'start_date': 111,
- 'status': 64,
- 'step': 74,
- 'thumbnail': 39,
- 'updated_at': 120,
- 'updated_by_str': 75,
- 'usernames': 64},
+	def set_tooltip(self):
+		pass
+
+
 
 class Column(DictMixin):
+	"""
+	=====================      =======    =======    ============================================================
+	Key                        Type       Default    Help
+	=====================      =======    =======    ============================================================
+	**code**                   str                   The column's internal name.
+	**nicename**               str                   The column's display name.
+	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
+	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
+	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
+	**wordwrap**               bool       False      Draw the text as html with wordwrap.
+	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
+	**editable**               bool       False      Make column editable.
+	**grouping**               bool       True       Grouping enabled for this column.
+	**hidden**                 bool       False      Column is hidden by default.
+	**private**                bool       False      Column is invisible.
+	**width**                  int        50         Column width.
+	**icon**                   str                   Path to icon to display in each cell. Proably decrepated.
+	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
+	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
+	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
+	**singleClick**            bool       False      Edit on single mouse click
+	**align**                  str        left       Horizontal text alignment.
+	**html**                   bool       False      Use a html delegate for painting the cells.
+	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
+	**hoverImage**             str                   Path to image o display when mouse is over cell.
+	**headerIcon**             str                   Path to icon to show in the column header
+	**isGroupingRow**          bool       False      Internal use only.
+	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
+	**cellContextMenu**        class                 Class to use for context menu.
+	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
+	=====================      =======    =======    ============================================================
+
+    """
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    'name': '',
@@ -89,10 +122,12 @@ class Column(DictMixin):
 	    'backgroundColor': None,
 	    'textColor': None,
 	    'singleClick': False,
-	    'grouping': True,
 	    'align': 'left',
 	    'html': False,
+
 	    'wordwrap': False,
+	    'lineBreaks': False,
+
 	    'image_ratio': None,
 	    #'image_getter': None,
 	    'hoverImage': None,
@@ -105,6 +140,7 @@ class Column(DictMixin):
 	    # let's get everything in here at some point
 	    'showMenuOnDoubleClick': False
 	}
+
 	_defaults = {}
 
 	def __init__(self, code=None, nicename=-1, datatype=-1, editable=-1, **kwargs):

@@ -2,6 +2,8 @@ import time
 from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
+import qshot.config2 as CONFIG2
+_PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
 import qshot.loggers
 _LOGNAME = 'qshot.entities.project.find'
@@ -34,7 +36,8 @@ class CachedQueries(object):
 		if not self.active_projects or refresh:
 			query = (('SELECT id, name, code, project_type, status FROM %s '
 			          'WHERE  status="active" ORDER BY name') % whore('Project'))
-			self.active_projects = sqh.execute(query)
+			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
+			                                   caller='project.CachedQueries.get_active_projects')
 		return self.active_projects
 
 
@@ -44,28 +47,35 @@ class CachedQueries(object):
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
 			              'knerten_03', 'big_buck_bunny', 'sintel', 'EXTW_rigs', 'assetlib')
 			ORDER BY Name''' % whore('Project')
-			self.more_projects_hack = sqh.execute(query)
+			self.more_projects_hack =\
+			    sqh.execute(query,
+			                print_query=_PRINT_QUERY_TIMING,
+			                caller='project.CachedQueries.get_more_projects_hack')
 		return self.more_projects_hack
 
 
 	def count(self, entity_type, refresh=False):
 		if entity_type=='User':
 			return self._count_users()
-		COUNT = '''
+		query = '''
 		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
 		   LEFT JOIN %s AS e ON e.project_id = prj.id
 		   WHERE e.status != 'omt'
 		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format(whore('Project'))
 		key = 'count_' + entity_type.lower()
 		if key not in self.__dict__ or refresh:
-			result = sqh.execute(COUNT % entity_type.lower())
+			result = sqh.execute(query % entity_type.lower(),
+			                     print_query=_PRINT_QUERY_TIMING,
+			                     caller='project.CachedQueries.count')
 			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
 		return self.__dict__[key]
 
 
 	def _count_users(self):
 		result = sqh.execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-		                      'FROM `x_project_user` GROUP BY Project_id'))
+		                      'FROM `x_project_user` GROUP BY Project_id'),
+		                     print_query=_PRINT_QUERY_TIMING,
+		                     caller='project._count_users.count')
 		self.count_user = dict((e['id'], e['entity_count']) for e in result)
 		return self.count_user
 

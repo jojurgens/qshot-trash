@@ -1,4 +1,5 @@
 import time
+import qshot.config2 as CONFIG2
 import qshot.sql.helpers as sqh
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
@@ -10,8 +11,14 @@ class CachedQueries(object):
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		if not self.__shared_state__:
+			#tm = time.time()
+			query = "SELECT id, name, active, shortname FROM User ORDER BY code"
+			users = sqh.execute(query, print_query=CONFIG2.print_calls['startup'],
+			                    caller='user.find.CachedQueries')
 
-			users = sqh.execute("SELECT id, name, active, shortname FROM User ORDER BY code")
+			#if CONFIG2.print_calls['startup']:
+			#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
+
 			for usr in users:
 				usr['entity_type'] = 'User'
 

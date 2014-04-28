@@ -60,7 +60,9 @@ def _startDragging(self, event):
 		if data['entity_type'] == 'Version':
 			i = 0
 			reads = []
-			passes = data['_render_passes'].split(',')
+			passes = []
+			if data['_render_passes']:
+				passes = data['_render_passes'].split(',')
 			passes.append('beauty')
 			for rpass in passes:
 				layer = ''

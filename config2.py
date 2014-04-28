@@ -6,6 +6,7 @@ class DatabaseError(BaseException):
 	pass
 
 print_calls = {
+    'startup': False,
     'api.query/args': False,
     'sql.find.find_shots - query': False
 }
@@ -116,12 +117,13 @@ look = sdict(**{
                 QMenu::item:selected {
                     color: red;
                 }""",
-        'tooltip': """
+        'tooltip': 'QToolTip { color: black; background-color: rgb(245,234,178); border: 1px solid white; }',
+        'tooltipXX': """
                 QToolTip {
                     background-color: rgb(245,234,178);
                     color: black;
-                    white-space:pre;
-                    border: black solid 1px
+                    white-space: pre;
+                    border: 1px solid rgb(20,20,20) ;
                     }"""
 ##        'header_buttons': [# if silver header
 ##                           ("""
@@ -172,7 +174,7 @@ if SCHEME=='white':
 	    look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 	import qshot.qt.QtGui as QtGui
 	QtGui.QApplication.setStyle('Plastique')
-	QtGui.QTabWidget.setStyleSheet('color: red')
+	#QtGui.QTabWidget.setStyleSheet('color: red')
 
 ### darker borderless window
 ##if not NOISY:

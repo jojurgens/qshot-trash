@@ -2,6 +2,7 @@ import time
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
+import qshot.config2 as CONFIG2
 
 ##tm = time.time()
 ##NOTE_SESSION = session.init(event_logging=False)
@@ -118,9 +119,11 @@ def get_user_note_count(mark_as_read=False):
 	user = qshot.LoggedInUser
 	note_ids = map(int, [n['id'] for n in notes])
 
-	user_record = sqh.execute(
-	    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
-	    scoped_session=True)
+	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
+	user_record = sqh.execute(query,
+		                      print_query=CONFIG2.print_calls['startup'],
+		                      caller='get_user_note_count',
+		                      scoped_session=True)
 	if not user_record: # OmniPaln set user bug
 		return [], []
 

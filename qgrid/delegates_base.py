@@ -149,6 +149,7 @@ class EditDelegate_mixin(object):
 		:param option: use an option with version 5 to indicate the widget
 		will be put onto a form
 		"""
+		print 'createEditor'
 		self.__debug('')
 		if not self.editable:
 			return
@@ -168,39 +169,50 @@ class EditDelegate_mixin(object):
 	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		#                           completer=self.columnSingle.get('completer'))
 
-		font = QtGui.QFont()
-		font.setFamily("Segoe UI")
-		font.setPointSize(9)
-		self.eeditor.setFont(font)
+##		font = QtGui.QFont()
+##		font.setFamily("Segoe UI")
+##		font.setPointSize(9)
+##		self.eeditor.setFont(font)
 
+		return self.eeditor
+	"""
 		#if getattr(option, 'version')option.version != 5:
 		#	self.eeditor.setAutoFillBackground(True)
 		#self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 		return self.eeditor
 
 
-##	def commitAndCloseEditor(self):
-##		#camelot: editor = self.sender()
-##		#camelot: assert editor != None
-##		#camelot: assert isinstance(editor, (QtGui.QWidget,))
-##		self.__debug('')
-##		print 'commitAndCloseEditor > commitData', self.eeditor
-##		self.commitData.emit(self.eeditor)
-##		# * Closing the editor results in the calculator not working
-##		# * not closing the editor results in the virtualaddresseditor not
-##		#   getting closed always
-##		# jj: jan2014 - EditDelegateMixin raises OR CRASHES on commitAndCloseEditor()
-##		# if editor is unexpected type
-##		try:
-##			print 'closeEditor',self.eeditor, type(self.eeditor)
-##			self.closeEditor.emit(self.eeditor, QtGui.QAbstractItemDelegate.NoHint)
-##		except Exception as err:
-##			print 'EditDelegateMixin ERROR: ', err
-
+	def commitAndCloseEditor(self):
+		#camelot: editor = self.sender()
+		#camelot: assert editor != None
+		#camelot: assert isinstance(editor, (QtGui.QWidget,))
+		self.__debug('')
+		print 'commitAndCloseEditor > commitData', self.eeditor
+		self.commitData.emit(self.eeditor)
+		# * Closing the editor results in the calculator not working
+		# * not closing the editor results in the virtualaddresseditor not
+		#   getting closed always
+		# jj: jan2014 - EditDelegateMixin raises OR CRASHES on commitAndCloseEditor()
+		# if editor is unexpected type
+		try:
+			print 'closeEditor',self.eeditor, type(self.eeditor)
+			self.closeEditor.emit(self.eeditor, QtGui.QAbstractItemDelegate.NoHint)
+		except Exception as err:
+			print 'EditDelegateMixin ERROR: ', err
+	"""
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
+		print 'setEditorData', editor
 		value = index.model().data(index, QtCore.Qt.EditRole)
+		if self.eeditor._editing:
+			print 'IS EDITING'
+			return
+
+		if value is None:
+			print 'WARNING 3821: Value shouldnt be None'
+			value = ''
+
 		editor.setValue(value)
 
 		#cursor = self._editor.textCursor()
@@ -208,10 +220,12 @@ class EditDelegate_mixin(object):
 		#cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
 
 
+
 	def setModelData(self, editor, model, index):
 		self.__debug('')
-		import qshot.qt.qthelpers as qth
-		value = qth.getValue(editor)
+		#import qshot.qt.qthelpers as qth
+		#value = qth.getValue(editor)
+		value = self.eeditor.getValue()
 		model.setData(index, value, QtCore.Qt.EditRole)
 		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 

@@ -1,4 +1,4 @@
-'''
+"""
 Based on ``print_exc_plus()``
 
 http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
@@ -16,7 +16,7 @@ For example ::
 
 	  from qlib.error_handling import *
 
-	  def myDef1(arg1, arg2):
+	  def my_function(arg1, arg2):
 		  hello = 123
 		  raiseHell(arg1, arg2, hello)
 
@@ -24,11 +24,11 @@ For example ::
 		  someValue = 456
 		  raiseHell(*args)
 
-	  myDef1('a', 'b')
+	  my_function('a', 'b')
 
 This will result in an error, and print something like this: ::
 
-	  """
+
 
 	  ---------------------------------------------------------------------------------------------------------------------
 	  Stack trace, innermost last:
@@ -36,7 +36,7 @@ This will result in an error, and print something like this: ::
 	  <module> in <maya console> at line 15
 	  locals()
 
-	  myDef1 in <maya console> at line 8
+	  my_function in <maya console> at line 8
 						  arg1 =  a
 						  arg2 =  b
 						 hello =  123
@@ -53,8 +53,7 @@ This will result in an error, and print something like this: ::
 	  #   File "s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py", line 24, in wrapper
 	  #     raise TotalDeath, str(err)
 	  # TotalDeath: global name 'thisStringDoesntExist' is not defined #
-	  ""
-'''
+"""
 import sys, os, time
 import datetime
 import traceback

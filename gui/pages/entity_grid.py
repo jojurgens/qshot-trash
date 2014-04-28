@@ -49,16 +49,22 @@ class Grid(object):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
 				                                     self.projectname, 'columns')
-		try:
+		if 'jj' in __file__:
 			columnconfig = columnconfig_module.ColumnConfig(
-			                                      projectname=self.projectname,
-			                                      gridConfig = self.gridConfig,
-			                                      junior=self.gridConfig.get('junior', False))
-		except:
-			columnconfig = columnconfig_module.ColumnConfig(
-			                                      projectname=self.projectname,
-		                                          junior=self.gridConfig.get('junior', False))
-
+			                                    projectname=self.projectname,
+			                                    gridConfig = self.gridConfig,
+			                                    junior=self.gridConfig.get('junior', False))
+		else:
+			try:
+				columnconfig = columnconfig_module.ColumnConfig(
+					                                  projectname=self.projectname,
+					                                  gridConfig = self.gridConfig,
+					                                  junior=self.gridConfig.get('junior', False))
+			except Exception:
+				print '3831 columnconfig_module.ColumnConfig argument error'
+				columnconfig = columnconfig_module.ColumnConfig(
+					                                  projectname=self.projectname,
+					                                  junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 			name = '%s/%s' % (self._name, self.projectname),
@@ -68,6 +74,15 @@ class Grid(object):
 			columnConfig = columnconfig.columns,
 		    **self.gridConfig
 		)
+
+		self.CONTROLLER.signal_modelDataEdited.connect(self._on_data_edited)
+		def modelSorted(*x):
+			# not sure what this does
+			try:
+				self.DADDY.widget.model_sorted.emit(*x)
+			except:
+				pass
+		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 
 	def load(self, filters=None, clear=False, force=False, inject=None,
@@ -86,7 +101,8 @@ class Grid(object):
 			# We need to reset this after a short while. Otherwise, if load fails
 			# for some reason, _current_filters will remain -1 and no more loading
 			# will happen
-			QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_current_filters', None))
+			QtCore.QTimer.singleShot(1000,
+			                    lambda: setattr(self, '_current_filters', None))
 
 		elif filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')
@@ -95,15 +111,22 @@ class Grid(object):
 		else:
 			self._current_filters = filters
 
-		self._before_load(clear=clear, maintain_selection=maintain_selection,
-		                  clear_subtabs=clear_subtabs, new_rows=select_rows)
+		self._before_load(clear=clear,
+		                  maintain_selection=maintain_selection,
+		                  clear_subtabs=clear_subtabs,
+		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
 		if filters==-1:
 			filters = {}
-		if self.page_type=='Shot':
+
+
+		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
-			TM = time.time()
+			CONFIG.debug['load_time_total'] = time.time()
+
+		if self.page_type=='Shot':
+			tm = TM = time.time()
 			entity_list = self.GET_FUCKSHIT(filters, joinedload=-1)
 
 			# Tasks are USUALLY loaded after main entity data, but if user is
@@ -114,7 +137,7 @@ class Grid(object):
 				tasks = read._fetch_linked_tasks('Shot', entity_list[:])
 				for e in entity_list:
 					e['tasks'] =  tasks.get(e['id'])
-				tasks
+				tm = self._print_timing	('Grid.load: fetched %i tasks' % len(tasks), tm)
 
 			self._on_data_loaded(entity_list)
 
@@ -123,23 +146,23 @@ class Grid(object):
 			# This is real dirty and must be refactored
 			if entity_list:
 				if not self.model().modelSortConfig['name'].startswith('task'):
+					tm = time.time()
 					tasks = read._fetch_linked_tasks('Shot', entity_list[:])
+
+					tm = self._print_timing	('Grid.load: fetched %i tasks' % len(tasks), tm)
 
 					# inject tasks
 					self.inject_column('tasks', tasks)
 
-				if CONFIG.debug['reload_reader']:
-					reload(read) #r
+				if CONFIG.debug['reload_reader']: reload(read)
 
-				#step = 'comp'
-				#if self.DADDY.projectname == 'rulletrappen':
-				#	step = 'anim'
 				versions = read._add_master_version_to_shot(entity_list, self.DADDY.step)
 				self.inject_column('version_latest', versions)
-				#self._on_data_loaded(entity_list)
-				print 'SHOT TOTAL QUERY',round(time.time()-TM, 4)
 
-			print ('-'*80) + '# 8788','\n'
+				tm = self._print_timing	('Grid.load - SHOT TOTAL QUERY', tm)
+
+			if CONFIG.debug['print_query_timing']:
+				print ('-'*80) + '# 8788','\n'
 
 
 		elif self.page_type in ('Sequence','Asset'):
@@ -156,14 +179,24 @@ class Grid(object):
 			self._on_data_loaded(entity_list2,
 			                     emit_selection_changed=emit_selection_changed)
 
+	def _print_timing(self, text, tm):
+		if CONFIG.debug['print_query_timing']:
+			timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+			timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+			print '%s / %s - %s' % (timed1, timed2, text)
+		return time.time()
+
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
 		tm = time.time()
+		if filters == -666:
+			print 'Warning: load filters not set'
+			filters = {}
 		filters = filters or {}
 
 		if self.page_type=='Shot':
-			if CONFIG.debug['reload_reader']:
-				reload(read) #r
+			if CONFIG.debug['reload_reader']: reload(read)
+
 			#if 'conditions' in filters:
 			#	conditions =
 			self.__debug(str(filters))
@@ -173,28 +206,25 @@ class Grid(object):
 						             **filters)
 
 		elif self.page_type=='Version':
-			if CONFIG.debug['reload_reader']:
-				reload(read) #r
+			if CONFIG.debug['reload_reader']: reload(read)
+
 			self.__debug(str(filters))
 			result = read.find_versions(project=self.projectname,
 						                **filters)
 
 		elif self.page_type=='Project':
 			import qshot.entities.project.find as f
-			if CONFIG.debug['reload_reader']:
-				reload(f) #r
+			if CONFIG.debug['reload_reader']: reload(f)
 			self.__debug(str(filters))
 			result = f.find(filters)
 
 		else:
-			import qshot.sql._find.find_shots as find
-			if CONFIG.debug['reload_reader']:
-				reload(find) #r
+			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+			if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
 
 			if self.page_type=='Task':
 				import qshot.api.task as api_task
-				if CONFIG.debug['reload_reader']:
-					reload(api_task) #r
+				if CONFIG.debug['reload_reader']: reload(api_task)
 
 				filters = {
 				    'conditions': filters['conditions'],
@@ -202,32 +232,18 @@ class Grid(object):
 				    'text_search': filters.get('text_search')
 				}
 				self.__debug(str(filters))
-				query = api_task.find(caller='Main Grid.load', **filters)
+				query = api_task.find(caller='Main Grid.load',
+				                                **filters)
 				result = query.extract()
-
-##			elif self.page_type=='Asset':
-##				reload(find); print 'reload find (asset)';
-##				result = read.find_assets(project=self.projectname,
-##				                          joinedload = joinedload,
-##				                          **filters)
 			else:
-##				read.find_entities(self.page_type,
-##				                   project = self.projectname,
-##				                   joinedload = joinedload,
-##				                   **filters)
 				self.__debug(str(filters))
-				#re load(find)
-				#	filters = {}
 				if isinstance(filters, int):
 					print 'WARNING: filtes in int'
 					filters = {}
-				queryset = find.QuerySet(self.page_type,
-					                     project = self.projectname,
-				                         joinedload = joinedload,
-					                     **filters)
-##				if entity_type == 'Asset':
-##					import qshot.sql.model as m
-##					queryset.query = queryset.query.add_column(m.func.count(m.Note.id))
+				queryset = OLD_FIND_SHOTS.QuerySet(self.page_type,
+				                                   project = self.projectname,
+				                                   joinedload = joinedload,
+				                                   **filters)
 
 				db_entities = queryset.query.all()
 
@@ -239,7 +255,7 @@ class Grid(object):
 					for k, v in e.items():
 						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 							e[k] = v.replace('\\','/')
-
+#limit returned result
 ##				import qshot.sql.helpers as sqh
 ##				sqh.print_query(queryset.query)
 ##
@@ -266,6 +282,7 @@ class Grid(object):
 
 	def reload(self, _caller='', clear=False, filters=None, force_load=None,
 	           select_rows=None, busyCursor=True, emit_selection_changed=False):
+		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
 		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
@@ -311,8 +328,11 @@ class Grid(object):
 			# clear grids. If loading incrementallly in the future, this may not
 			# be desired
 			self.DADDY.clear()
-			QtGui.QApplication.processEvents()
-		self.view2().setCursor(Qt.ArrowCursor)
+			if CONFIG.process_events:
+				self.__error('EntityPage.clear > processEvents start')
+				QtGui.QApplication.processEvents() #
+				self.__error('EntityPage.clear > processEvents done')
+			self.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
 			self.DADDY.clear_subtabs()
@@ -324,7 +344,7 @@ class Grid(object):
 				        % (self.__class__.__name__, len(entitylist)))
 		self.view().setEnabled(True)
 		tm = time.time()
-##
+
 		if hasattr(self.DADDY, 'current_load_id') and load_id:
 			if load_id != self.DADDY.current_load_id:
 				print 'LOAD IS SO OLD'
@@ -332,70 +352,48 @@ class Grid(object):
 
 		if not entitylist:
 			self.CONTROLLER.clear()
-			#self.enable_toolbar()
 			return
 
-		# todo: Copying shold happen deeper down, but do it here to be on teh safe side
-		#entitylist_copy = [e.copy() for e in entitylist]
+		tm = time.time()
 		if inject and self.ENTITY_LIST2:
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-
-		# todo: store groupBy, sortBy somewhere
-		if CONFIG.debug['print_load_time']:
-			tm = time.time()
-			print 'H28A %s - %s._on_data_loaded() > call updateView()' \
-				  % (_now().strftime('%S:%f'), self.__class__.__name__)
+		tm = self._print_timing	('Grid._on_data_loaded - update entity_list', tm)
 
 		# ======================================================================
-		# UPDATE VIEW data - s
+		# UPDATE VIEW data
 		self.CONTROLLER.updateView(entitylist,
 				                   emit_layout_changed = False,
 				                   inject = inject)
 
+		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
+			print 'WARNING 9856: Controller data mismatch'
 
-##		# RULLETRAPPEN HACK - MOVE THIS WHERE IT BELONGS
-##		if self.page_type=='Version':
-##			import qshot.qgrid.delegates_scratch as delegates_scratch
-##			if 'jj' in __file__:
-##				reload(delegates_scratch)
-##				for row in self.CONTROLLER.DATA:
-##					tooltip = delegates_scratch.version_tooltip(row.id._rowSourceData)
-##					for code, cell in row.items():
-##						if code=='thumbnail':
-##							continue
-##						cell.tooltip = tooltip
+		tm = self._print_timing	('Grid._on_data_loaded - called controller.updateView', tm)
 
 		# ======================================================================
 
-		if CONFIG.debug['print_load_time']:
-			print 'H28A %s - updateView done: %s sec' \
-				  % (_now().strftime('%S:%f'), round(time.time()-tm,4))
-			print 'H28A' + (' '*13) + 'total: %s sec' \
-				  % round(time.time()-CONFIG.debug['load_time_total'], 5)
-
-		self.CONTROLLER.MODEL.DATA_EDITED.connect(self._on_data_edited)
-		if hasattr(self.DADDY, 'widget') and hasattr(self.DADDY.widget, 'model_sorted'):
-			self.CONTROLLER.MODEL.DATA_SORTED.connect(lambda *x: self.DADDY.widget.model_sorted.emit(*x))
-
 		# this doesnt work on Page, UserPage
-		#self.DADDY.widget.signal_set_window_title.emit(self.DADDY.get_info())
 		if hasattr(self.DADDY, 'widget'):
 			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
+
 
 		if self._selected_rows:
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
+			tm = self._print_timing	('Grid._on_data_loaded - select_rows_by_id', tm)
 
-		if hasattr(self.DADDY, 'enable_toolbar'):
-			self.DADDY.enable_toolbar()
 		self.view2().setCursor(Qt.ArrowCursor)
 
+		print 'QtGui.QApplication.processEvents()'
 		QtGui.QApplication.processEvents()
+		tm = self._print_timing	('PROCESS EVENTS', tm)
 
-		print 'LOAD %s %ss in %s seconds' % (len(entitylist), self.page_type.lower(),
-				                             round(time.time()-tm, 4))
+		self.view2().setCursor(Qt.ArrowCursor)
+
+		self._print_timing	('Grid._on_data_loaded - LOADED %s %s'\
+		                       %(len(entitylist), self.page_type.lower()), tm)
 
 
 	def select_rows_by_id(self, ids, emit_selection_changed=False):
@@ -428,7 +426,7 @@ class Grid(object):
 			if reply==QtGui.QMessageBox.No:
 				self.reload()
 				return
-
+		#print '_on_data_edited', column['code'], value
 
 		import qshot.sql.save
 ##		if isinstance(column, list):
@@ -437,17 +435,18 @@ class Grid(object):
 ##			value = value['VALUE']
 ##		#self.widget.model_data_changed.emit() # first or last?
 
-		if bugfixwhore in self.RECEIVED:
+		if bugfixwhore and bugfixwhore in self.RECEIVED:
+			# are we still using bugfixwhore?
 			self.__signal('already received, abort')
 			self.RECEIVED.append(bugfixwhore)
 			return
 		self.RECEIVED.append(bugfixwhore)
 
 		self.__signal('received model.DATA_CHANGED')
-		self.DADDY.widget.setCursor(Qt.BusyCursor)
-
-		print 'reload(qshot.sql.save)'
-		reload(qshot.sql.save) #!
+		try:
+			self.DADDY.widget.setCursor(Qt.BusyCursor)
+		except:
+			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
 		changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
 	                                               rowdata['id'],
@@ -458,16 +457,11 @@ class Grid(object):
 			self._after_data_changed(column['code'], value, [changed_records])
 		else:
 			self.reload('_on_data_edited')
-##		else:
-##			try:
-##				changed_records = qshot.write.set_value(self.page_type, rowdata['id'], column['code'], value)
-##				self._after_data_changed(changed_records)
-##			except Exception as err:
-##				self.__error('_on_data_edited: %s' % err)
-##				self.widget.database_error.emit([err])
-##				self.load('database error')
 
-		self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		try:
+			self.DADDY.widget.setCursor(Qt.ArrowCursor)
+		except:
+			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
 
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
@@ -483,6 +477,7 @@ class Grid(object):
 			cell = row.get(key)
 			if cell:
 				cell.inject(value, self.model())
+
 
 	def inject2(self, changed):
 		self
@@ -501,11 +496,11 @@ class Grid(object):
 			if cell:
 				cell.inject(value, self.model())
 
+
 	def inject_task(self, entities, step, key, value):
 		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
-		#if 'jj' in __file__:
-		#	reload(entity_page_scratch)
 		entity_page_scratch.inject_task(self, entities, step, key, value)
+
 
 	def inject_column(self, key, data):
 		'''Applies updated data on specific columns, for example task and version
@@ -532,8 +527,6 @@ class Grid(object):
 		self._emit_layoutChanged()
 
 
-
-
 	def INJECT_NEW_PROJECT_LALALA(self, new):
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
@@ -554,13 +547,6 @@ class Grid(object):
 		self.view2().scrollTo(new_rows[0])
 		self.view2().selectRows(new_rows)
 
-##		row = [row for row in self.view().getRows()\
-##		       if row.internalPointer().get('id')==new['id']]
-##
-##		view, model = self.view(), self.model()
-##		index = self.model()
-##		rows = self.view().getRows()
-
 
 	def _after_data_changed(self, colname, value, changed_records):
 		'''Called by _on_data_edited, set_task_value,
@@ -569,9 +555,9 @@ class Grid(object):
 		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
 		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
-		if 'jj' in __file__:
-			reload(entity_page_scratch)
-		entity_page_scratch._after_data_changed(self, colname, value, changed_records)
+		for record in changed_records:
+			entity_page_scratch.inject_update_records(self, colname, changed_records)
+		self._emit_layoutChanged()
 
 
 	def _emit_layoutChanged(self):

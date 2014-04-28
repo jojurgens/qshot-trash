@@ -5,6 +5,9 @@ IMFORMAT = (8,'jpg')
 
 import os, sys, time
 import socket
+def ppformat(x):
+	from pprint import pformat
+	print pformat(x)
 
 if 'maya' in sys.executable:
 	import pymel.all as p
@@ -20,6 +23,7 @@ import apps.maya.scene.sceneState as sceneState
 import apps.maya.scene.reference as reference
 import qshot.programs.maya.hud as qhud
 import qshot.programs.maya.commands as commands
+import qshot.programs.maya.playblast_qube as playblast_qube
 import qshot.projectpaths as prp
 from apps.maya.model.commands import setSmoothing
 
@@ -40,7 +44,7 @@ def blastSetup(panel=None,
                quality='base',
                smoothing=True,
                textures=False,
-               light='default',
+               lights=False,
                loadReferences=True,
                **swallow): # blastSetup()
 	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
@@ -72,9 +76,9 @@ def blastSetup(panel=None,
 
 	# set shading
 	p.modelEditor(panel, e=1,
-	              displayAppearance='smoothShaded',
-	              displayTextures=textures,
-	              displayLights='default')
+	              displayAppearance = 'smoothShaded',
+	              displayTextures = textures,
+	              displayLights = ['default','all'][lights])
 
 	# set OpenGl quality
 	p.setFocus(panel)
@@ -167,7 +171,7 @@ class PlayBlast(object):
 	             seqname='',
 	             smoothing=True,
 	             textures=True,
-	             light=False,
+	             lights=False,
 	             quality='base',
 	             hud=True,
 	             loadReferences=True,
@@ -175,6 +179,7 @@ class PlayBlast(object):
 	             selectedOnly=False,
 	             step = None,
 	             test=False,
+	             movie=False,
 	             rvPlay=False,
 	             rvPlayAfter=False,
 	             updateQshot=True,
@@ -218,15 +223,16 @@ class PlayBlast(object):
 		self.config = {
 		    'smoothing':        smoothing,
 		    'textures':         textures,
-		    'light':            light,
+		    'lights':           lights,
 		    'hud':              hud,
 		    'quality':          quality,
 		    'loadReferences':   loadReferences,
 		    'unloadReferences': unloadReferences,
+		    'movie':            movie,
 		    'rvPlay':           rvPlay,
 		    'rvPlayAfter':      rvPlayAfter,
-		    'updateQshot':     updateQshot,
-		    'updateThumbnails':         updateThumbnails,
+		    'updateQshot':      updateQshot,
+		    'updateThumbnails': updateThumbnails,
 		}
 
 		# temp hack
@@ -236,14 +242,13 @@ class PlayBlast(object):
 				s.addAttr('version', at='long', k=True, dv=1)
 
 
-
 	def get_shot_output_path(self, shot):
-		shotname = shot['shotName']
+		shotName = shot['shotName']
 		step = self.step
 		version = 'v%03d' % shot.get('version',1)
-		filepath = self.ppaths.get('output_anim', shotname=shotname) #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotname)s" % locals() # todo: use projectpaths
+		filepath = self.ppaths.get('output_anim', shotname=shotName) #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotName)s" % locals() # todo: use projectpaths
 		filepath = filepath.replace('_anim', '_'+step)
-		filepath += '/{version}/{shotname}_{step}_{version}'.format(**locals())
+		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals())
 		return version, filepath
 
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
@@ -277,18 +282,18 @@ class PlayBlast(object):
 			version, filepath = self.get_shot_output_path(shot)
 			camera = shot['currentCamera']
 
-			start = shot['startFrame']
-			end = shot['endFrame']
+			start = int(shot['startFrame'])
+			end = int(shot['endFrame'])
 
 			if self.TEST: # test hack: only blast couple of frames
 				#start = (end - ((end-start + 1)/2))
-				end = start + 1
+				end = start
 
-			shotname = shot['shotName']
+			shotName = shot['shotName']
 			p.mel.trace('''
 ---------------------------------------------------------------------------------------------
 	seqname:  {seqname}
-	shotname: {shotname}
+	shotName: {shotName}
 	step:     anim
 	version:  {version}
 	filepath: {filepath}
@@ -298,24 +303,42 @@ class PlayBlast(object):
 
 
 			p.progressWindow(progress, e=1, progress=i+1,
-			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotname))
+			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotName))
 			if p.progressWindow(progress, q=1, isCancelled=True):
 				return self.onCancel(True)
 
-			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotname)
+			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotName)
 			p.window('MayaWindow', e=1, t=tits)
 			p.currentTime(p.currentTime(q=1))
 
 			if blast:
-				blasted = self.doBlast(seqname, shotname, camera, start, end, filepath)
+				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
 				if not blasted:
 					return self.onCancel(True)
 
 				self.blasts.append(blasted)
 
+			# ------------------------------------------------------------------
+			# rv stuff
+			# temp hack: use correct number of hashes
+			blasted = blasted.replace('#####', '%05d').replace('####', '%05d')\
+			    .replace('###', '%05d').replace('##', '%05d').replace('#', '%05d')
+
+##			audio = shot.get('audioPath')
+##			audioOffset = shot.get('audioOffset')
+##			if audioOffset:
+##				audioOffset = float(audioOffset / 24) * -1
+
 			#self.rvPlay = False
 			if self.config['rvPlay']:
-				rvpush(self.rvpush_tag, i, blasted, start, end)
+				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio='', audioOffset=None)
+
+			if self.config['movie']:
+				self.submitQube(shot, seqname, shotName, start, end, self.step,
+				                version, blasted)
+
+			if self.config['updateQshot']:
+				self.updateQshot(shotName)
 
 		p.mel.trace('blast done - call blastRestore')
 		blastRestore(unloadReferences=False)#$self.config['unloadReferences'])
@@ -328,6 +351,86 @@ class PlayBlast(object):
 		print message
 		p.mel.trace(message)
 		return self
+
+
+
+	def doBlast(self, seqname, shotName, camera, start, end, filepath):
+		print ("PlayBlast.doBlast('{seqname}', '{shotName}', '{camera}', "
+		       "{start}, {end}, '{filepath}')").format(**locals())
+		tm = time.time()
+		filepath.parent.mkdir()
+
+		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
+
+		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
+		p.setFocus(self.panel)
+		BLAST = p.mel.eval(cmd)
+
+		print '// result:', BLAST
+		message = "Blasted '%s' to '%s' in %s seconds" % (shotName, filepath, round(time.time()-tm))
+		print message
+		p.mel.trace(message)
+		return BLAST
+
+
+	def updateQshot(self, shotName):
+		print ("PlayBlast.updateQshot('%s')") % shotName
+		import qshot.entities.version.scan_folders3 as scan_folders3
+		import qshot.lib.error_handling as error_handling
+
+		print '-'*80
+		print 'UPDATE QSHOT VERSION'
+
+		if 'jj' in __file__:
+			reload(scan_folders3)
+			scan_folders3.scan_shot('knutsen', self.step, shotName,
+		                            refresh_thumbnail=self.config['updateThumbnails'])
+		else:
+			try:
+				reload(scan_folders3)
+				scan_folders3.scan_shot('knutsen', self.step, shotName,
+			                            create_thumbnails=self.config['updateThumbnails'])
+			except Exception as err:
+				try:
+					error_handling.ERROR(err, 'warn', mail=True)
+				except:
+					print 'The error handler had an error. Please tell Jo'
+
+		print 'UPDATE QSHOT DONE'
+		print '-'*80
+
+
+	def submitQube(self, shot, seqname, shotName, start, end, step, version, blasted):
+		print ("PlayBlast.doBlast(SHOT, '{seqname}', '{shotName}', "
+		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
+
+		version_name = '{shotName}_{step}_{version}'.format(**locals())
+##				movie_path = ('N:/knutsen/editorial/sequences/{seqname}/shots/'
+##				              '{step}/{shotName}_{step}_{version}.mov')
+		reload(playblast_qube)
+		audio = shot.get('audioPath')
+		audioOffset = None
+		if audio:
+			audioNode = shot['shotNode'].audioPath.listConnections()
+			if audioNode:
+				audioNode = audioNode[0]
+				audioOffset = audioNode.sourceStart.get()
+		#else:
+		#	print 'No audio linked to this shot. Can\t submikt movie'
+
+		print '-'*80
+		print 'SUBMIT MOVIE'
+		playblast_qube.submit_rvio(
+	        jobname     = 'playblast ' + version_name,
+	        source      = blasted,
+	        output_dir  = 'N:/knutsen/editorial/sequences/%s/shots/%s' % (seqname, step),
+	        output_name = version_name + '.mov',
+	        cut_in      = start,
+	        cut_out     = end,
+	        audio       = audio,
+	        audio_offset= audioOffset)
+		print 'SUBMIT MOVIE DONE'
+		print '-'*80
 
 
 	def onCancel(self, shitfuckerReturnedNada=False):
@@ -406,288 +509,31 @@ class PlayBlast(object):
 		''' % locals())
 
 
-	def doBlast(self, seqname, shotname, camera, start, end, filepath):
-		print "PlayBlast.doBlast('%(seqname)s', '%(shotname)s', %(start)s, %(end)s)" % locals()
-		tm = time.time()
-		filepath.parent.mkdir()
 
-		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
-
-		#if test:
-		#	prinxt cmd
-		#else:
-		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
-		p.setFocus(self.panel)
-		BLAST = p.mel.eval(cmd)
-
-		print '// result:', BLAST
-		message = "Blasted '%s' to '%s' in %s seconds" % (shotname, filepath, round(time.time()-tm))
-		print message
-		p.mel.trace(message)
-
-		self.updateQshot(shotname)
-		return BLAST
-
-
-	def updateQshot(self, shotname):
-		return
-		if self.config['updateQshot']:
-			import qshot.entities.version.scan_folders3 as scan_folders3
-			import qshot.lib.error_handling as error_handling
-			if 'jj' in __file__:
-				reload(scan_folders3)
-				scan_folders3.scan_shot('knutsen', self.step, shotname,
-					                    create_thumbnails=self.config['updateThumbnails'])
-			else:
-				try:
-					reload(scan_folders3)
-					scan_folders3.scan_shot('knutsen', self.step, shotname,
-						                    create_thumbnails=self.config['updateThumbnails'])
-				except Exception as err:
-					error_handling.ERROR(err, 'warn', mail=False)
-
-
-
-def rvpush(tag, i, filepath, start, end):
+def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=24):
 	LOG('')
 	import subprocess
 
 	rvpush = r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe"
-	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i "N:\pelle2\edit\sequences\q001.0\audio\q001_0.wav" ]' \
+	#  "N:\pelle2\edit\sequences\q001.0\audio\q001_0.wav"
+
+	if audioPath:
+		audio = ' "%s" -ao %s ' % (audioPath, audioOffset)
+	else:
+		audio = ''
+
+	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i %(audio)s ]' \
         % {
             'rvpush': r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe",
             'set/merge': i==0 and 'set' or 'merge',
             'tag': tag,
-            'path': filepath,
+            'path': filepath.replace('\\','/'),
             'start': start,
-            'end': end
+            'end': end,
+	        'audio': audio
         }
 
 	print '*'*80
 	subprocess.Popen(cmd, creationflags=0x08000000)
 	print cmd
 	print '*'*80
-
-if __name__=='__main__':
-	PlayBlast(**{'hud': True,
-	             'light': False,
-	             'loadReferences': True,
-	             'quality': 'ogsRenderer',
-	             'rvPlay': False,
-	             'rvPlayAfter': False,
-	             'selectedOnly': False,
-	             'shots': [{'a':1},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s001_0:cameraShape->q003_0_s001_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 0.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s001_0:camera'),
-	                        u'customAnim': 0.0,
-	                        u'endFrame': 1116.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 115.0,
-	                        u'sequenceStartFrame': 0.0,
-	                        u'shotName': u'q003.0_s001.0',
-	                        'shotNode': nt.Shot(u'q003_0_s001_0:q003_0_s001_0'),
-	                        u'startFrame': 1001.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s002_0:cameraShape->q003_0_s002_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 116.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s002_0:camera'),
-	                        u'customAnim': 0.0,
-	                        u'endFrame': 1379.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 194.0,
-	                        u'sequenceStartFrame': 116.0,
-	                        u'shotName': u'q003.0_s002.0',
-	                        'shotNode': nt.Shot(u'q003_0_s002_0:q003_0_s002_0'),
-	                        u'startFrame': 1301.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s003_0:cameraShape->q003_0_s003_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 195.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s003_0:camera'),
-	                        u'customAnim': 1.0,
-	                        u'endFrame': 1590.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 284.0,
-	                        u'sequenceStartFrame': 195.0,
-	                        u'shotName': u'q003.0_s003.0',
-	                        'shotNode': nt.Shot(u'q003_0_s003_0:q003_0_s003_0'),
-	                        u'startFrame': 1501.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s004_0:cameraShape->q003_0_s004_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 285.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s004_0:camera'),
-	                        u'customAnim': 0.0,
-	                        u'endFrame': 1812.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 396.0,
-	                        u'sequenceStartFrame': 285.0,
-	                        u'shotName': u'q003.0_s004.0',
-	                        'shotNode': nt.Shot(u'q003_0_s004_0:q003_0_s004_0'),
-	                        u'startFrame': 1701.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s005_0:cameraShape->q003_0_s005_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 397.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s005_0:camera'),
-	                        u'customAnim': 0.0,
-	                        u'endFrame': 2119.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 515.0,
-	                        u'sequenceStartFrame': 397.0,
-	                        u'shotName': u'q003.0_s005.0',
-	                        'shotNode': nt.Shot(u'q003_0_s005_0:q003_0_s005_0'),
-	                        u'startFrame': 2001.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024},
-	                       {u'audio': None,
-	                        u'binMembership': None,
-	                        u'cameras': [],
-	                        u'clip': nt.Transform(u'q003_0_s006_0:cameraShape->q003_0_s006_0:imagePlane1'),
-	                        u'clipDuration': 0.0,
-	                        u'clipPostHold': 0.0,
-	                        u'clipPreHold': 0.0,
-	                        u'clipScale': 1.0,
-	                        u'clipValid': False,
-	                        u'clipZeroOffset': 516.0,
-	                        u'currentCamera': nt.Transform(u'q003_0_s006_0:camera'),
-	                        u'customAnim': 0.0,
-	                        u'endFrame': 2559.0,
-	                        u'favorite': False,
-	                        u'flags': 0,
-	                        u'hResolution': 778,
-	                        u'hasIncomingStt': False,
-	                        u'hasOutgoingStt': False,
-	                        u'members': None,
-	                        u'message': nt.Sequencer(u'q003_0_s001_0:sequencer1'),
-	                        u'postHold': 0.0,
-	                        u'preHold': 0.0,
-	                        u'scale': 1.0,
-	                        u'sequenceEndFrame': 774.0,
-	                        u'sequenceStartFrame': 516.0,
-	                        u'shotName': u'q003.0_s006.0',
-	                        'shotNode': nt.Shot(u'q003_0_s006_0:q003_0_s006_0'),
-	                        u'startFrame': 2301.0,
-	                        u'track': 1,
-	                        u'trackState': 0,
-	                        u'transitionInLength': 0.0,
-	                        u'transitionInType': 0,
-	                        u'transitionOutLength': 0.0,
-	                        u'transitionOutType': 0,
-	                        u'wResolution': 1024}],
-	             'smoothing': True,
-	             'test': False,
-	             'textures': False,
-	             'unloadReferences': True})

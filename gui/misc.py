@@ -133,6 +133,13 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.addMenu(submenu_test_projects)
 		self.add_project_actions(submenu_test_projects,
 		                         [p for p in projects2 if p and p['status'] == 'Test'])
+		self.addSeparator()
+		self.add_project_actions(self, [
+		    {u'code': u'solan',
+		     u'id': 213L,
+		     u'name': u'Solan & Ludvig - Jul i Fl\xe5klypa',
+		     u'project_type': u'Feature Film',
+		     u'status': u'Done'}])
 
 
 		if CONFIG.debug['show_menu_labels']:
@@ -293,6 +300,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
+
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
 			self.editorial_history_window = history.show_history('Editorial', standalone=False)
@@ -423,8 +431,6 @@ class ConfigMenu(QtGui.QMenu):
 
 	def report_bug(self):
 		import qshot.apps.bug_report.bug_report as bug_report
-		reload(bug_report)
-		#if not self.report_window:
 		self.report_window = bug_report.MainWindow(None, self.owner)
 		self.report_window.show()
 		self.report_window.signal_saved_report.connect(
@@ -599,60 +605,60 @@ def show_database_error(parent, err):
 
 
 
-##def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
-##	if standalone:
-##		app = QtGui.QApplication([])
-##	from qshot.qgrid.controller import Controller
-##
-##	columns = []
-##	column_widths = {'attribute_name': 106,
-##	                 'created_at': 113,
-##	                 'description': 493,
-##	                 'entity_name': 82,
-##	                 'entity_type': 67,
-##	                 'event_type': 71,
-##	                 'id': 50,
-##	                 'new_value': 100,
-##	                 'old_value': 70,
-##	                 'projectname': 56,
-##	                 'user': 50}
-##	for code, typ, hid in [
-##	    ('id', 'int', True),
-##	    ('user', 'str', False),
-##	    ('created_at', 'str', False),
-##	    ('event_type', 'str', True),
-##	    ('entity_type', 'str', True),
-##	    ('entity_name', 'str', True),
-##	    ('attribute_name', 'str', False),
-##	    ('old_value', 'str', True),
-##	    ('new_value', 'str', True),
-##	    ('projectname', 'str', True),
-##	    ('description', 'str', False)
-##	    ]:
-##		columns.append({
-##		    'code': code,
-##		    'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
-##		    'name': ' '.join([x.capitalize() for x in code.split('_')]),
-##		    'datatype': typ,
-##		    'hidden': hid,
-##		    'width': column_widths.get(code, 50)
-##		})
-##
-##	import qshot.sql.helpers as sqh
-##	data = sqh.execute("SELECT * FROM eventlog WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc"
-##	                   % (entity_type, entity_id))
-##
-##	grid = Controller(None,
-##		              lazy = False,
-##		              name = 'qshot_eventlog',
-##		              app_id = ['qshot', 'eventlog'],
-##		              columnConfig = columns,
-##		              data = data)
-##	grid.VIEW.resize(900, 400)
-##	grid.VIEW.show()
-##
-##	if standalone:
-##		app.exec_()
+def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
+	if standalone:
+		app = QtGui.QApplication([])
+	from qshot.qgrid.controller import Controller
+
+	columns = []
+	column_widths = {'attribute_name': 106,
+	                 'created_at': 113,
+	                 'description': 493,
+	                 'entity_name': 82,
+	                 'entity_type': 67,
+	                 'event_type': 71,
+	                 'id': 50,
+	                 'new_value': 100,
+	                 'old_value': 70,
+	                 'projectname': 56,
+	                 'user': 50}
+	for code, typ, hid in [
+	    ('id', 'int', True),
+	    ('user', 'str', False),
+	    ('created_at', 'str', False),
+	    ('event_type', 'str', True),
+	    ('entity_type', 'str', True),
+	    ('entity_name', 'str', True),
+	    ('attribute_name', 'str', False),
+	    ('old_value', 'str', True),
+	    ('new_value', 'str', True),
+	    ('projectname', 'str', True),
+	    ('description', 'str', False)
+	    ]:
+		columns.append({
+		    'code': code,
+		    'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
+		    'name': ' '.join([x.capitalize() for x in code.split('_')]),
+		    'datatype': typ,
+		    'hidden': hid,
+		    'width': column_widths.get(code, 50)
+		})
+
+	import qshot.sql.helpers as sqh
+	data = sqh.execute("SELECT * FROM eventlog WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc"
+	                   % (entity_type, entity_id))
+
+	grid = Controller(None,
+		              lazy = False,
+		              name = 'qshot_eventlog',
+		              app_id = ['qshot', 'eventlog'],
+		              columnConfig = columns,
+		              data = data)
+	grid.VIEW.resize(900, 400)
+	grid.VIEW.show()
+
+	if standalone:
+		app.exec_()
 ##
 ##
 ##import qshot.sql.helpers as sqh

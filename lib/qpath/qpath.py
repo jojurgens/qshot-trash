@@ -1078,7 +1078,7 @@ class orendorff_path(PathStr):
 
 
 	def move(self, destination_folder, mkdir=True): # jj
-		print "Decrepation Warning: Use ``Path.move_to()`` or ``Path.rename()``"
+		raise DeprecationWarning("Use ``Path.move_to()`` or ``Path.rename()``")
 		if mkdir:
 			destination_folder = self.__class__(destination_folder) # make path
 			destination_folder.mkdir()
@@ -2713,6 +2713,8 @@ class Path(orendorff_path,
 			return self.fnmatch
 		if key=='rmdir':
 			raise DeprecationWarning("No method named 'rmdir' exists. Try 'rmtree'")
+		if key=='__pyqtSignature__':
+			return ''
 
 		# avoid some kinda funky PyMel error; don't remember what
 		if key=='__melobject__':
@@ -3057,7 +3059,7 @@ def test_mkfile():
 	assert not f.exists()
 	f.mkfile()
 	assert f.size()==0
-	f.write(u'Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥')
+	f.write(u'æøå')
 	assert f.size()>0
 	f.mkfile()
 

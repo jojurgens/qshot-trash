@@ -16,7 +16,6 @@ if _maya_version > 2013 \
 	from PySide.QtCore import *
 
 	# https://github.com/matplotlib/matplotlib/blob/master/lib/matplotlib/backends/qt4_compat.py
-	print 'PYSIDE WHORE'
 	PYSIDE     = True
 	pyqtSignal = Signal
 	pyqtSlot   = Slot

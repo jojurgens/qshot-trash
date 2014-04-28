@@ -22,8 +22,8 @@ def _setup_project_users():
 		m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 
 	project = api.create_project('prj_'+name)
-	user1   = api.create_user('usr', name)
-	user2   = api.create_user('usr', name)
+	user1   = api.create_user('usr', name+'a')
+	user2   = api.create_user('usr', name+'b')
 	project.users = [user1, user2]
 	project.session.commit()
 	return project

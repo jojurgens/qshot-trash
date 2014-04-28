@@ -1,3 +1,42 @@
+'''
+from qshot import Path
+import qshot.programs.maya.sequencer_setup as setup
+reload(setup)
+"""
+shots = p.sequenceManager(listShots=True)
+audio = p.PyNode('q005_0_v001')
+audioPath = audio.filename.get()
+audioVersion = 'v' + Path(audioPath).stem.split('v')[1]
+"""
+
+currentSeqAudioOffset = audio.offset.get()
+audio.offset.set(-6666)
+audio.rename('q005_0_v001_seqAudio')
+for s in shots: # s = shots[1]
+	if s.audioPath.listConnections():
+		continue
+	seqName,shotName = s.shotName.get().split('_')
+	#s.rename(shotName+'_shot')
+
+	shotAudio = audio.duplicate()[0]
+	shotAudio.rename('%s_%s_shotAudio' % (shotName, audioVersion))
+	s.sequenceStartFrame.connect(shotAudio.sourceStart)
+	s.sequenceEndFrame.connect(shotAudio.sourceEnd)
+	s.startFrame.connect(shotAudio.offset)
+
+	#shotAudio.sourceStart.set(s.sequenceStartFrame.get())
+	#shotAudio.sourceEnd.set(s.sequenceEndFrame.get())
+	#shotAudio.offset.set(s.startFrame.get())
+	setup.connectAudio(s, shotAudio, 'Shot', setOffset=False)
+audio.offset.set(currentSeqAudioOffset)
+
+# --------------------------------------------------------------------------
+
+import qshot.programs.maya.publish_shots as pub
+reload(pub)
+pub.mayaPublish()
+'''
+
 import sys
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
@@ -10,17 +49,24 @@ def addCustomShotAttrs(shotNodes=None):
 		shotNodes = map(p.PyNode, shotNodes)
 	else:
 		shotNodes = p.sequenceManager(listShots=True)
+	if not shotNodes:
+		return
+
 	for node in shotNodes:
+		if not hasattr(node, 'version'):
+			node.addAttr('version', at='long', k=True, dv=1)
+		if not hasattr(node, 'step'):
+			node.addAttr('step', dt='string')
 		if not hasattr(node, 'audioPath'):
 			node.addAttr('audioPath', dt='string')
 			#node.audioPath.lock()
 		if not hasattr(node, 'audioOffset'):
 			node.addAttr('audioOffset', at='long', k=True, dv=-1)
+		if not hasattr(node, 'audioStart'):
+			node.addAttr('audioStart', at='long', k=True, dv=-1)
 		if not hasattr(node, 'audioType'):
 			node.addAttr('audioType', at='enum', en='Sequence:Shot:', k=True, dv=-1)
 			node.audioType.lock()
-		if not hasattr(node, 'version'):
-			node.addAttr('version', at='long', k=True, dv=1)
 
 
 ##def connectSequenceAudio(audioNode, shotNode):
@@ -81,8 +127,9 @@ def connectAudio(shotNode, audioNode, audioType='Sequence', setOffset=False):
 	connectLockedAttr(audioNode.filename, shotNode.audioPath)
 	if audioType=='Shot':
 		connectLockedAttr(audioNode.offset, shotNode.audioOffset)
+		connectLockedAttr(audioNode.sourceStart, shotNode.audioStart)
 	else:
-		connectLockedAttr(shotNode.sequenceStartFrame, shotNode.audioOffset)
+		raise NotImplementedError("connectLockedAttr(shotNode.sequenceStartFrame, shotNode.audioOffset)")
 
 	setLockedAttr(shotNode.audioType, [0,1][audioType=='Shot'])
 

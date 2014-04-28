@@ -68,6 +68,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		#	return self._override_modules
 		return qshot._get_page_module(self.page_type, projectname, what)
 
+	def _on_sidebar_filters_changed(self):
+		self.__debug('')
+		if self._is_loading:
+			return
+		self._is_loading = True
+		#seqlist = self.sidebar.boxes['seqlist']
+		#seqlist.blockSignals(True)
+		super(Page, self)._on_sidebar_filters_changed()
+		self._is_loading = False
+
 	def __build(): pass
 
 
@@ -152,6 +162,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _auto0000_lo00000ad(self):
 		'''Load data unless we have *a lot* of sequences (feature film)'''
+		self.__debug('')
+		if not self.sidebar.boxes: # delayed load
+			self.sidebar.CALLBACK_WHEN_BUILT = self._auto0000_lo00000ad
+			return
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 		if len(seqs) < 15:

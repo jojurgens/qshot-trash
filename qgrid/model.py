@@ -51,7 +51,19 @@ class TreeItem(object):
 
 	def get(self, colname):
 		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
+		#print 'TreeItem.get() is decrepated; use TreeItem.getCell()'
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
+		return entry and entry[0] or {}
+
+	def getCell(self, column):
+		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
+		if isinstance(column, QtCore.QModelIndex):
+			return self.itemData[column.column()]
+			#column = self.COLUMNS.getColName(index.column())
+		elif isinstance(column, int):
+			#column = self.COLUMNS.getColName(column)
+			return self.itemData[column]
+		entry = [e for e in self.itemData if e._columnConfig.code == column]
 		return entry and entry[0] or {}
 
 	def getValue(self, key):
@@ -422,7 +434,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return False
 
 		treeItem = self.getItem(index) # TreeItem
+		cell = treeItem.getCell(index)
 		cellData = self.getItem(index).itemData[index.column()]
+
+		newValue = cell.validate(newValue)
 
 		if cellData['value_edit'] == newValue:
 			return False
@@ -441,13 +456,17 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# properly? nah, just reload whole page? That sucks too, man.
 
 		# task decrepate
+		# TODO: Set value here; Wait for signal when thing is saved for real
 		if cellData._columnConfig.datatype not in ('task', 'task2'):
-			cellData.update({
-				'value': newValue,
-				'value_display': unicode(newValue), # setter!
-				'value_edit': newValue,
-				'value_sort': newValue
-			})
+			# todo: Need setValue method on cell that can take value as argument
+			cell.value = newValue
+			cell.set_data()
+##			cellData.update({
+##				'value': newValue,
+##				'value_display': unicode(newValue), # setter!
+##				'value_edit': newValue,
+##				'value_sort': newValue
+##			})
 			self.dataChanged.emit(index, index)
 
 		return True

@@ -1,8 +1,8 @@
 import os
-from qshot.gui.pages.details import *
+from qshot.entities.project.page.project_details_form_orig import *
+import qshot.entities.project.page.project_details_form_orig as details
 from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
-import qshot.gui.pages.details_form as details_form
 import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
 import qshot.entities.project.page.project_details_scratch as project_details_scratch
@@ -10,8 +10,7 @@ _LOGNAME = 'qshot.entities.project.page.project_details'
 import qshot.loggers
 # ------------------------------------------------------------------------------
 
-isinstance(details_form.DetailsForm, QtGui.QWidget)
-class DetailsForm(details_form.DetailsForm):
+class DetailsForm(details.Details):
 	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 

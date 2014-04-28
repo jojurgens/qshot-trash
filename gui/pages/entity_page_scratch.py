@@ -46,18 +46,22 @@ if 1:
 	def inject_update_records(self, colname, records, update_others=True):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.'''
+		# TODO: Move to Controller
 
 		#self.__debug('inject data; %s %s' % (id, value))
+		sourceData = self.CONTROLLER.sourceData()
+		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
+			fuck_this = self.ENTITY_LIST2, sourceData
+			print 'WARNING 8751: Controller data mismatch'
+
 		for record in records:
-			entity = [e for e in self.ENTITY_LIST2 if e['id']==record['id']][0]
+			entity = [e for e in sourceData if e['id']==record['id']][0]
 			row = self.data().find_one('id', record['id'])
 
 			# first inject the actual cell that was changed
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
-			cell.inject(record[colname], self.model())
-			if entity[colname] == record[colname]:
-				entity
+			cell.inject(record[colname], self.model(), highlight=False)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
@@ -79,13 +83,13 @@ if 1:
 		#c['value_display'] = (unicode(value), '')[value is None]
 
 
-	def _after_data_changed(self, colname, value, changed_records):
-		'''Called by _on_data_edited, set_task_value,
-		set_task_comment_status, set_task_artist - after an edit has been
-		saved to the database'''
+##	def _after_data_changed(self, colname, value, changed_records):
+##		'''Called by _on_data_edited, set_task_value,
+##		set_task_comment_status, set_task_artist - after an edit has been
+##		saved to the database'''
 
-		for record in changed_records:
-			inject_update_records(self, colname, changed_records)
+##		for record in changed_records:
+##			inject_update_records(self, colname, changed_records)
 
 ##		if colname in ('cut_in', 'cut_out'):
 ##			duration = changed_records[0]['cut_duration']
@@ -106,4 +110,4 @@ if 1:
 ##				else:
 ##					self.data().SET_COLOR_2('text', k, row, -1, None)
 
-		self._emit_layoutChanged()
+##		self._emit_layoutChanged()

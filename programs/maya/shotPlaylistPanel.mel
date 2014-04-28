@@ -40,15 +40,48 @@ $gShotPlaylistShots = {};
 global string $gShotPlaylistShotWidgets;
 $gShotPlaylistShotWidgets = "";
 
+// Returns the list of all possible choices for cameras to be used
+// by shots, including stereo cameras and cameraSets.
+//
+global proc string[] getCameraChoicesForShots()
+{
+	string $allCameras[] = listCameras();
+	if (`pluginInfo -q -loaded stereoCamera`)
+	{
+		string $stereoRigs[] = `ls -type stereoRigTransform`;
+		appendStringArray($allCameras, $stereoRigs, size($stereoRigs));
+	}
+	string $cameraSets[] = `ls -type cameraSet`;
+	appendStringArray($allCameras, $cameraSets, size($cameraSets));
+	
+	return $allCameras;
+}
+
+
+python "import qshot.programs.maya.commands as qmc";
+python "import qshot.programs.maya.sequencer_setup as qmc2";
+python "import qshot.programs.maya.menus as qc_menus";
+python "import qshot.programs.maya.playlist as qplaylist";
+
+python "reload(qmc)";
+python "reload(qc_menus)";
+python "reload(qplaylist)";
+
+python "qmc.refresh()";
+python "qc_menus.refresh()";
+python "qplaylist.refresh()";
+
+
+/*
 // set some requred attrs on all shot nodes
 python("shots = p.sequenceManager(listShots=True)\n"+
 "if shots:\n"+
 "    for s in shots:# s = shots[0]\n"+
 "        if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:\n"+
 "            s.addAttr('version', at='long', k=True, dv=1)");
-
-
+*/
 if (!`scriptedPanelType -exists shotPlaylistPanel`)
+
 //
 // If you change this, you must also change the one in
 // initScriptedPanels.mel
@@ -195,10 +228,10 @@ global proc addShotPlaylistPanel(string $panel)
 	// Create a refresh button.
 	global int $gPlayListJunior;
 	string $buttonLayout = `formLayout`;
-		string $goTo_1 = `button -l ">|"   -ann "Go to last frame of previous shot" -c "python \"qcm.goToShot('previous', 1, blockScriptJobs=True)\""`;
-		string $goTo_2 = `button -l "|<<"  -ann "Go to first frame of current shot" -c "python \"qcm.goToShot('current', 0, blockScriptJobs=True)\""`;
-		string $goTo_3 = `button -l ">>|"  -ann "Go to last frame of current shot"  -c "python \"qcm.goToShot('current', 1, blockScriptJobs=True)\""`;
-		string $goTo_4 = `button -l "|<"   -ann "Go to first frame of next shot"    -c "python \"qcm.goToShot('next', 0, blockScriptJobs=True)\""`;
+		string $goTo_1 = `button -l ">|"   -ann "Go to last frame of previous shot" -c "python \"qmc.goToShot('previous', 1, blockScriptJobs=True)\""`;
+		string $goTo_2 = `button -l "|<<"  -ann "Go to first frame of current shot" -c "python \"qmc.goToShot('current', 0, blockScriptJobs=True)\""`;
+		string $goTo_3 = `button -l ">>|"  -ann "Go to last frame of current shot"  -c "python \"qmc.goToShot('current', 1, blockScriptJobs=True)\""`;
+		string $goTo_4 = `button -l "|<"   -ann "Go to first frame of next shot"    -c "python \"qmc.goToShot('next', 0, blockScriptJobs=True)\""`;
 		string $rfrshb = `button -height 30
 							-label "Refresh"
 							-c ("qPlaylistWindow("+$gPlayListJunior+")")`;
@@ -509,11 +542,17 @@ global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
 // 2014
 global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
 {
+	string $pythonCommand = ("qplaylist.shotPlaylistSetCameraField('"+$shot+"', '"+$optionMenu+"')");
+	print ($pythonCommand + "\n");
+	python($pythonCommand);
+	/*
 	string $cc = `shot -q -cc $shot`;
 	if ($cc == "")
 		return;
-
-	optionMenu -e -value $cc $optionMenu;
+	// jj @ home - strange error; trying to set shape
+	python("if '
+	catch(`optionMenu -e -value $cc $optionMenu`);
+	*/
 }
 
 // ---------------------------------------------------------------------------
@@ -654,7 +693,10 @@ global proc string[] getPlaylistRowFormat()
 		"CAMERA", "200",
 		"VERSION", "50",
 		"SEPARATOR", "2",
-		"CLIP", "250"
+		"CLIP", "250",
+		"AUDIO", "250",
+		"AUDIO_POSITION", "50",
+		"AUDIO_OFFSET", "50"
 	};
 
 	return $keywords;
@@ -726,23 +768,6 @@ global proc createPlaylistColumnHeader(string $key, string $parent)
 global proc OVERRIDES___________________________(){
 	//pass
 }
-
-
-python "import qshot.programs.maya.commands as qcm";
-python "import qshot.programs.maya.menus as qc_menus";
-python "import qshot.programs.maya.playlist as qplaylist";
-
-python "reload(qcm)";
-python "reload(qc_menus)";
-python "reload(qplaylist)";
-
-python "qcm.refresh()";
-python "qc_menus.refresh()";
-python "qplaylist.refresh()";
-
-
-
-
 
 global proc highlightCurrentShot(string $shot){
 	int $start = `shot -q -startTime $shot`;
@@ -970,7 +995,7 @@ global proc setPlaybackRange( int $mode, string $editor )
 		setAttr ( getSequenceManager() + ".rangeMin") $min;
 		setAttr ( getSequenceManager() + ".rangeMax") $max;
 	}
-	python "qcm.playlistTimeChanged_callback()";
+	python "qmc.playlistTimeChanged_callback()";
 }
 
 
@@ -1022,7 +1047,10 @@ global proc string[] getPlaylistRowFormat() // whatIs getPlaylistRowFormat
 			"SEPARATOR", "2",
 			"CAMERA", "150",
 			"SEPARATOR", "2",
-			"VERSION", "50"
+			"VERSION", "50",
+			"AUDIO", "130",
+			"AUDIO_OFFSET", "40",
+			"AUDIO_POSITION", "40"
 
 		};
 	}
@@ -1048,16 +1076,31 @@ global proc createPlaylistColumnHeader(string $key, string $parent)
 //  the Playlist for the column defined by the custom column, $key.  The parent
 //  widget is passed but is generally not needed.
 //
-		if ($key == "MAYATIME")
+		if ($key == "MAYATIME"){
 			text -align "center" -font boldLabelFont -width 20 -label "mt";
-		if ($key == "SEQTIME")
+		}
+		if ($key == "SEQTIME"){
 			text -align "center" -font boldLabelFont -width 20 -label "qt";
-		if ($key == "SETRANGE")
+		}
+		if ($key == "SETRANGE"){
 			text -align "center" -font boldLabelFont -width 80 -label "Set Range";
-		if ($key == "SECONDS")
+		}
+		if ($key == "SECONDS"){
 			text -align "center" -font boldLabelFont -width 80 -label "Length";
-		if ($key == "VERSION")
+		}
+		if ($key == "VERSION"){
 			text -align "left" -font boldLabelFont -width 80 -label "Version";
+		}
+		if ($key == "AUDIO"){
+			text -align "left" -font boldLabelFont -width 100 -label "Audio";
+		}
+		if ($key == "AUDIO_OFFSET"){
+			text -align "left" -font boldLabelFont -width 40 -label "a.Off";
+		}
+		if ($key == "AUDIO_POSITION"){
+			text -align "right" -font boldLabelFont -width 40 -label "a.Start";
+		
+	}
 }
 
 
@@ -1075,9 +1118,9 @@ global proc createPlaylistCell(string $shot, string $key, string $parent)
 	string $shotName = `shot -q -shotName  $shot`;
 	int $localStartTime = `shot -q -st $shot`;
 	int $localEndTime = `shot -q -et $shot`;
-	string $seqTimeCommand = ("python(\"qcm.setShot('"+$shot+"')\")");
+	string $seqTimeCommand = ("python(\"qmc.setShot('"+$shot+"')\")");
 	/*
-	("python (\"qcm._updateRightAway('"+$shot+"')\");"+
+	("python (\"qmc._updateRightAway('"+$shot+"')\");"+
 							  "sequenceManager -currentTime `getAttr "+$shot+".sequenceStartFrame`;"+
 							  "setTimelineRange "+$shot);*/
 
@@ -1168,6 +1211,39 @@ global proc createPlaylistCell(string $shot, string $key, string $parent)
 			//print ($shot + ".version\n");
 			connectControl($widget, ($shot + ".version"));
 		}
+	}else if ($key == "AUDIO"){
+		if($junior){ // help text
+			$widget = `iconTextButton -l $localEndTime -st textOnly -align "right" -c $seqTimeCommand`;
+			shotPopup($widget, $shot);
+		}else{
+			$widget = `textField -width $width`;
+			string $audioAttrs[] = `ls ($shot+".audioPath")`;
+			if (`size $audioAttrs`){
+				connectControl($widget, ($shot+".audioPath"));
+			}
+		}
+	}else if ($key == "AUDIO_OFFSET"){
+		if($junior){ // help text
+			$widget = `iconTextButton -l $localEndTime -st textOnly -align "right" -c $seqTimeCommand`;
+			shotPopup($widget, $shot);
+		}else{
+			$widget = `floatField -width $width -precision 0`;
+			string $audioAttrs[] = `ls ($shot+".audioOffset")`;
+			if (`size $audioAttrs`){
+				connectControl($widget, ($shot+".audioOffset"));
+			}
+		}
+	}else if ($key == "AUDIO_POSITION"){
+		if($junior){ // help text
+			$widget = `iconTextButton -l $localEndTime -st textOnly -align "right" -c $seqTimeCommand`;
+			shotPopup($widget, $shot);
+		}else{
+			$widget = `floatField -width $width -precision 0`;
+			string $audioAttrs[] = `ls ($shot+".audioOffset")`;
+			if (`size $audioAttrs`){
+				connectControl($widget, ($shot+".audioStart"));
+			}
+		}
 	}
 }
 
@@ -1209,6 +1285,8 @@ global proc string[] qPlaylistWindow(int $junior){
 	string $version = python("qshot.__version__");
 	string $win=`window -t ("qPlaylist "+$version) qPlaylistWindow`;
 	window -e -w 195 qPlaylistWindow;
+	
+	python "qmc2.addCustomShotAttrs()";
 
 	/*if ($junior){
 		window -e -w 247 qPlaylistWindow;
@@ -1234,4 +1312,4 @@ global proc playlistTimeChangedCB(){
 }
 
 
-// qPlaylistWindow(0);
+//qPlaylistWindow(0);

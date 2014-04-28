@@ -1,6 +1,3 @@
-#import qshot.sql.model as m
-
-
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug

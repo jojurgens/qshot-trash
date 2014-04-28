@@ -2,6 +2,37 @@ import os, sys, time
 import qshot.tools.conform as conform
 reload(conform)
 
+'''
+import sys
+sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2')
+sys.path.append(r'S:\pipeline\external\python\site-packages')
+sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
+import qshot.api.shot as api_shot
+shots = api_shot.find(project='rulletrappen', master_versions='render')
+"""
+import hiero.core as hc
+name = 'rulletrappen'
+
+project = hc.newProject()
+clipsBin = project.clipsBin()
+sequence = hc.Sequence(name)
+clipsBin.addItem(hc.BinItem(sequence))
+videoTrack = hc.VideoTrack(name)
+sequence.addTrack(videoTrack)
+bin = hc.Bin(name+' bin')
+clipsBin.addItem(bin)
+mainBin = bin
+
+seqnames = sorted(set([s.seqname for s in shots]))
+
+bins = {}
+for seqname in seqnames:
+    bins[seqname] = hc.Bin(seqname)
+    mainBin.addItem(bins[seqname])
+
+sys.version
+'''
+
 if 'hiero' in sys.executable.lower():
 	import hiero.core as hc
 else:
@@ -91,7 +122,7 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 			if cut['tasks']:
 				tasks_by_step = dict((t.step,t)for t in cut['tasks'])
 				comp_status = tasks_by_step['comp'].status
-	
+
 				if comp_status in ('apr', 'cmpt', 'fin','dlvr'):
 					if cut['m2'] is not None:
 						track_name = 'm2'
@@ -99,7 +130,7 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 						track_name = comp_status
 				else:
 					track_name = 'unfin'
-	
+
 			elif cut['type']=='slate':
 				track_name = 'slate'
 			else:

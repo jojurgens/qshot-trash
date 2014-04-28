@@ -138,6 +138,7 @@ class GridSelectCombo(QtGui.QWidget):
 			currIdx  = len(self.items)
 		#self.combo.blockSignals(True)
 		self.combo.setCurrentIndex(currIdx)
+		print 'selectNext', currIdx
 		#self.combo.blockSignals(False)
 
 

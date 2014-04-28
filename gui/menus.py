@@ -126,7 +126,6 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Asset':
 			import qshot.programs.maya.maya_overrides as maya_overrides
-			reload(maya_overrides)
 			maya_overrides.none_task_file_operations(self)
 
 
@@ -160,6 +159,8 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
+		#self.makeAction('Delete',
+		#                self.retire_entity)
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
@@ -168,23 +169,24 @@ class ViewContextMenu(QtGui.QMenu):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
-	def SHOW_HISTORY_FUCK_YEAH(self):
-		import qshot.gui.misc as misc
-		misc.SHOW_HISTORY_FUCK_YEAH(
-			    self.first.sourcedata['entity_type'],
-			    self.first.sourcedata['id'])
-
-	"""
-	def retire_entity(self):
+	def retire_entity(self, *x):
+		typ = self.first.sourcedata['entity_type'].lower()
+		typ += ['','s'][len(self.selected)>1]
 		reply = QtGui.QMessageBox.question(self,
 		                        'Delete',
-		                        'Are you really really really sure you want to delete the selected %s' % self.selected['entity_type'].lower(),
+		                        ('Are you really really really sure you want to '
+		                         'delete the selected %s') % typ,
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
 
 		if reply==QtGui.QMessageBox.Yes:
 			print 'FOCK YWAH'
-	"""
+
+	def SHOW_HISTORY_FUCK_YEAH(self):
+		import qshot.gui.misc as misc
+		misc.SHOW_HISTORY_FUCK_YEAH(
+			    self.first.sourcedata['entity_type'],
+			    self.first.sourcedata['id'])
 
 
 	def setup_rv_actions(self):

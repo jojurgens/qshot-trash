@@ -267,7 +267,8 @@ class NoteWidget(QtGui.QWidget):
 		view.blockSignals(True)
 		view.clearSelection()
 		view.blockSignals(False)
-		QtGui.QApplication.processEvents()
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() #
 
 		self.edit_area.add_note()
 

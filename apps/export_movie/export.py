@@ -40,15 +40,22 @@ class ExportMovies(object):
 	             rv_max_height = None,
 
 	             OVERLAY = False,
-	             submit_qube = False,
+	             #submit_qube = False,
 	             parent_gui = None,
 
 	             batch_start_callback = None,
 	             batch_done_callback = None,
 	             movie_start_callback = None,
-	             movie_done_callback = None
+	             movie_done_callback = None,
+	             **swallow
 	             ):
 		self.__debug('')
+		if swallow:
+			try:
+				print 'unexpected argument to ExportMovies', swallow
+			except:
+				print 'unexpected argument to ExportMovies'
+
 		self.thread_parent_widget = thread_parent_widget
 		args = locals().copy()
 		del(args['self'], args['thread_parent_widget'])

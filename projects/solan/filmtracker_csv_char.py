@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 
 from qshot import Path, odict
-text = Path(r"D:\Google Drive\filmtracker_char.csv").read()
+text = Path(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\projects\solan\data\filmtracker_char.csv").read()
 lines = text.strip().split('\n')
 data = []
 

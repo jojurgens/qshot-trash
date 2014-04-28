@@ -1,5 +1,6 @@
 import time
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -7,6 +8,9 @@ import qshot.sql.helpers as sqh
 import qshot.api.query as query
 import qshot.config_tasks as config_tasks
 Task = m.Task
+
+ENTITY_TYPE = 'Task'
+TABLE = m.Task
 
 from qshot.loggers import register_logger, get_logname
 __debug = register_logger(get_logname(__file__)).debug
@@ -93,10 +97,10 @@ def find(conditions = None,  # args to queryset
 	# to do here. We should cache the entities, and use id if that is whats passed.
 	if isinstance(ARGS['asset'], (int,long)):
 		QUERY_ARGS['expressions'].append(
-		        Task.asset_id == ARGS['asset'])
+		        TABLE.asset_id == ARGS['asset'])
 	elif isinstance(ARGS['shot'], (int,long)):
 		QUERY_ARGS['expressions'].append(
-		        Task.shot_id == ARGS['shot'])
+		        TABLE.shot_id == ARGS['shot'])
 	else:
 		if ARGS['project']  == -1:
 			ARGS['project'] = None
@@ -109,19 +113,19 @@ def find(conditions = None,  # args to queryset
 			WORKS:
 			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
 			"""
-			QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
+			QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
 
 		for k in ('shot', 'asset'):
 			if ARGS[k] not in (-1,'',None):
 				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
-				QUERY_ARGS['expressions'].append(getattr(Task, k+'_id') == ARGS[k].id)
+				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
 
 	#kwargs = {}
 	for k, v in ARGS.items():
-		if k in Task.columns():
+		if k in TABLE.columns():
 			if k not in ('asset', 'shot', 'project')\
 			   and v not in (-1, None, ''):
-				QUERY_ARGS['expressions'].append(getattr(Task, k) == ARGS.pop(k))
+				QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 				#QUERY_ARGS[k] = ARGS.pop(k)
 
 ##		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
@@ -131,12 +135,11 @@ def find(conditions = None,  # args to queryset
 ##				kwargs[k] = v
 
 	# --------------------------------------------------------------------------
-	queryset = query.QuerySet('Task', **QUERY_ARGS)
+	queryset = query.QuerySet(ENTITY_TYPE, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 
 	if ARGS['dates']: # TASK SPECIFIC, though not really
-		reload(query)
 		date_query = query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query
@@ -440,7 +443,10 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 		ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
-	result = sqh.execute(query, print_query=False, print_timing=print_timing)
+	result = sqh.execute(query,
+		                 print_timing = print_timing,
+		                 print_query = CONFIG2.print_calls['startup'],
+		                 caller = '\napi.task.task.find.CachedQueries')
 	for r in result:
 		r['entity_type'] = entity_type
 		r['step'] = step

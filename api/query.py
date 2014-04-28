@@ -17,7 +17,7 @@ import qshot.sql.model as m
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
-import qshot.sql._find.helpers as fh
+#import qshot.sql._find.helpers as fh
 
 
 '''
@@ -356,8 +356,7 @@ class QuerySet(object):
 
 	def do_condition(self, E, condition):
 		import qshot.api.query_condition as query_condition
-		if CONFIG.debug['reload_query_condition']:
-			reload(query_condition)
+		if CONFIG.debug['reload_query_condition']: reload(query_condition)
 		return query_condition.do_condition(self, E, condition)
 
 

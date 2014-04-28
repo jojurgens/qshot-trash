@@ -104,8 +104,16 @@ class Controller(QtCore.QObject):
 
 	             # SWALLOW
 	             columnWidth_overrideShitbang = -666,
+	             alwaysHideColumns = -666,
 		         fiskeFett = -666,
 		         ):
+		"""
+		:param dict columnWidth_overrideShitbang: Override default column widths.
+		:param list alwaysHideColumns: Override column visibility.
+		                               This takes precedence over saved settings.
+
+
+		"""
 		self.__debug('')
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
@@ -245,9 +253,14 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True # fix!
 		)
-		model.DATA_EDITED.connect(self.signal_modelDataEdited)
-		model.DATA_SORTED.connect(self.signal_modelSorted)
 
+		model.DATA_EDITED.connect(lambda *x:
+		        self.emitSignal('Model.DATA_EDITED > Controller.signal_modelDataEdited',
+		                        self.signal_modelDataEdited, *x))
+
+		model.DATA_SORTED.connect(lambda *x:
+		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
+		                        self.signal_modelSorted, *x))
 		return model
 
 
@@ -345,6 +358,9 @@ class Controller(QtCore.QObject):
 		self.__debug('')
 
 		self.DATA = self._setupData(data, inject=inject, **kwargs)
+
+		if data is not self.DATA.sourceData:
+			print 'WARNING 9856: Controller data mismatch'
 
 		self.__debug('Controller.updateView > self.refreshModel(**%s)'%kwargs)
 		self.refreshModel(**kwargs)
@@ -450,6 +466,7 @@ class Controller(QtCore.QObject):
 	def _qsettings(self):
 		settings = QtCore.QSettings(*qshot.__id__)
 		settings.beginGroup('views:'+self._name)
+		print 'SAVE SETTI*NGS ON','views:'+self._name
 		return settings
 
 
@@ -572,3 +589,4 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
+

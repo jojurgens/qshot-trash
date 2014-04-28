@@ -21,8 +21,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.status_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.status_menu)
 
-		#statuses = ('rev', 'view', 'vwd', 'apr', 'rej', 'ign')
-		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
+		statuses = ('rev', 'vwd', 'apr', 'rej', 'ign')
 		for status in statuses:
 			status = config_tasks.STATUSES[status]
 			qth.makeAction(self.status_menu, status.name,
