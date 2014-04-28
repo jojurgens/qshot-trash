@@ -15,7 +15,6 @@ STATUSES = [('Rendering',  qicons.shotgun.ip),
             ('Deleted',    qicons.shotgun.deleted),]
 
 
-
 class SideBar(shot_sidebar.SideBar):
 	def __init__(self, *args, **kwargs):
 		super(SideBar, self).__init__(*args, **kwargs)
@@ -65,21 +64,21 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['status'].hide()
 
 		# Render
-		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
-		self.accordions['render_status'] = \
-			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
-		self.accordions['render_status'].hide()
+##		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
+##		self.accordions['render_status'] = \
+##			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
+##		self.accordions['render_status'].hide()
 
 		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
 
 
-		for name in ('step', 'status'):
+		for name in ('step',):#, 'status'):
 			self.boxes[name].listWidget.signal_selection_changed.connect(
 				self._emit_filters_changed)
 			self.accordions[name].clear_selection.connect(
 				self.boxes[name].listWidget.clearSelection)
-		self.accordions['status'].setDisabled(True)
+		#self.accordions['status'].setDisabled(True)
 
 
 		for name in ('seqlist', 'tasks'):

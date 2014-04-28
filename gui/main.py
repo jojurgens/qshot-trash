@@ -36,10 +36,7 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
-if CONFIG.SCHEME=='white':
-	import qshot.gui.ui.qshot_white_ui as qshot_ui
-else:
-	import qshot.gui.ui.qshot7_ui as qshot_ui
+import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)
 from qshot.lib.qpath import Path
 SPLASH.showMessage('Loaded qpath', True)

@@ -184,7 +184,8 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 
 		self.value = None
 		if (VERSION is not None and VERSION['errors']):
-		
+			errors = []
+
 			for i, e in enumerate(errors):
 				if not e.startswith('#'):
 					errors[i] = '#9:'+e
