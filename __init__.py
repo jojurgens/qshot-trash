@@ -41,12 +41,6 @@ del(opd)
 
 # ------------------------------------------------------------------------------
 
-##if 'jj' in __file__:
-##	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
-##	_sys.path.insert(0, os.path.dirname(__file__)+'/external/Python27-32')
-##
-####	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
-
 # STARTUP PATHS
 try:
 	import qconfig.environment as qenv
@@ -68,7 +62,6 @@ try:
 except:
 	_sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 	from qshot.lib.qpath import Path, PathStr
-
 
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
