@@ -3,17 +3,19 @@ from qshot.entities.version.version import get_latest_version
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
-qshot.sql.events.NO_EVENTS = True
 
 def version_cleanup_seqid():
+	qshot.sql.events.NO_EVENTS = True
 	versions = m.Version.find(m.Version.sequence_id==None)
 	for v in versions:
 		if v.shot is not None:
 			v.sequence_id = v.shot.sequence_id
 	m.Version.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 
-def __cleanup_name():
+def __version_cleanup_name():
+	qshot.sql.events.NO_EVENTS = True
 	import qshot.sql.model as m
 	import qshot.entities.version.scan_folders2 as skank
 	versions = m.Version.find()
@@ -25,9 +27,26 @@ def __cleanup_name():
 		v.name = name
 		v.code = code
 	m.Version.commit()
+	qshot.sql.events.NO_EVENTS = False
+
+def __rulletrappen_version_cleanup_name():
+	qshot.sql.events.NO_EVENTS = True
+	import qshot.sql.model as m
+	import qshot.entities.version.scan_folders2 as skank
+	versions = m.Version.find()
+	for v in versions:
+		if v.projectname in ('pelle2','solan'):
+			continue
+		name, code = skank.CODE(v.projectname, v['step'],
+	                            v['shot']['code'], v['path_base'])
+		v.name = name
+		v.code = code
+	m.Version.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 
 def version_cleanup_master(projectnames=None):
+	qshot.sql.events.NO_EVENTS = True
 
 	def doBANG(s):
 		versions_by_step = {}
@@ -66,55 +85,13 @@ def version_cleanup_master(projectnames=None):
 				y = 0
 			y += 1
 	m.Version.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 
 
-def shot_set_thumbnail(projectnames=None):
-	from qshot.entities.version.version import get_latest_version
 
-	def doBANG(s):
-			versions_by_step = {}
-			for v in s.versions:
-				versions_by_step.setdefault(v.step, [])
-				versions_by_step[v.step].append(v)
-			step_versions = versions_by_step['comp']
-			#for step, step_versions in versions_by_step.items():
-			step_versions_data = [v.extract() for v in step_versions]
-			master = get_latest_version('comp', step_versions_data)
-
-			if master and v._thumbnail:
-				s._thumbnail = master['_thumbnail']
-##				for v in versions_by_step[v.step]:
-##					v.version_count = len(versions_by_step[v.step])
-##					v.master = v.id==master['id']
-
-	import qshot.sql.model as m
-	import qshot.sql.helpers as sqh
-	if not projectnames:
-		projects = sqh.execute("SELECT projectname FROM `Version` GROUP BY projectname")
-		# WHERE projectname != 'pelle2' AND projectname != 'solan'
-		projects = [pr['projectname'] for pr in projects]
-	else:
-		projects = projectnames
-
-	for pr in projects: # pr = 'big_buck_bunny'
-		shots = m.Shot.find(m.Shot.projectname==pr, joinedload=['versions'])
-		y = 0
-		for s in shots:
-			try:
-				doBANG(s)
-			except Exception as err:
-				print err
-				print s
-				print
-
-			if y == 100:
-				m.Version.commit()
-				y = 0
-			y += 1
-	m.Shot.commit()
-
-
+if __name__=='__main__':
+	shot_set_thumbnail(['rulletrappen'])
 
 
 
@@ -129,6 +106,7 @@ def shot_set_thumbnail(projectnames=None):
 
 
 def note_cleanup():
+	qshot.sql.events.NO_EVENTS = True
 	#tasks = m.Task.query_include_retired(joinedload=['notes', 'tasks']).all()
 	notes = m.Note.query_include_retired(joinedload=['tasks'], precommit=False).filter(m.Note.projectname==None).all()
 	shots = m.Shot.query_include_retired(precommit=False).all()
@@ -151,8 +129,10 @@ def note_cleanup():
 			print err
 
 	notes.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 def notes_cleanup2():
+	qshot.sql.events.NO_EVENTS = True
 	import time
 	tm = time.time()
 	notes = m.Note.find(joinedload=['tasks','shots','assets'])
@@ -206,10 +186,11 @@ def notes_cleanup2():
 			n.project = n.tasks[0].project
 
 	m.Note.commit()
-
+	qshot.sql.events.NO_EVENTS = False
 
 import pprint
 def solan_notes_cleanup():
+	qshot.sql.events.NO_EVENTS = True
 	shots = m.Shot.query_include_retired(joinedload=['tasks'], precommit=False)\
 	    .filter(m.Shot.projectname=='solan').all()
 	for i, s in enumerate(shots):
@@ -220,8 +201,10 @@ def solan_notes_cleanup():
 		if s.comments:
 			_do_solan_note('comments', s, 'comp')
 	m.Note.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 def _do_solan_note(f, s, step):
+	#qshot.sql.events.NO_EVENTS = True
 	tasks = dict((t.step, t) for t in s.tasks)
 	comment = getattr(s, f)
 	args = dict(code='solan/%s/%s'%(s.code, 'cleanup'),
@@ -241,8 +224,10 @@ def _do_solan_note(f, s, step):
 
 	note = m.Note(**args)
 	m.Note.session.add(note)
+	#qshot.sql.events.NO_EVENTS = False
 
 def knutsen_descr2note():
+	qshot.sql.events.NO_EVENTS = True
 	assets = m.Asset.find(m.Asset.projectname=='knutsen', joinedload=['tasks'])
 	step = 'design'
 	for ent in assets:
@@ -265,6 +250,7 @@ def knutsen_descr2note():
 			note = m.Note(**args)
 			m.Note.session.add(note)
 	m.Note.commit()
+	qshot.sql.events.NO_EVENTS = False
 
 
 

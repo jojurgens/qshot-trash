@@ -6,28 +6,28 @@ import qshot.gui.widgets as entity_widgets
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
-
+"""
 def THUMBNAIL_onClicked(self):
 	#if not self.imageViewer:
 	LOG('')
-	def dialog_closed():
-		self.imageViewer = None
-	if not self.imageViewer:
-		images, startAt = [], 0
-		for i, img in enumerate(self.THUMBNAILSSSS):
-			if img == self.THUMBNAIL:
-				startAt = i
-			images.append(img[-1]['thumbnail_source'])
+##	def dialog_closed():
+##		self.imageViewer = None
+##	if not self.imageViewer:
+	images, startAt = [], 0
+	for i, img in enumerate(self.THUMBNAILSSSS):
+		if img == self.THUMBNAIL:
+			startAt = i
+		images.append(img[-1]['thumbnail_source'])
 
-		import qshot.qt.imageviewer as imageviewer
-
-		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-		                                          closeOnEscapePressed=True)
-		self.imageViewer.show()
-		self.imageViewer.closed.connect(dialog_closed)
-	else:
-		# todo: set image in list
-		self.imageViewer.switchImage(self.THUMBNAIL[-1]['path'])
+	import qshot.qt.imageviewer as imageviewer
+	self.imageViewer = imageviewer.load(None, self, images, startAt,
+	                                    closeOnEscapePressed=True)
+##		self.imageViewer.show()
+##		self.imageViewer.closed.connect(dialog_closed)
+##	else:
+##		# todo: set image in list
+##		self.imageViewer.switchImage(self.THUMBNAIL[-1]['path'])
+"""
 
 def THUMBNAIL_resizeThumbnail(self):
 	LOG('')
@@ -55,7 +55,7 @@ def THUMBNAIL_resizeThumbnail(self):
 	self.setIconSize(QtCore.QSize(max_width, max_height))
 	#prinxt max_height, max_height, os.path.basename(self.THUMBNAIL[-1]['path'])
 
-
+"""
 def THUMBNAIL_mousePressEvent(self, event):
 	LOG('')
 	pos = event.pos()
@@ -69,12 +69,12 @@ def THUMBNAIL_mousePressEvent(self, event):
 		self.scribble()
 	else:
 		THUMBNAIL_onClicked(self)
-
+"""
 
 def THUMBNAIL_scribble(self):
 	LOG('')
 	import qshot.qt.scribble as scribble
-	#reload(scribble)
+	#re load(scribble)
 	sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
 	self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
 	self.scribbleWindow.show()
@@ -133,7 +133,6 @@ def STEP_MENU_refresh(self, note):
 
 def set_step(self, note, step):
 	import qshot.api.note as note_api
-	reload(note_api)
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
 
@@ -171,17 +170,20 @@ def droppableFrame_dropEvent(self, e):
 
 def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 	LOG('')
-	def dialog_closed():
-		self.imageViewer = None
+	"""Note: Just setting self.imageVier=None after closing caused crashing. So we
+	preserve the existing widget for reuse"""
+
 	if not self.imageViewer:
 		import qshot.qt.imageviewer as imageviewer
 
 		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
 		                                          closeOnEscapePressed=True)
 		self.imageViewer.show()
-		self.imageViewer.closed.connect(dialog_closed)
 	else:
-		# todo: set image in list
-		self.imageViewer.raise_()
-		self.imageViewer.show()
+		#self.imageViewer.jumpTo(startAt)
+		self.imageViewer.images = images
+		self.imageViewer.startAt = startAt
 		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.raise_()
+		self.imageViewer._imageViewer.fitToWindow(force=True)
+		self.imageViewer.show()

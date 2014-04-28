@@ -271,7 +271,7 @@ class QuerySet(object):
 		tm = time.time()
 		#prinxt 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
 
-		if CONFIG2.print_calls['sql.find.find_shots - args']:
+		if CONFIG2.print_calls['api.query/args']:
 			print 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
 
 		conditions = conditions or {}
@@ -319,13 +319,13 @@ class QuerySet(object):
 ##			#if linked # clean up that shat
 ##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
 ##				import qshot.sql._find.find_shots_scratch as scratch
-##				#reload(scratch)
+##				#re load(scratch)
 ##				self.query = scratch._add_filters(self.entity_class, self.query, filters['filters'])
 
 		if text_search:
 			import qshot.sql._find.fancy_find as scratch
-			print 'reload qshot.sql._find.fancy_find'
-			reload(scratch)
+			#print 'reload qshot.sql._find.fancy_find'
+			#reload(scratch)
 			self.query = scratch.TEXT_SEARCH(self, entity_type, text_search)
 
 
@@ -338,7 +338,7 @@ class QuerySet(object):
 			self.query = self.query.group_by(group_by)
 
 		if print_query:
-			print '-'*80
+			print ('-'*80) + '# 99899'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
@@ -547,7 +547,7 @@ def get_days_in_month(year=None, month=None, offset=None):
 
 ##def find_shots_by_task(shot_query, task_filters):
 ##	import qshot.sql._find.find_tasks as f
-##	reload(f)
+##	reloax(f)
 ##	return f.find_shots_by_task(shot_query, task_filters)
 
 

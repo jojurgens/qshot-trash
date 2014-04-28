@@ -108,9 +108,37 @@ class EditorMixin(object):
 ####        set_background_color_palette( self, background_color )
 
 
+class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
+    def setValue(self, value):
+        if isinstance(value, (int,float,long)):
+            value = str(value)
+        self.setText(('',value)[value is not None])
+        self.selectAll()
+        return value
+
+    def getValue(self):
+        return self.text()
+
+class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
+    def setValue(self, value):
+        self.setPlainText(('',value)[value is not None])
+        self.selectAll()
+        return value
+
+    def getValue(self):
+        return self.toPlainText()
+##
+##class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
+##    def setValue(self, value):
+##        self.setText(('',value)[value is not None])
+##        self.selectAll()
+##        return value
+##
+##    def getValue(self):
+##        return self.text()
 
 
-class TextLineEditor(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
+class TextLineEditorX(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 
     def __init__(self, parent, completer=False):
         QtGui.QLineEdit.__init__(self, parent)
@@ -121,8 +149,7 @@ class TextLineEditor(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 ##        if length:
 ##            self.setMaxLength(length)
 
-    def set_value(self, value):
-        print 'BANG!'
+    def setValue(self, value):
         self.setText(('',value)[value is not None])
         self.selectAll()
         return value
@@ -133,7 +160,7 @@ class TextLineEditor(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 ##            self.setText('')
 ##        return value
 
-    def get_value(self):
+    def getValue(self):
         return self.text()
 ##        value_loading = AbstractCustomEditor.get_value(self)
 ##        if value_loading is not None:
@@ -164,10 +191,10 @@ class TextLineEditor(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 ##            draw_tooltip_visualization(self)
 
 
-##from PyQt4.QtCore import *
-##from PyQt4.QtGui import *
+##from qshot.qt.QtCore import *
+##from qshot.qt.QtGui import *
 ##
-##from PyQt4 import QtGui,QtCore
+##from qshot.qt import QtGui,QtCore
 ##
 ##import sys
 ##

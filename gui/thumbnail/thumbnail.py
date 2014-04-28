@@ -31,86 +31,269 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		        '%s_%%s.png' % placeholder, [290])
 	return []
 
+def ASSETFILE_set_show_as_image_sequence(rows):
+	from qshot.sql.model import Assetfile
+	ids = [r['sourcedata']['id'] for r in rows]
+	records = Assetfile.find(Assetfile.id.in_(ids))
+	for r in records:
+		r.format = 'imseq'
+	Assetfile.commit()
+
+def SHOT_export_quciktime(self, shots):
+	from copy import deepcopy
+	import qshot.apps.export_movie.gui as export
+	cutlist = []
+	errors = []
+	for shot in shots:
+		#shot = row['sourcedata']
+		if shot['version_latest']=='deferred load':
+			self.show_error.emit('Error', ('Please wait until qShot has loaded the '
+			                               'list of latest versions from the database'))
+			return
+		if not shot['version_latest']:
+			errors.append(shot['code'])
+			continue
+		#path = Path(shot['version_latest']['path_proxy'])
+		version = shot['version_latest']['name']
+		if '.' in version:# early knutsen bug - .%06d in version name
+			version = version.split('.')[0]
+		if not version:
+			version = 'v000'
+		cut = {
+				    #'shot': {
+				    'audio':        shot['audio'],
+				    'audio_offset_frames': shot['audio_offset'],
+				    'edit_in':      shot['edit_in'],
+				    'edit_out':     shot['edit_out'],
+				    'cut_in':       shot['cut_in'],
+				    'cut_out':      shot['cut_out'],
+				    'duration':     shot['cut_duration'],
+				    'thumbnail':    shot['thumbnail'],#['thumbnail_path'],#['thumbnail_path'],
+				    'image_sequence': shot['version_latest']['path_proxy'],
+				    #'entity_type':  'Assetfile',
+				    #'image_sequence_info': shot.shot.image_sequence_info,
+				    'seqname':      shot['seqname'],
+				    'projectname':  shot['project']['code'],
+				    'step':         shot['version_latest']['step'],
+		            'name':         shot['code'],
+		            'code':         shot['code'],
+		            'version':      version
+				}
+		cutlist.append(cut)
+
+	if len(errors)==len(shots):
+		self.show_error.emit('Error',
+		        ('The Quicktime Exporter uses the versions that are shown.\n'
+		         "in the 'Latest Version' column. Nothing appears to be\n"
+		         'loaded there.  Try selecting a different pipeline step.'))
+		return
+	if errors:
+		ask = QtGui.QMessageBox.question(self,
+		                                 'Warning',
+		                                 ('Could not find any footage for %i of %i shots. Do you want to continue?'
+		                                  % (len(errors), len(shots))),
+		                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                 QtGui.QMessageBox.No)
+		if ask == QtGui.QMessageBox.No:
+			return
+
+	cutlist = deepcopy(cutlist)
+	ARGS = dict(projectname=shot['project']['code'],
+	            #seqname='q019.0',
+	            shots = cutlist,
+	            #step='light',
+	            standalone=False,
+	            #hide_widgets = ['groupBox_outputSeqShot', 'groupBox_sequenceOutput'],
+	            #junior = False,
+	            #individual_files = True,
+	            output = 'default',
+	            allow_drop = False,
+	            rv_outfps = 24,
+	            project_root = shot['project']['path_root'],
+	            dark=True)
+
+	#print 'reload(export)'
+	#reload(export)
+	print 'self.export_gui = export.ExportMovieWindow(**ARGS)'
+	self.export_gui = export.ExportMovieWindow(**ARGS)
+	print 'self.export_gui.show()'
+	#self.__dict__.setdefault('export_guis', [])
+
+	self.export_gui.show()
+	print 'self.export_gui.show() DONE'
+	#import weakref
+	#self.export_guis.append(weakref.proxy(self.export_gui))
+	#self
+
+
+##	reload(export)
+##	self.export_gui = export.ExportMovieWindow(**ARGS)
+##	self.export_gui.show()
+
+def ASSETFILE_export_quicktime(self, rows):
+	import qshot.apps.export_movie.gui as export
+	cutlist = []
+	for row in rows:
+		data = row['sourcedata']
+		if data['format'] not in ('movie','imseq'):
+			continue
+		path = Path(data['path_origin'])
+		if not data['path_origin'] or not path.exists():
+			path = Path(data['path'])
+		#if data['format']path = path.splitnum('%', join=True)
+		cut = data.copy()
+		cut.update({
+		    'image_sequence': path,
+		    'projectname':  data['project']['code'],
+		    'format':       ''})
+		#if data.get('asset'):
+		#	data['asset'] = data['asset'].extract() # FIX IN EXTRACT
+		"""
+				{
+		    #'shot': {
+##		    'audio':        shot.audio,
+##		    'audio_offset_frames': shot.audio_offset,
+##		    'edit_in':      shot.edit_in,
+##		    'edit_out':     shot.edit_out,
+##		    'cut_in':       shot.cut_in,
+##		    'cut_out':      shot.cut_out,
+##		    'duration':     shot.cut_duration,
+		    #'thumbnail':    data['thumbnail'],#['thumbnail_path'],#['thumbnail_path'],
+		    'image_sequence': path,
+		    #'entity_type':  'Assetfile',
+		    #'image_sequence_info': shot.data.image_sequence_info,
+		    #'seqname':      shot.seqname,
+		    'projectname':  data['project']['code'],
+		    #'step':         V.step,
+		    #'name':         data['code'],
+		    #'status':       data['status'],
+		    'format':       '',
+		    # 'imseq_age': shot.image_sequence.modified_age,
+		    #'movie': shot.movie,
+		    #'movie_age': shot.movie.modified_age
+		}
+		"""
+		cutlist.append(cut)
+	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
+	#cache.write(cutlist, pickle=True)
+	#cutlist = cache.read(pickle=True)
+
+	ARGS = dict(projectname=data['project']['code'],
+	            #seqname='q019.0',
+	            shots=cutlist,
+	            #step='light',
+	            #standalone=False,
+	            #hide_widgets = ['groupBox_outputSeqShot', 'groupBox_sequenceOutput'],
+	            junior = True,
+	            individual_files = True,
+	            output = 'parent',
+	            allow_drop = False,
+	            rv_outfps = 27,
+	            project_root = data['project']['path_root'],
+	            dark=True)
+	reload(export)
+	self.export_gui = export.ExportMovieWindow(**ARGS)
+	self.export_gui.show()
+
 
 def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
+	#self.page_layout.topLevelWidget().raise_()
 	from qshot.sql.model import Assetfile as AF
 	#files = []
 	records = []
 	dropped = map(Path, dropped)
 	entity_type = entity['entity_type']
 
-	BETTER_CHECK = True
+##	BETTER_CHECK = True # decre
 
 	# get list of all existing asset files that belong to given entity.
-	# Exclude those that already exist
+	# Exclude those that already exist. TODO: Pass list of assetfile records
 	relation_column = getattr(AF, entity_type.lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity_type,
 	                     retired = True)
 
-	# comparing by size/date may not work; only compare path
-	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
-	if BETTER_CHECK:
-		assetfiles = [(af.name, str(af.file_modified)) for af in assetfiles]
-	else:
-		assetfiles         = [af.path for af in assetfiles if not af.retired]
+# needs improvements: unretire if retired entity already exists
+# comparing by size/date may not work; only compare path - OR only date/hour
+##	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
+##	if BETTER_CHECK:
+	assetfiles = [(af.name, str(af.file_modified)) for af in assetfiles]
+##	else:
+##		assetfiles         = [af.path for af in assetfiles if not af.retired]
 
 	existing = []
 
+	# check if files have already been added, base on file name and date
 	for f in dropped:
 		try:
 			str(f)
 		except:
-			print 'UNICODE ERROR'
+			print 'UNICODE ERROR' # todo: message
 			continue
+		if f.startswith('\\\\'):
+			raise Exception('cannot do unc paths, man') # refactor Path, you bitch
 		f = Path(f)
 
 		from math import ceil
 		file_modified = f.created().datetime
 		file_size     = int(ceil(f.size()))
 
-		if f in assetfiles_retired:
-			assetfiles_retired[f].retired = False
-			records.append(assetfiles_retired[f])
-			continue
+# needs improvements: unretire if retired entity already exists
+##		if f in assetfiles_retired:
+##			assetfiles_retired[f].retired = False
+##			records.append(assetfiles_retired[f])
+##			continue
 
-		if BETTER_CHECK:
-			if (f.stem, str(file_modified).split('.')[0]) in assetfiles:
-				print 'ALREADY EXISTS 1', f
-				existing.append(f)
-				continue
-		else:
-			if f in assetfiles:
-				print 'ALREADY EXISTS 2', f
-				existing.append(f)
-				continue
+##		if BETTER_CHECK:
+		if (f.stem, str(file_modified).split('.')[0]) in assetfiles:
+			print 'ALREADY EXISTS 1', f
+			existing.append(f)
+			continue
+##		else:
+##			if f in assetfiles:
+##				print 'ALREADY EXISTS 2', f
+##				existing.append(f)
+##				continue
 
 		if f.size()==0:
-			continue
+			continue # todo: message
 
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
-		code = f.stem
-		name = f.stem
+		code = name = f.stem
+
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
-			projectname = entity['code']
+			try:
+				projectname = entity['code']
+			except:
+				projectname = entity['projectname']
+				print 'Probably dropped on Project overview page'
+
 		else:
 			project_id = entity['project_id']
 			projectname = entity['projectname']
 
-		format = 'image'
-		if f.ext.lower() == '.pdf':
-			format = 'document'
+		filetype = Path(f).filetype
+
+
+		# SAVE MOVIE
+		if filetype == 'movie':
+			#extract an image from original quicktime, then pretend thats the Assetfile
+			from qshot.lib.video import video_thumbnail
+			import tempfile
+			movie_image = video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
+		else:
+			movie_image = None
 
 		args = dict(
 			code          = code,
 			name          = name,
 		    path          = f.str.replace('\\','/'),
 		    type          = type,
-		    format        = format,
+		    format        = filetype,
 		    project_id    = project_id,
 		    projectname   = projectname,
 		    link_type     = entity['entity_type'],
@@ -124,61 +307,121 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		#if 'approved' in f.lower():
 		#	args['status'] = 'apr'
 
-		if entity['entity_type']=='Asset':
-			# we won't get proper eEventLog entries this way. but it's faster
+		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User'):
+			# we won't get proper EventLog entries this way. but it's faster
 			# todo: generate events properly when just setting project_id, asset_id
-			args['asset_id'] = entity['id']
-		#elif entity['entity_type']=='Project':
-		#	args['project_id'] = entity['id']
+			args['%s_id' % entity['entity_type'].lower()] = entity['id']
+##		#elif entity['entity_type']=='Project':
+##		#	args['project_id'] = entity['id']
 
-		record = AF(**args)
+
+		no_fucking_unicode = {} # raymond bug fix
+		for k,v in args.items():
+			if isinstance(k, unicode):
+				print 'AssetFile drop: keywords must be strings:',k
+			no_fucking_unicode[str(k)] = v
+
+		record = AF(**no_fucking_unicode)
 		AF.session.add(record)
 		records.append(record)
 
 	if records:
 		AF.commit()
-		#self.load([entity], force=True, clear=False)
+##		#self.load([entity], force=True, clear=False)
 
 		# create thumbnails and add to database records
 		ERRORS = []
 		for record in records:
 			f = Path(record.path)
 			# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
-			try:
-				if record['path'].lower().endswith('pdf'):
-					source = r"S:\pipeline\qshot_storage\misc\filetypes\pdf.png"
+			if 1:
+				ext = Path(f).ext[1:].lower()
+				# use default thumbnail for pdf, doc, etc
+				if ext in ('calc pdf doc xls csv odf txt rtf').split(' '):
+					# no-thumbnail file type
+					thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
 				else:
-					source = record['path']
+					# use extracted image as thumbnail source if dropped is movie
+					# else, use droppd image
+					thumbnail_source = movie_image or record['path']
 
-				thumb = save_thumbnail(None, 'AF', record.id,
-				                       source = source,
+				thumb = save_thumbnail(None, 'Assetfile', record.id,
+				                       source = thumbnail_source,
 				                       fit = 'square',
 				                       save_to_database = False)
-				thumb.pop('thumbnail', None)
-				thumb.pop('filmstrip', None)
+				del(thumb['thumbnail'], thumb['filmstrip'])
 
-				source_copy = copy_source_image('Assetfile', record.id, source)
-				thumb['thumbnail_source'] = source_copy
+				# Copy the source image to qshot storage.
+				# If dropped is movie, we will be copying the extracted image from
+				# the users temp folder
+				# TODO: Should we copy movies as well, maybe not if theyre huge
+##				if is_local(f):
+##					source_copy = copy_source_image('Assetfile', record.id, f)
+##					thumb['thumbnail_source'] = source_copy
+##					record.path = source_copy
+##					record.path_origin = f
 
-				# YES, and this needs to be cleaned up and refactored
-				record.path_origin = source
-				record.path = source_copy
-			except:
-				ERRORS.append(record)
-				record.retired = True
-				continue
-	##		prinxt thumb['thumbnail']
-	##		thumbnail = {
-	##		    'thumbnail_path': thumb['thumbnail_path'],
-	##		    'thumbnail_date': Path(thumb['thumbnail_path']).modified().str,
-	##		    'thumbnail_sizes': [thumb['thumbnail_sizes']],
-	##		    'thumbnail_origin': str(f).replace('//','/'),
-	##		    'thumbnail_source': str(f).replace('//','/'),
-	##		    'thumbnail_source_dimensions': thumb['thumbnail_source_dimensions'],
-	##		    'thumbnail_source_filesize': f.size_kb(),
-	##		    'thumbnail_source_date': f.modified().str
-	##		}
+				if format=='movie':
+					# For movies, thumbnail souce is the extracted image
+					# this is copied from the users local temp folder
+					thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
+					thumb['thumbnail_source'] = thumbnail_source_copy
 
+					# Copy movies to storage if theyre smaller than 100 mb (Make
+					# this a user setting?). If movie is local, it's been copied
+					# already above
+					if f.size_kb() < 100000:
+						source_copy = copy_source_image('Assetfile', record.id, f)
+						record.path = source_copy
+						if is_local(f):
+							#from socket import gethostname
+							record.path_origin = source_copy#r'\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
+						else:
+							record.path_origin = f
+				else:
+					# copy file to cache
+					source_copy = copy_source_image('Assetfile', record.id, f)
+					if is_local(f):
+						# if local file, use source copy as original source path
+						thumb['thumbnail_source'] = source_copy
+						record.path = source_copy
+						record.path_origin = f
+					else:
+						record.path_origin = record.path
+						record.path = source_copy
+
+
+
+
+##					else:
+##						record.path = f
+##
+##
+##				if format=='document':
+##					source_copy = copy_source_image('Assetfile', record.id, f)
+##					record.path = source_copy
+##					record.path_origin = f
+##				elif format=='movie':
+##
+##					if f.size_kb() < 100000:
+##						source_copy = copy_source_image('Assetfile', record.id, f)
+##						record.path = source_copy
+##					else:
+##						record.path = f
+##				else:
+##					# if movie, this will ONLY copy the extracted frame, not the actual movie
+##					source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
+##
+##
+##				# YES, and this needs to be cleaned up and refactored
+##				if format == 'movie':
+##					record.path_origin = f
+##				else:
+##					if is_local(f): # todo: if is local drive
+##						record.path_origin = source_copy
+##					else:
+##						record.path_origin = f
+##				record.path = source_copy
 			record._thumbnail = str(thumb)
 
 		record.commit()
@@ -197,9 +440,11 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	else:
 		message = 'Whatev'
 
-	self.show_info_popup([message])
+	if self:
+		self.show_info_popup([message])
 
 	return records, existing
+
 
 	#QtGui.QApplication.processEvents()
 
@@ -222,6 +467,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 ##		self.load([entity], force=True, clear=False)
 ##		QtGui.QApplication.processEvents()
 
+def is_local(f):
+	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
 
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
@@ -270,8 +517,14 @@ def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
 		m.Shot.commit()
 		entity = table.find_one(table.id==entity) # precommit=True
 	thumbnail = entity.thumbnail
+	import fnmatch
+	if fnmatch.fnmatch(movie, '*users*temp*movieclipping*mov'):
+		raise Exception('Please set the in and out points in the Quicktime movie\n'
+		                'to the same frame (just press I and O)')
+
 	if not thumbnail:
-		thumbnail = entity.thumbnail # debug
+		raise Exception('That didnt work. You need to add the thumbnail first')
+
 	# Cannot change original thumnail dict; it will remain the same in SQL Record class
 	# need setter and getter
 	thumbnail = thumbnail.copy()
@@ -295,7 +548,7 @@ def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
 			'frame_rate': info['frame_rate'],
 	}
 
-	if (entity_type=='Sequence' or entity.projectname=='solan2'):
+	if (entity_type=='Sequence' or 'solan2' in entity.projectname):
 		entity.cut_duration = info['frames']
 		entity.fps = info['frame_rate']
 
@@ -425,6 +678,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 
 	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 	reload(thumbnail_scratch)
+	# HANDLE FFMPEG CRASH HERE
 	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
 	                            width, height, fill=entity_type=='User',
 	                            target_width=target_width, target_height=target_height)
@@ -621,6 +875,14 @@ def __fix_photoshop_thumbnails():
 		               format = 'png',
 		               ENTITY=ent)
 	entities
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	ass = m.Asset.find_one(m.Asset.code=='alfred')
+	ASSETFILE_DROP(None, ass, [r"N:\knutsen\asset\char\knutsen\model\dev\output_render\all_look_001\all_look_001.mov"])
+
+
 
 ##		source
 ####		target = ent['path_thumbnail']

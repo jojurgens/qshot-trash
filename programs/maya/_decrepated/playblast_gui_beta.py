@@ -3,7 +3,7 @@ import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
 import qshot.programs.maya.commands as qcm
 reload(wdg)
-#reload(plb)
+#re load(plb)
 
 class OpVarField(wdg.Field2):
 	pass

@@ -9,6 +9,18 @@ import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
 import datetime as dt
 
+TAGS = {
+    'title_width': 100,
+    'td': '<td>',
+    'tdr': '<td align=right>',
+    '/td': '</td>',
+    'tr': '<tr>',
+    '/tr': '</tr>',
+    'f': '<strong>',
+    '/f': '</strong>',
+    'icon_url_status': '',
+}
+
 def pretty_date(date, date_format='%B %d'):
 	if not date:
 		return '', None
@@ -33,63 +45,6 @@ def pretty_date(date, date_format='%B %d'):
 			icon = qicons.arrow.thin_right_8
 
 	return date_display, icon
-
-
-def task_tooltip(task):
-	if not task:
-		return ''
-	data = task.copy()
-	if data['start_date']:
-		datestr, icon = pretty_date(data['start_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
-		data['start_date_pretty'] = datestr
-	else:
-		data['start_date_pretty'] = ''
-
-	if data['due_date']:
-		datestr, icon = pretty_date(data['due_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
-		#icon = '<img src="file:///%s" alt="">' % icon
-		data['due_date_pretty'] = datestr
-
-	else:
-		data['due_date_pretty'] = ''
-
-	data['duration_str'] = data['duration_str'] or ''
-
-
-	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
-	data.update({
-	    'title_width': 100,
-	    'td': '<td>',
-	    'tdr': '<td align=right>',
-	    '/td': '</td>',
-	    'tr': '<tr>',
-	    '/tr': '</tr>',
-	    'f': '<strong>',
-	    '/f': '</strong>',
-	    'icon_url_status': '',
-	})
-#	            {tr}{tdr}{f}Project: </strong>{/f}{/td}{td} {projectname}{/td}{/tr}
-
-	html = u'''
-	    <table border="0">
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top" colspan=2>
-	              <!-- <img src="[ icon_url_status " width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-	          </td>
-	        </tr>
-	            {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}
-	            {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
-	            {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
-	            {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
-	            {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
-	    </table>
-	'''.format(**data)
-	return html
 
 
 ##class ProjectTypeIcons(qicons._Icons):
@@ -129,18 +84,14 @@ HTML = {
 ''',
 
     'Assetfile':  u'''
+    <strong><font size="+1">{code}</strong></font>
 <table border="0" width=200>
   <tr>
-    <!-- TITLE -->
-	<td valign ="top" colspan=2>
-      <strong><font size="+1">{code}</strong></font>
-	</tr>
-    <tr><td><b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
-    <tr><td><b> {c}Status:{/c} </b></td> <td>{status}</td></tr>
-    <tr><td><b> {c}Link:{/c} </b></td> <td>{asset}</td></tr>
-    <tr><td><b> {c}Modified:{/c} </b></td> <td>{file_modified}</td></tr>
-    <tr><td><b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
-    <tr><td colspan=2>{path}</td></tr>
+    <tr>{tdr}<b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
+    <tr>{tdr}<b> {c}Status:{/c} </b></td> <td>{status}</td></tr>
+    <tr>{tdr}<b> {c}Link:{/c} </b></td> <td>{asset}</td></tr>
+    <tr>{tdr}<b> {c}Modified:{/c} </b></td> <td>{file_modified}</td></tr>
+    <tr>{tdr}<b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
 </table>
 {path}
 ''',
@@ -316,11 +267,11 @@ HTML = {
 	        <tr>
 	          <td colspan=0 valign=top><p>
                   <table><tr>
-                      <td>{summary_dates}</td>
+                      <td>{_html_summary_dates}</td>
                       <td> </td>
                       <td> </td>
                       <td> </td>
-                      <td>{summary_frames}</td>
+                      <td>{_html_summary_frames}</td>
                   </tr></table>
 	             {path_root}/{path_base}
                  </td></tr>
@@ -332,7 +283,7 @@ HTML = {
 </table>'''
 }
 
-def paint_info_fucker(self, img, index, doc):
+def _paintCardText(self, img, index, doc):
 	item = index.internalPointer()
 	data = item.sourceData().copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
@@ -353,6 +304,8 @@ def paint_info_fucker(self, img, index, doc):
 	data['/c'] = '</font>'
 	data['tag_str'] = 'tag_str'
 
+	data.update(TAGS)
+
 	# thumbnail
 	if img:
 		data['url'] = 'file:///'+img
@@ -365,7 +318,7 @@ def paint_info_fucker(self, img, index, doc):
 	# status icon
 	# status, type., technique icons
 	#for k in ('status', 'technique', 'project_type'):
-	add_shitbang_fuck(self, doc, 'status', data)
+	_addPixmapUrlResource(self, doc, 'status', data)
 
 	# add task status icons
 	tasks_html = []
@@ -374,11 +327,11 @@ def paint_info_fucker(self, img, index, doc):
 		for task in data['tasks']:
 			tasks_html.append(task_row(self, task, doc))
 
-
 	if data['entity_type']=='Project':
-		return paint_info_fucker__project(self, img, data, doc)
+		return _paintCardText__project(self, img, data, doc)
 	else:
-		data = data.copy()
+		if data['entity_type']=='Assetfile' and data['asset']:
+			data['asset'] = data['asset']['code']
 		if data['entity_type']=='Version':
 			data['shotname'] = data['shot']['code']
 		html = HTML[data['entity_type']].format(**data)
@@ -406,7 +359,7 @@ def task_row(self, task, doc):
 	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
 
 
-def add_shitbang_fuck(self, doc, k, data):
+def _addPixmapUrlResource(self, doc, k, data):
 	v = data.get(k)
 	if not v:
 		ic = self._icons[k][v] = self._icons['transparent']
@@ -422,7 +375,7 @@ def add_shitbang_fuck(self, doc, k, data):
 		data['icon_url_'+k] = qicons.firebug.url
 
 
-def paint_info_fucker__project(self, img, data, doc):
+def _paintCardText__project(self, img, data, doc):
 	#data['in_harvest'] = False#data['timetracker_id'] is not None
 	#data['imageWidth'] = self.imageWidth > 100 and self.imageWidth or 100
 	#data['tdWidth'] = data['imageWidth'] + 1

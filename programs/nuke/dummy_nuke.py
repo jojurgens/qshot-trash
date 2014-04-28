@@ -106,10 +106,12 @@ class root(NukeNode):
 		    % (DUMMY_PROJECT, DUMMY_SEQ, DUMMY_SHOT, DUMMY_SHOT)
 		)
 
+# dodoodelido Projet setting for standard render passes
 READNODES = [
 	    Gizmo('qRead_master', 'beauty'),
 	    Gizmo('qRead_background', 'background'),
 	    Gizmo('qRead_environment', 'environment'),
+	    Gizmo('qRead_cross_hatching', 'cross_hatching'), # rulletrappen
 	    Gizmo('qRead_p', 'p'),
 	    Gizmo('qRead_zdepth', 'zdepth')]
 

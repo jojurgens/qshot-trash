@@ -1,16 +1,5 @@
-import os, sys
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
+import os, sys, time
+import fnmatch
 import qshot.sql.model as m
 from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
@@ -22,56 +11,198 @@ from qshot.sql.events import EventLog
 ##prinxt 'FOUND %i/%i FUCKERS in %s' % (len(versions), len(shots), time.time()-tm)
 
 
+
 def test_events():
+	def _find_events(description):
+		return EventLog.query()\
+			   .filter(EventLog.description.like('%'+description+'%')).all()
+
+	x = 'unittest_%s' % time.time()
 	#versions
 	project = m.Project()
-	project.code = 'project_%i' % id(project)
+	project.add_to_session()
+	project.code = x
+	events = _find_events(x)
 
-	seq1 = m.Sequence(project=project)
-	seq1.code = 'seq_%i' % id(seq1)
+	assert len(events) == 1
+	assert "changed 'code' on Project 'None' from None to '%s'" % x in events[0].description
+	project.commit()
+	events = _find_events(x)
 
-	shot1 = m.Shot(project=project)
-	shot1.code = 'shot1_%i' % id(shot1)
-	shot1.sequence = seq1
+	assert len(events) == 3
+	assert "created Project '%s'" % x in events[1].description
+	assert "changed 'id' on Project '%s' from None to %i" \
+	       % (x, project.id) in events[2].description
+	project.retired = True
+	project.commit()
+	events = _find_events(project.code)
+	assert "changed 'retired' on Project '%s' from False to True" % x in events[3].description
 
-	shot2 = m.Shot(project=project)
-	shot2.code = 'shot2_%i' % id(shot2)
-	seq1.shots.append(shot2)
+	# remove
+	project.session.delete(project)
+	project.commit()
 
-	shot3 = m.Shot(project=project, sequence=seq1)
-	shot3.code = 'shot3_%i' % id(shot3)
+	for e in EventLog.query().filter(EventLog.entity_type=='Project',
+	                                 EventLog.entity_id==project.id).all():
+		EventLog.session.delete(e)
+	EventLog.session.commit()
 
-	SESSION.add_all([project,seq1,shot1,shot2,shot3])
 
-	###seq.children.app
-	##
-	##xVERSIONS = [m.Version(code='a', path='a'),m.Version(code='b', path='b'),
-	##             m.Version(code='c', path='c'),m.Version(code='d', path='d')]
-	##shot.versions = xVERSIONS
-	SESSION.commit()
-	##123
+def test_o2m_events():
 
-	events_seq = EventLog.query()\
-		.filter(EventLog.description.like('%%linked%%%s%%'%seq1.code)).all()
-	assert len(events_seq)==6
+	def _find_events(entity_type, id, description=True):
+		events = EventLog.query()\
+			   .filter(EventLog.entity_type==entity_type, EventLog.entity_id==id)
+		if description:
+			return [e.description for e in events.all()]
+		return events.all()
 
-	shot3.sequence = None
+	x = '-unittest_%s' % time.time()
+	project = m.Project(code='p'+x)
+	project.add_to_session()
 
-	versions = []
-	for i in range(2):
-		v = m.Version(path_base='v%03d'%i)
-		v.code = 'version_%i' % id(v)
-		versions.append(v)
-	shot1.versions = versions
+	seq = m.Sequence(code='q'+x, project=project)
+	scene = m.Scene(code='c'+x, project=project, sequence=seq)
 
-	SESSION.commit()
-	shot1.versions = versions[:1]
-	SESSION.commit()
-	123
-	##SHOT = m.Shot.find(m.Shot.id==shot.id)[0]
-	##VERSIONS = SHOT.versions
-	##SHOT.versions = VERSIONS[:2]
-	##SESSION.commit()
+	shot1 = m.Shot(code='s1'+x, project=project, sequence=seq, scene=scene)
+
+	shot2 = m.Shot(code='s2'+x)
+	shot2.project = project
+	shot2.sequence = seq
+	shot2.scene = scene
+
+	shot3 = m.Shot(code='s3'+x)
+	project.shots.append(shot3)
+	seq.shots.append(shot3)
+	scene.shots.append(shot3)
+
+	project.commit()
+
+	assert project.sequences == [seq]
+	assert project.scenes == [scene]
+	assert project.shots == [shot1, shot2, shot3]
+	assert seq.scenes == [scene]
+	assert seq.shots == [shot1, shot2, shot3]
+
+	assert seq.projectname == 'p'+x
+	assert scene.projectname == 'p'+x
+	assert scene.seqname == 'q'+x
+	assert shot1.projectname == 'p'+x
+	assert shot1.seqname == 'q'+x
+	assert shot1.scenename == 'c'+x
+
+	events_project = _find_events('Project', project.id)
+	events_seq = _find_events('Sequence', seq.id)
+	events_scene = _find_events('Scene', scene.id)
+	events_shot1 = _find_events('Shot', shot1.id)
+	events_shot2 = _find_events('Shot', shot2.id)
+	events_shot3 = _find_events('Shot', shot3.id)
+
+	# todo: proper assertions
+	assert len(events_project) == 3
+	assert len(events_seq) == 8
+	assert len(events_scene) == 10
+	assert len(events_shot1) == 11
+	assert len(events_shot2) == 11
+	assert len(events_shot3) == 11
+	events_project
+
+	all_events = EventLog.query().filter(
+	    m.or_(m.and_(EventLog.entity_type=='Project', EventLog.entity_id==project.id),
+	          m.and_(EventLog.entity_type=='Sequence', EventLog.entity_id==seq.id),
+	          m.and_(EventLog.entity_type=='Scene', EventLog.entity_id==scene.id),
+	          m.and_(EventLog.entity_type=='Shot', EventLog.entity_id.in_([shot1.id, shot2.id, shot3.id])),
+
+	          ))
+	for e in all_events.all():
+		EventLog.session.delete(e)
+	EventLog.session.commit()
+	assert all_events.all() == []
+
+	# --------------------------------------------------------------------------
+
+	# REMOVE SCENE FROM SHOT
+	shot1.scene = None
+	shot1.commit()
+	events_scene = _find_events('Scene', scene.id)
+	events_shot = _find_events('Shot', shot1.id)
+
+	assert shot1.scene is None
+	assert scene.shots == [shot2, shot3]
+
+	assert len(events_scene) == 1
+
+	assert fnmatch.fnmatch(events_scene[0],
+	            u"* unlinked Scene(code='%s', id=%i).shots from Shot(code='%s', id=%i).scene"\
+	            % (scene.code, scene.id, shot1.code, shot1.id))
+
+	assert len(events_shot)==3
+
+	assert fnmatch.fnmatch(events_shot[0],
+	            u"* unlinked Shot(code='%s', id=%i).scene from Scene(code='%s', id=%i).shots"
+	            % (shot1.code, shot1.id, scene.code, scene.id))
+	assert "changed 'scenename'" in events_shot[1]
+	assert fnmatch.fnmatch(events_shot[1],
+            u"* changed 'scenename' on Shot*%s' from '%s' to None"
+            % (shot1.code, scene.code))
+	assert fnmatch.fnmatch(events_shot[2],
+            u"* changed 'scene_id' on Shot*%s' from %i to None"
+            % (shot1.code, scene.id))
+
+
+	# THE REST OF THIS TEST IS JUST QUICK AND DIRTY
+	# remove 2
+	scene.shots.pop(0)
+	scene.commit()
+	assert scene.shots == [shot3]
+	assert shot2.scene is None
+
+	# NOT SURE IF THIS GENERATES EVENT, BUT IT NEVER HAPPENS ANYWAY
+	shot3.session.delete(shot3)
+	shot1.commit()
+
+
+	assert project.shots == [shot1, shot2]
+	assert seq.shots == [shot1, shot2]
+	shot1.sequence = None
+	shot1.project = None
+	shot1.commit()
+	assert shot1.project is None
+	# NOOOOOOO assert shot1.projectname is None
+	assert shot1.sequence is None
+	assert shot1.seqname is None
+
+	assert project.shots == [shot2]
+	assert seq.shots == [shot2]
+	project.shots
+
+def test_set_none():
+	scene = m.Scene('unittest_scene')
+	shot = m.Shot('unittest_shot', scene=scene)
+	scene.commit()
+	assert shot.scene is scene
+
+	shot.scene = None
+	events = EventLog.query().filter(
+	    EventLog.entity_type=='Shot',
+	    EventLog.entity_id==shot.id).all()
+	for e in events:
+		print e.description
+	shot.commit()
+	shot.scene = None
+	shot.commit()
+	events2 = EventLog.query().filter(
+	    EventLog.entity_type=='Shot',
+	    EventLog.entity_id==shot.id).all()
+
+	assert len(events) == len(events2)
+	assert shot.scene is None
+	scene
+
+
+
 
 if __name__=='__main__':
+	test_set_none()
 	test_events()
+	test_o2m_events()

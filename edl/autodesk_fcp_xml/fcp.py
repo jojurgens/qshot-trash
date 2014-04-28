@@ -2,6 +2,8 @@ from autodesk.translator import *
 import xml.etree.cElementTree as ET
 
 import autodesk.fcp
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
 
 
 def extract_all(item, result):
@@ -26,10 +28,11 @@ class FCP(autodesk.fcp.FCP):
 	scripts as well. If  you do, just copy them from the Maya application dir to
 	the autodesk folder in this package's dir.
 	'''
-	log = qshot.config.log
-	log2 = qshot.config.log2
-	logging = qshot.config.logging['fcp']
-	log_indent = qshot.config.log_indents['fcp']
+	#log = register_logger(_LOGNAME+'.FCP').debug
+	log = lambda *x: x
+	log2 = log
+	logging = True
+	log_indent = 4
 
 
 	def __init__(self, fileName):

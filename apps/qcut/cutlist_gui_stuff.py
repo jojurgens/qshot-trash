@@ -97,7 +97,6 @@ class ToolbarTop(object):
 				            'Load XML  ', qicons.filetypes.xml,
 				            self.main.loadXml)
 
-		#self.selectProjectCombo()
 		self.selectSequenceCombo()
 
 		label = qg.QLabel(toolBar)
@@ -108,15 +107,11 @@ class ToolbarTop(object):
 
 		enable = True
 		self.happyButtons(enable, toolBar)
-		#self.toolBar.addSeparator()
-		#self.filterMenuButton(parent, toolBar)
+
 
 	def happyButtons(self, enable, toolBar):
 		import cutlist_gui # avoid circular - we dont actually need this
 		isinstance(self.main, cutlist_gui.CutListController) # wingIde stoopid
-##		if 'maya' in sys.execu
-##		dark = QtGui.QApplication.instance()
-##		lightDark = ['lightTheme','darkTheme']
 		makeButt = self.makeIconButton
 		self.toolBarButtons = {
 			'playAll': makeButt(self.parent, toolBar,
@@ -276,7 +271,7 @@ class ToolbarTop(object):
 		button.setFlat(flat)
 		layout.addWidget(button)
 		if slot:
-			button[bool].clicked.connect(slot)
+			button.clicked[bool].connect(slot)
 		if not enabled:
 			button.setDisabled(True)
 		return button
@@ -286,33 +281,8 @@ class ToolbarTop(object):
 		self.projectname = str(self.projectCombo.currentText())
 		seqs = self.main.projectShit.getSequences(self.projectname)
 		xml = 'n:/%s/edit/xml/%s.xml' % (self.projectname, seqs[x+1])
-		#self.parent.loadXml(xml) # signal
-# this is fucked up, man
-##		self.seqCombo.blockSignals(True)
-##		self.seqCombo.clear()
-##		#self.seqCombo.setModel(qc.QAbstractItemModel())
-##		self.seqCombo.blockSignals(False)
-##
-##		model = qg.QStandardItemModel()
-##		for q in seqs:
-##			item = qg.QStandardItem(q)
-##			#checked_item = QStandardItem()
-##			#checked_item.setData(QVaridant(checked), Qt.CheckStateRole)
-##			model.appendRow([item])#, checked_item])
-##
-##		view = qg.QTreeView()
-##		#view.header().hide()
-##		#view.setRootIsDecorated(False)
-##
-##		combo = self.seqCombo#QComboBox()
-##		combo.setView(view)
-##		combo.setModel(model)
-##		#combo.show()
 
 		self.main.clear()
-
-		#for q in seqs:
-		#	self.seqCombo.addItem(q)
 
 
 	def onSelectSequence(self, x): # signal

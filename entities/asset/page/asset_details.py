@@ -1,9 +1,10 @@
 import os
+import qshot.qt.QtWebKit as QtWebKit
 from qshot.gui.pages.details import *
 from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
 import qshot.gui.taskfilters as taskfilters
-import qshot.gui.pages.details as JALLABALLA
+import qshot.gui.pages.details_tab as details_tab
 import qshot.config as CONFIG
 TIP = CONFIG._set_tooltip
 import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
@@ -12,56 +13,60 @@ _LOGNAME = 'qshot.entities.project.page.project_details'
 
 # ------------------------------------------------------------------------------
 
-isinstance(JALLABALLA.Details, QtGui.QWidget)
-class Details(JALLABALLA.Details):
-	page_type = 'Asset'
-	__debug = qshot.loggers.register_logger(_LOGNAME).debug
+isinstance(details_tab.DetailsTab, QtGui.QWidget)
+class DetailsTab(details_tab.DetailsTab):
+	#page_type = 'Asset' # a/s
+	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent, projectname, sidebar=True, **swallow):
-		self.__debug('')
-		self.projectname = projectname
-		self.temp_html_file = ''
-		self.current_quicktime = ''
-		self.__CURRENT_ENTITY = None
+	_details_config_overides = {
+	    'has_webview': True
+	}
 
-		if sidebar:
-			import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
-		else:
-			import qshot.entities.asset.page.ui.asset_details_tab_ui as asset_details_ui
+##	def __init__(self, parent, page_type, projectname, sidebar=False):
+##		self.__debug('')
+##		self.projectname = projectname
+##		#self.temp_html_file = ''
+##		self.current_quicktime = ''
+##		self.sidebar = sidebar
+##		self.__CURRENT_ENTITY = None
+##
+##		if sidebar:
+##			import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
+##		else:
+##			import qshot.entities.asset.page.ui.asset_details_tab_ui as asset_details_ui
+##
+##		super(DetailsTab, self).__init__(parent, asset_details_ui, sidebar)
+##		TIP(self, 'AssetDetails 30312')
+##
+##	def setupGui(self, ui):
+##		self.gui = super(DetailsTab, self).setupGui(ui)
+##
+##		if not self.sidebar:
+##			self.task_box = taskfilters.TaskFilters(self, self.page_type, None, self.projectname,
+##		                                        useBoringCombo=True)
+##			self.gui.verticalLayout_2.addWidget(self.task_box)
+##		return self.gui
 
-		super(Details, self).__init__(parent, asset_details_ui, sidebar)
-		TIP(self, 'AssetDetails 30312')
 
-	def setupGui(self, ui):
-		self.gui = super(Details, self).setupGui(ui)
+##	def set_values(self, rows):
+##		if not rows:
+##			self.clear()
+##			return
+##		#if not self.sidebar:
+##		rows = [rows[0]]
+##		if rows[0]['id']==self.__CURRENT_ENTITY:
+##			return
+##		self.__CURRENT_ENTITY = rows[0]['id']
+##
+##		super(DetailsTab, self).set_values(rows)
 
-		if not self.sidebar:
-			self.task_box = taskfilters.TaskFilters(self, self.page_type, None, self.projectname,
-		                                        useBoringCombo=True)
-			self.gui.verticalLayout_2.addWidget(self.task_box)
-		return self.gui
-
-
-	def set_values(self, rows):
-		if not rows:
-			self.clear()
-			return
-		if not self.sidebar:
-			rows = [rows[0]]
-			if rows[0]['id']==self.__CURRENT_ENTITY:
-				return
-			self.__CURRENT_ENTITY = rows[0]['id']
-
-		self.hide()
-		super(Details, self).set_values(rows)
-
-		import qshot.entities.asset.page.scratch as scratch
-		reload(scratch)
-		scratch.set_values(self, rows)
-		self.show()
+##		import qshot.entities.asset.page.scratch as scratch
+##		reloax(scratch)
+##		scratch.set_values(self, rows)
+##		self.show()
 ##		if not self.sidebar:
 ##			rows = [rows[0]]
-##		super(Details, self).set_values(rows)
+##		super(DetailsTab, self).set_values(rows)
 ##
 ##		if not self.sidebar:
 ##			if rows[0]['thumbnail'] and rows[0]['thumbnail']['movie']:
@@ -149,7 +154,7 @@ class Details(JALLABALLA.Details):
 ##				else:
 ##					name = rows[0]['code']
 ##				self.gui.title_label.setText(name)
-
+"""
 def demo():
 	import qshot.entities.project.page.ui.asset_details_ui as ui
 	from qshot.qt.window import MainWindow
@@ -177,7 +182,7 @@ def demo():
 
 
 	Demo.launch(dark=True)
-
+"""
 
 if __name__=='__main__':
 	demo()

@@ -11,8 +11,10 @@ import qshot.qgrid.columns
 #import qshot.qgrid.data
 import qshot.gui.datatypes.status
 import qshot.gui.datatypes.thumbnail
+import qshot.entities.qgrid
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as QCONFIG
+import qshot.config2 as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
@@ -143,10 +145,56 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 
 	def set_tooltip(self, task):
+##		self.tooltip = delegates_scratch.task_tooltip(task)
+		if not task:
+			return ''
+		data = task.copy()
+		if data['start_date']:
+			datestr, icon = pretty_date(data['start_date'], '%b %d')
+			datestr = datestr.replace('\n', '<br>')
+			data['start_date_pretty'] = datestr
+		else:
+			data['start_date_pretty'] = ''
+
+		if data['due_date']:
+			datestr, icon = pretty_date(data['due_date'], '%b %d')
+			datestr = datestr.replace('\n', '<br>')
+			#icon = '<img src="file:///%s" alt="">' % icon
+			data['due_date_pretty'] = datestr
+
+		else:
+			data['due_date_pretty'] = ''
+
+		data['duration_str'] = data['duration_str'] or ''
+
 		import qshot.qgrid.delegates_scratch as delegates_scratch
+		data.update(delegates_scratch.TAGS)
+	#	            {tr}{tdr}{f}Project: </strong>{/f}{/td}{td} {projectname}{/td}{/tr}
+
+		html = u'''
+	        <table border="0">
+	            <tr>
+	              <!-- TITLE -->
+	              <td valign ="top" colspan=2>
+	                  <!-- <img src="[ icon_url_status " width="14" height="14" />
+	                  {status}-->
+	                  <strong><font size="+1">{code}</strong></font>
+	              </td>
+	            </tr>
+	                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}
+	                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
+	                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
+	                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
+	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	        </table>
+	    '''
 		if 'jj' in __file__:
-			reload(delegates_scratch)
-		self.tooltip = delegates_scratch.task_tooltip(task)
+			html = html.split('</table>')
+			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+
+		self.tooltip = html.format(**data)
+		return html
+
 
 	def get_sort_value(self, what, default=''):
 		if not self.value:
@@ -224,7 +272,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			info.append(comment_status)
 	"""
 
-
+SHOW_ALL_TASKS = True
 SHOW_ASSIGNED_WAITING = False
 SHOW_UNASSIGNED_WAITING = False
 SHOW_ASSIGNED_OMIT = False
@@ -303,7 +351,9 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		import qshot.entities.task.page.scratch as scratch
 		if QCONFIG.debug['reload_paint_task']:
 			reload(scratch)
+
 		task_display_options_HACK_HACK_HACK = {
+		    'show_all_tasks': SHOW_ALL_TASKS,
 		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
 		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
 	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
@@ -382,8 +432,11 @@ class StatusCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = data and data or ''
-		self.value_sort = self.value
-		self.value_display = self.value
+		if self.value in self._listOfShit:
+			self.value_display = self._listOfShit[self.value].name
+			self.value_sort = self._listOfShit[self.value].weight
+		else:
+			self.value_display = self.value
 
 		img = self._listOfShit.get(self.value)
 		entity = self._listOfShit.get(self.value)
@@ -431,14 +484,14 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 	lazy = True
 ##	def set_data(self):
 ##		import qshot.entities.task.page.scratch as scratch
-##		reload(scratch)
+##		reloax(scratch)
 ##		return scratch.set_date(self)
 ##import datetime as dt
 ##import qshot.lib.timedate as timedate
 ##import qshot.qt.icons as qicons
 
 	def set_data(self):
-		#reload(timedate)
+		#re load(timedate)
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		#self.value = sourcedata
@@ -487,60 +540,89 @@ def pretty_date(date, date_format='%B %d'):
 	return date_display, icon
 
 
-# merge w project.ProjectDelegate
-class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+### merge w project.ProjectDelegate
+##class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+##	def paint(self, painter, option, index):
+##
+##		'''Paints an icon on the left of the text'''
+####		if data._rowSourceData.get('entity_type')=='Task'\
+####		   and data._rowSourceData.get('link_type')=='Shot':
+####			font = painter.font()
+####			font.setUnderline(True)
+####			painter.setFont(font)
+##
+##
+##		painter.save()
+##
+##		data = index.internalPointer().itemData[index.column()]
+##
+##		if data['isGroupingRow']:
+##			return self.paintGroupRow(painter, option, index, data)
+##
+##		self.paintBackground(painter, option, index)
+##
+##		if data.get('pixmap'):
+##			painter.drawPixmap((option.rect.left() + 2),
+##			                   option.rect.y()+2, data['pixmap'])
+##
+##		if data._rowSourceData.get('entity_type')=='Note'\
+##		   and data._rowSourceData.get('closed'):
+##			# closed notes textColor hack
+##			fontColor = QtGui.QColor(155,155,155)
+##		else:
+##			fontColor = QtGui.QColor(*COLORS['text'][1])
+##
+##		painter.setPen(fontColor.toRgb())
+##
+##		r = option.rect
+##		value = data['value_display']
+##		if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
+##			# cheap hack - dont draw both lines pof text when row height is < 30
+##			value = value.split('\n')[0]
+##		if r.width() > 50:
+##			painter.drawText(r.x() + 22,
+##				             r.y() + 2,
+##				             r.width() - 6,
+##				             r.height() - 2,
+##				             Qt.AlignLeft | Qt.AlignTop,
+##				             value)
+##		elif r.height() > 30 and r.width() > 30:
+##			painter.drawText(r.x() + 2,
+##				             r.y() + 20,
+##				             r.width() - 6,
+##				             r.height() - 2,
+##				             Qt.AlignLeft | Qt.AlignTop,
+##				             value)
+##		painter.restore()
+##		self.drawGrid(painter, option, index)
+
+class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
-
-		'''Paints an icon on the left of the text'''
-
-		painter.save()
-
+		super(TaskCodeDelegate, self).paint(painter, option, index)
 		data = index.internalPointer().itemData[index.column()]
+		note_count = data._rowSourceData['note_count']
+		if note_count:
+			if note_count['open']:
+				if note_count['open_todo']:
+					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					note_icon = qicons.qshot.note_10.getQPixmap()
 
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
+				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+				                   option.rect.y()+3,  note_icon)
 
-		self.paintBackground(painter, option, index)
-
-		if data.get('pixmap'):
-			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, data['pixmap'])
-
-		fontColor = QtGui.QColor(*COLORS['text'][1])
-		painter.setPen(fontColor.toRgb())
-
-		r = option.rect
-		value = data['value_display']
-		if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
-			# cheap hack - dont draw both lines pof text when row height is < 30
-			value = value.split('\n')[0]
-		if r.width() > 50:
-			painter.drawText(r.x() + 22,
-				             r.y() + 2,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             value)
-		elif r.height() > 30 and r.width() > 30:
-			painter.drawText(r.x() + 2,
-				             r.y() + 20,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             value)
-		painter.restore()
-		self.drawGrid(painter, option, index)
-
-class TaskCodeColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'str',
-	    'name': 'code',
-	    'editable': False,
-	    'nicename': 'Name',
-	    'cellClass': TaskCodeCell,
-	    'cellDelegateClass': IconTextDelegate,
-	    'cellContextMenu': None
-	}
+##import os
+##os.getenv('USER', os.getenv('USERNAME'))
+##class TaskCodeColumn(qshot.qgrid.columns.Column):
+##	_defaults = {
+##	    'datatype': 'str',
+##	    'name': 'code',
+##	    'editable': QCONFIG2.permissions.edit['Task.code'],
+##	    'nicename': 'Name',
+##	    'cellClass': TaskCodeCell,
+##	    'cellDelegateClass': TaskCodeDelegate,
+##	    'cellContextMenu': None
+##	}
 
 
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
@@ -555,67 +637,72 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	    'showMenuOnDoubleClick': True
 	}
 
-class TaskThumbnailColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'filmstrip',
-	    'name': 'thumbnail',
-	    'code': 'thumbnail',
-	    'editable': False,
-	    'nicename': 'Thumbnail',
-	    'cellClass': qshot.gui.datatypes.thumbnail.FilmStripCell,
-	    'cellContextMenu': None,
-	    'showMenuOnDoubleClick': False
-	}
+##class TaskThumbnailColumn(qshot.qgrid.columns.Column):
+##	_defaults = {
+##	    'datatype': 'filmstrip',
+##	    'name': 'thumbnail',
+##	    'code': 'thumbnail',
+##	    'editable': False,
+##	    'nicename': 'Thumbnail',
+##	    'cellClass': qshot.gui.datatypes.thumbnail.FilmStripCell,
+##	    'cellContextMenu': None,
+##	    'showMenuOnDoubleClick': False
+##	}
 
 
-# merge this w ProjectStatus and shit
-class TaskStepColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
-	_defaults = {
-	    'datatype': 'str',
-	    'code': 'step',
-	    'width': 69,
-	    'name': 'step',
-	    'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
-	    #'listValues': [st.name for st in _statuses],
-	    'cellClass': StepCell,
-	    'cellDelegateClass': IconTextDelegate,
-	    'cellContextMenu': None,
-	    'tooltip': 'Pipeline Step'
-	}
-	def __init__(self, *args, **kwargs):
-		super(TaskStepColumn, self).__init__(*args, **kwargs)
+### merge this w ProjectStatus and shit
+##class TaskStepColumn(qshot.qgrid.columns.Column):
+##	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+##	_defaults = {
+##	    'datatype': 'str',
+##	    'code': 'step',
+##	    'width': 74,
+##	    'name': 'step',
+##	    'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
+##	    #'listValues': [st.name for st in _statuses],
+##	    'cellClass': StepCell,
+##	    'cellDelegateClass': IconTextDelegate,
+##	    'cellContextMenu': None,
+##	    'tooltip': 'Pipeline Step'
+##	}
+##	def __init__(self, *args, **kwargs):
+##		super(TaskStepColumn, self).__init__(*args, **kwargs)
 
 
-# merge this w ProjectStatus and shit
-class TaskStatusColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
-	_defaults = {
-	    'datatype': 'str',
-	    'code': 'status',
-	    'width': 69,
-	    'name': 'status',
-	    'nicename': 'Status',
-	    'listValues': [st.name for st in _statuses],
-	    'cellClass': StatusCell,
-	    'cellDelegateClass': IconTextDelegate,
-	    'cellContextMenu': task_menu.TaskStatusMenu,
-	    'showMenuOnDoubleClick': True
-	    #'cellContextMenu': TaskStatusMenu
-	}
+### merge this w ProjectStatus and shit
+##class TaskStatusColumn(qshot.qgrid.columns.Column):
+##	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+##	_defaults = {
+##	    'datatype': 'str',
+##	    'code': 'status',
+##	    'width': 69,
+##	    'name': 'status',
+##	    'nicename': 'Status',
+##	    'listValues': [st.name for st in _statuses],
+##	    'cellClass': StatusCell,
+##	    'cellDelegateClass': IconTextDelegate,
+##	    'cellContextMenu': task_menu.TaskStatusMenu,
+##	    'showMenuOnDoubleClick': True
+##	    #'cellContextMenu': TaskStatusMenu
+##	}
+####	def __init__(self, *args, **kwargs):
+####		super(TaskStatusColumn,  self).__init__(*args, **kwargs)
+####		#if self.editable is False:
+####		self.cellContextMenu =  None
 
-# merge this w ProjectStatus and shit
-class TaskUserColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'str',
-	    'code': 'usernames',
-	    'width': 69,
-	    'name': 'usernames',
-	    'nicename': 'Assigned To',
-	    #'listValues': [st.name for st in _statuses],
-	    #'cellClass': StatusCell,
-	    #'cellDelegateClass': IconTextDelegate,
-	    'cellContextMenu': task_menu.TaskUserMenu,
-	    'showMenuOnDoubleClick': True
-	    #'cellContextMenu': TaskStatusMenu
-	}
+
+### merge this w ProjectStatus and shit
+##class TaskUserColumn(qshot.qgrid.columns.Column):
+##	_defaults = {
+##	    'datatype': 'str',
+##	    'code': 'usernames',
+##	    'width': 69,
+##	    'name': 'usernames',
+##	    'nicename': 'Artist',
+##	    #'listValues': [st.name for st in _statuses],
+##	    #'cellClass': StatusCell,
+##	    #'cellDelegateClass': IconTextDelegate,
+##	    'cellContextMenu': task_menu.TaskUserMenu,
+##	    'showMenuOnDoubleClick': True
+##	    #'cellContextMenu': TaskStatusMenu
+##	}

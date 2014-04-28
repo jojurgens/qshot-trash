@@ -31,6 +31,10 @@ _textmode = 'r'
 if hasattr(file, 'newlines'):
 	_textmode = 'U'
 
+FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
+                   'dpx','exr','iff','bmp','dib','cr2','nef','dng']
+FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
+FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 
 class PathWalkWarning(Warning):
 	pass
@@ -73,13 +77,13 @@ class PathStr(_base):
 
 	http://sluggo.scrapping.cc/python/unipath/
 
-	This class only contains methods that handle paths as strings. Any method
-	that requires accessing the file system is kept outside this class. (There
-	are actually a few questionable cases, like abspath and cwd, but who cares.)
+	The ``PathStr`` class only contains methods that handle paths as strings.
+	Any method that requires accessing the file system is kept outside this class
+	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
 
-	On Windows, the default behaviour is to use forward slashes, except with unc paths (eg ``\\server\myFolder`).
+	On Windows, the default behaviour is to use forward slashes, except with
+	unc paths (eg ``\\server\myFolder`).
 
-	**todo: make forward/backward slash settable **.
 	"""
 	os = os
 	_auto_norm = True
@@ -95,13 +99,8 @@ class PathStr(_base):
 		class_._CALLS += 1
 		class_._tm = time.time()
 
-		#prinxt 'PATH', class_._CALLS, round(class_._TIME, 2), args
 		norm = kwargs.pop("norm", None)
 		backslash = kwargs.pop("backslash", None)
-
-		# allow any silly kwarg
-		#if kwargs and 'skip_kwarg_check' not in kwargs:
-		#	raise TypeError("unrecognized keyword args: %s" % ', '.join(kwargs.keys()))
 
 		# If no args, return PathStr(".") or platform equivalent.
 		if args==('.',) or len(args)==0:
@@ -110,14 +109,16 @@ class PathStr(_base):
 		if args==('',):
 			return _base.__new__(class_, '')
 
-		if len(args) == 1:
-			if isinstance(args[0], class_):
-				# Avoid making duplicate instances of the exact same path string.
-				return args[0]
-			else:
-				args = [args[0]]
-		else:
-			args = list(args)
+##		if len(args) == 1:
+##			args = [args[0]]
+##			if isinstance(args[0], class_):
+##				# Avoid making duplicate instances of the exact same path string.
+##				# SUCH A BAD IDEAD IT HURTS
+##				return args[0]
+##			else:
+##				args = [args[0]]
+##		else:
+		args = list(args)
 
 		for i, arg in enumerate(args):
 			if arg is None:
@@ -177,8 +178,8 @@ class PathStr(_base):
 	@classmethod
 	def _join(class_, a, *p):
 		"""Slightly modified os.path.join. Force slash if element is driveletter
-		We do not use os.path.join because it sucks at joining Windows drive
-		# letter paths - ie os.path.join(c, 'asds', 'sda') > 'c:asds\\sda'"""
+		We do not use os.path.join because it's bad at joining Windows drive
+		letter paths - ie os.path.join(c, 'asds', 'sda') > 'c:asds\\sda'"""
 		def isabs(s):
 			"""Test whether a path is absolute"""
 			s = os.path.splitdrive(s)[1]
@@ -863,6 +864,19 @@ class PathStr(_base):
 
 		return False
 
+	@property
+	def filetype(self):
+		ext = self.ext[1:].lower()
+		if ext in FILETYPES_MOVIE:
+			return 'movie'
+		if ext in FILETYPES_IMAGE:
+			return 'image'
+		if ext in FILETYPES_DOCUMENT:
+			return 'document'
+		if ext in ('ma mb fbx blend obj ass 3ds max bvh c4d dae dxf lwo lws mud ztl'):
+			return '3d'
+		return ''
+
 
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
@@ -1019,7 +1033,7 @@ class orendorff_path(PathStr):
 
 		TODO: Compare to renames
 		TODO: working dir
-		TODO: Ty to detect error if use is only passing name?
+		TODO: Try to detect error if use is only passing name?
 		'''
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
@@ -1056,7 +1070,11 @@ class orendorff_path(PathStr):
 		if mkdir:
 			destination_folder = self.__class__(destination_folder) # make path
 			destination_folder.mkdir()
-		return os.rename(self, '%s/%s' % (destination_folder, os_path.basename(self)))
+		rename = self.__class__('%s/%s' % (destination_folder, os_path.basename(self)))
+		# tododo? Handle The process cannot access the file because it is being used by another process
+		# tododo? Ignore Thumbs.db errors?
+		os.rename(self, rename)
+		return rename
 
 
 	def move(self, destination_folder, mkdir=True): # jj
@@ -1218,6 +1236,8 @@ class FileOperations(object):
 			if head and not os.path.isdir(head):
 				# DIE IF NO DRIVE!
 				if head in ('//', r'\\'):
+					raise Exception, "Missing drive: "+self.drive
+				if head.endswith(':'):
 					raise Exception, "Missing drive: "+self.drive
 				self.mkdir(head)
 				folderCreated=1
@@ -2207,14 +2227,14 @@ class WalkList(object):
 		'''List of images in this directory.
 
 		Looks for files of type *jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff*'''
-		types = types or ['jpg','jpeg','png','psd','gif','tif','tiff','tga','dpx','exr','iff'] # make this a global config
+		types = types or FILETYPES_IMAGE # make this a global config
 		return self.files(pattern, types, fast, guess, **kwargs)
 
 	def movies(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
 		'''List of movies in this directory.
 
 		Looks for files of type *mov, mpg, mpeg, mp4, m4v, avi, mkv.*'''
-		types = types or ['mov','mpg','mpeg','mp4','m4v','avi','mkv'] # make this a global config
+		types = types or FILETYPES_MOVIE # make this a global config
 		return self.files(pattern, types, fast, guess, **kwargs)
 
 
@@ -2719,16 +2739,6 @@ class Path(orendorff_path,
 			p1, p2 = self.lower(), rel_path_to.lower()
 		return self.__class__(os.path.relpath(p2, p1))
 
-	############################################################################
-
-##	def ___stats(self):
-##		'''Just a helper for easier IDE navigation, sorry/'''
-##		pass
-
-
-
-
-	############################################################################
 
 	def ___util(self):
 		'''Just a helper for easier IDE navigation, sorry/'''
@@ -3047,7 +3057,7 @@ def test_mkfile():
 	assert not f.exists()
 	f.mkfile()
 	assert f.size()==0
-	f.write(u'���')
+	f.write(u'Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥')
 	assert f.size()>0
 	f.mkfile()
 

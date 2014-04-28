@@ -8,8 +8,8 @@ class CachedQueries(object):
 	__shared_state__ = {}
 
 	def __init__(self):
-		if not self.__dict__:
-			self.__dict__ = self.__shared_state__
+		self.__dict__ = self.__shared_state__
+		if not self.__shared_state__:
 
 			users = sqh.execute("SELECT id, name, active, shortname FROM User ORDER BY code")
 			for usr in users:

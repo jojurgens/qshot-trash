@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
@@ -31,6 +33,53 @@ class Page(EntityPage):
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
 
+		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+
+		from qshot import Path
+		images = Path('S:/pipeline/qshot_storage/project_banners').files(types=['jpg','png','jpeg'])
+		images = dict((f.stem,f) for f in images)
+		code = self.project['code']
+		#if code.startswith('solan'):
+		#	code = 'solan'
+		if code in images:
+			image = "file:///" + str(images[code])
+		else:
+			image = "file:///S:/pipeline/qshot_storage/project_banners/placeholder.jpg"
+
+
+		script = '''$(document).ready(function() {
+		                     $("body").ezBgResize({
+		                         img     : "IMAGE",
+		                         opacity : 1, // Opacity. 1 = 100%.  This is optional.
+		                         center  : true // Boolean (true or false). This is optional. Default is true.
+		                     });
+		                 });'''.replace('IMAGE', image)
+		html = u'''
+		        <head>
+		             <link rel="stylesheet"
+		                   href="file:///{qshot_rootdir}/entities/project/page/ui/jQuery-Ez-Background-Resize/lib.css"
+		                   type="text/css" media="screen" title="no title" charset="utf-8">
+		             <script src="file:///{qshot_rootdir}/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery-1.11.0.min.js" type="text/javascript" charset="utf-8"></script>
+		             <script src="file:///{qshot_rootdir}/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery.ez-bg-resize.js" type="text/javascript" charset="utf-8"></script>
+		             <script>
+		                 {script}
+		             </script>
+		         </head>
+		         <body>
+		             <div id="container">
+		                 <h1>{name}</h1>
+		             </div>
+		         </body>
+		         </html>'''.format(name = self.project['name'],
+		                           qshot_rootdir = qshot.rootdir,
+		                           script = script,
+		                           jquery = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery-1.11.0.min.js' % qshot.rootdir,
+		                           resize = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery.ez-bg-resize.js' % qshot.rootdir,
+		                           css    = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/lib.css' % qshot.rootdir
+		                           )
+		self.gui.webView.setHtml(html)
+
 	def _add_view_HACKSCHMACK(self):
 		import qshot.entities.assetfile.page.assetfile_page as page
 
@@ -44,6 +93,7 @@ class Page(EntityPage):
 		                         initialView = 'boxView',
 		                         widget_name = config_page['name']+'/assetfileHACKSCHMACK',
 		                         #hide_toolbar = False,
+		                         subtab = True,
 		                         config_page = {
 		                             'has_sidebar': False,
 		                             'has_details': False,
@@ -53,9 +103,11 @@ class Page(EntityPage):
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
+		self.gui.verticalLayout_2.setMargin(0)
 
 		self.content.load([{'entity_type': 'Project',
-		                    'projectname': self.project['code'],
+		                    'code': self.project['code'],
+		                    'projectname': self.project['code'], # hacky; dont rememember why exactly
 		                    'id': self.project['id']}])
 
 
@@ -70,13 +122,25 @@ class Page(EntityPage):
 			icon = QtGui.QIcon()
 			icon.addPixmap(
 		        QtGui.QPixmap(self.project['path_thumbnail'].split('|')[0]%320))
-			self.gui.thumbnail_placeholder.setIcon(icon)
-		else:
-			self.gui.thumbnail_placeholder.hide()
+##			self.gui.thumbnail_placeholder.setIcon(icon)
+##		else:
+##			self.gui.thumbnail_placeholder.hide()
 
-		self.gui.title_label.setText(self.project['name'])
+		#self.gui.title_label.setText(self.project['name'])
 
-		self.gui.label.setText('''
+		values = self.project.copy()
+##		for k, v in values.items():
+##			if isinstance(v, basestring):
+##			unicode_fucker = []
+##			for x in v:
+##				try:
+##					unicode_fucker.append(str(v))
+##				except:
+##					unicode_fucker.append('#')
+##			values[k] = ''.join(unicode_fucker)
+
+
+		self.gui.label.setText(u'''
 <table>
     <tr><td><b>Client/Product:</b></td><td>{client}</td></tr>
     <tr><td><b>Year:</b></td><td>{year}</td></tr>
@@ -86,7 +150,7 @@ class Page(EntityPage):
     <tr><td><b>Technique:</b></td><td>{technique}</td></tr>
     <tr><td><b>Tags:</b></td><td>{tag_str}</td></tr>
     <tr><td><b>Description:</b></td><td>{description}</td></tr>
-</table>'''.format(**self.project))
+</table>'''.format(**values))
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass

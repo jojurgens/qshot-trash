@@ -5,15 +5,20 @@
 import time
 from qshot.sql import whore
 
+SESSION_COUNT = 0
+
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False):
+            print_query=False, print_timing=False, session=None):
+	#print 'EXECUTE',locals()
 	tm = time.time()
 	from qshot.sql.session import SESSION, init
+	global SESSION_COUNT
 
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
-		print 'INIT SESSION:', round(time.time()-tm, 4)
+		SESSION_COUNT += 1
+		#print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
 	else:
 		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
 		# know about changes made in the database to already loaded records
@@ -23,25 +28,25 @@ def execute(query_str, as_dict=True, scoped_session=False,
 	result = session.execute(query_str)
 
 	query_start = query_str.lower().strip().split(' ')[0]
-	if query_start in ('update','insert'):
-		return result
 
-	#prinxt 'session:', id(session),
-
-	if scoped_session:
-		session.close()
-
-	if as_dict:
-		data = []
-		for row in result.fetchall():
-			data.append(dict(zip(row.keys(), row.values())))
-		result = data
+	if query_start not in ('update','insert'):
+		if as_dict:
+			data = []
+			for row in result.fetchall():
+				data.append(dict(zip(row.keys(), row.values())))
+			result = data
 
 	if print_query:
 		print query_str
+
 	if print_timing:
 		print 'executed query in %s seconds; found %i records' \
 		      % (round(time.time()-tm, 3), len(result))
+
+	if scoped_session:
+		session.commit()
+		session.close()
+		session.bind.dispose()
 
 	return result
 
@@ -221,6 +226,7 @@ def format_query(statement, bind=None):
 ##		rootLogger.setLevel(logging.INFO)
 	text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
 	text = text.replace(' INNER JOIN ', '\n\tINNER JOIN ').replace(' ORDER BY ', '\n\tORDER BY ')
+	text = text.replace(' GROUP BY ', '\n\tGROUP BY ')
 
 	text = text.replace('retired != 1\n\tOR', 'retired != 1 OR')
 	text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")

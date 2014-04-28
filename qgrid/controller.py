@@ -18,17 +18,44 @@ HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
-	__debug   = qshot.loggers.register_logger(__logname).debug
-	__warn   = qshot.loggers.register_logger(__logname).warn
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-	__error   = qshot.loggers.register_logger(__logname).error
+##	__debug   = qshot.loggers.register_logger(__logname).debug
+##	__warn   = qshot.loggers.register_logger(__logname).warn
+##	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
+##	__error   = qshot.loggers.register_logger(__logname).error
+
+
+	__debug  = lambda *x: x
+	__warn   = lambda *x: x
+	__signal = lambda *x: x
+	__error  = lambda *x: x
 
 	signal_dataLoaded = QtCore.pyqtSignal(list)
+	'''Emitted whenever new data has been loaded into the model'''
+
 	signal_doubleClick = QtCore.pyqtSignal(object, object)
-	signal_selectionChanged              = QtCore.pyqtSignal(object, list)
+	'''Emits view instance and row data after double click'''
+
+	if qshotConfig.EMIT_DATA:
+		signal_selectionChanged              = QtCore.pyqtSignal(object, list)
+		'''Emits view instance and data for seected rows. During drag operations, this is emitted
+		for every row that is selected, while the mouse is til down.'''
+
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+	'''Emits view instance and row data when selection changes. During drag
+	operations, this is emitted for every row that is selected, while the mouse
+	is til down.'''
+
+	if qshotConfig.EMIT_DATA:
+		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+		'''Emits view instance and row data *after* selection has changed (when
+		mouse is released). During drag operations, this is only emitted once..'''
+
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	'''Emits view instance and seected row indexes *after* selection has changed (when
+	mouse is released). During drag operations, this is only emitted once..'''
+
+	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
+	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
 	def __init__(self,
 		         parent=None,
@@ -157,9 +184,6 @@ class Controller(QtCore.QObject):
 		self.DATA = self._setupData(data)
 		self.MODEL = self._setupModel()
 
-		#self.signal_dataLoaded.emit(data or [])
-		#self.signal_dataLoaded.emit([]) # hmmm
-
 		if not lazy:
 			self.build(columnConfig, data)
 
@@ -221,6 +245,9 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True # fix!
 		)
+		model.DATA_EDITED.connect(self.signal_modelDataEdited)
+		model.DATA_SORTED.connect(self.signal_modelSorted)
+
 		return model
 
 
@@ -253,22 +280,29 @@ class Controller(QtCore.QObject):
 		)
 		self.viewManager = view_manager.ViewManager(**args)
 
-		# Set up signals that are emitted by all views, then caught and emitted
-		# once by the controller
 		for view in self.viewManager.views():
-			view.signal_selectionChanged.connect(         lambda slction: self.signal_selectionChanged.emit(view, slction))
-			view.signal_selectionChanged_INDEXES.connect( lambda indexes: self.signal_selectionChanged_INDEXES.emit(view, indexes))
-			view.signal_afterSelectionChanged.connect(    lambda slction: self.signal_afterSelectionChanged.emit(view, slction))
-			view.signal_afterSelectionChanged_INDEXES.connect( lambda indexes: self.signal_afterSelectionChanged_INDEXES.emit(view, indexes))
-
-		self.__signal('connect view.restoreDefaults > Controller.restoreDefaults')
+			#if qshotConfig.EMIT_DATA:
+			view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
+									              self.signal_selectionChanged, *x))
+			view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
+									              self.signal_afterSelectionChanged, *x))
+			view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
+									              self.signal_selectionChanged_INDEXES, *x))
+			view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
+									              self.signal_selectionChanged_INDEXES, *x))
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore)
 		vm.gridView.doubleClicked.connect(
-			lambda x: self.signal_doubleClick.emit(vm.gridView, x))
+		    lambda x: self.emitSignal('0225 doubleClicked',
+		                              self.signal_doubleClick, vm.gridView, x))
 		vm.boxView.doubleClicked.connect(
-			lambda x: self.signal_doubleClick.emit(vm.boxView, x))
+		    lambda x: self.emitSignal('0226 doubleClicked',
+		                              self.signal_doubleClick, vm.boxView, x))
+
+		#	lambda x: self.signal_doubleClick.emit(vm.gridView, x))
+		#vm.boxView.doubleClicked.connect(
+		#	lambda x: self.signal_doubleClick.emit(vm.boxView, x))
 		self.mainLayout = self.views.mainLayout
 
 
@@ -336,21 +370,29 @@ class Controller(QtCore.QObject):
 						    modelSorting['direction'],
 						    _initial_sort=True)
 
-		self.signal_dataLoaded.emit(data)
+
+		#self.signal_dataLoaded.emit(data)
+		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, data)
 
 		if emit_layout_changed:
-			self.MODEL.layoutChanged.emit()
+			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
+	def emitSignal(self, name, signal, *args):
+		#print('emit %s)' % name)
+		self.__signal('emit %s' % name)
+		signal.emit(*args)
 
 	def clear(self):
 		self.__debug('')
 		self.DATA.ROWS = []
 		self.MODEL.clear()
 
-	def clearSelection(self):
+	def clearSelection(self, fousedOnly=False):
 		self.__debug('')
-		self.viewManager.gridView.clearSelection()
-		self.viewManager.boxView.clearSelection()
+		if not fousedOnly or self.viewManager.gridView.hasFocus():
+			self.viewManager.gridView.clearSelection()
+		if not fousedOnly or self.viewManager.boxView.hasFocus():
+			self.viewManager.boxView.clearSelection()
 
 
 	def setViewLayout(self, x):

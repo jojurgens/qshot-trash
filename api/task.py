@@ -1,14 +1,17 @@
 import time
-from qshot.api._base import resolve_entity, resolve_entities
+import qshot.config as CONFIG
+import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.api.query as query
+import qshot.config_tasks as config_tasks
 Task = m.Task
 
 from qshot.loggers import register_logger, get_logname
 __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
+
 
 def find(conditions = None,  # args to queryset
          dates      = None,
@@ -18,12 +21,6 @@ def find(conditions = None,  # args to queryset
          order_by   = None,
          joinedload = None,
          exclude_omitted = True,
-
-         # args to this function
-         extract = False,
-         execute = False,
-         magic   = True,
-
          # simple clauses
          id         = -1,
          code       = -1,
@@ -42,24 +39,51 @@ def find(conditions = None,  # args to queryset
          duration   = -1,
          link_type  = -1,
 
-         caller = '',
+         #caller = '',
 
-         *binary_expressions
+         *expressions,
+         **kwargs
     ):
-	binary_expressions = list(binary_expressions)
+	"""
+	Basic examples: ::
 
-	ARGS = locals().copy()
-	for k, v in ARGS.items():
-		if isinstance(v, _BinaryExpression):
-			binary_expressions.append(v)
-			ARGS[k] = -1
+	    >>> q1 = find(project='knutsen', asset='ludvigsen')
+		>>> q1.all()
+		[Task(code='ludvigsen_design', id=21576),
+		 Task(code='ludvigsen_model', id=21668),
+		 Task(code='ludvigsen_proxy', id=22896),
+		 (etc...)
+
+		 >>> q2 = find(project='knutsen', asset='ludvigsen', step='model')
+		 >>> q2.all()
+		 [Task(code='ludvigsen_model', id=21668)]
+	"""
+
+
+	expressions = list(expressions)
+
+	ARGS = {}
+	for k, v in locals().copy().items():
+		if k == 'ARGS':
+			continue
+		elif v == -1:
+			ARGS[k] = None
+		elif isinstance(v, _BinaryExpression):
+				expressions.append(v)
+				ARGS[k] = -1
+		else:
+			ARGS[k] = v
+
+	QUERY_ARGS = {}
+	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
+	          'exclude_omitted', 'joinedload', 'expressions'):
+		QUERY_ARGS[k] = ARGS.pop(k)
 
 	del(conditions, dates, columns, group_by, order_by, joinedload,
-	    exclude_omitted, id, code, project, asset, shot,
-	    step, status, usernames, start_date, due_date, duration,
-	    link_type, extract, execute, magic, caller)
+	    exclude_omitted, id, code, project, asset, shot, expressions,
+	    step, status, usernames, start_date, due_date, duration, link_type)
 
-	# sanity check
+	# TASK SPECIFIC sanity check
 	if ARGS['asset'] != -1 and ARGS['link_type'] not in ('Asset',-1, None,''):
 		raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
 	if ARGS['shot'] != -1 and ARGS['link_type'] not in ('Shot',-1, None,''):
@@ -67,57 +91,58 @@ def find(conditions = None,  # args to queryset
 
 	# Resolve links. This may fire off separate queries, so lots of optimisation
 	# to do here. We should cache the entities, and use id if that is whats passed.
-	ARGS['project'] = resolve_entity('Project', ARGS['project'])
-	ARGS['asset']   = resolve_entity('Asset', ARGS['asset'], ARGS['project'])
-	ARGS['shot']    = resolve_entity('Asset', ARGS['shot'], ARGS['project'])
+	if isinstance(ARGS['asset'], (int,long)):
+		QUERY_ARGS['expressions'].append(
+		        Task.asset_id == ARGS['asset'])
+	elif isinstance(ARGS['shot'], (int,long)):
+		QUERY_ARGS['expressions'].append(
+		        Task.shot_id == ARGS['shot'])
+	else:
+		if ARGS['project']  == -1:
+			ARGS['project'] = None
+		if ARGS['project']:
+			ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+			"""
+			something really isnt working here:
+			DOESNT WORK:
+			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
+			WORKS:
+			   QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
+			"""
+			QUERY_ARGS['expressions'].append(Task.project_id==ARGS['project'].id)
 
-	kwargs = {}
+		for k in ('shot', 'asset'):
+			if ARGS[k] not in (-1,'',None):
+				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
+				QUERY_ARGS['expressions'].append(getattr(Task, k+'_id') == ARGS[k].id)
+
+	#kwargs = {}
 	for k, v in ARGS.items():
-		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
-		             'group_by', 'order_by', 'exclude_omitted', 'joinedload',
-		             'extract', 'execute', 'magic', 'binary_expressions'):
-			if v != -1:
-				kwargs[k] = v
+		if k in Task.columns():
+			if k not in ('asset', 'shot', 'project')\
+			   and v not in (-1, None, ''):
+				QUERY_ARGS['expressions'].append(getattr(Task, k) == ARGS.pop(k))
+				#QUERY_ARGS[k] = ARGS.pop(k)
 
-	queryset = query.QuerySet('Task', ARGS['conditions'],
-	                          text_search = ARGS['text_search'],
-	                          columns = ARGS['columns'],
-	                          group_by = ARGS['group_by'],
-	                          order_by = ARGS['order_by'],
-	                          exclude_omitted = ARGS['exclude_omitted'],
-	                          joinedload = ARGS['joinedload'])
+##		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
+##		             'group_by', 'order_by', 'exclude_omitted', 'joinedload',
+##		             'extract', 'execute', 'magic', 'expressions', 'kwargs'):
+##			if v != -1:
+##				kwargs[k] = v
+
+	# --------------------------------------------------------------------------
+	queryset = query.QuerySet('Task', **QUERY_ARGS)
 	q = queryset.query
+	# --------------------------------------------------------------------------
 
-	if ARGS['dates']:
+	if ARGS['dates']: # TASK SPECIFIC, though not really
+		reload(query)
 		date_query = query.DateQuery(q, ARGS['dates'])
+		date_query.print_()
 		q = date_query.query
 
-	for k, v in kwargs.items():
-		if k == 'project':
-			# but what the FUCK:
-			#q = q.filter(Task.project == v)
-			# gives us '`Task`.project_id = NULL'
-			q = q.filter(Task.project_id == v.id)
-			assert isinstance(v, m.Project)
-		elif k=='shot':
-			q = q.filter(Task.shot_id == v.id)
-		elif k=='asset':
-			q = q.filter(Task.asset_id == v.id)
-
-		else:
-			q = q.filter(getattr(Task, k) == v)
-
-	if binary_expressions:
-		q = q.filter(*binary_expressions)
-
 	queryset.query = q
-
-	if ARGS['extract']:
-		return [t.extract() for t in queryset.all()]
-	elif ARGS['execute']:
-		return queryset.all()
-	else:
-		return queryset
+	return queryset
 
 
 
@@ -130,6 +155,57 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
+
+
+def create(entity,
+           step =  '',
+           status = '',
+           artist = None,
+           code = '',
+           commit =  True,
+           **kwargs):
+	if not isinstance(entity, (m.Base, dict)):
+		raise TypeError('yeah, i know. improve this')
+	entity = base.resolve_entity(entity['entity_type'], entity)
+##	elif len(args)==2:
+##		assert isinstance(args[0], (basestring))
+##		assert isinstance(args[0], (basestring, int, long, dict, m.Base))
+##		entity = base.resolve_entity(*args)
+##	else:
+##		raise ArithmeticError('Must pass entity_type and identifier, or entity')
+
+	#for k,v in (('step',step), (status,'status')):
+	if not step:
+		raise base.IntegrityError('Task.step may not be NULL')
+
+	if entity.entity_type not in ('Asset', 'Shot'):
+		raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
+
+	#status = status or 'wtg'
+	#artist = artist or []
+
+	if not isinstance(entity, m.Base): # msut improve
+		raise TypeError("'entity' must be an SqlALchemy instance")
+
+	if not code:
+		code = entity.code+'_'+step.lower()
+
+	task = Task(code = code,
+	            project = entity.project,
+	            step = step,
+	            status = status,
+	            artist = artist)
+	if not artist:
+		task.usernames = '' # hack
+
+	if entity.entity_type=='Asset':
+		task.asset = entity
+	elif entity.entity_type=='Asset':
+		task.shot = entity
+
+	task.add_to_session()
+	update(task, commit=commit, **kwargs)
+	return task
 
 
 def update(tasks,
@@ -147,6 +223,7 @@ def update(tasks,
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
+	tasks = base.resolve_entities('Task', tasks)
 	#tasks = tasks or []
 	updated = []
 	#linked_entities = linked_entities or []
@@ -154,7 +231,7 @@ def update(tasks,
 	#if artist:
 	# TODO 2014-01
 	if artist not in ([],None,'', -1):
-		artist_record = resolve_entity('User', artist, records=user_records)
+		artist_record = base.resolve_entity('User', artist, records=user_records)
 	else:
 		artist_record = artist
 	#asset_records = _check_records(asset_records)
@@ -174,7 +251,9 @@ def update(tasks,
 	for task in tasks:
 		if artist != -1:
 			if artist:
-				task.users = [artist_record]
+				if task.users == [artist_record]:
+					task
+				task.users = [artist_record] # fires off a lot of queries!
 				task.usernames = artist_record.shortname
 			else:
 				task.users = []
@@ -189,16 +268,23 @@ def update(tasks,
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
 				__debug(u'%s.%s = %s' % (task, key, value))
-				setattr(task, key, value)
-				updated.append(task)
+				if task[key] != value:
+					setattr(task, key, value)
+					updated.append(task)
 
+		if not isinstance(status, basestring) and status not in (None,-1):
+			status = status['code']
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
-		set_value(task, 'duration_str', duration_str)
+		#set_value(task, 'duration_str', duration_str)
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)
 		set_value(task, 'start_date', start_date)
 		set_value(task, 'due_date', due_date)
+
+		if start_date not in (None,-1) or due_date not in (None,-1) :
+			if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
+				set_task_duration(task, False)
 
 ##		if status != -1:# and status != task.status:
 ##			__debug(u'%s.status = %s' % (task, status))
@@ -220,6 +306,22 @@ def update(tasks,
 
 	return list(set(updated))
 
+def set_task_duration(task, commit=True):
+	import qshot.lib.helpers as h
+	if task.start_date > task.due_date:
+		return
+	if task.start_date == task.due_date:
+		duration = '1d'
+	else:
+		duration = h.time_pretty(task.due_date-task.start_date,
+		                         shortnames=True, h=False, m=False, s=False)
+	task.duration_str = duration
+
+	if commit:
+		task.commit()
+
+
+#def create(link, step, status='wtg'
 
 def create_or_update(step, entities, **kwargs):
 	'''Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
@@ -253,6 +355,8 @@ def create_or_update(step, entities, **kwargs):
 			entities.extend(m.Shot.find(m.Shot.id.in_(linked_entity_ids)))
 		elif entity_type=='Asset':
 			entities.extend(m.Asset.find(m.Asset.id.in_(linked_entity_ids)))
+		elif entity_type=='Sequence':
+			entities.extend(m.Sequence.find(m.Sequence.id.in_(linked_entity_ids)))
 		else:
 			raise NotImplementedError(entity_type)
 
@@ -273,11 +377,118 @@ def create_or_update(step, entities, **kwargs):
 
 	#del(e, new_task, task_ids, linked_entity_ids)
 
-	update(TASKS, **kwargs)
+	return update(TASKS, **kwargs)
 
+
+def get_users_per_step(entity_type='', projectname='', step='', count=True,
+                       thumbnail=False, print_timing=False):
+	"""Helper function to get all users with tasks on given step on given project.
+
+	For example, ``get_users_per_step('Asset', 'knutsen', 'model')`` will produce the
+	following query, and return a dict looking something like this: ::
+
+
+	    SELECT User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+		      User.active AS "active", COUNT(User.id) AS "task_count", User.sg AS "sg"
+		FROM (SELECT Task.id AS `Task_id`  FROM Task
+		    WHERE (Task.retired != 1 OR Task.retired IS NULL)
+		        AND Task.link_type='Asset'
+		        AND Task.projectname='knutsen'
+		        AND Task.step='model'
+		) AS anon_1
+		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+		GROUP BY User.id
+		ORDER BY User.name
+
+		# result:
+		['active': 1,
+		 'entity_type': 'Asset',
+		 'id': 826,
+		 'name': u'Chuckie Banana',
+		 'shortname': u'Chuckie',
+		 'task_count': 10}]
+
+	"""
+	#if not CONFIG.debug['load_asset_sidebar']:
+	#	return []
+	__debug('%s, %s, %s' % (entity_type, projectname, step))
+	if print_timing:
+		print "get_users_per_step('%s', '%s', '%s', %s, %s)" % (entity_type,projectname,step,count,thumbnail)
+
+	tt = '\t\t'
+	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
+	thumbnail = ('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail]
+
+	query = ['''
+		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+		User.active AS "active", {count}{thumbnail}User.sg AS "sg"
+		FROM (SELECT Task.id AS `Task_id`  FROM Task
+	    	WHERE (Task.retired != 1 OR Task.retired IS NULL)'''.format(**locals())]
+
+	if entity_type:
+		query.append("\t\tAND Task.link_type='%s'"%entity_type)
+	if projectname:
+		query.append("\t\tAND Task.projectname='%s'"%projectname)
+	if step:
+		query.append("\t\tAND Task.step='%s'"%step)
+
+	query.append(''') AS anon_1
+		INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+		INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+		GROUP BY User.id
+		ORDER BY User.name /* 8798 */''')
+
+	query = '\n'.join(query)
+	result = sqh.execute(query, print_query=False, print_timing=print_timing)
+	for r in result:
+		r['entity_type'] = entity_type
+		r['step'] = step
+		r['projectname'] = projectname
+		#r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
+
+	return result
+
+
+
+def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
+	'''Calls ``get_users_per_step`` for each task step on given ``entity_type``
+	in given ``project``.'''
+	#_debug('%s, %s' % (entity_type, projectname))
+	tm = time.time()
+	import qshot.config_tasks as cfg
+	users = {}
+	#tm = time.time()
+	for step in config_tasks.get_steps(entity_type,projectname):
+		users[step] = get_users_per_step(entity_type, projectname, step, print_timing)
+	if print_timing:
+		print 'get_user_task_count_by_step', entity_type, round(time.time()-tm, 4)
+	return users
 
 
 if __name__=='__main__':
+	q1 = find(project='knutsen', asset='ludvigsen').all()
+	q2 = find(project='knutsen', asset='ludvigsen', step='model')
+	q2.print_()
+	print q2.all()
+	print q1.all()
+	t1 = find({'conditions': [['projectname', 'is', [u'idun_mindre_sukker']],
+	                          ['status', 'is', ['rev']],
+	                          ['usernames', 'is', [u'Jo']]],
+	           'operator': 'and'})
+
+	t2 = {'conditions': [['projectname', 'is', [u'knutsen']],
+                ['status', 'is', ['ip']],
+                {'conditions': [['step', 'is', ['shading']],
+                                ['link_type', 'is', 'Asset']],
+                 'operator': 'and'},
+                ['link_type', 'is', 'Asset'],
+                ['usernames', 'is', [u'Heidi']]],
+ 'operator': 'and'}
+	print 'SHOW PROCESSLIST:',
+	sqh.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
+
+
 	prj = m.Project.find_one(m.Project.id==98)
 	shots = prj.shots
 	assets = prj.shots
@@ -288,3 +499,14 @@ if __name__=='__main__':
 	tasks_a = find(Task.status=='ip', project='big_buck_bunny', asset='rabbit',
 	               execute=True)
 	tats = 1
+
+
+	# ------------------------------
+
+	users = [
+	    get_users_per_step('Asset', 'knutsen', 'model', print_timing=True),
+	    get_users_per_step('Asset', 'knutsen', 'rig', print_timing=True),
+	    get_users_per_step('Asset', 'pelle2', print_timing=True),
+	    get_users_per_step('Shot', 'pelle2', print_timing=True),
+	    get_user_task_count_by_step('Shot', 'big_buck_bunny', print_timing=True)]
+	users

@@ -1,8 +1,9 @@
 import datetime as dt
+import qshot.icons as qicons
 ##import qshot.qt.icons as qicons
 ##
 ##def set_date(self):
-##	reload(timedate)
+##	reloax(timedate)
 ##	data = self._rowSourceData.get(self._columnConfig.code)
 ##	self.value = data and data or ''
 ##	self.value_sort = self.value
@@ -23,6 +24,7 @@ import datetime as dt
 ##
 
 from random import randint
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
@@ -32,6 +34,177 @@ THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
+
+
+def _show_error(parent, text):
+	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
+
+def create_shitbang(parent, rows):
+
+	import qshot.projectpaths.assetpath as assetpath
+	reload(assetpath)
+	assetdirs = []
+	if len(rows)>1:
+		_show_error(parent, 'Please only select only one row')
+		return
+
+	asset = rows[0].sourcedata
+	if asset['entity_type']=='Task':
+		from qshot.sql.model import Asset
+		asset = Asset.find_one(Asset.id==asset['asset_id'])
+		asset = asset.extract()
+		task = rows[0].sourcedata
+	else:
+		task = rows[0].celldata.value
+
+
+	valid = create_shitbang_validate(parent, asset, task, rows[0].treeItemx)
+	if not valid:
+		return
+
+	for row in rows:
+		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], task['step']))
+		if task['step']=='model':
+			assetdirs.append(assetpath.assetdir(task['project_id'], asset['id'], 'sculpt'))
+	files_create = []
+	files_exist = []
+	files_create = []
+	files_exist = []
+	for ass in assetdirs:
+		all_files_dirs = ass.default_files() + ass.default_dirs()
+		for f in all_files_dirs:
+			if f.exists():
+				files_exist.append(f)
+			else:
+				files_create.append(f)
+
+
+	# --------------------------------------------------------------------------
+	# Error warning, return
+	if not files_create and not files_exist:
+		_show_error(parent, 'Couldn\'t figure out what needs to be created. Please complain to Jo')
+		return
+
+	# All files exist, return
+	if not files_create:
+		message = 'All default files already exist. Nothing to do here.'
+		QtGui.QMessageBox.warning(parent, 'Warning', message, QtGui.QMessageBox.Ok)
+		return
+
+	message = ''
+	if task['status'] in ('',None,'wtg'):
+		message += ('<font color=yellow>The selected task has not started yet. '
+		           'Please double check that you\'ve selected the '
+		           'right asset and step.</font><br><br>')
+	elif task['status'] == ('omt'):
+		message += ('<font color=yellow>The selected task is set to Omit. '
+		           'Please double check that you\'ve selected the '
+		           'right asset and step.</font><br><br>')
+
+	space = 6
+	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
+	message += ('<br>'+' '*space).join(sorted(files_create))
+
+	reply = QtGui.QMessageBox.question(parent,
+                        'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
+                        QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+                        QtGui.QMessageBox.Yes)
+	# --------------------------------------------------------------------------
+
+	#reply = QtGui.QMessageBox.Yes
+	if reply == QtGui.QMessageBox.Yes:
+##		shortest = min(files_create, key=len)
+##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
+##			shortest = shortest.parent
+		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
+
+		svn_add = []
+		for entry in files_create:
+			print entry.create()
+			#if row.sourcedata['step'] != 'design':
+			if entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
+				svn_add.append(entry)
+
+		if svn_add:
+			if 'XX' in __file__:
+				import qsvn.svn as qsvn
+				client = qsvn.Client()
+				client.add_commit(svn_add, 'qShot')
+				client.commit(svn_add, 'qShot')
+				from qshot import Path
+				Path(str(shortest)).startfile()
+			else:
+				svn = qshot.rootdir_qscripts +  r"/packages/qsvn/svn.py"
+				cmd = 'start "" "%s"\n' % assetdirs[0]
+				cmd += '%s "Qshot add" %s' % (svn, ' '.join(svn_add))
+
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(cmd)
+
+				from qshot import Path
+				bat = Path().tempfile(suffix='.bat').write(cmd)
+				print bat
+				print cmd
+				bat.startfile()
+		else:
+			assetdirs[0].startfile()
+
+		# Hacky: pretend stuff was selected in order to refresh subtabs,
+		# in case FileBrowser is showing
+		parent._emit_AFTER_selectionChanged()
+
+
+def create_shitbang_validate(parent, asset, task, item):
+
+	if not task:
+		_show_error(parent, "Some of the selected assets don't have tasks "
+		            "on the selected step. Can't continue.")
+		return False
+
+	if 'subasset' in asset['type'].lower():
+		_show_error(parent, "The selected assets is a SubAssets. "
+		     "These do not have their own files; they are simply part of the "
+		     "main asset. Please only select real assets")
+
+		return False
+
+	if asset['path_root']:
+		illegal = [x for x in asset['path_root']\
+		           if x in ('<','>','"','|','?','*')]
+		if illegal:
+			item.cell('path_root').highlightCell(parent.model(), (200,1,1), 4000)
+			_show_error(parent, "The Root Folder that has been defined in qShot for\n"
+			           "this  asset contains one of the following illegal characters:\n"
+			           "< > : \" | ? *\n\n"
+			           "Please correct the Root Folder path, then try again.")
+			return False
+
+	step = task['step']
+	if step == 'setdress':
+		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
+		return False
+
+	if step == 'proxy':
+		_show_error(parent, "The Proxy step is simply the first "
+		            "part of the model workflow, so there are no separate proxy files. "
+		            "Create files on the Model step if they don't exist. "
+		            "Please deselect all Proxy tasks before continuing")
+		return False
+
+	if step == 'sim':
+		_show_error(parent, "The Sim step does not have it's own files and folders. "
+		           "Create files on the Rig step if they don't exist. "
+		           "Please deselect all Sim tasks before continuing")
+		return False
+
+	if step == 'setdress':
+		_show_error(parent, "The SetDress step has not been implemented. "
+		           "Please deselect all SetDress tasks before continuing")
+		return False
+
+	return True
+
+
 
 
 def is_this_week(date):
@@ -67,14 +240,42 @@ def show_dates(status, start_date, due_date):
 if 1:
 	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
+		r = option.rect
+
 		if not data.value:
 			self.paintEmptyCell(painter, option, index)
+			if 'jj' in __file__:
+				painter.setPen(QtGui.QColor(32,95,66).toRgb())
+				painter.drawText(r.x() + 5,
+					                 r.y() + 2,
+					                 r.width() - 30,
+					                 r.height() - 2,
+					                 Qt.AlignLeft | Qt.AlignTop,
+					                 'None')
 			return
 
 		if data['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, data)
 
 		self.paintBackground(painter, option, index)
+
+		if 'jj' in __file__:
+			has_data = False
+			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
+				if data.value[k]:
+					has_data = True
+					break
+
+			if not has_data:
+				painter.setPen(QtGui.QColor(122,122,1).toRgb())
+				painter.drawText(r.x() + 5,
+					                 r.y() + 2,
+					                 r.width() - 30,
+					                 r.height() - 2,
+					                 Qt.AlignLeft | Qt.AlignTop,
+					                 str(data['value']['id']))
+				return
+
 
 		#painter.save()
 
@@ -91,20 +292,21 @@ if 1:
 			show_time_range = show_dates(status, data.value.get('start_date'), due)
 
 
-		if not show_time_range and status == 'wtg':
-			if not (task_display_options['show_assigned_waiting']\
-			        and data['value']['usernames'])\
-			   or (not task_display_options['show_unassigned_waiting']\
-			       and not data['value']['usernames']):
-				self.drawGrid(painter, option, index)
-				return
-		elif not show_time_range and status == 'omt':
-			if not (task_display_options['show_assigned_omit']\
-			        and data['value']['usernames'])\
-			   or (not task_display_options['show_unassigned_omit']\
-			       and not data['value']['usernames']):
-				self.drawGrid(painter, option, index)
-				return
+		if not task_display_options['show_all_tasks']:
+			if not show_time_range and status == 'wtg':
+				if not (task_display_options['show_assigned_waiting']\
+					    and data['value']['usernames'])\
+				   or (not task_display_options['show_unassigned_waiting']\
+					   and not data['value']['usernames']):
+					self.drawGrid(painter, option, index)
+					return
+			elif not show_time_range and status == 'omt':
+				if not (task_display_options['show_assigned_omit']\
+					    and data['value']['usernames'])\
+				   or (not task_display_options['show_unassigned_omit']\
+					   and not data['value']['usernames']):
+					self.drawGrid(painter, option, index)
+					return
 
 
 		if data.get('pixmap'):
@@ -114,27 +316,29 @@ if 1:
 		fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
-		r = option.rect
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
+		grey = QtGui.QColor(120,120,120)
+
+		if data.highlighted:
+			grey = QtGui.QColor(66,66,66)
 
 		if r.width() > 27:
 			if status in ('fin','omt'):
-				fontColor = QtGui.QColor(120,120,120)
+				fontColor = grey
 				painter.setPen(fontColor.toRgb())
 			else:
 				GREY_WTG = False
 				try:
-					if due and status =='wtg' \
-					   and due >= THIS_WEEK[1]:
-						fontColor = QtGui.QColor(160,160,160)
+					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
+						fontColor = grey
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 				       and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = QtGui.QColor(160,160,160)
+						fontColor = grey
 						GREY_WTG = True
 
 				if not GREY_WTG:
@@ -160,7 +364,7 @@ if 1:
 				                 Qt.AlignLeft | Qt.AlignTop,
 				                 data['value']['usernames'])
 
-		if bold:
+		if bold: # restore none-bold font
 			font = QtGui.QFont()
 			painter.setFont(font)
 
@@ -173,37 +377,39 @@ if 1:
 		self.drawGrid(painter, option, index)
 		#return True
 
-		if data.value['note_count']==666:
+		if data.value['note_count']:
 			#count = randint(1,10)
-			fontColor = QtGui.QColor('grey')
-			painter.setPen(fontColor.toRgb())
-			icon_white  = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_10.png'
-			icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
+			#fontColor = QtGui.QColor('grey')
+			#painter.setPen(fontColor.toRgb())
+			#icon_white  = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_10.png'
+			#icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
 			if data.value['note_count']['open']:
-				#note_icon = QtGui.QPixmap(icon_yellow)
-				#else:
-				note_icon = QtGui.QPixmap(icon_white)
+				if data.value['note_count']['open_todo']:
+					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					note_icon = qicons.qshot.note_10.getQPixmap()
 
-			if r.height() < notes_new_line:
-				painter.drawPixmap((r.x()+option.rect.width() - 10),
-			                       option.rect.y()+3, note_icon)
 
-##
-##				painter.drawText(r.x(),
-##					             r.y() + 2,
-##					             r.width() - 1,
-##					             r.height() - 2,
-##					             Qt.AlignRight | Qt.AlignTop,
-##					             str(data.value['note_count']))
-			else:
-				painter.drawPixmap((r.x()+5),
-			                       option.rect.y()+23, note_icon)
-				painter.drawText(r.x()+name_offset,
-					             r.y() + 20,
-					             r.width() - 1,
-					             r.height() - 2,
-					             Qt.AlignLeft | Qt.AlignTop,
-					             '2/'+str(data.value['note_count'])+' notes')
+				if r.height() < notes_new_line:
+					painter.drawPixmap((r.x()+option.rect.width() - 10),
+						               option.rect.y()+3, note_icon)
+
+	##
+	##				painter.drawText(r.x(),
+	##					             r.y() + 2,
+	##					             r.width() - 1,
+	##					             r.height() - 2,
+	##					             Qt.AlignRight | Qt.AlignTop,
+	##					             str(data.value['note_count']))
+				else:
+					painter.drawPixmap((r.x()+5),
+						               option.rect.y()+23, note_icon)
+					painter.drawText(r.x()+name_offset,
+						             r.y() + 20,
+						             r.width() - 1,
+						             r.height() - 2,
+						             Qt.AlignLeft | Qt.AlignTop,
+						             '2/'+str(data.value['note_count'])+' notes')
 
 
 

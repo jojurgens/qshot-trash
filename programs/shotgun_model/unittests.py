@@ -108,7 +108,7 @@ class Test_Find(_test_base):
 ##		try:
 ##			assert len(queries) == query_count + 1
 ##		except:
-##			print 'TOTAL FAIL'
+##			prinxt 'TOTAL FAIL'
 		assert len(session['Shot']) == 2
 
 
@@ -459,7 +459,7 @@ if __name__ == '__main__':
 ##	try:
 ##		s1.project = pp2
 ##	except Exception as err:
-##		print err
+##		prinxt err
 ##
 ##	pp2.commit()
 ##

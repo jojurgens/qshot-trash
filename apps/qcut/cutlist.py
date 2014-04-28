@@ -29,7 +29,7 @@ def log(text):
 	pass
 
 OFFSET_SHOT = 1001
-OFFSET_MINIMUM_GAP = 100
+OFFSET_MINIMUM_GAP = 200
 OFFSET_START_ON_HUNDRED = True
 OFFSET_START_ON_HUNDRED_plus_one = True
 
@@ -66,9 +66,6 @@ class CutList(object):
 
 		if not projectname:
 			raise ValueError('missing projectname')
-
-##		if imseq_use_editdir is imseq_use_shotdir: # clumsy
-##			raise Exception("imseq_use_editdir and imseq_use_shotdir can't both be True or False")
 
 		self.args = locals().copy()
 		self.args.update(kwargs)
@@ -118,7 +115,6 @@ class CutList(object):
 		print 'CutList.apply_overrides', str(args)
 
 		if not self.projectname=='solan':
-			#self.set_startframe_global(args['offset_global_apply'], args['offset_global_value'])
 			self.set_startframe_local()#**self.args)
 
 			self.rename_shots() # hmmm
@@ -134,7 +130,6 @@ class CutList(object):
 	def init_data(self, data_file, **kwargs):
 		tm = time.time()
 		data_file = Path(data_file)
-		#cache = Path(data_file.parent, 'cache', data_file.stem + '.pcl')
 
 		cache = None
 		if data_file.lower().endswith('.xml'):
@@ -149,20 +144,6 @@ class CutList(object):
 
 		if data_file.ext.lower() not in ('.xml', '.pcl'):
 			raise OSError('Wrong filetype. Must be pcl or xml; got '+data_file.ext)
-
-##		# Read cache file unless xml is newer
-##		# TODO: Version (know if cache file is outdated)
-##		shotdata = None
-##		try:
-##			if cache.exists() and not data_file.newer(cache):
-##				data_file = cache
-##				shotdata = data_file.read(pickle=True)
-##				#if shotdata and '__version__' not in shotdata
-##				#shotdata_translated = _translate(shotdata, self.fps)
-##				self.shots = self._getShots(shotdata)
-##				print 'Read shots from cache in %s seconds' % round(time.time()-tm, 4)
-##		except:
-##			print 'Reading cache failed; resorting to xml'
 
 		if 1:# not shotdata:
 			self.xml_reader = self.xml_read(data_file)
@@ -179,8 +160,6 @@ class CutList(object):
 			self.shots = shots
 
 			cache.write(shots, pickle=True)
-
-			#print 'Parsed XML shots in %s seconds' % round(time.time()-tm, 4)
 
 		return self.shots
 
@@ -257,39 +236,6 @@ class CutList(object):
 
 	def publish(self, shots=None, test=False, logger=None, shots_disabled=False):
 		raise Exception('Not implemented')
-##		if logger is not None and not hasattr(self, 'publisher'):# first load
-##			logger('Loading Shotgun', 15)
-##			import _dependencies.shotgun as shotgun_api
-##			logger('Loading Shotgun', 20)
-##
-##		CLASS = self._get_class('Publish')
-##
-##		self.publisher = CLASS(
-##		                          data_file = self.args['data_file'],
-##		                          shots = shots,
-##		                          projectname = self.projectname,
-##		                          seqname = self.get_seqname(),
-##		                          #test = test,
-##		                          shots_disabled = shots_disabled,
-##		                          logger = logger)
-##		submit = self.publisher.main()
-##		return submit
-
-
-##	def get_publish_result_message(self):
-##		if not self.publisher \
-##		   or not self.publisher.shotgun_exporter\
-##		   or not self.publisher.shotgun_exporter.summaries:
-##			return None
-##
-##		summaries = self.publisher.shotgun_exporter.summaries[-1]
-##		if self.publisher.warnings:
-##			summaries['submit_result_message'] += \
-##			    '\nWarning: '+ '\nWarning: '.join([w[1] for w in self.publisher.warnings])
-##		if self.publisher.errors:
-##			summaries['submit_result_message'] += \
-##			    '\nError: '+ '\nError: '.join([e[1] for e in self.publisher.errors])
-##		return summaries['submit_result_message']
 
 
 	def find_on(self, framenumber):
@@ -340,18 +286,6 @@ class CutList(object):
 		                            return_dict = True)
 
 		return a
-##		paths = self.edit_paths.__dict__.copy()
-##		# temp bug fix feb 2012
-##		paths['image_sequence'] = paths['image_sequence'].replace('000#', '#')
-##		for k, v in paths.items():
-##			if isinstance(v, basestring):
-##				paths[k] = v.replace('SEQ_NAME', seqname)\
-##			        .replace('SHOT_NAME', shotname)\
-##			        .replace('#', str(cut_in).zfill(4))
-##			else:
-##				del(paths[k])
-
-##		return paths
 
 	def get_overrides(self):
 		#return big_buck_overrides.TEST_OVERRIDES
@@ -400,21 +334,6 @@ class CutList(object):
 
 			for s in self.shots:
 				clip = Path(s['clip'])
-##				if is_imseq(clip):
-##					# We're already using an image sequence here. Attempt to
-##					# extract the frame number and insert the first frame of
-##					# the actual shot (not head in, blah blah blah)
-##					# todo: option to use middle frame
-##					Path.splitnum
-##					try:
-##						pth, num, ext = clip.splitnum()
-##						num_offset = int(num) + s['source_in']
-##						num = str(num_offset).zfill(len(num))
-##						s['imseq'] = pth+num+ext
-##					except:
-##						s['imseq'] = clip
-##					s['thumbnail'] = s['imseq']
-##				else:
 				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
 				s[key] = edit_paths['image_sequence']
 				s['image_sequence'] = edit_paths['image_sequence']
@@ -422,23 +341,8 @@ class CutList(object):
 				s['clip_orig'] = edit_paths['image_sequence']
 				s['thumbnail'] = edit_paths['image_sequence']
 
-##		if self.projectname=='knutsen':
-##			for s in self.shots:
-##				s['imseq'] = r'N:\knutsen\edit\sequences\SEQ\animatic\SEQ_%04d.jpg'\
-##				    % s['edit_in']
-####				s['audio'] = r'N:\knutsen\edit\sequences\SEQ\audio\SEQ_v001.wav'
-####				s['audio'] = s['audio'].replace('SEQ', s['name'].split('_')[0])
-##				s['imseq'] = s['imseq'].replace('SEQ', s['name'].split('_')[0])
-##				#s['imseq'] = s['imseq'].replace('FRAMENUM', s['edit_in'].split('_')[0])
-##				#.replace('SEQ', s['name'].split('_')[0])
-##				s['thumbnail'] = s['imseq']
-##				#s['clip'] = 2923
-
-
-
 
 		self.overrides = self.get_overrides()
-		#return [(s['clip_orig'], s['clip']) for s in self.shots]
 
 	def sort_shots(self, shotlist):
 		try:
@@ -451,70 +355,14 @@ class CutList(object):
 		seqName = seqname or self.get_seqname()
 		num = 1
 		for i,s in enumerate(self.shots):
-##			try:
-####				if '_' in s['name']:
-####					seqname, shotname = s['name'].split('_')
-####					shotname = '%03d.0' % (int(shotname)+1)
-####					s['name'] = '%s_s%s' % (seqname, shotname)
-####				else:
 			s['name'] = seqName + '_' + 's%03d.0' % (i+1)
-##				#movie_fileName = Path(self.args['data_file']).stem.str
-##				#newName = '%s_s%s.0' % (seqName, str(num).zfill(3))
-##				#s['name_orig'] = s['name']
-##				#s['name'] = newName
 			self.overrides[s['id']] = {
 			    'name': s['name']
 			}
-##				#num += 1
-##			except:
-##				print 'RENAME FAIL',s['name']
 		self.shots_renamed = True
-		#return [(s['name_orig'], s['name']) for s in self.shots]
-
-	# pelle version
-##	def rename_shots(self, seqname=''):
-##		# get seq name (from seq name in edit, xml/edl name, or whatever's passed in)
-##		seqName = seqname or self.get_seqname()
-##		num = 1
-##		for s in self.shots:
-##			#movie_fileName = Path(self.args['data_file']).stem.str
-##			newName = '%s_s%s.0' % (seqName, str(num).zfill(3))
-##			#s['name_orig'] = s['name']
-##			s['name'] = newName
-##			self.overrides[s['id']] = {
-##			    'name': newName
-##			}
-##			num += 1
-##		self.shots_renamed = True
-##		#return [(s['name_orig'], s['name']) for s in self.shots]
 
 
-
-##	def set_startframe_global(self, on_off, value=0):
-##		SHOTS = self.shots
-##		if on_off:
-##			for i, s in enumerate(SHOTS):
-##				for k in ('edit_in', 'edit_out'):
-##					SHOTS[i][k] = SHOTS[i][k+'_orig'] + value
-##					SHOTS[i][k] = SHOTS[i][k+'_orig'] + value
-##
-##					self.overrides.setdefault(s['id'], {})
-##					self.overrides[s['id']][k] = s[k]
-##		else:
-##			#if all([s.get('edit_in_orig') is None for s in SHOTS]):
-##			#	return
-##			for i, s in enumerate(SHOTS):
-##				for k in ('edit_in', 'edit_out'):
-##					SHOTS[i][k] = SHOTS[i][k+'_orig']
-##					SHOTS[i][k] = SHOTS[i][k+'_orig']
-##
-##		self.overrides = self.get_overrides()
-
-
-	def set_startframe_local(self):#, offset_apply=False, OFFSET_SHOT=0,
-##	                         offset_minimum_apply=False, OFFSET_MINIMUM_GAP=0,
-##	                         OFFSET_START_ON_HUNDRED=False, OFFSET_START_ON_HUNDRED_plus_one=True,
-		#del(OFFSET_START_ON_HUNDRED_plus_one)
+	def set_startframe_local(self):
 		SHOTS = self.shots
 		offset_shot = OFFSET_SHOT
 
@@ -614,20 +462,9 @@ class CutList(object):
 		reload(wip)
 		wip.fuckYeah(self.shots)
 
-##		initial = 0
-##		for i, s in enumerate(self.shots):
-##			S = dict([(k, s[k]) for k in ('cut_in', 'cut_out', 'gap_before')]) # debug helper
-##			if not s['gap_before']:
-##				s['audio_offset'] = 0
-##
-##			s['audio_offset'] = (i, i)
 
 
-
-##	# bunch of stuff to make CutList behave more or less like a list
-##	# todo: better qUserList
-##	def __setattr__(self,key, value):
-##		self.__dict__[key] = value
+	"""bunch of stuff to make CutList behave more or less like a list"""
 	def __iter__(self):
 		for s in self.shots:
 			yield s
@@ -782,17 +619,7 @@ def _test_data(fps):
 	    {'cut_in': 400, 'cut_out': 406},
 	    {'cut_in': 407, 'cut_out': 506}, # tips over when 100+1
 	    {'cut_in': 508, 'cut_out': 601},
-##	    {'cut_in': 602, 'cut_out': 652},
-##	    {'cut_in': 653, 'cut_out': 790},
-##	    {'cut_in': 791, 'cut_out': 800},
-##	    {'cut_in': 801, 'cut_out': 2000},
-##	    {'cut_in': 2001, 'cut_out': 120000},
-##	    {'cut_in': 120001, 'cut_out': 120003}
 	]
-##	y = 610
-##	for  i in range(10000):
-##		y += 100
-##		shots.append({'cut_in': y-50, 'cut_out': y})
 	push = 0
 	import pprint
 	edit_offset = 3178
@@ -833,27 +660,6 @@ def _get_test_cutlist(fps):
 	               projectname = 'knutsen',
 	               fps = 24
 	            )
-
-
-##if __name__=='__main__':
-##	#cunts = CutList(r'D:\SYNC\S:\pipeline\qscripts\qScripts_current\qscripts\packages\qcut\sourcefiles\solan\q026.0.xml')
-##	xmlFile = Path(r'D:\SYNC\S\pipeline\qscripts\qScripts_current\qscripts\packages\qcut\sourcefiles\solan\q026.0.xml')
-##	if not xmlFile.exists():
-##		xmlFile = Path(r'S:\pipeline\qscripts\qScripts_jj\qscripts\packages\qcut\sourcefiles\solan\q026.0.xml')
-##	cunts = CutList(xmlFile)
-##	rename = cunts.rename_shots() # only pelle, not solan!
-##	cunts.set_startframe_local(True, 1001)
-##
-##	for s in cunts:
-##		s['name'] = 'test_' + s['name']
-##
-##	# do random offsets on a third of the shots, just so some of them get updated in Shotgun
-##	import random
-##	for i in random.sample(range(len(cunts)), len(cunts)/3):
-##		offset = random.randint(1, 100)
-##		cunts[i]['cut_in'] = cunts[i]['cut_in'] + offset
-##		cunts[i]['cut_out'] = cunts[i]['cut_in'] + offset
-##	cunts.shotgun_submit(test=True)
 
 if __name__=='__main__':
 	cunts = _get_test_cutlist(25)

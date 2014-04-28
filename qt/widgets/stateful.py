@@ -1,6 +1,7 @@
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
+import qshot.config as CONFIG
 from qshot.config2 import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -138,7 +139,7 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 
 	def showEvent(self, event):
 		self.__debug('SHOWEVENT '+str(self))
-		self._settings_apply()
+		#self._settings_apply()
 		super(StatefulScrollArea, self).showEvent(event)
 
 
@@ -159,6 +160,10 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		self.__debug('SHOWEVENT '+str(self))
 		self._settings_apply()
 		super(StatefulTabWidget, self).showEvent(event)
+
+if CONFIG.SPLIT_TAB_WIDGET:
+	import qshot.qt.widgets.splitTabWidget as splitTabWidget
+	StatefulTabWidget = splitTabWidget.SplitTabWidget
 
 
 def getStatefulWidgets(topWidget):

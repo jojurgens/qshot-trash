@@ -1,3 +1,130 @@
+
+
+
+"""
+DECREPATED FROM FIND:
+
+
+##	k,v = None, None
+##	for k, v in kwargs.items():
+##		if k in Task.columns():
+##			expressions.append(getattr(Task, k)==v)
+##		else:
+##			raise ValueError(k)
+##	del(kwargs,  k, v)
+
+
+##
+##	ARGS = locals().copy()
+##	for k, v in ARGS.items():
+##		if isinstance(v, _BinaryExpression):
+##			expressions.append(v)
+##			ARGS[k] = -1
+
+
+##	                          ARGS['conditions'],
+##	                          text_search = ARGS['text_search'],
+##	                          columns = ARGS['columns'],
+##	                          group_by = ARGS['group_by'],
+##	                          order_by = ARGS['order_by'],
+##	                          exclude_omitted = ARGS['exclude_omitted'],
+##	                          joinedload = ARGS['joinedload'])
+
+
+
+##	if ARGS['extract']:
+##		return [t.extract() for t in queryset.all()]
+##	elif ARGS['execute']:
+##		return queryset.all()
+##	else:
+##		return queryset
+
+
+##	# TASK SPECIFIC
+##	for k, v in kwargs.items():
+##		if k == 'project':
+##			# but what the FUCK:
+##			#q = q.filter(Task.project == v)
+##			# gives us '`Task`.project_id = NULL'
+##			q = q.filter(Task.project_id == v.id)
+##			assert isinstance(v, m.Project)
+##		elif k=='shot':
+##			q = q.filter(Task.shot_id == v.id)
+##		elif k=='asset':
+##			q = q.filter(Task.asset_id == v.id)
+##
+##		else:
+##			q = q.filter(getattr(Task, k) == v)
+
+
+
+"""
+
+
+
+##def get_user_task_count(entity_type='', projectname='', step='', print_timing=False):
+##	"""
+##	SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+##    User.active AS "active", COUNT(User.id) AS "task_count",
+##	User.sg AS "sg", User.active AS "active", User.path_thumbnail AS "path_thumbnail"
+##FROM (SELECT Task.id AS `Task_id`  FROM Task
+##	WHERE (Task.retired != 1 OR Task.retired IS NULL)
+##		AND Task.link_type='Asset'
+##		AND Task.projectname='pelle2'
+##		AND Task.step='design'
+##) AS anon_1
+##INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+##INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+##GROUP BY User.id
+##ORDER BY User.name /* 8798 */
+##
+##
+##	{'_user_task_count_conditions': {'projectname': 'pelle2', 'step': 'design'},
+##	u'active': 1,
+##	'entity_type': 'Asset',
+##	u'id': 51L,
+##	u'name': u'Are Austnes',
+##	u'path_thumbnail': u'S:/pipeline/qshot_storage/thumbnails/Project/51/thumbnail_%i.png|320',
+##	u'sg': 51L,
+##	u'shortname': u'Are',
+##	u'task_count': 5L}
+## """
+##	__debug('%s, %s, %s' % (entity_type, projectname, step))
+##	tt = '\t\t'
+##	query = ['''
+##SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
+##    User.active AS "active", COUNT(User.id) AS "task_count",
+##	User.sg AS "sg", User.active AS "active", User.path_thumbnail AS "path_thumbnail"
+##FROM (SELECT Task.id AS `Task_id`  FROM Task
+##	WHERE (Task.retired != 1 OR Task.retired IS NULL)''']
+##	if entity_type:
+##		query.append("\t\tAND Task.link_type='%s'"%entity_type)
+##	if projectname:
+##		query.append("\t\tAND Task.projectname='%s'"%projectname)
+##	if step:
+##		query.append("\t\tAND Task.step='%s'"%step)
+##
+##	query.append(''') AS anon_1
+##INNER JOIN `x_Task_User` AS `x_Task_User_1` ON anon_1.`Task_id` = `x_Task_User_1`.`Task_id`
+##INNER JOIN USER ON User.id = `x_Task_User_1`.`User_id`
+##GROUP BY User.id
+##ORDER BY User.name /* 8798 */''')
+##
+##	query = '\n'.join(query)
+##
+##	result = sqh.execute(query, print_query=False, print_timing=print_timing)
+##	for r in result:
+##		r['entity_type'] = entity_type
+##		r['_user_task_count_conditions'] = {'step': step, 'projectname': projectname}
+##
+##	if print_timing:
+##		print
+##
+##	return result
+
+
+
+
 class QuerySet:
 	##	rows = q.all()
 	##	if not columns:
@@ -41,7 +168,7 @@ class QuerySet:
 
 ##def find_shots_by_task(shot_query, task_filters):
 ##	import qshot.sql._find.find_tasks as f
-##	reload(f)
+##	reloax(f)
 ##	return f.find_shots_by_task(shot_query, task_filters)
 
 

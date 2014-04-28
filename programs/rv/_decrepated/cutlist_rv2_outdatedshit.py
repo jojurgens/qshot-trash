@@ -43,8 +43,6 @@ class RvControl(object):
 	@property
 	def rv(self):
 		import _dependencies.rv.rv as rv
-		if CONFIG.reload_scripts: reload(rv)
-
 		return rv.Rv(
 	        INPUT = self.shots,
 	        #UGLY = False,
@@ -64,7 +62,6 @@ class RvControl(object):
 		# version
 		# TODO: This shouldn't happen here
 		import qshot.projectpaths
-		if CONFIG.reload_scripts: reload(qshot.projectpaths)
 
 		return qshot.projectpaths.ProjectPaths(self.projectname, self.seqname,
 		                                       step=self.step)
@@ -138,7 +135,6 @@ class RvControl(object):
 
 def setPaths(self, run_local=False):
 	import qshot.projectpaths.projectpaths as prp
-	if CONFIG.reload_scripts: reload(prp)
 
 	single_file      = self.getValue('single_file')
 	individual_files = self.getValue('individual_files')

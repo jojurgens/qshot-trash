@@ -102,7 +102,7 @@ class FilmStripDelegateOld(BaseDelegate):
 		imageHeight = self._delegatesSharedConfig['rowHeight']
 		self.frames = 20
 		self._pixMap = QtGui.QPixmap((r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages"
-	                                  r"\qshot\qshot_2_0\qshot\im\solan.jpg"))
+	                                  r"\qshot\qshot_2_1\qshot\im\solan.jpg"))
 
 		#if not self.cellIsUnderCursor(index):
 		offset = 0
@@ -174,8 +174,8 @@ for i in range(10):
 	d['icon'] = qicons.balls.green
 	d['_thumbnail'] = {'filmstrip_sizes': '320',
 	                   'thumbnail_sizes': '64,128,240,320,512,720',
-	                   'thumbnail_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\im\q057.0_s012.0_thumbnail_%i.jpg',
-	                   'filmstrip_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\im\q057.0_s012.0_filmstrip_%i.jpg',
+	                   'thumbnail_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\im\q057.0_s012.0_thumbnail_%i.jpg',
+	                   'filmstrip_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\im\q057.0_s012.0_filmstrip_%i.jpg',
 	                   'filmstrip_gapsize': 10L,
 	                   'filmstrip_frames': 15}
 	d['mouseMove'] = ''

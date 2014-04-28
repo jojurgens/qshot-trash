@@ -1,6 +1,7 @@
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.qt.icons as qicons
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
@@ -14,27 +15,43 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
 		self.__debug('')
-		first_selected = self.selected[0].sourcedata
-		submenu = assetfile_types.TypeMenu(self,
-			                        first_selected['project']['code'])
-		submenu.signal_typemenu_set_type.connect(
-			lambda typ: set_type(self, typ))
 
-		submenu.setTitle('Set Type')
-		submenu.setIcon(qicons.icons.category.getQIcon())
-		self.addMenu(submenu)
+		self.status_menu = QtGui.QMenu(self)
+		self.status_menu.setTitle('Set Status')
+		self.status_menu.setIcon(qicons.shotgun.Task.getQIcon())
+		self.addMenu(self.status_menu)
 
-		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Set Status')
-		submenu.setIcon(qicons.shotgun.Task.getQIcon())
-		self.addMenu(submenu)
-
-		statuses = ('rev', 'apr', 'rej', 'omt')
+		#statuses = ('rev', 'view', 'vwd', 'apr', 'rej', 'ign')
+		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
 		for status in statuses:
 			status = config_tasks.STATUSES[status]
-			qth.makeAction(submenu, status.name,
+			qth.makeAction(self.status_menu, status.name,
 				           lambda x, t=status: set_status(self, t),
 				           status.icon)
+
+		#submenu = assetfile_types.TypeMenu(self)
+		#submenu.setTitle('Set Type')
+
+		first_selected = self.selected[0].sourcedata
+		self.type_menu = assetfile_types.TypeMenu(self,
+		                                    first_selected['project']['code'])
+		self.type_menu.signal_typemenu_set_type.connect(
+		                                        lambda typ: set_type(self, typ))
+
+
+		self.type_menu.setTitle('Set Type')
+		self.type_menu.setIcon(qicons.view.category.getQIcon())
+		self.addMenu(self.type_menu)
+
+		filetype = Path(self.first.sourcedata['path']).filetype
+		self.makeAction("Show as Image Sequence",
+		                lambda x: set_show_as_image_sequence(self),
+		                icon = qicons.apps.rv,
+		                enabled = filetype=='image')
+		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
+			self.makeAction("Export Quicktime",
+			                lambda x: export_quicktime(self),
+			                icon = qicons.apps.quicktime)
 
 
 	##	#submenu.setTitle('Set Status')
@@ -45,6 +62,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
+		if 'jj' in __file__:
+			self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
 		self.addSeparator()
@@ -52,6 +72,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Remove from qShot", lambda x: remove_entry(self))
 		self.addSeparator()
 
+		if CONFIG.debug['show_menu_labels']:
+			self.makeAction('m-45789')
 
 	# make view emit its doubleClick signal, in order to run whichever command
 	# that action is mapped to.
@@ -64,11 +86,24 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		index = self.parent().getSelectedIndexes()[0]
 		self.sig_emitDoubleClicked.emit(index)
 
+def export_quicktime(self):
+	import qshot.gui.thumbnail.thumbnail as thumb
+	reload(thumb)
+	thumb.ASSETFILE_export_quicktime(self, self.selected)
 
-
+def set_show_as_image_sequence(self):
+	import qshot.gui.thumbnail.thumbnail as thumb
+	reload(thumb)
+	thumb.ASSETFILE_set_show_as_image_sequence(self.selected)
+	self.signal__reload_data.emit()
 
 def open_sourcefile_parent(self):
 	open_sourcefile(self, True)
+
+def open_cachefile_parent(self):
+	for row in self.selected:
+		path = Path(row.sourcedata['path']).parent
+		path.startfile()
 
 def open_sourcefile(self, parentdir=False):
 	debug('')
@@ -87,13 +122,16 @@ def open_sourcefile(self, parentdir=False):
 	open_files = []
 	for row in self.selected:
 		path = Path(row.sourcedata['path_origin'])
-		if path.exists():
+		if path.exists() and path != '.':
 			open_files.append(path)
 		else:
-			open_files.append(Path(row.sourcedata['path']))
+			path = Path(row.sourcedata['path']) # fail on R:/
+			open_files.append(path)
 			missing_warning.append(path)
 
 	for f in open_files:
+		if f=='.':
+			continue
 		if parentdir:
 			f.parent.startfile()
 		else:
@@ -117,8 +155,6 @@ def open_sourcefile(self, parentdir=False):
 def view(self):
 	debug('')
 	#self.__signal('%i/%i' % (index.row(),index.column()))
-	import qshot.entities.note.note_sidepanel_scratch as note_scratch
-	reload(note_scratch)
 	sourcedata = self.parent().CONTROLLER.getSourceData()
 	current_selection = self.first.sourcedata['path']
 

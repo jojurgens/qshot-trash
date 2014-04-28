@@ -6,6 +6,7 @@ import qshot.qt.icons as qicons
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as entity_widgets
 import qshot.config as qshconfig
+import qshot.config_tasks as config_tasks
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -59,7 +60,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	toolbar_step_selected = QtCore.pyqtSignal()
 	#set_playback_option = QtCore.pyqtSignal(str, str)
 
-	_steps = qshconfig.Steps()
+	_steps = config_tasks.Steps()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn

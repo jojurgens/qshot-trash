@@ -10,6 +10,24 @@ if 'Maya2014' in sys.executable:
 def whore(x):
 	return x.capitalize()
 
+"""
+SELECT
+  count(`Task`.`step`) AS `count_1`,
+  `Task`.`step`
+FROM
+  `Task`
+WHERE
+  `Task`.`retired` != 1 OR
+  `Task`.`retired` IS NULL AND
+  `Task`.`projectname` = 'hakkebakke_pilot' AND
+  `Task.status` = 'rev' AND
+  `Task.usernames` = 'Jo' AND
+  `Task.link_type` = 'Shot'
+GROUP BY
+  `Task`.`step`
+ORDER BY
+  `Task`.`code`
+"""
 ##try:
 ##	import sqlalchemy
 ##except:

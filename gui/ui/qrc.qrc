@@ -1,0 +1,7 @@
+<RCC>
+  <qresource prefix="notes">
+    <file>icons/note_info.png</file>
+    <file>icons/note_sticky.png</file>
+    <file>icons/note_todo.png</file>
+  </qresource>
+</RCC>

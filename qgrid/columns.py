@@ -32,19 +32,45 @@ class ColumnConfig(object):
 			else:
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
+				#if entry.width is None:
+				entry.width = widthOverrides.get(entry.code, defaultWidths.get(entry.code, 50))
 				self.columns.append(entry)
-				if entry.code in widthOverrides:
-					entry.width = widthOverrides[entry.code]
-				else:
-					entry.width = defaultWidths.get(code, 50)
+##				debug = {
+##				    'orig': entry.width,
+##				    'widthOverrides': widthOverrides.get(code),
+##				    'defaults': defaultWidths.get(code)
+##				}
+##
+##				if entry.code in widthOverrides:
+##					entry.width = widthOverrides[entry.code]
+##				else:
+##					entry.width = defaultWidths.get(entry.code, 50)
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		self
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
 
-
+{'SORT_FIELD': 0,
+ 'code': 153,
+ 'created_at': 50,
+ 'created_by_str': 50,
+ 'due_date': 115,
+ 'duration_str': 72,
+ 'estimate_str': 52,
+ 'hack': 0,
+ 'id': 40,
+ 'projectname': 64,
+ 'sg': 423,
+ 'start_date': 111,
+ 'status': 64,
+ 'step': 74,
+ 'thumbnail': 39,
+ 'updated_at': 120,
+ 'updated_by_str': 75,
+ 'usernames': 64},
 
 class Column(DictMixin):
 	_IS_COLUMN_CLASS = True

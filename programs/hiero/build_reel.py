@@ -8,7 +8,7 @@ else:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 SKIP_MISSING = False
-
+STEP_TRACKS = False
 
 def build(edl_path=None, seqnames=None, fullres=False, project=None,
           final_only=None, cut_range=None, placeholders=False):
@@ -31,11 +31,14 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 	# * tracks by footage status
 	# * single track
 	# * one track for happy shots, one for unhappy
-	track = None
 	tracks = {}
-	for step in ('unfin', 'apr', 'cmpt', 'dlvr', 'fin', 'm2', 'slate'):
-		tracks[step] = hc.VideoTrack(step)
-		sequence.addTrack(tracks[step])
+	if STEP_TRACKS:
+		for step in ('unfin', 'apr', 'cmpt', 'dlvr', 'fin', 'm2', 'slate'):
+			tracks[step] = hc.VideoTrack(step)
+			sequence.addTrack(tracks[step])
+	else:
+		tracks['track1'] = hc.VideoTrack('track1')
+		sequence.addTrack(tracks['track1'])
 
 	excluded = 0
 	shotcount = []
@@ -54,15 +57,15 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 
 	mediasources = {}
 	for cut in editdata:
-##		if exclude(cut, seqnames, seqs_override, reallyfinal_only, final_only):
-##			continue
-##		if not cut['versions']:
-##			if SKIP_MISSING:
-##				continue
-##			else:
-##				error = True
-##				cut['media'] = cut['clip_name'].split(' - ')[-1]
-##
+		##		if exclude(cut, seqnames, seqs_override, reallyfinal_only, final_only):
+		##			continue
+		##		if not cut['versions']:
+		##			if SKIP_MISSING:
+		##				continue
+		##			else:
+		##				error = True
+		##				cut['media'] = cut['clip_name'].split(' - ')[-1]
+		##
 		cut['media'] = _set_cut_media(cut, mediasources, fullres, placeholders)
 		mediasources[cut['media']] = hc.MediaSource(cut['media'])
 
@@ -83,23 +86,26 @@ def build(edl_path=None, seqnames=None, fullres=False, project=None,
 		bin = bins[cut['seqname']]
 		bin.addItem(hc.BinItem(clip))
 
-		# MOVE THIS TO CONFORM.PY
-		if cut['tasks']:
-			tasks_by_step = dict((t.step,t)for t in cut['tasks'])
-			comp_status = tasks_by_step['comp'].status
-
-			if comp_status in ('apr', 'cmpt', 'fin','dlvr'):
-				if cut['m2'] is not None:
-					track_name = 'm2'
+		if STEP_TRACKS:
+			# MOVE THIS TO CONFORM.PY
+			if cut['tasks']:
+				tasks_by_step = dict((t.step,t)for t in cut['tasks'])
+				comp_status = tasks_by_step['comp'].status
+	
+				if comp_status in ('apr', 'cmpt', 'fin','dlvr'):
+					if cut['m2'] is not None:
+						track_name = 'm2'
+					else:
+						track_name = comp_status
 				else:
-					track_name = comp_status
+					track_name = 'unfin'
+	
+			elif cut['type']=='slate':
+				track_name = 'slate'
 			else:
-				track_name = 'unfin'
-
-		elif cut['type']=='slate':
-			track_name = 'slate'
+				track_name = 'error'
 		else:
-			track_name = 'error'
+			track_name = 'track1'
 
 		trackItem = tracks[track_name].createTrackItem('%04d'%cut['id'])
 		trackItem.setSource(clip)
@@ -156,27 +162,29 @@ def _set_cut_media(cut, mediasources, fullres, placeholders=False):
 ##
 	# crap hack 2: set whatever file extension
 	# TODO: Shouldnt use both media and versions
+	# todo: version_latest, version_current, or by pipeline step
+	# todo: version_latest - pipeline step option
+	version = cut['version_latest']
 	if cut['type']=='slate':
 		cut['media'] = cut['media']
-	elif cut['version']: # None if unresolved
+	elif cut['version_latest']:
 		if fullres:
-			if 'dpx' in cut['version'].filetypes:
+			if 'dpx' in cut['version_latest'].filetypes:
 				# solan hacky schmacky
 				cut['media'] += '.dpx'
-			elif 'exr' in cut['version'].filetypes:
+			elif 'exr' in cut['version_latest'].filetypes:
 				cut['media'] += '.exr'
 		else:
-			if 'jpeg' in cut['version'].filetypes:
+			if 'jpeg' in cut['version_latest']['filetypes']:
 				cut['media'] += '.jpeg'
-			elif 'jpg' in cut['version'].filetypes:
+			elif 'jpg' in cut['version_latest']['filetypes']:
 				cut['media'] += '.jpg'
-			elif 'png' in cut['version'].filetypes:
+			elif 'png' in cut['version_latest']['filetypes']:
 				cut['media'] += '.png'
 	else:
 		cut['media'] = 'MISSING: '+cut['clip_name']
 	if 'jpeg.jpeg' in cut['media']:
 		cut['media'] = cut['media'].replace('jpeg.jpeg', 'jpeg')
-	cut['media'] = cut['clip_name']
 	return cut['media']
 
 def exclude(cut, seqnames, seqs_override, final_only):

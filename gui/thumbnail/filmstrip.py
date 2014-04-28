@@ -22,17 +22,21 @@ def _add_error_message(what, entry, err):
 			          what+'_frames': '',
 			          what+'_error': 'UnicodeDecodeError'})
 
-
-
-#targetdir = r'C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/demos/thumbnails/'
 V = m.Version
 
-
-
-def Version__create_thumbnail_and_filmstrip(version, refresh=False):
+def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False):
 	v = version
 	del(version)
-
+	"""
+	if v.thumbnail:
+		thumbnail_created_date = v.thumbnail.get('created_at')
+		if thumbnail_created_date:
+			thumbnail_created_date = datetime.datetime.strptime(thumbnail_created_date, '%Y-%m-%d %H:%M:%S')
+			if thumb_created > v.newest and not refresh:
+				if print_:
+					print 'Thumbnail up to date', version
+				return
+	"""
 	if v.thumbnail:
 		thumb_created = v.thumbnail['created_at']
 		if isinstance(thumb_created, datetime.datetime):
@@ -41,7 +45,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
 		try:
 			thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
 			if thumb_created > v.newest and not refresh:
-				print 'Thumbnail up to date', version
+				if print_:
+					print 'Thumbnail up to date', version
 				return
 		except:
 			pass
@@ -51,7 +56,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
 	path = Path(v.path_root, v.path_base)
 	#gaps = -1
 	gapsize = v.length / 15
-	if v.length <= gapsize:
+	if gapsize <= 1 or v.length <= gapsize:
 		# if total length of shot is LESS THAN 6, use all frames
 		# if less than gapssize (15), use every other
 		gapsize = v.length
@@ -98,6 +103,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
         'thumbnail_path':    path_thumbnail,
         'thumbnail_sourceframe':  None,
         'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+	    #'thumbnail_source_date':
         #'thumbnail_source_modified': None,
 
         'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
@@ -111,18 +117,28 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
         'created_at': datetime.datetime.now()
     }
 
+	if v.thumbnail and 'movie' in v.thumbnail:
+		entry['movie'] = v.thumbnail['movie']
+
 	if v._thumbnail is None or refresh:
 		# MAKE FILMSTRIP
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				pth = entry
-				cmd = ('%s/montage -geometry %ix%i>+4+300 -tile x1 -quality 80  %s  %s' \
+				cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
 			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
 				#prinxt cmd
-				try:
-					os.system(cmd)
-				except Exception as err:
-					_add_error_message('filmstrip', entry, err)
+				import subprocess
+				process = subprocess.Popen(cmd.strip(), shell=True,
+				                           stdout=subprocess.PIPE,
+				                           stderr=subprocess.STDOUT,
+				                           creationflags=0x08000000)
+				print 'imagemagick/montage', process.communicate()
+
+##				try:
+##					os.system(cmd)
+##				except Exception as err:
+##					_add_error_message('filmstrip', entry, err)
 		else:
 			entry.update({'filmstrip_path':'',
 		                  'filmstrip_frames': ''})
@@ -146,7 +162,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
 			entry.update({'thumbnail_path':'',
 		                  'thumbnail_sizes':''})
 
-		entry['time_convert'] = round(time.time()-tmm, 4)
+		#entry['time_convert'] = round(time.time()-tmm, 4)
 
 	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
 		entry['MISSING'] = 2
@@ -170,34 +186,34 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False):
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False, versions=None):
+def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False):
 	if not versions:
 		if refresh:
-			versions = m.Version.find(V.projectname==projectname)
+			versions = m.Version.find(V.projectname==projectname)#, V.code.like('%q00%.0%'))
 			for v in versions:
 				v._thumbnail = None # nnooo not here
 		else:
-			versions = m.Version.find(V.projectname==projectname,V._thumbnail==None)
+			# todo: pass versions as list of ids
+			versions = m.Version.find(V.projectname==projectname,
+			                          V._thumbnail==None)
 
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
-		print '\n', y, datetime.datetime.now(), v.code
-##		if v.shot.code=='q079.0_s026.0' and v.step=='comp':
-##			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
+		# errors
+		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 		if ' ' in v.path_base:
-			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
-##		if v.code=='q027.0_s018.0_render':
-##			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
+			continue
 
-		Version__create_thumbnail_and_filmstrip(v, refresh=refresh)
+		Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
 
 	TM = time.time()-TM
-	#import pprint
-	#prinxt pprint.pformat(RESULT)
-	print 'Thumbnails total time:', TM
 
-do_filmstrip_lalala('rulletrappen')
+	if print_:
+		print 'Thumbnails total time:', TM
+
+#do_filmstrip_lalala('solan', refresh=True)
+#do_filmstrip_lalala('hakkebakke_pilot', refresh=True)
 ##	tm = time.time()
 ##	sqh.execute('UPDATE Version SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.id), scoped_session=True)
 ##	sqh.execute('UPDATE Shot SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.shot.id), scoped_session=True)

@@ -22,10 +22,10 @@ def find_versions(shots=None, shot_ids=None, step='', status='', return_query=Fa
 			shots = [shots]
 
 		if len(shots)>1:
-			query = query.join(m.Version.shots).filter(m.Shot.id.in_([int(s.id) for s in shots]))
+			query = query.join(m.Version.shot).filter(m.Shot.id.in_([int(s.id) for s in shots]))
 		else:
 			if isinstance(shots, (list,tuple)):
-				query = query.filter(m.Version.shots.contains(shots[0]))
+				query = query.filter(m.Version.shot == shots[0])
 
 
 	if step:
@@ -34,9 +34,9 @@ def find_versions(shots=None, shot_ids=None, step='', status='', return_query=Fa
 	if status:
 		query = query.filter(m.Version.status == status)
 
-	print '-'*80
-	sqh.print_query(query)
-	print '-'*80
+##	print '-'*80
+##	sqh.print_query(query)
+##	print '-'*80
 
 	if return_query and key:
 		raise ValueError('key only with all')

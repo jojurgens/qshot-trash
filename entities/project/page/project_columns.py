@@ -24,12 +24,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('timetracker_id','Harvest id',  'int',      True,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
 
 		    ProjectTypeColumn(), # project_type
-			('client',        'Client/Product', 'str',   EDIT,    None),
+			('client',        'Product', 'str',   EDIT,    None),
+			('agency',        '',            'str',      EDIT,    None),
 			('name',          'Name',        'str',      EDIT,    None),
 		    ProjectTechniqueColumn(), # technique
 		    ProjectStatusColumn(),    # status
 			('code',          'Code',        'str',      EDIT,    None),
-			('agency',        '',            'str',      EDIT,    None),
 			('year',          '',            'str',      EDIT,    None),
 
 			('pitch',         '',            'bool',     False,   {'hidden': True, 'private':not IS_DEV}),
@@ -53,18 +53,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('created_at',     'Created on',  'str',      False,    {'hidden': True, 'auditing':True}),
 			('updated_by_str', 'Updated by',  'str',      False,    {'hidden': True, 'auditing':True}),
 			('updated_at',     'Updated on',  'str',      False,    {'hidden': True, 'auditing':True}),
+
+		    ('youtube',        '',            'str',      True,    {'hidden': True}),
+		    ('vimeo',          '',            'str',      True,    {'hidden': True}),
+
 			('path_root',      '',            'str',      False,    {'wordwrap':True}),
 			('path_movie',     '',            'str',      False,    {'wordwrap':True, 'hidden': True}),
 		    ('path_online',    '',            'str',      False,    {'wordwrap':True, 'hidden': True}),
-		    ('online_verified','',            'bool',     True,    {'wordwrap':True, 'hidden': True}),
+		    ('path_offline',    '',           'str',      False,    {'wordwrap':True, 'hidden': True}),
+		    ('path_root_exists','',           'bool',     False,    {'hidden': True}),
+		    ('path_movie_exists','',          'bool',     False,    {'hidden': True}),
+		    ('path_online_exists','',         'bool',     False,    {'hidden': True}),
+		    ('path_offline_exists','',        'bool',     False,    {'hidden': True}),
+		    ('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
+		    ('path_online_exists','',         'bool',     False,    {'hidden': True}),
 
-			('count_sequence', 'Sequence Count',  'int', False,    {'width': 30}),
-			('count_shot',     'Shot Count', 'int',      False,    {'width': 30}),
+
+		    ('online_verified','',            'bool',    True,     {'hidden': True}),
+			('count_sequence', 'Sequence Count','int',   False,    {'hidden':True, 'width': 30}),
+			('count_shot',     'Shot Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count', 'int',      False,    {'width': 30}),
-			('count_user',     'User Count', 'int',      False,    {'width': 30}),
-			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True}), #, 'private':not IS_DEV}),
+			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),
+			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True, 'private':not IS_DEV, }),
 
-			('hack2',          '  .',           'str',      False,   {'width':1}),
+			('hack2',          '  .',           'str',      False,   {'width':1})
 		]
 
 		columns_width = {'agency': 80,

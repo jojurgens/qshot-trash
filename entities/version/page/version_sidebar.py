@@ -2,6 +2,7 @@ import qshot.qt.icons as qicons
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.entities.project.page.project_sidebar as project_sidebar
+import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
 STATUSES = [('Rendering',  qicons.shotgun.ip),
@@ -14,7 +15,11 @@ STATUSES = [('Rendering',  qicons.shotgun.ip),
             ('Deleted',    qicons.shotgun.deleted),]
 
 
+
 class SideBar(shot_sidebar.SideBar):
+	def __init__(self, *args, **kwargs):
+		super(SideBar, self).__init__(*args, **kwargs)
+		self.layers = {}
 
 	def add_items(self):
 		add = self.accordion_widget.addItem
@@ -26,10 +31,10 @@ class SideBar(shot_sidebar.SideBar):
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
 		# Step
-		steps = cnf_tasks.get_steps('Shot', '', playable=True)
+		steps = cnf_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
 
-		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps, 90)
+		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps, 130) # used to be 90, with less steps on none-knutsen
 
 		acc = self.accordion_widget.addItem('Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc
@@ -39,16 +44,31 @@ class SideBar(shot_sidebar.SideBar):
 		#self.accordions['step'].clear_selection.connect(
 			#self.boxes['step'].listWidget.clearSelection)
 
+##		# ----------------------------------------------------------------------
+##		# layer
+##		projectname = self.config_page['projectname']
+##		if projectname not in self.layers:
+##			layers = sqh.execute(("SELECT layer from `Version` "
+##			                      "WHERE projectname='%s' and retired!=1 "
+##			                      "GROUP BY layer ORDER BY layer")%projectname)
+##			self.layers[projectname] = [(l, None) for l in layers.values() if l]
+##
+##		self.boxes['layer'] = sidebar.FilterBox(self, 'layer', self.layers[projectname], 90)
+##		acc = self.accordion_widget.addItem('Layer', self.boxes['layer'], False)
+##
+##		# ----------------------------------------------------------------------
+
 		# status
 		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUSES, 155)
 		acc = self.accordion_widget.addItem('Status', self.boxes['status'], False)
 		self.accordions['status'] = acc
+		self.accordions['status'].hide()
 
 		# Render
 		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
 		self.accordions['render_status'] = \
 			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
-		self.boxes['render_status'].setDisabled(True)
+		self.accordions['render_status'].hide()
 
 		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)

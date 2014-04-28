@@ -1,3 +1,4 @@
+from qshot import Path
 import qshot.config as CONFIG
 import qshot.projectpaths
 
@@ -45,6 +46,8 @@ if 1:
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
 			set_thing = set_asset(self, what, dev, data, step=step)
+		elif entity_type=='Sequence':
+			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
 
@@ -97,19 +100,34 @@ if 1:
 ##			self.spacer.show()
 ##			return
 ##
-##		if CONFIG.debug['reload_projectpaths']:
-##			prinxt 'reload(qshot.gui.explorer_widget_scratch)'
-##			reload(qshot.projectpaths)
 ##
 ##		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
 ##		set_dir = self.chdir(data[0]['path_root'])
 ##		return (False, True)[set_dir]
 
 
+	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
+	                 projectpaths=None, change_shot=True, step='', called_from=''):
+		d = data[0]
+		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
+		return self.chdir(path)
+
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
+		if projectname=='solan2':
+			if self.toolbar.buttons['editorial'].isChecked():
+				result = self.chdir('N:/solan2_animatic/editorial/sequences/%s'%shotname)
+				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
+
+			else:
+				result = self.chdir('N:/solan2_animatic/footage/%s/anim'%shotname)
+				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
+				#setCheckState(self.toolbar, 'anim', True)
+			return result
+
+
 		debug_message = (
 		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
 		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', called_from='{called_from}')\n").format(**locals())
@@ -206,8 +224,7 @@ if 1:
 			    'shotdir': data[0]['path_root']
 			}
 			if CONFIG.debug['reload_projectpaths']:
-				print 'reload(qshot.gui.explorer_widget_scratch)'
-				reload(qshot.projectpaths)
+				reload(qshot.projectpaths) #r
 			self.projectpaths = qshot.projectpaths.ProjectPaths(**args)
 
 		if self.popup:
@@ -232,6 +249,11 @@ if 1:
 					    r'\%s\%s'%(self.seqname, self.shotname))
 			elif self.what == 'movie_shotdir':
 				path = 'N:/editorial/reel/assets'
+
+		if 'solan2' in self.projectname:
+			path = Path('N:/solan2_animatic2/footage/%s/anim'%shotname)
+			if not path.exists():
+				path = Path('N:/solan2_animatic2/footage/%s'%shotname)
 
 
 ##		except Exception as err:
@@ -274,15 +296,19 @@ def set_button_visibility(self, entity_type, what):
 		self.dev_checkBox.setText('dev')
 		self.dev_checkBox.setMaximumHeight(22)
 		self.dev_checkBox.setMaximumWidth(222)
-	else:
+	elif entity_type=='Shot':
 		self.dev_checkBox.setEnabled(False)
 		self.dev_checkBox.setText('')
 		self.dev_checkBox.setMaximumHeight(1)
 		self.dev_checkBox.setMaximumWidth(1)
+	else:
+		return
 
 	select = self.selected_buttons[entity_type]
-	setCheckState(self, self.buttons2[entity_type][select], True)
-
+	try:
+		setCheckState(self, self.buttons2[entity_type][select], True)
+	except Exception as err:
+		print 'Failed to set button checkState:',err
 
 def setCheckState(self, checked_button, True):
 	# set check state on all buttons (we have buttons for all entity_types, with

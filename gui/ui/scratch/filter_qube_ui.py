@@ -1,32 +1,27 @@
-# -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'filter_qube.ui'
-#
-# Created: Fri Jun 07 13:19:03 2013
-#      by: PyQt4 UI code generator 4.8.3
-#
-# WARNING! All changes made in this file will be lost!
-
-from PyQt4 import QtCore, QtGui
-
-try:
-	utf = QtCore.QString.fromUtf8
-except AttributeError:
-	utf = lambda s: s
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
 
 class Ui_Frame(object):
 	def setupUi(self, Frame):
+		Frame.setObjectName(_fromUtf8("Frame"))
 
 		Frame.resize(197, 303)
 		Frame.setFrameShape(QtGui.QFrame.NoFrame)
 		Frame.setFrameShadow(QtGui.QFrame.Raised)
 		self.verticalLayout = QtGui.QVBoxLayout(Frame)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.checkBox_2 = QtGui.QCheckBox(Frame)
 		font = QtGui.QFont()
 		font.setWeight(50)
 		font.setBold(False)
 		self.checkBox_2.setFont(font)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 
 		self.verticalLayout.addWidget(self.checkBox_2)
 		self.line_14 = QtGui.QFrame(Frame)
@@ -106,23 +101,28 @@ class Ui_Frame(object):
 		self.line_14.setPalette(palette)
 		self.line_14.setFrameShape(QtGui.QFrame.HLine)
 		self.line_14.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_14.setObjectName(_fromUtf8("line_14"))
 
 		self.verticalLayout.addWidget(self.line_14)
 		self.horizontalLayout_46 = QtGui.QHBoxLayout()
+		self.horizontalLayout_46.setObjectName(_fromUtf8("horizontalLayout_46"))
 
 		self.field_limit_date_range_3 = QtGui.QCheckBox(Frame)
 		self.field_limit_date_range_3.setChecked(True)
+		self.field_limit_date_range_3.setObjectName(_fromUtf8("field_limit_date_range_3"))
 
 		self.horizontalLayout_46.addWidget(self.field_limit_date_range_3)
 		self.field_num_days_3 = QtGui.QSpinBox(Frame)
 		self.field_num_days_3.setEnabled(False)
 		self.field_num_days_3.setMinimum(1)
 		self.field_num_days_3.setMaximum(999)
-		self.field_num_days_3.setProperty(utf("value"), 7)
+		self.field_num_days_3.setProperty(_fromUtf8("value"), 7)
+		self.field_num_days_3.setObjectName(_fromUtf8("field_num_days_3"))
 
 		self.horizontalLayout_46.addWidget(self.field_num_days_3)
 		self.label_10 = QtGui.QLabel(Frame)
 		self.label_10.setEnabled(False)
+		self.label_10.setObjectName(_fromUtf8("label_10"))
 
 		self.horizontalLayout_46.addWidget(self.label_10)
 		self.verticalLayout.addLayout(self.horizontalLayout_46)
@@ -203,30 +203,36 @@ class Ui_Frame(object):
 		self.line_19.setPalette(palette)
 		self.line_19.setFrameShape(QtGui.QFrame.HLine)
 		self.line_19.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_19.setObjectName(_fromUtf8("line_19"))
 
 		self.verticalLayout.addWidget(self.line_19)
 		self.horizontalLayout_47 = QtGui.QHBoxLayout()
+		self.horizontalLayout_47.setObjectName(_fromUtf8("horizontalLayout_47"))
 
 		self.horizontalLayout_48 = QtGui.QHBoxLayout()
+		self.horizontalLayout_48.setObjectName(_fromUtf8("horizontalLayout_48"))
 
 		self.field_qube_status_blocked_2 = QtGui.QCheckBox(Frame)
 		self.field_qube_status_blocked_2.setMinimumSize(QtCore.QSize(77, 0))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(utf("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.field_qube_status_blocked_2.setIcon(icon)
 		self.field_qube_status_blocked_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_blocked_2.setChecked(True)
+		self.field_qube_status_blocked_2.setObjectName(_fromUtf8("field_qube_status_blocked_2"))
 
 		self.horizontalLayout_48.addWidget(self.field_qube_status_blocked_2)
 		self.horizontalLayout_47.addLayout(self.horizontalLayout_48)
 		self.horizontalLayout_49 = QtGui.QHBoxLayout()
+		self.horizontalLayout_49.setObjectName(_fromUtf8("horizontalLayout_49"))
 
 		self.field_qube_status_pending_2 = QtGui.QCheckBox(Frame)
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(utf("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.field_qube_status_pending_2.setIcon(icon1)
 		self.field_qube_status_pending_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_pending_2.setChecked(True)
+		self.field_qube_status_pending_2.setObjectName(_fromUtf8("field_qube_status_pending_2"))
 
 		self.horizontalLayout_49.addWidget(self.field_qube_status_pending_2)
 		self.horizontalLayout_47.addLayout(self.horizontalLayout_49)
@@ -234,25 +240,30 @@ class Ui_Frame(object):
 		self.horizontalLayout_47.addItem(spacerItem)
 		self.verticalLayout.addLayout(self.horizontalLayout_47)
 		self.horizontalLayout_50 = QtGui.QHBoxLayout()
+		self.horizontalLayout_50.setObjectName(_fromUtf8("horizontalLayout_50"))
 
 		self.horizontalLayout_51 = QtGui.QHBoxLayout()
+		self.horizontalLayout_51.setObjectName(_fromUtf8("horizontalLayout_51"))
 
 		self.field_qube_status_failed_2 = QtGui.QCheckBox(Frame)
 		self.field_qube_status_failed_2.setMinimumSize(QtCore.QSize(77, 0))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(utf("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.field_qube_status_failed_2.setIcon(icon2)
 		self.field_qube_status_failed_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_failed_2.setChecked(True)
+		self.field_qube_status_failed_2.setObjectName(_fromUtf8("field_qube_status_failed_2"))
 
 		self.horizontalLayout_51.addWidget(self.field_qube_status_failed_2)
 		self.horizontalLayout_50.addLayout(self.horizontalLayout_51)
 		self.horizontalLayout_52 = QtGui.QHBoxLayout()
+		self.horizontalLayout_52.setObjectName(_fromUtf8("horizontalLayout_52"))
 
 		self.field_qube_status_killed_2 = QtGui.QCheckBox(Frame)
 		self.field_qube_status_killed_2.setIcon(icon2)
 		self.field_qube_status_killed_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_killed_2.setChecked(True)
+		self.field_qube_status_killed_2.setObjectName(_fromUtf8("field_qube_status_killed_2"))
 
 		self.horizontalLayout_52.addWidget(self.field_qube_status_killed_2)
 		self.horizontalLayout_50.addLayout(self.horizontalLayout_52)
@@ -260,27 +271,32 @@ class Ui_Frame(object):
 		self.horizontalLayout_50.addItem(spacerItem1)
 		self.verticalLayout.addLayout(self.horizontalLayout_50)
 		self.horizontalLayout_53 = QtGui.QHBoxLayout()
+		self.horizontalLayout_53.setObjectName(_fromUtf8("horizontalLayout_53"))
 
 		self.horizontalLayout_54 = QtGui.QHBoxLayout()
+		self.horizontalLayout_54.setObjectName(_fromUtf8("horizontalLayout_54"))
 
 		self.field_qube_status_running_2 = QtGui.QCheckBox(Frame)
 		self.field_qube_status_running_2.setMinimumSize(QtCore.QSize(77, 0))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(utf("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.field_qube_status_running_2.setIcon(icon3)
 		self.field_qube_status_running_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_running_2.setChecked(True)
+		self.field_qube_status_running_2.setObjectName(_fromUtf8("field_qube_status_running_2"))
 
 		self.horizontalLayout_54.addWidget(self.field_qube_status_running_2)
 		self.horizontalLayout_53.addLayout(self.horizontalLayout_54)
 		self.horizontalLayout_55 = QtGui.QHBoxLayout()
+		self.horizontalLayout_55.setObjectName(_fromUtf8("horizontalLayout_55"))
 
 		self.field_qube_status_complete_2 = QtGui.QCheckBox(Frame)
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(utf("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.field_qube_status_complete_2.setIcon(icon4)
 		self.field_qube_status_complete_2.setIconSize(QtCore.QSize(12, 12))
 		self.field_qube_status_complete_2.setChecked(True)
+		self.field_qube_status_complete_2.setObjectName(_fromUtf8("field_qube_status_complete_2"))
 
 		self.horizontalLayout_55.addWidget(self.field_qube_status_complete_2)
 		self.horizontalLayout_53.addLayout(self.horizontalLayout_55)
@@ -364,65 +380,79 @@ class Ui_Frame(object):
 		self.line_20.setPalette(palette)
 		self.line_20.setFrameShape(QtGui.QFrame.HLine)
 		self.line_20.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_20.setObjectName(_fromUtf8("line_20"))
 
 		self.verticalLayout.addWidget(self.line_20)
 		self.horizontalLayout_56 = QtGui.QHBoxLayout()
+		self.horizontalLayout_56.setObjectName(_fromUtf8("horizontalLayout_56"))
 
 		self.field_type_nuke_3 = QtGui.QCheckBox(Frame)
 		self.field_type_nuke_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_nuke_3.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.field_type_nuke_3.setChecked(True)
+		self.field_type_nuke_3.setObjectName(_fromUtf8("field_type_nuke_3"))
 
 		self.horizontalLayout_56.addWidget(self.field_type_nuke_3)
 		self.field_type_nuke_denoise_3 = QtGui.QCheckBox(Frame)
 		self.field_type_nuke_denoise_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_nuke_denoise_3.setChecked(True)
+		self.field_type_nuke_denoise_3.setObjectName(_fromUtf8("field_type_nuke_denoise_3"))
 
 		self.horizontalLayout_56.addWidget(self.field_type_nuke_denoise_3)
 		self.verticalLayout.addLayout(self.horizontalLayout_56)
 		self.horizontalLayout_57 = QtGui.QHBoxLayout()
+		self.horizontalLayout_57.setObjectName(_fromUtf8("horizontalLayout_57"))
 
 		self.field_type_ass_3 = QtGui.QCheckBox(Frame)
 		self.field_type_ass_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_ass_3.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.field_type_ass_3.setChecked(True)
+		self.field_type_ass_3.setObjectName(_fromUtf8("field_type_ass_3"))
 
 		self.horizontalLayout_57.addWidget(self.field_type_ass_3)
 		self.field_type_arnold_3 = QtGui.QCheckBox(Frame)
 		self.field_type_arnold_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_arnold_3.setChecked(True)
+		self.field_type_arnold_3.setObjectName(_fromUtf8("field_type_arnold_3"))
 
 		self.horizontalLayout_57.addWidget(self.field_type_arnold_3)
 		self.verticalLayout.addLayout(self.horizontalLayout_57)
 		self.horizontalLayout_58 = QtGui.QHBoxLayout()
+		self.horizontalLayout_58.setObjectName(_fromUtf8("horizontalLayout_58"))
 
 		self.field_type_blast_jpg_3 = QtGui.QCheckBox(Frame)
 		self.field_type_blast_jpg_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_blast_jpg_3.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.field_type_blast_jpg_3.setChecked(True)
+		self.field_type_blast_jpg_3.setObjectName(_fromUtf8("field_type_blast_jpg_3"))
 
 		self.horizontalLayout_58.addWidget(self.field_type_blast_jpg_3)
 		self.field_type_blast_mov_3 = QtGui.QCheckBox(Frame)
 		self.field_type_blast_mov_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_blast_mov_3.setChecked(True)
+		self.field_type_blast_mov_3.setObjectName(_fromUtf8("field_type_blast_mov_3"))
 
 		self.horizontalLayout_58.addWidget(self.field_type_blast_mov_3)
 		self.verticalLayout.addLayout(self.horizontalLayout_58)
 		self.horizontalLayout_59 = QtGui.QHBoxLayout()
+		self.horizontalLayout_59.setObjectName(_fromUtf8("horizontalLayout_59"))
 
 		self.field_type_blast_rvio_3 = QtGui.QCheckBox(Frame)
 		self.field_type_blast_rvio_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_blast_rvio_3.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.field_type_blast_rvio_3.setChecked(True)
+		self.field_type_blast_rvio_3.setObjectName(_fromUtf8("field_type_blast_rvio_3"))
 
 		self.horizontalLayout_59.addWidget(self.field_type_blast_rvio_3)
 		self.field_type_blast_others_3 = QtGui.QCheckBox(Frame)
 		self.field_type_blast_others_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.field_type_blast_others_3.setChecked(True)
+		self.field_type_blast_others_3.setObjectName(_fromUtf8("field_type_blast_others_3"))
 
 		self.horizontalLayout_59.addWidget(self.field_type_blast_others_3)
 		self.verticalLayout.addLayout(self.horizontalLayout_59)
 		self.pushButton_2 = QtGui.QPushButton(Frame)
+		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
 
 		self.verticalLayout.addWidget(self.pushButton_2)
 

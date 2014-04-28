@@ -14,6 +14,37 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 DEBUG = register_logger(_LOGNAME).debug
 
+def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button=True):
+	tx, bg, br = '33', '155', '25'
+	tx, bg, br = '240', '55', '150'
+	if text:
+		if set_clear_filters_button:
+			set_clear_filters(sidebar, force_on=True)
+
+	else:
+		if set_clear_filters_button:
+			set_clear_filters(sidebar)
+
+def set_clear_filters(self, filters=None, force_on=False):
+	if force_on:
+		self.clear_filters_button.show()
+		return
+
+	filters = filters or self.get_filters('set_clear_filters')
+	user_limit = False
+	if filters['users'] and not filters['my_tasks']:
+		user_limit = True
+	if filters['default_projects']\
+       and not user_limit\
+       and not filters['asset_steps']\
+       and not filters['dates']\
+       and not filters['status']\
+       and not filters['status']\
+       and not filters['text_search']\
+       and not filters['step_asset']:
+		self.clear_filters_button.hide()
+	else:
+		self.clear_filters_button.show()
 
 def get_gui_values(self):
 	DEBUG('')
@@ -28,6 +59,7 @@ def get_gui_values(self):
 	              for x in self.boxes['project2'].get_selected()]
 	my_tasks_only = self.show_what.show_my_tasks.isChecked()
 
+	default_projects = projects == []
 	if not projects:
 		# If no projects are selected and Show My Tasks only is set, just pass
 		# whichever project are showing in the ProjectBox list, since they've been
@@ -41,6 +73,7 @@ def get_gui_values(self):
 	#my_tasks   = self.show_my_tasks.isChecked()
 
 	result = {kPROJECTS: projects,
+	          'default_projects': default_projects,
 	          kUSERS: users,
 	          'status':status,
 	          'text_search': '',
@@ -155,7 +188,8 @@ class BuildBoxQuery(object):
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
-		self.filters = get_filters('BuildBoxQuery (%s)'%self.what, self.parent_box, **gui_values)
+		self.filters = get_filters('BuildBoxQuery (%s)'%self.what,
+		                           self.parent_box, **gui_values)
 
 		if self.what=='status':
 			columns = [m.func.count(m.Task.status), m.Task.status]
@@ -183,13 +217,14 @@ class BuildBoxQuery(object):
 		            columns = columns,
 		            group_by = group_by,
 		            dates = self.filters.get('dates'),
+		            text_search = self.filters['text_search'],
 		            exclude_omitted = False)
 
 		#self.query_old = find_shots.find_tasks(**args)
 		self.query_new = api_task.find(**args)
 
 		if self._debug_printing:
-			self.query.print_(separator=None)
+			self.query_new.print_(separator=None)
 
 		self.records = self.query_new.extract()
 		#records2 = API_QUERY.extract()
@@ -234,6 +269,9 @@ class BuildBoxQuery(object):
 		if record['Task.status'] in (None, '', '-1'):
 			nada += record['count(Task.status)']
 		else:
+			if record['Task.status'] not in config_tasks.STATUSES:
+				print 'MEGA ERROR: Unknown Task status: %s' % record['Task.status']
+				return nada, entries
 			status = config_tasks.STATUSES[record['Task.status']]
 
 			entries.append({

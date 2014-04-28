@@ -52,6 +52,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self._rownum = rowNum
 		self._rowSourceData = rowSourceData
 		self._pixmaps = {}
+		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
 		                    CONFIG.missing_celldata_placeholder)
@@ -65,6 +66,8 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##			raise TypeError("row[%i]['%s'] is %s; expected number" \
 ##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
 
+##		if key != 'code':
+##			self._lazy = True
 		if not self._lazy:
 			self.set_data()
 
@@ -114,20 +117,35 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		return self.__dict__[key]
 
 
-	def inject(self, value, model, colorHighliht=True):
+	def inject(self, value, model, highlight=False):
 		#self.__debug('')
 		self.value = value
-		self.set_data()
-		self.highlightCell(model)
+		try:
+			self.set_data(value) # if is task, hack clean up
+		except:
+			self.set_data()
+		if highlight:
+			self.highlightCell(model)
 
+##	highlight_color = (91,131,177)
+##	highlight_color = (128,159,195)
+##	highlight_color = (76,120,171) # blue
+##	highlight_color = (113,154,93) # ligh green
+	highlight_color = (93,129,75)
 
-	def highlightCell(self, model, color=None, duration=1000):
-		self.foregroundColor = Color2((71,127,83))
+	def highlightCell(self, model, color=None, duration=500):
+		#self.foregroundColor = Color2((71,127,83))
+		# self.highlight_color = (99,64,75)
+		color = color or self.highlight_color
+		self.foregroundColor = Color2(color)
+		self.highlighted = True
+
 		model.layoutChanged.emit()
 		def restore_color():
 			self.foregroundColor = None
+			self.highlighted = False
 			model.layoutChanged.emit()
-		QtCore.QTimer.singleShot(1000, restore_color)
+		QtCore.QTimer.singleShot(duration, restore_color)
 
 
 	def set_data(self):
@@ -285,38 +303,49 @@ class DisplayData(QtCore.QObject):
 
 
 	def highlightRows(self, rows):
+		#return
 		self.__debug('')
 		def setHighlight(onOff):
+			highlighted = False
 			for row in rows:
 				# project creating passes lord knows what
 				# note passes indexes
-				if isinstance(row, QtCore.QModelIndex):
+				if isinstance(row, QtCore.QModelIndex) and row.isValid():
 					item = row.internalPointer()
 					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-						for cell in row.internalPointer().itemData:
+						#cell = row.internalPointer()
+						if not getattr(item, 'itemData', None):
+							print item, 'has no itemData'
+							continue
+						for cell in item.itemData:
 							if isinstance(cell, Cell):
 								if onOff:
+									highlighted = True
 									cell.foregroundColor = Color2((191,110,41))
 								else:
+									highlighted = True
 									cell.foregroundColor = None
 				else:
+					# project creating passes lord knows what
+					# note passes indexes
 					for item in row.values():
 						if isinstance(item, Cell):
 							if onOff:
 								item.foregroundColor = Color2((71,127,83))
 							else:
 								item.foregroundColor = None
-
-		try:
-			setHighlight(True)
-		except:
-			return
-		def restore_color():
-			setHighlight(False)
-			self.emitLayoutChanged.emit()
-			#if callable(callback):
-			#	callback()
-		QtCore.QTimer.singleShot(4000, restore_color)
+			return highlighted
+		#try:
+		highlighted = setHighlight(True)
+		#except:
+		#	return
+		if highlighted:
+			def restore_color():
+				setHighlight(False)
+				self.emitLayoutChanged.emit()
+				#if callable(callback):
+				#	callback()
+			QtCore.QTimer.singleShot(4000, restore_color)
 
 ##
 ##	def highlight(self, settings=None):
@@ -410,7 +439,7 @@ class DisplayData(QtCore.QObject):
 		for row in self.data:
 			yield row
 
-	"""
+
 	def find(self, key, value):
 		rows = []
 		for row in self.data:
@@ -423,8 +452,15 @@ class DisplayData(QtCore.QObject):
 		return rows
 
 
-	def find_one(self, key, value):
+	def find_one(self, key, value, errors='strict'):
 		rows = self.find(key, value)
-		if rows:
-			return rows[0]
-	"""
+		if len(rows) > 1:
+			if errors == 'strict':
+				raise Exception('Found %i rows matching criteria' % len(rows))
+			return None
+		if not rows:
+			if errors == 'strict':
+				raise Exception('Found no rows matching criteria')
+			return None
+
+		return rows[0]

@@ -4,6 +4,8 @@ import subprocess
 import pprint
 from qshot import Path
 from qshot.lib.dicts import sdict
+import qconfig.environment as qenv
+FFMPEG = qenv.getenv('ffmpeg') + '/bin/ffmpeg.exe'
 
 MEDIAINFO = r"S:\pipeline\programfiles\video\MediaInfo_CLI_0.7.67\MediaInfo.exe"
 # Failed to convert time to seconds/frames: 750ms
@@ -233,23 +235,23 @@ vals = {
 ##	return data
 
 
-def __video_thumbnail(video, imagePath=None, imageFileName=None,
+def video_thumbnail(video, imagePath=None, imageFileName=None,
 				   appendDate_created=False, appendDate_now=False,
 				   overwrite=False):
 	'''
 	Builds and executes ffmpeg command to make single png file from an avi or mov file.
 
-	:param video: ``path``
+	:param ``path`` video:
 	   Path to video file to extract thumbnail for.
-	:param imagePath: ``path``
+	:param ``path`` imagePath:
 	   Path to folder to save image in. Uses video file's folder if None (default).
-	:param imageFileName: ``str``
+	:param  ``str`` imageFileName:
 	   Name of image that will be generated. Uses video file's name if None (default).
-	:param appendDate_created: ``bool``
+	:param ``bool`` appendDate_created:
 	   Append video's creation date to image file name. Default False.
-	:param appendDate_now: ``bool``
+	:param ``bool`` appendDate_now:
 	   Append image creation date to image file name. Default False.
-	:param overwrite: ``bool``
+	:param ``bool`` overwrite:
 	   Overwrite existing image file. Default False. Note that when using video's
 	   creation date in file name and overwrite is False, this helps us only create
 	   thumbnails for videos that are newer than the existing thumbnails.
@@ -281,9 +283,9 @@ def __video_thumbnail(video, imagePath=None, imageFileName=None,
 	elif appendDate_now:
 		imageFileName = imageFileName.appendDate()
 
-	image = imagePath/imageFileName
+	image = Path(imagePath, imageFileName)
 
-	command = ' '.join((r'S:\scripts\tools\ffmpeg_2009-06-12--r19159.exe  ',
+	command = ' '.join((FFMPEG,
 						'-i "' + video + '"',   # input file
 						'-ss 00:00:01',         # framegrab time
 						'-vframes 1',           # no idea
@@ -291,7 +293,7 @@ def __video_thumbnail(video, imagePath=None, imageFileName=None,
 						'-an',                  # disable audio (ha ha)
 						'-f rawvideo',          # format
 						#'-s '+self.width+'x'+self.height+' ' # dimensions
-						'"%s"' % str(imagePath/imageFileName) # output file
+						'"%s"' % image # output file
 						))
 
 	'''
@@ -305,15 +307,10 @@ def __video_thumbnail(video, imagePath=None, imageFileName=None,
 		if overwrite:
 			image.remove()
 		else:
-			#prinxt 'skip', video
-			return {
-				'image': image,
-				'created': None,
-				'video': video,
-				'command': command
-			}
+			return image
 
 	# run command
+	print command
 	created = os.system(command)
 
 ##	if created==1: # failure
@@ -321,33 +318,31 @@ def __video_thumbnail(video, imagePath=None, imageFileName=None,
 ##	else:
 ##		created = True # system call 0/1
 
-	# if size of image is 0, this didnt go too well
-	if created==1 or image.size == 0:
-		#image.remove()
-		# HACKETY HACK
-		files = Path(video.parent, 'imseq/anim').files(pattern='*.png')
-		if files:
-			image = files[0]
-			created = 0
-		else:
-			return {'image': None, 'created': False, 'video': video,
-			        'corrupt': True, 'command': command}
-	return {
-		'image': image,
-		'created': True,
-		'video': video,
-		'command': command
-	}
+##	# if size of image is 0, this didnt go too well
+##	if created==1 or image.size == 0:
+##		#image.remove()
+##		# HACKETY HACK
+##		files = Path(video.parent, 'imseq/anim').files(pattern='*.png')
+##		if files:
+##			image = files[0]
+##			created = 0
+##		else:
+##			return {'image': None, 'created': False, 'video': video,
+##			        'corrupt': True, 'command': command}
+	return image
 
 assert bitrate_to_float(vals, 'a') == float(6.583)
 assert bitrate_to_float(vals, 'b') == float(22.9)
 assert bitrate_to_float(vals, 'c') == float(24.0)
 
 if __name__=='__main__':
-	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\entities\asset\page\ui\ivan_turnaround.mov")
-	print '-'*80
-	nf.pprint()
-	nf.keys()
-	pass
+	video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
+
+##if __name__=='__main__':
+##	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\entities\asset\page\ui\ivan_turnaround.mov")
+##	print '-'*80
+##	nf.pprint()
+##	nf.keys()
+##	pass
 
 #__video_thumbnail

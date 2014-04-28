@@ -94,9 +94,9 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.checkBox_vlc.clicked[bool].connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
 
 
-import qshot.entities.project.page.ui.project_toolbar_ui as project_toolbar_ui
-class FilterToolbar(QtGui.QScrollArea, project_toolbar_ui.Ui_ScrollArea):
-	def __init__(self, parent):
-		super(FilterToolbar, self).__init__(parent)
-		self.setupUi(self)
-		self.setMaximumHeight(45)
+##import qshot.entities.project.page.ui.project_toolbar_ui as project_toolbar_ui
+##class FilterToolbar(QtGui.QScrollArea, project_toolbar_ui.Ui_ScrollArea):
+##	def __init__(self, parent):
+##		super(FilterToolbar, self).__init__(parent)
+##		self.setupUi(self)
+##		self.setMaximumHeight(45)

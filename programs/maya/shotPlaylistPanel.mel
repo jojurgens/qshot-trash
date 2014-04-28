@@ -40,6 +40,14 @@ $gShotPlaylistShots = {};
 global string $gShotPlaylistShotWidgets;
 $gShotPlaylistShotWidgets = "";
 
+// set some requred attrs on all shot nodes
+python("shots = p.sequenceManager(listShots=True)\n"+
+"if shots:\n"+
+"    for s in shots:# s = shots[0]\n"+
+"        if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:\n"+
+"            s.addAttr('version', at='long', k=True, dv=1)");
+
+
 if (!`scriptedPanelType -exists shotPlaylistPanel`)
 //
 // If you change this, you must also change the one in
@@ -100,178 +108,9 @@ global proc initShotPlaylistPanel(string $panel)
 	rebuildShotPlaylist($panel);
 }
 
-/*proc buildShotScrollArea(string $scrollLayout)
-{
-	global string $gShotPlaylistShots[];
-	global string $gShotPlaylistShotWidgets;
 
-	string $keys[] = getPlaylistRowFormat();
-	int $numCols = size($keys)/2;
 
-	// Create the shot rows.
-	string $gShotPlaylistShotWidgets = `rowColumnLayout -numberOfColumns $numCols shotRows`;
-	int $i;
-	string $key;
-	int $width, $total = 0;
-	for ($i=0; $i<$numCols; $i++)
-	{
-		$width = $keys[$i * 2 + 1];
-		rowColumnLayout -e -columnWidth ($i+1) $width $gShotPlaylistShotWidgets;
-		$total = $total + $width;
-	}
-	rowColumnLayout -e -width $total $gShotPlaylistShotWidgets;
 
-	// Create the rows and columns.  For each shot in the sequence,
-	// Create a row using the set of keys as the format.  The shots
-	// are sorted by their sequence start times.
-	$gShotPlaylistShots = getPlaylistShotList();
-	sortShotlist($gShotPlaylistShots);
-	string $shot;
-	for ($shot in $gShotPlaylistShots)
-	{
-		string $widget, $cb, $cmd, $attr;
-		for ($i=0; $i<$numCols; $i++)
-		{
-			$key = $keys[$i * 2];
-			$width = $keys[$i * 2 + 1];
-
-			if ($key == "SHOTNAME")
-			{
-				$widget = `textField -width $width -aie true`;
-				textField -e -enterCommand ("setShotName " + $shot + " " + $widget)
-						  -text `shot -q -shotName $shot` $widget;
-				$attr 	= $shot + ".shotName";
-				$cb 	= "shotPlaylist" + $shot + "NameChanged";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetNameField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $attr $cb;
-			}
-			else if ($key == "START")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				floatField -e -changeCommand ("setShotStart " + $shot + " " + $widget)
-						-value `shot -q -st $shot` $widget;
-				$cb 	= "shotPlaylist" + $shot + "StartChanged";
-				$attr   = $shot + ".sf";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetStartField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $attr $cb;
-			}
-			else if ($key == "END")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				$attr   = $shot + ".ef";
-				floatField -e -changeCommand ("setShotEnd " + $shot + " " + $widget)
-						-value `shot -q -et $shot` $widget;
-				$cb 	= "shotPlaylist" + $shot + "EndChanged";
-				$attr   = $shot + ".ef";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetEndField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $attr $cb;
-			}
-			else if ($key == "LEN")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				$attr   = $shot + ".ef";
-				floatField -e -changeCommand ("setShotLen " + $shot + " " + $widget)
-						-value `shot -q -sd $shot` $widget;
-
-				// Register the callback function on both the start frame and end frame attributes.
-				$cb 	= "shotPlaylist" + $shot + "LenChanged";
-				$sattr  = $shot + ".sf";
-				$eattr  = $shot + ".ef";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetLenField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $sattr $cb;
-				scriptJob -parent $widget -attributeChange $eattr $cb;
-			}
-			else if ($key == "SEQSTART")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				floatField -e -changeCommand ("setShotSequenceStart " + $shot + " " + $widget)
-						-value `shot -q -sst $shot` $widget;
-				$cb 	= "shotPlaylist" + $shot + "SeqStartChanged";
-				$attr   = $shot + ".ssf";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetSeqStartField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $attr $cb;
-			}
-			else if ($key == "SEQEND")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				floatField -e -changeCommand ("setShotSequenceEnd " + $shot + " " + $widget)
-						-value `shot -q -set $shot` $widget;
-				$cb 	= "shotPlaylist" + $shot + "SeqEndChanged";
-				$attr   = $shot + ".se";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetSeqEndField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $attr $cb;
-			}
-			else if ($key == "SEQLEN")
-			{
-				$widget = `floatField -width $width -pre 1`;
-				floatField -e -changeCommand ("setShotSequenceLen " + $shot + " " + $widget)
-						-value `shot -q -sqd $shot` $widget;
-
-				// Register the callback function on both the sequence start frame, endFrame, scale,
-				// or hold attributes change.
-				$cb 	= "shotPlaylist" + $shot + "SeqLenChanged";
-				$ssattr = $shot + ".ssf";
-				$seattr = $shot + ".se";
-				$sattr  = $shot + ".s";
-				$prattr = $shot + ".prh";
-				$psattr = $shot + ".psh";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetSeqLenField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -attributeChange $ssattr $cb;
-				scriptJob -parent $widget -attributeChange $seattr $cb;
-				scriptJob -parent $widget -attributeChange $sattr $cb;
-				scriptJob -parent $widget -attributeChange $prattr $cb;
-				scriptJob -parent $widget -attributeChange $psattr $cb;
-			}
-			else if ($key == "CAMERA")
-			{
-				$widget = `optionMenu -width $width`;
-				shotPlaylistBuildCameraMenu($widget, $shot);
-				shotPlaylistSetCameraField($shot, $widget);
-				optionMenu -e -changeCommand ("shot -e -cc #1 " + $shot) $widget;
-				$cb 	= "shotPlaylist" + $shot + "CameraChanged";
-				$attr   = $shot + ".currentCamera";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetCameraField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -connectionChange $attr $cb;
-			}
-			if ($key == "CLIP")
-			{
-				$widget = `textField -width $width -aie true`;
-				textField -e -enterCommand ("setShotClip " + $shot + " " + $widget) $widget;
-				shotPlaylistSetClipField($shot, $widget);
-				$attr 	= $shot + ".clip";
-				$cb 	= "shotPlaylist" + $shot + "ClipChanged";
-				$cmd 	= "global proc " + $cb + "() " +
-					   	  "{ shotPlaylistSetClipField(\"" + $shot + "\", \"" + $widget + "\"); }";
-				eval($cmd);
-				scriptJob -parent $widget -connectionChange $attr $cb;
-			}
-			else if ($key == "SEPARATOR")
-			{
-				text -align "center" -width $width -label (uiRes("m_shotPlaylistPanel.kSPACE"));
-			}
-			else
-				createPlaylistCell($shot, $key, $gShotPlaylistShotWidgets);
-		}
-	}
-	setParent ..; // from shotRows
-}
-*/
 global proc addShotPlaylistPanel(string $panel)
 //
 // Description:
@@ -479,7 +318,8 @@ global proc deleteShotPlaylistPanel(string $panel)
 //
 {
 }
-
+/*
+2012
 global proc shotPlaylistBuildCameraMenu(string $optionMenu, string $shot)
 {
 	string $otherCameras[] = getAllCamerasExcept( getShotsCamera( $shot ) );
@@ -487,6 +327,17 @@ global proc shotPlaylistBuildCameraMenu(string $optionMenu, string $shot)
 	int $i;
 	for ($i=0; $i<size($otherCameras); $i++)
 		menuItem -label $otherCameras[$i];
+}
+*/
+
+// 2014
+global proc shotPlaylistBuildCameraMenu(string $optionMenu)
+{
+	string $allCameras[] = getCameraChoicesForShots();
+
+	int $i;
+	for ($i=0; $i<size($allCameras); $i++)
+		menuItem -label $allCameras[$i];
 }
 
 global proc rebuildShotPlaylist(string $panel){
@@ -633,6 +484,8 @@ global proc shotPlaylistSetClipField(string $shot, string $textField)
 	textField -e -text $img $textField;
 }
 
+/*
+2012
 global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
 {
 	string $cc = `shot -q -cc $shot`;
@@ -650,6 +503,17 @@ global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
 	}
 	else
 		optionMenu -e -value $cc $optionMenu;
+}
+*/
+
+// 2014
+global proc shotPlaylistSetCameraField(string $shot, string $optionMenu)
+{
+	string $cc = `shot -q -cc $shot`;
+	if ($cc == "")
+		return;
+
+	optionMenu -e -value $cc $optionMenu;
 }
 
 // ---------------------------------------------------------------------------
@@ -788,6 +652,7 @@ global proc string[] getPlaylistRowFormat()
 		"SEQEND", "80",
 		"SEPARATOR", "2",
 		"CAMERA", "200",
+		"VERSION", "50",
 		"SEPARATOR", "2",
 		"CLIP", "250"
 	};
@@ -866,7 +731,6 @@ global proc OVERRIDES___________________________(){
 python "import qshot.programs.maya.commands as qcm";
 python "import qshot.programs.maya.menus as qc_menus";
 python "import qshot.programs.maya.playlist as qplaylist";
-
 
 python "reload(qcm)";
 python "reload(qc_menus)";
@@ -1026,7 +890,8 @@ global proc buildShotScrollArea(string $scrollLayout)
 			else if ($key == "CAMERA")
 			{
 				$widget = `optionMenu -width $width`;
-				shotPlaylistBuildCameraMenu($widget, $shot);
+				// 2012 shotPlaylistBuildCameraMenu($widget, $shot);
+				shotPlaylistBuildCameraMenu($widget);
 				shotPlaylistSetCameraField($shot, $widget);
 				optionMenu -e -changeCommand ("shot -e -cc #1 " + $shot) $widget;
 				$cb 	= "shotPlaylist" + $shot + "CameraChanged";
@@ -1105,7 +970,6 @@ global proc setPlaybackRange( int $mode, string $editor )
 		setAttr ( getSequenceManager() + ".rangeMin") $min;
 		setAttr ( getSequenceManager() + ".rangeMax") $max;
 	}
-	print "JALLA BALLA KALLA";
 	python "qcm.playlistTimeChanged_callback()";
 }
 
@@ -1151,13 +1015,15 @@ global proc string[] getPlaylistRowFormat() // whatIs getPlaylistRowFormat
 			"SEPARATOR", "2",
 			"START", "50",
 			"END", "50",
-			"SECONDS", "50",
+			"SECONDS", "70",
 			"SEPARATOR", "2",
 			"SEQSTART", "50",
 			"SEQEND", "50",
 			"SEPARATOR", "2",
 			"CAMERA", "150",
-			"SEPARATOR", "2"
+			"SEPARATOR", "2",
+			"VERSION", "50"
+
 		};
 	}
 	//"CLIP", "250"
@@ -1190,6 +1056,8 @@ global proc createPlaylistColumnHeader(string $key, string $parent)
 			text -align "center" -font boldLabelFont -width 80 -label "Set Range";
 		if ($key == "SECONDS")
 			text -align "center" -font boldLabelFont -width 80 -label "Length";
+		if ($key == "VERSION")
+			text -align "left" -font boldLabelFont -width 80 -label "Version";
 }
 
 
@@ -1201,6 +1069,7 @@ global proc createPlaylistCell(string $shot, string $key, string $parent)
 //  widget is passed but is generally not needed.
 //
 {
+	//print ("createPlaylistCell (\""+$shot+"\", \""+$key+"\", \""+$parent+"\");");
 	int $junior = `optionVar -q qPlaylist_junior`;
 	int $width = 80;
 	string $shotName = `shot -q -shotName  $shot`;
@@ -1289,6 +1158,16 @@ global proc createPlaylistCell(string $shot, string $key, string $parent)
 			eval($cmd);
 			scriptJob -parent $widget -attributeChange $attr $cb;
 		}
+	}else if ($key == "VERSION"){
+		if($junior){ // help text
+			$widget = `iconTextButton -l $localEndTime -st textOnly -align "right" -c $seqTimeCommand`;
+			shotPopup($widget, $shot);
+		}else{
+
+			$widget = `intField -width $width -v 33`;
+			//print ($shot + ".version\n");
+			connectControl($widget, ($shot + ".version"));
+		}
 	}
 }
 
@@ -1319,7 +1198,6 @@ global proc createPlaylistMenus(string $parent)
 	python("qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
 }
 
-
 global proc string[] qPlaylistWindow(int $junior){
 	global int $gPlayListJunior;
 	$gPlayListJunior = $junior;
@@ -1344,6 +1222,9 @@ global proc string[] qPlaylistWindow(int $junior){
 	playlistTimeChangedCB();
 
 	window -e -resizeToFitChildren 1 $win;
+	scriptJob -e "SceneOpened" ("qPlaylistWindow("+$gPlayListJunior+")") -parent $win;
+	
+
 	showWindow;
 	return {$win, $playList_timeChangedSJ};
 }
@@ -1351,5 +1232,6 @@ global proc string[] qPlaylistWindow(int $junior){
 global proc playlistTimeChangedCB(){
 	python "qplaylist.playlistTimeChanged_callback()";
 }
-//qPlaylistWindow(1);
 
+
+// qPlaylistWindow(0);

@@ -17,7 +17,7 @@ try:
 except:
 	cmds = None
 	MAYA = False
-	import _dependencies._fake_pymel.pymel as _fake_pymel
+	import qshot.programs.maya._fake_pymel.pymel as _fake_pymel
 	pymel = _fake_pymel.ALL()
 	cmds = pymel
 
@@ -41,9 +41,7 @@ def refresh():
 
 
 class Clip(object):
-	log = qshot.config.log
-	log_indent = 4
-	logging = qshot.config.logging['fcp']
+	log = lambda *x: x
 
 	def __init__(self, start, end, clip_info, translator, overrides, isVideo, in_adjustment):
 		self._clip_info = clip_info
@@ -174,9 +172,10 @@ class Clip(object):
 
 class Importer(iex.Importer):
 
-	log = qshot.config.log
+	#log = qshot.config.log
+	log = lambda *x: x
 	log_indent = 3
-	logging = qshot.config.logging['fcp_main']
+	#logging = qshot.config.logging['fcp_main']
 
 	def __init__(self,
 	             maya=True,

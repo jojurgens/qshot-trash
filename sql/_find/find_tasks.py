@@ -112,7 +112,7 @@ def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 	_LOG.debug(h.unicode_hack(task_filters))
 ##	import qshot.sql._find.find_tasks as f
 ##	#prinxt 'reload qshot.sql._find.find_tasks'
-##	#reload(f)
+##	#re load(f)
 ##	#return f.find_shots_by_task(*args, **kwargs)
 ##	def find_shots_by_task(project, task_filters, shot_query=None, return_query=False):
 ##	#task_filters = cleanup_task_filters(task_filters)
@@ -154,7 +154,7 @@ def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 				group_of_clauses_except_user['conditions'].append(clause)
 		alias = aliased(m.Task)
 		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
-		shot_query = shot_query.join(alias, table.tasks).filter(ffilters)
+		shot_query = shot_query.join(alias, table.tasks).filter(ffilters) # what if we want left outer and stuff like that
 		if user_clause:
 			user_alias = aliased(m.User)
 			user_id = user_clause[2][0]['id']
@@ -197,7 +197,7 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 
 	if query is None:
 		query = m.Shot.query()
-		
+
 	task_query = ff.fancy_find(m.Task, task_filters)
 #	prinxt 'ff.fancy_find: ', sqh.print_query(task_query)
 

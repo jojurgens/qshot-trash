@@ -24,15 +24,15 @@ if qshot.config.SCHEME == 'white':
 	_dark, _light, _grid = 200,200,200
 
 	colors = {
-		'gridLines': [(1,1,1), (_grid,_grid,_grid)],
+		'gridLines': [(221,221,221), (_grid,_grid,_grid)],
 		'gradient1': [(1,1,1), (245,245,245)],
 		'gradient2': [(1,1,1), (22,88,111)],
 		'text':      [(1,1,1), (12,12,12)],
 		'hoverCells': [((_dark+2),(_dark+2),(_dark+2)), (255,1,1)],
-		'rowSelected': [(1,1,1), (205,212,233)],
-		'rowDark':  [(1,1,1), (240,240,240)],
-		'rowLight': [(1,1,1), (250,250,250)],
-		'rowHover': [(1,1,1), (215,231,195)]
+		'rowSelected': [(200,212,233), (205,212,233)],
+		'rowDark':  [(244,244,244), (222,1,1)],
+		'rowLight': [(250,250,250), (1,222,1)],
+		'rowHover': [(122,221,111), (1,1,222)]
 	}
 fancy_tooltip = False
 fancy_tooltip2 = False

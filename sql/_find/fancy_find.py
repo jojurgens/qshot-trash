@@ -56,15 +56,11 @@ def TEXT_SEARCH(self, entity_type, text):
 		q = q.filter(m.Task.code.like(text))
 
 	elif entity_type=='Shot':
-		#import
-		# ADDED AFTER API!!!
 		text = text.replace('*','%').replace('%%','%')
 		text = expand_shotname(text)
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
-
-		print 'TEXT SEARCH', text, (m.Shot.code.like(text))
-
+		# print 'TEXT SEARCH', text, (m.Shot.code.like(text))
 		q = q.filter(m.Shot.code.like(text))
 
 
@@ -118,6 +114,19 @@ def do_condition(E, condition):
 		field, comparison , value = condition
 
 		field = getattr(E, field)
+
+		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
+		# april 2014 Assetfile, move to api
+		if str(field.property.columns[0].type) == 'DATETIME':
+			# temp Assetfile: only search by full date
+			date = str(value) # for printing
+			a = ' 00:00:00'
+			b = ' 23:59:99'
+			if comparison in ('>=', 'larger_or_equal'):
+				clause =  field >= (date+a)
+				return clause
+			else:
+				raise NotImplementedError('fancy date find')
 
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):

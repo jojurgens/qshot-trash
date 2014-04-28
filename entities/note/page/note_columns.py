@@ -5,7 +5,8 @@ import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
 import qshot.qgrid.columns
-import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
+import qshot.entities.qgrid
+import qshot.entities.task.page.task_columns as task_columns
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
@@ -106,7 +107,7 @@ class EntityColumn(qshot.qgrid.columns.Column): # same'ish as TaskCodeColumn
 	    'editable': False,
 	    'nicename': 'Entity',
 	    'cellClass': EntityCell,
-	    'cellDelegateClass': task_cell.IconTextDelegate,
+	    'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 	    #'cellContextMenu': None
 	}
 
@@ -114,7 +115,8 @@ class EntityColumn(qshot.qgrid.columns.Column): # same'ish as TaskCodeColumn
 
 class ColumnConfig(object):
 
-	def __init__(self, projectname='', junior=False, **swallow):
+	def _config(self, junior=False):
+
 		if isinstance(junior, list):
 			forceShow = junior
 			junior = True
@@ -124,36 +126,42 @@ class ColumnConfig(object):
 		def showHide(code):
 			return junior and code not in forceShow
 
-		_columns_config = [
-			('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
+		return [
+		    ('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',          'id',     False,   {'hidden': not IS_DEV}),
 
-			('type',          '',          'str',    edit,    {'cellClass': NoteIconCell,
-		                                                       'cellDelegateClass': task_cell.IconTextDelegate}),
+			('type',          '',          'str',    False,    {'cellClass': NoteIconCell,
+		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
 		    ('projectname',   'Project',   'str',    False,   {'hidden':showHide('projectname')}),
 
-			('link_code',     'Entity',    'str',    edit,    {'hidden':showHide('link_code'),
+			('link_code',     'Entity',    'str',    False,    {'hidden':showHide('link_code'),
 		                                                       'cellClass': EntityCell,
-		                                                       'cellDelegateClass': task_cell.IconTextDelegate}),
-			('assets',     '',    'str',    edit,    {'hidden':True}),
-			('shots',      '',    'str',    edit,    {'hidden':True}),
-			('tasks',      '',    'str',    edit,    {'hidden':True}),
+		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+			('assets',     '',    'str',    False,    {'hidden':True}),
+			('shots',      '',    'str',    False,    {'hidden':True}),
+			('tasks',      '',    'str',    False,    {'hidden':True}),
 
-		    task_cell.TaskStepColumn(width=(60,20)[junior]),
+		    task_columns.TaskStepColumn(width=(60,20)[junior]),
 
-			('status',        '',          'str',    edit,    {'hidden': True,
-		                                                       'cellClass': NoteIconCell,
-		                                                       'cellDelegateClass': task_cell.IconTextDelegate}),
+			('status',        '',          'str',    False,    {'hidden': False,
+		                                                        'cellClass': NoteIconCell,
+		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
+			('closed',        '',          'bool',    False,    {'hidden': True}),
 
 			('created_at',    'Date',      'str',    False,    {}),
-			#('status',        'S',         'str',   edit,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': task_cell.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
+			#('status',        'S',         'str',   False,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
 			('author',        '',          'str',    False,    {}),
-			('to',            '',          'str',    False,    {}),
+			#('to',            '',          'str',    False,    {}),
 			('reply_count',   'Replies',   'int',    False,    {'hidden': showHide('replies')}),
-			('subject',       '',          'str',    edit,    {}),
+			('subject',       '',          'str',    False,    {}),
 			('content',       '',          'str',    False,    {'hidden':showHide('content')})]
+
+
+	def __init__(self, projectname='', junior=False, **swallow):
+
+		_columns_config = self._config(junior)
 
 
 		_widths = {'author': 57,
@@ -168,7 +176,7 @@ class ColumnConfig(object):
 	               'status': 20,
 	               'step': 60,
 	               'subject': 135,
-	               'type': 20}
+	               'type': 30}
 		if junior:
 			_widths.update({
 			    'created_at': 45,

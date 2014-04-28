@@ -17,8 +17,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 def _on_show_contextmenu(page, menu):
+	print "page.widget.signal_go_to_project.emit(lambda x, y: GOGOGO(page, x['sourcedata']))"
 	# called from entities.project.page.project_page.Page._on_show_contextmenu
-	menu.signal_go_to_project.connect(lambda x, y: GOGOGO(page, x['sourcedata'], y))
+	#menu.signal_go_to_project.connect(lambda x, y: GOGOGO(page, x['sourcedata'], y))
+	#page.widget.signal_go_to_project.emit(lambda x, y: GOGOGO(page, x['sourcedata']))
 
 def GOGOGO(page, x, set_page):
 	page.widget.signal_go_to_project.emit(x, set_page)

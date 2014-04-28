@@ -255,7 +255,7 @@ class Ui_ScrollArea(object):
 		self.verticalLayout = QtGui.QVBoxLayout(self.frame_edit_note)
 		self.verticalLayout.setSpacing(5)
 		self.verticalLayout.setMargin(5)
-		self.f_subject = PlainTextEdit(self.frame_edit_note)
+		self.f_subject = QtGui.QPlainTextEdit(self.frame_edit_note)
 		self.f_subject.setMaximumSize(QtCore.QSize(16777215, 25))
 
 		font = QtGui.QFont()

@@ -22,7 +22,7 @@ from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
-from qshot.qgrid._dependencies.window3 import MainWindow
+from qshot.qt.window import MainWindow
 import qshot.qt.icons as qicons
 import qshot.qgrid.delegates
 import qshot.qgrid.view
@@ -37,7 +37,7 @@ import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
-RELOAD = False
+RELOAD = True#'jj' in __file__
 
 from qshot import loggers
 LOG_ALL = True
@@ -137,11 +137,14 @@ class ExportMovieWindow(MainWindow):
 		         imseqs = None,
 		         dark = True,
 		         standalone = True,
+	             project_root = '',
 	             config_global = None,
+	             junior = False,
 	             #junior = False,
 	             #splashscreen = None,
 
 	             allow_drop = True,
+	             hide_widgets = None,
 	             # override defaults/saved settings
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
@@ -155,7 +158,10 @@ class ExportMovieWindow(MainWindow):
 		    }
 		self.args = {
 		    'output': output,
-		    'allow_drop': allow_drop
+		    'allow_drop': allow_drop,
+		    'project_root': project_root,
+		    'hide_widgets': hide_widgets or [],
+		    'junior': junior
 		}
 
 		# BUILD
@@ -246,8 +252,9 @@ class ExportMovieWindow(MainWindow):
 
 		if self.standalone:
 			self.gui.field_output_default.setDisabled(True)
-			self.gui.field_output_dailies.setDisabled(True)
-			self.gui.field_output_common.setChecked(True)
+			#self.gui.field_output_common.setChecked(True)
+			if not self.args['project_root']:
+				self.gui.field_output_dailies.setDisabled(True)
 
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup("MainWindow")
@@ -271,6 +278,19 @@ class ExportMovieWindow(MainWindow):
 		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
 			butt.setEnabled(len(self.data())>0)
+
+		if self.args['hide_widgets']:
+			for name in self.args['hide_widgets']:
+				getattr(self.gui, name).hide()
+		if self.args['junior']:
+			for name in  ['groupBox_outputSeqShot', 'groupBox_sequenceOutput']:
+				getattr(self.gui, name).hide()
+			for k in self.CONTROLLER.COLUMNS.getColumnNames():
+				if k not in ('thumbnail', 'name', 'image_sequence', 'output_dir', 'output_name'):
+					self.CONTROLLER.gridView.hideColumn(k)
+
+		if self.getValue('single_file'):
+			self.gui.groupBox_sequenceOutput.setEnabled(True)
 
 ##		if BUGGY:
 ##			icon = QtGui.QIcon(Path(__file__).parent / 'ui/buggy_logo.png')
@@ -384,8 +404,8 @@ class ExportMovieWindow(MainWindow):
 			cell = item.cell(index)
 			if not cell._columnConfig.editable:
 				self.play(True)
-		else:
-			self.play(True)
+##		else:
+##			self.play(True)
 
 	def keyPressEvent(self, event):
 		self.__debug('')
@@ -625,8 +645,7 @@ class ExportMovieWindow(MainWindow):
 			return
 		args = self.get_args()
 
-		if RELOAD:
-			reload(output_paths)
+		if RELOAD: reload(output_paths)
 
 		kwargs.update({'shots': self.shots})
 		kwargs.update({'projectname': self.projectname})
@@ -654,7 +673,8 @@ class ExportMovieWindow(MainWindow):
 			# replace frame numbers in imseq path with hash
 			#if '#' not in s['image_sequence'] and
 			if '%' not in s['image_sequence'] and not s.get('movie'):
-				raise ValueError('imags_sequence paths must use % format')
+				s['image_sequence'] = Path(s['image_sequence']).splitnum('%s', join=True)
+				#raise ValueError('imags_sequence paths must use % format')
 				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
 
 ##			# some kind of hack used when drag'n dropping imseqs from file system
@@ -673,7 +693,7 @@ class ExportMovieWindow(MainWindow):
 			pp=Path(pth)
 			pp.name
 			pth = (pth, pth[:-1])[pth[-1] == '/'] # stupid os.path.basename
-			self.shots[0]['output_name'] = Path(pth).name.str + '.mov'
+			self.shots[0]['output_name'] = Path(pth).name + '.mov'
 
 		#if self.DRAG_AND_DROP"
 		self._fix_name_clashes(x)
@@ -724,6 +744,7 @@ class ExportMovieWindow(MainWindow):
 
 	def _fix_name_clashes(self, x):
 		# todo: output_paths.output_name doesnt work properly - N:\solan\asset\element
+		return
 		output_names = {}
 		for s in self.shots:
 			output_names.setdefault(s['output_name'], [])
@@ -785,10 +806,6 @@ class ExportMovieWindow(MainWindow):
 		             batch_done_callback = self.on_batch_done
 		             )
 
-		if self.getValue('submit_qube'):
-			self._setup_progressbar(len(shots))
-
-		reload(export)
 		shotdata = []
 		for s in shots:
 			entry = {} #  'audio_offset_seconds',
@@ -796,6 +813,9 @@ class ExportMovieWindow(MainWindow):
 			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
 				entry[k] = s.get(k)
 			shotdata.append(entry)
+
+		if self.getValue('submit_qube'):
+			self._setup_progressbar(len(shotdata))
 
 		self.exporter = export.ExportMovies_Qt(self.gui.centralwidget, shotdata, **ARGS)
 		if self.getValue('submit_qube'):
@@ -846,10 +866,15 @@ class ExportMovieWindow(MainWindow):
 			#if name in ('selected_shots',):
 			#	continue
 			#widget = self.getWidget(name)
+
 			if name.startswith('output') and self.args['output']:
 				continue
-			value = self.get_qsetting(name, default, datatype)
+			if name in self.settings_override:
+				value = self.settings_override[name]
+			else:
+				value = self.get_qsetting(name, default, datatype)
 			self.setValue(name, value)
+
 		if self.args['output']:
 			self.setValue('output_'+self.args['output'], True)
 
@@ -871,6 +896,8 @@ class ExportMovieWindow(MainWindow):
 
 	def settings_save(self):
 		self.__debug('')
+		if self.args['junior']:
+			return
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults. don't save prefs if thats the
@@ -969,7 +996,15 @@ class ExportMovieWindow(MainWindow):
 			columnConfig = COLUMNS)
 		controller = qshot.qgrid.controller.Controller(**args)
 		controller.views.setAcceptDrops(True)
+
+		controller.signal_modelDataEdited.connect(self._on_data_changed)
 		return controller
+
+	def _on_data_changed(self, column, rowdata, value, bugfixwhore):
+		sourcedata = dict((s['image_sequence'], s) for s in self.shots)
+		path = rowdata['image_sequence']
+		#if path in sourcedata:
+		sourcedata[path][column.code] = value
 
 	# --------------------------------------------------------------------------
 
@@ -1014,8 +1049,6 @@ class ExportMovieWindow(MainWindow):
 		if rvpush_operation == 'new':
 			playback['rvpush_tag'] = str(randint(1000,9999))
 
-		if CONFIG.reload_rv: reload(rv)
-		reload(rv)
 		RV = rv.Rv(shotdata,
 		           rvpush_operation=rvpush_operation,
 		           rvpush_tag=playback['rvpush_tag'],
@@ -1207,6 +1240,10 @@ class Model(qshot.qgrid.model.TreeModel):
 ##			return super(Model, self).data(index, role)
 ##		return (CONFIG.namedColors['lightGray'], CONFIG.namedColors['darkGray'])[dark]
 
+	_dupe_file_warning = ('A file with the same name already exists.\n'
+	                      'It was created on %s\n\n'
+	                      'It will be overwritten unless you move it, or double\n'
+	                      'click this cell to change the output name')
 
 	def setData(self, index, newValue, role):
 		if not str(newValue).endswith('.mov') and not str(newValue).endswith('.mp4'):
@@ -1220,12 +1257,22 @@ class Model(qshot.qgrid.model.TreeModel):
 
 		if outputpath.exists():
 			output_name = treeItem.get('output_name')
+			date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
 			output_name.update({
 				'value_display': '<font color=red>%s</font>' % output_name['value'],
-				'tooltip': ('A file with the same name already exists.\n'
-						    'It was created on %s\n'
-						    'It will be overwritten unless you move it.')\
-				% outputpath.created().format('%A, %B %d, %Y, %H:%M')})
+				'tooltip': self._dupe_file_warning % date})
+
+	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
+		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow)
+		outputpath = Path(rowData['output_dir']['value'],
+		                  rowData['output_name']['value'])
+
+		if outputpath.exists():
+			date = outputpath.created().format('%A, %B %d, %Y, %H:%M')
+			rowData['output_name'].update({
+			    'value_display': '<font color=red>%s</font>' % rowData['output_name']['value'],
+				'tooltip': self._dupe_file_warning % date})
+
 
 
 
@@ -1308,9 +1355,11 @@ def main(splashscreen=None):
 from qshot.sql.model import Shot
 
 if __name__=='__main__':
-	shots = Shot.find(Shot.projectname=='rulletrappen', joinedload=['versions'])
+	shots = Shot.find(Shot.projectname=='knutsen', joinedload=['versions'])
 	cutlist = []
 	for shot in shots:
+		if not shot.versions:
+			continue
 		V = shot.versions[0]
 		cut = {
 		    #'shot': {
@@ -1320,14 +1369,16 @@ if __name__=='__main__':
 		    'edit_out':     shot.edit_out,
 		    'cut_in':       shot.cut_in,
 		    'cut_out':      shot.cut_out,
-		    'duration':     shot.cut_duration,
+		    'cut_duration':     shot.cut_duration,
 		    'thumbnail':    shot.thumbnail,#['thumbnail_path'],
 		    'image_sequence': V.pathXX(),
+		    'entity_type':  'Shot',
 		    #'image_sequence_info': shot.data.image_sequence_info,
 		    'seqname':      shot.seqname,
 		    'projectname':  'rulletrappen',
-		    'step':         V.step,
+		    #'step':         V.step,
 		    'name':         shot.code,
+		    'code':         shot.code,
 		    # 'imseq_age': shot.image_sequence.modified_age,
 		    #'movie': shot.movie,
 		    #'movie_age': shot.movie.modified_age

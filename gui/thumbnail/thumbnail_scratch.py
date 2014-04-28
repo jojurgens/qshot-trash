@@ -222,11 +222,10 @@ def refresh_thumbnails(SELF, entities, fit=None):
 					fit = '16:9'
 			#source = thumbnail
 
-		import qshot.gui.thumbnail.thumbnail as tits
-		print 'reload tits'
-		reload(tits)
+		import qshot.gui.thumbnail.thumbnail as thumbnail
+		reload(thumbnail)
 
-		tits.save_thumbnail(SELF,
+		thumbnail.save_thumbnail(SELF,
 		                    entity_type = ent['entity_type'],
 		                    id = ent['id'],
 		                    source = source,

@@ -89,7 +89,7 @@ class ScribbleArea(QtGui.QWidget):
 
 ##	def openImage(self, fileName, refresh=False):
 ##		import qshot.qt.scribble_scratch as scratch
-##		reload(scratch)
+##		reloax(scratch)
 ##		scratch.openImage(self, fileName, refresh=False)
 
 	def openImage(self, fileName, refresh=False):
@@ -320,7 +320,7 @@ class ToolBar(QtGui.QWidget):
 		self.gui.save.clicked[bool].connect(lambda: self.signal_saveFile.emit())
 		#self.gui.clear.clicked[bool].connect(lambda: self.signal_clearImage.emit())
 		self.gui.revert.clicked[bool].connect(lambda: self.signal_revertImage.emit())
-		
+
 		self.onChecked(DEFAULT_COLOR)
 
 	def onChecked(self, which):

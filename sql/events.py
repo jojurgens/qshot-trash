@@ -45,6 +45,9 @@ import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
 
 NO_EVENTS = False
+PRINT_EVENTS = False
+COUNT_NOTES = False
+
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
@@ -116,6 +119,13 @@ def before_update(mapper, connection, instance):
 	if hasattr(instance, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(instance)
 
+	if COUNT_NOTES:
+		if hasattr(instance, '__BEFORE_UPDATE__'):
+			#for func, args in instance.__BEFORE_UPDATE__:
+			func, args = instance.__BEFORE_UPDATE__
+			func(*args)
+			del(instance.__BEFORE_UPDATE__)
+
 	instance.updated_at = dt.datetime.now()
 
 
@@ -135,8 +145,7 @@ def before_insert(mapper, connection, target):
 	broken up into individual (and more poorly performing) event->persist->event
 	steps.
 	"""
-	if NO_EVENTS:
-		return
+
 	if isinstance(target, EventLog):
 		return
 
@@ -172,13 +181,13 @@ def before_insert(mapper, connection, target):
 	   and target._force_project:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 	#if target.__tablename__=='Task' and
-	event = eventlog_entry(target, None, 'create', None, None)
+
+	if not NO_EVENTS:
+		event = eventlog_entry(target, None, 'create', None, None)
 
 
 def set(target, new_value, old_value, initiator):
 	import qshot.sql.model as m
-	if NO_EVENTS:
-		return new_value
 
 	if isinstance(initiator, str):
 		key = initiator
@@ -201,8 +210,14 @@ def set(target, new_value, old_value, initiator):
 			# dont store events when just setting defaults
 			return new_value
 
-	if new_value=='':
-		new_value = None
+	if new_value in (None, ''):
+		if target.__tablename__=='Task':
+			if key in ('usernames', 'status'):
+				new_value = ''
+			else:
+				new_value = None
+		else:
+			new_value = None
 
 	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
@@ -212,19 +227,33 @@ def set(target, new_value, old_value, initiator):
 	if isinstance(new_value, str):
 		new_value = unicode(new_value, 'latin1')
 
+	if COUNT_NOTES:
+		if target.__tablename__ == 'Note'\
+		   and key in ('closed','type'):
+			for t in target.tasks:
+				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
+
+##		import qshot.sql.maintenance as maintenance
+##		if target.tasks:
+##			#maintenance.task_set_note_count(target.tasks, commit=False)
+
 	if old_value == new_value: # todo: possile mismatches with datetime ma register a new event even if that is not the case
 		# dont generate event when value hasnt changed
 		# todo: set obj.changed
 		return new_value
 
-	event = eventlog_entry(target, key, 'update', old_value, new_value)
-	try:
-		print event.description
-	except:
-		try:
-			print event.description.encode('utf8')
-		except:
-			pass
+
+	if not NO_EVENTS:
+		event = eventlog_entry(target, key, 'update', old_value, new_value)
+		if PRINT_EVENTS:
+			try:
+				print event.description
+			except:
+				try:
+					print event.description.encode('utf8')
+				except:
+					pass
+
 	return new_value
 
 
@@ -296,10 +325,20 @@ def after_commit(session):
 
 	for event in pending_events['set_one2many']:
 		#entity = event.ENTITY
-		event.description = event.description \
-		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		#if not event.entity_id:
-		#	if entity:
+		if 'unlinked' in event.description:
+			# 3014-03-30 changed events on remove o2m
+			event.description = event.description \
+				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
+			#print event.description
+			if not event.ENTITY:
+				# extra trouble with shot.scene = None - but only on Shot side
+				#print 'old child is entity (%s)' % event.OLD_CHILD
+				event.ENTITY = event.OLD_CHILD
+
+		else:
+			event.description = event.description \
+				% {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
+
 		event.entity_id = event.ENTITY.id
 		event.entity_name = event.ENTITY.code
 		if hasattr(event.ENTITY, 'projectname'):
@@ -426,8 +465,14 @@ class ChildrenAttributeExtension(AttributeExtension):
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
+		hello = []
 		if NO_EVENTS:
 			return child
+
+		if child == oldchild:
+			# nothing changed, so no event
+			return child
+
 		parent = state.obj()
 		#prinxt 'append %s.%s = %s' % (child, initiator.key, parent)
 
@@ -441,11 +486,13 @@ class ChildrenAttributeExtension(AttributeExtension):
 						    "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s unlinked %%(child)s.%(back_populates)s "
 						    "from %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
+			hello.append(1)
 		else:
 			description1 = (u"%(username)s linked %%(parent)s.%(key)s "
 						    "to %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
+			hello.append(2)
 		#prinxt description
 		args1 = dict(
 
@@ -467,11 +514,29 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		args2 = args1.copy()
 		if not child:
-			child = oldchild
+			# 3014-03-30 changed events on remove o2m
+			if oldchild:
+				tablename = oldchild.__tablename__
+			else:
+				# this is turning into more trouble than it's worth, man
+				tablename = 'WHATEVER'
+##			if 'Scene' in str(oldchild):
+##				hello.append(3)
+##			else:
+##				#child = oldchild
+##				# 3014-03-30 changed events on remove o2m
+##				# why in heaven's name would i do this? Ned to test; just solve
+##				# that scene issue now. Maybe juste because of getting tablename?
+##				print 'fluffy bunny event'
+##				hello.append(4)
+		else:
+			tablename = child.__tablename__
+			hello.append(5)
+
 		args2.update({
 		    #'ENTITY': child,
 			#'entity_id': child.id,
-			'entity_type': child.__tablename__,
+			'entity_type': tablename,
 			#'entity_name': child.code,
 			'description': description2,
 			#'projectname': getattr(child, 'projectname', None),
@@ -484,12 +549,39 @@ class ChildrenAttributeExtension(AttributeExtension):
 		event1.ENTITY = parent
 		event1.PARENT_ENTITY = parent
 		event1.CHILD_ENTITY = child
-		event1.hello = '32rqq'
+		event1.OLD_CHILD = oldchild
+		event1.HELLO = hello
 
 		event2.ENTITY = child
 		event2.PARENT_ENTITY = parent
 		event2.CHILD_ENTITY = child
-		event2.hello = '2e1ew'
+		event2.OLD_CHILD = oldchild
+		event2.HELLO = hello
+
+
+		"""
+		event1.ENTITY = parent
+		event1.PARENT_ENTITY = parent
+		event1.EVENT = 1
+		event1.HELLO = hello
+
+		event2.PARENT_ENTITY = parent
+		event2.EVENT = 2
+		event2.HELLO = hello
+
+
+		if child:
+			event1.ENTITY = child
+			event1.CHILD_ENTITY = child
+			event2.CHILD_ENTITY = child
+			hello.append(6)
+		else:
+			# removal has been done
+			event2.ENTITY = oldchild
+			event1.CHILD_ENTITY = oldchild
+			event2.CHILD_ENTITY = oldchild
+			hello.append(7)
+		"""
 
 		EventLog.session.add_all([event1, event2])
 

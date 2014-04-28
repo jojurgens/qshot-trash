@@ -4,7 +4,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh
-import qshot.qgrid._dependencies.darkscheme as darkscheme
+import qshot.config as QCONFIG
 #from _import_modules import *
 #import _import_modules as fitte
 
@@ -22,18 +22,7 @@ _view_IcOnS = {
 }
 for k,v in _view_IcOnS.items():
 	_view_IcOnS[k] = qicons.Icon(v)
-
-##def sig_restoreDefaultsAction(menu, callback):
-##	action = menu.action_sig_restoreDefaultsAction = QtGui.QAction(menu)
-##	action.setText("Restore Defaults")
-##	action.triggered[bool].connect(lambda c: callback.emit())
-##	menu.addAction(action)
-##
-##	icon = QtGui.QIcon()
-##	icon.addPixmap(QtGui.QPixmap(
-##        "S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png"),
-##        QtGui.QIcon.Normal, QtGui.QIcon.Off)
-##	action.setIcon(icon)
+	
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
@@ -92,8 +81,6 @@ class ViewMenu(BaseMenu):
 		self.VIEW = view
 		self.COLUMNS = columns
 		self.gridConfig = gridConfig
-
-
 
 	def emit_signal(self, what, *args):
 		self.__debug('emit %s%s' % (what, args))
@@ -221,22 +208,39 @@ class ViewMenu(BaseMenu):
 
 
 		self.addSeparator()
-		if columnConfig.get('datatype') in ('task','task2'):
+		#if columnConfig.get('datatype') in ('task','task2'):
+		TASK_DISPLAY_MENU = False
+		if TASK_DISPLAY_MENU:
 			menu = QtGui.QMenu(self)
+			menu.setTearOffEnabled(True)
 			self.addAction(menu.menuAction())
 			cmd = self.set_task_display_option
-			menu.setTitle("Task Display Options")
+			menu.setTitle("Display Options")
+			makeAction(menu, 'Show All Tasks',   lambda: cmd('show_all_tasks'))
+			menu.addSeparator()
 			makeAction(menu, 'Show Assigned Waiting',   lambda: cmd('show_assigned_waiting'))
 			makeAction(menu, 'Show Unassigned Waiting', lambda: cmd('show_unassigned_waiting'))
 			makeAction(menu, 'Show Assigned Omit',      lambda: cmd('show_assigned_omit'))
 			makeAction(menu, 'Show Unassigned Omitted', lambda: cmd('show_unassigned_omit'))
 			makeAction(menu, 'Limit to Time Range',     lambda: cmd('show_time_range'))
 
+			if QCONFIG.debug['show_menu_labels']:
+				makeAction(menu, 'm-7132')
+		else:
+			if any([c.datatype=='task' for c in self.VIEW.columns()]):
+				makeAction(self, 'Show All Tasks',
+				           lambda: self.set_task_display_option('show_all_tasks'))#icon=qicons.shotgun.Task
+
+		if QCONFIG.debug['show_menu_labels']:
+			makeAction(self, 'm-7133')
+
 
 	def set_task_display_option(self, what):
 		# This doesnt belong here at all if we're supposed to write kosher
 		# object oriented coe. But let's just get it done, m'kay?
 		import qshot.entities.task.page.task_cell as task_cell
+		if what == 'show_all_tasks':
+			task_cell.SHOW_ALL_TASKS = not task_cell.SHOW_ALL_TASKS
 		if what == 'show_assigned_waiting':
 			task_cell.SHOW_ASSIGNED_WAITING = not task_cell.SHOW_ASSIGNED_WAITING
 		if what == 'show_unassigned_waiting':
@@ -247,6 +251,7 @@ class ViewMenu(BaseMenu):
 			task_cell.SHOW_UNASSIGNED_OMIT = not task_cell.SHOW_UNASSIGNED_OMIT
 		if what == 'show_time_range':
 			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
+		self.VIEW.model().layoutChanged.emit()
 
 
 	def columnsMenu(self):
@@ -270,41 +275,6 @@ class ViewMenu(BaseMenu):
 		icon = qicons.icon(_icons+"grouping-dark.png")
 		menu.setIcon(icon)
 		return menu
-
-
-##class ColumnVisibility_Grouping_basemenu(BaseMenu):
-##	#changed = QtCore.pyqtSignal(str)
-##	sig_restoreDefaults = QtCore.pyqtSignal()
-##	#viewMenuItemClicked = QtCore.pyqtSignal(str)
-##
-##	def __init__(self, parent, columns, title='', showRestoreAction=True):
-##		QtGui.QMenu.__init__(self, parent)
-##
-##		self.columns = columns
-##
-##		if title:
-##			self.setTitle(title)
-##
-##	def addItems(self):
-##		self.aboutToShow.connect(self.onShow)
-##
-##		columns = self.columns.getColumns(hidden=True)
-##		#sorted(self.columns.getColumns(hidden=True),
-##		#                 key=lambda col: col['code'])
-##
-##		for col in columns:
-##			if col.get('private'):
-##				continue
-##
-##			action = QtGui.QAction(self)
-##			action.triggered[bool].connect(
-##			    lambda c, n=col['code']: self.viewMenuItemClicked.emit(str(n)))
-##			action.setText(col['nicename'])
-##			action.setCheckable(True)
-##			if col.get('headerIcon') is not None:
-##				action.setIcon(QtGui.QIcon(col['headerIcon']))
-##			self.addAction(action)
-##			self.actions[col['code']] = action
 
 
 class ColumnsMenu(BaseMenu):
@@ -334,18 +304,6 @@ class ColumnsMenu(BaseMenu):
 
 		columns = self.columns.getColumns(hidden=True)
 
-		def on_action(*x):
-			x
-##		action = QtGui.QAction(self)
-##		action.triggered[bool].connect(on_action)
-##		action.setText('action bool')
-##		self.addAction(action)
-##
-##		action = QtGui.QAction(self)
-##		action.triggered[bool].connect(on_action)
-##		action.setText('action')
-##		self.addAction(action)
-
 		for col in columns:
 			if col.get('private'):
 				continue
@@ -359,6 +317,9 @@ class ColumnsMenu(BaseMenu):
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
 			self.addAction(action)
 			self.actions[col['code']] = action
+
+		if QCONFIG.debug['show_menu_labels']:
+			self.addAction('m-7133')
 
 	def onShow(self):
 		self.__debug('')
@@ -396,9 +357,7 @@ class GroupingMenu(BaseMenu):
 			self.addSeparator()
 
 		self.aboutToShow.connect(self.onShow)
-
-		#columns = sorted(self.columns.getColumns(hidden=True),
-		#                 key=lambda col: col['code'])
+		
 		columns = self.columns.getColumns(hidden=True)
 		taskColumns = []
 
@@ -437,6 +396,9 @@ class GroupingMenu(BaseMenu):
 					self.addAction(action)
 					self.actions[col['code']] = action
 				self.addSeparator()
+
+		if QCONFIG.debug['show_menu_labels']:
+			self.addAction('m-7132')
 
 
 	def onShow(self):

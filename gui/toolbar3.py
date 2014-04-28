@@ -7,7 +7,6 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.config2 as config2
 
-
 button_stylesheet = '''
         QPushButton:pressed {
             background-color: #3c3c3c;
@@ -311,7 +310,7 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 	    ' border-right: 1px solid transparent; '
 	    ' border-radius:0px;}'))
 	buttons['setView_grid'].setChecked(True)
-	print 'BUTTON DONE'
+
 	buttong = QtGui.QButtonGroup(slef)
 	for i, butt in enumerate(
 	    ['setView_grid', 'setviewLayout_box', 'setView_cards']):
@@ -321,20 +320,37 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 		    '',
 		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
 
-		buttons[butt].setStyleSheet("""
-QPushButton {
-     border: 1px solid rgb(50,50,50);
-	 %s
-	 min-width: 30px;
-	 min-height: 18px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-		                    stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
- }
+		if CONFIG.SCHEME == 'white':
+			buttons[butt].setStyleSheet("""
+			QPushButton {
+			     border: 1px solid rgb(150,150,150);
+			     %s
+			     min-width: 30px;
+			     min-height: 18px;
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
+			 }
 
-   QPushButton:checked {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
- }""" % radius)
+			   QPushButton:checked {
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
+			 }""" % radius)
+		else:
+			buttons[butt].setStyleSheet("""
+			QPushButton {
+			     border: 1px solid rgb(50,50,50);
+			     %s
+			     min-width: 30px;
+			     min-height: 18px;
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
+			 }
+
+			   QPushButton:checked {
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
+			 }""" % radius)
+
 	return buttons
 
 
@@ -411,35 +427,58 @@ class PlaybackOptions(QtGui.QMenu):
 				action_group.addAction(action)
 			self.addAction(action)
 			action.setEnabled(enabled)
+			return action
 
 
 ##		add_action('Play Fullscreen', 'fullscreen', None,
 ##		           lambda x: self.set_rv_option('fullscreen', x),
-##		           enabled=False)
+##		           enabled=True)
+		# audio
 		add_action('Load Audio', 'audio', None,
 		           lambda x: self.set_rv_option('audio', x))
 		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
 		self.addSeparator()
+
+		# proxy
 		add_action('Use Proxy (jpg/png)',   'proxy', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'proxy'),
 		           checked=self.config_global['playback']['format']!='fullres')
 
+		# fullres
 		add_action('Use Fullres (exr/dpx)', 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
 		           checked=self.config_global['playback']['format']=='fullres')
 		self.addSeparator()
 
+		# rvpush_new
 		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
 		           lambda x: self.set_rv_option('rvpush', ''))
 
+		# rvpush_replace
 		add_action('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
 		           lambda x: self.set_rv_option('rvpush', 'set'))
 
+		# rvpush_merge
 		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
 		           lambda x: self.set_rv_option('rvpush', 'merge'))
+		self.addSeparator()
+
+		# quicktime_in_rv
+		quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
+		                       lambda x: self.set_rv_option('quicktime_in_rv', x))
+		quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
+
+		# session_beta
+		quicktime = add_action('Fancy Playback Beta', 'session_beta', None,
+		                       lambda x: self.set_rv_option('session_beta', x))
+		quicktime.setChecked(self.config_global['playback']['session_beta'])
+
 
 		if self.parent().config_page['projectname']=='rulletrappen':
 			self._RULLETRAPPEN_play_movie()
+
+		if CONFIG.debug['show_menu_labels']:
+			qth.makeAction(self, 'm-2232')
 
 	def set_audio_offset(self, *x):
 		import qshot.gui.misc as misc
@@ -473,7 +512,7 @@ class PlaybackOptions(QtGui.QMenu):
 
 ##	def update(self):
 ##		import qshot.gui.toolbar_scratch as scratch
-##		reload(scratch)
+##		reloax(scratch)
 ##		scratch.update(self)
 	def update(self):
 		options = self.config_global['playback']
@@ -481,17 +520,18 @@ class PlaybackOptions(QtGui.QMenu):
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
 		self.actions['audio'].setChecked(options['audio'])
-		if options['audio']:
-			self.actions['rvpush_new'].setChecked(True)
-			self.actions['rvpush_replace'].setDisabled(True)
-			self.actions['rvpush_merge'].setDisabled(True)
-			self.set_rv_option('rvpush', '', blockSignals=True)
-		else:
-			self.actions['rvpush_replace'].setEnabled(True)
-			self.actions['rvpush_merge'].setEnabled(True)
-			self.actions['rvpush_new'].setChecked(options['rvpush']=='')
-			self.actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-			self.actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+		self.actions['audio'].setDisabled(options['rvpush']=='merge')
+##		if options['audio']:
+##			self.actions['rvpush_new'].setChecked(True)
+##			self.actions['rvpush_replace'].setDisabled(True)
+##			self.actions['rvpush_merge'].setDisabled(True)
+##			self.set_rv_option('rvpush', '', blockSignals=True)
+##		else:
+##			self.actions['rvpush_replace'].setEnabled(True)
+##			self.actions['rvpush_merge'].setEnabled(True)
+##			self.actions['rvpush_new'].setChecked(options['rvpush']=='')
+##			self.actions['rvpush_replace'].setChecked(options['rvpush']=='set')
+##			self.actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
 
 		self.actions['proxy'].setChecked(options['format']!='fullres')
 		self.actions['fullres'].setChecked(options['format']=='fullres')

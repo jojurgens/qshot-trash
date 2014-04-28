@@ -2,9 +2,8 @@
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, ProjectStatusColumn
 
-_LOGNAME = 'qshot.entities.project.page.project_page'
+_LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 IS_DEV = 'jj' in __file__

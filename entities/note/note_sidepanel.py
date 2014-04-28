@@ -1,5 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
@@ -17,31 +18,61 @@ _LOGNAME = get_logname(__file__)
 
 RELOAD = CONFIG.debug['reload_notes']
 
+class Splitarooni(QtGui.QSplitter):
+	def createHandle(self):
+		class SplitterHandle(QtGui.QSplitterHandle):
+			def __init__(self, orientation,  parent):
+				super(SplitterHandle, self).__init__(orientation, parent)
+				palette = self.palette()
+				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+				self.setPalette(palette)
+		return SplitterHandle(self.orientation(), self)
+
 
 class NoteWidget(QtGui.QWidget):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
+	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
 	__critical = register_logger(_LOGNAME+'.NoteWidget').critical
+
+	signal_note_saved = QtCore.pyqtSignal(list, str)
+	signal_note_closed = QtCore.pyqtSignal(list, str)
+	signal_note_opened = QtCore.pyqtSignal(list, str)
+
+	def showEvent(self, event):
+		super(NoteWidget, self).showEvent(event)
 
 	def __init__(self, parent, config_page, DEMO=False):
 		super(NoteWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
 		CONFIG._set_tooltip(self, 'NOteWidget:9329')
+		self.move(1000,100)
 
 		self.state = ''
 		self.DEMO = DEMO
 
 		self.config_page = config_page
 
+		self.main_layout__yes_seriously = QtGui.QVBoxLayout()
+		self.setLayout(self.main_layout__yes_seriously)
+
+		self.note_edit_0_frame = QtGui.QFrame(self)
+		#self.note_edit_0_frame.setContentsMargins(220, 0, 10, 20)# ltrb
+
 		self.main_layout = QtGui.QVBoxLayout()
-		self.setLayout(self.main_layout)
 		self.main_layout.setContentsMargins(6, 0, 0, 0)# ltrb
+		self.note_edit_0_frame.setLayout(self.main_layout)
 
 		self._build_header()
+		self.edit_area = None
 
+		tm = time.time()
+		self.build()
+
+	def build(self):
 		#if page_module
 		self._build_grid()
-		self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
+		#self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
 
 		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
 		self.show_closed_notes_checkBox.clicked[bool].connect(self._show_hide_closed_notes)
@@ -52,22 +83,38 @@ class NoteWidget(QtGui.QWidget):
 		self.edit_area = self.box = self._build_editbox()
 		self.edit_area.hide()
 
-
 		self.main_layout.addWidget(self.edit_area)
 
 		self.spacerWidget = QtGui.QWidget()
 		layout = QtGui.QVBoxLayout()
 		self.spacerWidget.setLayout(layout)
 		self.spacerItem = QtGui.QSpacerItem(1, 1,
-		                               QtGui.QSizePolicy.Expanding,
-		                               QtGui.QSizePolicy.Expanding)
+				                            QtGui.QSizePolicy.Expanding,
+				                            QtGui.QSizePolicy.Expanding)
 		layout.addItem(self.spacerItem)
 		self.main_layout.addWidget(self.spacerWidget)
+
+		self.splitter = Splitarooni(self)
+		self.splitter.GRID = self.GRID.CONTROLLER.gridView
+		self.splitter.setOrientation(QtCore.Qt.Vertical)
+		QtGui
+		self.main_layout__yes_seriously.addWidget(self.splitter)
+
+		self.splitter.addWidget(self.GRID.CONTROLLER.gridView)
+		self.splitter.addWidget(self.note_edit_0_frame)
+		self.splitter.setStretchFactor(1,100)
+
+		S = self.splitter
+##		policy = S.sizePolicy();
+##		policy.setHorizontalStretch(stretch);
+##		policy.setVerticalStretch(stretch);
+##		widget->setSizePolicy(policy);
+
 		self._add_bottom_shit()
 
 
 
-##		reload(sidepanel_scratch)
+##		reloax(sidepanel_scratch)
 ##		sidepanel_scratch.PANEL_setup_hotkeys(self)
 
 
@@ -94,44 +141,48 @@ class NoteWidget(QtGui.QWidget):
 ##	        #'fiskeFett': 38383
 ##	    })
 		args = dict(DADDY = self,
-		            parent_widget  = self,
-		            page_type      = 'Note',
-		            projectname    = 'bolla',
-		            name           = 'TaskNotes',
-		            app_id         = self.config_page['app_id'],
-		            gridConfig     = {
-		                'showGridLines': False,
-		                'fiskeFett': 38383,
-		                'junior': True}
-		            )
+				    parent_widget  = self,
+				    page_type      = 'Note',
+				    projectname    = 'bolla',
+				    name           = 'TaskNotes',
+				    app_id         = self.config_page['app_id'],
+				    gridConfig     = {
+				        'showGridLines': False,
+				        'fiskeFett': 38383,
+				        'junior': True}
+				    )
 		self.GRID = NoteGrid(**args)
 		self.GRID.HACK_SHOW_CLOSED_NOTES = False
 
 		def on_load_callback(closed_notes_count):
 			self.show_closed_notes_checkBox.setText(
-		        'Show %i closed notes' % closed_notes_count)
+				'Show %i closed notes' % closed_notes_count)
 		self.GRID.HACK_ON_LOAD_CALLBACK = on_load_callback
 
 		self.GRID.add_view()
-		self.GRID.CONTROLLER.gridView.setFixedHeight(250)
+		#self.GRID.CONTROLLER.gridView.setFixedHeight(250)
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
-		    QtGui.QAbstractItemView.SingleSelection)
+			QtGui.QAbstractItemView.SingleSelection)
 
+		#if CONFIG.EMIT_DATA:
 		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
-		                                        self._after_parent_grid_selection_changed)
+			self._after_parent_grid_selection_changed)
+		#else:
+		#self.GRID.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
+		#                                self._after_parent_grid_selection_changed)
 
 
 	def _build_open_close_buttons(self):
 		title_layout = QtGui.QHBoxLayout(self)
 		spacer = QtGui.QSpacerItem(1, 1,
-			                           QtGui.QSizePolicy.Expanding,
-			                           QtGui.QSizePolicy.Fixed)
+				                   QtGui.QSizePolicy.Expanding,
+				                   QtGui.QSizePolicy.Fixed)
 		title_layout.addItem(spacer)
 
 		for label, name, callback in [
-	            ('Reopen Note', 'reopen_note', self.open_note),
-	            ('Close Note', 'close_note', self.close_note),
-	            ('Add Note', 'add_note', self.add_note)]:
+			('Reopen Note', 'reopen_note', self.open_note),
+			('Close Note', 'close_note', self.close_note),
+			('Add Note', 'add_note', self.add_note)]:
 			button = QtGui.QPushButton(label)
 			button.setFixedHeight(26)
 			button.setStyleSheet("""QPushButton {\n     border: 1px solid rgb(54,54,54);\n     border-radius: 6px;\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));\n     min-width: 80px;\n }\n\n QPushButton:pressed {\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));\n }\n/*\n QPushButton:flat {\n     border: none;  no border for a flat push button \n }\n*/\n QPushButton:default {\n     border-color: navy; /* make the default button prominent */\n }""")
@@ -142,8 +193,8 @@ class NoteWidget(QtGui.QWidget):
 			setattr(self, 'button_'+name, button)
 			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-		self.main_layout.addLayout(title_layout)
 
+		self.main_layout.addLayout(title_layout)
 
 	def _build_editbox(self):
 		self.__debug('')
@@ -155,15 +206,31 @@ class NoteWidget(QtGui.QWidget):
 		box.signal_request_reload.connect(self.reload)
 		return box
 
+##		box.signal_note_saved.connect(lambda: self.emit_signal(self.signal_note_saved))
+##		box.signal_note_closed.connect(lambda: self.emit_signal(self.signal_note_closed))
+##		box.signal_note_opened.connect(lambda: self.emit_signal(self.signal_note_opened))
+##		box.signal_reply_saved.connect(lambda: self.emit_signal(self._on_reply_saved))
+##		return box
+##
+##	def emit_signal(self, signal, *args):
+##		signal.emit(*args)
+
+##	def _on_editArea_request_parentgrid_reload(self, note_id):
+##		self.__signal('')
+##		self.self.reload()
+##		self.signal_request_parentgrid_reload.emit()
 
 	def resizeEvent(self, event):
 		self.__debug('')
 		super(NoteWidget, self).resizeEvent(event)
-		self.edit_area.gui.f_content.fitHeight()
+		if self.edit_area:
+			self.edit_area.gui.f_content.fitHeight()
+
 
 	def _on_hotkey_pressed(self, hotkey):
 		if RELOAD: reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL_on_hotkey_pressed(self, hotkey)
+
 
 	def _after_parent_grid_selection_changed(self, view, rows):
 		self.__debug('')
@@ -173,18 +240,26 @@ class NoteWidget(QtGui.QWidget):
 
 	def add_note(self):
 		self.__debug('')
-		#sidepanel_scratch.add_note(self)
+		if self.config_page['page_type']=='Note':
+			QtGui.QMessageBox.critical(self, 'Error',
+						               ('Notes cannot be added from the main Note page, because \n'
+						                'they have to connected to a Shot, Asset, Task etc.\n\n'
+						                'Please go to the page for the item you want to add a Note to,\n'
+						                'and do it there'),
+						               QtGui.QMessageBox.Ok)
+			return
+
 		if not self.linked_entity:
 			typ = self.config_page['page_type'].lower()
 			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
 			QtGui.QMessageBox.critical(self, "Nothing selected",
-			        'Please select %s %s before creating a note' % (a_an, typ),
-			        QtGui.QMessageBox.Ok)
+						               'Please select %s %s before creating a note' % (a_an, typ),
+						               QtGui.QMessageBox.Ok)
 			return
 
 		self.title_label.setText(
-	    "Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
-	                                  self.linked_entity['code']))
+			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
+				                          self.linked_entity['code']))
 
 		if RELOAD: reload(sidepanel_scratch)
 
@@ -196,6 +271,7 @@ class NoteWidget(QtGui.QWidget):
 
 		self.edit_area.add_note()
 
+
 	def close_note(self):
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL_close_note(self)
@@ -206,7 +282,7 @@ class NoteWidget(QtGui.QWidget):
 		sidepanel_scratch.PANEL_open_note(self)
 
 
-	def reload(self, current_note_id=None):
+	def reload(self, current_note_id=None, caller_=''):
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch.reload_all(self, current_note_id)
 
@@ -241,42 +317,62 @@ class NoteWidget(QtGui.QWidget):
 		self.edit_area.gui.f_note_id.setText("?")
 
 
-	def _set_button_visibility(self, what, creating=False, editing=False):
-		reload(sidepanel_scratch)
-		sidepanel_scratch.PANEL_set_button_visibility(self, 'close/reopen')
-
+	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
+		#re load(sidepanel_scratch)
+		#sidepanel_scratch.PANEL__set_close_reopen_button_visibility
+		if not self.box._note_values:
+			self.button_close_note.setVisible(False)
+			self.button_reopen_note.setVisible(False)
+		else:
+			closed = self.box._note_values['closed'] or False
+			self.button_close_note.setVisible(not closed)
+			self.button_reopen_note.setVisible(closed)
 
 	def _show_hide_closed_notes(self, on_off):
 		if RELOAD:reload(sidepanel_scratch)
 		sidepanel_scratch.PANEL_show_hide_closed_notes(self, on_off)
 
 
+	def _set_show_closed_notes_visibility(self, on_off):
+		if self.config_page['page_type']=='Note':
+			on_off = False
+		self.show_closed_notes_checkBox.setVisible(on_off)
+
+	def _on_reply_saved(self, note_id, reply_id, caller_=''):
+		self.reload(note_id, caller_='signal_reply_saved')
+		#self._after_parent_grid_selection_changed()
+
+
 
 
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
-	def load(self, notes, select_row=True):
+
+	def load_notes(self, notes, select_row=True):
 		self.__debug('')
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
+	def load(self, notes, select_row=True):
+		print 'Decrepated: NoteGrid.load'
+		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 
 if __name__=='__main__':
 	import datetime
 	config_page = {'app_id': ('qScripts', 'qShot_2.0beta 1.7_sss'),
-	               'auto_load': True,
-	               ## 'classes2': {'Columns': <class 'qshot.qgrid.columns.ColumnList'>,
-	               ##              'Data': <class 'qshot.qgrid.data.DisplayData'>,
-	               ##              'GridContextMenuX': <class 'qshot.gui.menus.ViewContextMenu'>,
-	               ##              'GridContextMenuX_module': <module 'qshot.gui.menus' from 'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\gui\menus.pyc'>,
-	               ##              'Model': <class 'qshot.qgrid.model.TreeModel'>,
-	               ##              'View': <class 'qshot.qgrid.view.TreeView'>,
-	               ##              'fistFUCK': 123},
-	               #'config overrides hello': 'C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/task/page\\task_page.pyc',
-	               #'config_global': {"_parent": <__main__.QshotWindow object at 0x0559E780>,"initial_project": {u'code': u'big_buck_bunny', u'retired': False, u'path_thumbnail_source': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'year': 2010, u'updated_at': datetime.datetime(2013, 11, 29, 17, 40, 55), u'updated_by_str': u'jo', u'sg': 98, u'project_type': u'Commercial', u'pitch': False, u'id': 98, u'_thumbnail_decoded': {u'thumbnail_sizes': [(320, 180)], u'thumbnail_origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'thumbnail_source_date': None, u'thumbnail_source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'filmstrip': {}, u'thumbnail_source_filesize': None, u'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'thumbnail_date': u'2013-07-01 16:53:13', u'thumbnail': {u'origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'sizes': [(320, 180)], u'source_filesize': None, u'source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'source_date': None, u'date': u'2013-07-01 16:53:13', u'path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'source_dimensions': None}, u'thumbnail_source_dimensions': None}, u'entity_type': u'Project', u'agency': u'Blender Foundation', u'due': None, u'crew_director': None, u'fps': 25, u'shortname': u'bbb', u'project_id': None, u'start_date': None, u'online_verified': False, u'status': u'Test', u'due_date': None, u'description': u'Used for testing, dont touch', u'path_online': u'S:/pipeline/qshot_test_projects/big_buck_bunny/output', u'technique': u'3d', u'path_thumbnail': u'S:/pipeline/qshot_storage//thumbnails/Project/98/thumbnail_%i.jpg|320', u'crew_production_manager': None, u'updated_by_id': None, u'timetracker_id': None, u'ID': {u'code': u'big_buck_bunny', u'type': u'Project', u'id': 98}, u'tag_str': u'', u'created_by_str': u'Shotgun/Jo Jurgens', u'name': u'Big Buck Bunny', u'path_root': u'S:/pipeline/qshot_test_projects/big_buck_bunny', u'created_at': datetime.datetime(2010, 10, 29, 18, 18, 21), u'thumbnail': {u'thumbnail_sizes': [(320, 180)], u'thumbnail_origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'thumbnail_source_date': None, u'thumbnail_source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'filmstrip': {}, u'thumbnail_source_filesize': None, u'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'thumbnail_date': u'2013-07-01 16:53:13', u'thumbnail': {u'origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'sizes': [(320, 180)], u'source_filesize': None, u'source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'source_date': None, u'date': u'2013-07-01 16:53:13', u'path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'source_dimensions': None}, u'thumbnail_source_dimensions': None}, u'crew_art_director': None, u'client': u'python testing', u'created_by_id': None, u'resolution': None, u'path_movie': u'S:/pipeline/qshot_test_projects/big_buck_bunny/movies/BigBuckBunny_640x360.avi'},"_saved_settings": {u'widgets': {u'rulletrappen-Shot/SubTabs/VersionTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x01\xdc\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/SubTabs/VersionTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Shot/SubTabs/VersionTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x01\xfd\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Project/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xa6\x00\x00\x01!\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc5\x00\x00\x019\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'knutsen-Asset/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x02\xd4\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'knutsen-Asset/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xbe\x00\x00\x03Q\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x01\xfa\x00\x00\x00\xd8\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Asset/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\xb6\x00\x00\x02\xdf\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x04\xa8\x00\x00\x00\x00\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Task/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xba\x00\x00\x00\xbd\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x00\xd1\x00\x00\x03Z\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Asset/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa2\x00\x00\x01\x1f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x02\x8e\x00\x00\x01\x18\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\x06\x00\x00\x03[\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02Z\x00\x00\x011\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'knutsen-Asset/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Project/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xaa\x00\x00\x01;\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 1}, u'knutsen-Asset/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03/\x00\x00\x01;\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'Project/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\x1a\x00\x00\x03e\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02O\x00\x00\x01`\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa6\x00\x00\x02\xd6\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01:\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'knutsen-Asset/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03/\x00\x00\x02\xd6\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01<\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Asset/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04$\x00\x00\x03Z\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x03p\x00\x00\x01V\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SubTabs/VersionTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Project/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xaa\x00\x00\x03\\\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01<\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'knutsen-Asset/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03+\x00\x00\x01!\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Task/SubTabs/VersionTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\xff\xff\xff\xff\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x00\xef\x00\x00\x03O\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'knutsen-Asset/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'knutsen-Asset/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\xb6\x00\x00\x02\xdf\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x031\x00\x00\x01w\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xbe\x00\x00\x00\xd7\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'rulletrappen-Shot/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc1\x00\x00\x01\x1f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Asset/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa6\x00\x00\x019\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'rulletrappen-Asset/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x02\xd4\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x84\x00\x00\x01\x0f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Task/SubTabs/VersionTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\xff\xff\xff\xff\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Shot/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x03P\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Shot/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc5\x00\x00\x03R\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01:\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}}, u'initial_project': {u'code': u'big_buck_bunny', u'retired': False, u'path_thumbnail_source': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'year': 2010, u'updated_at': datetime.datetime(2013, 11, 29, 17, 40, 55), u'updated_by_str': u'jo', u'sg': 98, u'project_type': u'Commercial', u'pitch': False, u'id': 98, u'_thumbnail_decoded': {u'thumbnail_sizes': [(320, 180)], u'thumbnail_origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'thumbnail_source_date': None, u'thumbnail_source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'filmstrip': {}, u'thumbnail_source_filesize': None, u'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'thumbnail_date': u'2013-07-01 16:53:13', u'thumbnail': {u'origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'sizes': [(320, 180)], u'source_filesize': None, u'source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'source_date': None, u'date': u'2013-07-01 16:53:13', u'path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'source_dimensions': None}, u'thumbnail_source_dimensions': None}, u'entity_type': u'Project', u'agency': u'Blender Foundation', u'due': None, u'crew_director': None, u'fps': 25, u'shortname': u'bbb', u'project_id': None, u'start_date': None, u'online_verified': False, u'status': u'Test', u'due_date': None, u'description': u'Used for testing, dont touch', u'path_online': u'S:/pipeline/qshot_test_projects/big_buck_bunny/output', u'technique': u'3d', u'path_thumbnail': u'S:/pipeline/qshot_storage//thumbnails/Project/98/thumbnail_%i.jpg|320', u'crew_production_manager': None, u'updated_by_id': None, u'timetracker_id': None, u'ID': {u'code': u'big_buck_bunny', u'type': u'Project', u'id': 98}, u'tag_str': u'', u'created_by_str': u'Shotgun/Jo Jurgens', u'name': u'Big Buck Bunny', u'path_root': u'S:/pipeline/qshot_test_projects/big_buck_bunny', u'created_at': datetime.datetime(2010, 10, 29, 18, 18, 21), u'thumbnail': {u'thumbnail_sizes': [(320, 180)], u'thumbnail_origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'thumbnail_source_date': None, u'thumbnail_source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'filmstrip': {}, u'thumbnail_source_filesize': None, u'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'thumbnail_date': u'2013-07-01 16:53:13', u'thumbnail': {u'origin': u'N:/python_test_projects/big_buck_bunny/output/08_a-team/001/ANIM/002/anim0015.png', u'sizes': [(320, 180)], u'source_filesize': None, u'source': u'S:/pipeline/qshot_storage/thumbnail_source/Project/98/anim0015.png', u'source_date': None, u'date': u'2013-07-01 16:53:13', u'path': u'S:/pipeline/qshot_storage/thumbnails/Project/98/thumbnail_%i.jpg', u'source_dimensions': None}, u'thumbnail_source_dimensions': None}, u'crew_art_director': None, u'client': u'python testing', u'created_by_id': None, u'resolution': None, u'path_movie': u'S:/pipeline/qshot_test_projects/big_buck_bunny/movies/BigBuckBunny_640x360.avi'}, u'initial_page': u'Task', u'playback': {u'audio_offset': 0, u'fullscreen': False, u'rvpush': u'set', u'audio': True, u'format': u'proxy'}, u'main_window': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x01-\x00\x00\x00b\x00\x00\x06h\x00\x00\x04=\x00\x00\x01-\x00\x00\x00b\x00\x00\x06h\x00\x00\x04=\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x01\xfd\x00\x00\x00\x00\x00\x00\x05<\x00\x00\x03\xc8\x00\x00\x00\x04\x00\x00\x00\x04\x00\x00\x00\x08\x00\x00\x00\x08\xfc\x00\x00\x00\x00')}},"main_window": {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x01-\x00\x00\x00b\x00\x00\x06h\x00\x00\x04=\x00\x00\x01-\x00\x00\x00b\x00\x00\x06h\x00\x00\x04=\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x01\xfd\x00\x00\x00\x00\x00\x00\x05<\x00\x00\x03\xc8\x00\x00\x00\x04\x00\x00\x00\x04\x00\x00\x00\x08\x00\x00\x00\x08\xfc\x00\x00\x00\x00')},"widgets": {u'rulletrappen-Shot/SubTabs/VersionTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x01\xdc\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/SubTabs/VersionTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Shot/SubTabs/VersionTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x01\xfd\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Project/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xa6\x00\x00\x01!\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc5\x00\x00\x019\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'knutsen-Asset/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x02\xd4\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'knutsen-Asset/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xbe\x00\x00\x03Q\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x01\xfa\x00\x00\x00\xd8\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Asset/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\xb6\x00\x00\x02\xdf\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x04\xa8\x00\x00\x00\x00\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Task/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xba\x00\x00\x00\xbd\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x00\xd1\x00\x00\x03Z\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Asset/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa2\x00\x00\x01\x1f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x02\x8e\x00\x00\x01\x18\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Shot/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\x06\x00\x00\x03[\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02Z\x00\x00\x011\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'knutsen-Asset/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00A\x00\x00\x00\x0b\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Project/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xaa\x00\x00\x01;\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 1}, u'knutsen-Asset/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03/\x00\x00\x01;\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'Project/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\x1a\x00\x00\x03e\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02O\x00\x00\x01`\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa6\x00\x00\x02\xd6\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01:\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'knutsen-Asset/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03/\x00\x00\x02\xd6\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01<\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Asset/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04$\x00\x00\x03Z\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x03p\x00\x00\x01V\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SubTabs/VersionTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Project/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xaa\x00\x00\x03\\\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01<\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'knutsen-Asset/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03+\x00\x00\x01!\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Task/SubTabs/VersionTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\xff\xff\xff\xff\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x00\xef\x00\x00\x03O\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'knutsen-Asset/SubTabs/AssetfileTab/page/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x00K\x00\x00\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x02)\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'knutsen-Asset/splitter_mainx': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\t\x00\x00\x00\t\x00\x00\x04\xb6\x00\x00\x02\xdf\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x031\x00\x00\x01w\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'Task/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xbe\x00\x00\x00\xd7\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'rulletrappen-Shot/ExploreTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc1\x00\x00\x01\x1f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Asset/SubTabs': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x04\xa6\x00\x00\x019\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'currentIndex': 0}, u'rulletrappen-Asset/SubTabs/AssetfileTab': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x02J\x01\x00\x00\x00\x06\x01\x00\x00\x00\x01')}, u'rulletrappen-Asset/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x02\xd4\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'Project/SubTabs/AssetfileTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x84\x00\x00\x01\x0f\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe3\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'Task/SubTabs/VersionTab/page/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00c\x00\x00\x00\x1d\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\xff\xff\xff\xff\xff\xff\xff\xff\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}, u'rulletrappen-Shot/SideBar': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00)\x00\x00\x01\r\x00\x00\x03P\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00')}, u'rulletrappen-Shot/splitter_center': {u'geometry': PyQt4.QtCore.QByteArray('\x01\xd9\xd0\xcb\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\xc5\x00\x00\x03R\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00'), u'state': PyQt4.QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01:\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')}},"initial_page": u'Task',"playback": {u'audio_offset': 0, u'fullscreen': False, u'rvpush': u'set', u'audio': True, u'format': u'proxy'}},
-	               'gridConfig': {'enableDragXXX': True,
-	                              'initialView': '',
-	                              'thumbnailRatio': 1.7777777699999999},
+		           'auto_load': True,
+		           ## 'classes2': {'Columns': <class 'qshot.qgrid.columns.ColumnList'>,
+		           ##              'Data': <class 'qshot.qgrid.data.DisplayData'>,
+		           ##              'GridContextMenuX': <class 'qshot.gui.menus.ViewContextMenu'>,
+		           ##              'GridContextMenuX_module': <module 'qshot.gui.menus' from 'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\menus.pyc'>,
+		           ##              'Model': <class 'qshot.qgrid.model.TreeModel'>,
+		           ##              'View': <class 'qshot.qgrid.view.TreeView'>,
+		           ##              'fistFUCK': 123},
+		           #'config overrides hello': 'C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/entities/task/page\\task_page.pyc',
+		           #'config_global': KUKEN,
+		           'gridConfig': {'enableDragXXX': True,
+		                          'initialView': '',
+		                          'thumbnailRatio': 1.7777777699999999},
 ##	               'has_details': False,
 ##	               'has_notes': True,
 ##	               'has_sidebar': True,
@@ -287,67 +383,67 @@ if __name__=='__main__':
 ##	               'hide_subtabs': False,
 ##	               'hide_toolbar': False,
 ##	               'initialView': '',
-	               'name': 'Task',
-	               'page_type': 'Task',
-	               'projectname': '',
-	               #'viewLayout_box': 1,
-	               #'viewLayout_card': 1
-	               }
+'name': 'Task',
+'page_type': 'Task',
+'projectname': '',
+#'viewLayout_box': 1,
+#'viewLayout_card': 1
+}
 	PROJECT = {
-	    'entity_type': 'Project',
-	    'code': 'big_buck_bunny',
-	    'name': 'Big Buck Bunny',
-	    'id': 98}
+		'entity_type': 'Project',
+		'code': 'big_buck_bunny',
+		'name': 'Big Buck Bunny',
+		'id': 98}
 	SHOT = {
-	    'code':'08_a-team_003',
-	    'entity_type': 'Shot',
-	    'id': 1759,
-	    'project': PROJECT}
+		'code':'08_a-team_003',
+		'entity_type': 'Shot',
+		'id': 1759,
+		'project': PROJECT}
 	NOTES = [{
-	    'attachment': None,
-	    'author': u'Ove',
-	    'closed': False,
-	    'code': u'Make it snappier and add some sauce',
-	    'content': u'Saepe eveniet ut et voluptates repudiandae sint et molestiae',
-	    'created_at': datetime.datetime(2013, 4, 19, 17, 4, 42),
-	    'entity_type': 'Note',
-	    'id': 1,
-	    'link_code': u'08_a-team_003',
-	    'linked_entity_type': u'Shot',
-	    'project': PROJECT,
-	    'shots': [SHOT],
-	    'status': None,
-	    'step': u'anim',
-	    'subject': u'Flicker in render',
-	    'type': u'sticky',
-	    'replies': [{
-	        'author': u'Jo',
-	        'code': u'2014-01-04 16:59:48.008000',
-	        'content': u'reply 1',
-	        'created_at': datetime.datetime(2014, 1, 4, 16, 59, 48),
-	        'entity_type': 'Reply',
-	        'id': 1,
-	        'note_id': 1,
-	        'status': None}],
-	    },{
-	    'attachment': None,
-	    'author': u'Jo',
-	    'closed': False,
-	    'code': u'whatever',
-	    'content': u'hei sveis :)\nveldig fint shot. har sett på preview filen som lå i mappen. hvis dette er siste versjon -> har du mulighet til å fikse følgende?\n# 0000\ndeformeringen av munnen er litt voldsom\n\n#0008\nunderleppen ser litt voldsom ut\n\n#0067\nmouthshapen er veldig stor\n\ndet er bare å komme og snakke med meg hvis noe er uklart.',
-	    'created_at': datetime.datetime(2013, 10, 4, 13, 40, 11),
-	    'entity_type': 'Note',
-	    'id': 2,
-	    'link_code': u'08_a-team_003',
-	    'linked_entity_type': u'Shot',
-	    'project': PROJECT,
-	    'shots': [SHOT],
-	    'status': u'unread',
-	    'step': u'anim',
-	    'subject': u'Lipsync',
-	    'type': u'todo',
-	    'replies': []
-	    }]
+		'attachment': None,
+		'author': u'Ove',
+		'closed': False,
+		'code': u'Make it snappier and add some sauce',
+		'content': u'Saepe eveniet ut et voluptates repudiandae sint et molestiae',
+		'created_at': datetime.datetime(2013, 4, 19, 17, 4, 42),
+		'entity_type': 'Note',
+		'id': 1,
+		'link_code': u'08_a-team_003',
+		'linked_entity_type': u'Shot',
+		'project': PROJECT,
+		'shots': [SHOT],
+		'status': None,
+		'step': u'anim',
+		'subject': u'Flicker in render',
+		'type': u'sticky',
+		'replies': [{
+		    'author': u'Jo',
+		    'code': u'2014-01-04 16:59:48.008000',
+		    'content': u'reply 1',
+		    'created_at': datetime.datetime(2014, 1, 4, 16, 59, 48),
+		    'entity_type': 'Reply',
+		    'id': 1,
+		    'note_id': 1,
+		    'status': None}],
+		},{
+		    'attachment': None,
+		    'author': u'Jo',
+		    'closed': False,
+		    'code': u'whatever',
+		    'content': u'hei sveis :)\nveldig fint shot. har sett på preview filen som lå i mappen. hvis dette er siste versjon -> har du mulighet til å fikse følgende?\n# 0000\ndeformeringen av munnen er litt voldsom\n\n#0008\nunderleppen ser litt voldsom ut\n\n#0067\nmouthshapen er veldig stor\n\ndet er bare å komme og snakke med meg hvis noe er uklart.',
+		    'created_at': datetime.datetime(2013, 10, 4, 13, 40, 11),
+		    'entity_type': 'Note',
+		    'id': 2,
+		    'link_code': u'08_a-team_003',
+		    'linked_entity_type': u'Shot',
+		    'project': PROJECT,
+		    'shots': [SHOT],
+		    'status': u'unread',
+		    'step': u'anim',
+		    'subject': u'Lipsync',
+		    'type': u'todo',
+		    'replies': []
+		}]
 	SHOT['notes'] = NOTES
 
 	from qshot.qt.launch import launch

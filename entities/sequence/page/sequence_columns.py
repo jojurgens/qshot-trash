@@ -12,13 +12,14 @@ IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', **swallow):
-		SOLAN = projectname=='solan2'
+		SOLAN = 'solan2' in projectname
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(),
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
 
 			('code',          'Name',      'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
+		    ('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True}),
@@ -39,24 +40,25 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]
-##		steps = config_tasks.get_steps('Sequence', projectname)
-##		#i = len(_columns_config)
-##		# insert after, INDCEX
-##		# find index of column after which we'll insert the task columns
-##		[i for i,x in enumerate(_columns_config) \
-##			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
-##
-##		for y, step in enumerate(steps):
-##			headerIcon = config_tasks.get_step_icon(step)
-##			if headerIcon:
-##				headerIcon = headerIcon.getQPixmap()
-##			task_column = TaskSummaryColumn('task:'+step,
-##			                         step.capitalize(),
-##			                         editable = False,
-##			                         width = 66,
-##			                         step = step,
-##			                         headerIcon = headerIcon)
-##			_columns_config.insert(i+y, task_column)
+		steps = config_tasks.get_steps('Sequence', projectname)
+		#i = len(_columns_config)
+		# insert after, INDCEX
+		# find index of column after which we'll insert the task columns
+		[i for i,x in enumerate(_columns_config) \
+			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
+
+		for y, step in enumerate(steps):
+			headerIcon = config_tasks.get_step_icon(step)
+			if headerIcon:
+				headerIcon = headerIcon.getQPixmap()
+			task_column = TaskSummaryColumn('task:'+step,
+			                         step.capitalize(),
+			                         editable = False,
+			                         width = 66,
+			                         step = step,
+			                         hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
+			                         headerIcon = headerIcon)
+			_columns_config.insert(i+y, task_column)
 
 
 		tooltips = {}

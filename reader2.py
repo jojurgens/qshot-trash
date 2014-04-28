@@ -46,7 +46,7 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 	shots = qshot.reader2.find_shots(
 	    project = sequences[0]['projectname'],
-	    step = 'anim',
+	    step = step,
 	    seqnames = [e['code'] for e in sequences],
 	    joinedload=['versions']
 	)
@@ -93,8 +93,6 @@ def _add_master_version_to_shot(shots, step, inject=False):
 	return versions
 
 
-
-
 def _fetch_linked_tasks(entity_type, entity_list):
 	tm = time.time()
 	if FLUSH:
@@ -113,6 +111,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 
 	tasks_by_id = {}
 	for t in tasks:
+		t['entity_type'] = 'Task'
+		t['hello'] = '393012'
 		if t['_note_count']:
 			t['note_count'] = eval(t['_note_count'])
 		else:
@@ -211,8 +211,8 @@ def _add_version_data(v):
 
 
 	summary_frames = [
-	            table_row('Size',       v['size']),
 	            table_row('Length',     v['length']),
+	            table_row('Size',       v['size']),
 	            table_row('Missing',    v['missing_frameranges'] or 0),
 	            #table_row('Equal Length',      ('no','yes')[v.equal_length]),
 	            #table_row('Overshoot',         ('no','yes')[v.overshoot is True])
@@ -229,7 +229,7 @@ def _add_version_data(v):
 	##	        table_row('Newest frame', '%s (%s)'\
 	##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
 	            #table_row('Days',  v.days),
-	            table_row('Range', '%s days' % v['age_difference']),
+	            #table_row('Range', '%s days' % v['age_difference']),
 	            ]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v
@@ -241,6 +241,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	if FLUSH:
 		SESSION.flush()
 	import qshot.sql._find.find_shots as find_shots
+	import qshot.api.query as api_query
 	if not joinedload or joinedload==-1:
 		joinedload = []
 ##	if joinedload is None:
@@ -249,22 +250,33 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 ##		joinedload = ['tasks', 'versions']
 	sequences = sequences or kwargs.pop('seqnames', [])
 
-	query = find_shots.QuerySet('Shot',
+##	query = find_shots.QuerySet('Shot',
+##	                            conditions = conditions,
+##	                            project = project,
+##	                            sequences = sequences,
+##	                            linked = linked,
+##	                            text_search = text_search,
+##	                            joinedload = joinedload)
+##	shots = query.all()
+##	print 'SHOT QUERY 1: %i shots in %s seconds (joinedload %s)' \
+##	      % (len(shots), round(time.time()-tm, 4), joinedload)
+
+	query2 = api_query.QuerySet('Shot',
 	                            conditions = conditions,
 	                            project = project,
 	                            sequences = sequences,
 	                            linked = linked,
 	                            text_search = text_search,
 	                            joinedload = joinedload)
-	shots = query.all()
-	print 'SHOT QUERY',round(time.time()-tm, 4), '-', joinedload
-	#prinxt '\n\n', ('*'*80),'\n\n'
+	shots = query2.all()
+	print 'SHOT QUERY 2: %i shots in %s seconds (joinedload %s)' \
+	      % (len(shots), round(time.time()-tm, 4), joinedload)
+
 
 	tm = time.time()
 	entities = []
 	for e in shots:
 		data = e.extract()
-
 		data.update({
 		    'hello': 'edkw30wm',
 		    #'audio': '',
@@ -307,6 +319,9 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	if isinstance(project, dict):
 		projectname = project['code']
 
+##	if projectname=='knutsen':
+##		for shot in entities:
+##			find_shots__get_audio(projectname, shot)
 ##	if projectname in ('pelle2', 'rulletrappen'):
 ##		tm = time.time()
 ##		import qshot.projectpaths.projectpaths as prp
@@ -324,7 +339,8 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 ##def find_shots__get_audio(projectname, shot, projectpaths=None, check_file=False, setvalue=True):
 ##	# pelle: audio sequence
 ##	#
-##	audio_file = projectpaths.get('audio_sequence', shotname=shot['code'])
+##	audio_file = "N:/knutsen/editorial/sequences/%s/audio/%s_v001.wav" % (shot['seqname'],shot['seqname'])
+##	#projectpaths.get('audio_sequence', shotname=shot['code'])
 ##
 ##	if check_file:
 ##		if not audio_file.exists():
@@ -337,11 +353,16 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 ##		shot['audio'] = audio_file
 ##		shot['audio_offset_frames'] = shot['edit_in']
 ##
+####	if shot['version_latest']:
+####		shot['version_latest']['audio'] = audio_file
+####		shot['version_latest']['audio_offset_frames'] = shot['edit_in']
+##
+##
 ##	return {
 ##        'audio': audio_file,
 ##        'audio_offset_frames': shot['edit_in']
 ##    }
-##
+
 ##def p2shotAUdio(projectpaths):
 ##	import qshot.sql.events
 ##	qshot.sql.events.NO_EVENTS = True

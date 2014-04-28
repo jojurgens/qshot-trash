@@ -70,6 +70,102 @@ for p in _projects:
 	PROJECTS.append([ p['code'], pp.get_icon('project_type', p['project_type'])])
 
 
+
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
+
+STYLESHIT = """
+QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }"""
+
+class Ui_Form(object):
+	def setupUi(self, Form):
+		Form.setObjectName(_fromUtf8("Form"))
+
+		Form.resize(154, 276)
+
+		Form.setStyleSheet(_fromUtf8(""))
+		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_2.setContentsMargins(10,0,0,0)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setSpacing(10)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.button_inBox = QtGui.QPushButton(Form)
+		self.button_inBox.setStyleSheet(STYLESHIT)
+		self.button_inBox.setCheckable(True)
+		self.button_inBox.setChecked(True)
+		self.button_inBox.setFlat(False)
+		self.button_inBox.setObjectName(_fromUtf8("pushButton"))
+
+		self.buttonGroup = QtGui.QButtonGroup(Form)
+		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
+
+		self.buttonGroup.addButton(self.button_inBox)
+		self.verticalLayout.addWidget(self.button_inBox)
+		self.button_sentNotes = QtGui.QPushButton(Form)
+		self.button_sentNotes.setStyleSheet(STYLESHIT)
+		self.button_sentNotes.setCheckable(True)
+		self.button_sentNotes.setFlat(False)
+		self.button_sentNotes.setObjectName(_fromUtf8("pushButton_2"))
+
+		self.buttonGroup.addButton(self.button_sentNotes)
+		self.verticalLayout.addWidget(self.button_sentNotes)
+		self.button_allNotes = QtGui.QPushButton(Form)
+		self.button_allNotes.setStyleSheet(STYLESHIT)
+		self.button_allNotes.setCheckable(True)
+		self.button_allNotes.setFlat(False)
+		self.button_allNotes.setObjectName(_fromUtf8("pushButton_3"))
+
+		self.buttonGroup.addButton(self.button_allNotes)
+		self.verticalLayout.addWidget(self.button_allNotes)
+		self.verticalLayout_2.addLayout(self.verticalLayout)
+		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
+		self.checkBox_activeProjectsOnly.setObjectName(_fromUtf8("checkBox"))
+		self.checkBox_activeProjectsOnly.hide()
+
+		self.verticalLayout_2.addWidget(self.checkBox_activeProjectsOnly)
+		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
+		self.checkBox_showClosedNotes.setObjectName(_fromUtf8("checkBox_2"))
+
+		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
+		spacerItem = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem)
+
+		self.retranslateUi(Form)
+		QtCore.QMetaObject.connectSlotsByName(Form)
+
+	def retranslateUi(self, Form):
+		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_inBox.setText(QtGui.QApplication.translate("Form", "InBox", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_sentNotes.setText(QtGui.QApplication.translate("Form", "Sent Notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_allNotes.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
+
+		self.checkBox_activeProjectsOnly.setText(QtGui.QApplication.translate("Form", "Active Projects Only", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_showClosedNotes.setText(QtGui.QApplication.translate("Form", "Show Closed Notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_activeProjectsOnly.setChecked(True)
+
+
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
@@ -83,61 +179,81 @@ class SideBar(sidebar.SideBar):
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
 		self.mainLayout.insertLayout(0, layout)
+		#layout1 = QtGui.QHBoxLayout()
+		#layout1.setMargin(5)
+		#self.f_show_all   = QtGui.QRadioButton('Show All ')
+		#self.f_filter     = QtGui.QRadioButton('Restrict to notes:')
+
+		if 'xjj' in __file__:
+			Form = QtGui.QWidget()
+			import qshot.ui.note_sidebar_ui as ui
+			self.gui = ui.Ui_Form()
+			self.gui.setupUi(Form)
+			layout.addWidget(Form)
+		else:
+			Form = QtGui.QWidget()
+			self.gui = Ui_Form()
+			self.gui.setupUi(Form)
+			layout.addWidget(Form)
+
+		self.gui.button_inBox.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+		self.gui.button_sentNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+		self.gui.button_allNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+		self.gui.checkBox_showClosedNotes.clicked[bool].connect(lambda x: self.sidebar_filters_changed.emit())
 
 
-		layout1 = QtGui.QHBoxLayout()
-		layout1.setMargin(5)
-		self.f_show_all   = QtGui.QRadioButton('Show All ')
-		self.f_filter     = QtGui.QRadioButton('Restrict to notes:')
-
-		layout.addWidget(self.f_show_all)
-		layout.addWidget(self.f_filter)
-		#layout.addItem(QtGui.QSpacerItem(1, 5,
-		#                QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-		#layout.addLayout(layout1)
-
-		viggy = QtGui.QWidget()
-		viggy.setContentsMargins(2,0,0,0)
-		gagag = QtGui.QVBoxLayout(viggy)
-		layout.addWidget(viggy)
-
-		self.f_author     = QtGui.QCheckBox('Written by me  ')
-		self.f_recipient  = QtGui.QCheckBox('Adressed to me  ')
-		self.f_tasks      = QtGui.QCheckBox('On my tasks     ')
-		gagag.addWidget(self.f_author)
-		gagag.addWidget(self.f_recipient)
-		gagag.addWidget(self.f_tasks)
-
-		self.f_show_all.clicked[bool].connect(lambda x: viggy.setEnabled(not x))
-		self.f_filter.clicked[bool].connect(viggy.setEnabled)
-
-		self.f_closed     = QtGui.QCheckBox('Show closed notes    ')
-		self.f_active_projects = QtGui.QCheckBox('Active projects only  ')
-		layout.addWidget(self.f_active_projects)
-		layout.addWidget(self.f_closed)
-
-		layout.addItem(QtGui.QSpacerItem(1, 10,
-		                QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-		#self.f_replied_to = QtGui.QCheckBox('Notes I\'ve replied to  ')
-
-		for f in (self.f_show_all, self.f_filter,
-		          self.f_author, self.f_recipient, self.f_tasks,
-		          self.f_closed, self.f_active_projects):
-			f.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
-			f.clicked[bool].connect(self.get_filters)
-
-		for f in (self.f_filter, self.f_author, self.f_recipient, self.f_tasks, self.f_active_projects):
-			f.setChecked(True)
-		self.f_recipient.setDisabled(True)
+##		layout.addWidget(self.f_show_all)
+##		layout.addWidget(self.f_filter)
+##		#layout.addItem(QtGui.QSpacerItem(1, 5,
+##		#                QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+##		#layout.addLayout(layout1)
+##
+##		viggy = QtGui.QWidget()
+##		viggy.setContentsMargins(2,0,0,0)
+##		gagag = QtGui.QVBoxLayout(viggy)
+##
+##		layout.insertWidget(0, Form)
+##		layout.addWidget(viggy)
+##
+##		self.f_author     = QtGui.QCheckBox('Written by me  ')
+##		self.f_recipient  = QtGui.QCheckBox('Adressed to me  ')
+##		self.f_tasks      = QtGui.QCheckBox('On my tasks     ')
+##		gagag.addWidget(self.f_author)
+##		gagag.addWidget(self.f_recipient)
+##		gagag.addWidget(self.f_tasks)
+##
+##		self.f_show_all.clicked[bool].connect(lambda x: viggy.setEnabled(not x))
+##		self.f_filter.clicked[bool].connect(viggy.setEnabled)
+##
+##		self.f_closed     = QtGui.QCheckBox('Show closed notes    ')
+##		self.f_active_projects = QtGui.QCheckBox('Active projects only  ')
+##		layout.addWidget(self.f_active_projects)
+##		layout.addWidget(self.f_closed)
+##
+##		layout.addItem(QtGui.QSpacerItem(1, 10,
+##		                QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+##		#self.f_replied_to = QtGui.QCheckBox('Notes I\'ve replied to  ')
+##
+##		for f in (self.f_show_all, self.f_filter,
+##		          self.f_author, self.f_recipient, self.f_tasks,
+##		          self.f_closed, self.f_active_projects):
+##			f.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
+##			f.clicked[bool].connect(self.get_filters)
+##
+##		for f in (self.f_filter, self.f_author, self.f_recipient, self.f_tasks, self.f_active_projects):
+##			f.setChecked(True)
+##		self.f_recipient.setDisabled(True)
 
 
-	def get_filters(self, prnt=False):
+	def get_filters(self, prnt=1):
+
 		filters = {
 		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
-		    'closed': self.f_closed.isChecked(),
-		    'active_projects': self.f_active_projects.isChecked(),
-		    'author': [False, self.f_author.isChecked()][self.f_filter.isChecked()],
-		    'tasks':  [False, self.f_tasks.isChecked()][self.f_filter.isChecked()]
+		    'closed': self.gui.checkBox_showClosedNotes.isChecked(),
+		    'active_projects': self.gui.checkBox_activeProjectsOnly.isChecked(),
+		    'author': self.gui.button_sentNotes.isChecked(),
+		    'tasks':  True,
+		    'all': self.gui.button_allNotes.isChecked()
 		}
 
 		""" 'author': self.f_author.isChecked(),

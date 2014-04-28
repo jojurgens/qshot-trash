@@ -1,5 +1,9 @@
 # -*- coding: utf-8-*-
-
+"""
+ALTER TABLE `qshot3`.`shot` DROP COLUMN `comments_cleanup`, DROP COLUMN `comments_editorial`, DROP COLUMN `path_thumbnail`, DROP COLUMN `path_thumbnail_source`;
+ALTER TABLE `qshot3`.`task` DROP COLUMN `comment_status`, DROP COLUMN `meta`, DROP COLUMN `priority`, DROP COLUMN `comment_metadata`, DROP COLUMN `_metadata`, DROP COLUMN `worked`, DROP COLUMN `progress`;
+ALTER TABLE `qshot3`.`asset` DROP COLUMN `path_thumbnail_source`, DROP COLUMN `int_ext`, DROP COLUMN `sub_assets`, DROP COLUMN `path_thumbnail`;
+"""
 import os, time
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
@@ -44,10 +48,12 @@ class Project(EntityBase, DeclarativeBase):
 	project_type= sq.Column(sq.String(32), nullable=True)
 	pitch       = sq.Column(sq.Boolean, nullable=True)
 
+	credits       = sq.Column(sq.Unicode(2345), nullable=True)
 	crew_director = sq.Column(sq.Unicode(64), nullable=True)
 	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)
+	crew_producer = sq.Column(sq.Unicode(64), nullable=True)
+	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)
 	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True)
-	#crew_production_manager = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))
 
 	project_id     = sq.Column(sq.Integer)
 	timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
@@ -56,13 +62,27 @@ class Project(EntityBase, DeclarativeBase):
 	path_root      = sq.Column(sq.Unicode(256), nullable=True)
 	path_movie     = sq.Column(sq.Unicode(256), nullable=True)
 	path_online    = sq.Column(sq.Unicode(256), nullable=True)
+	path_offline   = sq.Column(sq.Unicode(256), nullable=True)
+
+	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
+	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
+	path_online_exists  = sq.Column(sq.Boolean, nullable=True)
+	path_offline_exists = sq.Column(sq.Boolean, nullable=True)
+	_thumbnail_source_exists = sq.Column(sq.Boolean, nullable=True)
+
 	online_verified=sq.Column(sq.Boolean, nullable=True)
 	tag_str        = sq.Column(sq.Unicode(512), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
+	# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 	# still in use (Overview)
-	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True) # STILL IN USE
+	# still in use (Overview)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True)  # STILL IN USE
+	# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+	youtube        = sq.Column(sq.String(256),  nullable=True)
+	vimeo          = sq.Column(sq.String(256), nullable=True)
 
 
 ##	def _set_id(self):
@@ -116,6 +136,7 @@ class User(EntityBase, DeclarativeBase):
 	timetracker_id = sq.deferred(sq.Column(sq.Integer))
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_read_notes     = sq.Column(sq.String(777), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
@@ -164,11 +185,11 @@ class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	technique   = sq.Column(sq.String(32), nullable=True)
 
 	status      = sq.Column(sq.String(16), nullable=True)
-	tag_str     = sq.Column(sq.Unicode(512), nullable=True)
-	int_ext     = sq.Column(sq.Unicode(16), nullable=True)
+	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
+	#int_ext     = sq.Column(sq.Unicode(16), nullable=True)
 	description = sq.Column(sq.Unicode(4000), nullable=True)
-	parents     = sq.Column(sq.Unicode(64), nullable=True)
-	sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
+	#parents     = sq.Column(sq.Unicode(64), nullable=True)
+	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
 
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
@@ -177,6 +198,7 @@ class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	url            = sq.Column(sq.String(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	_path_meta     = sq.Column(sq.VARCHAR(2048))
+	set_reuse      = sq.Column(sq.VARCHAR(512))
 
 	def ppaths(self):
 		from qshot import Path
@@ -292,6 +314,7 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	step           = sq.Column(sq.Unicode(16), nullable=True)
 	status         = sq.Column(sq.Unicode(16), nullable=True)
 	link_type      = sq.Column(sq.Unicode(32), nullable=True)
+	format         = sq.Column(sq.Unicode(8), nullable=True)
 	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True)
 	path           = sq.Column(sq.Unicode(256), nullable=True)
@@ -304,13 +327,17 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
+	def extract(self):
+		data = super(Assetfile, self).extract()
+		if data.get('asset'):
+			data['asset'] = self.asset.extract()
+		return data
+
 ##	@sq.orm.validates('project')
 ##	def _validate_project(self, key, value):
 ##		self.projectname = value.code
 ##		return value
 
-
-# Version/Shot
 Asset.files = sq.orm.relationship(whore('Assetfile'),
                                   back_populates = 'asset',
                                   lazy=True)
@@ -360,6 +387,7 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Sequence')
 
+	old_code    = sq.Column(sq.String(256), nullable=True)
 	title       = sq.Column(sq.Unicode(256), nullable=True)
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
@@ -386,6 +414,15 @@ class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
 ##		self.projectname = value and value.code or None
 ##		return value
 
+Sequence.files = sq.orm.relationship(whore('Assetfile'),
+                                     back_populates = 'sequence',
+                                     lazy=True)
+Assetfile.sequence = sq.orm.relationship(whore('Sequence'),
+                                         back_populates='files',
+                                         primaryjoin='Assetfile.sequence_id==Sequence.id',
+                                         lazy=False)
+Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+
 
 # ==============================================================================
 
@@ -396,6 +433,8 @@ class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	projectname = sq.Column(sq.String(64), nullable=True)
 	seqname = sq.Column(sq.String(64), nullable=True)
+	path_root  = sq.Column(sq.String(64))
+	path_base = sq.Column(sq.String(256))
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -406,6 +445,8 @@ class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
+
+
 
 # Sequence > Scene
 Sequence.scenes = sq.orm.relationship(whore('Scene'),   back_populates='sequence', lazy='select')
@@ -441,13 +482,16 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(8), nullable=True)
-	#comments    = sq.Column(sq.Unicode(2000), nullable=True)
+	priority    = sq.Column(sq.Integer, nullable=True)
+
+	#data        = sq.Column(sq.Unicode(6000), nullable=True)
 	#comments_cleanup = sq.Column(sq.Unicode(2000), nullable=True)
 	#comments_editorial = sq.Column(sq.Unicode(2000), nullable=True)
 
 	# solan
 	time_of_day = sq.Column(sq.String(64), nullable=True)
 	location    = sq.Column(sq.String(64), nullable=True)
+	int_ext     = sq.Column(sq.String(64), nullable=True)
 	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 	movie_date  = sq.Column(sq.Date, nullable=True)
 
@@ -460,8 +504,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	fps       = sq.Column(sq.Integer, nullable=True)
 
 	aspect_ratio = sq.Column(sq.Float, nullable=True)
-	scale        = sq.Column(sq.Float, nullable=True)
-	published    = sq.Column(sq.String(128), nullable=True)
+	#scale        = sq.Column(sq.Float, nullable=True)
+	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(128), nullable=True)
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
@@ -559,6 +603,7 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	step           = sq.Column(sq.String(16), nullable=True)
 	subject        = sq.Column(sq.String(256), nullable=True)
 	content        = sq.Column(sq.String(4444), nullable=True)
+	data           = sq.Column(sq.String(6000), nullable=True)
 	attachment     = sq.Column(sq.Text)
 
 	def link_tasks_to_note(note, tasks, append=False):
@@ -596,6 +641,10 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		return True
 
 	def set_task_step(self, step, auto_create_tasks=False):
+		if not step:
+			self.tasks = []
+			self.step = None
+			return []
 		if self.linked_entity_type=='Asset':
 			linked_ids = [x.id for x in self.assets]
 			tasks = Task.find(Task.asset_id.in_(linked_ids),
@@ -705,6 +754,9 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Task')
 
+	def __init__(self, *args, **kwargs):
+		super(Task, self).__init__(*args, **kwargs)
+
 	step        = sq.Column(sq.String(32), nullable=False)
 	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
 	# todo: is this really unicode
@@ -716,8 +768,9 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	due_date    = sq.Column(sq.Date, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
+	#estimate_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
-	progress    = sq.Column(sq.Integer, default=0)
+	#progress    = sq.Column(sq.Integer, default=0)
 	#meta       = sq.Column(sq.PickleType, nullable=True)
 	#priority   = sq.Column(sq.Integer, nullable=True)
 	link_type   = sq.Column(sq.String(32))
@@ -735,13 +788,26 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
 	@sq.orm.validates('asset')
 	def _validate_asset(self, key, value):
-		self.link_type = (None,'Asset')[value is not None]; return value
+		self.link_type = (None,'Asset')[value is not None]
+		return value
+
+	@sq.orm.validates('worked')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ',' in value:
+			return value.replace(',','.')
+		return value
+
 	@sq.orm.validates('shot')
 	def _validate_shot(self, key, value):
-		self.link_type = (None,'Shot')[value is not None]; return value
+		self.link_type = (None,'Shot')[value is not None]
+		return value
 
 	def get_linked(self, link_type=''):
+		if link_type:
+			print 'Task.get_linked got link_type'
 		link_type = link_type = link_type or self.link_type
+		if link_type in ('asset','sequence'):
+			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
 
 
@@ -759,7 +825,7 @@ class Tag(Base, DeclarativeBase):
 class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Media')
 
-	path_root  = sq.Column(sq.String(256))
+	path_root  = sq.Column(sq.String(64))
 	path_base = sq.Column(sq.String(256))
 	type      = sq.Column(sq.String(16), nullable=False)
 	start     = sq.Column(sq.Integer)
@@ -894,6 +960,13 @@ if THUMBNAIL:
 		if self._t_sizes:
 			return eval(self._t_sizes)
 		return []
+
+
+class Retired(EntityBase):
+	entity_type     = sq.Column(sq.String(16), nullable=False)
+	entity_int      = sq.Column(sq.Integer, nullable=False)
+	entity_code     = sq.Column(sq.Unicode(256), nullable=False)
+	data            = sq.Column(sq.PickleType, nullable=True)
 
 
 ##	##Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
@@ -1159,7 +1232,7 @@ TABLES = {
     #'Take': Take
 }
 
-PROJECTABLE = [t for t in TABLES.values() if issubclass(t, ProjectLink_mixin)]
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, ProjectLink_mixin)]
 
 # HMMM, HOW TO NAME THESE
 """
@@ -1186,7 +1259,10 @@ for cls in (TABLES.values()):
 def set_sqlite_session(database = 'sqlite',
                        in_memory = True,
                        dbpath = _config.SQLITE_PATH,
-                       echo=True, create=True, test_db=False):
+                       echo = True,
+                       create = True,
+                       test_db = False,
+                       events = False):
 	'''Creates a new SqlALchemy session that will be used by all model classes.
 	This is mainly for unit testing.'''
 
@@ -1205,7 +1281,7 @@ def set_sqlite_session(database = 'sqlite',
 
 	# EventLog usually has its own session, but use same session when testing with sqlite
 	# TODOTODOTODO: Events MUST work with sqlite unittesting
-	_events.NO_EVENTS = True
+	_events.NO_EVENTS = events
 
 	return SESSION
 

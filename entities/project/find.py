@@ -79,14 +79,24 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 	if filters:
 		if filters.get('location'):
 			l = filters['location'][0]
-			if l == 'Root Path Missing':
+			if l == 'YouTube':
+				query = query.filter(m.or_(m.Project.youtube != None, m.Project.youtube != ''))
+			elif l == 'Vimeo':
+				query = query.filter(m.or_(m.Project.vimeo != None, m.Project.vimeo != ''))
+			elif l == 'Root Path Unknown':
 				query = query.filter(m.or_(m.Project.path_root==None, m.Project.path_root==''))
-			elif l == 'Online Path Missing':
+			elif l == 'Online Path Unknown':
 				query = query.filter(m.or_(m.Project.path_online==None, m.Project.path_online==''))
-			elif l == 'Movie Path Missing':
+			elif l == 'Movie Path Unknown':
 				query = query.filter(m.or_(m.Project.path_movie==None, m.Project.path_movie==''))
-			elif l == 'Movie Path Missing':
-				query = query.filter(m.or_(m.Project.path_movie==None, m.Project.path_movie==''))
+			elif l == 'Root Path Changed':
+				query = query.filter(m.Project.path_movie_exists==False)
+			elif l == 'Online Path Changed':
+				query = query.filter(m.Project.path_online_exists==False)
+			elif l == 'Offline Path Changed':
+				query = query.filter(m.Project.path_offline_exists==False)
+			elif l == 'Movie Path Changed':
+				query = query.filter(m.Project.path_movie_exists==False)
 			elif l == 'Projects with Movies':
 				query = query.filter(m.or_(m.Project.path_movie!=None, m.Project.path_movie!=''))
 			else:

@@ -1,10 +1,12 @@
-import os
+import os, sys
 import pprint
-try:
+
+if 'maya' in sys.executable:
 	import pymel.all as p
 	import maya.cmds as m
-except:
-	pass
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
 from qshot.lib.dicts import odict
 
@@ -18,7 +20,7 @@ from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.programs.maya.commands as qcm
 shots = getShots()
-#print getShotNames()
+#prinxt getShotNames()
 
 fileName = str(Path(p.sceneName()).stem)
 seqname = fileName.split('_')[0]
@@ -112,6 +114,13 @@ class NodeList(UserList.UserList):
 	def by_type(self):
 		pass
 
+	def print_(self):
+		raise NotImplementedError('print_')
+##		import pprint
+##		for i, x in enumerate(self):
+##			print '# %i'i
+##			print pprint.pformat(x)
+
 
 def getShots():
 	shots = p.sequenceManager(listShots=True)
@@ -119,19 +128,17 @@ def getShots():
 		return []
 	return [getShotData(s) for s in shots]
 
-def getShots2():
+def getShotNodes():
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return NodeList()
 	return NodeList(shots)
 
-
 def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
-
 def getShotData(shot):
-	data = {'shot':shot}
+	data = {'shotNode':shot}
 	for k in p.listAttr(shot):
 		if k not in [u'caching',
 				     u'isHistoricallyInteresting',
@@ -219,13 +226,13 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 	result = []
 	if sequenceTime:
 		for shot in shots: # shots = p.ls(sl=1)
-			#print shot, (shot.startFrame.get(), frame, shot.endFrame.get() >= frame), (shot.startFrame.get() <= frame, shot.endFrame.get() >= frame)
+			#prinxt shot, (shot.startFrame.get(), frame, shot.endFrame.get() >= frame), (shot.startFrame.get() <= frame, shot.endFrame.get() >= frame)
 			if shot.sequenceStartFrame.get() <= frame \
 			   and shot.sequenceEndFrame.get() >= frame:
 				result.append(shot)
 	else:
 		for shot in shots:
-			#print frame, shot.startFrame.get(), shot.endFrame.get(), shot.startFrame.get() <= frame, shot.endFrame.get() >= frame
+			#prinxt frame, shot.startFrame.get(), shot.endFrame.get(), shot.startFrame.get() <= frame, shot.endFrame.get() >= frame
 			if (shot.startFrame.get()-handles) <= frame\
 			   and (shot.endFrame.get()+handles) >= frame:
 				result.append(shot)
@@ -253,7 +260,7 @@ def fixNames():
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
 		camera = p.PyNode(namespace+':camera')
-		#print name[7:]
+		#prinxt name[7:]
 		try:
 			n.shotName.set(namespace[7:])
 			n.rename(namespace[7:])
@@ -455,12 +462,12 @@ def getShotIndex(shot=None, **kwargs): # newStyle
 	if not shot:
 		raise ValueError('Cannot find shot')
 
-	#print shot
-	#print shot['shot'], type(shot)
-	#print [(i, s['shot']) for i,s in enumerate(getShots())]
-	index = [i for i,s in enumerate(getShots2()) if s == shot]
-	#print index
-	#print [(i, s['shot']) for i,s in enumerate(getShots())]
+	#prinxt shot
+	#prinxt shot['shot'], type(shot)
+	#prinxt [(i, s['shot']) for i,s in enumerate(getShots())]
+	index = [i for i,s in enumerate(getShotNodes()) if s == shot]
+	#prinxt index
+	#prinxt [(i, s['shot']) for i,s in enumerate(getShots())]
 	return index and index[0] or None
 #getShotIndex(shotName='q016.0_s005.0')
 
@@ -468,12 +475,12 @@ def getPreviousShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
 	if index > 0:
-		return getShots2()[index-1]
+		return getShotNodes()[index-1]
 
 def getNextShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
-	shots = getShots2()
+	shots = getShotNodes()
 	if index <= len(shots):
 		return shots[index+1]
 
@@ -608,9 +615,9 @@ def setClipTransparency(value=None): # setClipTransparency()
 		imPlane.alphaGain.set(value)
 
 
-def setAspectRatio(value=1.77777):  # setAspectRatio()
-	'''Sets the aspect ratio to 1.7777., which is the correct setting for 16:9.
-	Ask your mother about other aspect ratios.'''
+def setAspectRatio(value=1.777777777):  # setAspectRatio()
+	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
+	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
 	for s in p.sequenceManager(listShots=1): # s = p.sequenceManager(listShots=1)[0]
 		cam = s.currentCamera.get().getShape()
 		cam.horizontalFilmAperture.set(cam.verticalFilmAperture.get() * value)
@@ -656,13 +663,13 @@ def refresh(*modules):
 ##	import playblast as plb
 ##	reload(plb)
 ##	#shots = None
-##	print 'qcmd.playblast(%s)' % selected_only
+##	prinxt 'qcmd.playblast(%s)' % selected_only
 ##	if not shots and selected_only:
 ##		shots = [getShotData(s) for s in getSelectedShots()]
 ##		if not shots:
 ##			p.confirmDialog(t='Error', m='No shots selected in Camera Sequencer', b='Oops')
 ##			raise RuntimeError('No shots selected in Camera Sequencer')
-##	print 'BLAST THIS', shots
+##	prinxt 'BLAST THIS', shots
 ##	plb.doBlast(shots)
 
 def sourceMel(openWindow=False):

@@ -28,7 +28,8 @@ replace it.
 #config.DATABASE = 'sqlite'
 #config.IN_MEMORY = False
 
-""" The sesion itself will be created the moment we import session.py
+"""
+The sesion itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 
@@ -36,7 +37,7 @@ import qshot.sql.config as config
 import qshot.sql.session
 import qshot.sql.base as _base
 import qshot.sql.model as m
-import qshot.lib.helpers as sqh
+import qshot.sql.helpers as sqh
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -49,6 +50,8 @@ class UniqueNameError(BaseException):
 class FindOneError(BaseException):
 	pass
 class FoundNothing(BaseException):
+	pass
+class IntegrityError(BaseException):
 	pass
 
 def _auto_session(func):
@@ -71,16 +74,18 @@ def _auto_session(func):
 	return wrapper
 
 
-def resolve(entity_type, argument):
+def resolve(entity_type, argument, project=None, records=None):
 	if argument is None:
 		return None
 	elif argument in ([], (), set()):
 		return argument
 
 	if isinstance(argument, (list, tuple, set)):
-		return resolve_entities(entity_type, argument)
+		return resolve_entities(entity_type, argument,
+		                        project=project, records=records)
 	else:
-		entities = resolve_entities(entity_type, argument)
+		entities = resolve_entities(entity_type, argument,
+		                            project=project, records=records)
 		return entities[0]
 
 def resolve_table(table):
@@ -95,17 +100,6 @@ def resolve_table(table):
 			raise KeyError("No database table named '%s' exists")
 	else:
 		raise TypeError('table')
-
-def _test_resolve_table():
-	from qshot.lib.helpers import assert_raises
-
-	assert resolve_table(m.Asset) == m.Asset
-	assert resolve_table(m.Asset(code='xxx')) == m.Asset
-	assert resolve_table('Asset')== m.Asset
-
-	assert_raises(KeyError, resolve_table, 'Skakk')
-	assert_raises(TypeError, resolve_table, 123)
-	assert 1
 
 
 def resolve_columns(table, fields):
@@ -134,26 +128,10 @@ def resolve_columns(table, fields):
 	return fields
 
 
-
-def _test_resolve_columns():
-	a = resolve_columns(m.Shot, 'code')
-	assert a.key == 'code'
-
-	a = resolve_columns('Shot', 'code')
-	assert a.key == 'code'
-
-	a = resolve_columns(m.Shot, a)
-	assert a.key == 'code'
-
-	b = resolve_columns(m.Shot, ['code','id', m.Shot.sg])
-	assert [b[0].key,b[1].key,b[2].key] == ['code','id','sg']
-
-	c = resolve_columns(m.Shot, m.Shot.code)
-	assert c.key=='code'
-
-
 def resolve_entity(entity_type, argument, project=None, records=None):
 	"""
+	Resolve a single entity. See ``reolsve_entities`` for more.
+
 	:param mixed project:
 	   Restrict search to passed ``project`` when resolving
 	   entities by name. For example, resolving shot *'seq1_shot1'* may yield
@@ -209,7 +187,7 @@ def resolve_entities(entity_type, things, project=None, records=None):
 			if len(result) == 0:
 				raise FoundNothing('Found no records matching clause' + clauses)
 			elif len(result) > 1:
-				raise FindOneError('Found more than one record matching clause' + clauses)
+				raise FindOneError('Found more than one record matching clause ' + clauses)
 		return result[0]
 
 	# todo: do one query to get everything, not for each thing
@@ -228,14 +206,27 @@ def resolve_entities(entity_type, things, project=None, records=None):
 
 		elif isinstance(thing, basestring):
 			if table.__tablename__=='User':
-				try:
-					user = find_one(table, table.name, thing, project_id)
-				except:
+				if records:
+					records_by_name = dict((r.name, r) for r in records)
+					records_by_code = dict((r.code, r) for r in records)
+					records_by_shortname = dict((r.shortname, r) for r in records)
+					if thing in records_by_code:
+						resolved.append(records_by_code[thing])
+					elif thing in records_by_shortname:
+						resolved.append(records_by_shortname[thing])
+					elif thing in records_by_name:
+						resolved.append(records_by_name[thing])
+					else:
+						raise Exception("User %s not found in given list of records"%thing)
+				else:
 					try:
-						user = find_one(table, table.shortname, thing, project_id)
+						user = find_one(table, table.name, thing, project_id)
 					except:
-						raise FindOneError("No user named '%s' could be found"%thing)
-				resolved.append(user)
+						try:
+							user = find_one(table, table.shortname, thing, project_id)
+						except:
+							raise FindOneError("No user named '%s' could be found"%thing)
+					resolved.append(user)
 			else:
 				resolved.append( find_one(table, table.code, thing, project_id) )
 
@@ -246,6 +237,38 @@ def resolve_entities(entity_type, things, project=None, records=None):
 	return resolved
 
 
-if __name__=='__main__':
+
+def _test_resolve_table():
+	from qshot.lib.helpers import assert_raises
+
+	assert resolve_table(m.Asset) == m.Asset
+	assert resolve_table(m.Asset(code='xxx')) == m.Asset
+	assert resolve_table('Asset')== m.Asset
+
+	assert_raises(KeyError, resolve_table, 'Skakk')
+	assert_raises(TypeError, resolve_table, 123)
+
+
+def _test_resolve_columns():
+	a = resolve_columns(m.Shot, 'code')
+	assert a.key == 'code'
+
+	a = resolve_columns('Shot', 'code')
+	assert a.key == 'code'
+
+	a = resolve_columns(m.Shot, a)
+	assert a.key == 'code'
+
+	b = resolve_columns(m.Shot, ['code','id', m.Shot.sg])
+	assert [b[0].key,b[1].key,b[2].key] == ['code','id','sg']
+
+	c = resolve_columns(m.Shot, m.Shot.code)
+	assert c.key=='code'
+
+
+def _run_tests(mysql=False):
 	_test_resolve_table()
 	_test_resolve_columns()
+
+if __name__=='__main__':
+	_run_tests()

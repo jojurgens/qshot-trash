@@ -131,28 +131,28 @@ class ViewManager(object):
 ##			model.sort(sortBy,0)# HAAHAHAH!
 
 
-	if qsconfig.PERSIST_MODEL:
-		def clear(self, clear_model=False):
-			self.__debug('')
-			#if clear_model:
+##	if qsconfig.PERSIST_MODEL:
+##		def clear(self, clear_model=False):
+##			self.__debug('')
+##			#if clear_model:
+##			self.controller.clear()
+##			##		else:
+##			##			# clear each view. This preserves the model data. Not sure why we would
+##			##			# want that but hey. Maybe we shouldn't clear the model at all.
+##			##			# Test that later
+##			##			self.gridView.clear()
+##			##			self.boxView.clear()
+##	else:
+	def clear(self, clear_model=False):
+		self.__debug('')
+		if clear_model:
 			self.controller.clear()
-			##		else:
-			##			# clear each view. This preserves the model data. Not sure why we would
-			##			# want that but hey. Maybe we shouldn't clear the model at all.
-			##			# Test that later
-			##			self.gridView.clear()
-			##			self.boxView.clear()
-	else:
-		def clear(self, clear_model=False):
-			self.__debug('')
-			if clear_model:
-				self.controller.clear()
-			else:
-				# clear each view. This preserves the model data. Not sure why we would
-				# want that but hey. Maybe we shouldn't clear the model at all.
-				# Test that later
-				self.gridView.clear()
-				self.boxView.clear()
+		else:
+			# clear each view. This preserves the model data. Not sure why we would
+			# want that but hey. Maybe we shouldn't clear the model at all.
+			# Test that later
+			self.gridView.clear()
+			self.boxView.clear()
 
 
 	def setupLayout(self, parent):
@@ -180,6 +180,12 @@ class ViewManager(object):
 		which = which or 'gridView'
 
 		if which==self.which:
+			if which=='gridView':#and self.currentView!=self.gridView:
+				# bug: this isnt always set - at least not in shot details.set_values
+				# NOOOOO i dont  think it was a bug anyway, jsut me being stupid. test later
+				self.currentView = self.gridView
+			elif which in ('boxView', 'cardView'):# and self.currentView!=self.boxView:
+				self.currentView = self.boxView
 			return
 
 		self.which = which

@@ -26,7 +26,6 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 		    'm2':        self.toolBar.cb_m2.isChecked(),
 		}
 
-		reload(conform)
 		data = conform.main(edlfile)
 		used = {}
 

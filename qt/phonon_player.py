@@ -42,7 +42,7 @@ class VideoPlayer(QtGui.QWidget):
 		self.player = Phonon.VideoPlayer(Phonon.VideoCategory,self)
 		self.player.mediaObject().setTickInterval(100)
 		self.player.mediaObject().tick.connect(self.tock)
-		self.player.setMaximumWidth(500)
+		#self.player.setMaximumWidth(500)
 
 		if url:
 			self.setMovie(url)
@@ -164,7 +164,8 @@ class VideoPlayer(QtGui.QWidget):
 
 def main():
 	app = QtGui.QApplication(sys.argv)
-	window=VideoPlayer(None, 'D:/flaklypa_til_godkjenning_1280x720.mp4')
+	#window=VideoPlayer(None, r"N:\rulletrappen\editorial\sequences\q001.0\shots\q001.0_s002.0_anim mjpg1280.mov")
+	window=VideoPlayer(None, r"N:\rulletrappen\editorial\sequences\q001.0\q001.0_comp.mov")
 	window.resize(QtCore.QSize(800,500))
 	window.show()
 	window.player.play()

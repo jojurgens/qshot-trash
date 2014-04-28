@@ -9,6 +9,9 @@ from qshot.lib.helpers import str_plural
 from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
+import qshot.qgrid.model_sort as model_sort
+
+RELOAD_SORT = False
 
 DEFAULT_COLNUM = 1
 
@@ -47,20 +50,38 @@ class TreeItem(object):
 
 
 	def get(self, colname):
-		'''Get the cell data for given column name'''
+		'''Get the :class:`~qshot.qgrid.data.Cell` for given column name.'''
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
 	def getValue(self, key):
+		'''Gets the value for the current column. This is usually the same as the
+		original source data, and equivalent to calling ``self.get(key)['value']``.
+
+		Note that the value is not necessarily the same as ``value_display``
+		(whatever is shown in the gui) or ``value_sort``. Use ``getDisplayValue()``
+		and ``getSortlayValue()`` for those.
+
+		This does not work with sourcedata keys that are not defined as a column.'''
 		return self.get(key).get('value')
 
 	def getDisplayValue(self, key, default=-666):
+		'''Get the text that is displayed in the gui.'''
 		if key not in self.toDict():
 			if default != -666:
 				return default
 			else:
 				raise KeyError(key)
 		return self.get(key).get('value_display')
+
+	def getSortValue(self, key, default=-666):
+		'''Get the text that is used when sorting the column.'''
+		if key not in self.toDict():
+			if default != -666:
+				return default
+			else:
+				raise KeyError(key)
+		return self.get(key).get('value_sort')
 		#return self.get(key)['value_display']
 
 	def cell(self, what):
@@ -193,6 +214,13 @@ class TreeItem(object):
 		return True
 
 
+##import inspect
+##members = inspect.getmembers(TreeItem, predicate=inspect.ismethod)
+##for name, method in members:
+##	doc = method.__doc__
+##	if doc:
+##		print name, method, method.__doc__
+
 
 
 class TreeModelCore(QtCore.QAbstractItemModel):
@@ -210,27 +238,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
 		``Cell`` referred to by the ``index`` (*QModelIndex*).
 
-		:param QModelIndex index:
-		  The model's reference to the data and position of a 'cell'
-		  (for example row 0, column 1) that we want to get data for.
-		:param Qt.DisplayRole role:
-		  What kind of data to return. For example text to display, tooltip,
-		  text and background color, etc
-
-		When displaying items from an AbstractItemModel in a view, this methods
-		ensures that the model returns appropriate data for each of the roles that
-		determine the appearance of items in views. These include displayed text,
-		text color, background color, font formatting, text alignment, tooltips and
-		icons.
-
-		``Model.data()``` is called automatically whenever Qt needs to draw or redraw a cell.
-
-		For more advanced text display (such as html, thumbnails and word wrapped
-		text), we use delegates defined in ``delegates.py``. These provide more
-		control over the appearance of items than ``Model.data`` can provide.
-
-		Roles: http://doc.qt.nokia.com/4.8/qt.html#ItemDataRole-enum.
-		Using Roles: http://doc.qt.nokia.com/stable/modelview.html#2-2-extending-the-read-only-example-with-roles
+		This only implements ``Qt.DisplayRole`` and ``Qt.EditRole``. All other
+		functionality (colors, fonts, aligment, etc) that is usually handled by
+		this method are implemented in the delegates.
 		'''
 		if qshot.loggers.annoying_logging['Model.data']:
 			self.__nag(self._call_counter['data'])
@@ -241,16 +251,21 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		colNum = index.column()
 
+
+##		if role not in (Qt.DisplayRole,
+##				        Qt.EditRole,
+##				        Qt.FontRole,
+##				        Qt.TextAlignmentRole,
+##				        Qt.BackgroundRole,
+##				        Qt.ForegroundRole,
+##				        Qt.ToolTipRole,
+##				        Qt.DecorationRole,
+##				        Qt.SizeHintRole,
+##				        Qt.CheckStateRole):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
-				        Qt.FontRole,
-				        Qt.TextAlignmentRole,
-				        Qt.BackgroundRole,
-				        Qt.ForegroundRole,
 				        Qt.ToolTipRole,
-				        Qt.DecorationRole,
-				        Qt.SizeHintRole,
-				        Qt.CheckStateRole):
+				        Qt.DecorationRole):
 			return None
 
 		dark = self.dark
@@ -319,22 +334,22 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##				return None
 
 
-		# cell color
-		if role == Qt.BackgroundRole:
-			# if standard theme, Qt figures out the colors on its own
-			# If dark theme, return alternating dark and darker colors
-			rowNum = index.row()
-			if data['backgroundColor']:
-				if rowNum%2==0:
-					return data['backgroundColor'][0][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][0][dark]))
-				else:
-					return data['backgroundColor'][1][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][1][dark]))
-
-			elif dark:
-				if rowNum%2==0:
-					return QGRID_CONFIG2.colors['rowDark']
-				else:
-					return QGRID_CONFIG2.colors['rowLight']
+##		# cell color
+##		if role == Qt.BackgroundRole:
+##			# if standard theme, Qt figures out the colors on its own
+##			# If dark theme, return alternating dark and darker colors
+##			rowNum = index.row()
+##			if data['backgroundColor']:
+##				if rowNum%2==0:
+##					return data['backgroundColor'][0][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][0][dark]))
+##				else:
+##					return data['backgroundColor'][1][dark]#return QtGui.QBrush(QtGui.QColor(*data['backgroundColor'][1][dark]))
+##
+##			elif dark:
+##				if rowNum%2==0:
+##					return QGRID_CONFIG2.colors['rowDark']
+##				else:
+##					return QGRID_CONFIG2.colors['rowLight']
 
 		# tooltip
 		if role == Qt.ToolTipRole:
@@ -359,11 +374,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
-			try:
-				return data['value_display']
-			except:
-				#import qshot.entities.version.column as vcol
-				return 'ERROR 93092'
+			return data['value_display']
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
@@ -520,6 +531,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role==Qt.DisplayRole:
 			return columnConfig['nicename']
+
+		if role==Qt.TextAlignmentRole:
+			return Qt.AlignLeft
 
 		if role==Qt.DecorationRole:
 			if columnConfig.get('headerIcon'):
@@ -779,55 +793,55 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return success
 
 
-	if qsconfig.PERSIST_MODEL:
-		def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-			'''On models that support this, removes ``count`` rows starting with the given
-			row under parent parent from the model.
+##	if qsconfig.PERSIST_MODEL:
+##		def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
+##			'''On models that support this, removes ``count`` rows starting with the given
+##			row under parent parent from the model.
+##
+##			``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
+##			Returns ``bool``.
+##
+##			http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
+##			'''
+##			self.__debug('')
+##			self.layoutAboutToBeChanged.emit()
+##
+##			try:
+##				self.__debug('beginRemoveRows %s, %i, %i' \
+##							 % (parent, position, position + rows - 1))
+##				self.beginRemoveRows(parent, position, position + rows - 1)
+##			except Exception as err:
+##				print 'ERROR: Model.removeRows - ',err, position, rows, position + rows
+##
+##			parentItem = self.getItem(parent)
+##			self.__debug('parentItem.removeChildren - position: %i, %i rows'\
+##						 % (position, rows))
+##			success = parentItem.removeChildren(position, rows)
+##
+##			self.__debug('endRemoveRows')
+##			self.endRemoveRows()
+##
+##			return success
+##	else:
+	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
+		'''On models that support this, removes ``count`` rows starting with the given
+		row under parent parent from the model.
 
-			``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-			Returns ``bool``.
+		``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
+		Returns ``bool``.
 
-			http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
-			'''
-			self.__debug('')
-			self.layoutAboutToBeChanged.emit()
+		http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
+		'''
+		self.__debug('')
 
-			try:
-				self.__debug('beginRemoveRows %s, %i, %i' \
-							 % (parent, position, position + rows - 1))
-				self.beginRemoveRows(parent, position, position + rows - 1)
-			except Exception as err:
-				print 'ERROR: Model.removeRows - ',err, position, rows, position + rows
-
-			parentItem = self.getItem(parent)
-			self.__debug('parentItem.removeChildren - position: %i, %i rows'\
-						 % (position, rows))
-			success = parentItem.removeChildren(position, rows)
-
-			self.__debug('endRemoveRows')
-			self.endRemoveRows()
-
-			return success
-	else:
-		def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-			'''On models that support this, removes ``count`` rows starting with the given
-			row under parent parent from the model.
-
-			``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-			Returns ``bool``.
-
-			http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
-			'''
-			self.__debug('')
-
-			parentItem = self.getItem(parent)
-			try:
-				self.beginRemoveRows(parent, position, position + rows - 1)
-			except Exception as err:
-				print 'ERROR: Model.removeRows - ',err
-			success = parentItem.removeChildren(position, rows)
-			self.endRemoveRows()
-			return success
+		parentItem = self.getItem(parent)
+		try:
+			self.beginRemoveRows(parent, position, position + rows - 1)
+		except Exception as err:
+			print 'ERROR: Model.removeRows - ',err
+		success = parentItem.removeChildren(position, rows)
+		self.endRemoveRows()
+		return success
 
 
 	def rowCount(self, parent=None): # qt unchanged
@@ -873,8 +887,8 @@ class TreeModel(TreeModelCore):
 
 	* ``TreeModelCore`` - inherits ``QAbstractItemModel`` and implements standard
 	  methods such as ``data, setData, flags, index, rowCount`` etc.
-	** ``TreeModel`` - inhherits ``TreeModelCore`` and implements methods that
-	   are custom to qGrid; including methods for setting, sorting and grouping
+	* ``TreeModel`` - inherits ``TreeModelCore`` and implements methods that
+	   are custom to qgrid; including methods for setting, sorting and grouping
 	   the data.
 
 	http://doc.qt.digia.com/qt/qabstractitemmodel.html
@@ -981,7 +995,7 @@ class TreeModel(TreeModelCore):
 		will be shown with.'''
 		self.__debug('')
 		import qshot.qgrid.model_sort as model_sort
-		reload(model_sort)
+		if RELOAD_SORT: reload(model_sort)
 		model_sort.setupModelData(self)
 
 
@@ -992,15 +1006,14 @@ class TreeModel(TreeModelCore):
 
 
 	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
-		import qshot.qgrid.model_sort as model_sort
-		reload(model_sort)
+		if RELOAD_SORT: reload(model_sort)
 		return model_sort.setupModelData_addGroupRow(self, groupValue, count, columnNames, parents)
 
 
 
 	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
 		import qshot.qgrid.model_sort as model_sort
-		reload(model_sort)
+		if RELOAD_SORT: reload(model_sort)
 		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow)
 
 
@@ -1118,9 +1131,7 @@ class TreeModel(TreeModelCore):
 
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
-		import qshot.qgrid.model_sort
-		if qsconfig.debug['reload_model_sort']:
-			reload(qshot.qgrid.model_sort)
+		if RELOAD_SORT: reload(model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
 ##	def findRows(self, key, value):
@@ -1134,13 +1145,22 @@ class TreeModel(TreeModelCore):
 ##		return indexes
 
 	def getIndexes(self, colNum=DEFAULT_COLNUM):
+		'''Returns list of ``QModelIndex``. Not sure what's the difference between
+		``getIndexes`` and ``getAllIndexes``.
+
+		This probably just returns first level when sorting.'''
 		indexes = []
 		for row in range(self.rowCount()):
 			index = self.index(row, colNum)
 			indexes.append(index)
 		return indexes
 
+
 	def getAllIndexes(self): # todo: this only gets first level?
+		'''Returns list of ``TreeItems``. Not sure what's the difference between
+		``getIndexes`` and ``getAllIndexes``.
+
+		This probably just returns first level when sorting.'''
 		rows = []
 		for rowNum in range(self.rowCount()):
 			indexes = []
@@ -1158,7 +1178,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
 	grid = Controller(None,
-		              lazy = True,
+		              lazy = False,
 		              name = 'asdfasf',
 		              app_id = ['asdfasd', 'asdfasdf'],
 		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
@@ -1166,8 +1186,19 @@ if __name__=='__main__':
 		                      {'a': 'a2', 'b': 'b2'},
 		                      {'a': 'a3', 'b': 'b3'},
 		                      {'a': 'a1', 'b': 'b1'}])
-	def testBang(grid):
+	def test_item_getters():
 		model = grid.model()
+
+		item = model.getItems()[0]
+		item.get('a')
+		cell = item.get('a')
+		assert '.Cell' in str(type(cell))
+		assert item.getValue('a') == cell.value == 'a1'
+		assert item.getDisplayValue('a') == cell.value_display == 'a1'
+		assert item.getSortValue('a') == cell.value_sort == None
+
+	def testBang(grid):
+		isinstance(model, TreeModel)
 		indexes = model.getIndexes(0)
 		indexesAll = model.getAllIndexes()
 		index = indexes[0]
@@ -1186,7 +1217,9 @@ if __name__=='__main__':
 		sourceData = item.sourceData()
 		#item.value()
 
+	test_item_getters(grid)
 	testBang(grid)
+	app.exec_()
 
 ##	# extract data from the grid
 ##	data = [row['code'] for row in grid.DATA.sourceData]

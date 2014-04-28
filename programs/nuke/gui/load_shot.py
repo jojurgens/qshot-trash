@@ -2,12 +2,34 @@
 # [22:15.53] ERROR: qRead_master.Read1: Error reading pixel data from image file "N:/pelle2/footage/q017.0/shots/q017.0_s001.0/output_render/2012-10-05_14.34/q017.0_s001.0-beauty.1013.exr". Unexpected tile x coordinate.
 
 """
-import qshot.programs.nuke.gui.load_shot as gui
-reload(gui)
-gui.LoadShotGui()
-"""
+import qshot.programs.nuke.qread as qread
+import qshot.programs.nuke.gui.load_shot as load_shot
+reload(load_shot)
+load_shot.QreadGui()
 
-__version__ = '1.1a'
+
+import sys
+sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1')
+import wingdbstub
+wingdbstub.Ensure()
+wingdbstub.debugger.ConnectToClient()
+
+import sys
+sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1.14-1')
+import wingdbstub
+wingdbstub.Ensure()
+wingdbstub.debugger.ConnectToClient()
+
+
+import sys
+sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+import wingdbstub
+wingdbstub.Ensure()
+wingdbstub.debugger.ConnectToClient()
+
+
+
+"""
 
 import qshot.loggers as qlog
 
@@ -25,13 +47,6 @@ import sys,os,time
 IS_NUKE = 'nuke' in sys.executable.lower()
 IS_NUKE2 = IS_NUKE
 
-# jj debug shit
-if os.name=='posix':
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qpath/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qshot/qshot_1_5_2/')
-
 # import PySide, with fallback to PyQt in standalone
 if IS_NUKE:
 	from PySide import QtCore, QtGui
@@ -42,7 +57,7 @@ if IS_NUKE:
 	QtCore.pyqtProperty = QtCore.Property
 	QtCore.PYSIDE = True
 else:
-	from PyQt4 import QtCore, QtGui
+	from qshot.qt import QtCore, QtGui
 	QtCore.PYSIDE = False
 
 try:
@@ -55,11 +70,13 @@ import qshot
 from qshot.lib.qpath import Path
 import qshot.qt.icons as qicons
 import qshot.projectpaths.projectpaths as prp
-import qshot.shotlist
+#import qshot.shotlist
 import qshot.programs.nuke.qread as qread
 import qshot.programs.nuke.main as qnuke
-import qtlib.qthelpers as qth
+import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
+
+import qshot.sql.model as m
 
 try:
 	if 'jj' in __file__:
@@ -69,12 +86,12 @@ try:
 except:
 	pass
 
-
+PROJECTNAME = 'rulletrappen'
 class LoadShot(object):
 	def __init__(self, seqname, shotname):
 		self.seqname = seqname
 		self.shotname = shotname
-		self.projectpaths = prp.ProjectPaths('pelle2', seqname=seqname, shotname=shotname)
+		self.projectpaths = prp.ProjectPaths(PROJECTNAME, seqname=seqname, shotname=shotname)
 
 	def get_shot_compfile(self):
 		return self.projectpaths.get_compfile(self.seqname, self.shotname)
@@ -90,13 +107,13 @@ class QreadGui(QtGui.QMainWindow):
 
 	def __init__(self, parent=None, show=True, onLoad=None):
 		self.__debug('CLEAR_LOGVIEW!')
+		self.DICT = self.__dict__
 		if not parent and IS_NUKE:
 			# attach to Nuke window
 			parent = QtGui.QApplication.activeWindow()
 		super(QreadGui, self).__init__(parent)
 
-		self.setWindowTitle('qRead %s%s'\
-				            % (qshot.__version__, qshot.__version_letter__))
+		self.setWindowTitle('qRead %s' % qshot.__version__)
 
 		self.centralwidget = QtGui.QWidget(self)
 		self.setupUi()
@@ -107,13 +124,13 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.SHAT = None
 
-		self.projectpaths = prp.ProjectPaths('pelle2')
+		self.projectpaths = prp.ProjectPaths(PROJECTNAME)
 
 		if show:
 			#self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 			self.setWindowFlags(QtCore.Qt.Tool)
-
 			self.show()
+			self.raise_()
 
 		if onLoad:
 			onLoad(self)
@@ -178,10 +195,10 @@ class QreadGui(QtGui.QMainWindow):
 		self.verticalLayout.addLayout(self.formLayout)
 
 
-		self.sequencesLabel.hide()
-		self.sequencesComboBox.hide()
-		self.shotsLabel.hide()
-		self.shotsComboBox.hide()
+		#self.sequencesLabel.hide()
+		#self.sequencesComboBox.hide()
+		#self.shotsLabel.hide()
+		#self.shotsComboBox.hide()
 
 		self.setupButtons()
 
@@ -253,7 +270,7 @@ class QreadGui(QtGui.QMainWindow):
 				tip = tip or label
 				button.setToolTip(tip)
 				button.setStatusTip(tip)
-				button.clicked.connect(callback)
+				button.clicked[bool].connect(callback)
 
 				setattr(self, 'button_'+objectName, button)
 
@@ -290,8 +307,11 @@ class QreadGui(QtGui.QMainWindow):
 			self.button_open_seq_tpl.setEnabled(seq_tpl_exists)
 			self.button_open_seqtpldir.setEnabled(seq_tpl_exists)
 
-			self.button_open_shotdir.setEnabled(
-			             self.nukefile and self.nukefile.parent.parent.exists())
+			if self.nukefile:
+				self.button_open_shotdir.setEnabled(self.nukefile.parent.parent.exists())
+			else:
+				self.button_open_shotdir.setEnabled(False)
+
 			#self.button_open_nukefile.setEnabled(compfile_exists)
 
 			self.button_load_footage.setEnabled(shot_set and IS_NUKE2 and self.assert_comp(False))
@@ -315,8 +335,8 @@ class QreadGui(QtGui.QMainWindow):
 		if self.nukefile and self.nukefile._exists:
 			self.button_save_shot.setEnabled(False)
 			self.button_open_nukefile.setEnabled(True)
-			self.button_open_nukefile.setText('  Open Nuke File (%s)' \
-						                      % self.nukefile.versionname)
+			name = 'v' + self.nukefile.stem.split('_v')[-1]
+			self.button_open_nukefile.setText('  Open Nuke File (%s)' % name)
 		else:
 			self.button_save_shot.setEnabled(shot_set)
 			self.button_open_nukefile.setEnabled(False)
@@ -336,10 +356,11 @@ class QreadGui(QtGui.QMainWindow):
 
 	def set_sequences(self):
 		self.__debug('')
-		self._sequences = qshot.shotlist.get_sequences('pelle2')
+		#self._sequences = qshot.shotlist.get_sequences(PROJECTNAME)
+		self._sequences = m.Sequence.find(m.Sequence.projectname=='rulletrappen')
 		self.sequencesComboBox.addItem('')
-		for seqname in self._sequences:
-			self.sequencesComboBox.addItem(seqname)
+		for seq in self._sequences:
+			self.sequencesComboBox.addItem(seq.code)
 
 
 	def set_shots(self, seqname):
@@ -351,16 +372,17 @@ class QreadGui(QtGui.QMainWindow):
 			1
 		self.setCursor(QtCore.Qt.BusyCursor)
 		self.shotsComboBox.blockSignals(True)
-		self.projectpaths = prp.ProjectPaths('pelle2', seqname)
+		self.projectpaths = prp.ProjectPaths(PROJECTNAME, seqname)
 
 		#self.FUCK_MY_BANANA(True)
-
-		self._shotlist = qshot.shotlist.ShotList(
-			projectname='pelle2', seqname=seqname, datasource='maya')
+		self._shotlist = m.Shot.find(m.Shot.projectname=='rulletrappen',
+		                    m.Shot.seqname==seqname)
+		##self._shotlist = qshot.shotlist.ShotList(
+		#	projectname=PROJECTNAME, seqname=seqname, datasource='maya')
 		self.shotsComboBox.clear()
 		#self.shotsComboBox.addItem('')
-		for shotname in self._shotlist.names():
-			self.shotsComboBox.addItem(shotname)
+		for shot in self._shotlist:
+			self.shotsComboBox.addItem(shot.code)
 
 		self.FUCK_MY_BANANA()
 		self.shotsComboBox.blockSignals(False)
@@ -380,7 +402,7 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.nukefile = self.get_shot_compfile()
 
-		#print self.nukefile, self.nukefile._exists
+		#prinxt self.nukefile, self.nukefile._exists
 		if self.nukefile._exists:
 			#self.button_save_shot.setEnabled(False)
 			#self.button_open_nukefile.setEnabled(True)
@@ -509,7 +531,16 @@ class QreadGui(QtGui.QMainWindow):
 
 		if IS_NUKE:
 			nuke.scriptClear()
-			nuke.scriptOpen(pth)
+			try:
+				nuke.scriptOpen(pth)
+			except RuntimeError as err:
+				if 'this is nuke' in err.message:
+					QtGui.QMessageBox.warning(self.centralwidget, 'Warning',
+					                          err.message,
+					                          QtGui.QMessageBox.Ok)
+				else:
+					raise(err)
+
 			self.FUCK_MY_BANANA()
 		else:
 			import subprocess
@@ -588,16 +619,27 @@ class QreadGui(QtGui.QMainWindow):
 
 	def load_footage(self, seqname, shotname, batch=False):
 		self.__debug('')
-		self.READ = qread.Qread('pelle2', seqname, shotname)
+		reload(qread)
+		self.READ = qread.Qread(PROJECTNAME, seqname, shotname)
 		self.READ.reset()
-		if 'jj' in __file__:
+		if 'jxxxj' in __file__:
 			self.READ.apply(quiet=True)
 			if self.READ.errors:
 				print 'FAIL', seqname, shotname
 				self._submit_errors.append(','.join(self.READ.errors))
 		else:
 			try:
-				self.READ.apply(quiet=True)
+				apply = self.READ.apply(quiet=True)
+				if apply == -18:
+					message = ("Could not find any rendered footage for %s.")%shotname
+					if batch:
+						self._submit_errors.append(message)
+						return False
+					else:
+						message += "\nPlease make sure qShot's list of Versions is up to date."
+						print message
+						QtGui.QMessageBox.warning(self, "Nope, sorry", message,
+						                          QtGui.QMessageBox.Ok)
 			except Exception as err:
 				print '-'*80
 				print 'ERROR MESSAGE:'
@@ -613,13 +655,13 @@ class QreadGui(QtGui.QMainWindow):
 				QtGui.QMessageBox.warning(self, "Happy days are here again",
 								          message, QtGui.QMessageBox.Ok)
 
-		print self.READ.readnodes['beauty']['file'].value()
+		#print self.READ.readnodes['beauty']['file'].value()
 
 		if self.READ.warnings:
 			nuke.message('Errors occurred during load:\n\n' + '\n'.join(self.READ.warnings))
 
-		return not self.READ.version.missing
-
+		# 2.0 return not self.READ.version.missing
+		return True
 
 	def _before_submit(self, progressbar=False, count=0, batch=False, seqname='', shotname=''):
 		self.__debug('')
@@ -712,7 +754,7 @@ class QreadGui(QtGui.QMainWindow):
 	def cmd_submit_all(self):
 		self.__debug('CLEAR_LOGVIEW!')
 		seqname = qth.getValue(self.sequencesComboBox)
-		shotnames = self._shotlist.names()
+		shotnames = [s.code for s in self._shotlist]
 
 		current_file, prog = self._before_submit(True, len(shotnames), batch=True)
 
@@ -754,11 +796,11 @@ class QreadGui(QtGui.QMainWindow):
 ##			elif job and len(job)>1:
 ##				jobs.append(job[0]['id'])
 ##			else:
-##				print 'no job'
+##				prinxt 'no job'
 
 ##			except Exception as err:
 ##				message = '%s: %s - %s' % (shotname, err.__class__.__name__, err)
-##				print message
+##				prinxt message
 ##				errors.append(message)
 
 			QtGui.QApplication.processEvents()
@@ -796,7 +838,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_submit_all.setEnabled(True)
 				return
 
-		username = os.getenv('USER', os.getenv('USERNAME'))
+		username = qshot.LoggedInUser.name
 		rendertype = 'template' in nukefile.lower() and 'slap' or 'comp'
 		jobname = 'p2: %s %s (nuke, %s)' % (shotname, rendertype, username)
 
@@ -809,8 +851,8 @@ class QreadGui(QtGui.QMainWindow):
 					self._after_submit(self._submit_errors[0], orig_file=nukefile)
 				return
 
-			self.__critical('v: %i-%i' % (self.READ._version.cut_in,
-			                              self.READ._version.cut_out))
+##			self.__critical('v: %i-%i' % (self.READ._version.source_in,
+##			                              self.READ._version.source_out))
 
 		start, end = (nuke.root().knob('first_frame').value(),
 				      nuke.root().knob('last_frame').value())
@@ -835,7 +877,11 @@ class QreadGui(QtGui.QMainWindow):
 		import qrender.submit.submit_nuke as submit_nuke
 		reload(submit_nuke)
 
-		jobs = submit_nuke.submit_from_nuke(**submit_args)
+		try:
+			jobs = submit_nuke.submit_from_nuke(**submit_args)
+		except Exception as err:
+			print 'ERROR', err
+			jobs = None
 
 		if not IS_NUKE:
 			time.sleep(0.5)
@@ -843,9 +889,10 @@ class QreadGui(QtGui.QMainWindow):
 			pprint.pprint(jobs)
 
 		if not jobs:
-			if batch:
+			if not batch:
 				nuke.message('Failed to submit %s' % nukefile)
 				return
+			self._submit_errors.append('Qube submit failed for some reason on '+jobname)
 			print 'Nothing submitted'
 			self._after_submit('', orig_file=nukefile)
 			return
@@ -879,7 +926,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.cancelled = False
 
 		self.setupUi(self)
-		self.pushButton.clicked.connect(self.cancel)
+		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
 		#self.app.processEvents()

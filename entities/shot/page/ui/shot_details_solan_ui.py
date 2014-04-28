@@ -116,7 +116,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 583, 855))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 583, 847))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -144,18 +144,13 @@ class Ui_Form(object):
 		self.horizontalLayout_5.setMargin(0)
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
-		self.thumbSucker = QtGui.QPushButton(self.infoFrame)
-		self.thumbSucker.setMinimumSize(QtCore.QSize(158, 87))
-		self.thumbSucker.setMaximumSize(QtCore.QSize(1699, 8421))
-		self.thumbSucker.setText(_fromUtf8(""))
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage/thumbnails/Shot/6659/thumbnail_320.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.thumbSucker.setIcon(icon1)
-		self.thumbSucker.setIconSize(QtCore.QSize(146, 79))
-		self.thumbSucker.setFlat(True)
-		self.thumbSucker.setObjectName(_fromUtf8("thumbSucker"))
+		self.thumbSucker_2 = FilmStripButton(self.infoFrame)
+		self.thumbSucker_2.setMinimumSize(QtCore.QSize(149, 79))
+		self.thumbSucker_2.setText(_fromUtf8(""))
+		self.thumbSucker_2.setFlat(True)
+		self.thumbSucker_2.setObjectName(_fromUtf8("thumbSucker_2"))
 
-		self.horizontalLayout_5.addWidget(self.thumbSucker)
+		self.horizontalLayout_5.addWidget(self.thumbSucker_2)
 		self.verticalLayout_14 = QtGui.QVBoxLayout()
 		self.verticalLayout_14.setObjectName(_fromUtf8("verticalLayout_14"))
 
@@ -667,6 +662,13 @@ class Ui_Form(object):
 		self.verticalLayout_13.setMargin(0)
 		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
 
+		self.thumbSucker23 = FilmStripButton(self.mainFrame_right)
+		self.thumbSucker23.setMinimumSize(QtCore.QSize(0, 0))
+		self.thumbSucker23.setText(_fromUtf8(""))
+		self.thumbSucker23.setFlat(True)
+		self.thumbSucker23.setObjectName(_fromUtf8("thumbSucker23"))
+
+		self.verticalLayout_13.addWidget(self.thumbSucker23)
 		spacerItem13 = QtGui.QSpacerItem(717, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout_13.addItem(spacerItem13)
 		self.webView = QtWebKit.QWebView(self.mainFrame_right)
@@ -743,6 +745,7 @@ class Ui_Form(object):
 		self.label_13.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
 
 from PyQt4 import QtWebKit
+from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 
 if __name__ == "__main__":

@@ -1,18 +1,17 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 
-from qshot.qgrid._dependencies.window3 import MainWindow
 import qshot.config_tasks
 ##steps = qshot.config_tasks.get_steps('Shot', 'solan')
 ##statuses = qshot.config_tasks.get_statuses('Shot', 'solan', 'comp')
 
 import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(
-	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconLineEdit').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit').debug
 
 	def __init__(self, parent, statuses, separator):
 		self.__debug('')
@@ -41,7 +40,7 @@ class IconLineEdit(QtGui.QLineEdit):
 
 
 	def paintEvent(self, event=None):
-		#print 'lineEdit paintEvent', self.text()
+		#prinxt 'lineEdit paintEvent', self.text()
 		if self.showText:
 			# only call super if we want to show the text, NOT the icons
 			super(IconLineEdit, self).paintEvent(event)
@@ -60,7 +59,7 @@ class IconLineEdit(QtGui.QLineEdit):
 				if icon_width == 1:
 					break
 				icon_width -= 1
-			#print 'draw', statuses, icon_width
+			#prinxt 'draw', statuses, icon_width
 
 			for s in statuses:
 				status = dict((d.code, d) for d in self.values if d).get(s)
@@ -74,7 +73,6 @@ class IconLineEdit(QtGui.QLineEdit):
 		'''If combo.singleClickExpand, opens the combo view the moment the user
 		clicks the lineEdit.'''
 		self.__debug('')
-		print 'mousePressEvent'
 		self.showText = True
 		self.clicked.emit()
 		self.MOUSE_WAS_JUST_PRESSED = True
@@ -89,11 +87,10 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).mousePressEvent(event)
 
 ##	def event(self,event):
-##		print 'event', event.type()
+##		prinxt 'event', event.type()
 ##		return super(IconLineEdit, self).event(event)
 
 	def mouseReleaseEvent(self,event):
-		print 'mouseReleaseEvent'
 		self.__debug('')
 		event.ignore()
 		super(IconLineEdit, self).mouseReleaseEvent(event)
@@ -114,6 +111,13 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		self.__debug('')
 		event.ignore()
 		super(IconCheckBoxCombo, self).mouseReleaseEvent(event)
+
+
+	def wheelEvent(self, event):
+		'''Swallow scroll events'''
+		self.__debug('Swallow scroll')
+		print 'Swallow scroll', self.view().isVisible()
+		event.ignore()
 
 
 	def __init__(self, parent, values):
@@ -168,7 +172,7 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 ####			text = self.values_by_name[text].code
 ####		text = text.replace(sep+sep, sep) # avoid double
 ####		text = sep.join(sorted(set(text.split(self.separator))))
-####		#print text
+####		#prinxt text
 ####		#self.__debug(text)
 ####		#super(IconCheckBoxCombo, self).setEditText(text.replace(sep+sep, sep))
 ####		self.texts.append(text)
@@ -285,11 +289,11 @@ def demo():
 			verticalLayout.addWidget(QtGui.QPushButton('anal'))
 
 			def onFinished(values):
-				#print 'onFinished', values
+				#prinxt 'onFinished', values
 				label2.setText('final value: ' + ', '.join([v.code for v in values]))
 
 			def onCheckStateChanged(values):
-				#print 'onCheckStateChanged', values
+				#prinxt 'onCheckStateChanged', values
 				label1.setText('current value: ' + ', '.join([v.code for v in values]))
 
 			combo.finishedEditing.connect(onFinished)

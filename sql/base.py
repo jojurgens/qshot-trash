@@ -10,17 +10,18 @@ import qshot.sql._sqlalchemy_imports as sq
 from sqlalchemy.orm.collections import InstrumentedList
 import qshot.sql.config as config
 import qshot.sql.helpers as sqh
+from qshot.lib.error_handling import ERROR
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
-if sq.__version__.startswith('0.7'):
-	version = float(sq.__version__[2:])
-	if version < 7.5:
-		raise ImportError(('SqlAlchemy must be version 0.7.5 or higher. '
-			               'Current versions is '+sq.__version__))
-	if version < 7.9:
-		print (('Warning: Only SqlAlchemy 0.7.9 is supported; '
-			    'using ' + sq.__version__))
+##if sq.__version__.startswith('0.7'):
+##	version = float(sq.__version__[2:])
+##	if version < 7.5:
+##		raise ImportError(('SqlAlchemy must be version 0.7.5 or higher. '
+##			               'Current versions is '+sq.__version__))
+##	if version < 7.9:
+##		print (('Warning: Only SqlAlchemy 0.7.9 is supported; '
+##			    'using ' + sq.__version__))
 
 
 DeclarativeBase = sq.declarative_base()
@@ -139,6 +140,9 @@ class Base(object):
 		columns = self.__table__.columns._data
 		column = columns.get(key)
 		if isinstance(value, (list, tuple)):
+			if not value:
+				setattr(self, key, None)
+				return
 			join_str = columns[key].info['join']
 			join_list = []
 			for i, linked_entity in enumerate(value):
@@ -147,11 +151,9 @@ class Base(object):
 				else:
 					join_list.append(linked_entity)
 
-				#self.__dict__[key] = join_str.join(join_list)
 				setattr(self, key, join_str.join(join_list))
 		else:
 			setattr(self, key, value)
-			#self.__dict__[key] = value
 
 			"""	def __setattr__(self, key, value):
 					if key not in ('_sa_instance_state','DATA','ID',
@@ -275,7 +277,7 @@ class Base(object):
 
 		if '_thumbnail' in data:
 			data['thumbnail'] = self.thumbnail
-			del(data['_thumbnail'])
+			#del(data['_thumbnail'])
 
 		if '_note_count' in data:
 			if data['_note_count']:
@@ -298,6 +300,10 @@ class Base(object):
 ####				else: #"X2 linked_entity.id/caller_data['id']", linked_entity.id, caller_data['id']
 ####					data['projects'].append(linked_entity.extract(caller_data=data))
 
+##		# this houlda happened in the reader, but fuck that
+##		# since we call Table.find/query directly in lots of places
+##		if 'entity_type' not in data:
+##			data['entity_type'] = self.__tablename__.capitalize()
 		return data
 
 	# ---------------------------------------------
@@ -322,15 +328,47 @@ class Base(object):
 
 	session = _ClassProperty(_get_session,None)
 
+
+
+	@classmethod
+	def scoped_session(cls):
+		import qshot.sql.session
+		session = qshot.sql.session(scoped=True)
+		return session
 	# ---------------------------------------------
 
+	"""
+	@classmethod
+	def commit(cls):
+		'''Shortcut to session.commit'''
+		try:
+			cls.session.commit()
+		except Exception as err:
+			if config.HANDLE_ERRORS:
+				ERROR(err)#, message='Sql query error:\n'+statement_str)
+			else:
+				raise(err)
 
+	#_ADDED_HACK = []
+	def add_to_session(self):
+		#self._ADDED_HACK.append(self)
+		try:
+			self.session.commit()
+		except Exception as err:
+			if config.HANDLE_ERRORS:
+				ERROR(err)
+			else:
+				raise(err)
+
+	"""
 	@classmethod
 	def commit(cls):
 		'''Shortcut to session.commit'''
 		cls.session.commit()
 
+	#_ADDED_HACK = []
 	def add_to_session(self):
+		#self._ADDED_HACK.append(self)
 		self.session.add(self)
 
 
@@ -351,10 +389,12 @@ class Base(object):
 	_query_include_retired = query_include_retired
 
 
+
 	@classmethod
 	def query(cls, *args, **kwargs):
 		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
-		if cls._SESSION and kwargs.get('precommit') is not False:
+		#if cls._SESSION and kwargs.get('precommit') is not False:
+		if cls._SESSION and kwargs.get('precommit') is not False and not kwargs.get('scoped'):
 			"""
 			By default, SqlAlchemy keeps previously fetched records in memory
 			and reuses them whenever they're accessed later. Unfortunately, this
@@ -371,6 +411,7 @@ class Base(object):
 			"""
 			tm = time.time()
 			cls._SESSION[0].commit()
+
 ##			try:
 ##				cls._SESSION[0].commit()
 ##			except Exception as err:f001
@@ -384,11 +425,20 @@ class Base(object):
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 
-		# create the query
-		if args: # passing columns or whatever
-			query = cls.session.query(*args)
+		if kwargs.get('scoped'):
+			session = cls.scoped_session()
 		else:
-			query = cls.session.query(cls)
+			session = cls.session
+
+		# create the query
+		try:
+			if args: # passing columns or whatever
+				query = session.query(*args)
+			else:
+				query = session.query(cls)
+		except Exception as err:
+			ERROR(err)
+			return
 
 		if not kwargs.get('retired') is True:
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
@@ -591,25 +641,49 @@ class EntityBase(Base):
 		elif 'name' in self.columns():
 			self.ID['name'] = self.name
 
+##	@property
+##	def thumbnail(self):
+##		import datetime
+##		from qshot import Path # CLEN THIS!
+##		if not hasattr(self, '_thumbnail_decoded'):
+##			if not self._thumbnail:
+##				self._thumbnail_decoded = None
+##			else:
+##				data = eval(self._thumbnail)
+##				if ',' in data['thumbnail_sizes']:
+##					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+##
+##				data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##			                              for k,v in data.items() if k.startswith('filmstrip_'))
+##				data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##			                              for k,v in data.items() if k.startswith('thumbnail_'))
+##				self._thumbnail_decoded = data
+##
+##		return self._thumbnail_decoded
+
+
 	@property
 	def thumbnail(self):
 		import datetime
 		from qshot import Path # CLEN THIS!
-		if not hasattr(self, '_thumbnail_decoded'):
-			if not self._thumbnail:
-				self._thumbnail_decoded = None
-			else:
-				data = eval(self._thumbnail)
-				if ',' in data['thumbnail_sizes']:
-					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+		#if not hasattr(self, '_thumbnail_decoded'):
+		if not self._thumbnail:
+			return {}
+			#self._thumbnail_decoded = None
+		else:
+			data = eval(self._thumbnail)
+			if ',' in data.get('thumbnail_sizes', ''):
+				data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 
-				data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-						                  for k,v in data.items() if k.startswith('filmstrip_'))
-				data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-						                  for k,v in data.items() if k.startswith('thumbnail_'))
-				self._thumbnail_decoded = data
+			data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+		                              for k,v in data.items() if k.startswith('filmstrip_'))
+			data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+		                              for k,v in data.items() if k.startswith('thumbnail_'))
+			return data
+			#self._thumbnail_decoded = data
 
-		return self._thumbnail_decoded
+		#return self._thumbnail_decoded
+
 ##				thumbnail =
 ##							value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
 ##			                          for k,v in value.items() if k.startswith('filmstrip_'))

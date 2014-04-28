@@ -7,16 +7,14 @@ import qshot.qt.icons as qicons
 ##	pass
 ##QtGui.QHBoxLayout.__enter__ = _context_hack_
 ##QtGui.QHBoxLayout.__exit__ = _context_hack_
-ICONS = os.path.dirname(__file__) + '/icons/'
+ICONS = qicons.actions.clear_small
 
 
 
 try:
-	from qt import QtCore, QtGui
+	from qshot.qt import QtCore, QtGui
 except:
 	from PySide import QtCore, QtGui
-
-
 
 
 class ClearableLineEdit(QtGui.QLineEdit):
@@ -24,19 +22,177 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	ClearableLineEdit Copyright (C) 2009  Chris Marsh.
 	Version 0.2.0.
 	Original C++ code Copyright (c) 2007 Trolltech ASA <info@trolltech.com>
-	'''
-##	def __init__(self, parent=None, **kwargs):
-##		super(ClearableLineEdit, self).__init__(parent)
 
-	def initClearButton(self, initSlots):
+	LineEdit with a clear button. Clicking it will clear the field, or reset
+	the text to ``self.defaultText`` if that has been set.
+
+	Supports delayed signal, to avoid firing textEdited and textEdited for
+	every single character that is typed.
+
+	'''
+	pressedEsc   = QtCore.pyqtSignal()
+	pressedEnter = QtCore.pyqtSignal(unicode)
+	pressedTab   = QtCore.pyqtSignal(unicode)
+
+	textEditedDelayed = QtCore.pyqtSignal(unicode)
+	textEditedUndelayed = QtCore.pyqtSignal(unicode)
+	#textEditedDelayed = QtCore.pyqtSignal(unicode)
+
+	def __init__(self, parent=None):
+		super(ClearableLineEdit, self).__init__(parent)
+		self.defaultText = ''
+		self._setupClearButton()
+
+
+	def setDelay(self, delay):
+		if not isinstance(delay, (int, float)):
+			raise TypeError('delay must be a number')
+		from qtlib.delayedSignalProxy import SignalProxy
+
+		self.textEdited.connect(self.onTextEdited)
+
+		self._signalProxy_textEdited = \
+	        SignalProxy(self.textEdited, delay=delay,
+		                slot=self.onTextEditedDelayed)
+
+		self._signalProxy_textEdited = \
+	        SignalProxy(self.textEdited, delay=delay,
+		                slot=self.onTextEditedDelayed)
+##		self.signalProxy_textEdited = \
+##	        SignalProxy(self.textEdited, delay=delay, slot=self.onTextEdited)
+
+
+	def focusInEvent(self, event):
+		super(ClearableLineEdit, self).focusInEvent(event)
+		self.selectAll()
+
+	def onTextEdited(self, text):
+		self.updateClearButton(text)
+
+
+	def onTextEditedDelayed(self, text):
+		self.updateClearButton(text[0])
+		self.textEditedDelayed.emit(text[0])
+
+##	def onTextEditedDelayed(self, text):
+##		self.updateClearButton(text[0])
+##		self.textEditedDelayed.emit(text[0])
+
+
+##	def onTextEdited(self, text):
+##		self.updateClearButton(text[0])
+##		self.textEditedDelayed.emit(text[0])
+
+
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			self.clear()
+		if event.key() == Qt.Key_Enter:
+			self.textEditedUndelayed.emit(self.text())
+			self.clearFocus()
+		return super(ClearableLineEdit, self).keyPressEvent(event)
+
+
+	def event(self, event):
+		# The Tab and Shift+Tab keys are only passed to the widget if they are
+		# not used by the focus-change mechanisms.
+
+		"""GODDAMNIT!
+		Don't just put prints everywhere with no way of identifying
+		what it is. I couldnt get rid of this print statement for weeks:
+		#print event.type()
+		"""
+
+		if event.type() == QtCore.QEvent.KeyPress:
+			#print  'event.key() == Qt.Key_Escape, event.key()', event.key() == Qt.Key_Escape, event.key()
+##			if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+##				self.pressedEnter.emit(self.text())
+##				self.clearFocus()
+##				return super(ClearableLineEdit, self).event(event)
+			if event.key() in (Qt.Key_Backtab, Qt.Key_Tab):
+				self.pressedTab.emit(self.text())
+				return super(ClearableLineEdit, self).event(event)
+			elif event.key() == Qt.Key_Escape:
+				self.clear()
+				#self.clearFocus()
+				return True
+##
+##			if self._textEditedCallbacko is not None:
+##				if self.text() != self._textEditedCallbackoHacko:
+##					self._textEditedCallbacko()
+##					self._textEditedCallbackoHacko = self.text()
+##				prinxt 'self._textEditedCallbackoHacko', self.text(), self._textEditedCallbackoHacko
+
+		return super(ClearableLineEdit, self).event(event)
+
+##	def event(self, event):
+##		# The Tab and Shift+Tab keys are only passed to the widget if they are
+##		# not used by the focus-change mechanisms.
+##		if event.type() == QtCore.QEvent.KeyPress:
+##			if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+##				self.pressedEnter.emit(self.toPlainText())
+##				self.clearFocus()
+##				return super(ClearableLineEdit, self).event(event)
+##			elif event.key() in (Qt.Key_Backtab, Qt.Key_Tab):
+##				self.pressedTab.emit(self.text())
+##			elif event.key() == Qt.Key_Escape:
+##				self.clear()
+##				#self.clearFocus()
+##				return True
+##
+##		if self._textEditedCallbacko is not None:
+##			self._textEditedCallbacko(self)
+##
+##		return super(ClearableLineEdit, self).event(event)
+
+
+	def resizeEvent(self,  evt):
+		if self.clearButton:
+			sz = self.clearButton.sizeHint()
+			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
+
+
+	def updateClearButton(self, text):
+		if self.clearButton:
+			self.clearButton.setVisible(text!='' and not text==self.defaultText)
+
+
+	def reset(self):
+		self.setText(self.defaultText)
+		self.textEditedDelayed.emit('')
+		self.clearButton.hide()
+
+
+	def clear(self, blockSignals=False):
+		self.setText('')
+		if not blockSignals:
+			self.textEdited.emit('')
+			self.textEdited.emit('')
+
+
+	def _setupClearButton(self):
+		class Button(QtGui.QToolButton):
+			def __init__(self, parent):
+				super(Button, self).__init__(parent)
+				self.setMouseTracking(True)
+			def enterEvent(self, event):
+				super(Button, self).enterEvent(event)
+				self.setCursor(Qt.PointingHandCursor)
+			def leaveEvent(self, event):
+				super(Button, self).enterEvent(event)
+				self.setCursor(Qt.ArrowCursor)
+
 		self.__dict__.setdefault('defaultText','')
-		self.clearButton = QtGui.QToolButton(self)
-		pixmap=QtGui.QPixmap(qicons.actions)
-		self.clearButton.setIcon(QtGui.QIcon(pixmap))
-		self.clearButton.setIconSize(pixmap.size())
+		self.clearButton = Button(self)
+		#pixmap=QtGui.QPixmap(qicons.actions)
+		self.clearButton.setIcon(qicons.actions.clear_small.getQIcon())
+		self.clearButton.setIconSize(QtCore.QSize(10,10))
 		self.clearButton.setCursor(QtCore.Qt.ArrowCursor)
 		self.clearButton.setToolTip("Clear text")
-		self.clearButton.setStyleSheet("QToolButton {border: none; padding-top: 2px; padding-bottom: 2px; padding-right: 4px;}")
+		self.clearButton.setStyleSheet("QToolButton {border: none; "
+		                               "padding-top: 2px; padding-bottom: "
+		                               "2px; padding-right: 4px;}")
 		self.clearButton.hide()
 
 		frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
@@ -45,29 +201,16 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		self.setMinimumSize(max(msz.width(), self.clearButton.sizeHint().width() + frameWidth * 2 + 0),
 				            max(msz.height(), self.clearButton.sizeHint().height() + frameWidth * 2 + 0))
 
-		if initSlots:
-			self.connect(self.clearButton, QtCore.SIGNAL("clicked()"),
-			             self.reset)
-			self.connect(self, QtCore.SIGNAL("textChanged(const QString&)"),
-			             self.updateClearButton)
-			#self.defaultText = 'sdkdlkasldkla'
-			#self.setText(self.defaultText)
+		#if initSlots:
+		self.clearButton.clicked[bool].connect(self.reset)
 
-	def resizeEvent(self,  evt):
-		if self.clearButton:
-			sz = self.clearButton.sizeHint()
-			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
-			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
-
-	def updateClearButton(self, text):
-		if self.clearButton:
-			self.clearButton.setVisible(str(text)!=''
-				                        and not self.text()==self.defaultText)
-
-	def reset(self):
-		self.setText(self.defaultText)
-
-
+		return self.clearButton
+##			(self.clearButton, QtCore.SIGNAL("clicked()"),
+##			             self.reset)
+##			self.connect(self, QtCore.SIGNAL("textEdited(const QString&)"),
+##			             self.updateClearButton)
+##			#self.defaultText = 'sdkdlkasldkla'
+##			#self.setText(self.defaultText)
 
 
 
@@ -142,7 +285,7 @@ class DragDrop_LineEdit(ClearableLineEdit):
 		makeDroppable(self)
 
 		if clearButton:
-			self.initClearButton(initButtonSlots)
+			self._setupClearButton()
 		else:
 			self.clearButton = None
 
@@ -160,7 +303,25 @@ def makeDroppable(widget):
 if __name__=='__main__':
 	#from qshot.qt.window2 import launch
 	app = QtGui.QApplication([])
-	gui = QtGui.QLineEdit()
-	makeDroppable(gui)
-	gui.show()
+	widget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(widget)
+	widget.setLayout(layout)
+
+
+
+	clearable = ClearableLineEdit()
+	clearable.setDelay(0.2)
+
+	l1 = QtGui.QLabel()
+	l2 = QtGui.QLabel()
+
+	clearable.textEdited.connect(lambda t: l1.setText('textEdited: '+t))
+	clearable.textEditedDelayed.connect(lambda t: l2.setText('textEditedDelayed: '+t))
+
+	layout.addWidget(clearable)
+	layout.addWidget(l1)
+	layout.addWidget(l2)
+
+	#makeDroppable(gui)
+	widget.show()
 	app.exec_()

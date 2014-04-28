@@ -125,11 +125,11 @@ class PlaybackMixin(object):
 	def _mixin__on_double_clicked(self, view, index):
 		self.__signal('')
 		item = index.internalPointer()
-		cell = item.cell(index)
-		if cell._columnConfig['datatype'] in ('thumbnail', 'filmstrip')\
-		   or 'ListView' in view.__class__.__name__:
-			self.cmd_play(slectedOnly=True)
-
+		if item:
+			cell = item.cell(index)
+			if cell._columnConfig['datatype'] in ('thumbnail', 'filmstrip')\
+			   or 'ListView' in view.__class__.__name__:
+				self.cmd_play(slectedOnly=True)
 
 
 	def __commands():
@@ -146,70 +146,93 @@ class PlaybackMixin(object):
 
 	def cmd_play(self, slectedOnly=False, step=''):
 		self.__debug('PLAY')
-		if self.projectname=='solan2':
+		import qshot.programs.rv.rv as rv
+		reload(rv)
+
+		if 'solan2' in self.projectname \
+		   and not self.config_global['playback'].get('quicktime_in_rv'):
 			print 'SOLAN HACK: Playing Quicktimes'
 			entities = self.get_selected_entities()
-			for ent in entities:
-				if ent['thumbnail'] and ent['thumbnail'].get('movie'):
-					import os
-					os.startfile(ent['thumbnail']['movie']['path'])
+			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)
+
+			#if options.get('quicktime_in_rv'):
+			if len(playlist)>10:
+				self.show_error("You can have a good time or a Quicktime.\n"
+				                "But you CAN'T open more than 10 movies simultaneously",
+				                'Way too much, man')
+				return
+			import os
+			for clip in playlist:
+				os.startfile(clip['source'])
 			return
-
-		#self.show_error('fuck off')
-		if not self.ENTITY_LIST2:
-			self.show_error('No shots loaded')
-			return
-
-		if slectedOnly and not self.get_selected_entities():
-			self.show_error('Nothing selected')
-			return
-
-		slected_entities = self.get_selected_entities()
-		#get_enabled_entities =self.get_enabled_entities()
-
-		entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
-
-
-		import qshot.programs.rv.rv as rv
-
-		if self.page_type=='Task':
-			options = self.config_global['playback'].copy()
-			options.pop('playback_format', None)
-			#options.pop('rvpush', None) # cleanup
-			options = dict((str(k), v) for k,v in options.items())
-
-			playlist = rv.get_playlist_from_tasks(entities,
-			                                      options['format']=='proxy')
 		else:
-			options, playlist = rv.get_playlist_from_shotlist(self, entities)
+			if not self.ENTITY_LIST2:
+				self.show_error('No shots loaded')
+				return
 
-##		if self.projectname in ('pelle2','solan'):
-##			step = 'comp'
-##			rv_strings = [s['rv_strings'][step] for s in shots]
-##
-##			import qconfig.environment as qenv
-##			rv = qenv.get_rv()
-##			cmd = '"%s" %s' % (rv, ' '.join(rv_strings))
-##			prinxt cmd
-##			import subprocess
-##			process = subprocess.Popen(cmd, shell=False,
-##				                       stdout=subprocess.PIPE,
-##				                       stderr=subprocess.STDOUT,
-##				                       creationflags=0x08000000)
-##			return self
+			if slectedOnly and not self.get_selected_entities():
+				self.show_error('Nothing selected')
+				return
 
-##
-##		import qshot.programs.rv.rv as rv
-##		prinxt 'reload(qshot.programs.rv.rv)'
-##		reload(rv)
-##		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
+			slected_entities = self.get_selected_entities()
+			#get_enabled_entities =self.get_enabled_entities()
+
+			entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
+			#if self.page_type == 'Sequence':
+
+
+##			if self.projectname != 'solan2' \
+##			   and not any([e['version_latest'] for e in entities]):
+##				if slectedOnly:
+##					message = 'None of the selected shots have associated image sequences. '
+##				else:
+##					message = 'None of the selected shots have associated image sequences. '
+##				message += '\nChanging to a different pipeline step may help'
+##				self.show_error(message, 'No footage found')
+##				return
+
+			if 'solan2' in self.projectname: # solan quicktime hack
+				options, playlist =\
+				    rv.get_playlist_from_shotlist(self, entities,
+				                                  quicktime_TEMP_HACK=True)
+				playlist
+
+			elif self.page_type=='Task':
+				options = self.config_global['playback'].copy()
+				options.pop('playback_format', None)
+				#options.pop('rvpush', None) # cleanup
+				options = dict((str(k), v) for k,v in options.items())
+
+				playlist = rv.get_playlist_from_tasks(entities,
+					                                  options['format']=='proxy')
+			else:
+				options, playlist = rv.get_playlist_from_shotlist(self, entities)
+
+			if 'solan2' not in self.projectname:
+				if not playlist and self.page_type == 'Sequence':
+					self.show_error('None of the selected sequences appear to have any shots.')
+					return
+
+				elif not any([e['source'] for e in playlist]):
+					if self.page_type == 'Sequence':
+						message = ('None of the shots belonging to the selected sequences have\n'
+						           'associated image sequences. ')
+					elif slectedOnly:
+						message = 'None of the selected shots have associated image sequences. '
+					else:
+						message = 'None of the current shots have associated image sequences. '
+
+					message += '\nChanging to a different pipeline step may help'
+					self.show_error(message, 'No footage found')
+					return
+
 
 		rvpush_operation = options.pop('rvpush')
 		if rvpush_operation=='':
 			rvpush_operation = 'set'
 			self._rvpush_tag = str(int(time.time()))
-		#self.rvpush_tag = ''
 		outfps = 24
+
 		rrvv = rv.Rv(playlist,
 		             rvpush = True,
 		             rvpush_operation = rvpush_operation,
@@ -237,10 +260,9 @@ class PlaybackMixin(object):
 ##				self.show_error(err, 'Yet another bug, blah blah blah')
 
 
-	def cmd_export(self, *x):
+	def cmd_export(self, *x): # decrepated
 		self.__debug('')
 		import qshot.scratch as scratch
-		if CONFIG.reload_scripts: reload(scratch)
 		scratch.SCRATCH_EXPORT(self)
 
 
@@ -437,7 +459,7 @@ class SeqShotPage_Base(EntityPage):
 ##
 ####
 ##		import qshot.programs.rv.rv as rv
-##		reload(rv)
+##		reloax(rv)
 ##		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
 ##
 ##		rvpush_operation = self.config_global['playback']['rvpush']
@@ -472,8 +494,7 @@ class SeqShotPage_Base(EntityPage):
 ##	def cmd_export(self, *x):
 ##		self.__debug('')
 ##		import qshot.scratch as scratch
-##		if CONFIG.reload_scripts: reload(scratch)
-##		reload(scratch)
+##		reloax(scratch)
 ##
 ##		scratch.SCRATCH_EXPORT(self)
 

@@ -86,6 +86,9 @@ class HarvestSync(object):
 		new_projects = []
 
 		for id, e in self.h_projects.items():
+			if e['code'] in ('170','183','200','185','178', '182'):
+				continue
+			changed = False
 			if e['notes'] in ('qshot_ignore', 'qshot:ignore'):
 				continue
 
@@ -101,7 +104,7 @@ class HarvestSync(object):
 			db_entity = self.q_projects.get(id)
 
 			if not db_entity:
-				print e['code'], e['id'], e['name']
+				print 'Qshot MISSING:',e['code'], e['id'], e['name']
 
 			if not db_entity:
 				from qshot.lib.helpers import str_safe
@@ -114,6 +117,7 @@ class HarvestSync(object):
 				)
 				m.Project.session.add(db_entity)
 				new_projects.append(db_entity)
+				changed = True
 
 ##				if e['id'] in self.q_projects:
 ##					db_entity.timetracker_id = e['id']
@@ -126,15 +130,20 @@ class HarvestSync(object):
 ##					except Exception as err:
 ##						prinxt err
 
-			if e['active']:
+			if e['active'] and db_entity.status != 'Active':
 				db_entity.status = 'Active'
+				changed = True
+			elif not e['active'] and db_entity.status=='Active':
+				db_entity.status = 'Done'
+				changed = True
 
 			if not db_entity.year:
 				if 'latest_record_at' in e:
 					db_entity.year = e['latest_record_at'][:4]
+					changed = True
 				elif 'hint_latest_record_at' in e:
 					db_entity.year = e['hint_latest_record_at'][:4]
-				print db_entity.year
+					changed = True
 	##			elif db_entity.status=='Active':
 	##				prinxt 'DONE', db_entity
 	##				db_entity.status = 'Done'
@@ -142,7 +151,14 @@ class HarvestSync(object):
 
 			client = self.h_clients.get(e['client_id'])
 			if client:
-				db_entity.client = client['name']
+				if client['name']!=db_entity.client:
+					db_entity.client = client['name']
+					changed = True
+
+			if changed:
+				changed
+			elif m.Project.session.dirty:
+				m.Project
 
 ##			else:
 ##				#if e['id'] in self.q_projects:
@@ -164,7 +180,7 @@ class HarvestSync(object):
 			db_entity = self.q_users.get(id)
 
 			if db_entity:
-				if e['id'] in self.q_users:
+				if e['email'] in self.q_users:
 					db_entity.timetracker_id = e['id']
 					db_entity.firstname = e['first_name']
 					db_entity.lastname  = e['last_name']
@@ -172,7 +188,7 @@ class HarvestSync(object):
 					db_entity.working   = e['is_active']
 
 			else:
-				whatever[e['name']] = e
+				whatever[e['email']] = e
 
 ##			if new_from_harvest:
 ##				raise Exception('new stuff')
@@ -184,7 +200,7 @@ class HarvestSync(object):
 
 if __name__=='__main__':
 	harvie = HarvestSync(cache=True)
-	harvie.sync_projects()
+	#harvie.sync_projects()
 	harvie.sync_users()
 
 

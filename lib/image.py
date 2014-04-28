@@ -45,23 +45,23 @@ from qshot.lib.qpath import Path
 	 * IMK: 46 seconds
 '''
 
-def exr2png(source, dest, scale=None):
-	'''Converts an exr file to png, using djv.'''
-	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
-	"""import os
-	from qpath import Path
-	from qlib.process import process2
-	source = Path(r'P:\supersma\footage\q008.0_vinterVignet_2011\q008.0_s004.0_outro\output_render\v005\q008.0_s004.0_light-beauty.0156.exr')
-	dest = source.replace('.exr', '.png').append_date(now=True)
-	djv_convert = r'S:\pipeline\programfiles\video\djv-0.8.3-pre2_winxp-x86\bin\djv_convert.exe'
-	cmd = (r'"%s" ' % source +\
-		   r'"%s" ' % dest +\
-		   '-pixel RGB U8')# -scale 0.5 -load openexr gamma 0.45 -save openexr compression rle
-	print djv_convert + ' ' + cmd
-	print process2(djv_convert + ' ' + cmd)"""
-
-def exr2jpg():
-	pass
+##def exr2png(source, dest, scale=None):
+##	'''Converts an exr file to png, using djv.'''
+##	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
+##	"""import os
+##	from qpath import Path
+##	from qlib.process import process2
+##	source = Path(r'P:\supersma\footage\q008.0_vinterVignet_2011\q008.0_s004.0_outro\output_render\v005\q008.0_s004.0_light-beauty.0156.exr')
+##	dest = source.replace('.exr', '.png').append_date(now=True)
+##	djv_convert = r'S:\pipeline\programfiles\video\djv-0.8.3-pre2_winxp-x86\bin\djv_convert.exe'
+##	cmd = (r'"%s" ' % source +\
+##		   r'"%s" ' % dest +\
+##		   '-pixel RGB U8')# -scale 0.5 -load openexr gamma 0.45 -save openexr compression rle
+##	print djv_convert + ' ' + cmd
+##	print process2(djv_convert + ' ' + cmd)"""
+##
+##def exr2jpg():
+##	pass
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
@@ -97,7 +97,6 @@ def identify(img, errors='strict'):
 	}
 	return shitfuck
 
-	123
 
 def immagick_convert(func):
 	'''Decorator for converting images to temporary png file.
@@ -182,7 +181,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	* **resize** \n
 	  Resize image. Pass width and height or just one value.  If just one value
 	  is passed, the image's longest side is fitted to given value.
-	  
+
 	* **all_layers**\n
 	  Photoshop only - convert *all* layers rather than just the first flattened one.
 
@@ -243,7 +242,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	psd_layer = ''
 	if not all_layers:
 		psd_layer = ('','[0]')[source.lower().endswith('psd')]
-		
+
 	if mogrify:
 		exe = 'mogrify'
 	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())

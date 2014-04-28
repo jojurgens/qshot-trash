@@ -7,6 +7,8 @@ This class will allow the read/write of Final Cut Pro XML files.
 from translator import *
 import xml.etree.cElementTree as ET
 import qshot.config
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
 
 class XmlError(Exception):
 	pass
@@ -35,10 +37,11 @@ def indent(elem, level=0):
 			elem.tail = i
 
 class FCP(Translator):
-	log = qshot.config.log
-	log2 = qshot.config.log2
-	logging = qshot.config.logging['fcp']
-	log_indent = qshot.config.log_indents['fcp']
+	#log = register_logger(_LOGNAME+'.FCP').debug
+	log = lambda *x: x
+	log2 = log
+	logging = True
+	log_indent = 1
 
 	def __init__(self, fileName):
 		self.log(c='autodesk.FCP', a=fileName)

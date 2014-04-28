@@ -94,7 +94,6 @@ def get_output_paths(self,
                      run_local=False
                      ):
 	import qshot.projectpaths.projectpaths as prp
-	if CONFIG.reload_scripts: reload(prp)
 
 	subdir = subdir and '/'+subdir or ''
 

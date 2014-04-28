@@ -1,12 +1,12 @@
-import qshot.sql.model as m
+#import qshot.sql.model as m
 
 
-from qshot.loggers import get_logname, register_logger
-_logger = register_logger(get_logname(__file__))
-LOG = _logger.debug
+import qshot.loggers as _loggers
+_logger = _loggers.register_logger(_loggers.get_logname(__file__))
+_LOG = _logger.debug
 
 def find_by_id(entity_type, ids=None, joinedload=None, extract=False):
-	LOG('%s, %s, %s' % (entity_type, ids, extract))
+	_LOG('%s, %s, %s' % (entity_type, ids, extract))
 	return _equals_or_in(entity_type, 'id', ids, joinedload, extract)
 
 ##	table = m.TABLES[entity_type]
@@ -22,6 +22,7 @@ def find_by_id(entity_type, ids=None, joinedload=None, extract=False):
 ##	return records
 
 def _equals_or_in(entity_type, key, value, joinedload, extract):
+	import qshot.sql.model as m
 	table = m.TABLES[entity_type]
 	attr = getattr(table, key)
 
@@ -36,4 +37,13 @@ def _equals_or_in(entity_type, key, value, joinedload, extract):
 		return [r.extract() for r in records]
 	return records
 
+
+def find_tasks(**kwargs):
+	import qshot.api.task
+	return qshot.api.task.find(**kwargs)
+
+
+def find(entity_type, **kwargs):
+	if entity_type=='Task':
+		return find_tasks(**kwargs)
 

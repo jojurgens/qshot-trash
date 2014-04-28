@@ -64,7 +64,7 @@ class PathCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		import qshot.entities.asset.page.asset_columns as ass
 		super(PathCell, self).set_data()
-		#reload(ass)
+		#re load(ass)
 		ass.fitteflesk(self)
 
 
@@ -87,7 +87,7 @@ class PathCell(qshot.qgrid.data.Cell):
 ##		'''Paints an icon on the left of the text'''
 ##		import qshot.entities.task.page.scratch as scratch
 ##		if QCONFIG.debug['reload_paint_task']:
-##			reload(scratch)
+##			reloax(scratch)
 ##		scratch.paint_path(self, painter, option, index)
 
 
@@ -103,7 +103,9 @@ class ColumnConfig(object):
 			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True  , {'wordwrap': 1}),
-			('status',        '',          'str',      True  , {'hidden': projectname!='knutsen'}),
+		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
+		    ('status',        '',          'str',      True  , {'hidden': projectname!='knutsen'}),
+		    ('set_reuse',     'Set Reuse', 'str',      True  , {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -245,6 +247,7 @@ class ColumnConfig(object):
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
+				entry.width = columns_width['code']
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 

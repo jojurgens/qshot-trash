@@ -1,5 +1,5 @@
 import time, sys
-from qpath import Path
+from qshot import Path
 from qshot.lib.dicts import sdict
 
 if 'maya' in sys.executable:
@@ -257,12 +257,14 @@ class MayaScene(Path):
 	def _getTextures(self):
 		pass
 
+	@property
+	def parent(self):
+		return super(MayaScene, self).parent
 
 	def startFile(self):
 		'''Launches Maya and loads file.'''
-		pass
-	startfile = startFile
-
+		if self.isdir():
+			super(MayaScene, self).startFile()
 
 	def openFile(self, force=False, loadReferenceDepth='default', returnNewNodes=False, **kwargs):
 		'''Open this file in Maya.
@@ -369,7 +371,7 @@ class FileInfo(object):
 
 	def __setattr__(self, key, value):
 		#if self.str != sceneName().str:
-		#	raise Exception('fileInfo can only be set on the file taht is currently open in Maya')
+		#	raise Exception('fileInfo can only be set on the file that is currently open in Maya')
 		p.fileInfo[key] = value
 	__setitem__ = __setattr__
 
@@ -605,7 +607,6 @@ def savePrompt():#checkNeedSaving=True, checkIsEmpty=True):
 				              defaultButton='Save',
 				              cancelButton='Cancel'
 				              )
-		print ask
 		if ask=='Cancel':
 			return 0
 		elif ask=='Don\'t Save':

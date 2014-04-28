@@ -279,7 +279,7 @@
             <x>0</x>
             <y>0</y>
             <width>583</width>
-            <height>855</height>
+            <height>847</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -332,34 +332,21 @@
                   <number>0</number>
                  </property>
                  <item>
-                  <widget class="QPushButton" name="thumbSucker">
+                  <widget class="FilmStripButton" name="thumbSucker_2">
                    <property name="minimumSize">
                     <size>
-                     <width>158</width>
-                     <height>87</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>1699</width>
-                     <height>8421</height>
+                     <width>149</width>
+                     <height>79</height>
                     </size>
                    </property>
                    <property name="text">
                     <string/>
                    </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/6659/thumbnail_320.jpg</normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/6659/thumbnail_320.jpg</iconset>
-                   </property>
-                   <property name="iconSize">
-                    <size>
-                     <width>146</width>
-                     <height>79</height>
-                    </size>
-                   </property>
                    <property name="flat">
                     <bool>true</bool>
+                   </property>
+                   <property name="pixmap" stdset="0">
+                    <pixmap/>
                    </property>
                   </widget>
                  </item>
@@ -1412,6 +1399,25 @@ font-weight: bold;</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_13">
           <item>
+           <widget class="FilmStripButton" name="thumbSucker23">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+            <property name="pixmap" stdset="0">
+             <pixmap/>
+            </property>
+           </widget>
+          </item>
+          <item>
            <spacer name="horizontalSpacer">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>
@@ -1445,7 +1451,6 @@ font-weight: bold;</string>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
             </property>
-            <zorder>verticalSpacer_4</zorder>
            </widget>
           </item>
          </layout>
@@ -1467,6 +1472,11 @@ font-weight: bold;</string>
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.qgrid.gridCombo</header>
+  </customwidget>
+  <customwidget>
+   <class>FilmStripButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.qt.widgets.filmstrip</header>
   </customwidget>
  </customwidgets>
  <resources/>

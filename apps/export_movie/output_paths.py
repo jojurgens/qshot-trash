@@ -4,7 +4,6 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 import qshot.projectpaths.projectpaths as prp
-#if CONFIG.reload_scripts: reload(prp)
 
 def output_name(prefix, name, ext=''):
 	for x in ('.','_','-'):
@@ -50,12 +49,18 @@ class OutputPaths(object):
 
 		self.subdir = self.subdir and '/'+self.subdir or ''
 
+		"""# this makes no sense, man
 		if self.single_file or len(self.shots)==1:
 			# todo: this should be in gui
 			if self.output_same or self.output_parent:
 				self.output_same = False
 				self.output_parent = False
 				self.output_common = True
+		"""
+		if self.single_file or len(self.shots)==1:
+			# todo: this should be in gui
+			if self.output_common:
+				self.output_parent = True
 
 		self.paths = prp.GetImageSequence(self.projectname)
 
@@ -147,22 +152,25 @@ class OutputPaths(object):
 
 
 	def _set_default_path(self):
+		if self.single_file:
+##			self.data = {}
 			for i, s in enumerate(self.shots):
-				try:
-					args = {'what':    'movie_shot',
-						    'seqname': s['seqname'],
-						    'shotname':s['name'],
-						    'step':    s['step']}
-					path = self.paths.get(**args)
+				self.data.append({})
+			return
+		else:
+			for i, s in enumerate(self.shots):
+				args = {'what':    'movie_shot',
+				        'seqname':  s['seqname'],
+				        'shotname': s['code'],
+				        #'version':  s['version'],
+				        'step':     s['step']}
+				path = self.paths.get(**args)
+				path_name = path.name
+				path_name = path_name.replace('.mov', '_%s.mov'%s['version'])
 
-					self.data.append({
-						'output_dir': path.parent + self.subdir,
-						'output_name': self.prefix + (s['name'] or path.name) + '_' + s['step'] + '.mov'})
-				except:
-					self.data.append({
-						'output_dir': 'default path error',
-						'output_name': 'default path error'})
-
+				self.data.append({
+                        'output_dir': path.parent + self.subdir,
+                        'output_name': self.prefix + path_name})
 
 	def _set_same_or_parent_path(self):
 		for i, s in enumerate(self.shots):
@@ -258,33 +266,60 @@ class OutputPaths(object):
 
 
 	def _set_sequence_shitbang(self):
-		shots = self.shots_selected or self.shots
-		#filenames = [s['
-		for i, d in enumerate(self.data):
-			d['shot'] = self.shots[i]
-			d['selected'] = self.shots[i] in self.shots_selected
+		common_path, name = '', ''
 
-		data = self.data
-		if self.shots_selected:
-			data = [d for d in self.data if d['selected']]
+		if self.output_default:
+			if all(s['seqname']==self.shots[0]['seqname'] for s in self.shots):
+				args = {'what':    'movie_sequence',
+				        'seqname': self.shots[0]['seqname'],
+				        'step':    self.shots[0]['step']}
+				path = self.paths.get(**args)
+				common_path = path.parent
+				name = path.name
 
-		common_path = os.path.commonprefix([d['output_dir'] for d in data])
-		common_name = os.path.commonprefix([d['output_name'] for d in data])
+		if not common_path:
+			shots = self.shots_selected or self.shots
+			#filenames = [s['
+			for i, d in enumerate(self.data):
+				d['shot'] = self.shots[i]
+				d['selected'] = self.shots[i] in self.shots_selected
 
-		seqname = self.get_sequence_from_filename(data)
-		step    = self.get_step_from_filename(data)
+			data = self.data
+			if self.shots_selected:
+				data = [d for d in self.data if d['selected']]
 
-		if seqname and step:
-			name = '%s_%s' % (seqname, step)
-		elif seqname:
-			name = seqname
-		else:
-			name = common_name
+
+			try:
+				common_path = os.path.commonprefix([d['output_dir'] for d in data])
+				common_name = os.path.commonprefix([d['output_name'] for d in data])
+			except:
+				common_path = 'PATH'
+				common_name = 'NAME'
+
+			try:
+				seqname = self.get_sequence_from_filename(data)
+			except:
+				seqname = ''
+
+			try:
+				step    = self.get_step_from_filename(data)
+			except:
+				seqname = ''
+
+
+			if seqname and step:
+				name = '%s_%s' % (seqname, step)
+			elif seqname:
+				name = seqname
+			else:
+				name = common_name
 
 		for i, d in enumerate(self.data):
 			self.data[i] = {
 		        'output_dir': '...',
 		        'output_name': '...'
 		    }
+		self.data[0].update({'output_dir': common_path,
+	                        'output_name':name})
 		self.sequence_path = common_path
 		self.sequence_filename = name

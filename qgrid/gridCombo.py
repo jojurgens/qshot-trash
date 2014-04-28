@@ -22,8 +22,10 @@ class GridSelectCombo(QtGui.QWidget):
 		if not lazy:
 			self.build()
 
+
 	def parent(self):
 		return self
+
 
 	def initSlots(self):
 		self.__debug('')
@@ -33,6 +35,7 @@ class GridSelectCombo(QtGui.QWidget):
 		# fix annoying focus problem
 		self.combo.currentIndexChanged.connect(lambda x: self.combo.clearFocus())
 
+
 	def setDisabled(self, dis):
 		#self.label.setDisabled(dis)
 		self.__debug('')
@@ -40,15 +43,18 @@ class GridSelectCombo(QtGui.QWidget):
 		self.butt_prev.setDisabled(dis)
 		self.butt_next.setDisabled(dis)
 
+
 	def setEnabled(self, enbl):
 		self.__debug('')
 		self.setDisabled(not enbl)
+
 
 	def hide(self):
 		self.__debug('')
 		self.combo.hide()
 		self.butt_prev.hide()
 		self.butt_next.hide()
+
 
 	def build(self):
 		self.__debug('')
@@ -108,17 +114,20 @@ class GridSelectCombo(QtGui.QWidget):
 
 	def onChanged(self, thing):
 		if isinstance(thing, int):
-			print 'YEAH', thing, self.items[thing]
+			#print 'YEAH', thing, self.items[thing]
 			thing = self.items[thing]
 		else:
-			print 'SHIT', thing
+			#print 'SHIT', thing
+			pass
 		self.signal_changed.emit(thing)
 		self.currentSelection = thing
+
 
 	def selectPrevious(self, *x):
 		self.__debug('')
 		currIdx = self.combo.currentIndex()
 		self.combo.setCurrentIndex(currIdx-1)
+
 
 	def selectNext(self, *x):
 		self.__debug('')
@@ -131,7 +140,8 @@ class GridSelectCombo(QtGui.QWidget):
 		self.combo.setCurrentIndex(currIdx)
 		#self.combo.blockSignals(False)
 
-	def setValue(self, value):
+
+	def setValue(self, value, blockSignals=True):
 		self.__debug('')
 		currentSeqIndex = 0
 		if value!='':
@@ -140,10 +150,11 @@ class GridSelectCombo(QtGui.QWidget):
 					currentSeqIndex = i + self.firstEmpty # ugly bugly
 					break
 
-		self.combo.blockSignals(True)
+		self.combo.blockSignals(blockSignals)
 		self.combo.setCurrentIndex(currentSeqIndex)
 		self.currentSelection = value
 		self.combo.blockSignals(False)
+
 
 	def getValue(self):
 		self.__debug('')
@@ -152,12 +163,12 @@ class GridSelectCombo(QtGui.QWidget):
 
 def connectComboToGrid(grid, combo, key='code'):
 	def onComboSelectionChanged(value):
-		print 'onComboSelectionChanged', value
+		#print 'onComboSelectionChanged', value
 		indexes = grid.VIEW.getIndexes()
 		for index in indexes:
 			if index.internalPointer().get(key)['value']==value:
 				grid.VIEW.setCurrentIndex(index)
-				grid.VIEW._emitSelectionChangedSignals()
+				grid.VIEW._emit_AFTER_selectionChanged()
 				break
 
 	def onGridSelectionChanged(view, indexes):

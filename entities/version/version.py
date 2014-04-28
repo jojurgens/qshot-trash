@@ -47,8 +47,11 @@ class FileSystemVersion(object):
 	             get_date = False,
 	             get_size = False,
 	             placeholder = False,
-	             metadata = None):
-		self.__debug(str(locals()))
+	             metadata = None,
+	             requires_fullres = True,
+	             requires_proxy = True,
+	             requires_one_imseq_per_type=True):
+		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):
@@ -63,6 +66,10 @@ class FileSystemVersion(object):
 		self._placeholder = placeholder
 		self.id_passes    = id_passes or {}
 		self.render_passes = render_passes or {}
+		self.args = {
+		    'requires_fullres': requires_fullres,
+		    'requires_proxy': requires_proxy,
+		    'requires_one_imseq_per_type': requires_one_imseq_per_type}
 
 		if placeholder:
 			return
@@ -82,7 +89,7 @@ class FileSystemVersion(object):
 		else:
 			imq = self._proxy[0]
 
-		self.__dict__.update({
+		self.__dict__.update({ # DO THE PROJECTDIR THING HERE!
 		    'path_root': imq.path_root,
 		    'path_base': os.path.splitext(imq.path_base)[0]+'.%s',
 		    'path_full': imq.path_full
@@ -96,17 +103,23 @@ class FileSystemVersion(object):
 
 	def _detect_errors(self):
 		if self.missing_frames:
-			self.errors.append('#0:Missing frames')
-		MUST_HAVE_FULLRES = True
-		MUST_HAVE_PROXY = True
-		ONE_IMSEQ_PER_TYPE = True
+			# todo: missing frames in proxy/fullres
+			miss = len(self.missing_frames)
+			self.errors.append('#0:Missing %i frame%s'\
+			                   % (miss, ('','s')[miss>1]))
+			del(miss)
 
-		if MUST_HAVE_FULLRES and not self._fullres:
+		#MUST_HAVE_FULLRES = True
+		#MUST_HAVE_PROXY = True
+		#ONE_IMSEQ_PER_TYPE = True
+
+		if self.args['requires_fullres'] and not self._fullres:
 			self.errors.append('#2:Missing fullres')
-		if MUST_HAVE_PROXY and not self._proxy:
+		if self.args['requires_proxy'] and not self._proxy:
 			self.errors.append('#2:Missing proxy')
 
-		if ONE_IMSEQ_PER_TYPE:
+
+		if self.args['requires_one_imseq_per_type']:
 			if len(self._fullres)>1:
 				self.errors.append('#1:More than one fullres image sequence')
 			if len(self._proxy)>1:
@@ -144,12 +157,11 @@ class FileSystemVersion(object):
 
 
 	def _is_proxy(self, filetype):
-		if JPG_ALWAYS_PROXY:
-			return filetype in ('jpg', 'jpeg')
-		else:
-			if filetype in ('jpg', 'jpeg', 'png')\
-		       and ('exr' in self.filetypes or 'dpx' in self.filetypes):
-				return True
+		if JPG_ALWAYS_PROXY and filetype in ('jpg', 'jpeg'):
+			return True
+		if filetype in ('jpg', 'jpeg', 'png')\
+	       and ('exr' in self.filetypes or 'dpx' in self.filetypes):
+			return True
 		return False
 
 
@@ -212,6 +224,9 @@ class FileSystemVersion(object):
 		shot_start = self.metadata.get('cut_in')
 		shot_end = self.metadata.get('cut_out')
 		if shot_start is not None and shot_end is not None:
+			if any([(imq.start < shot_start or imq.end > shot_end)\
+			                      for imq in self.imseqs]):
+				imq
 			self.overshoot = any([(imq.start < shot_start or imq.end > shot_end)\
 			                      for imq in self.imseqs])
 
@@ -274,6 +289,10 @@ def is_versionname(name, steps=None):
 	splat = name.replace('-','_').split('_')
 
 	def is_version_number(chunk):
+		if not chunk:
+			return False
+		if len(chunk)==1:
+			return chunk.isdigit()
 		return chunk[0]=='v' and [x.isdigit() for x in chunk[1:]]
 
 	if not len(splat)>2:
@@ -285,23 +304,50 @@ def is_versionname(name, steps=None):
 	if not splat[2].split('-')[0] in steps: # cleanup pelle solan version names xxx-v001 or xxx_v001
 		# maybe ok if v001 in name after shotname?
 		if is_version_number(splat[2].split('-')[0]):
-			# temp solan hack
+			# QVISTEN SOLAN HACK
 			return True
 		return False
 
 	if len(splat)>3:
 		if not is_version_number(splat[3]):
-			return False
+			# QVISTEN HACK
+			if not any([splat[3].startswith(x) for x in ('2011','2012','2013')]):
+				return False
 	else:
 		splot = splat[2].split('-')[-1]
 		if not is_version_number(splot[0]):
 			return False
 
 	return True
+
 assert is_versionname('q002.0_s001.0_comp_v001.0001.jpeg')
 assert is_versionname('q002.0_s001.0_v001.0001.jpeg')
 assert not is_versionname('q002.0_s001.0_jalla.0001.jpeg')
 assert not is_versionname('q002.0_s001.0_animation_t001_X1.0001.jpeg')
+
+def get_latest_version(step, versions):
+	versions_all = versions[:]# debug
+	if not versions:
+		return None
+	if versions[0]['projectname'] in ('solan', 'pelle2'):
+		import qshot.entities.version.version as COCK
+		if step in ('render', 'light', 'comp'):
+			versions = [v for v in versions if COCK.is_versionname(v['code'])]
+	#else:
+	#	versions = [v for v in versions if v.get('is_proper', True)]
+
+	if step:
+		versions_w_step  = [v for v in versions if v['step']==step]
+		if not versions_w_step and step in ('layout','block'):
+			# rulletrappen hack 2014-01-07
+			versions_w_step = [v for v in versions if v['step']=='anim']
+
+	versions_w_step = sorted(versions_w_step, key=lambda v: v['newest'])
+
+	if versions_w_step:
+		#prinxt versions[-1]['code']
+		return versions_w_step[-1]
+
 
 def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_test=True):
 	'''Figure out latest proper version from a list of
@@ -312,7 +358,7 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 ##	shots = []
 ##	for v in versions:
 ##		if 'shots' not in v.__dict__:
-##			print 'SQL lazy query: %s.shots' % v
+##			prinxt 'SQL lazy query: %s.shots' % v
 ##		shots.extend(v.shots)
 ##
 ##	if not len(set(shots))==1:
@@ -320,37 +366,49 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 
 	# todo: sql CURRENT setting
 	# todoL warning if CURRENT is not latest
+	if not versions:
+		return None
 	import qshot.entities.version.version as COCK
-	reload(COCK)
-	versions_proper = [v for v in versions if COCK.is_versionname(v.code)]
+	if versions[0]['projectname'] in ('solan', 'pelle2'):
+		versions_proper = [v for v in versions if COCK.is_versionname(v['code'])]
+	else:
+		versions_proper = versions
 	#for v in versions
-	versions_sorted = sorted(versions_proper, key=lambda v: v.newest)
+	versions_sorted = sorted(versions_proper, key=lambda v: v['newest'])
 	return versions_sorted and versions_sorted[-1] or None
+
 
 def other_versions(versions, latest=None):
 	_debug('')
 	latest = latest or latest_version(versions)
 	others = [v for v in versions if v is not latest]
-	others_sorted = sorted(others, key=lambda v: v.newest)
+	others_sorted = sorted(others, key=lambda v: v['newest'])
 	return others_sorted
 
 
 
-def get_path_template(projectname, seqname, shotname, step, version='VERSION', projectpaths=None):
+def get_path_template(projectname, seqname, shotname, step, version='VERSION',
+                      projectpaths=None, projectdir=''):
 	"""Get the image sequence for a specific pipeline step;
 	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
 	_debug(str(locals()))
-	import qshot.projectpaths
-	projectpaths = projectpaths or qshot.projectpaths.ProjectPaths(projectname)
+	import qshot.projectpaths as prp
+	projectpaths = projectpaths or prp.ProjectPaths(projectname,
+	                                                projectdir=projectdir)
 
 	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
 		pth = projectpaths.get(('image_sequence_' + step),
 				               seqname=seqname, shotname=shotname, step=step,
 				               version=version)
+		if projectname=='knutsen':
+			pth = pth.replace('%04d', '%05d')
 	else:
 		pth = self.get(('image_sequence'),
 				       seqname=seqname, shotname=shotname, step=step, version=version)
 	return pth
+
+
+
 
 
 if __name__=='__main__':
@@ -372,5 +430,3 @@ if __name__=='__main__':
 	assert v.missing_frameranges == ''
 	assert v.missing_frames == []
 	assert v.overshoot is None
-
-	version

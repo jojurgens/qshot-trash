@@ -3,7 +3,7 @@ import subprocess
 import time
 
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qgrid._dependencies.window3 as window3
+import qshot.qt.window as window3
 import qshot.loggers as loggers
 
 
@@ -50,7 +50,7 @@ class LogWindow(window3.MainWindow):
 			self.progressBar.setMaximum(100)
 		else:
 			self.progressBar.setMaximum(self.num_shots+1)
-			
+
 
 		self.horizontalLayout.addWidget(self.progressBar)
 		self.label = QtGui.QLabel(self.centralwidget)
@@ -58,7 +58,7 @@ class LogWindow(window3.MainWindow):
 		self.horizontalLayout.addWidget(self.label)
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
-				
+
 		if not self.showProgressBar:
 			# just hide existing progressbar if we're not supposed to show it
 			self.progressBar.hide()

@@ -19,11 +19,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('name',          '',          'str',      False  , {'hidden': True, 'wordwrap': 1}),
 		    ('type',          '',          'str',      False  , {}),
 		    ('status',        '',          'str',      False  , {}),
-		    ('tag_str',       'Tags',      'str',      False  , {'wordwrap': 1}),
+		    ('format',        '',          'str',      False  , {}),
+		    #('tag_str',       'Tags',      'str',      False  , {'wordwrap': 1}),
 		    ('file_modified', 'Modified',  'str',      False  , {}),
 		    ('file_size_pretty', 'Size',   'str',      False  , {}),
+		    ('created_at', 'Date Added',  'str',      False  , {}),
+		    ('created_by_str', 'Added By',   'str',      False  , {}),
 		    ('path_origin',    'Path',      'str',      False  , {'wordwrap': 1}),
-		    ('path',           'Path Copy',      'str',      False  , {'wordwrap': 1})
+		    ('path',           'Path qShot Cache',      'str',      False  , {'wordwrap': 1, 'private':True})
 		]
 		_widths = {'code': 293,
 		           'file_modified': 65,

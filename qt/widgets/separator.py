@@ -1,14 +1,15 @@
-try:
-	from qshot.qt import QtCore, QtGui
-except:
-	from PySide import QtCore, QtGui
+from qshot.qt import QtCore, QtGui
 
 class Separator(QtGui.QFrame):
 	def __init__(self, parent=None, dark=None):
 		super(Separator, self).__init__(parent)
 
 		if dark is None:
-			dark = getattr(QtGui.QApplication.instance(), 'DARK_SCHEME', False)
+			instance = QtGui.QApplication.instance()
+			if hasattr(instance, 'DARK_SCHEME'):
+				dark = instance.DARK_SCHEME
+			else:
+				dark = True
 
 		if dark:
 			self.setPalette(self.getPalette())

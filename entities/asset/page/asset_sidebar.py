@@ -19,6 +19,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.qt.icons as qicons
+import qshot.config as CONFIG
 import qshot.config2 as config2
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
@@ -187,6 +188,8 @@ class Box_FilterColumn(sidebar.Box):
 		self.load()
 
 	def load(self, asset_types=None):
+		#if not CONFIG.debug['load_asset_sidebar']:
+		#	return
 		for lay, cb, spacer, label in self.all_shit:
 			lay.removeWidget(cb)
 			lay.removeWidget(label)

@@ -38,7 +38,7 @@ def get_indicator_pixmaps(width=64,height=64,color=None):
 
 
     for angle in xrange(0,360,30):
-        #print angle
+        #prinxt angle
 
         image = QPixmap(width,height)
         image.fill(Qt.transparent)
@@ -110,7 +110,7 @@ class Busy_QEdit(QLineEdit):
     def startAnimation(self):
 
         if not self.timer_id:
-            #print 'starting timer'
+            #prinxt 'starting timer'
             self.angle = 0
             self.timer_id = self.startTimer(self.delay)
 
@@ -253,7 +253,7 @@ class Busy_Indicator_Widget(QWidget):
     def startAnimation(self):
 
         if not self.timer_id:
-            #print 'starting timer'
+            #prinxt 'starting timer'
             self.angle = 0
             self.timer_id = self.startTimer(self.delay)
 

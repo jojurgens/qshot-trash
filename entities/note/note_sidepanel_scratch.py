@@ -51,6 +51,7 @@ def PANEL_close_note(self):
 	note.closed = True
 	note.commit()
 	reload_all(self, note.id)
+	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_close_note')
 
 def PANEL_open_note(self):
 	LOG('')
@@ -58,6 +59,7 @@ def PANEL_open_note(self):
 	note.closed = False
 	note.commit()
 	reload_all(self, note.id)
+	self.signal_note_closed.emit([self.box._note_values['id']], 'PANEL_open_note')
 
 def PANEL_show_hide_closed_notes(self, on_off):
 	LOG('')
@@ -111,13 +113,16 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 ##		self.addAction(action)
 
 def PANEL__after_parent_grid_selection_changed(self, view, rows):
-	reload(note_edit_scratch)
 	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
 	#, highlight_errors=False, show_error_messages=True, select_note=False)
 	if saved_changes:
 		return
 	if rows:
-		self.box.load_note_in_form(rows[-1]['sourcedata'])
+		if isinstance(rows[0], QtCore.QModelIndex):
+			row = rows[0].internalPointer()
+			self.box.load_note_in_form(row.sourceData())
+		else:
+			self.box.load_note_in_form(rows[-1]['sourcedata'])
 		self.spacerWidget.hide()
 	else:
 		PANEL_clear(self)
@@ -126,8 +131,16 @@ def PANEL__after_parent_grid_selection_changed(self, view, rows):
 
 def reload_all(self, current_note_id=-1):
 	LOG('')
+	if self.config_page['page_type']=='Note':
+		# reload Note SidePanel grid and select same same row, after saving Reply
+		import qshot.sql.model as m
+		current_note = m.Note.find_one(m.Note.id==current_note_id,
+		                               joinedload=['replies'])
+		self.GRID.load([current_note.extract()])
+		self.GRID.select_rows_by_id([current_note_id])
+		return
 	# just fetch all notes again
-	# tightly copupled hackshit
+	# tightly coupled hackshit
 	if current_note_id==-1:
 		current_selection = self.GRID.view2().getSelected()
 		if current_selection:
@@ -138,6 +151,9 @@ def reload_all(self, current_note_id=-1):
 	#note_ids = [n['id'] for n in self.GRID.ENTITY_LIST2]
 	#linked_type, linked_id = None, None
 	#if self.linked_entity['entity_type'] in ('Task','Asset');:
+##	if self.config_page['page_type']=='Note':
+##		self.signal_note_closed.emit()
+##		return
 	notes = find_notes_by_linked_entity(self.linked_entity['entity_type'],
 	                                    self.linked_entity['id'])
 	#Note.find(Note.task_id2==self.linked_entity['id'])
@@ -149,19 +165,19 @@ def reload_all(self, current_note_id=-1):
 	self.GRID.select_rows_by_id([current_note_id])
 
 
-def PANEL_set_button_visibility(self, what, creating=False, editing=False):
-	LOG('')
-	if not what or what=='close/reopen':
-		if not self.box._note_values:
-			self.button_close_note.setVisible(False)
-			self.button_reopen_note.setVisible(False)
-		else:
-			closed = self.box._note_values['closed'] or False
-			self.button_close_note.setVisible(not closed)
-			self.button_reopen_note.setVisible(closed)
-##			    self.box._note_values['status'] not in ('closed','read'))
-##			self.button_reopen_note.setVisible(
-##			    self.box._note_values['status']     in ('closed','read'))
+##def PANEL_set_button_visibility(self, what, creating=False, editing=False):
+##	LOG('')
+##	if not what or what=='close/reopen':
+##		if not self.box._note_values:
+##			self.button_close_note.setVisible(False)
+##			self.button_reopen_note.setVisible(False)
+##		else:
+##			closed = self.box._note_values['closed'] or False
+##			self.button_close_note.setVisible(not closed)
+##			self.button_reopen_note.setVisible(closed)
+####			    self.box._note_values['status'] not in ('closed','read'))
+####			self.button_reopen_note.setVisible(
+####			    self.box._note_values['status']     in ('closed','read'))
 
 
 
@@ -212,7 +228,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	#assert len(notes_old)==len(notes)
 
 	if notes:
-		self.GRID.load(notes)
+		self.GRID.load_notes(notes)
 	else:
 		self.box.clear(self.box)
 		self.GRID.load(notes)
@@ -235,7 +251,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 ##		self.state = 'hidden'
 ##		self.title_label.setText('')
 ##	return
-	self.show_closed_notes_checkBox.hide()
+	self._set_show_closed_notes_visibility(False)
 	self.box.hide()
 	self.box.gui.step_button.setStyleSheet('')
 	if not self.linked_entity:
@@ -246,7 +262,7 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		#self.box.clear()
 		#self.box.hide()
 		#self.state = 'nada'
-		self.show_closed_notes_checkBox.hide()
+		self._set_show_closed_notes_visibility(False)
 		return
 	else:
 		self.show()
@@ -263,9 +279,9 @@ def showhide_all(self, writing_note=False, writing_reply=False):
 		return
 	else:
 		self.edit_area.gui.frame_edit_note.show()
-		self.show_closed_notes_checkBox.show()
-		self.box.show()
+		self._set_show_closed_notes_visibility(True)
 
+		self.box.show()
 
 
 def grid_load(self, notes, filter_hack=True, select_row=True):

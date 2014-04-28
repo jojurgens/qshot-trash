@@ -8,11 +8,11 @@ class Page(EntityPage):
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
-	        'has_details': 'jj' in __file__,
+	        'has_details': False,
 	        'has_sidebar': True,
 	        'sidebar_width': 280,
 	        'has_subtabs': True,
-	        'main_area_tabs': 'current' not in __file__,
+	        #'main_area_tabs': 'current' not in __file__,
 	        #'gridConfig': {
 	        #    'enableDrag': True,
 	        #   'enableDrop': True

@@ -125,6 +125,8 @@ _is_dev = False#_username in ('jo','jo')
 _reload_menus = (False, False)[_is_dev]
 
 def dark_scheme():
+	import qshot.config
+	return qshot.config.SCHEME != 'white'
 	executable = sys.executable.lower()
 	if 'maya' in executable or 'nuke' in executable:
 		dark = True

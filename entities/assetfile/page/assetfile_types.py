@@ -3,6 +3,7 @@ import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.sql.helpers as sqh
+import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
@@ -39,7 +40,7 @@ class TypeCombo(widgets.EntityCombo2):
 		#self._current_entities = current_entities
 		#self._config_page = config_page
 		self.PROJECTNAME_UGLY_HACK = ''
-		self.current_items = [{'name':'a'},{'name':'b'},{'name':'c'}]
+		self.current_items = [{'name':''}]
 		self.add_items(self.current_items, first_empty=True)
 
 		class View(QtGui.QListView):
@@ -56,6 +57,11 @@ class TypeCombo(widgets.EntityCombo2):
 
 	def refresh(self, projectname=''):
 		projectname = projectname or self.PROJECTNAME_UGLY_HACK
+		if not projectname:
+			try:
+				projectname = self.parent().config_page['projectname']
+			except:
+				pass
 		if not self._cache:
 			self._cache = AssetFileTypes()
 			#for it in self._items.items:
@@ -106,7 +112,9 @@ class TypeMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		qth.makeAction(self, 'Add new type...', self.add_type)
-		qth.makeAction(self, str(self.FUCK), self.add_type)
+
+		if CONFIG.debug['show_menu_labels']:
+			qth.makeAction(self, 'm-99712')
 
 	def add_type(self):
 		dialog =  text, ok = QtGui.QInputDialog.getText(self, 'Add Type',

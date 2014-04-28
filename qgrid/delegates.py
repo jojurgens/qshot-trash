@@ -14,7 +14,7 @@ from qshot.qt.color import Color2
 import qshot.qt.icons as qicons
 import qshot.qgrid.editors
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-RELOAD_THUMB = False#'jj' in __file__
+RELOAD_THUMB = False
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -179,29 +179,7 @@ class DateDelegate(BaseDelegate):
 			return
 
 		import qshot.qgrid.camelot_editors
-		reload(qshot.qgrid.camelot_editors)
-
 		self.eeditor = qshot.qgrid.camelot_editors.DateEditor(parent)
-
-##		horizontalAlign = QtCore.Qt.AlignLeft
-##		if self.columnSingle['datatype'] in ('float', 'int') \
-##		   or self.columnSingle.get('align')=='right':
-##			horizontalAlign = QtCore.Qt.AlignRight
-##
-##		self.eeditor.setAlignment(horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
-##
-##		font = QtGui.QFont()
-##		font.setFamily("Segoe UI")
-##		font.setPointSize(9)
-##		self.eeditor.setFont(font)
-##
-##		#self.eeditor.setAutoFillBackground(True) # ?
-##
-##		#assert self.eeditor != None
-##		#assert isinstance(self.eeditor, (QtGui.QWidget,))
-##		# jj removed
-##		#if getattr(option, 'version')option.version != 5:
-##		#	self.eeditor.setAutoFillBackground(True)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 		return self.eeditor
 
@@ -211,112 +189,157 @@ class DateDelegate(BaseDelegate):
 
 
 
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+# icons are non-resizable images. Just draw it
+
+"""
+# Tried to load thumbnails in thread, but it crashes quite a lot, and the delay
+# for each thumbnail is annoying. Try preloading in the background instead
+BACKGROUND_IMAGE_LOAD = False
+if BACKGROUND_IMAGE_LOAD:
+	import time
+	class PixThread(QtCore.QThread):
+		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
+		def __init__(self, parent):
+			super(PixThread, self).__init__(parent)
+			self.queue = []
+			self.done = []
+			self.i = 0
+
+		def run(self):
+			while 1:
+				if self.i < len(self.queue):
+					tm = time.time()
+					pixmap = QtGui.QPixmap(self.queue[self.i]) # shold we store this somewhere or keep redrawing?
+					#prinxt round(time.time()-tm, 4),'    ',
+					self.loadedImage.emit(self.queue[self.i], pixmap)
+					self.i += 1
+				else:
+					time.sleep(0.1)
+"""
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+class ImageDelegate(BaseDelegate):
+	_transparent_png = qicons.gui.transparent
+
+	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
+		BaseDelegate.__init__(self, parent, **kwargs)
+		self.imageSize = imageSize
+		self.sizes = sizes
+		self.HEIGHT = height
+		self.width = 64
+		self.height = height
+		self.PIXMAPS = {}
+	"""
+		if BACKGROUND_IMAGE_LOAD:
+			self.PICFUCK = QtGui.QPixmap(r"D:\sync\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\gui\transparent.png")
+
+			self.pixThread = PixThread(self)
+			self.pixThread.loadedImage.connect(
+				lambda path, pixmap: self.onImageLoaded(path, pixmap))
+			self.pixThread.start()
+	if BACKGROUND_IMAGE_LOAD:
+		def onImageLoaded(self, path, pixmap):
+			#prinxt 'onImageLoaded', path, pixmap
+			self.PIXMAPS[path] = pixmap
+			self.parent().model().layoutChanged.emit()
+			pass
+	"""
+
+
+	def setImageSize(self, size, width):
+		self.imageSize = size
+		self.columnWidth = width
+
+
+	def paint(self, painter, option, index, data=None, pth=''):
+		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
+		data = data or index.internalPointer().itemData[index.column()]
+
+		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
+			return self.paintGroupRow(painter, option, index, data)
+
+		pth = pth or data['value']
+
+		if not pth:
+			#pth = r"S:\pipeline\qshot_storage\placeholders\drop_image_square_163.png"
+			#return super(ImageDelegate, self).paint(painter, option, index, data)
+			pth = self._transparent_png
+
+		self.paintBackground(painter, option, index)
+
+		if (data is self.underCursor['data']) and self.columnSingle['hoverImage']:
+			# alternate image to show when mouse is over row
+			pth = self.columnSingle['hoverImage']
+
+		if data._columnConfig.datatype in ('icon', 'bool'):
+			self._paintIcon(pth, option, painter)
+		else:
+			self._paintImage(painter, option, index, data, pth)
+
+	fuck_COUNT = 0
+	def _paintImage(self, painter, option, index, data, pth=''):
+		import qshot.qgrid.scratch as scratch
+		if RELOAD_THUMB: reload(scratch)
+		scratch._paintImage(self, painter, option, index, data, pth)
+
+	def _paintIcon(self, pth, option, painter):
+		pixmap = QtGui.QPixmap(pth)
+		# TODO: icon rezize
+
+		# align middle
+		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
+		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
+		if self.columnSingle.get('valign')=='top':
+			offsetTop = self.columnSingle.get('offsetTop', 3)
+			offsetLeft = self.columnSingle.get('offsetLeft', 3)
+			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
+			top = option.rect.y() + offsetTop
+
+		else:
+			# valign center
+			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+		painter.drawPixmap(left, top, pixmap)
+
+
+	def sizeHint(self, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+			return self.sizeHint_groupRow(option, index)
+
+		if data._columnConfig.datatype=='icon':
+			pixmap = QtGui.QPixmap(data['value'])
+			height = pixmap.rect().height() + 5
+			if self.delegateConfig['maximumRowHeight'] \
+			   and height > self.delegateConfig['maximumRowHeight']:
+				height = self.delegateConfig['maximumRowHeight']
+			return QtCore.QSize(pixmap.rect().width() + 5, height)
+		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+
+	def flags(self, index):
+		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
 class _FilmStripMixin(object):
 
 	def _paintFilmStrip(self, painter, option, index):
 
-		import qshot.qgrid.scratch as scratch
-		if RELOAD_THUMB:
-			reload(scratch)
-		scratch._paintFilmStrip(self, painter, option, index)
-##		FILMSTRIP = True
-##		rect = option.rect
-##		if 'filmstrip_path' in data:
-##			# CLEAN UP - HtmlBox jadda jadda
-##			filmstrip = data['filmstrip']
-##		else:
-##			filmstrip = data.value['filmstrip']
-##
-##		if not filmstrip['path']:
-##			return
-##
-##		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
-##		pixmap = QtGui.QPixmap(filmstrip['path']%frameWidth)
-##
-##		if 'imageWidth' not in filmstrip:
-##			filmstrip['imageWidth'] = pixmap.width()
-##			filmstrip['imageHeight'] = pixmap.height()
-##
-##		if filmstrip['imageWidth']==0:
-##			# file probably missing
-##			return
-##
-##		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
-##		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
-##
-##		if not mouseLocalX:
-##			mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-##			mouseLocalX -= option.rect.x()
-##
-##		mouseLocalX_scaled = mouseLocalX * scaleFactor
-##		if mouseLocalX_scaled == 0:
-##			mouseLocalX_scaled = 1
-##
-##		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
-##		#rectWidth = frameWidth / scaleFactor
-##
-##		# hacky: just make sure we dont move past the width of image
-##		if offset > filmstrip['imageWidth']-frameWidth:
-##			offset = filmstrip['imageWidth'] - frameWidth
-##		if offset < 0:
-##			offset = 0
-##
-##		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-##		pixmap = pixmap.copy(*crop)
-##
-##		#finalImageWidth =
-##		borderX1,borderX2,borderY  = 0,0,0
-##		if isHtmlBox:
-##			borderX1,borderX2,borderY = 7,7,6
-##
-##		rectWidth = option.rect.width() - borderX1#-borderX2
-##
-##		if isHtmlBox:
-##			imageHeight = rectWidth / self.thumbnailRatio
-##		else:
-##			imageHeight = filmstrip['imageHeight'] / scaleFactor
-##
-##		#,imageHeight,scale = filmstrip['imageWidth'], filmstrip['imageHeight'], scaleFactor
-##		pixmap = pixmap.scaled(rectWidth*2, imageHeight*2).scaled(rectWidth, imageHeight,
-##		                                                           Qt.IgnoreAspectRatio,
-##		                                                           Qt.SmoothTransformation)
-##
-##		painter.save()
-##
-##		clipRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
-##		                        option.rect.top() + borderY,
-##		                        option.rect.width() - borderX2,
-##		                        imageHeight)
-##		imageRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
-##		                         option.rect.top() + borderY,
-##		                         pixmap.width() - borderX2,
-##		                         imageHeight)
-##
-##		painter.setClipRect(clipRect)
-##		painter.drawPixmap(imageRect, pixmap)
-##		painter.restore()
-##
-##		if isHtmlBox:
-##			import qshot.qgrid.scratch as scratch
-##			if 'jj' in __file__:
-##				reload(scratch)
-##			scratch.thumbBox_paintText(self, painter, option, index, data,
-##			                           imageHeight, borderX1, borderX2)
-##
-##		else:
-##			self.drawGrid(painter, option, index)
-##
-####		if self.isUnderCursor(index) and 'jj' in __file__:
-####			loc = locals().copy()
-####			loc.pop('self')
-####			self._drawDebugTooltip(**loc)
+		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+		if RELOAD_THUMB: reload(delegates_filmstrip)
+		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
-
-	def _drawDebugTooltip2(self, option, **kwargs):
-		import qshot.qgrid.scratch as scratch
-		if RELOAD_THUMB:
-			reload(scratch)
-		scratch._drawDebugTooltip2(self, option, **kwargs)
+##		import qshot.qgrid.scratch as scratch
+##		if RELOAD_THUMB: reload(scratch)
+##		scratch._paintFilmStrip(self, painter, option, index)
 
 	def _drawDebugTooltip(self, option, **kwargs):
 		# show a tooltip BELOW the cell
@@ -366,10 +389,42 @@ class _FilmStripMixin(object):
 		QtGui.QToolTip.showText(QtCore.QPoint(10,10), text, self.parent())
 
 
+
+class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
+	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
+		BaseDelegate.__init__(self, parent, **kwargs)
+		self._transparent_png = qicons.gui.transparent.QPixmap
+
+	def paint(self, painter, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
+			return self.paintGroupRow(painter, option, index, data)
+
+		# draw grid
+		self.paintBackground(painter, option, index)
+
+		# draw image etc
+		self._paintFilmStrip(painter, option, index)
+
+
+	def sizeHint(self, option, index):
+		data = index.internalPointer().itemData[index.column()]
+		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+			return self.sizeHint_groupRow(option, index)
+
+		if data._columnConfig.datatype=='icon':
+			pixmap = QtGui.QPixmap(data['value'])
+			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
+		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
+
+	def flags(self, index):
+		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
+
+
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-# icons are non-resizable images. Just draw it
+
 # todo: this should be set permanently
 # todotodo: reuse icon pixmaps
 # is sizeHint called before paint. Gotta reuse sttuff
@@ -382,6 +437,10 @@ thumbnail_sizes = [
 		    (320, 180),
 		    #(512, 288),
 		    (720, 405)]
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 
 class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
@@ -482,8 +541,6 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##			else:
 ##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
 ##				import qshot.qgrid.scratch as scratch
-##				if 'jj' in __file__:
-##					reload(scratch)
 ##				scratch.doOldStyleThing(**locals())
 
 			if not img or img == 'Loading...': # decrepate Loading...
@@ -620,8 +677,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 	def _get_html__infoBox(self, img, item, doc):
 		import qshot.qgrid.delegates_scratch as scratch
-		if RELOAD_THUMB:
-			reload(scratch)
+		if RELOAD_THUMB: reload(scratch)
 		return scratch.paint_info_fucker(self, img, item, doc)
 
 
@@ -641,6 +697,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##	def _tip(self, k, v):
 ##		return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
 
+	ADD_WIDTH_FUCKER = 0
 	def sizeHint(self, option, index):
 		#FIXME self.gridXConfig['showColumnBorders'] = True
 		item = index.internalPointer()
@@ -648,227 +705,36 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 			return QtCore.QSize(self.totalWidth-4, 4)
 
 		rowdata = index.internalPointer().sourceData()
-		addHeight = 0
+		addHeight, addWidth = 0, 0
+		cardWidth = self.delegateConfig['cardWidth']
+
 		if rowdata.get('entity_type')=='Version':
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
+		elif rowdata.get('entity_type')=='Assetfile' \
+		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
+			addWidth = self.ADD_WIDTH_FUCKER
 
 		if self.FISKEFEST:
-			return QtCore.QSize(self.totalWidth + self.delegateConfig['cardWidth'],
-			                    self.totalHeight + addHeight)
+			width = self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER
+			height = self.totalHeight + addHeight
+			return QtCore.QSize(width, height)
 
 		if self.imageWidth < 80:
 			#FIXME self.gridXConfig['showColumnBorders'] = False
 			return QtCore.QSize(self.totalWidth-4, self.totalHeight - 24 + addHeight)
 
-		return QtCore.QSize(self.totalWidth, self.totalHeight + addHeight)
-"""
-# Tried to load thumbnails in thread, but it crashes quite a lot, and the delay
-# for each thumbnail is annoying. Try preloading in the background instead
-BACKGROUND_IMAGE_LOAD = False
-if BACKGROUND_IMAGE_LOAD:
-	import time
-	class PixThread(QtCore.QThread):
-		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
-		def __init__(self, parent):
-			super(PixThread, self).__init__(parent)
-			self.queue = []
-			self.done = []
-			self.i = 0
-
-		def run(self):
-			while 1:
-				if self.i < len(self.queue):
-					tm = time.time()
-					pixmap = QtGui.QPixmap(self.queue[self.i]) # shold we store this somewhere or keep redrawing?
-					#prinxt round(time.time()-tm, 4),'    ',
-					self.loadedImage.emit(self.queue[self.i], pixmap)
-					self.i += 1
-				else:
-					time.sleep(0.1)
-"""
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-class ImageDelegate(BaseDelegate):
-	_transparent_png = qicons.gui.transparent
-
-	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
-		BaseDelegate.__init__(self, parent, **kwargs)
-		self.imageSize = imageSize
-		self.sizes = sizes
-		self.HEIGHT = height
-		self.width = 64
-		self.height = height
-		self.PIXMAPS = {}
-	"""
-		if BACKGROUND_IMAGE_LOAD:
-			self.PICFUCK = QtGui.QPixmap(r"D:\sync\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\gui\transparent.png")
-
-			self.pixThread = PixThread(self)
-			self.pixThread.loadedImage.connect(
-				lambda path, pixmap: self.onImageLoaded(path, pixmap))
-			self.pixThread.start()
-	if BACKGROUND_IMAGE_LOAD:
-		def onImageLoaded(self, path, pixmap):
-			#prinxt 'onImageLoaded', path, pixmap
-			self.PIXMAPS[path] = pixmap
-			self.parent().model().layoutChanged.emit()
+		try:
+			if  'ExportMovieWindow' in self.parent().topLevelWidget()\
+			    and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
+				return QtCore.QSize(self.totalWidth+200, self.totalHeight + addHeight)
+		except:
 			pass
-	"""
 
-
-	def setImageSize(self, size, width):
-		self.imageSize = size
-		self.columnWidth = width
-
-
-	def paint(self, painter, option, index, data=None, pth=''):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		data = data or index.internalPointer().itemData[index.column()]
-
-		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
-
-		pth = pth or data['value']
-
-		if not pth:
-			#pth = r"S:\pipeline\qshot_storage\placeholders\drop_image_square_163.png"
-			#return super(ImageDelegate, self).paint(painter, option, index, data)
-			pth = self._transparent_png
-
-		self.paintBackground(painter, option, index)
-
-		if (data is self.underCursor['data']) and self.columnSingle['hoverImage']:
-			# alternate image to show when mouse is over row
-			pth = self.columnSingle['hoverImage']
-
-		if data._columnConfig.datatype in ('icon', 'bool'):
-			self._paintIcon(pth, option, painter)
-		else:
-			self._paintImage(painter, option, index, data, pth)
-
-	fuck_COUNT = 0
-	def _paintImage(self, painter, option, index, data, pth=''):
-		import qshot.qgrid.scratch as scratch
-		if RELOAD_THUMB:
-			reload(scratch)
-		scratch._paintImage(self, painter, option, index, data, pth)
-
-	def _paintIcon(self, pth, option, painter):
-		pixmap = QtGui.QPixmap(pth)
-		# TODO: icon rezize
-
-		# align middle
-		# painter.drawPixmap((option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x(),
-		#                   (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y(), pixmap)
-		if self.columnSingle.get('valign')=='top':
-			offsetTop = self.columnSingle.get('offsetTop', 3)
-			offsetLeft = self.columnSingle.get('offsetLeft', 3)
-			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x() + offsetLeft
-			top = option.rect.y() + offsetTop
-
-		else:
-			# valign center
-			left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-			top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
-		painter.drawPixmap(left, top, pixmap)
-
-
-	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
-
-		if data._columnConfig.datatype=='icon':
-			pixmap = QtGui.QPixmap(data['value'])
-			height = pixmap.rect().height() + 5
-			if self.delegateConfig['maximumRowHeight'] \
-			   and height > self.delegateConfig['maximumRowHeight']:
-				height = self.delegateConfig['maximumRowHeight']
-			return QtCore.QSize(pixmap.rect().width() + 5, height)
-		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
-
-	def flags(self, index):
-		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
+		return QtCore.QSize(self.totalWidth, self.totalHeight + addHeight)
 
 
 
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
-##	def __init__(self, *args, **kwargs):
-##		super(FilmStripDelegate, self).__init__(*args, **kwargs)
-##		#if QtCore.PYSUI
-	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
-		BaseDelegate.__init__(self, parent, **kwargs)
-##		self.imageSize = imageSize
-##		self.sizes = sizes
-##		self.HEIGHT = height
-##		self.width = 64
-##		self.height = height
-		#self.PIXMAPS = {'transparent':qicons.gui.transparent}
-		self._transparent_png = qicons.gui.transparent.QPixmap
-
-	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
-			return self.paintGroupRow(painter, option, index, data)
-
-		# draw grid
-		self.paintBackground(painter, option, index)
-
-##		# this gives us the mouse position relative to the TreeView, NOT the cell
-##		# so if the filmstrip cell isnt the FIRST column, this won't work
-##		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-##		mouseLocalX -= option.rect.x()
-##		#start, end = 10, option.rect.width()-10
-##		start, end = 0, option.rect.width()
-##		isInDragArea = mouseLocalX >= start and mouseLocalX <= end
-
-##		if option.state and QtGui.QStyle.State_MouseOver \
-##		   and isinstance(data.value, dict) and data.value['filmstrip_path']:
-
-##		isUnderCursor = self.isUnderCursor(index)
-##		if isUnderCursor and isInDragArea \
-##		   and isinstance(data.value, dict) and data.value['filmstrip_path']:
-##			#   and (isInDragArea or mouseLocalX <= end+10):
-		self._paintFilmStrip(painter, option, index)#, data, mouseLocalX)
-##		else:
-##			self._paintImage(painter, option, index, data)
-# draw x
-##			if not data.value['filmstrip_path']:
-##				x,y = option.rect.x()+10,option.rect.y()+10
-##				pen = QtGui.QPen(Qt.gray)
-##				pen.setWidth(2)
-##				painter.setPen(pen)
-##				painter.drawLine(x, y, x+8, y+8)
-##				painter.drawLine(x, y+8, x+8, y)
-# draw tooltip
-##		if self.isUnderCursor(index) and 'jj' in __file__:
-##			loc = locals().copy()
-##			loc.pop('self')
-##			self._drawDebugTooltip(**loc)
-
-
-	def sizeHint(self, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
-
-		if data._columnConfig.datatype=='icon':
-			pixmap = QtGui.QPixmap(data['value'])
-			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
-		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
-
-	def flags(self, index):
-		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
 
 class CheckBoxDelegate(ImageDelegate):
 	iconOn  = qicons.gui.checkbox_dark_on
@@ -1004,12 +870,12 @@ class ProgressBarDelegate(BaseDelegate):
 	        background: rgb(%s, %s, %s)
 	    }
 	    QProgressBar::chunk {
-	        background: darkGreen;
+	        background: %s;
 	        border-top-right-radius: 3px;
 	        border-bottom-right-radius: 3px;
 	        border: None;
 	    }
-	    ''' % (fisse,bg.red(), bg.green(), bg.blue()))
+	    ''' % (fisse,bg.red(), bg.green(), bg.blue(), self._getBarColor(data)))
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
@@ -1020,6 +886,20 @@ class ProgressBarDelegate(BaseDelegate):
 	                  horizontal_align=Qt.AlignHCenter)
 
 		self.drawGrid(painter, option, index)
+
+	def _getBarColor(self, data):
+		status = data._rowSourceData['status']
+		if status in ('wtg','rdy','hld','omt',None,'','-1'):
+			return 'grey'
+		if status in ('fin','omt'):
+			return 'rgb(99,99,99)'
+		if status in ('ip',):
+			return 'darkGreen'
+		if status in ('rev','apr','tchck'):
+			return 'rgb(90,88,192)'
+		if status in ('rej','tfix'):
+			return 'darkRed'
+		return 'yellow'
 
 	def setEditorData(self, editor, index):
 		# temp hack while editor is lineEdit
@@ -1033,107 +913,6 @@ class ProgressBarDelegate(BaseDelegate):
 		import qshot.qt.qthelpers as qth
 		value = qth.getValue(editor)
 		model.setData(index, int(value), QtCore.Qt.EditRole)
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-class LinkItemDelegate(QtGui.QItemDelegate): # not in use, but we gonna
-	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
-	linkActivated = QtCore.pyqtSignal(str)
-	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
-	def setScheme(self, **kwargs):
-		pass
-	def __init__(self, parentView, **kwargs):
-		super(LinkItemDelegate, self).__init__(parentView)#, **kwargs)
-
-		assert isinstance(parentView, QAbstractItemView), \
-			   "The first argument must be the view"
-
-		# We need that to receive mouse move events in editorEvent
-		parentView.setMouseTracking(True)
-
-		# Revert the mouse cursor when the mouse isn't over
-		# an item but still on the view widget
-		parentView.viewportEntered.connect(parentView.unsetCursor)
-
-		# documents[0] will contain the document for the last hovered item
-		# documents[1] will be used to draw ordinary (not hovered) items
-		self.documents = []
-		for i in range(2):
-			self.documents.append(QtGui.QTextDocument(self))
-			self.documents[i].setDocumentMargin(0)
-		self.lastTextPos = QPoint(0,0)
-
-
-	def drawDisplay(self, painter, option, rect, text):
-		# Because the state tells only if the mouse is over the row
-		# we have to check if it is over the item too
-		mouseOver = option.state & QStyle.State_MouseOver \
-			and rect.contains(
-		        self.parent().viewport().mapFromGlobal(QCursor.pos())) \
-			and option.state & QStyle.State_Enabled
-
-		if mouseOver:
-			# Use documents[0] and save the text position for editorEvent
-			doc = self.documents[0]
-			self.lastTextPos = rect.topLeft()
-			doc.setDefaultStyleSheet("")
-		else:
-			doc = self.documents[1]
-			# Links are decorated by default, so disable it
-			# when the mouse is not over the item
-			doc.setDefaultStyleSheet("a {text-decoration: none; color:yellow}")
-
-		doc.setDefaultFont(option.font)
-		doc.setHtml(text)
-
-		painter.save()
-		painter.translate(rect.topLeft())
-		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-		ctx.palette = option.palette
-		doc.documentLayout().draw(painter, ctx)
-		painter.restore()
-
-		#self.paint
-
-	def editorEvent(self, event, model, option, index):
-		if event.type() not in [QEvent.MouseMove, QEvent.MouseButtonRelease] \
-		   or not (option.state & QStyle.State_Enabled):
-			return False
-		# Get the link at the mouse position
-		# (the explicit QPointF conversion is only needed for PyQt)
-		pos = QPointF(event.pos() - self.lastTextPos)
-		anchor = self.documents[0].documentLayout().anchorAt(pos)
-		if anchor == "":
-			self.parent().unsetCursor()
-		else:
-			self.parent().setCursor(Qt.PointingHandCursor)
-			if event.type() == QEvent.MouseButtonRelease:
-				self.linkActivated.emit(anchor)
-				return True
-			else:
-				self.linkHovered.emit(anchor)
-		return False
-
-	def sizeHint(self, option, index):
-		# The original size is calculated from the string with the html tags
-		# so we need to subtract from it the difference between the width
-		# of the text with and without the html tags
-		size = QtGui.QItemDelegate.sizeHint(self, option, index)
-
-		# Use a QtGui.QTextDocument to strip the tags
-		doc = self.documents[1]
-		html = index.data() # must add .toString() for PyQt "API 1"
-		#html = html.toString() #
-		doc.setHtml(html)
-		plainText = doc.toPlainText()
-
-		fontMetrics = QFontMetrics(option.font)
-		diff = fontMetrics.width(html) - fontMetrics.width(plainText)
-
-		return size - QtCore.QSize(diff, 0)
 
 
 # ------------------------------------------------------------------------------
@@ -1184,6 +963,7 @@ class CompleterDelegate(BaseDelegate):
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
+
 
 	def onItemSelected(self, text):
 		self._editorShowing = False

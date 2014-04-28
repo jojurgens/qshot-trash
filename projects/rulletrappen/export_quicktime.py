@@ -1,11 +1,23 @@
+import sys
 from qshot.apps.export_movie.gui import ExportMovieWindow
 from qshot.sql.model import Shot
 
 if __name__=='__main__':
-	shots = Shot.find(Shot.projectname=='rulletrappen', joinedload=['versions'])
+	step = sys.argv[1]
+	shots = Shot.find(Shot.projectname=='rulletrappen',
+	                  joinedload=['versions'])
 	cutlist = []
 	for shot in shots:
-		V = shot.versions[0]
+		if step=='comp':
+			versions = [v for v in shot.versions if v.step=='comp']
+			if not versions:
+				versions = [v for v in shot.versions if v.step=='anim']
+		else:
+			versions = [v for v in shot.versions if v.step==step]
+		if not versions:
+			continue
+		V = sorted(versions, key=lambda v: v.code)[-1]
+
 		cut = {
 		    #'shot': {
 		    'audio':        shot.audio,
@@ -31,10 +43,12 @@ if __name__=='__main__':
 	#cache.write(cutlist, pickle=True)
 	#cutlist = cache.read(pickle=True)
 
-	ExportMovieWindow.launch(projectname='rulletrappen',
-	                    #seqname='q019.0',
-	                    shots=cutlist,
-	                    #step='light',
-	                    standalone=False,
-	                    output = 'default',
-	                    dark=True)
+	ARGS = dict(projectname='rulletrappen',
+	            #seqname='q019.0',
+	            shots=cutlist,
+	            #step='light',
+	            standalone=False,
+	            output = 'default',
+	            allow_drop = False,
+	            dark=True)
+	ExportMovieWindow.launch(**ARGS)

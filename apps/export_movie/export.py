@@ -16,6 +16,7 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 
+EXPORT_THREAD = False
 
 class ExportMovies(object):
 
@@ -101,10 +102,10 @@ class ExportMovies(object):
 
 	def get_commands(self):
 		self.__debug('')
-		if CONFIG.reload_rv: reload(rv)
 
 		commands = []
 		rv_options = dict((k,v) for k, v in self.args_rv.items() if v!=-1)
+		rv_options['session_beta'] = True
 
 		#self.window.setCursor(Qt.BusyCursor)
 		#if self.callbacks['
@@ -123,11 +124,11 @@ class ExportMovies(object):
 
 				#Path(s['output_dir']).mkdir() # just to be on the safe side
 
-				reload(rv)
 				RV = rv.Rv(INPUT=[s],
 				           rvio_overlay=self.args['OVERLAY'],
 				           **rv_options)
 				rvio_command = RV.get_command(output)
+				print rvio_command
 
 ##				rvio_command = rv_play.export_shot__get_command(
 ##			        s, output, rvio_overlay=self.args['OVERLAY'], **rv_options)
@@ -142,8 +143,8 @@ class ExportMovies(object):
 				print 'Output doesnt end with .mov'
 				output += '.mov'
 			self.rv = rv.Rv(INPUT=self.shots,
-			           rvio_overlay=self.args['OVERLAY'],
-			           **rv_options)
+			                rvio_overlay=self.args['OVERLAY'],
+			                **rv_options)
 			rvio_command = self.rv.get_command(output)
 			#rvio_command.
 			if rvio_command.startswith('['):
@@ -287,44 +288,46 @@ class ExportMovies_Qt(ExportMovies):
 
 	def run(self, commands=None):
 		self.__debug('')
-		#if CONFIG.reload_scripts:
-		#	reload(rvio_qthread)
-		#self.args['parent_gui']
 		commands = commands or self.commands
 		self._create_parentdirs(commands)
 
-		thread = rvio_qthread.RvioThread(self.thread_parent_widget, commands)
+		if EXPORT_THREAD:
+			thread = rvio_qthread.RvioThread(self.thread_parent_widget, commands)
 
-		self.logWindow = outputlog_window.LogWindow(
-		    parent=None, num_shots=len(commands))
+			self.logWindow = outputlog_window.LogWindow(
+				parent=None, num_shots=len(commands))
 
-		self.logWindow = outputlog_window.LogWindow.launch(
-		    parent=None, num_shots=len(commands), dark=True, sysexit=False)
+			self.logWindow = outputlog_window.LogWindow.launch(
+				parent=None, num_shots=len(commands), dark=True, sysexit=False)
 
-		self.logWindow.setupUi(self.logWindow)
-		self.logWindow.show()
+			self.logWindow.setupUi(self.logWindow)
+			self.logWindow.show()
 
-		thread.stdoutUpdate.connect(self.logWindow.addText)
-		thread.progressUpdate.connect(self.logWindow.setProgress)
-		thread.progressMessage.connect(self.logWindow.setMessage)
-##		thread.jobStart.connect(self.onJobStart)
-##		thread.jobDone.connect(self.onJobDone)
-##		thread.jobFailed.connect(self.onJobFailed)
-##		thread.jobCancelled.connect(self.onJobCancelled)
-##		thread.licenseError.connect(self.onLicenseError)
-##		thread.errorMessage.connect(self.showError)
+			thread.stdoutUpdate.connect(self.logWindow.addText)
+			thread.progressUpdate.connect(self.logWindow.setProgress)
+			thread.progressMessage.connect(self.logWindow.setMessage)
+	##		thread.jobStart.connect(self.onJobStart)
+	##		thread.jobDone.connect(self.onJobDone)
+	##		thread.jobFailed.connect(self.onJobFailed)
+	##		thread.jobCancelled.connect(self.onJobCancelled)
+	##		thread.licenseError.connect(self.onLicenseError)
+	##		thread.errorMessage.connect(self.showError)
 
-		thread.done.connect(self.logWindow.whenDone)
-		#thread.jobFailed.connect(self.logWindow.onError)
-		thread.licenseError.connect(self.logWindow.onError)
-		thread.errorMessage.connect(self.logWindow.onError)
+			thread.done.connect(self.logWindow.whenDone)
+			#thread.jobFailed.connect(self.logWindow.onError)
+			thread.licenseError.connect(self.logWindow.onError)
+			thread.errorMessage.connect(self.logWindow.onError)
 
-		self.logWindow.cancel.connect(thread.cancel)
-		#self.logWindow.signals.cancel.connect(self.whenDone)
+			self.logWindow.cancel.connect(thread.cancel)
+			#self.logWindow.signals.cancel.connect(self.whenDone)
 
 
-		self.__critical('thread.start()')
-		thread.start()
+			self.__critical('thread.start()')
+			thread.start()
+		else:
+			bat = Path().tempfile(suffix='.bat')
+			bat.write(commands[0])
+			bat.startfile()
 ##		self.rthreads.append(thread)
 
 

@@ -1,207 +1,115 @@
-import os
-from qshot.qt import QtCore, QtGui
+import os, time
+from qshot.qt import Qt, QtCore, QtGui
+from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
-import qshot.sql.helpers as sqh
-##import qshot.gui.pages.version.version_columnconfig as columnconfig
-##import qshot.gui.pages.version.version_toolbar as version_toolbar
-from qshot.gui.datatypes.thumbnail2 import ThumbnailColumn
-from qshot.qgrid.columns import Column
+import qshot.entities.project.page.project_columns as project_columns
+#import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
 _debug = register_logger(_LOGNAME).debug
 
-
-def get_entities(filters=None):
-	_debug('')
-	import qshot.sql.model as m
-	query = m.Project.query().order_by(m.Project.code)
-
-	if filters:
-		if filters['location']:
-			l = filters['location'].lower()
-			if l.startswith('n') or l.startswith('p') or l.startswith('q'):
-				query = query.filter(m.Project.path_root.like(l+':%'))
-			elif l:
-				query = query.filter(m.Project.path_root.like('\\\\'+l+'%'))
-
-#			if filters
-##		if filters['status'] != 'All':
-##			query = query.filter(m.Project.status==filters['status'])
-
-		for k in ('status', 'technique', 'project_type', 'year'):
-			if filters[k]:
-				attr = getattr(m.Project, k)
-				query = query.filter(attr==filters[k])
-
-		if filters['search_text']:# and len(filters['search_text'])>2:
-			clauses, text = [], filters['search_text'].replace('*', '%')
-			for k in ('name', 'shortname', 'technique', 'project_type', 'agency',
-				      'client', 'description', 'crew_director', 'crew_art_director',
-				      'crew_production_manager'):
-				clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
-			query = query.filter(m.or_(*clauses))
-
-	#sqh.print_query(query)
-	projects = query.all()
-
-	pprojects = [p.extract() for p in projects]
-	return pprojects
-
-IS_DEV = 'jj' in __file__
-IS_DEV = False
-class Columns(object):#import qshot.qgrid.grid_delegate as delegate
-	__debug = register_logger(_LOGNAME + '.Columns').debug
-	def __init__(self):
-		self.__debug('')
-		_columns_config = [
-		    # code            name           type        editable  hidden   html   config
-			('hack',          '.',           'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(),
-			('id',            'Database id', 'id',       False,   {'hidden': not IS_DEV}),
-			('sg',            'Shotgun id',  'int',      False,   {'hidden': not IS_DEV}),
-			('project_id',    'Project id',  'int',      False,   {'hidden': not IS_DEV}),
-			('timetracker_id','Harvest id',  'int',      False,   {'hidden': not IS_DEV}),
-
-			('client',        'Client/Product', 'str',   False,    None),
-			('name',          'Name',        'str',      False,    None),
-			('code',          'Code',        'str',      False,    None),
-			('agency',        '',            'str',      False,    None),
-			('project_type',  '',            'str',      False,    None),
-			('technique',     '',            'str',      False,    None),
-			('status',        '',            'str',      False,    None),
-			('year',          '',            'str',      False,    None),
-
-			('archived',      '',            'bool',      False,  {'hidden': not IS_DEV, 'private':not IS_DEV}),
-			('pitch',         '',            'bool',     False,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
-
-			('resolution',    '',            'str',      False,    {'hidden': not IS_DEV}),
-			('fps',           '',            'str',      False,    {'hidden': not IS_DEV}),
-
-			('path_root',     '',            'str',      False,    None),
-
-			('crew_director',      '',            'str',      False,    None),
-			('crew_production_manager','Prod Mngr','str',     False,    None),
-			('crew_art_director',  '',            'str',      False,    None),
-			('path_asset',    '',            'str',      False,    {'hidden': not IS_DEV}),
-			('path_design',   '',            'str',      False,    {'hidden': not IS_DEV}),
-			('path_footage',  '',            'str',      False,    {'hidden': not IS_DEV}),
-			('path_movie',    '',            'str',      False,    {'hidden': not IS_DEV}),
-			('path_online',   '',            'str',      False,    {'hidden': not IS_DEV}),
-
-			('start_date',    '',          'str',  False,   {'hidden': not IS_DEV}),
-			('due_date',      'Deadline',  'str',  False,   {'hidden': not IS_DEV})
-		]
-		columns_width = {'name': 180, 'code': 80, 'year': 56, 'production_manager': 74,
-		                 'project_type': 76, 'pitch': 35, 'hack': 0, 'id': 20, 'archived': 39,
-		                 'agency': 112, 'due': 82, 'start': 71, 'fps': 20, 'supe_vfx': 55,
-		                 'project_id': 20, 'thumbnail': 27, 'status': 87, 'supe_anim': 66,
-		                 'director': 65, 'rootdir': 334, 'supe_light': 65, 'art_director': 66,
-		                 'client': 107, 'resolution': 40}
-
-		self.columns = []
-		columnconfig = []
-		for entry in _columns_config:
-			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
-				config = config or {}
-
-				col = {
-					'code':     code,
-					'name':     code,
-					#'grouping': code not in  no_grouping,
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-					'hidden':   config.get('hidden', False),
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
-				}
-				if config:
-					col.update(config)
-
-				if code in columns_width:
-					col['width'] = columns_width[code]
-
-				self.columns.append(col)
-			else:
-				if not isinstance(entry, Column):
-					raise TypeError(str(entry))
-				self.columns.append(entry)
-
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-		#self.set_colors()
-		#self.set_tool_tip()
-		1
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
-##		self.columns = []
-##		columnconfig = []
-##		#steps = config_tasks.get_steps('Shot', projectname)
-##		i = [i for i,x in enumerate(_columns_config) \
-##			 if isinstance(x, (list, tuple)) and x[0]=='scene'][0]
-##		for y, step in enumerate(steps):
-##			task_column = TaskColumn('task:'+step,
-##			                         step.capitalize(),
-##			                         editable = False,
-##			                         width = 66,
-##			                         step = step,
-##			                         hidden = step in ('block','layout'),
-##			                         headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-##			_columns_config.insert(i+y, task_column)
-##
-####		for code, name, datatype, editable, config in _columns_config:
-####				col = {
-####					'code':     code,
-####					'name':     code,
-####					'nicename': name or ' '.join([x.capitalize() for x in name.split('_')]),
-####				    'width':    _columnWidths.get(code, 50),
-####					'datatype': datatype,
-####					'editable': editable
-####				}
-####				if config:
-####					col.update(config)
-####				self.columns.append(Column(**col))
-##
-##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-
-
-def widgetShowEvent(page, widget, event):
-	#super(QtGui.QWidget, widget).showEvent(event)
-
-	#def _after_show(self): # signal?
-	#	super(Page, self)._after_show()
-	page.load(caller='_after_show')
-	#suppe = QtGui.QVBoxLayout(self)
-	#suppe.addLayout
-	page.gui = page.page_layout
-	page.page_layout.gui.view_parent.setLayout(
-        page.CONTROLLER.viewManager.mainLayout)
-
-	page.page_layout.pagelayout_filters_changed.connect(
-        lambda flt: page.load(caller='pagelayout_filters_changed',filters=flt))
-
-
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	type = 'Project'
-	_column_config = Columns()
+	page_type = 'Project'
+	_config_overrides = {
+	    'config': {
+	        'auto_load': True,
+	        'has_sidebar': True,
+	        'has_details': True,
+	        'has_subtabs': True,
+	        'viewLayout_card': True,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777,
+	            'cardWidth': 300
+	        }
+	    }
+	}
 	__debug = register_logger(_LOGNAME + '.Page').debug
+
+	def __init__(self, *args, **kwargs):
+		self.__debug('')
+		self.___BUILT = False
+		super(Page, self).__init__(*args, **kwargs)
 
 	def build(self): # signal?
 		super(Page, self).build()
-		self.widget.showEvent = \
-		    lambda event: widgetShowEvent(self, self.widget, event)
+		self.__debug('')
+		if self.___BUILT:
+			print 'project.Page.build() called twice'
+		self.___BUILT = True
 
-		self.page_layout.gui.button_play.clicked.connect(
-		    lambda: self._cmd_do_thing('path_movie'))
-		self.page_layout.gui.button_open.clicked.connect(
-		    lambda: self._cmd_do_thing('path_root'))
+		self.page_layout.set_sidebar_width(220)
 
-##		import qshot.gui.misc as misc
-##		restartButtn = misc.setup_restart_button(__file__)
-##		self.gui.horizontalLayout_3.insertWidget(1, restartButtn)
+##		# inject the toolbar. Have to do this after the ui file has loaded
+##		toolbar_placeholder = self.page_layout.gui.toolbar_placeholder
+##		layout = toolbar_placeholder.layout()
+##		toolbar_placeholder.hide()
+##		self.page_layout.gui.verticalLayout_4.insertWidget(1, self.toolBar)
+
+		if self.toolBar:
+			self.toolBar.sig_project_toolbar_play.connect(self.cmd_play)
+			self.toolBar.sig_project_toolbar_opendir.connect(self.cmd_open_folder)
+
+		#self._add_subtabs()
+		try:
+			self.page_layout.pagelayout_filters_changed.connect(
+			    lambda flt: self.load(filters=flt, caller='build>pagelayout_filters_changed'))
+		except Exception as err:
+			print 'ERROR', err
+
+##		doc = '''Searches for given text in Name, Product/Client, Agency,
+##Description, Tags, Director, Art Director - and path to Root, Online, and Movie.
+##
+##Press Q to jump to the search field from anywhere else on the page.
+##Press Esc to clear the search field.
+##'''
+##		print 'SKIP setToolTip flt_search_text'
+##		self.page_layout.search_lineedit_UGLY.setToolTip(doc)
+		self.page_layout.search_lineedit_UGLY.setStatusTip('Search by text')
+
+
+
+##	def _build_pagelayout(self):
+##		self.__debug('')
+##		from qshot.entities.project.page.project_page_layout import PageLayout
+##		self.page_layout = PageLayout(self.widget, self._widget_name)
+
+
+##	def _set_toolbar(self, width=None, height=None):
+##		self.__debug('')
+##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
+##		tb = project_toolbar.Toolbar(self.widget, self,
+##		                             APP_ID = self._app_id,
+##		                             DADDY_DECREPATE = self,
+##		                             view_controller = self.CONTROLLER) # todo: self.classes
+##		return tb
+
+##	def build(self):
+##		# run normal build method, then parent page specific widget
+##		super(Page, self).build()
+##		#view_owner_layout = self.page_layout._layout_left # NO, need one above, after kakakak
+##		self.page_layout.kakkakak.insertWidget(0, self.toolbar_filters)
+##		#self.page_layout.kakkakak.addWidget(self.toolbar_filters)
+##
+##	def _set_toolbar(self):#, width=None, height=None):
+##		# ad the standard grid toolbar
+##		self.toolbar = super(Page, self)._set_toolbar()
+##
+##		# add the filters toolbar
+##		# this is added to the layout *after* self.page_layout has been built
+##		import qshot.entities.project.page.project_toolbar as project_toolbar
+##		self.toolbar_filters = project_toolbar.FilterToolbar(self.widget)
+
+
+
+	def _on_show_contextmenu(self, menu):
+		super(Page, self)._on_show_contextmenu(menu)
+		import qshot.entities.project.page.project_menu as HAHAHAH
+		HAHAHAH._on_show_contextmenu(self, menu)
+
 
 	def _startfile(self, what):
+		self.__debug(what)
 		rows = self.view2().getSelected()
 		if len(rows)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
@@ -217,27 +125,120 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if path:
 				os.startfile(path)
 
-		123
+
+	def _cmd_open_thing(self, what):
+		self.__debug(what)
+		entities = self.get_selected_entities()
+
+		def thing_exists(thing):
+			if not Path(thing).exists():
+				self.show_error(("Could not find %s\n"
+					             "It may have been moved, or you don't have access to the server it's on")% thing,
+					            '%s not found'%what.capitalize())
+				return False
+			return True
+
+		if len(entities)>20:
+			sdafad21sd = ('files','movies')[what=='movie']
+			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2, u'Warning',
+			    'Opening %i %s may not be such a great idea.' % (len(rows), sdafad21sd),
+			    QtGui.QMessageBox.Ok)
+			return
+
+		if len(entities)==0:
+			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2,
+			                'Hey, come on', 'Nothing selected',
+			                QtGui.QMessageBox.Ok)
+			return
+
+		for entity in entities:
+			thing = Path([entity['path_root'], entity['path_movie']][what=='movie'])
+			if not thing:
+				self.show_error('No %s has been registered for this project'%what, 'Error')
+
+			if what=='movie' and '#' in thing or thing.endswith('.rv'):
+				if '#' not in thing:
+					if thing_exists(thing):
+						return self.cmd_play_rv(thing)
+				else:
+					# imseq path with #, so just check for existence of parentdir
+					if thing_exists(thing.parent):
+						return self.cmd_play_rv(thing)
+
+			elif what=='movie':
+				play_vlc = self.toolBar.checkBox_vlc.isChecked()
+				play_fullscreen = ('', ' --fullscreen')[self.toolBar.checkBox_fullscreen.isChecked()]
+				if not thing_exists(thing):
+					return
+				if play_vlc:
+					for vlc in (r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
+						    r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
+						if os.path.exists(vlc):
+							cmd = '"%s" "%s" --loop%s' % (vlc, thing.str.replace('/','\\'), play_fullscreen)
+							bat = Path().tempfile('qshot_vlc', '.bat').write(cmd)
+							import subprocess
+							process = subprocess.Popen(bat)
+							print cmd
+							#prinxt process.communicate()
+							#bat.remove()
+							break
+			elif thing_exists(thing):
+				Path(thing).startfile()
+
+	def cmd_play_rv(self, thing):
+		self.__debug('')
+		import qconfig.environment as qenv
+		import subprocess
+		rv = qenv.get_rv(local_first=True)
+		process = subprocess.Popen('{rv} "{thing}"'.format(**locals()))
+
+
+	def cmd_play(self, *x):
+		self.__debug('')
+		self.widget.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(500, lambda: self.widget.setCursor(Qt.ArrowCursor))
+##		WIDGET = self.widget
+##		class RestoreCursor(QtCore.QThread):
+##			def run(self):
+##				time.sleep(0.5)
+##				WIDGET.setCursor(Qt.ArrowCursor)
+##		self._restore_cursor_thread = RestoreCursor(self.widget)
+##		self._restore_cursor_thread.run()
+
+		self._cmd_open_thing('movie')
+		self.widget.setCursor(Qt.ArrowCursor)
+
+
+
 	def cmd_open_folder(self):
-		self._cmd_do_thing('rootfolder')
+		self.__debug('')
+		self._cmd_open_thing('root folder')
 
-	def cmd_play_movie(self):
-		self._cmd_do_thing('movie')
+##		entities = self.grid.get_selected_entities2()
+##		movie = entities[0]['path_movie']
+##		if not movie:
+##			self.show_error('No movie has been registered for this project', 'Error')
+##		movie = Path(movie)
+##		if not Path(movie).exists():
+##			self.show_error(("Could not find movie. It may have been moved,\n"
+##			                "or you don't have access to the server it's on"),
+##			                'Movie not found')
+##		else:
+##			movie.startfile()
 
 
 
-	def initSlots(self):
-		self.page_layout.pagelayout_filters_changed.connect(
-		    lambda flt: self.load('pagelayout_filters_changed',filters=flt))
-
-	def load(self, filters=None, caller='', **kwargs):
-		self._before_load(maintain_selection=True)
-		entity_list = get_entities(filters)
-		self._on_data_loaded(entity_list) # todo: use signal for this?
+##	def initSlots(self):
+##		raise Exception('dont call this')
 
 
-	def _on_selection_changed(self, rows):
-		if hasattr(self, 'sub_tabs'):
-			self.sub_tabs.load([r.sourcedata for r in rows]) # same as super
 
-		self.gui.details.set_values([r.sourcedata for r in rows])
+
+##	def load(self, *args, **kwargs):
+##		return self.GRID.load(*args, **kwargs)
+
+	def _on_grid_selection_changed(self, view, rows):
+		super(Page, self)._on_grid_selection_changed(view, rows)
+		if rows:
+			self.__debug('emit signal_go_to_project')
+			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)

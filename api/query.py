@@ -15,15 +15,110 @@ import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.api._base as api
+import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
 import qshot.sql._find.helpers as fh
+
+
+'''
+
+You can subclass the base Query class to add your own methods:
+
+from sqlalchemy.orm import Query
+
+class MyQuery(Query):
+
+  def all_active(self):
+    return self.filter(User.is_active == True)
+
+You then tell SQLAlchemy to use this new query class when you create the
+session (docs here). From your code it looks like you might be using
+Flask-SQLAlchemy, so you would do it as follows:
+
+db = SQLAlchemy(session_options={'query_cls': MyQuery})
+Otherwise you would pass the argument directly to the sessionmaker:
+
+sessionmaker(bind=engine, query_cls=MyQuery)
+
+As of right now, this new query object isn't that interesting because we
+hardcoded the User class in the method, so it won't work for anything else. A
+better implementation would use the query's underlying class to determine
+which filter to apply. This is slightly tricky but can be done as well:
+
+class MyOtherQuery(Query):
+
+  def _get_models(self):
+    """Returns the query's underlying model classes."""
+    if hasattr(query, 'attr'):
+      # we are dealing with a subquery
+      return [query.attr.target_mapper]
+    else:
+      return [
+        d['expr'].class_
+        for d in query.column_descriptions
+        if isinstance(d['expr'], Mapper)
+      ]
+
+  def all_active(self):
+    model_class = self._get_models()[0]
+    return self.filter(model_class.is_active == True)
+
+Finally, this new query class won't be used by dynamic relationships (if you
+have any). To let those also use it, you can pass it as argument when you\
+  create the relationship:
+
+users = relationship(..., query_class=MyOtherQuery)
+
+'''
+
+"""
+decrepated from __init__
+
+
+
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			columns = [m.Asset, m.func.count(m.Note.id)]
+####			columns.extend(m.Asset.__table__._columns)
+####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
+####			columns = [Location, func.count(m.Note.id)]
+
+##		if entity_type=='Asset':
+##			# ASSET SPECIFIC
+##			#if linked # clean up that shat
+##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
+##				import qshot.sql._find.find_shots_scratch as scratch
+##				#re load(scratch)
+##				self.query = scratch._add_filters(self.table, self.query, filters['filters'])
+
+##		if text_search:
+##			if entity_type=='Asset':
+##				clauses, text = [], text_search.replace('*', '%')
+##				if all([x.isdigit() for x in text]):
+##					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+##				elif len(text) < 3:
+##					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
+##				else:
+##					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
+
+
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
+
+		#else:
+		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
+
+
+"""
 
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
 	def __init__(self,
-	             entity_type,
+	             entity_type = '',
 	             conditions = None,
+	             expressions = None,
 	             joinedload = None,
 	             lazyload = None,
 	             columns = None,
@@ -45,13 +140,6 @@ class QuerySet(object):
 		if columns and not isinstance(columns, (list, tuple)):
 			raise TypeError("'columns' must be list")
 
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			columns = [m.Asset, m.func.count(m.Note.id)]
-####			columns.extend(m.Asset.__table__._columns)
-####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
-####			columns = [Location, func.count(m.Note.id)]
-
 		self.args = locals().copy()
 		self.entity_type = entity_type
 		del(self.args['self'])
@@ -60,31 +148,21 @@ class QuerySet(object):
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 
 		tm = time.time()
-		#prinxt 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
+		#print 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
 
-		if CONFIG2.print_calls['sql.find.find_shots - args']:
-			print 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
+		if CONFIG2.print_calls['api.query/args']:
+			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		conditions = conditions or {}
-##		if not isinstance(conditions, (list, tuple, dict)):
-##			raise TypeError('conditions')
+		if not isinstance(conditions, (list, tuple, dict)):
+			raise TypeError('conditions')
 
-		CLS = self.entity_class = m.TABLES[entity_type]
-		self.table = CLS
-		#if columns:
+		CLS = self.table = m.TABLES[entity_type]
 
 		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
-# count notes fail
-##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
-##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
 
-		#else:
-		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
-
-		if order_by:
-			if not isinstance(order_by, (list, tuple)):
-				order_by = [order_by]
-			self.query = self.query.order_by(*order_by)
+		if expressions:
+			self.add_expressions(*expressions)
 
 		if project and entity_type!='Assetfile' and project!='All':
 			self.add_project(project)
@@ -104,59 +182,70 @@ class QuerySet(object):
 			self.query = self.query.filter(m.Asset.path_root != None)
 
 ##		if exclude_omitted:
-##			self.query = self.query.filter(self.entity_class.status!='omt')
+##			self.query = self.query.filter(self.table.status!='omt')
 
 		if entity_type=='Shot':
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
-		self.add_linked(linked)
 
-##		if entity_type=='Asset':
-##			# ASSET SPECIFIC
-##			#if linked # clean up that shat
-##			if filters.get('filters',{}).get('conditions'): # temp hack; gotta merge Shot and Asset filtering
-##				import qshot.sql._find.find_shots_scratch as scratch
-##				#reload(scratch)
-##				self.query = scratch._add_filters(self.entity_class, self.query, filters['filters'])
+		if linked:
+			self.add_linked(linked)
 
 		if text_search:
-			if entity_type=='Asset':
-				clauses, text = [], text_search.replace('*', '%')
-				if all([x.isdigit() for x in text]):
-					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
-				elif len(text) < 3:
-					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
-				else:
-					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
+			self.add_text_search(entity_type, text_search)
 
 		if conditions not in (None, -666, {}, -1):
 			self.query = self.query.filter(self.do_condition(
-			    self.entity_class, conditions))
+			    self.table, conditions))
 
-		self.query = self.query.order_by(CLS.code) # pass as arg!
 
 		if group_by:
-			self.query = self.query.group_by(group_by)
-		print_query = True
+			if not isinstance(group_by, (list, tuple)):
+				group_by = [group_by]
+			self.group_by(*group_by)
+
+		if order_by:
+			if not isinstance(order_by, (list, tuple)):
+				order_by = [order_by]
+			self.order_by(*order_by)
+		else:
+			self.order_by(CLS.code)
+
 		if print_query:
-			print '-'*80
+			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
-		self.query
+		self
 
-	def all(self):
-		return self.query.all()
 
 	def __iter__(self):
 		for record in self.query:
 			yield record
 
+	def __len__(self):
+		return self.query.count()
+
+	def group_by(self, *columns):
+		self.query = self.query.group_by(*columns)
+		return self
+
+	def order_by(self, *columns):
+		self.query = self.query.order_by(*columns)
+		return self
+
+	def add_expressions(self, *expressions):
+		self.query = self.query.filter(*expressions)
+		return self
+
+	def add_text_search(self, entity_type, text):
+		self.query = api_scratch.text_search(self, entity_type, text)
+		return self
 
 	def add_project(self, project):
 		import qshot.api.scratch
 		clause = qshot.api.scratch.make_project_clause(self.table, project)
 ##		condition = None
-##		cls__project_id = getattr(self.entity_class, 'project_id')
+##		cls__project_id = getattr(self.table, 'project_id')
 ##
 ##		if isinstance(project, (int,long)):
 ##			condition = cls__project_id==project
@@ -170,6 +259,7 @@ class QuerySet(object):
 ##			raise TypeError('project argument must be id, code or Project instance')
 
 		self.query = self.query.filter(clause)
+		return self
 
 
 	def shot_add_sequences(self, all_seqs, sequences):
@@ -191,7 +281,7 @@ class QuerySet(object):
 			sequences = None
 
 		if not all_seqs:
-			CLS = self.entity_class
+			CLS = self.table
 			if seq_ids:
 				if len(seq_ids)==1:
 					self.query = self.query.filter(CLS.sequence_id==seq_ids[0])
@@ -217,8 +307,11 @@ class QuerySet(object):
 
 	def print_(self, separator=''):
 		if separator:
-			print '-'*80
+			print ('-'*80) + '# 23452'
 		sqh.print_query(self.query)
+
+	#def all(self):
+	#	return self.query.all()
 
 	def all(self):
 		#if not self._result:
@@ -226,6 +319,9 @@ class QuerySet(object):
 		self._result = self.query.all()
 		self.time = time.time()-tm
 		return self._result
+
+	def one(self):
+		return self.query.one()
 
 	def result(self):
 		if not self._result:
@@ -265,7 +361,7 @@ class QuerySet(object):
 		return query_condition.do_condition(self, E, condition)
 
 
-class DateQuery(object):
+class DateQuery(QuerySet):
 	def __init__(self, query, args):
 		self.args = args
 		self.query = query
@@ -301,33 +397,39 @@ class DateQuery(object):
 
 		elif date:
 			date = str(date) # for printing
+			a = ' 00:00:00'
+			b = ' 23:59:99'
+			#a,b = '',''
 
 			if what == 'ip':
 				if when == 'on':
-					q = q.filter(start<=date, end>=date)
+					# between start and end
+					q = q.filter(start <= date+b, end >= date+a)
 				elif when == 'before':
-					q = q.filter(end < date)
+					# in progress (start) before date (include date?)
+					q = q.filter(start < date+a)
 				elif when == 'after':
-					q = q.filter(start > date)
+					# in progress (end) after date (include date?)
+					q = q.filter(end > date+b)
 
 			elif what == 'start':
 				if when == 'on':
-					q = q.filter(start == date)
+					q = q.filter(start >= date+a, start <= date+b)
 				elif when == 'before':
-					q = q.filter(start < date)
+					q = q.filter(start < date+a)
 				elif when == 'after':
-					q = q.filter(start > date)
+					q = q.filter(start > date+b)
 
 			elif what == 'end':
 				if when == 'on':
-					q = q.filter(end == date)
+					#q = q.filter(end.like(date+'%s'))
+					q = q.filter(end >= date+a, end <= date+b)
 				elif when == 'before':
-					q = q.filter(end < date)
+					q = q.filter(end < date+a)
 				elif when == 'after':
-					q = q.filter(end > date)
+					q = q.filter(end > date+b)
 
 		self.query = q
-
 
 
 def get_days_in_month(year=None, month=None, offset=0):

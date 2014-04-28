@@ -1,4 +1,9 @@
-import pymel.all as p
+import sys
+if 'maya' in sys.executable:
+	import pymel.all as p
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+
 import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
@@ -7,6 +12,7 @@ import qshot.programs.maya.commands as qcm
 def refresh():
 	reload(plb)
 	reload(qcm)
+	reload(wdg)
 
 class PlayblastGui():
 	def __init__(self):
@@ -18,8 +24,21 @@ class PlayblastGui():
 		with p.window('qPlayBlastOptions', title='Submit Public Blast', toolbox=True) as self.window:
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
-				self.cb_smoothing = p.checkBox(l='Smoothing', v=1)
-				self.cb_textures  = p.checkBox(l='Textures', v=0, cc=self.onSetTextures)
+				self.opmn_step = wdg.Field2('optionMenu',
+                        ('',
+				         'Layout',
+                         'Block                     ',
+                         'Anim'),
+                        default = '',
+                        cc = self.onSetQuality,
+                        ann = 'Select Playblast Quality')
+				p.separator(st='none', h=5)
+
+				self.cb_smoothing = p.checkBox(l='Smoothing', v=0, en=0)
+				def _setTextures(*x):
+					self.onSetTextures(p.checkBox(self.cb_textures, q=1, v=1))
+				self.cb_textures  = p.checkBox(l='Textures', v=1,
+				                               cc=_setTextures)
 				#self.cb_light     = p.checkBox(l='Light', v=0, en=0)
 				self.cb_hud       = p.checkBox(l='Heads Up Display', v=1)
 				#self.cb_rvio      = p.checkBox(l='Convert to Quicktime', v=1)
@@ -27,10 +46,12 @@ class PlayblastGui():
 				p.separator(st='none', h=5)
 
 				self.opmn_quality = wdg.Field2('optionMenu',
-										('Default Quality', 'High Quality           '),
-											          default = 'Default Quality',
-											          cc = self.onSetQuality,
-											          ann = 'Select Playblast Quality')
+										('Default Quality',
+				                         'High Quality           ',
+				                         'ViewPort 2.0'),
+				                        default = 'ViewPort 2.0',
+				                        cc = self.onSetQuality,
+				                        ann = 'Select Playblast Quality')
 
 				p.separator(st='none', h=5)
 				p.separator(w=w, h=5)
@@ -50,6 +71,8 @@ class PlayblastGui():
 				self.cb_test    = p.checkBox(l='Test Mode', v=0, ann="Only submit first frame of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
+				self.cb_qshot      = p.checkBox(l='Update qShot', v=1, vis=0)
+				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=0)
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
@@ -69,57 +92,71 @@ class PlayblastGui():
 			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
 
 
-	def onSetTextures(self, *x):
+	def onSetTextures(self, displayTextures=True):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
-			p.modelEditor(panel, e=1, displayTextures=p.checkBox(self.cb_textures, q=1, v=1))
+			p.modelEditor(panel, e=1, displayTextures=displayTextures)
 
 	def onSetQuality(self, *x):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
 			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
 
+
 	def getQuality(self):
 		quality = {
-			'Default Quality': 'base',
-			'High Quality':    'hwRender'}
+			'Default Quality': 'base_OpenGL_Renderer',
+			'High Quality':    'hwRender_OpenGL_Renderer',
+			'ViewPort 2.0':    'viewport20'}
 		return quality[self.opmn_quality.getValue().strip()]
-
-	#def getShots(self)"
 
 
 	def go(self, selectedOnly=False):
-
 		shots = getBlastShots(selectedOnly=selectedOnly)
 		if selectedOnly and not shots:
 			message = 'No shots selected in Camera Sequencer'
-			p.confirmDialog(t='Error', m='No shots selected in Camera Sequencer', b='Oops')
+			p.confirmDialog(t='Error',
+			                m='No shots selected in Camera Sequencer',
+			                b='Oops')
 			#raise RuntimeError('No shots selected in Camera Sequencer')
+			return
+		step = self.opmn_step.getValue().strip().lower()
+		if not step:
+			p.confirmDialog(t='Error',
+			                m='Please select pipeline step (from the first menu)',
+			                b='Sorry')
 			return
 
 		reload(plb)
 		self.blaster = plb.PlayBlast(
-				shots = shots,
-				smoothing = p.checkBox(self.cb_smoothing, q=1, v=1),
-				textures = p.checkBox(self.cb_textures, q=1, v=1),
-				#light = p.checkBox(self.cb_light, q=1, v=1),
-				quality = self.getQuality(),
-				test =  p.checkBox(self.cb_test, q=1, v=1),
-				loadReferences = p.checkBox(self.cb_loadRefs, q=1, v=1),
+				shots            = shots,
+				step             = step,
+				smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
+				textures         = p.checkBox(self.cb_textures, q=1, v=1),
+				quality          = self.getQuality(),
+				test             = p.checkBox(self.cb_test, q=1, v=1),
+				loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),
 				unloadReferences = p.checkBox(self.cb_unloadRefs, q=1, v=1),
-				hud = p.checkBox(self.cb_hud, q=1, v=1),
-		        rv_play = p.checkBox(self.cb_play, q=1, v=1),
-		        rv_play_after = p.checkBox(self.cb_play_after, q=1, v=1)
+				hud              = p.checkBox(self.cb_hud, q=1, v=1),
+		        rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
+		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
+		        updateQshot      = False,#p.checkBox(self.cb_qshot, q=1, v=1),
+		        updateThumbnails = False,#p.checkBox(self.cb_thumbnails, q=1, v=1),
 		)
 
 		import pprint
 		pprint.pprint(self.blaster.config)
 
-		self.blaster.run(blast=True, rvio=p.checkBox(self.cb_rvio, q=1, v=1))
+		rvio = p.checkBox(self.cb_rvio, q=1, v=1)
+		self.blaster.run(blast=True, rvio=rvio)
 
 
 def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this with something
-
+	'''Return list of shots to blast - selected shots
+	if any are selected in the sequencer; otherwise, returns all shots
+	'''
+	# TODO: qShot selection
+	# TODO: Enabled shots only
 	if selectedOnly:
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
 	else:
@@ -132,11 +169,3 @@ if __name__=='__main__':
 	import qshot.programs.maya.playblast_gui as plb
 	reload(plb)
 	self = plb.PlayblastGui()
-
-'''
-N:/pelle2/footage/q078.0/shots/q078.0_s003.0/output_anim/block/q078.0_s003.0_block.#.jpeg was created by Maya with a bad pixel aspect ratio
-INFO: N:/pelle2/footage/q078.0/shots/q078.0_s003.0/output_anim/block/q078.0_s003.0_block.#.jpeg
-WARNING: Assuming N:/pelle2/footage/q078.0/shots/q078.0_s004.0/output_anim/block/q078.0_s004.0_block.#.jpeg was created by Maya with a bad pixel aspect ratio
-INFO: N:/pelle2/footage/q078.0/shots/q078.0_s004.0/output_anim/block/q078.0_s004.0_block.#.jpeg
-
-'''

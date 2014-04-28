@@ -200,7 +200,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		else:
 ##			edlfile = EDLFILES[num]
 
-		reload(conform)
 		data = conform.main(edlfile)
 		used = {}
 

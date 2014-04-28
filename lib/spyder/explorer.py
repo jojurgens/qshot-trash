@@ -56,7 +56,7 @@ class FunkyQFileSystemModel(QFileSystemModel):
 	pass
 ##	def columnCount(self, parent=None):
 ##		result = super(FunkyQFileSystemModel, self).columnCount(parent)
-##		prinxt 'columnCount', result
+##		#print 'columnCount', result
 ##		return 6
 ##
 ##
@@ -66,12 +66,18 @@ class FunkyQFileSystemModel(QFileSystemModel):
 ##
 ##		colnum = index.column()
 ##
-##		if colnum > 3:
-##			if role == Qt.DisplayRole:
-##				return str(colnum)
+##		if role == Qt.DecorationRole and colnum==1:# and data['icon']:
+##			# Load image. Note that this is never reached (model.data is never
+##			# called with DecorationRole) if there's an image delegate for the
+##			# column in question
+##			return QtGui.QIcon(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\icons\gray-close-10.png")
+##
+##		if role == Qt.DisplayRole:
+##			tx = super(FunkyQFileSystemModel, self).data(index, role)
+##			return '%s %s' % (colnum, tx)
 ##
 ##		result = super(FunkyQFileSystemModel, self).data(index, role)
-##		prinxt colnum, result
+##		#print colnum, result
 ##		return result
 
 
@@ -151,7 +157,7 @@ class DirView(QTreeView):
 		super(DirView, self).mousePressEvent(event)
 		QtGui.QApplication.processEvents()
 
-		# store index of clicked row. This will be used by mouseMoveEvent to initilaize dragging
+		# store index of clicked row. This will be used by mouseMoveEvent to initilize dragging
 		self.is_dragging = False
 		self.last_clicked_index = self.indexAt(event.pos())
 		#prinxt 'mousePressEvent', self.last_clicked_index.data()
@@ -448,16 +454,16 @@ class DirView(QTreeView):
 		"""Setup context menu common actions"""
 		# Filters
 		return []
-		filters_action = create_action(self, _("Edit filename filters..."),
-		                               None, get_icon('filter.png'),
-		                               triggered=self.edit_filter)
-		# Show all files
-		all_action = create_action(self, _("Show all files"),
-		                           toggled=self.toggle_all)
-		all_action.setChecked(self.show_all)
-		self.toggle_all(self.show_all)
-
-		return [filters_action, all_action]
+##		filters_action = create_action(self, _("Edit filename filters..."),
+##		                               None, get_icon('filter.png'),
+##		                               triggered=self.edit_filter)
+##		# Show all files
+##		all_action = create_action(self, _("Show all files"),
+##		                           toggled=self.toggle_all)
+##		all_action.setChecked(self.show_all)
+##		self.toggle_all(self.show_all)
+##
+##		return [filters_action, all_action]
 
 	def edit_filter(self):
 		"""Edit name filters"""
@@ -696,6 +702,12 @@ class DirView(QTreeView):
 		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()
+		if 'maya' in sys.executable.lower():
+			import qshot.programs.maya.maya_overrides as maya_overrides
+			reload(maya_overrides)
+			maya_overrides.explorer_loadCommand(self, fnames)
+			return
+
 		for fname in fnames:
 			ext = osp.splitext(fname)[1]
 			if osp.isfile(fname) and ext in self.daddy.valid_types:
@@ -770,12 +782,12 @@ then deleted permanently within a few days.
 			buttons = QMessageBox.Yes|QMessageBox.No
 		if yes_to_all is None:
 			message = '''
-Do you really want to delete <b>%s</b>?
+Do you really want to delete <b>%s</b>?'''
 
-This is a version controlled file, so we will <i>attempt</i> to remove it from
-Subversion as well. You can restore it from Subversion later if you've messed up.
-
-(Actually, no Subversion stuff will be done. That will be implemented later.)'''
+##This is a version controlled file, so we will <i>attempt</i> to remove it from
+##Subversion as well. You can restore it from Subversion later if you've messed up.
+##
+##(Actually, no Subversion stuff will be done. That will be implemented later.)'''
 			message = message[1:].replace('\n','<br>')
 
 			answer = QMessageBox.warning(self.daddy, _("Delete"),

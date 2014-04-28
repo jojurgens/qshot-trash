@@ -429,19 +429,23 @@ def time_pretty(delta, shortnames=False, h=True, m=True, s=True):
 
 	if days:
 		if h:
-			return '%s %s, %s %s' % (days, str_days, hours, str_hours)
+			text = '%s %s, %s %s' % (days, str_days, hours, str_hours)
 		else:
-			return '%s %s' % (days, str_days)
+			text = '%s %s' % (days, str_days)
 	elif hours:
 		if m:
-			return '%s %s, %s %s' % (hours, str_hours, minutes, str_minutes)
+			text = '%s %s, %s %s' % (hours, str_hours, minutes, str_minutes)
 		else:
-			return '%s %s' % (hours, str_hours)
+			text = '%s %s' % (hours, str_hours)
 	else:
 		if s:
-			return '%s %s, %s %s' % (minutes, str_minutes, seconds, str_seconds)
+			text = '%s %s, %s %s' % (minutes, str_minutes, seconds, str_seconds)
 		else:
-			return '%s %s' % (minutes, str_minutes)
+			text = '%s %s' % (minutes, str_minutes)
+	if shortnames:
+		text = text.replace(' d','d').replace(' h','h').replace(' m','m').replace(' s','s')
+
+	return text
 
 
 def date_pretty(date):

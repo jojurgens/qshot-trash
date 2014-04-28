@@ -2,229 +2,193 @@ from qshot.qt import QtGui, QtCore
 import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
 import qshot.loggers
+import qshot.config as CONFIG
 import qshot.config_tasks
 import qshot.config as qshconfig
+import qshot.config_tasks as config_tasks
+_LOGNAME = 'qgui.widgets'
+
+class EntityMenu(QtGui.QMenu):
+	signal_entitymenu_changed = QtCore.pyqtSignal(object)
+
+##	def __init__(self, parent):
+##		super(EntityMenu, self).__init__(parent)
+##		self.setStyleSheet('''QMenu::icon:checked { /* appearance of a 'checked' icon */
+##     background: gray;
+##     border: 1px inset gray;
+##     position: absolute;
+##     top: 1px;
+##     right: 1px;
+##     bottom: 1px;
+##     left: 1px;
+##	 font-size:32px;
+## }''')
+
+	def add_items(self, data, display_key, first_empty, checked=None):
+		#self.removeAction
+
+		self.data = data
+		self.display_key = display_key
+		self.first_empty = first_empty
+
+		self.blockSignals(True)
+		if first_empty:
+			action = qth.makeAction(self, '',
+			                        lambda *x: self._on_changed(None))
+			action.ENTITY = None
+
+		for entity in data:
+			icon = (None, qicons.Icon(entity['icon']).getQIcon())['icon' in entity]
+			action = qth.makeAction(self, entity[display_key],
+			                        lambda x, e=entity: self._on_changed(e),
+			                        icon,
+			                        checkable=True)
+			action.ENTITY = entity
+		self.blockSignals(False)
+		self._refresh_check_state(checked)
+
+		if CONFIG.debug['show_menu_labels']:
+			qth.makeAction(self, 'm-2882')
+
+	def _refresh_check_state(self, entity):
+		if not entity:
+			for ac in self.actions():
+				ac.setChecked(False)
+			return
+
+		for ac in self.actions():
+			if not hasattr(ac, 'ENTITY'):
+				print 'EntityMenu error: Action has no entity attribute'
+				return
+			if ac.ENTITY is None:
+				continue
+##				raise Exception('NOT IMPLEMENTED')
+##				if ac.ENTITY is None:
+##					ac.setChecked(True)
+##				else:
+##					ac.setChecked(False)
+##				continue
+			else:
+				ac.setChecked(ac.ENTITY['id'] == entity['id'])
+
+
+	def _on_changed(self, entity):
+		self._refresh_check_state(entity)
+		self.signal_entitymenu_changed.emit(entity)
+
 
 class EntityCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(unicode)
+	changed = QtCore.pyqtSignal(object) # DECREPATE!
+	signal_combo_changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent=None, values=None):
-		QtGui.QComboBox.__init__(self, parent)
+	def __init__(self, parent):
+		super(EntityCombo, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.data = None
+		self.first_empty = None
 
-		self.currentIndexChanged.connect(self.on_changed)
-		self.values = []
-		self.set_values(values)
+	def add_items(self, data, display_key='name', first_empty=False):
+		self.clear()
+		self.data = data
+		self.display_key = display_key
+		self.first_empty = first_empty
 
-	def set_values(self, values):
-		if not values:
-			return
-		if values[0] in ('', ('',''), ['','']):
-			values[0] = ('','')
-		elif values[0]:
-			values.insert(0, ('',''))
+		self.blockSignals(True)
+		self.addItem('')
 
-		for (code, status) in sorted(values):
-			try:
-				icon = status and qicons.Shotgun().status(status).getQIcon() or ''
-			except:
-				icon = ''
-			if icon:
-				self.addItem(icon, code)
+		for entry in data:
+			if 'icon' in entry:
+				icon = qicons.Icon(entry['icon']).getQIcon()
+				self.addItem(icon, entry[display_key])
 			else:
-				self.addItem(code)
-
-			self.values.append(code)
+				self.addItem(entry[display_key])
+		self.blockSignals(False)
 
 	def on_changed(self, idx):
-		if self.values:
-			if not self.values[idx]:
-				self.changed.emit('')#hack
-				self.setToolTip('')
-				self.setStatusTip('')
-			else:
-				self.changed.emit(self.values[idx])
-				self.setToolTip(self.values[idx])
-				self.setStatusTip(self.values[idx])
+		if not self.data:
+			return
+		if self.first_empty and idx == 0:
+			self.changed.emit('')
+			self.signal_combo_changed.emit('')
+			self.setToolTip('')
+			self.setStatusTip('')
+			return
+		elif self.first_empty:
+			idx -= 1
+
+		self.changed.emit(self.data[idx])
+		self.signal_combo_changed.emit(self.data[idx])
+
+		self.setToolTip(self.data[idx]['name'])
+		self.setStatusTip(self.data[idx]['name'])
 
 	def get_value(self):
-		if not self.values:
+		if not self.data:
 			return None
 		idx = self.currentIndex()
-		return self.values[idx]
+		if self.first_empty:
+			idx -= 1
+		if idx == -1:
+			return None
+		data = self.data[idx]
+		#if 'ID' in data:
+		return data#
 
 	def set_value(self, value, blockSignals=True):
-		qth.setValue(self, value, blockSignals)
+		data_by_code = dict((d['code'], d) for d in self.data)
+		if value in data_by_code:
+			qth.setValue(self, data_by_code[value]['name'], blockSignals)
+			return
+		elif 'name' in self.data[0].keys():
+			data_by_name = dict((d['name'], d) for d in self.data)
+			if value in data_by_name:
+				qth.setValue(self, data_by_name[value], blockSignals)
+				return
+		print ValueError(value)
 
-##	def addItem(self, icon, value):
-##		super(EntityCombo, self).addItem(value)
-##		self.values.append(value)
 
 
-class ArtistCombo(EntityCombo):
-	#changed = QtCore.pyqtSignal(unicode)
+class EntityCombo2(EntityCombo):
 
-	def __init__(self, parent, assignees):
+	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):
 		QtGui.QComboBox.__init__(self, parent)
+		self.DICT = self.__dict__
 
-		self.values = []
-		#for step, artists val in values:
-		#	self.
+		self.data = data
+		#self.display_key = display_key
+		self.first_empty = first_empty
+		#self.data = data
+
 		self.currentIndexChanged.connect(self.on_changed)
-		self.values = assignees
-
-		for shortname, longname in assignees:
-			self.addItem(shortname)
-
-		self.view().setMinimumHeight(len(assignees)*13)
-		#self.addItem(str(self.view().sizeHint()))
-		#v = self.view()
-
-	def on_changed(self, idx):
-		self.changed.emit(self.values[idx][1])
-
-	def get_value(self, shortname=True):
-		idx = self.currentIndex()
-		return self.values[idx][not shortname]
+		if data:
+			self.add_items(data, display_key, first_empty)
 
 
 
-##status_icons = qicons.Shotgun().status
-##
-##
-##class EntityCombo(QtGui.QComboBox):
+class ArtistCombo(EntityCombo2):
+	def __init__(self, parent=None, data=None, display_key='shortname', first_empty=True):
+		super(ArtistCombo, self).__init__(parent, data, display_key, first_empty)
+
+
+##class StatusCombo(QtGui.QComboBox):
 ##	changed = QtCore.pyqtSignal(unicode)
-##	status_icons = status_icons
-
-class StatusCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(unicode)
-
-	__logname = 'qgui.widgets.StatusCombo'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
-
-	def __init__(self, parent, entity_type, projectname, step):
-		self.__debug('')
-		QtGui.QComboBox.__init__(self, parent)
-		self._status_icons = qicons.Shotgun().status
-
-
-		self.values = qshot.config_tasks.get_statuses(entity_type, projectname, step)
-		self.values.insert(0, ('',''))
-##		self.values = [['', '']],
-##		    ['wtg', 'Waiting to Start'],
-##		    ['rdy', 'Ready to start'],
-##		    ['ip',  'In Progress'],
-##		    ['rev', 'To Approval'],
-##		    ['apr', 'Approved'],
-##		    ['rej', 'Rejected'],
-##		    ['cmpt', 'Complete'],
-##		    ['fin', 'Final'],
-##		    ['omt', 'Omit'],
-##		    ['hld', 'ssssOn Hold']]
-
-
-		self.setMaximumWidth(40)
-		self.view().setMinimumWidth(120) # todo: fontMetrics
-		self.view().setMinimumHeight(len(self.values)*14)
-
-##		if step=='clean':
-##			self.values.insert(3, ['dlvr',  'Delivered'])
-
-		for status in self.values:
-			if status==('',''):
-				self.addItem('')
-			else:
-				self.addItem(status.icon.getQIcon(), status.name)
-
-		self.currentIndexChanged.connect(self.on_changed)
-
-	def on_changed(self, idx):
-		if idx == 0:
-			self.__debug("emit changed('')")
-			self.changed.emit('')
-		else:
-			self.__debug('emit changed(%s)' % self.values[idx].code)
-			self.changed.emit(self.values[idx].code)
-
-	def get_value(self, code=True):
-		self.__debug('') # who got here
-		status = self.values[self.currentIndex()]
-		if status==('',''):
-			return ''
-		return (status.name, status.code)[code]
-
-	def set_value(self, value, blockSignals=False):
-		self.blockSignals(blockSignals)
-		if not value:
-			qth.setValue(self, '')
-		else:
-			name = [x for x in self.values if (x!=('','') and x.name==value)]
-			code = [x for x in self.values if (x!=('','') and x.code==value)]
-			if name:
-				qth.setValue(self, name[0].name)
-			elif code:
-				qth.setValue(self, code[0].name)
-			else:
-				raise ValueError(value)
-		if blockSignals:
-			self.blockSignals(False)
-
-
-	def get_valuex(self, code=True, name=False):
-		self.__debug('')
-		if code and name:
-			raise ValueError('code and name')
-		status = self.values[self.currentIndex()]
-		if status == ('',''):
-			return None
-		if code or name:
-			return (status.name, status.code)[code]
-		return status
-
-
-
-import qshot.gui.widgetss.statusCombo
-
-class StatusCombo_NEW_FUCKER(qshot.gui.widgetss.statusCombo.IconCheckBoxCombo):
-	changed = QtCore.pyqtSignal(unicode)
-
-	__logname = 'qgui.widgets.StatusCombo'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
-
-	def __init__(self, parent, entity_type, projectname, step):
-		self.__debug('')
-		self._status_icons = qicons.Shotgun().status
-
-		self.values = qshot.config_tasks.get_statuses(entity_type, projectname, step)
-		#self.values.insert(0, ('',''))
-
-		super(StatusCombo, self).__init__(parent, [x.name for x in self.values])
-
-##		self.values = [['', '']],
-##		    ['wtg', 'Waiting to Start'],
-##		    ['rdy', 'Ready to start'],
-##		    ['ip',  'In Progress'],
-##		    ['rev', 'To Approval'],
-##		    ['apr', 'Approved'],
-##		    ['rej', 'Rejected'],
-##		    ['cmpt', 'Complete'],
-##		    ['fin', 'Final'],
-##		    ['omt', 'Omit'],
-##		    ['hld', 'ssssOn Hold']]
-
-
-		#self.setMaximumWidth(100)
-		self.view().setMinimumWidth(120) # todo: fontMetrics
-		self.view().setMinimumHeight(len(self.values)*14)
-
-
-
-
-####		if step=='clean':
-####			self.values.insert(3, ['dlvr',  'Delivered'])
+##
+##	__logname = _LOGNAME + '.StatusCombo'
+##	__debug = qshot.loggers.register_logger(__logname).debug
+##	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+##
+##
+##	def __init__(self, parent, entity_type, projectname, step):
+##		self.__debug('')
+##		QtGui.QComboBox.__init__(self, parent)
+##		self._status_icons = qicons.Shotgun().status
+##
+##		self.values = qshot.config_tasks.get_statuses(entity_type, projectname, step)
+##		self.values.insert(0, ('',''))
+##
+##		self.setMaximumWidth(40)
+##		self.view().setMinimumWidth(120) # todo: fontMetrics
+##		self.view().setMinimumHeight(len(self.values)*14)
 ##
 ##		for status in self.values:
 ##			if status==('',''):
@@ -233,49 +197,144 @@ class StatusCombo_NEW_FUCKER(qshot.gui.widgetss.statusCombo.IconCheckBoxCombo):
 ##				self.addItem(status.icon.getQIcon(), status.name)
 ##
 ##		self.currentIndexChanged.connect(self.on_changed)
+##
+##	def on_changed(self, idx):
+##		if idx == 0:
+##			self.__debug("emit changed('')")
+##			self.changed.emit('')
+##		else:
+##			self.__debug('emit changed(%s)' % self.values[idx].code)
+##			self.changed.emit(self.values[idx].code)
+##
+##	def get_value(self, code=True):
+##		self.__debug('') # who got here
+##		status = self.values[self.currentIndex()]
+##		if status==('',''):
+##			return ''
+##		return (status.name, status.code)[code]
+##
+##	def set_value(self, value, blockSignals=False):
+##		self.blockSignals(blockSignals)
+##		if not value:
+##			qth.setValue(self, '')
+##		else:
+##			name = [x for x in self.values if (x!=('','') and x.name==value)]
+##			code = [x for x in self.values if (x!=('','') and x.code==value)]
+##			if name:
+##				qth.setValue(self, name[0].name)
+##			elif code:
+##				qth.setValue(self, code[0].name)
+##			else:
+##				raise ValueError(value)
+##		if blockSignals:
+##			self.blockSignals(False)
+##
+##
+##	def get_valuex(self, code=True, name=False):
+##		self.__debug('')
+##		if code and name:
+##			raise ValueError('code and name')
+##		status = self.values[self.currentIndex()]
+##		if status == ('',''):
+##			return None
+##		if code or name:
+##			return (status.name, status.code)[code]
+##		return status
 
-	def on_changed(self, idx):
-		if idx == 0:
-			self.__debug("emit changed('')")
-			self.changed.emit('')
-		else:
-			self.__debug('emit changed(%s)' % self.values[idx].code)
-			self.changed.emit(self.values[idx].code)
-
-	def get_value(self, code=True):
-		self.__debug('') # who got here
-		status = self.values[self.currentIndex()]
-		if status==('',''):
-			return ''
-		return (status.name, status.code)[code]
-
-	def set_value(self, value, blockSignals=False):
-		self.blockSignals(blockSignals)
-		if not value:
-			qth.setValue(self, '')
-		else:
-			name = [x for x in self.values if (x!=('','') and x.name==value)]
-			code = [x for x in self.values if (x!=('','') and x.code==value)]
-			if name:
-				qth.setValue(self, name[0].name)
-			elif code:
-				qth.setValue(self, code[0].name)
-			else:
-				raise ValueError(value)
-		if blockSignals:
-			self.blockSignals(False)
 
 
-	def get_valuex(self, code=True, name=False):
-		self.__debug('')
-		if code and name:
-			raise ValueError('code and name')
-		status = self.values[self.currentIndex()]
-		if status == ('',''):
-			return None
-		if code or name:
-			return (status.name, status.code)[code]
-		return status
+##import qshot.gui.widgetss.statusCombo
+##
+##class StatusCombo_NEW_FUCKER(qshot.gui.widgetss.statusCombo.IconCheckBoxCombo):
+##	changed = QtCore.pyqtSignal(unicode)
+##
+##	__logname = 'qgui.widgets.StatusCombo'
+##	__debug = qshot.loggers.register_logger(__logname).debug
+##	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+##
+##
+##	def __init__(self, parent, entity_type, projectname, step):
+##		self.__debug('')
+##		self._status_icons = qicons.Shotgun().status
+##
+##		self.values = qshot.config_tasks.get_statuses(entity_type, projectname, step)
+##		#self.values.insert(0, ('',''))
+##
+##		super(StatusCombo, self).__init__(parent, [x.name for x in self.values])
+##
+####		self.values = [['', '']],
+####		    ['wtg', 'Waiting to Start'],
+####		    ['rdy', 'Ready to start'],
+####		    ['ip',  'In Progress'],
+####		    ['rev', 'To Approval'],
+####		    ['apr', 'Approved'],
+####		    ['rej', 'Rejected'],
+####		    ['cmpt', 'Complete'],
+####		    ['fin', 'Final'],
+####		    ['omt', 'Omit'],
+####		    ['hld', 'ssssOn Hold']]
+##
+##
+##		#self.setMaximumWidth(100)
+##		self.view().setMinimumWidth(120) # todo: fontMetrics
+##		self.view().setMinimumHeight(len(self.values)*14)
+##
+##
+##
+##
+######		if step=='clean':
+######			self.values.insert(3, ['dlvr',  'Delivered'])
+####
+####		for status in self.values:
+####			if status==('',''):
+####				self.addItem('')
+####			else:
+####				self.addItem(status.icon.getQIcon(), status.name)
+####
+####		self.currentIndexChanged.connect(self.on_changed)
+##
+##	def on_changed(self, idx):
+##		if idx == 0:
+##			self.__debug("emit changed('')")
+##			self.changed.emit('')
+##		else:
+##			self.__debug('emit changed(%s)' % self.values[idx].code)
+##			self.changed.emit(self.values[idx].code)
+##
+##	def get_value(self, code=True):
+##		self.__debug('') # who got here
+##		status = self.values[self.currentIndex()]
+##		if status==('',''):
+##			return ''
+##		return (status.name, status.code)[code]
+##
+##	def set_value(self, value, blockSignals=False):
+##		self.blockSignals(blockSignals)
+##		if not value:
+##			qth.setValue(self, '')
+##		else:
+##			name = [x for x in self.values if (x!=('','') and x.name==value)]
+##			code = [x for x in self.values if (x!=('','') and x.code==value)]
+##			if name:
+##				qth.setValue(self, name[0].name)
+##			elif code:
+##				qth.setValue(self, code[0].name)
+##			else:
+##				raise ValueError(value)
+##		if blockSignals:
+##			self.blockSignals(False)
+##
+##
+##	def get_valuex(self, code=True, name=False):
+##		self.__debug('')
+##		if code and name:
+##			raise ValueError('code and name')
+##		status = self.values[self.currentIndex()]
+##		if status == ('',''):
+##			return None
+##		if code or name:
+##			return (status.name, status.code)[code]
+##		return status
 
 
 
@@ -338,25 +397,27 @@ class StepCombo(QtGui.QComboBox):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-	_steps = qshconfig.Steps()
+	_steps = config_tasks.Steps3()
 
-	def __init__(self, owner, layout=None, steps=None):
+	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
 		self.__debug('')
+		self.page_type = page_type
 
-		self.steps = steps
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.view().setMinimumWidth(63)
 
-		for step in steps:
-			step = self._steps[step]
-			self.addItem(step.qicon, step.name)
-
 		if layout:
 			layout.addWidget(self)
 
-	#def fill(self, steps):
+		self.fill(steps)
+
+	def fill(self, steps):
+		self.steps = steps
+		for step in steps:
+			step = self._steps[self.page_type][step]
+			self.addItem(step.qicon, step.name)
 
 
 	def setValue(self, step, blockSignals=True):
@@ -397,8 +458,8 @@ class SequenceComboLayout(QtGui.QFrame):
 
 	def initSlots(self):
 		self.__debug('')
-		self.butt_prev.clicked.connect(self.selectPrevSeq)
-		self.butt_next.clicked.connect(self.selectNextSeq)
+		self.butt_prev.clicked[bool].connect(self.selectPrevSeq)
+		self.butt_next.clicked[bool].connect(self.selectNextSeq)
 
 		self.butt_prev.setStyleSheet('{outline: 0}')
 		self.butt_next.setStyleSheet('{outline: 0}')
@@ -452,7 +513,7 @@ class SequenceComboLayout(QtGui.QFrame):
 ##		self.seq_butt.setIcon(qicons.shotgun.Shot.getQIcon())
 ##		self.layout.addWidget(self.seq_butt)
 
-		from qshot.programs.shotgun_model.gui.completerCombo import CompleterCombo
+		from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
 		#self.combo = QtGui.QComboBox(self.parent())
 		self.combo = CompleterCombo()
 		self.combo.setMinimumContentsLength(8)
@@ -581,42 +642,42 @@ class SequenceComboLayout(QtGui.QFrame):
 ##	def setItemText(self, *x):
 ##		self.combo.setItemText(*x)
 
-class ProgressDialog(object):
-	__logname = 'qgui.widgets.ProgressDialog'
-	__debug = qshot.loggers.register_logger(__logname).debug
-
-	def __init__(self, parent=None, app=None):
-		#super(ProgressBarWin, self).__init__(parent)
-		self.__debug('')
-		self.app = QtGui.QApplication.instance()
-
-		progress = QtGui.QProgressDialog("Processing", "Cancel", 0, 100, parent)
-		progress.setWindowModality(QtCore.Qt.WindowModal)
-		progress.setAutoReset(True)
-		progress.setAutoClose(True)
-		progress.setMinimum(0)
-		progress.setMaximum(0)
-		#progress.setCancelButton(0)
-		progress.resize(200, 100)
-		progress.setWindowTitle('Doing bunch of stuff')
-		progress.show()
-		self.app.processEvents()
-		self.pbar = progress
-
-	def hide(self):
-		self.__debug('')
-		self.pbar.hide()
-
-	def show(self):
-		self.__debug('')
-		self.pbar.show()
-
-	def update(self, text, progress=10):
-		self.__debug('')
-		#self.pbar.setValue(progress)
-		self.pbar.setLabelText(text)
-		print progress, text
-		self.app.processEvents()
+##class ProgressDialog(object):
+##	__logname = 'qgui.widgets.ProgressDialog'
+##	__debug = qshot.loggers.register_logger(__logname).debug
+##
+##	def __init__(self, parent=None, app=None):
+##		#super(ProgressBarWin, self).__init__(parent)
+##		self.__debug('')
+##		self.app = QtGui.QApplication.instance()
+##
+##		progress = QtGui.QProgressDialog("Processing", "Cancel", 0, 100, parent)
+##		progress.setWindowModality(QtCore.Qt.WindowModal)
+##		progress.setAutoReset(True)
+##		progress.setAutoClose(True)
+##		progress.setMinimum(0)
+##		progress.setMaximum(0)
+##		#progress.setCancelButton(0)
+##		progress.resize(200, 100)
+##		progress.setWindowTitle('Doing bunch of stuff')
+##		progress.show()
+##		self.app.processEvents()
+##		self.pbar = progress
+##
+##	def hide(self):
+##		self.__debug('')
+##		self.pbar.hide()
+##
+##	def show(self):
+##		self.__debug('')
+##		self.pbar.show()
+##
+##	def update(self, text, progress=10):
+##		self.__debug('')
+##		#self.pbar.setValue(progress)
+##		self.pbar.setLabelText(text)
+##		prinxt progress, text
+##		self.app.processEvents()
 
 
 

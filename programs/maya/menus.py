@@ -96,8 +96,15 @@ class qPlayerMenu(object): # junior = 1
 			       ann = qcmd.setPreferredCameraPanel.__doc__,
 			       c = lambda x: qcmd.setPreferredCameraPanel())
 
+		p.menuItem(l='Camera Tech', sm=True, to=True)
+
 		p.menuItem(l = "Set Aspect Ratio (1.777)",
-			       c = lambda x: qcmd.setAspectRatio())
+			       c = lambda x: qcmd.setAspectRatio(1.777777777),
+		           ann = 'Set aspect ratio appropiate for 16:9 resolution')
+
+		p.menuItem(l = "Set Aspect Ratio (1.85)",
+			       c = lambda x: qcmd.setAspectRatio(1.85),
+		           ann = 'Set aspect ratio appropiate for widescreen 1:1.85 resolution')
 
 		p.menuItem(l = "Fix Cameras",
 		           ann = ('Sets overScan, filmGate, safeAction on each shot camera.'
@@ -106,10 +113,10 @@ class qPlayerMenu(object): # junior = 1
 
 		p.menuItem(l = "Set Overscan",
 			       c = self.setOverscan)
+		p.setParent(self.menu, menu=True)
 
-		p.menuItem(d=1)
 
-		# ----------------------------------------------------------------------
+		p.menuItem(l='Image Planes', sm=True, to=True)
 
 		item = p.menuItem(l = "Set Image Plane Transparency",
 			              ann = qcmd.setClipTransparency.__doc__,
@@ -130,6 +137,8 @@ class qPlayerMenu(object): # junior = 1
 			              ann = qcmd.setImagePlaneCache.__doc__,
 			              c = lambda x: qcmd.clearImagePlaneCache())
 		item = p.menuItem(l = "Delete Image Planes", c = self.deleteImagePlanes)
+
+		p.setParent(self.menu, menu=True)
 		p.menuItem(d=1)
 
 		# ----------------------------------------------------------------------
@@ -144,10 +153,13 @@ class qPlayerMenu(object): # junior = 1
 
 		# ----------------------------------------------------------------------
 
-		item = p.menuItem(l = "Fix Audio Bug", c = self.fixAudioBug)
+		item = p.menuItem(l = "Fix Audio Bug",
+		                  c = self.fixAudioBug,
+		                  ann = 'Try this if sound isn\'t playing')
 
 		p.menuItem(d=1)
-		item = p.menuItem(l = "Reload qPlayer scripts", c = lambda x: qcmd.sourceMel(True))
+		item = p.menuItem(l = "Reload qPlayer scripts",
+		                  c = lambda x: qcmd.sourceMel(True))
 
 
 	def fixAudioBug(self, *x):
@@ -167,6 +179,7 @@ class qPlayerMenu(object): # junior = 1
 
 	def setOverscan(self, *x):
 		overscan = 1.2
+		from random import randint
 		gugge = 'valueWin%i' % randint(1, 9999)
 		def doIt(*x):
 			value = p.floatField(gugge, q=1, v=1)
@@ -321,9 +334,9 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 
 		# ----------------------------------------------------------------------
 
-		item = self.menuItem(l = "Publish ShotList",
-			              ann = 'Save shotlist to text file. Used for Rv playback.',
-			              c = self.shotlist_publish)
+##		item = self.menuItem(l = "Publish ShotList",
+##			              ann = 'Save shotlist to text file. Used for Rv playback.',
+##			              c = self.shotlist_publish)
 ##		item = self.menuItem(l = "Submit ShotList to Shotgun",
 ##			              ann = 'Save shotlist to Shotgun',
 ##			              c = self.shotlist_submit_shotgun)
@@ -425,7 +438,7 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 			else:
 				action.setText("Set Shot Range with Handles...")
 
-##			print ("p.optionVar.get('qPlayer_timelineHandles', 0) #",
+##			prinxt ("p.optionVar.get('qPlayer_timelineHandles', 0) #",
 ##			       'qPlayer_timelineHandles:', p.optionVar.get('qPlayer_timelineHandles', 0),
 ##			       '- qPlayer_timelineHandleSize:', p.optionVar.get('qPlayer_timelineHandleSize', 0))
 

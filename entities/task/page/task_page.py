@@ -24,6 +24,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
+	        #'main_area_tabs': False,#'jj' in __file__,
+	        'fiksbolle': 30903903993,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
 	        }
@@ -33,6 +35,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
+
+
+	def __init__(self, *args,**kwargs):
+		super(Page, self).__init__(*args,**kwargs)
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     maintain_selection=True, _caller='MyTasks-page'):

@@ -72,6 +72,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_subtabs': False,
 	    }
 	}
+	def __init__(self, *args,**kwargs):
+		super(Page, self).__init__(*args,**kwargs)
 ##	_USER_IN_PROJECT_PAGE_HACK___auto_load = True
 ##	_USER_IN_PROJECT_PAGE_HACK___basic_layout = False
 
@@ -89,7 +91,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# todo: mega clean where filters from ToolBar, Left and Right panels are set up
 		# yeah man, only do here?
 		super(Page, self)._init_slots_after_build()
-		self.toolBar.flt_search_text.textChangedDelayed.connect(
+		self.toolBar.flt_search_text.textEditedDelayed.connect(
+		    lambda x: self.load(_caller='toolBar.flt_search_text'))
+		self.toolBar.flt_search_text.textEditedUndelayed.connect(
 		    lambda x: self.load(_caller='toolBar.flt_search_text'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(

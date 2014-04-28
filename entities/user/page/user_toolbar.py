@@ -2,7 +2,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
-from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.gui.widgetss.searchField import SearchField
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
@@ -18,7 +18,7 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.label)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		self.flt_search_text = ClearableLineEdit(self)
+		self.flt_search_text = SearchField(self)
 		self.flt_search_text.setDelay(0.1)
 		self.flt_search_text.setPlaceholderText('Search...')
 		self.flt_search_text.setMinimumSize(QtCore.QSize(200, 0))

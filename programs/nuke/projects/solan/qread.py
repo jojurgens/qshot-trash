@@ -139,7 +139,7 @@ def set_reader_paths(qReadNode):
 def set_writer_paths(writeNode):
 	print '[qread] - set_writer_paths(%s)' % writeNode.name()
 ##	if NUKE_SKIP_QREAD:
-##		print '[qread] - ABORT set_writer_paths() - Abort qRead'
+##		prinxt '[qread] - ABORT set_writer_paths() - Abort qRead'
 ##		return
 
 	projectname = writeNode.knob('q_projectname').value() or get_projectname()

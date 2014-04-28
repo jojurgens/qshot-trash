@@ -1,5 +1,11 @@
+import time
 import qshot
 import qshot.sql.helpers as sqh
+import qshot.sql.session as session
+
+##tm = time.time()
+##NOTE_SESSION = session.init(event_logging=False)
+##print 'INIT NOTE SESSION:', round(time.time()-tm, 4)
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -14,15 +20,20 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`
 '''.replace('\n',' ')
 
-def load(self):
-	LOG('LOAD VERSIONS (vanilla sql)')
-	filters = self.get_filters()
+def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False):
+	filters = filters or self.get_filters()
 	user = qshot.LoggedInUser.name
 
+	if not scoped_session:
+		LOG('LOAD VERSIONS (vanilla sql)')
+
+	if filters['author'] or filters['all']:
+		filters['tasks'] = False
+
 	if not filters['tasks']:
-		query = 'SELECT %s From Note\n' % COLUMNS
+		query = 'SELECT %s From Note\n' % columns
 	else:
-		query = 'SELECT %s FROM `Task`\n' % COLUMNS
+		query = 'SELECT %s FROM `Task`\n' % columns
 
 	if filters['tasks']:
 		query += 'INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`\n'
@@ -35,9 +46,10 @@ def load(self):
 
 	query += 'WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)\n'
 
-	if filters['author'] and filters['tasks']:
-		query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
-	elif filters['author']:
+	#if not filters['all']:
+		#if filters['author'] and filters['tasks']:
+		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
+	if filters['author']:
 		query += "AND Note.author='%s'\n" % user
 	elif filters['tasks']:
 		query += "AND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
@@ -59,24 +71,109 @@ def load(self):
 
 
 	query += 'GROUP BY Note.id'
-	LOG(query)
+	if not scoped_session:
+		LOG(query)
+	if print_:
+		#import qshot.sql.helpers as sqh
+		#sqh.print_query(query)
+		print query
 
-	result = sqh.execute(query)
+	tm = time.time()
 
-	print '-'*80
-	print query
-	print 'filters:', filters
-	print 'result: %i notes' %  len(result)
-	print '-'*80
+	if not scoped_session and 'jj' in __file__:
+		print query
+	result = sqh.execute(query, scoped_session=scoped_session)
+
+##	print '-'*80
+##	print query
+##	print 'filters:', filters
+##	print 'Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1))
+##	print '-'*80
 
 	for rec in result:
 		for k,v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
-	self.GRID._on_data_loaded(result)
-
+		rec['entity_type'] = 'Note'
+	if self:
+		self.GRID._on_data_loaded(result)
+	return result
 ##	def __init__(self, *args, **kwargs):
 ##		super(Page, self).__init__(*args, **kwargs)
 ##	def load(self, *args, **kwargs):
 ##		super(Page, self).load(*args, **kwargs)
 ##	def build(self, *args, **kwargs):
 ##		super(Page, self).build(*args, **kwargs)
+
+
+
+def get_user_note_count(mark_as_read=False):
+	notes = load(None,
+				 {'active_projects': True,
+	              'author': False,
+	              'all': False,
+	              'tasks': True,
+	              'closed': False,
+	              'text_search': u''},
+	             scoped_session=True)
+	user = qshot.LoggedInUser
+	note_ids = map(int, [n['id'] for n in notes])
+
+	user_record = sqh.execute(
+	    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
+	    scoped_session=True)
+	if not user_record: # OmniPaln set user bug
+		return [], []
+
+##	if not user_record:
+##		return [],[]
+
+	if mark_as_read:
+		value = str(note_ids)
+		#id = user_record[0]['id']
+		id = user._USERNAME
+		print "UPDATE User SET _read_notes = '{value}' WHERE  shortname='{id}'".format(**locals())
+		FAEN = sqh.execute(
+		    "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()),
+		    scoped_session=True)
+		updated_data = sqh.execute(
+		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
+		    scoped_session=True)
+		updated_data = eval(updated_data[0]['_read_notes'])
+
+		#import qshot.sql.model as m
+		#USR = m.User.find_one(m.User.id==user_record['id'])
+		now_what_the_fuck = get_user_note_count()
+		return now_what_the_fuck
+
+	previous_read = user_record[0]['_read_notes']
+
+	if previous_read:
+		previous_read = eval(previous_read)
+		new_notes = [n for n in notes if n['id'] not in previous_read]
+		1
+	else:
+		new_notes = note_ids
+
+	return notes, new_notes
+
+
+if __name__=='__main__':
+	qshot.LoggedInUser.set_user('raymond')
+	count = get_user_note_count()
+	notes = load(None,
+				 {'active_projects': True,
+	              'author': False,
+	              'tasks': True,
+	              'closed': False,
+	              'all': False,
+	              'text_search': u''},
+	             print_=True)
+	notes
+##
+##	notes = load(None,
+##				 {'active_projects': True,
+##	              'author': False,
+##	              'tasks': True,
+##	              'closed': False,
+##	              'text_search': u''})
+##	notes

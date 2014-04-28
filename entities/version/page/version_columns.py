@@ -2,6 +2,7 @@ import qshot.qt.icons as qicons
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
+import qshot.entities.version.column as version_cell
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -26,63 +27,81 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        'offsetLeft': 2,
 		        'offsetTop': 5
 		        }),
-		    ('shotname',      'Shot',        'str',      False,    {'hidden': False, 'wordwrap': True, 'cellClass':EntityCell}),
+		    ('shotname',      'Shot',        'str',      False, {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
-			('step',          '',            'str',      1,    {'hidden': False, 'wordwrap': True}),
-			('code',          'Code',        'str',      1,    {'hidden': True,  'wordwrap': True}),
-			('name',          'Name',        'str',      1,    {'wordwrap': True}),
+		    ('step',          '',            'str',      False,    {'hidden': True, 'wordwrap': True}),
+		    ('layer',          '',            'str',      False,   {'hidden': True, 'wordwrap': True}),
+			('name',          'Name',        'str',      False,    {'hidden': True,'wordwrap': True}),
 			('status',        'Status',      'str',      False,    {'hidden': True}),
+
+		    ('code',          'Code',        'str',      False,    {
+		        'html': True,
+		        'cellClass':version_cell.VersionCodeCell,
+		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		    }),
+
+		    #version_cell.VersionCodeColumn(),
+		    #('code',        '',            'bool',     False,     {'cellDelegateClass':  VersionCodeDelegate}),
 		    #VersionMasterDelegate('master', 'Master')
 
-			('summary_dates', 'Dates',       'str',      False,    {'html': True}),
-			('summary_frames','Frames',      'str',      False,    {'html': True}),
-			VersionErrorsColumn('errors',  'Render Errors', {'hidden': True}),
+			('_html_summary_dates', 'Dates',       'str',      False,    {'html': True}),
+			('_html_summary_frames','Frames',      'str',      False,    {'html': True}),
 
-			('source_in',     'Source In',   'int',      False,    {'hidden': True}),
-			('source_out',    'Source Out',  'int',      False,    {'hidden': True}),
-			('length',        'Length',      'int',      False,    {'hidden': True}),
+
+			('source_in',     'In',           'int',      False,    {'hidden': True}),
+			('source_out',    'Out',          'int',      False,    {'hidden': True}),
+			('length',        'Length',      'int',      False,     {'hidden': True}),
 
 			('oldest',      'Oldest frame',   'str',     False,    {'hidden': True}),
 			('newest',      'Newest frame',   'str',     False,    {'hidden': True}),
-			('age_difference','Render Time Range', 'str',False,    {'hidden': True}),
-			('days',        'render Days',    'int',     False,    {'hidden': True}),
+			#('age_difference','Render Time Range', 'str',False,    {'hidden': True}),
+			#('days',        'Render Days',    'int',     False,    {'hidden': True}),
 
-			('size',          'Size',         'int',     False,    {'hidden': True}),
-			('missing_frameranges', 'Missing','str',     False,    {'hidden': True}),
-			('equal_length',  'Equal Length', 'str',     False,    {'hidden': True}),
-			('overshoot',     'Overshoot',    'str',     False,    {'hidden': True}),
+			('size',           'Size',         'int',     False,    {'hidden': True}),
+			('missing_frameranges', 'Missing', 'str',     False,    {'hidden': True}),
+		    #('layer',          '',             'str',     False,    {}),
+		    ('_render_passes', 'Render Passes','str',     False,    {}),
+			#('equal_length',  'Equal Length', 'str',     False,    {'hidden': True}),
+			#('overshoot',     'Overshoot',    'str',     False,    {'hidden': True}),
 
-			('path_root',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
-			('path_base',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
+			('comment',        '',            'str',     True,    {'wordwrap': True}),
 			('audio_offset',   '',            'int',     False,    {'wordwrap': True, 'hidden': True}),
 			('audio',          '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
-			('comment',        '',            'str',     False,    {'wordwrap': True}),
+			('path_root',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
+			('path_base',      '',            'str',     False,    {'wordwrap': True, 'hidden': False}),
+		    #('updated_at',     'Database Updated','str',     False,    {}),
 		]
-		columns_width = {'_thumbnail': 134,
-		                 'age_difference': 54,
-		                 'code': 83,
-		                 'days': 50,
-		                 'equal_length': 36,
-		                 'errors': 230,
+		if 'jj' in __file__:
+			_columns_config.insert(12, VersionErrorsColumn('errors',  'Render Errors', {'hidden': True}))
+
+		columns_width = {'_html_summary_dates': 108,
+		                 '_html_summary_frames': 115,
+		                 '_render_passes': 75,
+		                 'audio': 143,
+		                 'audio_offset': 43,
+		                 'code': 228,
+		                 'comment': 462,
+		                 'days': 45,
+		                 'errors': 134,
 		                 'hack': 0,
-		                 'id': 0,
+		                 'id': 30,
+		                 'layer': 70,
 		                 'length': 45,
-		                 'master': 22,
-		                 'missing_frameranges': 28,
-		                 'name': 100,
-		                 'newest': 83,
-		                 'oldest': 78,
-		                 'overshoot': 34,
-		                 'shotname': 82,
-		                 'size': 62,
+		                 'master': 27,
+		                 'missing_frameranges': 153,
+		                 'name': 53,
+		                 'newest': 113,
+		                 'oldest': 113,
+		                 'path_base': 279,
+		                 'path_root': 67,
+		                 'shotname': 87,
+		                 'size': 70,
 		                 'source_in': 0,
 		                 'source_out': 0,
 		                 'status': 43,
 		                 'step': 43,
-		                 'audio': 143,
-		                 'audio_offset': 43,
-		                 'summary_dates': 114,
-		                 'summary_frames': 113}
+		                 #'updated_at': 70,
+		                 'thumbnail': 70}
 
 		self.columns = []
 		columnconfig = []
@@ -93,7 +112,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				col = {
 					'code':     code,
-					'code':     code,
+					'name':     code,
 					#'grouping': code not in  no_grouping,
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
@@ -110,7 +129,69 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
+				entry.width = columns_width[entry.code]
 
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+
+
+def CODE_setDATA(self):
+	data = self._rowSourceData
+	shotname = data['shot']['code']
+	layer    = data['layer']
+	step    = data['step']
+	version  = data['name']
+	text = self.value
+	#text = '<font color=grey>'+self.value+'</font>'
+
+
+	if shotname and shotname in text:
+		splat = text.split(shotname)
+		if len(splat) != 2:
+			self.value_display = text
+			return text
+
+		x, text = text.split(shotname)
+		#text =
+		#text = text.replace(shotname, '<font color=lightblue>%s</font>'%shotname)
+		if 's00' in shotname:
+			shotname = ('<font color=lightblue>%s<b>%s</b>'
+				        '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+		elif 's0' in shotname:
+			shotname = ('<font color=lightblue>%s<b>%s</b>'
+				        '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+		else:
+			shotname = ('<font color=lightblue>%s<b>%s</b>'
+				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+		text = shotname + text
+
+
+##		if 's00' in shotname:
+##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
+##				        '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+##		elif 's0' in shotname:
+##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
+##				        '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+##		else:
+##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
+##				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+##		text = shotname + text
+
+	if step and step in text:
+		text = text.replace(step, '<font color=#3c6>%s</font>'%step)
+	else:
+		for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
+			text = text.replace(k, '<font color=#3c6>%s</font>'%k)
+	for k in ('test','Test','TEST'):
+		text = text.replace(k, '<font color=red>%s</font>'%k)
+
+	if version and version in text:
+		text = text.replace(version, '<font color=#cf6>%s</font>'%version)
+
+	if layer and layer in text:
+		text = text.replace(layer, '<font color=#fc6>%s</font>'%layer)
+
+	self.value_display = text
+	return text

@@ -21,7 +21,6 @@ def find(conditions = None,
 			ARGS[k] = -1
 
 	#sequences = sequences or kwargs.pop('seqnames', [])
-	reload(api_query)
 	queryset = api_query.QuerySet('Version',
 	                           project     = ARGS['project'],
 	                           conditions  = ARGS['conditions'],
@@ -88,6 +87,8 @@ def find(conditions = None,
 ##	return versions
 
 def _add_version_data(v):
+	from qshot.lib.qpath import pathstr
+	import qshot.lib.helpers as h
 	def table_row(k, v):
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
 		        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)

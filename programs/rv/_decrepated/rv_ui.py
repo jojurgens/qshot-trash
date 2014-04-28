@@ -222,7 +222,7 @@ class Ui_Form(object):
 		self.label_2.setText(QtGui.QApplication.translate("Form", "Double click shots action:", None, QtGui.QApplication.UnicodeUTF8))
 		self.radioButton.setText(QtGui.QApplication.translate("Form", "Add to current player", None, QtGui.QApplication.UnicodeUTF8))
 		self.radioButton_2.setText(QtGui.QApplication.translate("Form", "Launch in new player", None, QtGui.QApplication.UnicodeUTF8))
-		self.groupBox_3.setTitle(QtGui.QApplication.translate("Form", "Playback Options", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_3.setTitle(QtGui.QApplication.translate("Form", "Playback", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_7.setText(QtGui.QApplication.translate("Form", "  Play Pre/Post Offset", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_5.setText(QtGui.QApplication.translate("Form", "  Insert gaps:", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_6.setText(QtGui.QApplication.translate("Form", " frames", None, QtGui.QApplication.UnicodeUTF8))

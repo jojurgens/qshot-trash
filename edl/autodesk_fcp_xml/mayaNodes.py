@@ -4,15 +4,17 @@ except:
 	pass
 
 PRINT = False
-import qshot.config as qshot.config
+import qshot.config
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
 
 class Node(unicode):
 	__items__ = []
 	__nodename__ = None
 
-	logging = qshot.config.logging['maya']
-	log = qshot.config.log
-	log2 = qshot.config.log2
+	log = register_logger(_LOGNAME+'.FCP').debug
+	log2 = log
+	logging = True
 	log_indent = 5
 
 	def __new__(class_, name, maya, siblings=None, **kwargs):

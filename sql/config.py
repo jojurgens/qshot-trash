@@ -1,5 +1,5 @@
 import os
-
+#HANDLE_ERRORS = 'jj' in __file__
 AUTO_ADD = True
 AUTO_COMMIT = True
 DATABASE = 'mysql'

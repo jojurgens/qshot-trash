@@ -8,7 +8,6 @@ MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
-
 import qshot.config as qsconfig
 from qshot.qgrid._import_modules import *
 
@@ -155,15 +154,19 @@ class EditDelegate_mixin(object):
 			return
 		if index.internalPointer().isGroupingRow:
 			return
-		self.eeditor = self.editor(parent,
-	                               completer=self.columnSingle.get('completer'))
+
+		#if self.delegateConfig['rowHeight'] > 35:
+		#	self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent)
+		self.eeditor = qshot.qgrid.editors.TextLineEditor(parent)
 
 		horizontalAlign = QtCore.Qt.AlignLeft
 		if self.columnSingle['datatype'] in ('float', 'int') \
-		   or self.columnSingle.get('align')=='right':
+	       or self.columnSingle.get('align')=='right':
 			horizontalAlign = QtCore.Qt.AlignRight
 
-		self.eeditor.setAlignment(horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+		self.eeditor.setAlignment(
+	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+		#                           completer=self.columnSingle.get('completer'))
 
 		font = QtGui.QFont()
 		font.setFamily("Segoe UI")
@@ -172,33 +175,38 @@ class EditDelegate_mixin(object):
 
 		#if getattr(option, 'version')option.version != 5:
 		#	self.eeditor.setAutoFillBackground(True)
-		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
+		#self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 		return self.eeditor
 
 
-	def commitAndCloseEditor(self):
-		#camelot: editor = self.sender()
-		#camelot: assert editor != None
-		#camelot: assert isinstance(editor, (QtGui.QWidget,))
-		self.__debug('')
-		self.commitData.emit(self.eeditor)
-		# * Closing the editor results in the calculator not working
-		# * not closing the editor results in the virtualaddresseditor not
-		#   getting closed always
-		# jj: jan2014 - EditDelegateMixin raises OR CRASHES on commitAndCloseEditor() if editor is unexpected type
-		try:
-			self.closeEditor.emit(self.eeditor, QtGui.QAbstractItemDelegate.NoHint)
-		except Exception as err:
-			print 'EditDelegateMixin ERROR: ', err
+##	def commitAndCloseEditor(self):
+##		#camelot: editor = self.sender()
+##		#camelot: assert editor != None
+##		#camelot: assert isinstance(editor, (QtGui.QWidget,))
+##		self.__debug('')
+##		print 'commitAndCloseEditor > commitData', self.eeditor
+##		self.commitData.emit(self.eeditor)
+##		# * Closing the editor results in the calculator not working
+##		# * not closing the editor results in the virtualaddresseditor not
+##		#   getting closed always
+##		# jj: jan2014 - EditDelegateMixin raises OR CRASHES on commitAndCloseEditor()
+##		# if editor is unexpected type
+##		try:
+##			print 'closeEditor',self.eeditor, type(self.eeditor)
+##			self.closeEditor.emit(self.eeditor, QtGui.QAbstractItemDelegate.NoHint)
+##		except Exception as err:
+##			print 'EditDelegateMixin ERROR: ', err
+
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
 		value = index.model().data(index, QtCore.Qt.EditRole)
-		editor.set_value(value)
+		editor.setValue(value)
 
 		#cursor = self._editor.textCursor()
 		#cursor.setPosition(0)
 		#cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
+
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
@@ -225,7 +233,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	'''
 	# This class is partly based on Camelot's CustomDelegate.
 
-	editor = qshot.qgrid.editors.TextLineEditor
+	#extLineEditor = qshot.qgrid.editors.TextLineEditor
+	#TextLineEditor = qshot.qgrid.editors.TextLineEditor
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 5
 	_groupRow_height = 30
@@ -290,6 +299,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			painter.setPen(fontColor.toRgb()) # cache this! # fontColor.toRgb().red(),fontColor.toRgb().green(),fontColor.toRgb().blue()
 		except:
 			painter.setPen(fontColor)
+
+		if data._rowSourceData.get('entity_type')=='Note'\
+		   and data._columnConfig['code']=='subject':
+			font = painter.font()
+			font.setBold(True)
+			painter.setFont(font)
 
 		if vertical_align==Qt.AlignVCenter and not (height > 2 * self._height):
 			vertical_align = Qt.AlignTop
@@ -357,11 +372,19 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		self.__colorWhere = 0
 		data = data or index.internalPointer().itemData[index.column()]
+		columnCode = data._columnConfig['code']
 
 		if data.get('textColor'):
 			fontColor = data['textColor'].qcolor
 		else:
 			fontColor = QtGui.QColor(*self.colors['text'].rgb)
+
+		if data._rowSourceData.get('entity_type')=='Note':
+			if data._rowSourceData['closed']:
+				# closed notes textColor hack
+				fontColor = QtGui.QColor(133,133,133)
+			elif data._columnConfig['code']=='subject':
+				fontColor = QtGui.QColor(240,240,240)
 
 		if isinstance(data, dict):
 			# version_latest error wtf
@@ -379,6 +402,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##			self.__colorWhere = 1
 
 		# selected
+		elif self.delegateConfig.get('verticalHighlight') == columnCode:
+			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
+			if index.row()%2==0:
+				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 10, 15)
+				backgroundColor = backgroundColor.qbrush
+			self.__colorWhere = 1
+
 		elif self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
 			#backgroundColor = option.palette.highlight()

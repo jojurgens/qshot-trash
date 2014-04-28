@@ -1,20 +1,27 @@
-import os
+import os as _os
+from qshot.api import *
+
 
 __packagename__ = 'qShot'
-__version__ = '2.0'
-__version_number__ = 2000
-__version_letter__ = 'alpha'
-__version_string__ = '%s %s' % (__version__, __version_letter__)
+__previous_version__ = '2.1.1'
+__version__ = '2.1.2c'
+__version_code__ = '2012' # decrepate
+__version_letter__ = '2.1.2c'
+__version_string__ = '%s' % __version__
 
-# id is used when saving qt settings
-__id__ = ('qshot', __version__)
+# used when saving qt settings
+__id__ = ('qshot', '2.1.1')
 
-__window_title__ = 'qShot %s' % __version_string__
-__status__ = 'alpha'
+# used to restore settings from previous version when switching to new one
+__id_previous__ = ('qshot', __previous_version__)
+
+__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
-if 'jj' in __file__:
+if 'c:' in __file__.lower():
+	__qscripts_version__ = 'local'
+elif 'jj' in __file__:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in __file__:
 	__qscripts_version__ = 'beta'
@@ -26,11 +33,37 @@ else:
 	except:
 		__qscripts_version__ = '' # buggy inside Maya?
 
-_opd = os.path.dirname
-rootdir = _opd(__file__).replace('\\','/')
-rootdir_qshot_releases = _opd(_opd(rootdir))
-rootdir_qscripts = _opd(_opd(rootdir_qshot_releases))
+opd = _os.path.dirname
+rootdir = opd(__file__).replace('\\','/')
+rootdir_qshot_releases = opd(opd(rootdir))
+rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+del(opd)
 
+# ------------------------------------------------------------------------------
+
+##if 'jj' in __file__:
+##	sys.path.insert(0, os.path.dirname(__file__)+'/external')
+##	sys.path.insert(0, os.path.dirname(__file__)+'/external/Python27-32')
+##
+####	sys.path.insert(0, os.path.dirname(__file__)+'/external')
+
+try:
+	import qconfig.environment as qenv
+except:
+	sys.path.append(rootdir_qscripts)
+	sys.path.append(rootdir_qscripts+'/packages')
+	import qconfig.environment as qenv
+
+try:
+	from qshot.lib.qpath import Path, PathStr
+except:
+	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+	from qshot.lib.qpath import Path, PathStr
+
+
+import qshot.lib.helpers as helpers
+from qshot.lib.dicts import sdict, odict
+from qshot.projectpaths.assetpath import assetdir
 
 def playlist():
 	import qshot.programs.maya.playlist
@@ -41,12 +74,139 @@ def playblast():
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
 def qshot():
+	import sys
+	if 'maya' in sys.executable:
+		sys.path.append(r's:\pipeline\qscripts\qscripts_jj2\qscripts')
+		sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
 	gui.main.main()
 
 def moviedrop(startfile=True):
 	import qshot.apps.export_movie.gui as gui
 	if startfile:
-		os.startfile(gui.__file__)
+		_os.startfile(gui.__file__)
 	else:
 		gui.main()
+
+MODULES = {}
+
+def _get_page_module(page_type, projectname, what):
+	import imp
+	page_type = page_type.lower()
+	if page_type=='mytasks':
+		page_type = 'task'
+##	project_override_dir = (qshot.rootdir + '/projects/%s/gui/pages/%s'\
+##	                        % (page_type, projectname))
+##	default_module_name = None
+
+##	if Path(project_override_dir, what + '.py').exists():
+##		modules = imp.find_module(what, [project_override_dir])
+##		override_module = imp.load_module(what, *modules)
+##		return override_module
+
+	module = None
+	parentdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (parentdir, page_type, what)
+	module_name = parentdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
+	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
+
+	if module_name in MODULES:
+		module = MODULES[module_name]
+	elif _os.path.exists(module_path):
+		module = imp.load_module(module_name,
+		                         *imp.find_module(page_type+'_'+what, [parentdir]))
+		MODULES[module_name] = module
+	return module
+
+
+
+def get_environment():
+	import sys
+	import qshot.qt
+	import MySQLdb
+	import sqlalchemy
+	import qscripts_config
+
+	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
+	           '%s {pysideqt_version} (Qt {qt_version})\n'
+	           'Python {python_version}\n\n'
+	           '{qshot_path}\n'
+	           '{pyqt_path}\n'
+	           '{mysqldb_path}\n'
+	           '{sqlalchemy_path}\n\n'
+	           'Database Server: {mysql_host}\n'
+	           )\
+	        .format(qshot_version_string = __version_string__,
+	                qscripts_version = __qscripts_version__,
+	                pysideqt_version = qt.__version__[0],
+	                qt_version = qt.__version__[1],
+	                python_version = sys.version,
+	                qshot_path = _os.path.dirname(str(qshot).split("'")[3]),
+	                pyqt_path = _os.path.dirname(str(qt.PyQt_or_PySide).split("'")[3]),
+	                mysqldb_path = _os.path.dirname(str(MySQLdb).split("'")[3]),
+	                sqlalchemy_path = _os.path.dirname(str(sqlalchemy).split("'")[3]),
+	                mysql_host = qscripts_config.mysql_hostname)
+	if qshot.qt.QtGui.PYSIDE:
+		message = message % 'PySide'
+	else:
+		message = message % 'PyQt'
+
+	return message
+
+
+class LoggedInUser(object):
+	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
+	if _USERNAME=='joju':
+		_USERNAME = 'jo'
+	_USER = None
+
+	def _get_username(cls):
+		return cls._USERNAME
+	_get_username=classmethod(_get_username)
+
+	def _get_user(cls):
+		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
+			from qshot.sql.model import User
+			users = User.find(User.shortname==cls._USERNAME)
+			if len(users)==1:
+				cls._USER = users[0]
+			else:
+				cls._USER = None
+				raise Exception("No user named '%s' exists" % cls._USERNAME)
+		return cls._USER
+	_get_user=classmethod(_get_user)
+
+	class _ClassProperty(property):
+		def __get__(self, cls, owner):
+			return self.fget.__get__(None, owner)()
+
+	name = _ClassProperty(_get_username, None)
+	user = _ClassProperty(_get_user, None)
+
+	@classmethod
+	def set_user(cls, user):
+		if user is None:
+			cls._USERNAME = None
+			cls._USER = None
+		elif isinstance(user, basestring):
+			cls._USERNAME = user
+			cls._USER = None
+		elif isinstance(user, dict)and user.get('shortname'):
+				cls._USERNAME = user['shortname']
+				cls._USER = None
+		else:
+			from qshot.sql.model import User
+			if isinstance(user, User):
+				cls._USERNAME = user.shortname
+				cls._USER = User
+			else:
+				raise TypeError('user must be string, dict or dadatabase record')
+
+if __name__=='__main__':
+	import qshot
+	print qshot.LoggedInUser.name
+	print qshot.LoggedInUser.user
+	qshot.LoggedInUser.set_user('hege')
+	print qshot.LoggedInUser.name
+	print qshot.LoggedInUser.user
+

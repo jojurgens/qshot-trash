@@ -26,7 +26,15 @@ def _hideEvent_(class_, slef, event):
 
 class NoteEditArea(QtGui.QScrollArea):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
+
+	subject_max_length = 40
+
 	signal_request_reload = QtCore.Signal(int)
+##	signal_note_saved = QtCore.Signal(list, str)
+##	signal_note_closed = QtCore.Signal(list, str)
+##	signal_note_opened = QtCore.Signal(list, str)
+	signal_reply_saved = QtCore.Signal(int, int, str)
+
 
 	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
@@ -48,7 +56,8 @@ class NoteEditArea(QtGui.QScrollArea):
 		self._note_values = {}
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
-		self.popup = None
+		self.popups = {'step': None, 'subject_length_warning': None}
+		#self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 
@@ -122,11 +131,16 @@ class NoteEditArea(QtGui.QScrollArea):
 		#self._setup_step_menu()
 		self._setup_user_menu()
 
+
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
+		def check_subject_text():
+			scratch.NOTEEDIT_check_subject_text(self)
+
+		self.gui.f_subject.textChanged.connect(check_subject_text)
 
 	def _refresh_step_combo(self, entity):
 		import qshot.config_tasks as config_tasks
@@ -162,7 +176,6 @@ class NoteEditArea(QtGui.QScrollArea):
 		users = user_find.CachedQueries()
 		self.gui.to_combo.add_items(users.active, 'shortname', True)
 		self.gui.to_combo.view().setMinimumHeight(100)
-
 
 	def NOTEEDIT_set_mode(self, what, state):
 		if RELOAD:reload(scratch)

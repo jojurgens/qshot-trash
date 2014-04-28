@@ -10,9 +10,21 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(998, 715)
-		self.horizontalLayout_4 = QtGui.QHBoxLayout(Form)
-		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
+		Form.resize(977, 672)
+		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_3.setContentsMargins(0, 0, 0, -1)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.webView = QtWebKit.QWebView(Form)
+		self.webView.setMaximumSize(QtCore.QSize(16777215, 222))
+		self.webView.setUrl(QtCore.QUrl(_fromUtf8("file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/ui/jQuery-Ez-Background-Resize/index.html")))
+		self.webView.setObjectName(_fromUtf8("webView"))
+
+		self.verticalLayout_3.addWidget(self.webView)
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_3.addItem(spacerItem)
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.frame_2 = QtGui.QFrame(Form)
 		self.frame_2.setMaximumSize(QtCore.QSize(300, 16777215))
@@ -23,45 +35,16 @@ class Ui_Form(object):
 		self.verticalLayout = QtGui.QVBoxLayout(self.frame_2)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem)
-		self.title_label = QtGui.QLabel(self.frame_2)
-		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setWeight(75)
-		font.setBold(True)
-		self.title_label.setFont(font)
-		self.title_label.setObjectName(_fromUtf8("title_label"))
-
-		self.horizontalLayout_2.addWidget(self.title_label)
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem1)
-		self.verticalLayout.addLayout(self.horizontalLayout_2)
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.thumbnail_placeholder = QtGui.QPushButton(self.frame_2)
-		self.thumbnail_placeholder.setMaximumSize(QtCore.QSize(290, 163))
-		self.thumbnail_placeholder.setText(_fromUtf8(""))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../../../../qshot_storage/placeholders/drop_image_290.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.thumbnail_placeholder.setIcon(icon)
-		self.thumbnail_placeholder.setIconSize(QtCore.QSize(290, 163))
-		self.thumbnail_placeholder.setFlat(True)
-		self.thumbnail_placeholder.setObjectName(_fromUtf8("thumbnail_placeholder"))
-
-		self.horizontalLayout_3.addWidget(self.thumbnail_placeholder)
-		self.verticalLayout.addLayout(self.horizontalLayout_3)
 		self.label = QtGui.QLabel(self.frame_2)
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.label.setFont(font)
 		self.label.setObjectName(_fromUtf8("label"))
 
 		self.verticalLayout.addWidget(self.label)
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem2)
-		self.horizontalLayout_4.addWidget(self.frame_2)
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem1)
+		self.horizontalLayout.addWidget(self.frame_2)
 		self.tabWidget = QtGui.QTabWidget(Form)
 		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
 
@@ -72,7 +55,8 @@ class Ui_Form(object):
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.tabWidget.addTab(self.tab_3, _fromUtf8(""))
-		self.horizontalLayout_4.addWidget(self.tabWidget)
+		self.horizontalLayout.addWidget(self.tabWidget)
+		self.verticalLayout_3.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Form)
 		self.tabWidget.setCurrentIndex(0)
@@ -80,12 +64,12 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.title_label.setText(QtGui.QApplication.translate("Form", "projectname", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("Form", "<b>Client:</b>Skabb\n"
 "<b>Fisk:</b>Pung\n"
 "", None, QtGui.QApplication.UnicodeUTF8))
-		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QtGui.QApplication.translate("Form", "Gallery", None, QtGui.QApplication.UnicodeUTF8))
+		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QtGui.QApplication.translate("Form", "Project Gallery", None, QtGui.QApplication.UnicodeUTF8))
 
+from PyQt4 import QtWebKit
 
 if __name__ == "__main__":
 	import sys

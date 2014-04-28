@@ -9,17 +9,13 @@ from random import randint
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.lib.helpers as h
-#import _dependencies.init_qt
 import cutlist_gui_displaydata as displaydata
 
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 
-#import _dependencies.rv.rv_gui as rv
-
 import __init__ as _init
 
-#from qtlib.widgets import widgetMenu
 import treeview
 
 # qcut package imports
@@ -32,19 +28,7 @@ import cutlist_gui_stuff
 UserError = cutlist.UserError
 
 MAYA = 'maya' in sys.executable
-
-#import _dependencies.refresh_modules as rfr
-
 print "Import Modules: %s seconds" % (round(time.time()-tm, 4) )
-
-##def refresh():
-##	import publish
-##	# Do not refresh treeview, cutlist_gui_stuff (any class inherited by CutListGui).
-##	# Leads to problems with calling super
-##	# http://stackoverflow.com/questions/2808010/super-function-doesnt-work-inside-a-maya-python-module
-##	import _dependencies.rv.ui.rv_ui as rv_ui
-##	import finalcut.fcp_read as qfcp
-##	rfr.refresh(qfcp, cutlist, _init, qcut_ui, rv_ui, CONFIG, publish)
 
 def log(text, level=1, logger=None):
 	if logger:
@@ -96,10 +80,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 
 	def getCurrentSequence(self):
-##		if not self.xmlFile:
-##			err = UserError('No  loaded')
-##			self.showError(err)
-##			raise err
 		return self.xmlFile
 
 
@@ -111,29 +91,9 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 	def initialLoad(self, cutList, xmlFile):
 		print "CutListController.initialLoad(%s, '%s')"\
 			  % (str(cutList), xmlFile)
-##		if cutList is None:
-##			# cutlist not passed from outside; get it now
-##			# maybe decrepate passing - just get it, man
-##			if not xmlFile:
-##				# Just display empty line to avoid gui raising errors
-##				# Todo: Maybe handle this in treeModel code
-##				##data = [dict([(k, None) for k in CONFIG.columns])]
-##				data = self.CUTLIST = []#self.getCutList('', data=data)
-##			else:
 		self.CUTLIST = self.getCutList(xmlFile)
 		data = self._getData_()
-##		else:
-##			self.CUTLIST = cutList
-##			data = self._getData_()
-
 		self.enableGui()
-##
-##
-##		# TEMP HACK!!! this doesnt run in all data load situations
-##		for d in data:
-##			for c in self._columnOrder:
-##				if c not in d:
-##					d[c] = 'missing'
 
 		return data
 
@@ -173,23 +133,11 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 			for s in data:
 				if k not in s:
 					s[k] = None
-##			if not all([k in s for s in data]):
-##				raise KeyError("Expected key '%s' not found in cutlist" % k)
-##		# convert Path objects to str
-##		for d in data:
-##			for k, v in d.items():
-##				if k=='imseq':
-##					pass
-##				if v.__class__.__name__=='Path':# > do in treemodel?
-##					d[k] = unicode(v)
 		return data
 
 
 	def loadXml(self, filename=None):
 		print "CutListController.loadXml('%s')" % filename
-		#self.clear() # do wwe wanna clear grid first?
-		#self.window.setDisabled(True)
-		#self.VIEW.setDisabled(True)
 		self.setCursor(self.window, True)
 		if self.app:
 			self.app.processEvents()
@@ -219,11 +167,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		self._executeProtected(_doLoad, filename)
 
-##		self.box_rv.update(
-##		    self.CUTLIST.shots,
-##		    r'N:/%s/edit/audio/sequences/%s.wav' % (self.projectname, self.getSeqName()))
-##		self.box_rv._parent.setEnabled(True)
-
 
 	def _executeProtected(self, func, *args, **kwargs):
 		'''Execute a method wrapped in try/except. A decorator would have been
@@ -237,10 +180,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 		if os.environ['USERNAME'] in ('jo', 'jo'):
 			# Unless this is a dev computer, try/except whole thing,  to ensure
 			# window is reenabled when done, even if theres an error.
-			#stupidHack = self.progressBar #
-			#self.progressBar = None
-			#self.enableGui()
-			#self.progressBar = stupidHack
 			result = func(*args, **kwargs)
 		else:
 			try:
@@ -265,23 +204,23 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 	def cmd_setSeqName(self):
 		# todo: Why is this triggered multiple times?
 		return # 2013
-		self.assertShots()
-		name = self.sequenceName_lineEdit.text()
-		if self.CUTLIST.seqname == name:
-			return
-		self.CUTLIST.seqname = str(name)
-		#if hasattr(self.CUTLIST, 'shots_renamed'):
-		self.cmd_rename_shots()
+##		self.assertShots()
+##		name = self.sequenceName_lineEdit.text()
+##		if self.CUTLIST.seqname == name:
+##			return
+##		self.CUTLIST.seqname = str(name)
+##		#if hasattr(self.CUTLIST, 'shots_renamed'):
+##		self.cmd_rename_shots()
 
 	def cmd_rename_shots(self):
 		return # 2013
-		self.assertShots()
-		tm = time.time()
-		seqname = self.sequenceName_lineEdit.text()
-		self.CUTLIST.rename_shots(seqname)
-		print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
-		self.VIEW.updateView
-		self.updateView(groupBy=None, sortBy='cut_order') # signal
+##		self.assertShots()
+##		tm = time.time()
+##		seqname = self.sequenceName_lineEdit.text()
+##		self.CUTLIST.rename_shots(seqname)
+##		print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
+##		self.VIEW.updateView
+##		self.updateView(groupBy=None, sortBy='cut_order') # signal
 
 	def cmd_set_image_sequence(self):
 		self.assertShots()
@@ -299,9 +238,8 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 		if not shots:
 			return
 
-		# KUK = self.window.mapToGlobal(self.window.pos())
 		self.window.setDisabled(True)
-		self.progressBar = cutlist_gui_stuff.ProgressBarWin()#, self._app)
+		self.progressBar = cutlist_gui_stuff.ProgressBarWin()
 
 		submit = self._executeProtected(self.CUTLIST.publish,
 				                        shots,
@@ -345,21 +283,16 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		if self.projectname=='knutsen':
 			# TEMP HACK 2013
-			audio = r'N:\knutsen\editorial\sequences\SEQ\audio\SEQ_v01.wav'
+			audio = r'N:\knutsen\editorial\sequences\SEQ\audio\SEQ_v001.wav'
 			audio = audio.replace('SEQ', seqname)
-##		else:
-##			raise Exception('audio')
-##			# TEMP HACK 2011
-##			audio = paths.audio.replace('.0.wav', '_0.wav')
-		#audio = paths.audio.parent / 'beep2.wav'
+
 		for s in shots:
 			s['audio'] = audio
-		self.box_rv.play(shots, audio, gaps, outfps=24, rv32=audioOffset)
+		self.box_rv.play(shots, audio, gaps, outfps=24, rv32=audioOffset, audioOffset=audioOffset)
 
 
 	def get_rv_shotdata(self, selectedOnly, audioOffset=False):
 		shots = selectedOnly and self.getSelectedShots() or self.getEnabledShots()
-		#if self.projectname=='pelle2': # IF OFFSETS APPLIED!
 		# Use original imseq frame numbers, not offset ones
 		# TODO: All the ways of managing frame numbers, with animatic vs real edit
 		shots = [s.copy() for s in shots]
@@ -371,8 +304,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		if audioOffset:
 			# use ofset numbers instead of real number
-			#if shots[0]['audio_out'] != 0:
-			# doing audio export
 			for s  in shots:
 				s['cut_in'] = s['audio_in']
 				s['cut_out'] = s['audio_out']
@@ -381,11 +312,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 				s['cut_in'] = s['cut_in_orig']
 				s['cut_out'] = s['cut_out_orig']
 		return shots
-
-##	def cmd_convert(self, selectedOnly=False):
-##		#self.window.setDisabled(True)
-##		shots = self.get_rv_shotdata(selectedOnly)
-##		self.box_rv.convert(shots)
 
 	def cmd_set_audio_offset(self, selectedOnly=False):
 		self.assertShots()
@@ -405,12 +331,6 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 	def updateData(self, what, value):
 		tm = time.time()
 		options = self.getOptions()
-
-##		if self.options__disable_local_shit.isChecked():
-##			options.update({
-##				'offset_apply':            False,
-##				'offset_minimum_apply':    False,
-##				'offset_start_on_hundred': False})
 
 		if not self.CUTLIST:
 			print 'No cutlist loaded'
@@ -570,13 +490,11 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		         cutlist_class=cutlist.CutList,
 	             readOnly=False, **kwargs):
 
-		#self.parent = parent
 		self.readOnly = readOnly
 		self.projectname = projectname
 		self.xmlFile = xmlFile
 		self.errors = errors
 
-		#self.shotgun_names = shotgun_names # wtf
 		self._cutlist_class = cutlist_class
 		self.progressBar = None
 
@@ -615,9 +533,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		#self.setupUi(se)
 		self.setWindowTitle(len(self.CUTLIST), self.xmlFile) # slot
 
-		#import actions
-		#actions.insertRow(self.window, self.fileMenu)
-
 	def setupUi(self, parent):
 		super(CutListGui, self).setupUi(parent)
 
@@ -634,23 +549,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		# gotta call update when inside maya for some reason; initial gui wont show
 		#if 'maya' in sys.executable:
 		self.updateView()
-		#	self.initBottomBar()
-
-##		icon1 = qg.QIcon()
-##		icon1.addPixmap(qg.QPixmap(CONFIG.icons3 + '/icons/rename__bulkrenameutility.png'), qg.QIcon.Normal, qg.QIcon.Off)
-##		self.button_rename_shots.setIcon(icon1)
-##
-##		icon2 = qg.QIcon()
-##		icon2.addPixmap(qg.QPixmap(CONFIG.icons3 + '/icons/film/frames.png'), qg.QIcon.Normal, qg.QIcon.Off)
-##		self.button_set_image_sequence.setIcon(icon2)
-
-##		if self.readOnly:
-##			self.menubar.hide()
-##			self.dockWidget.hide()
-##			self.toolBarTop.toolBar.hide()
-##			self.xmlPath_label.hide()
-##			self.xmlPath_lineEdit.hide()
-##		del(self.readOnly, self.parent, self.data)
 
 		self.__makeAccordions()
 
@@ -664,17 +562,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		self.options__offset_minimum_value.setProperty("value", 100)
 		super(CutListGui, self).show(*x)
 
-##	def doShitToTheGui(self, hide=False, show=True, disable=False):
-##		items = [self.menubar, self.dockWidget, self.toolBarTop,
-##		         self.xmlPath_label self.xmlPath_lineEdit]
-##		for item in items:
-##			if show:
-##				item.show()
-##			elif hide:
-##				item.hide()
-##			if disable:
-##				item.
-
 	def setupRvBox(self):
 		self.box_rv = RvBox(
 			parent = None,
@@ -687,8 +574,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 	def setupToolbar(self):
 		seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
-		#sequences = []
-		#sequences = self._executeProtected(
 		sequences = self.projectShit.getSequences(self.projectname)#) # controller
 
 		self.toolBarTop = cutlist_gui_stuff.ToolbarTop(
@@ -749,14 +634,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 
 	def setDefaults(self):
-##		self.options__imseq_use_editdir.blockSignals(True)
-##		self.options__seqname_from_filename.blockSignals(True)
-##
-##		self.options__seqname_from_filename.setChecked(True)
-##		self.options__imseq_use_editdir.setChecked(True)
-##
-##		self.options__imseq_use_editdir.blockSignals(False)
-##		self.options__seqname_from_filename.blockSignals(False)
 
 		# temp hack: frame overrides and shit
 		boxes = ('options__offset_apply options__offset_minimum_apply '
@@ -796,10 +673,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 		self.action_Export_All_Shots.triggered.connect(lambda x:self.cmd_convert(False))
 		self.action_Export_Selected_Shots.triggered.connect(lambda x:self.cmd_convert(True))
-##		self.action_Export_All_Shots_to_one_Movie.triggered.connect(lambda x:self.cmd_convert(False))
-##		self.action_Export_Selected_as_one_Movie.triggered.connect(lambda x:self.cmd_convert(False))
-##		self.action_Export_Audio_with_offsets
-##		self.action_Export_Shot_Audio_separate_files
 
 
 	def onRowClicked(self, index):
@@ -821,7 +694,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 	def initBottomBar(self):
 		return
-		toolBar = self.window.bottomBar = self.toolBar = qg.QToolBar(self.window)
+##		toolBar = self.window.bottomBar = self.toolBar = qg.QToolBar(self.window)
 		self.window.addToolBar(qc.Qt.BottomToolBarArea, toolBar)
 		self.toolBar.setMaximumHeight(30)
 		self.toolBar.setMovable(False)
@@ -850,26 +723,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		return self.VIEW
 
 
-##	def getStatusBarText(self): # broken
-##		return 'jalla balla'
-##		selected = self.VIEW.getSelectedRows()
-##		if not selected:
-##			return ''
-##		return ''
-##		rowIndex = self.VIEW.selectionModel().currentIndex()
-##		row = rowIndex.row()
-##		if not rowIndex.isValid():
-##			return ''
-##		rowData = rowIndex.internalPointer().itemData
-##		column = self.VIEW.selectionModel().currentIndex().column()
-##		if self.VIEW.selectionModel().currentIndex().parent().isValid():
-##			key = self.COLUMNS.getColumnNames()[column]
-##			data = rowData[column]
-##			return ("Position: (%d,%d) - %s: %s" % (row, column, key, data))
-##		else:
-##			return ("Position: (%d,%d) in top level" % (row, column))
-
-
 	def setWindowTitle(self, rows, filePath=''):
 		where = Path(__file__.lower()).replace('\\', '/').splitstr('/qscripts/')[1].splitstr('_')[1]
 
@@ -878,13 +731,12 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 		Path.created
 		self.window.setWindowTitle(
-			'%(name)s: %(file)s (%(rows)s shots) - %(date)s - qCut %(version)s (%(status)s, %(where)s)' \
+			'%(name)s: %(file)s (%(rows)s shots) - %(date)s - qCut %(version)s, %(where)s' \
 			% {'name': 'qCut',
 			   'file':filePath.name,
 			   'rows': rows,
 			   'date': date,
 			   'version': _init.__version__,
-			   'status': _init.__status__,
 			   'where': where
 			   })
 
@@ -923,26 +775,11 @@ class RvBox(object):
 		self.SHOTS = shots
 		self._audio = audio
 
-##	def getShots(self):
-##		shotlist = []
-##		for s in self.SHOTS:
-##			shotlist.append({
-##				'cut_in': s['cut_in'],
-##				'cut_out': s['cut_out'],
-##				'imseq': s['imseq'],
-##			    'name': s['name']})
-##			#shotlist[-1]['cut_out'] = shotlist[-1]['cut_in'] + 5
-##		return shotlist
 
-##	def getAudio(self):
-##		if self._audio:
-##			return self._audio
-##		return r'N:/solan/edit/audio/sequences/%s.wav' % self._owner.getSeqName()
-
-
-	def play(self, shots=None, audio=None, gaps=0, ___audio_export=False, **kwargs):
+	def play(self, shots=None, audio=None, gaps=0, ___audio_export=False, audioOffset=False, **kwargs):
 		# todo: DONT take shots, audio args - except WHICH items in playlist to play
 		# only set shots, audio in init
+		audioOffset = False
 		shots = shots or self.SHOTS
 		if not shots:
 			qg.QMessageBox.critical(None, 'Error',
@@ -961,68 +798,12 @@ class RvBox(object):
 			INPUT = shots,
 			AUDIO = audio,
 		    gaps = gaps,
+		    audio_only = audioOffset,
 		    **kwargs
 		)
 
 		self._rv.play()
-
-		# doubleclick signal?
 		time.sleep(1)
-		#self._owner.button_play_all.setEnabled(True)
-		#self._owner.button_play_all.setText('Play All')
-
-
-##	def convert(self, shots=None):
-##		shots = shots or self.SHOTS
-##		errors = []
-##		happy = []
-##
-##		self._owner.window.setDisabled(True)
-##		#self.app.processEvents()
-##		#self._owner.dockWidget.setDisabled(True)
-####		progr = self._owner.progressBar = ProgressBarWin()
-####		progr.progressbar.setMinimum(1)
-####		progr.progressbar.setMaximum(len(shots))
-##		import rv
-##
-##		tm = time.time()
-##		for i, s in enumerate(shots):
-##			RV = rv.Rv(
-##			    INPUT = [s],
-##			    AUDIO = self._audio,
-##			    #overlay = {'name': s['name'], 'projectname': 'Solan Animatic 2', 'copyright': 'Qvisten/Maipo'}
-##			)
-##
-##			try: # signal
-##				self._owner.window.setStatusTip('Converting %s of %s: %s' \
-##				                                % (i+1, len(shots), s['name']))
-##			except:
-##				pass
-##
-##			print '\n' + ('-'*80) + '\n'
-##			print 'Converting %s of %s: %s' % (i+1, len(shots), s['name'])
-##			self.app.processEvents()
-##
-##			result = RV.convert('n:/solan/edit/testing/%s_animatic.mov' % s['name'])
-##
-##			if result:
-##				happy.append(RV)
-##			else:
-##				errors.append(RV)
-##
-####		progr.hide()
-##		self._owner.window.setStatusTip('')
-##		self._owner.window.setEnabled(True)
-##		self.app.processEvents()
-##
-##		timestr = round(time.time()-tm, 3)
-##		qg.QMessageBox.information(self._owner.window, 'Export finished',
-##		                           'Exported %s shots in %s' % (len(shots), timestr),
-##				                   qg.QMessageBox.Ok, qg.QMessageBox.Cancel)
-##
-##	def kill(self, x):
-##		import rv
-##		rv.kill(x)
 
 
 def main(projectname='knutsen', demo=0, fps=25, **kwargs):
@@ -1032,5 +813,4 @@ def main(projectname='knutsen', demo=0, fps=25, **kwargs):
 if __name__=='__main__':
 	from qshot.qt.launch import launch
 	launch(CutListGui, projectname='knutsen', dark=True)
-	#main(projectname", demo=False, run=True, sys_exit=True, dark=False)
 

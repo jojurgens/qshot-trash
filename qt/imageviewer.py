@@ -772,7 +772,9 @@ class MainWindow(QtGui.QWidget):
 	"""Sample app to test the :class:`ImageViewer` class."""
 	closed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, images, startAt=0, closeOnEscapePressed=False):
+	def __init__(self, parent, images, startAt=0,
+	             closeOnEscapePressed=False,
+	             launchNewOnDoubleClick=False):
 		""":param QPixmap pixmap: |QPixmap| to display"""
 		self.images = images
 		self.currentImage = startAt
@@ -976,7 +978,7 @@ class MainWindow(QtGui.QWidget):
 ####        print('File "%s" does not exist.' % imageFilename)
 ####        return
 ##
-##    pixmap = QtGui.QPixmap(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/Ida_Lupino_03.jpg")
+##    pixmap = QtGui.QPixmap(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")
 ##    if (not pixmap or
 ##        pixmap.width()==0 or pixmap.height==0):
 ##        print('File "%s" is not an image file that Qt can open.' % imageFilename)
@@ -1014,38 +1016,58 @@ class MainWindow(QtGui.QWidget):
 
 #    sys.exit(app.exec_())
 
-def imageWindow(parent, paths):#, maxWidth, maxHeight):
-##    pixmap = QtGui.QPixmap(path)
-##    if (not pixmap or
-##        pixmap.width()==0 or pixmap.height==0):
-##        print('File "%s" is not an image file that Qt can open.' % path)
-##        return
+##def imageWindow(parent, paths):#, maxWidth, maxHeight):
+####    pixmap = QtGui.QPixmap(path)
+####    if (not pixmap or
+####        pixmap.width()==0 or pixmap.height==0):
+####        print('File "%s" is not an image file that Qt can open.' % path)
+####        return
+##
+##	#QtCore.QSettings.setDefaultFormat(QtCore.QSettings.IniFormat)
+##
+##	mainWin = MainWindow(None, paths)
+##	#mainWin.setWindowTitle(os.path.basename(path))
+##	#mainWin.readSettings()
+##
+####    w, h = pixmap.width(), pixmap.height()
+####    if  w <= maxWidth and h <= maxHeight:
+####        mainWin.resize(w, h)
+####    else:
+####        if w > h:
+####            scaleFactor = w / maxWidth
+####            w = maxWidth
+####            h = h/scaleFactor
+####            print (w, h, scaleFactor)
+####        else:
+####            scaleFactor = h / maxHeight
+####            h = maxHeight
+####            w = w/scaleFactor
+####            print (w, h, scaleFactor)
+####    mainWin.resize(w,h)
+##	#mainWin.show()
+##	#mainWin._imageViewer.fitToWindow()
+##	return mainWin
 
-	#QtCore.QSettings.setDefaultFormat(QtCore.QSettings.IniFormat)
 
-	mainWin = MainWindow(None, paths)
-	#mainWin.setWindowTitle(os.path.basename(path))
-	#mainWin.readSettings()
 
-##    w, h = pixmap.width(), pixmap.height()
-##    if  w <= maxWidth and h <= maxHeight:
-##        mainWin.resize(w, h)
-##    else:
-##        if w > h:
-##            scaleFactor = w / maxWidth
-##            w = maxWidth
-##            h = h/scaleFactor
-##            print (w, h, scaleFactor)
-##        else:
-##            scaleFactor = h / maxHeight
-##            h = maxHeight
-##            w = w/scaleFactor
-##            print (w, h, scaleFactor)
-##    mainWin.resize(w,h)
-	#mainWin.show()
-	#mainWin._imageViewer.fitToWindow()
-	return mainWin
 
+def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+	if not owner.imageViewer:
+		#import qshot.qt.imageviewer as imageviewer
+
+		owner.imageViewer = MainWindow(parent, images, startAt,
+		                                closeOnEscapePressed=closeOnEscapePressed,
+		                                launchNewOnDoubleClick=launchNewOnDoubleClick)
+		owner.imageViewer.show()
+	else:
+		#self.imageViewer.jumpTo(startAt)
+		owner.imageViewer.images = images
+		owner.imageViewer.startAt = startAt
+		owner.imageViewer.jumpTo(startAt)
+		owner.imageViewer.raise_()
+		owner.imageViewer._imageViewer.fitToWindow(force=True)
+		owner.imageViewer.show()
+	return owner.imageViewer
 
 
 if __name__ == '__main__':

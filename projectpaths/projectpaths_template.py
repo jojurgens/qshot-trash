@@ -28,6 +28,7 @@ def get_root(unc=False):
 	    'rulletrappen':   Path(DRIVE+'rulletrappen'),
 	    'knutsen':        Path(DRIVE+'knutsen'),
 	    'solan2':         Path(DRIVE+'solan2'),
+	    'solan2_animatic2':         Path(DRIVE+'solan2_animatic2'),
 	}
 
 	# server specific hack
@@ -130,9 +131,12 @@ tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequen
 
 # block and anim blasts are saved to the same place, so anim will eventually overwrite all blocks
 # sync pp2
-tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_anim']     = tpl['image_sequence_block']
-tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
+for step in ('animatic','layout','block','anim'):
+	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
+	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
+##tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
+##tpl['image_sequence_anim']     = tpl['image_sequence_block']
+##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
 tpl['image_sequence_light']    = Entry('self.shotdir / output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
@@ -142,7 +146,8 @@ tpl['playblast_temp']          = Entry('self.editorial / playblast_temp / SHOT_S
 
 tpl['movie_sequence'] = Entry('self.editorial / sequences / SEQ / SEQ_STEP.[movie_format]', ('sequence', 'editorial'))
 tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots', ('shot', 'editorial'))
-tpl['movie_shot']     = Entry('self.movie_shotdir / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
+# BUG: Goddamn skullfucking version argument isnt passed, and this shit goes all the way through GetImageSequence
+tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
 
 
 # ------------------------------------------------------------------------------

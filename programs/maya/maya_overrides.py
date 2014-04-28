@@ -1,8 +1,9 @@
 import sys
 import __main__
 import os
+from qshot import Path
 """
-sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0')
+sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
 import qshot.programs.maya.maya_overrides as maya_overrides
 maya_overrides.performFileDropAction()
 """
@@ -20,6 +21,7 @@ else:
 
 	p = FakePymel()
 	p.mel = FakePymel()
+
 
 def performFileDropAction():
 	"""Override drops from file system
@@ -40,7 +42,7 @@ def performFileDropAction():
 		print ("ReceivedDrop: "+$theFile);
 	    python("import qshot.programs.maya.maya_overrides as maya_overrides");
 	    python("reload(maya_overrides)");
-	    int $dropHack = python("maya_overrides.qshotDrop(\"" + $theFile + "\")");
+	    int $dropHack = python("qshotDrop(\"" + $theFile + "\")");
 	    if ($dropHack){
 		    return 0;
 		}
@@ -60,8 +62,239 @@ def performFileDropAction():
 	__main__.qshotDrop = qshotDrop
 
 
+"""
+file -r -type "mayaBinary" -gl -loadReferenceDepth "all"
+-mergeNamespacesOnClash false -namespace "amanda" -options "v=0"
+"N:/knutsen/asset/char/amanda/amanda.mb";
+"""
+
+
+def get_assetpath(self): 	# same as task.scratch
+
+	import qshot.projectpaths.assetpath as assetpath
+	reload(assetpath)
+	assetdirs = []
+
+	if len(self.selected) > 1:
+		QtGui.QMessageBox.critical(self, 'Please only select only one row')
+		return None, None, None, None
+
+	asset = self.first.sourcedata
+	if asset['entity_type']=='Task':
+		from qshot.sql.model import Asset
+		asset = Asset.find_one(Asset.id==asset['asset_id'])
+		asset = asset.extract()
+		task = self.first.sourcedata
+		step = task['step']
+	else:
+		task = self.first.celldata.value
+		if 'step' in self.first.columnConfig:
+			step = self.first.columnConfig.step
+		else:
+			step = None # when loading from none-task cells
+
+
+	# -------------------------
+	if step=='proxy':
+		step = 'model'
+	if step=='sim':
+		step = 'rig'
+
+	fifi = assetpath.assetdir(asset['project_id'], asset['id'], step)
+	return asset, task, step, fifi
+
+def none_task_file_operations(self):
+	import qshot.qt.icons as qicons
+	import qshot.qt.qthelpers as qth
+	qth.makeAction(self,
+	               'Open Asset Folder',
+	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
+	               icon = qicons.filetypes.folder)
+	if 'maya' in sys.executable.lower():
+		qth.makeAction(self,
+			           'Create Reference',
+			           lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
+			           icon = qicons.filetypes.mb)
+
+def file_operations_menu(self, parent_menu=None):
+	import qshot.qt.qthelpers as qth
+	import qshot.qt.icons as qicons
+
+	parent_menu = parent_menu or self
+
+	def create_files(slef):
+		import qshot.entities.task.page.scratch as task_scratch
+		reload(task_scratch)
+		task_scratch.create_shitbang(self.parent(), self.selected)
+
+	is_maya = 'maya' in sys.executable.lower()
+	if self.first.sourcedata['entity_type']=='Task':
+		task = self.first.sourcedata
+		step = task['step']
+	else:
+		task = self.first.celldata.value
+		step = self.first.columnConfig.step
+
+	if not task or not task.get('asset_id'):
+		return
+
+	if task['projectname']!='knutsen':
+		return
+
+	if step=='proxy':
+		step = 'model'
+	if step=='sim':
+		step = 'rig'
+
+	if step not in ('design', 'texture', 'setdress'):
+		qth.makeAction(parent_menu,
+                   'Open %s master' % step.capitalize(),
+                   lambda *x: explorer_loadCommand_fromEntityPage(self, 'open'),
+                   icon = [qicons.apps.maya, qicons.filetypes.ma][is_maya])
+
+		if is_maya:
+			qth.makeAction(parent_menu,
+				       'Create Reference',
+				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
+				       icon = qicons.filetypes.mb)
+			qth.makeAction(parent_menu,
+				       'Open master in new Maya',
+				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'launch'),
+				       icon = qicons.apps.maya)
+			self.addSeparator()
+
+	qth.makeAction(parent_menu,
+	               'Open %s Folder' % step.capitalize(),
+	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
+	               icon = qicons.filetypes.folder)
+
+	qth.makeAction(parent_menu,
+               'Create Files && Folders',
+               lambda *x: create_files(self),
+               icon = qicons.filetypes.folder)
+
+
+def explorer_loadCommand_fromEntityPage(self, operation):
+	from qshot.qt import QtGui
+
+	asset, task, step, fifi = get_assetpath(self)
+	print 'explorer_loadCommand_fromEntityPage', operation
+
+	if operation == 'open':
+		masterfile = fifi.master()
+		if not masterfile.exists():
+			QtGui.QMessageBox.critical(self.parent(), 'Error',
+			        "The default master file - %s - could not be found"%masterfile,
+			        QtGui.QMessageBox.Ok)
+		else:
+
+##			QtGui.QMessageBox.information(self.parent(), 'Fuck Yeah',
+##			                              masterfile,
+##			                              QtGui.QMessageBox.Ok)
+
+			if 'maya' in sys.executable.lower():
+				explorer_load('open', [masterfile])
+			else:
+				explorer_load('launch', [masterfile])
+
+	elif operation == 'reference':
+		publishfile = fifi.published()
+		if not publishfile.exists():
+			QtGui.QMessageBox.critical(self.parent(), 'Error',
+			            "The default published file - %s - could not be found",
+			            QtGui.QMessageBox.Ok)
+		else:
+##			QtGui.QMessageBox.information(self.parent(),
+##			                              'Fuck Yeah', publishfile,
+##			                              QtGui.QMessageBox.Ok)
+			explorer_load('reference', [publishfile])
+
+	elif operation == 'open_folder':
+		if Path(fifi, 'dev').exists():
+			Path(fifi, 'dev').startfile()
+		elif fifi.exists():
+			fifi.startfile()
+		else:
+			QtGui.QMessageBox.critical(self.parent(),
+			                           'Error', 'No folder found',
+			                           QtGui.QMessageBox.Ok)
+
+
+def explorer_loadCommand(self, fnames):
+	from qshot import Path
+
+	if fnames[0].endswith('.mb'):
+		from qshot.qt import QtGui
+		question = QtGui.QMessageBox.question(self,
+                        'Load Maya File',
+				        'Maya MB files should never be altered. Do you want to reference it into the current scene?',
+                        QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+                        QtGui.QMessageBox.Yes)
+		if question==QtGui.QMessageBox.Yes:
+			explorer_load('reference', fnames)
+		else:
+			print 'Suit yourself'
+			explorer_load('open', fnames)
+		return True
+
+	elif fnames[0].endswith('.ma'):
+		explorer_load('open', fnames)
+		return True
+
+	elif Path(fnames[0]).filetype == 'image':
+		explorer_load('texPlane', fnames)
+		return True
+
+
+# file -import -type "OBJ" -rdn -mergeNamespacesOnClash false -rpr "amanda_model" -options "mo=1"  -pr -loadReferenceDepth "all" "N:/knutsen/asset/char/amanda/model/amanda_model.obj";
+
+def explorer_load(operation, files):
+	print "explorer_load('%s', %s)" % (operation, files)
+	for path in [files[0]]:
+		path = Path(path)
+		if path.filetype == 'image':
+			import apps.maya.tools.texPlate as texPlate
+			reload(texPlate)
+			texPlate.create(str(path))
+			texPlate.TexPlate()
+
+		elif operation=='launch':
+				os.startfile(path)
+
+		else:
+			fileType = path.ext.lower()[1:]
+			fileType = ('mayaBinary','mayaAscii')[fileType=='ma']
+			loadReferenceDepth = 'all'
+			mergeNamespacesOnClash = 'false'
+			namespace = path.stem
+			options = "v=0"
+
+			if operation == 'reference':
+				command = ('file -r -type "{fileType}" -gl '
+					       '-loadReferenceDepth "{loadReferenceDepth}" '
+					       '-mergeNamespacesOnClash false '
+					       '-namespace "{namespace}" '
+					       '-options "{options}" '
+					       '"{path}"').format(**locals())
+			else:
+				import qshot.programs.maya.scene as scene
+				save = scene.savePrompt()
+				if save==0:
+					return
+				command = ('file -f '
+				           '-options "{options}" '
+				           '-typ "{fileType}" '
+				           '-o "{path}"').format(**locals())
+
+			p.mel.eval(command)
+			print '-' * 80
+			print 'qShot referenced %s' % path
+			print command
+			print '-' * 80
+
+exporer_load = explorer_load
+
 def qshotDrop(mimedata):
-	import apps.maya.scene.scene as scene
 	print 'DROP BUNNY'
 	errors = []
 	if mimedata.lower().split('.')[-1] in ('jpg','jpeg','png','iff','tif','tiff'):
@@ -98,13 +331,14 @@ def qshotDrop(mimedata):
 						                 '-namespace "{namespace}"'
 						                 '-options "{options}"'
 						                 '"{path}"').format(**entry))
-						#"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/_kube.ma";
+						#"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
 						#prinxt "p.createReference('{path}', namespace={namespace}')".format(**entry)
 						#p.createReference(entry['path'], namespace=entry['namespace'])
 
 					elif operation == 'open':
 						#entry['forced'] = ['', '-f']['forced' in args]
 						if 'forced' not in args:
+							import apps.maya.scene.scene as scene
 							save = scene.savePrompt()
 							if save==0:
 								return
@@ -112,11 +346,11 @@ def qshotDrop(mimedata):
 						commands.append(('file -f -options "{options}" '
 						                 '-typ "{fileType}" -o "{path}"').format(**entry))
 
-##						# "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/_kube.ma";
-##						#addRecentFile("C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/_kube.ma", "mayaAscii");
+##						# "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
+##						#addRecentFile("C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma", "mayaAscii");
 ##						1
 ##					else:
-##						file -import -type "mayaAscii" -ra true -rdn -mergeNamespacesOnClash false -namespace "_kube" -options "v=0"  -pr -loadReferenceDepth "all" "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/_kube.ma";
+##						file -import -type "mayaAscii" -ra true -rdn -mergeNamespacesOnClash false -namespace "_kube" -options "v=0"  -pr -loadReferenceDepth "all" "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
 
 			print '-'*80
 			print '\n'.join(commands)

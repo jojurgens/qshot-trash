@@ -25,13 +25,19 @@ def expand_shotname(text):
 def text_search(self, entity_type, text):
 	q = self.query
 	text = text.replace('*', '%').replace(' ', '%')
+
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
 			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
-		elif len(text) < 3:
-			q = q.filter(m.Asset.code.like('{0}%'.format(text)))
 		else:
-			q = q.filter(m.Asset.code.like('%{0}%'.format(text)))
+			if len(text) < 3:
+				text = text+'%'
+			else:
+				text = '%'+text+'%'
+
+			q = q.filter(m.or_(
+			    m.Asset.code.like(text),
+			    m.Asset.description.like(text)))
 
 	elif entity_type=='Task':
 		# ADDED AFTER API!!!
@@ -46,7 +52,16 @@ def text_search(self, entity_type, text):
 		text = expand_shotname(text)
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
-		q = q.filter(m.Shot.code.like(text))
+
+		#if text.startswith('f:') or text.startswith('frames:'):
+
+		# print 'TEXT SEARCH', text, (m.Shot.code.like(text))
+		q = q.filter(m.or_(
+		    m.Shot.code.like(text),
+		    m.Shot.title.like(text),
+		    m.Shot.description.like(text),
+		    m.Shot.location.like(text),
+		    m.Shot.time_of_day.like(text)))
 
 
 	elif entity_type=='Version':
