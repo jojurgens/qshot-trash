@@ -4,7 +4,7 @@ from qshot.api import *
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.2'
-__version__ = '2.2'
+__version__ = '2.2.1'
 __version_code__ = '2020' # decrepate
 __version_letter__ = '2.2'
 __version_string__ = '%s' % __version__
