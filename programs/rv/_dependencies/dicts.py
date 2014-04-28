@@ -295,7 +295,7 @@ class sdict(object):
 ##		TODO: Decrepate? Just use self.values()[0]'''
 ##		#if not self.__dict__:
 ##		#	return None
-##		prinxt 'WARNING: sdict.first will be decrepated. Use sdict().values()[0]'
+##		print 'WARNING: sdict.first will be decrepated. Use sdict().values()[0]'
 ##		keys = sorted(self.__dict__.keys())
 ##		if not keys:
 ##			return None
@@ -306,7 +306,7 @@ class sdict(object):
 ##		'''Last item in dict (alphabetically). Note the spelling.
 ##
 ##		TODO: Decrepate? Just use self.values()[-1]'''
-##		prinxt 'WARNING: sdict.last will be decrepated. Use sdict().values()[-1]'
+##		print 'WARNING: sdict.last will be decrepated. Use sdict().values()[-1]'
 ##		return self.__dict__[sorted(self.__dict__.keys())[-1]]
 ##	last = last_
 
@@ -329,13 +329,13 @@ class sdict(object):
 ##			if errors=='ignore':
 ##				return DictError(message)
 ##			elif errors=='warn':
-##				prinxt message
+##				print message
 ##				return DictError(message)
 ##			else:
 ##				raise DictError(message)
 ##
 ##	def printKeys(self):
-##		prinxt '\n'.join(self.keys())
+##		print '\n'.join(self.keys())
 
 	#---------------------------------------------------------------------------
 

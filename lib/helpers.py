@@ -11,7 +11,7 @@ import os, sys, time
 ##	def wrapper(*args, **kw):
 ##		name = args[0].__class__.__name__ + '.' + func.func_name
 ##
-##		prinxt name+'() is decrepated.'
+##		print name+'() is decrepated.'
 ##
 ##		res = func(*args, **kw)
 ##		return res
@@ -21,7 +21,7 @@ import os, sys, time
 ##	'''Decorator to print warnings when method hasn't been implemented. Returns None.'''
 ##	def wrapper(*args, **kw):
 ##		name = args[0].__class__.__name__ + '.' + func.func_name
-##		prinxt name+'() has not been implemented yet.'
+##		print name+'() has not been implemented yet.'
 ##		return None
 ##	return wrapper
 
@@ -97,8 +97,8 @@ def numsort( l ):
 	return sorted(l, key = alphanum_key)
 
 ##data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-##prinxt sorted(data)
-##prinxt numsort(data)
+##print sorted(data)
+##print numsort(data)
 
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
@@ -194,20 +194,6 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 ##assert str_safe(u'Elkjøp').lower() == 'elkjop'
 ##assert str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
 
-def unicode_hack(text, replace='#'):
-	try:
-		#text = str(text)
-		return unicode(text)
-	except:
-		textx = []
-		for x in text:
-			try:
-				textx.append(str(x))
-			except:
-				textx.append(replace)
-		text = u''.join(textx)
-	return text
-
 
 def plural(value, word, plural=None):
 	'''Prints number of something. Singular if just 1, plural if more.
@@ -254,18 +240,18 @@ def str_plural(word):
 	return '%ss' % word
 
 
-##def __make_kwargs(argDict, ignore=None):# decrepated
-##	kwargs = {}
-##	ignore = ignore and ignore or []
-##	for k, v in argDict.copy().iteritems():
-##		if k=='self' or k=='tm' or k in ignore:
-##			continue
-##		elif k=='kw' or k=='kwargs':
-##			for kk, ww in v.iteritems():
-##				kwargs[kk] = ww
-##		else:
-##			kwargs[k]=v
-##	return kwargs
+def __make_kwargs(argDict, ignore=None):# decrepated
+	kwargs = {}
+	ignore = ignore and ignore or []
+	for k, v in argDict.copy().iteritems():
+		if k=='self' or k=='tm' or k in ignore:
+			continue
+		elif k=='kw' or k=='kwargs':
+			for kk, ww in v.iteritems():
+				kwargs[kk] = ww
+		else:
+			kwargs[k]=v
+	return kwargs
 
 
 class TimeFloat(float):
@@ -354,9 +340,9 @@ class TimeFloat(float):
 
 def time_ago(when, suffix='ago', shitFuck_on_one=True):
 	"""
-	Get a datetime object or an Epoch timestamp and return a
-	pretty string like *'an hour ago', 'Yesterday', '3 months ago',
-	'just now'*, etc
+	Get a datetime object or a int() Epoch timestamp and return a
+	pretty string like 'an hour ago', 'Yesterday', '3 months ago',
+	'just now', etc
 
 	Adapted from http://stackoverflow.com/questions/1551382/python-user-friendly-time-format
 	"""
@@ -429,23 +415,19 @@ def time_pretty(delta, shortnames=False, h=True, m=True, s=True):
 
 	if days:
 		if h:
-			text = '%s %s, %s %s' % (days, str_days, hours, str_hours)
+			return '%s %s, %s %s' % (days, str_days, hours, str_hours)
 		else:
-			text = '%s %s' % (days, str_days)
+			return '%s %s' % (days, str_days)
 	elif hours:
 		if m:
-			text = '%s %s, %s %s' % (hours, str_hours, minutes, str_minutes)
+			return '%s %s, %s %s' % (hours, str_hours, minutes, str_minutes)
 		else:
-			text = '%s %s' % (hours, str_hours)
+			return '%s %s' % (hours, str_hours)
 	else:
 		if s:
-			text = '%s %s, %s %s' % (minutes, str_minutes, seconds, str_seconds)
+			return '%s %s, %s %s' % (minutes, str_minutes, seconds, str_seconds)
 		else:
-			text = '%s %s' % (minutes, str_minutes)
-	if shortnames:
-		text = text.replace(' d','d').replace(' h','h').replace(' m','m').replace(' s','s')
-
-	return text
+			return '%s %s' % (minutes, str_minutes)
 
 
 def date_pretty(date):
@@ -466,7 +448,8 @@ print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 
 def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	'''
-	Convert a float representing seconds to string. ::
+	Convert a float representing seconds to string.
+	For example ``'1 hr, 2 min, 3 sec'`` or ``'01:02:03'``. ::
 
 	  >>> sec2str(5000)
 	  '1 hours, 23 minutes, 20 seconds'
@@ -474,8 +457,6 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	  '1 hr, 23 min, 20 sec'
 	  >>> sec2str(5000, pretty=False)
 	  '01:23:20'
-	'''
-	'''
 
 	This is the same as: ::
 
@@ -500,7 +481,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
 	if t<0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#prinxt t
+	#print t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
 	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
 	h,m,s,ms = [int(v) for v in vals]
@@ -540,9 +521,8 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 
 	return text
 
-
-##prinxt sec2str(1324.0 / 24, shortname=True, decimals=1)
-##prinxt sec2str(11324.0 / 24, shortname=True, decimals=1)
+##print sec2str(1324.0 / 24, shortname=True, decimals=1)
+##print sec2str(11324.0 / 24, shortname=True, decimals=1)
 
 ################################################################################
 
@@ -550,8 +530,9 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 
 def wordwrap(text, width):
 	"""
-	A word-wrap function that preserves existing line breaks and most spaces in
-	the text. Expects that existing line breaks are posix newlines (\n).
+	A word-wrap function that preserves existing line breaks
+	and most spaces in the text. Expects that existing line
+	breaks are posix newlines (\n).
 
 	http://code.activestate.com/recipes/148061/
 	"""
@@ -563,124 +544,6 @@ def wordwrap(text, width):
 		           word),
 		          text.split(' ')
 		          )
-
-
-def assert_raises(exception, function, *args, **kw):
-	"""Assert that calling ``function`` with given arguments results in the
-	expected Exception and (optionally) error message. ::
-
-		def do_something(arg1, args2=2):
-			raise RuntimeError('Total Fail')
-
-		def do_something2():
-			return
-
-		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-		# result: True
-
-		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-		# Result:
-		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-		assert_raises(RuntimeError, do_something2)
-		# Result:
-		# AssertionError: Expected RuntimeError; got TypeError
-	"""
-	error_message = kw.pop('error_message', '')
-	def assert_message(err):
-		if error_message and err.args[0] != error_message:
-			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-			                     % (err.args[0], error_message))
-
-	if isinstance(exception, basestring):
-		# We may pass the name of the exception we want, as isinstance may not
-		# agree with us because of import paths etc
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if err.__class__.__name__ == exception:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
-				return True
-			else:
-				raise AssertionError("Expected %s; caught %s" \
-				                     % (exception, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-	else:
-		try:
-			function(*args, **kw)
-		except exception as err:
-			# got the expected exception, now test that the error message is correct
-			assert_message(err)
-			return True
-		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-			                     % (exception.__name__, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-
-
-
-def days_in_month(year=None, month=None, offset=0):
-	'''Returns tuple of first and last day in given month. Offsets may be
-	applied as number of months. This takes into account 30/31 days per month
-	and leap years. ::
-
-	   get_days_in_month(2014, 1)
-	   (1, 31)
-	   get_days_in_month(2014, 1, -1)
-	   (1, 31)
-	   get_days_in_month(2014, 1, 1)
-	   (1, 28)
-	'''
-	from datetime import date, timedelta
-
-	year = year or date.today().year
-	month = month or date.today().month
-	start_date = date(year, month, 1)
-
-	#from datetime import date
-	if offset != 0:
-		from dateutil.relativedelta import relativedelta
-		offset_date = start_date + relativedelta(months=offset)
-	else:
-		offset_date = start_date
-
-	# http://www.gossamer-threads.com/lists/python/python/712101#712101
-	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-
-	def _leap(y):
-		if y % 4: return 0
-		if y % 100: return 1
-		if y % 400: return 0
-		return 1
-
-	if offset_date.month==2:
-		last_day = 28 + _leap(offset_date.year)
-	else:
-		last_day = days_in_months[offset_date.month]
-
-	return (1, last_day)
-
-
-def days_in_week(year=None, week=None, offset=0):
-	'''Returns the first and last date in week. Use ``offset`` to get week
-	relative to the current one. Default is current week.'''
-	from datetime import date, timedelta
-
-	def get_week_days(year, week):
-		d = date(year,1,1)
-		if(d.weekday()>3):
-			d = d+timedelta(7-d.weekday())
-		else:
-			d = d - timedelta(d.weekday())
-		dlt = timedelta(days = (week-1)*7)
-		days = [d + dlt]
-		return d + dlt,  d + dlt + timedelta(days=6)
-
-	year = year or date.today().isocalendar()[0]
-	week = week or date.today().isocalendar()[1]
-	return get_week_days(year, week+offset)
 
 
 if __name__=='__main__':

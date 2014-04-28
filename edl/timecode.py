@@ -326,7 +326,7 @@ def time_pretty(duration):
 
 	if isinstance(duration, Decimal):
 		duration = f2t(int(duration))
-	elif isinstance(duration, (int,long)):
+	elif isinstance(duration, int):
 		duration = f2t(duration)
 	h, m, s, f = map(int, duration.split(':'))
 

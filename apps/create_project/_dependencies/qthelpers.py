@@ -1,5 +1,5 @@
 try:
-	from qshot.qt import QtCore, QtGui
+	from PyQt4 import QtCore, QtGui
 except:
 	from PySide import QtCore, QtGui
 

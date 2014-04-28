@@ -1,0 +1,24 @@
+Make sure you read this carefully:
+
+The template text files contain the default paths to the various production folders, as well as some extra code that tells qBrain where to locate different types of files.
+
+The folder type appears at the beginning of each line, followed by at least one space (not tab!). You are free to edit the folder paths and names as you want to, but make sure the folder type codes appear in the correct place.
+
+Folders that are supposed to be subversioned must have a * after their name.
+
+############################# don't delete this line ##########################
+
+animatic      PROJECT/animatic
+asset         PROJECT/asset*
+audio         PROJECT/audio             
+client_from   PROJECT/client_from
+client_to     PROJECT/client_to
+              PROJECT/documents
+element       PROJECT/element
+footage       PROJECT/footage*
+online        PROJECT/online
+              PROJECT/pitch
+preproduction PROJECT/preproduction
+              PROJECT/promotion_presentation
+storyboard    PROJECT/storyboard
+transfer      PROJECT/transfer

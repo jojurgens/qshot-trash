@@ -29,17 +29,12 @@ SCM_INFOS = {
              }
 
 
-##def get_scm_infos(path):
-##    """Return SCM infos if path is a supported SCM repository"""
-##    for dirname, infos in SCM_INFOS.iteritems():
-##        scm_path = osp.join(path, dirname)
-##        if osp.isdir(scm_path):
-##            return infos
-
 def get_scm_infos(path):
     """Return SCM infos if path is a supported SCM repository"""
-    if osp.isdir(path+'/.svn'):
-        return True
+    for dirname, infos in SCM_INFOS.iteritems():
+        scm_path = osp.join(path, dirname)
+        if osp.isdir(scm_path):
+            return infos
 
 
 def get_scm_root(path):

@@ -111,7 +111,7 @@ def restore_keyevent(event):
 
 def create_action(parent, text, shortcut=None, icon=None, tip=None,
                   toggled=None, triggered=None, data=None, menurole=None,
-                  context=Qt.WindowShortcut, enabled=True):
+                  context=Qt.WindowShortcut):
     """Create a QAction"""
     action = QAction(text, parent)
     if triggered is not None:
@@ -136,7 +136,6 @@ def create_action(parent, text, shortcut=None, icon=None, tip=None,
     # (this will avoid calling shortcuts from another dockwidget
     #  since the context thing doesn't work quite well with these widgets)
     action.setShortcutContext(context)
-    action.setEnabled(enabled)
     return action
 
 

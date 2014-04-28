@@ -8,10 +8,6 @@ from qshot.qt import QtCore, QtGui
 from darkscheme import DarkScheme, applyScheme
 
 MOVE_WINDOW = False
-DEFAULT_STYLE = 'Plastique'
-import qshot.config
-if qshot.config.SCHEME=='motif':
-	DEFAULT_STYLE = 'motif'
 
 '''
 todo:
@@ -50,7 +46,7 @@ class MainWindow(object):
 		         **swallow):
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
 		if 'maya' in sys.executable:
-			#prinxt 'WINDOW', locals()
+			#print 'WINDOW', locals()
 			splashScreen = None #
 			# maya doing something silly here
 ##			WINDOW {'PASS_WINDOW': True,
@@ -105,7 +101,7 @@ class MainWindow(object):
 		# Call the setupUi method. By default, this is in the automatically
 		# generated Ui_MainWindow class, but the user may override this in the
 		# window's subclass
-		#tm = time.time()#_prinxtime('init UI', tm)
+		#tm = time.time()#_printTime('init UI', tm)
 		if hasattr(self, 'setupUi'):
 			if hasattr(self, 'window') and not isinstance(self, Qg.QWidget):
 				self.setupUi(self.window)
@@ -127,7 +123,7 @@ class MainWindow(object):
 ####			 '''
 ####			pass
 ##
-##		#tm = _prinxtime('initUI done', tm)
+##		#tm = _printTime('initUI done', tm)
 ##		self.window.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 ##		self.window.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 ##		self.window.setStyleSheet('border: 20px; border-radius 20px;')
@@ -177,7 +173,7 @@ class MainWindow(object):
 				self.showWindow()
 			except:
 				self.show()
-			#tm = _prinxtime('show window', tm)
+			#tm = _printTime('show window', tm)
 
 
 #	def keyPressEvent(self, e):
@@ -212,7 +208,7 @@ class MainWindow(object):
 			self.splashScreen.finish(self.window)
 
 		if self.window.isVisible():
-			#prinxt ('Window is already visible')
+			#print ('Window is already visible')
 			return
 
 		self.setupUi_after()
@@ -507,6 +503,7 @@ class Dialog(QtGui.QDialog):
 
 		if title:
 			try:
+				self.setSizeGripEnabled
 				self.setCaption(title)
 			except:
 				pass
@@ -792,7 +789,7 @@ class DarkScheme():
 		         spread = 1,
 		         highlight_orange = False,
 		         highlight_blue = True,
-	             style = DEFAULT_STYLE,
+	             style = 'Plastique',
 	             **kwargs):
 
 ##		if highlight_orange:
@@ -998,27 +995,10 @@ def _showWidget(widget=None, parent=None):
 		parent.show()
 
 
-def getMayaWindow():
-	# PySide
-	import pymel.all as p
-	import maya.OpenMayaUI as apiUI
-
-	if p.mel.getApplicationVersionAsFloat() >= 2014:
-		# pyside
-		import shiboken
-		ptr = apiUI.MQtUtil.mainWindow()
-		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-	else:
-		# pyqt
-		import sip
-		mainWindow = apiUI.MQtUtil.mainWindow()
-		return sip.wrapinstance(long(mainWindow), Qc.QObject)
-
 
 def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
            child=None, sysexit=True,  *args, **kwargs):
-	#prinxt __file__, 'launch', locals()
+	#print __file__, 'launch', locals()
 	if isinstance(thing, Qg.QWidget):
 		widget = thing
 		class_ = None
@@ -1029,7 +1009,16 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 
 	if 'maya' in sys.executable.lower():
-		parent = getMayaWindow()
+		def mayaWindow():
+			import maya.OpenMayaUI as mui
+			import sip
+			#global app
+			#global form
+			#global qApp
+			mainWindow = mui.MQtUtil.mainWindow()
+			return sip.wrapinstance(long(mainWindow), Qc.QObject)
+
+		parent = mayaWindow()
 		widget = class_(parent, *args, **kwargs)
 		widget.app = None
 		if show:
@@ -1048,14 +1037,13 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 		app = qApplication(app) # create app if doesnt exist, or use instance
 		app.dark = dark # hack
 		app.DARK_SCHEME = dark # hack
-		app.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work
 
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
 		#else:
 
 		if dark or plastique:
-			app.setStyle(DEFAULT_STYLE)
+			app.setStyle('Plastique')
 
 		if dark:
 			widget.colorScheme = applyScheme(widget, dark, style='')
@@ -1136,14 +1124,14 @@ class OnlineHelp(Qc.QObject):
 			self.add_button(buttonBox)
 		else:
 			self.button = button
-			self.button.clicked[bool].connect(self.global_help)
+			self.button.clicked.connect(self.global_help)
 
 		if contextHelp:
 			self.parent.installEventFilter(self)
 
 	def add_button(self, buttonBox):
 		self.button = Qg.QPushButton("Help", self.parent)
-		self.button.clicked[bool].connect(self.global_help)
+		self.button.clicked.connect(self.global_help)
 		buttonBox.addButton(self.button, Qg.QDialogButtonBox.HelpRole)
 
 	def global_help(self):
@@ -1216,7 +1204,7 @@ class _Demo(MainWindow):
 		button = Qg.QPushButton(self.centralwidget)
 		button.setText(name)
 		if callback:
-			button.clicked[bool].connect(callback)
+			button.clicked.connect(callback)
 		self.mainLayout.addWidget(button)
 		return button
 

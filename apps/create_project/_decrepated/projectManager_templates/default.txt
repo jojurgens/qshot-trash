@@ -1,0 +1,12 @@
+PRODUCT/documents
+PRODUCT/promotion_presentation
+PRODUCT/pitch
+PRODUCT/PROJECT/animatic
+PRODUCT/PROJECT/asset
+PRODUCT/PROJECT/audio
+PRODUCT/PROJECT/footage
+PRODUCT/PROJECT/online
+PRODUCT/PROJECT/element
+PROJECT/preproduction
+PROJECT/storyboard
+PRODUCT/PROJECT/transfer

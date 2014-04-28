@@ -2,38 +2,49 @@
 
 import os, sys, time
 
+# modify sys.path for this Python session, so that this version of qshot will load
+if os.name=='posix':
+	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/')
+	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/')
+	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qpath/')
+	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qshot/qshot_1_5_3/')
+else:
+	here = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+	for i, p in enumerate(sys.path):
+		if 'qshot' in p and p!=here:
+			sys.path[i] = here
+			break
+	if not any(['qshot' in x for x in sys.path]):
+		sys.path.append(here)
+
+# ------------------------------------------------------------------------------
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.lib.helpers as h
 import qshot
 import qshot.loggers as logger
-import qshot.qt.window as qtwindow
+import qshot.qgrid._dependencies.window3 as qtwindow
 import qshot.qt.icons as qicons
 import qshot.gui.ui.create_user_ui as create_user_ui
-import qshot.gui.ui.create_asset_ui as create_asset_ui
-import qshot.gui.ui.create_thing_ui as create_thing_ui
-
 import qshot.config as CONFIG
 
+reload(qtwindow)
 
 class CreateEntity(qtwindow.MainWindow):
 	entity_type = None
-
-	# The Qt Designer file to use
 	ui_file = None
 
 	before_save = QtCore.pyqtSignal()
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
 
-	def __new__(cls, parent, project=None):
-		# dont remeber why we're using __new__
-		cls._version_number = qshot.__version__
+	def __new__(cls, parent):
+		cls._version_number = qshot.__version_number__
 		cls._app_id = ('qScripts','CreateUser_%s%s' \
 			       % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 		cls.name = 'Create ' + cls.entity_type
 
-		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
+		#windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
 
 		logname = 'qgui.create_entities.Create' + cls.entity_type
 		cls.__debug = qshot.loggers.register_logger(logname).debug
@@ -41,31 +52,25 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return qtwindow.MainWindow.__new__(cls)
 
-	def __init__(self, parent, project=None):
-		super(CreateEntity, self).__init__(parent)
-		self.project = project
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
-		self.DICT = self.__dict__
 		self.gui = self.ui_file.Ui_MainWindow()
 		self.gui.setupUi(self)
-		if hasattr(self.gui, 'testButton'):
-			self.gui.testButton.hide()
+		self._test_sql_connection()
 
 
 	def initSlots(self):
-		self.gui.saveButton.clicked[bool].connect(self.save)
-		self.gui.clearButton.clicked[bool].connect(self.clear)
-		if hasattr(self.gui, 'testButton'):
-			self.gui.testButton.clicked[bool].connect(self.test)
+		self.gui.saveButton.clicked.connect(self.save)
+		self.gui.clearButton.clicked.connect(self.clear)
+		self.gui.testButton.clicked.connect(self.test)
 
-		hotkey_actions = [
-##		    ('Ctrl+S', lambda x: self.save()),
-##		    ('Ctrl+T', lambda x: self.test()),
-##		    ('Ctrl+Backspace', lambda x: self.clear()),
-		    ('Escape', lambda x: self.close()),
-		]
+		hotkey_actions = (
+		    ('Ctrl+S', lambda x: self.save()),
+		    ('Ctrl+T', lambda x: self.test()),
+		    ('Ctrl+Backspace', lambda x: self.clear()),
+		    ('Escape', lambda x: self.close())
+		)
 
 		# hotkey actions
 		for hotkey, callback in hotkey_actions:
@@ -86,8 +91,6 @@ class CreateEntity(qtwindow.MainWindow):
 		for k, v in vars(self.gui).items():
 			if k.startswith('field'):
 				fields[k.replace('field_','')] = v
-			elif k.startswith('f_'):
-				fields[k.replace('f_','')] = v
 		return fields
 
 
@@ -175,21 +178,17 @@ class CreateEntity(qtwindow.MainWindow):
 		self.before_save.emit()
 
 		values = self.get_values()
-		entities = self._create_entities(**values)
+		entity = self._create_entity(**values)
 
-		if entities:
-			self.after_save.emit(entities)
-			if hasattr(self.gui, 'db_id'):
-				self.gui.db_id.setText(
-					'Database id: '+', '.join([str(e.id) for e in entities]))
+		if entity:
+			self.after_save.emit([entity])
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
-		print entities
 
 
-	def _create_entities(self, **kwargs):
-		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
+	def _create_entity(self, **kwargs):
+		raise Exception("The '_create_entity' method must be implemented in the entity subclass")
 
 
 
@@ -197,140 +196,30 @@ class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 
-	def _create_entities(self, firstname, lastname, email, email_private, phone, working, **kwargs):
-		import qshot.sql.api as api
+	def _create_entity(self, **kwargs):
+		import qshot.sql.create_entities as create
+
+		def on_shotgun_done(*x):
+			self.shotgun_submit_done.emit()
+
 		try:
-			create = api.create_user(firstname, lastname, email=email, email_private=email_private,
-			                         phone=phone, working=working)
-		except api.UniqueNameError as err:
-			self.show_error('Duplicate name error', err)
-			return False
-		return [create]
+			return create.create_user(
+			    callback=on_shotgun_done, **kwargs)
+
+		except create.UniqueNameError as err:
+			self.show_error('Duplicate name', err)
+
+		except Exception as err:
+			#self.show_traceback(err)
+			self.show_error('Whatever', str(err))
 
 
-class CreateAsset(CreateEntity):
-	entity_type = 'Asset'
-	ui_file = create_asset_ui
-
-	def _create_entities(self, **kwargs):
-		import qshot.api._base as api_base
-		import qshot.api.asset as api_asset
-
-		self.project = api_base.resolve_entity('Project', self.project)
-
-		subassets = kwargs.pop('subassets', None)
-		code = kwargs.pop('code')
-		codes = [x.strip() for x in code.split(',')]
-
-		import qshot.sql.model as m
-		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
-		if len(existing)==1:
-			self.show_error('Duplicate name error', "An asset named '%s' already exists"%existing.code)
-			return False
-		elif existing:
-			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.show_error('Duplicate name error',
-			                "Assets named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
-			return
-
-		entities = []
-		for c in codes:
-			entities.append(
-			    api_asset.create(code=c,
-			                     project=self.project,
-			                     #thumbnail_path = kwargs.pop('thumbnail'),
-			                     **kwargs))
-
-		return entities
-
-
-	def test(self):
-		from random import randint
-		def rand_text(join=' ', max=10):
-			return join.join([r() for i in range(1, randint(3,max))])
-
-		r = h.str_random
-		for lineEdit in self.findChildren(QtGui.QLineEdit):
-			self.setValue(lineEdit, h.str_random())
-		if hasattr(self.gui, 'f_description'):
-			self.setValue(self.gui.f_description, rand_text())
-		self.setValue(self.gui.f_path_root, 'N:/'+rand_text('/',5))
-		self.setValue(self.gui.f_path_ref, 'N:/'+rand_text('/',5)+'.mb')
-		self.setValue(self.gui.f_type, randint(1,6))
-		self.setValue(self.gui.f_subtype, randint(1,len(self.gui.f_subtype.children())))
-
-		self.save()
-
-
-class CreateSequence(CreateEntity):
-	entity_type = 'Sequence'
-	ui_file = create_thing_ui
-
-	def setupUi(self, parent=None):
-		super(CreateSequence, self).setupUi(parent)
-		self.gui.label_title.setText('Sequence')
-
-	def _create_entities(self, **kwargs):
-		import qshot.api._base as api_base
-		import qshot.api.sequence as api_seq
-
-		self.project = api_base.resolve_entity('Project', self.project)
-
-		code = kwargs.pop('code')
-		codes = [x.strip() for x in code.split(',')]
-
-		import qconfig.naming
-		for c in codes:
-			if not qconfig.naming.is_seqname(c):
-				reply = QtGui.QMessageBox.question(self,
-		                        'Wrong name',
-				                ("'%s' does not follow the Qvisten naming conventions.\n"
-				                 "Sequences should be named q001.0, q002.0 etc.\n"
-				                "Do you want to create it anyway?") % c,
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
-
-				if reply==QtGui.QMessageBox.No:
-					return
-
-		import qshot.sql.model as m
-		existing = m.Sequence.find(m.Sequence.code.in_(codes),
-		                           m.Sequence.project==self.project)
-		if len(existing)==1:
-			self.show_error('Duplicate name error', "A sequence named '%s' already exists"%existing[0].code)
-			return False
-		elif existing:
-			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.show_error('Duplicate name error',
-			                "Sequences named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
-			return
-
-		entities = []
-		for c in codes:
-			entities.append(
-			    api_seq.create(project=self.project,
-			                   code=c,
-			                   assert_unique=False,
-			                   commit=False, **kwargs))
-
-		m.commit()
-		return entities
-
-def show_dialog(parent, entity_type, project=None):
+def show_dialog(parent, entity_type):
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)
-		dialog.show()
-	if entity_type == 'Asset':
-		dialog = CreateAsset(parent, project)
-		dialog.show()
-	if entity_type == 'Sequence':
-		dialog = CreateSequence(parent, project)
 		dialog.show()
 	return dialog
 
 
 if __name__=='__main__':
-	cuts = CreateUsers.launch(dark=True, project='knutsen')
-	cuts = CreateSequence.launch(dark=True, project='knutsen')
+	cuts = CreateUsers.launch(dark=True)

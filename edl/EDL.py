@@ -572,7 +572,7 @@ class Parser(object):
 
 			elif not line.split()[0].isdigit():
 				if line.startswith('* COMMENT:'):
-					#prinxt line
+					#print line
 					EDIT.comment = line.split(':')[1].strip()
 
 				elif self._readline_name(line, EDIT):
@@ -791,7 +791,7 @@ class Parser(object):
 class Cut(object):
 	'''Holds all data for a single edit.'''
 	def __init__(self, text = None, fps=FPS, subtract=True):
-		# prinxt text
+		# print text
 		self.subtract = subtract
 		self.number = -1
 		self.reel = '' # Unique name for this 'file' but not filename, when BL signifies black

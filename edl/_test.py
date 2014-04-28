@@ -304,7 +304,7 @@ def m2():
 def __shotgun():
 	mrg = merge((text_fx,'vfx'),(text_liveaction, 'SECOND'))
 	#for ed in mrg:
-	#	prinxt ed.csv
+	#	print ed.csv
 	csv = mrg.pretty.csv(shotgun=True)
 ##	assert csv == '''\
 ##Shot Code	Type	Cut Order	EDL ClipName	Edit In timecode	Edit In framenum	Edit Out timecode	Edit Out framenum	Edit Length	Source In timecode	Source In framenum	Source Out timecode	Source Out framenum	Source Length
@@ -401,6 +401,6 @@ if __name__=='__main__':
 ##assert edl.edits[0] is newEdl.edits[0]
 ##assert edl.edits[0] is not newEdl2.edits[0]
 ##
-##prinxt edl.csv(False)
+##print edl.csv(False)
 ##
 ##pass

@@ -94,9 +94,9 @@ class RvioThread(QtCore.QThread):
 				return
 ##			# If job cancelled. Clean up
 ##			if self.cancelled:
-##				#prinxt ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
+##				#print ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
 ##				#self.process.terminate()
-##				#prinxt 'Killed all running rvio self.processes'
+##				#print 'Killed all running rvio self.processes'
 ##				return False
 
 			stdout = self.process.stdout.readline().strip()
@@ -268,6 +268,6 @@ class RvioThread(QtCore.QThread):
 ##	def _kill(self):
 ##		self.process.terminate()
 ##		self.terminate()
-##		#prinxt 'murder death kill'
+##		#print 'murder death kill'
 
 

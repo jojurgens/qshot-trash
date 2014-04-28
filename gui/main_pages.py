@@ -18,160 +18,137 @@ del(imp, startup)
 
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
+
 from qshot.gui.splashscreen import SPLASH
 
 SPLASH.showMessage('Loading qshot.qgrid')
+import qshot.qgrid._dependencies.window2 as qtwindow
 import qshot.loggers
-import qshot.config as CONFIG
-import qshot.config2 as config2
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
 
 
 
-class PageManager(QtGui.QWidget):
-	pages = {'Help': None,
-	         'Overview': {},
-	         'Asset':{},
-	         'Sequence': {},
-	         'Shot':{},
-	         'Take':{},
-	         'Assetfile':{},
-	         'Note':{},
-	         'Cut':{},
-	         'Task':{},
-	         'Version':{},
-	         'Project': None,
-	         'MyTasks': None,
-	         'Ticket': None,
-	         'User': None}
+class Pages(QtGui.QWidget):
 
-	__logname = 'qgui.PageManager'
+	__logname = 'qgui.Pages'
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 	__error = qshot.loggers.register_logger(__logname+'.signals').error
 
-	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
-	signal_set_window_title       = QtCore.pyqtSignal(str)
-	signal_set_url                = QtCore.pyqtSignal(dict)
-	signal_database_error         = QtCore.pyqtSignal(str)
-	signal_set_dirty              = QtCore.pyqtSignal(dict)
-	signal_show_message           = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
-
-	#show_panel             = QtCore.pyqtSignal(str)
-	#switch_to              = QtCore.pyqtSignal(str, list)
+	set_window_title       = QtCore.pyqtSignal(str)
+	set_url                = QtCore.pyqtSignal(dict)
+	view_selection_changed = QtCore.pyqtSignal(list)
+	show_panel             = QtCore.pyqtSignal(str)
+	database_error         = QtCore.pyqtSignal(str)
+	switch_to              = QtCore.pyqtSignal(str, list)
+	got_sequence_list      = QtCore.pyqtSignal(list)
 	set_pagebuttons_checkstate = QtCore.pyqtSignal(str)
-	#show_info_popup4 = QtCore.pyqtSignal(list, int)
 
-	signal_data_loaded                          = QtCore.pyqtSignal(list)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	#signal_page__grid_selection_changed         = QtCore.pyqtSignal(object, object, list)
-	#signal_page__grid_selection_changed_v2      = QtCore.pyqtSignal(object, object)
-	signal_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	#signal_page__after_grid_selection_changed         = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
 
-	def __init__(self, parent,
-	             config_global=None,
-	             app_id=None,
-	             HACK=False):
-		super(PageManager, self).__init__(parent)
+	def __init__(self, parent, globalGridConfig=None, app_id=('x','y'), HACK=False):
+		super(Pages, self).__init__(parent)
 
 		self._app_id = app_id
-		self.DICT = self.__dict__
-		self.history = []
-		self.history_current = -1
 
-		self.config_global = config_global
+		self.pages = {'Shot':{}, 'Shot2':{}, 'Sequence': {}, 'Take':{},
+		              'Cut':{}, 'Render': None, 'Shotgun': None,
+		              'Project': None, 'User': None}
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
-		self.emptyWidget = QtGui.QWidget(self)
-		self.emptyWidget.page_type = 'emptyWidget'
-		self.emptyWidget.projectname = 'hacky schmacky'
-		self.stackedLayout.addWidget(self.emptyWidget)
 
-
-		if config2.look['colors']['fuckShot']:
-			self.setStyleSheet(config2.look['colors']['fuckShot'])
 		butt = QtGui.QPushButton
+
+		if HACK:
+			# couple of hacks to call this standalone, rather than from the main window
+			# this is mainly for testing purposes
+
+			self.globalGridConfig = globalGridConfig or {
+				'showGridLines': True,
+				'hoverCells': False}
+		else:
+			self.globalGridConfig = globalGridConfig
 
 		# backwards compatible hackiness
 		self.gui = self
 		self.centralwidget = self
 		self.widget = self
+		self._beta = False
 
 		if HACK:
-			self.add_page('pelle2', 'Shot') # decr
+			self.add_page('pelle2', 'Shot')
 
 	# linkbar
-	def add_page(self, project, etype, build=True):
-		if isinstance(project, basestring):
-			raise TypeError('project')
+	def add_page(self, projectn, etype, build=True):
 		self.__debug('')
-		self.stackedLayout.setCurrentWidget(self.emptyWidget)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-
-		# single pages (top bar, not project specific)
-		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
-			#if etype=='Project':
-			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
+		if etype=='Render':
+			page = self.pages['Render'] = self.add_page__render()
+		elif etype=='Project':
+			page = self.pages['Project'] = self.add_page__project()
+		elif etype=='User':
+			page = self.pages['User'] = self.add_page__user()
+		elif etype=='Shotgun':
+			page = self.pages['User'] = self.add_page__shotgun()
 		else:
-			if project['code'] in self.pages[etype]:
+			if projectn in self.pages[etype]:
 				raise Exception('page already added')
 
-			page = self.pages[etype][project['code']] =\
-			    self.add_entity_page(etype, project=project)
+			if etype=='Sequence':
+				page = self.pages['Sequence'][projectn] = self.add_page__sequence(projectn)
+			elif etype=='Shot':
+				page = self.pages['Shot'][projectn] = self.add_page__shot(projectn)
+			elif etype=='Task':
+				page = self.pages['Shot2'][projectn] = self.add_page__shot2(projectn)
+			elif etype=='Cut':
+				page = self.pages['Cut'][projectn] = self.add_page__cut(projectn)
+			elif etype=='Take':
+				if projectn!='solan':
+					raise Exception('This project doesnt use Takes')
+				page = self.pages['Take']['solan'] = self.add_page__take()
 
 		try:
 			self.stackedLayout.addWidget(page.widget)
 		except:
 			self.stackedLayout.addWidget(page)
 
-		if etype=='Help':
-			return page
+		#page.build()
 
-		self._connect_slots(page)
+		try:
+			# hack - only some pages have this
+			page.widget.show_panel.connect(
+				lambda *x: self.emit_signal(self.show_panel, *x))
+			page.widget.view_selection_changed.connect(
+				lambda *x: self.emit_signal(self.view_selection_changed, *x))
+			page.widget.set_window_title.connect(
+				lambda *x: self.emit_signal(self.set_window_title, *x))
+			page.widget.set_url.connect(
+				lambda *x: self.emit_signal(self.set_url, *x))
+			page.widget.database_error.connect(
+				lambda *x: self.emit_signal(self.database_error, *x))
+			page.widget.switch_to.connect(
+				lambda *x: self.emit_signal(self.switch_to, *x))
+		except:
+			pass
+##		#page.widget.model_data_changed.connect(self.set_debug_text)
+##		#page.widget.model_data_changed.connect(self.set_debug_text)
+##		#page.widget.model_sorted.connect(lambda *x: self.set_debug_text())
+##		#page.widget.model_edited.connect(self.set_debug_text)
+##		page.widget.set_window_title.connect(lambdaself.set_window_title)
+###		page.widget.set_debug_text.connect(self.set_debug_text)
+##		#page.widget.set_window_title.connect(self.set_debug_text)
+##		page.widget.database_error.connect(self.show_database_error)
+##
+##		page.widget.switch_to.connect(self.switch_page)
+##
+##		# hacky: auto load pages have their data loaded as part of the
+##		# build/after_build calls, so set_window_title is connected too late
+##		# for the initial load, Just run it explicitely every time a page is built
+##		if getattr(page, 'SHOTLIST', None):
+##			self.set_window_title(page.get_info())
+##		#page.widget.set_window_statustip.connect(
+##		#    lambda x: self.window.setWindowTitle('qshot 1.6.2 - '+str(x)))
 		return page
-
-	def _connect_slots(self, page):
-		self.__debug('')
-
-		# todo: maybe bump this up to mainwindow
-		page.widget.signal_go_to_project.connect(
-	        lambda *x: self.emit_signal(self.signal_go_to_project, *x))
-		# old style
-		w = page.widget
-		EMIT = self.emit_signal
-
-		w.signal_view_selection_changed_INDEXES.connect(
-	        lambda *x: EMIT(self.signal_view_selection_changed_INDEXES, *x))
-		#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
-		w.signal_after_view_selection_changed_INDEXES.connect(lambda *x: EMIT(self.signal_after_view_selection_changed_INDEXES, *x))
-		w.signal_data_loaded.connect(                         lambda *x: EMIT(self.signal_data_loaded, *x))
-		w.signal_view_doubleclicked.connect(                  lambda *x: EMIT(self.signal_view_doubleclicked, *x))
-
-		page.widget.signal_set_window_title.connect(
-	        lambda *x: EMIT(self.signal_set_window_title, *x))
-
-		page.widget.signal_set_url.connect(
-	        lambda *x: EMIT(self.signal_set_url, *x))
-
-		page.widget.signal_database_error.connect(
-	        lambda *x: EMIT(self.signal_database_error, *x))
-
-		page.widget.signal_set_dirty.connect(
-	        lambda *x: EMIT(self.signal_set_dirty, *x))
-
-		page.widget.signal_show_message.connect(
-	        lambda *x: EMIT(self.signal_show_message, *x))
-
-		page.widget.signal_show_info_popup.connect(
-	        lambda *x: EMIT(self.signal_show_info_popup, *x))
-
-
 
 	def emit_signal(self, signal, *args):
 		name = str(signal).split(' ')[2]
@@ -183,120 +160,167 @@ class PageManager(QtGui.QWidget):
 		signal.emit(*args)
 
 
-	def _get_module(self, entity_type, projectname):
-		import qshot
-		return qshot._get_page_module(entity_type, projectname, 'page')
+	def get_page_class(self, entity_type):
+		if entity_type=='Project':
+			import qshot.entities.project.page.project_page as page
+			return page.Page
+		if entity_type=='User':
+			import qshot.entities.user.page.user_page as page
+			return page.Page
 
-
-	def add_entity_page(self, entity_type, project=None, **kwargs):
-		if isinstance(project, basestring):
-			raise TypeError('project')
-		if entity_type=='Help':
-			import qshot.gui.misc
-			page = qshot.gui.misc.HelpPage(self)
-			self.pages['Help'] = page
-			return page
-
-		if entity_type=='Overview':
-			import qshot.entities.project.page.overview as module
-		else:
-			module = self._get_module(entity_type, project['code'])
+	def add_entity_page(self, entity_type, **kwargs):
+		page_class = self.get_page_class(entity_type)
 
 		# default_args
 		args = {
+		    'parent':  self.gui.centralwidget,
 		    'app_id': self._app_id,
-		    'projecte': project,
-		    'projectname': project['code'],
-		    'config_global': self.config_global}
+		    'globalGridConfig': self.globalGridConfig}
+
 		args.update(kwargs)
 
-		return module.Page(self.gui.centralwidget, **args)
+		return page_class(**args)
 
 
-	def set_page(self, project, page_type, after_switch_args=None,
-	             add_to_history=True):
-		if isinstance(project, basestring):
-			raise TypeError('project')
+	def add_page__sequence(self, projectn):
 		self.__debug('')
-		if add_to_history:
-			if self.history_current != -1:
-				self.history = self.history[:self.history_current+1]
-				self.history_current = -1
-			self.history.append((project, page_type))
+		import qshot.gui.pages.entitypage_seq as page
+
+		return page.SeqPage(
+		                self.gui.centralwidget, self._app_id,
+		                projectname = projectn,
+		                beta = self._beta,
+		                globalGridConfig = self.globalGridConfig
+		                )
+
+
+	def add_page__shot(self, projectn):
+		self.__debug('')
+		import qshot.entities.shot.page.shot_page
+
+		ARGS = dict(
+		    projectname = projectn,
+		    app_id = self._app_id,
+		    datasource = 'cache',
+		    globalGridConfig = self.globalGridConfig
+		)
+		return qshot.entities.shot.page.shot_page.ShotPage(
+		    self.gui.centralwidget, beta=self._beta, **ARGS)
+
+
+	def add_page__cut(self, projectn):
+		self.__debug('')
+		import qshot.gui.pages.entitypage_cut
+
+		ARGS = dict(
+		    projectname = projectn,
+		    app_id = self._app_id,
+		    globalGridConfig = self.globalGridConfig
+		)
+		return qshot.gui.pages.entitypage_cut.CutPage(
+		    self.gui.centralwidget, beta=self._beta, **ARGS)
+
+
+	def add_page__shotgun(self, projectname='cock'):
+		self.__debug('')
+		#from qshot.gui.pages.entitypage_cut import CutPage
+		return qshot.gui.pages.entity_page.WEBTEST(self.gui.centralwidget,
+		                                           projectname = projectname,
+		                                           app_id = self._app_id,
+		                                           globalGridConfig = self.globalGridConfig)
+
+
+	def add_page__take(self):
+		self.__debug('')
+		from qshot.solan.solan_page_take import SolanPage_Take
+		return SolanPage_Take(
+		                self.gui.centralwidget,
+		                app_id = self._app_id,
+		                beta = self._beta,
+		                globalGridConfig = self.globalGridConfig)
+
+
+	def add_page__project(self):
+		self.__debug('')
+		return self.add_entity_page('Project')
+
+
+	def add_page__user(self):
+		self.__debug('')
+		return self.add_entity_page('User')
+
+
+	def set_page(self, projectname, name, after_switch_args=None):
+		self.__debug('')
+		name = str(name)
+		self.set_window_title.emit('')
+		self.set_pagebuttons_checkstate.emit(name)
+
 		previous_page = self.current_page()
-
-		if previous_page:
-			top_pages = ('Help', 'Project','Task','User','Note', 'Ticket')
-			if previous_page.page_type=='Task' and page_type=='MyTasks':#blahhrgggh
-				self.__debug('same page 0')
-				return
-			if previous_page.page_type in top_pages:
-				if previous_page.page_type == page_type:
-					self.__debug('same page 1')
-					return
-			elif page_type not in top_pages\
-			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
-				self.__debug('same page 2')
-				return
-
-		if project and project['code'] in ('All', 'assetlib') and page_type not in ('Project','User','MyTasks', 'Note'):
-			self.__debug('HACK: only show Asset page on AssetLib')
-			page_type = 'Asset'
-		self.signal_set_window_title.emit('')
-		self.set_pagebuttons_checkstate.emit(page_type)
-
 		#previous_page.widget.hide()
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
+		QtGui.QApplication.processEvents()
 
-		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
-			if not self.pages[page_type]:
-				page = self.add_page({'code': 'HACK SHIT'}, page_type)
+		if name.startswith('Shot') and 'Shotgun' not in name:
+			if self.globalGridConfig['sql_error']:
+				name = 'Shot' # use old ShotPage - simpler version with no sql
+
+			if not self.pages.get(name,{}) or projectname not in self.pages[name]:
+				x = self.add_page(projectname, name)
+
+			page = self.pages[name][projectname]
+
+		else:
+
+			if name in ('Project', 'User', 'Render', 'Shotgun'):
+				if not self.pages[name]:
+					page = self.add_page('HACK SHIT', name)
+				if name=='Shotgun':
+					# temp hack wtf
+					self.pages[name] = page
+				else:
+					page = self.pages[name]
+
+
 			else:
-				page = self.pages[page_type]
-		else:
-			if not self.pages.get(page_type, {}).get(project['code']):
-				page = self.add_page(project, page_type)
-				if not page:
-					return
+				if not self.pages.get(name, {}).get(projectname):
+					self.add_page(projectname, name)
+				page = self.pages[name][projectname]
 
-			page = self.pages[page_type][project['code']]
-
-		self.stackedLayout.currentWidget().hide()
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-
-		if page_type=='Help':
-			self.stackedLayout.setCurrentWidget(page)
-			return page
-		else:
-			self.stackedLayout.setCurrentWidget(page.widget)
-
-		# darn ugly hack to fix problem with disappearing sideBar layouts
-		window = self.parent().parent()
-		window.resize(window.width()+1, window.height()+1)
-		window.resize(window.width()-1, window.height()-1)
+		self.stackedLayout.setCurrentWidget(page.widget)
+		#previous_page.widget.show()
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
 
-		self.stackedLayout.currentWidget().show()
+##		if page._defaults.get('has_thumbnails') is False:
+##			self.gui.button_setView_columns.hide()
+##			self.gui.button_setView_thumbnails.hide()
+##		else:
+##			self.gui.button_setView_columns.show()
+##			self.gui.button_setView_thumbnails.show()
+
+##		show_thumbslider = page.CONTROLLER.views.which == 'listView'
+##		self.gui.thumbSlider2.setVisible(show_thumbslider)
+
 		return page
 
-
-	def history_go(self, where):
-		self.__debug('history_go')
-		import qshot.gui.misc as misc
-		misc.history_go(self, where)
+	def switch_page(self, what, names):
+		##		if what=='Shot':
+		##			def callback():
+		##				pass
+		##		if what=='Take':
+		##			def callback():
+		##				self
+		self.__debug('Switch page, filter by selected')
+		self.set_page(what, after_switch_args={'names': names, 'filter_by_selected':True})
 
 
 	def current_page(self):
 		self.__debug('')
 		try:
 			return self.stackedLayout.currentWidget().daddy
-		except Exception as err:
-			return self.stackedLayout.currentWidget()
-
+		except:
+			return None
 
 	def reload_page(self):
 		page = self.current_page()
@@ -307,7 +331,7 @@ class PageManager(QtGui.QWidget):
 	def _on_page_selected(self, name):
 		'''self.set_page(name) > StackedLayout.set_page(name) > StackedLayout.page_selected.emit(name)> here'''
 		name = str(name)
-		self.__debug('PageManager._on_page_selected')
+		self.__debug('')
 
 		if self.projectname=='pelle2' and name=='Take':
 			self.__debug('project hack: don\'t set page to Take on pelle2')
@@ -326,10 +350,7 @@ class PageManager(QtGui.QWidget):
 			else:
 				shitbuttons[what].setChecked(False)
 
-		self.__debug('PageManager._on_page_selected - done, processEvents')
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-
+		QtGui.QApplication.processEvents()
 
 if __name__=='__main__':
-	qtwindow.launch(PageManager, HACK=True, dark=True)
+	qtwindow.launch(Pages, HACK=True, dark=True)

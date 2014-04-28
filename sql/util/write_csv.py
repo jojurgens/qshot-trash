@@ -1,7 +1,7 @@
-# -*- coding: utf-8-*-
+
 
 import time
-def write_csv(fieldnames, dictrows, filename='', delimiter='\t',
+def write_csv(fieldnames, dictrows, filename, delimiter='\t',
               lineterminator='\n', extrasaction='ignore'):
 	'''Write a list og dicts to csv file. If ``filename`` is None, simply returns data
 

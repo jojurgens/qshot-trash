@@ -3,7 +3,7 @@ import subprocess
 import time
 
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.window as window3
+import qshot.qgrid._dependencies.window3 as window3
 import qshot.loggers as loggers
 
 
@@ -12,16 +12,15 @@ class LogWindow(window3.MainWindow):
 	kill = QtCore.pyqtSignal()
 	_default_app_id = ('qscripts', 'LogWindow')
 
-	def __init__(self, parent, num_shots=1, app_id=None, showProgressBar=False):
+	def __init__(self, parent, num_shots, app_id=None):
 		self.num_shots = num_shots
 		self._app_id = app_id or self._default_app_id
-		self.showProgressBar = showProgressBar
 		super(LogWindow, self).__init__(parent)
 
 
 	def initSlots_after(self):
-		self.clearButton.clicked[bool].connect(lambda x: self.setText(''))
-		self.pushButton.clicked[bool].connect(self.cancelCommand)
+		self.clearButton.clicked.connect(lambda x: self.setText(''))
+		self.pushButton.clicked.connect(self.cancelCommand)
 
 
 	def setupUi(self, MainWindow):
@@ -51,18 +50,13 @@ class LogWindow(window3.MainWindow):
 		else:
 			self.progressBar.setMaximum(self.num_shots+1)
 
-
 		self.horizontalLayout.addWidget(self.progressBar)
 		self.label = QtGui.QLabel(self.centralwidget)
 
 		self.horizontalLayout.addWidget(self.label)
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
-
-		if not self.showProgressBar:
-			# just hide existing progressbar if we're not supposed to show it
-			self.progressBar.hide()
-			self.label.hide()
+		#self.checkBox_2 = QtGui.QCheckBox(self.centralwidget)
 
 		#self.horizontalLayout.addWidget(self.checkBox_2)
 		self.checkBox = QtGui.QCheckBox(self.centralwidget)
@@ -78,7 +72,7 @@ class LogWindow(window3.MainWindow):
 		self.pushButton = QtGui.QPushButton(self.centralwidget)
 		self.pushButton.setText(tr("MainWindow", "Cancel", None, utf8))
 		self.horizontalLayout.addWidget(self.pushButton)
-		self.pushButton.clicked[bool].connect(self.cancelCommand)
+		self.pushButton.clicked.connect(self.cancelCommand)
 
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.setCentralWidget(self.centralwidget)
@@ -196,9 +190,9 @@ class DemoThread(QtCore.QThread):
 	def doshit(self, i, cmd):
 		self.__debug('')
 		#movie = cmd.split('/')[-1].split('\\')[-1].replace('"','')
-		#prinxt '-'*80
-		#prinxt '\nExporting %s\n' % movie
-		#prinxt cmd
+		#print '-'*80
+		#print '\nExporting %s\n' % movie
+		#print cmd
 		self.__debug(cmd)
 		self.process = subprocess.Popen(cmd.strip(), shell=True,
 	                                    stdout=subprocess.PIPE,
@@ -212,9 +206,9 @@ class DemoThread(QtCore.QThread):
 				return
 ##			# If job cancelled. Clean up
 ##			if self.cancelled:
-##				#prinxt ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
+##				#print ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
 ##				#self.process.terminate()
-##				#prinxt 'Killed all running rvio self.processes'
+##				#print 'Killed all running rvio self.processes'
 ##				return False
 
 			stdout = self.process.stdout.readline().strip()
@@ -225,7 +219,6 @@ class DemoThread(QtCore.QThread):
 
 			if stdout:
 				self.stdoutUpdate.emit(stdout)
-				print stdout
 ##				if len(self.commands)==1 and 'writing frame' in stdout:
 ##					# emit progress status here when only converting ine movie
 ##					try:
@@ -236,7 +229,6 @@ class DemoThread(QtCore.QThread):
 
 				no_response = 0
 			else:
-				print 'no nada', stdout
 				if no_response==10:
 					return
 					tm=time.time()

@@ -1,104 +1,3 @@
-
-
-class LinkItemDelegate(BaseDelegate): # not in use, but we gonna
-	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
-	linkActivated = QtCore.pyqtSignal(str)
-	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
-##	def setScheme(self, **kwargs):
-##		pass
-	def __init__(self, parent, **kwargs):
-		super(LinkItemDelegate, self).__init__(parent)#, **kwargs)
-
-		assert isinstance(parent, QtGui.QAbstractItemView), \
-			   "The first argument must be the view"
-
-		# We need that to receive mouse move events in editorEvent
-		parent.setMouseTracking(True)
-
-		# Revert the mouse cursor when the mouse isn't over
-		# an item but still on the view widget
-		parent.viewportEntered.connect(parent.unsetCursor)
-
-		# documents[0] will contain the document for the last hovered item
-		# documents[1] will be used to draw ordinary (not hovered) items
-		self.documents = []
-		for i in range(2):
-			self.documents.append(QtGui.QTextDocument(self))
-			self.documents[i].setDocumentMargin(0)
-		self.lastTextPos = QtCore.QPoint(0,0)
-
-
-	def drawDisplay(self, painter, option, rect, text):
-		# Because the state tells only if the mouse is over the row
-		# we have to check if it is over the item too
-		mouseOver = option.state & QStyle.State_MouseOver \
-			and rect.contains(
-		        self.parent().viewport().mapFromGlobal(QCursor.pos())) \
-			and option.state & QStyle.State_Enabled
-
-		if mouseOver:
-			# Use documents[0] and save the text position for editorEvent
-			doc = self.documents[0]
-			self.lastTextPos = rect.topLeft()
-			doc.setDefaultStyleSheet("")
-		else:
-			doc = self.documents[1]
-			# Links are decorated by default, so disable it
-			# when the mouse is not over the item
-			doc.setDefaultStyleSheet("a {text-decoration: none; color:yellow}")
-
-		doc.setDefaultFont(option.font)
-		doc.setHtml(text)
-
-		painter.save()
-		painter.translate(rect.topLeft())
-		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-		ctx.palette = option.palette
-		doc.documentLayout().draw(painter, ctx)
-		painter.restore()
-
-		#self.paint
-
-	def editorEvent(self, event, model, option, index):
-		if event.type() not in [QEvent.MouseMove, QEvent.MouseButtonRelease] \
-		   or not (option.state & QStyle.State_Enabled):
-			return False
-		# Get the link at the mouse position
-		# (the explicit QPointF conversion is only needed for PyQt)
-		pos = QPointF(event.pos() - self.lastTextPos)
-		anchor = self.documents[0].documentLayout().anchorAt(pos)
-		if anchor == "":
-			self.parent().unsetCursor()
-		else:
-			self.parent().setCursor(Qt.PointingHandCursor)
-			if event.type() == QEvent.MouseButtonRelease:
-				self.linkActivated.emit(anchor)
-				return True
-			else:
-				self.linkHovered.emit(anchor)
-		return False
-
-	def sizeHint(self, option, index):
-		# The original size is calculated from the string with the html tags
-		# so we need to subtract from it the difference between the width
-		# of the text with and without the html tags
-		size = QtGui.QItemDelegate.sizeHint(self, option, index)
-
-		# Use a QtGui.QTextDocument to strip the tags
-		doc = self.documents[1]
-		html = index.data() # must add .toString() for PyQt "API 1"
-		#html = html.toString() #
-		doc.setHtml(html)
-		plainText = doc.toPlainText()
-
-		fontMetrics = QtGui.QFontMetrics(option.font)
-		diff = fontMetrics.width(html) - fontMetrics.width(plainText)
-
-		return size - QtCore.QSize(diff, 0)
-
-
-
-
 class DisplayData:
 
 	def setRowData(self, i, rowdata):
@@ -683,7 +582,7 @@ class DragDropMixin(QtCore.QObject):
 ##		self.__signal('')
 ##		if not self.acceptDrops():
 ##			raise RuntimeError('This view does not accept drops')
-####		prinxt 'onDroppedFiles received', droppedFiles
+####		print 'onDroppedFiles received', droppedFiles
 ####		data = []
 ####		for url in droppedFiles:
 ####			entry = self.handleDropped(url)
@@ -696,14 +595,14 @@ class DragDropMixin(QtCore.QObject):
 ##		self.__signal('')
 ##		if not self.acceptDrops():
 ##			raise RuntimeError('This view does not accept drops')
-##		prinxt 'DragDropListWidget.onDroppedFolders', droppedFolders
+##		print 'DragDropListWidget.onDroppedFolders', droppedFolders
 ##		#return
 ##		#self._dropped.append(droppedFolders)
 ##		#self.setCursor(QtCore.Qt.BusyCursor)
 ##		self.receivedDrop.emit(droppedFolders)
 ##
 ##		import imseq
-##		reloax(imseq)
+##		reload(imseq)
 ##
 ##		emitted = False
 ##		for imseq in imseq.GetImSeqs(droppedFolders).iter():
@@ -727,11 +626,11 @@ class DragDropMixin(QtCore.QObject):
 ####			if self._stop:
 ####				self._stop = False
 ####				self.setCursor(QtCore.Qt.ArrowCursor)
-####				prinxt 'DragDropListWidget.onDroppedFolders stop searching'
+####				print 'DragDropListWidget.onDroppedFolders stop searching'
 ####				break
 ####			if seq[0].ext in self._fileTypes:
 ####				self.add(seq[0], data={'url':seq[0], 'files':seq})
-####			prinxt('Finished scanning')
+####			print('Finished scanning')
 
 # spyder:
 ##	def _process_mime_path(path, extlist):
@@ -794,14 +693,14 @@ class ResizeImage_mixin(object):
 	'rowHeight': rowHeight,
 	'thumbSize': thumbSize
 	})
-##		prinxt '*'*80
-##		prinxt self.columns().getColumnNames()
-##		prinxt {
+##		print '*'*80
+##		print self.columns().getColumnNames()
+##		print {
 ##			'thumbnailWidth': display_width,
 ##			'rowHeight': rowHeight,
 ##			'thumbSize': thumbSize
 ##		}
-##		prinxt '*'*80
+##		print '*'*80
 
 class ViewBase(object):
 
@@ -809,7 +708,7 @@ class ViewBase(object):
 		#self.log()
 		#self.connect(self, QtCore.SIGNAL("columResized(int, int, int)"), self.onColumnResized)
 		#self.connect(self, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-		#self.clicked[bool].connect(self.onClicked)
+		#self.clicked.connect(self.onClicked)
 		self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 
@@ -825,7 +724,7 @@ class tReeView:
 ##			#header.logicalIndexAt(pos.x())
 ##			num = header.logicalIndexAt(pos)
 ##			col = self.columns()._columns[num]#.internalPointer().itemData[index.column()]
-##			prinxt col['name']
+##			print col['name']
 ####			index = header.currentIndex()
 ####			index = self.header().indexAt(globalPos)
 
@@ -849,7 +748,7 @@ class tReeView:
 		self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 		#self.connect(self, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-		#self.clicked[bool].connect(self.onClicked)
+		#self.clicked.connect(self.onClicked)
 		#self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 
@@ -890,7 +789,7 @@ class tReeView:
 ##		current_delegate = self.delegates.get(colname)
 ##		if current_delegate:
 ##			# activate the editor
-##			prinxt current_delegate, 'createEditor'
+##			print current_delegate, 'createEditor'
 ##			current_delegate.createEditor(self, rownum, index.column())
 ##		else:
 ##			self.delegate_main.createEditor(self, rownum, index.column())
@@ -904,7 +803,7 @@ class tReeView:
 ####			if not row.childItems:
 ####				# If row has children, it's a groupRow, which we don't allow editing of
 ####				# If column is groupColumn... naaah blahhrgh
-####				#prinxt 'TreeView.onRowDoubleClicked > expand: %s %s' % (index.row(), index.column())
+####				#print 'TreeView.onRowDoubleClicked > expand: %s %s' % (index.row(), index.column())
 ####				self.edit(index)
 ##		#self.log(message='%s/%s' % (rownum, colnum))
 
@@ -920,7 +819,7 @@ class Controller(object):
 ##			if datatype=='int':
 ##				return value.toInt()[0]
 ##		except Exception as err:
-##			prinxt 'Controller.getSetting error:', err
+##			print 'Controller.getSetting error:', err
 ##			return default
 
 	def settingsApply(self, *x):
@@ -1029,8 +928,3 @@ class Controller(object):
 
 		if (model.removeRow(index.row(), index.parent())):
 			self.updateActions.emit()
-
-
-
-class Model:
-	def data():

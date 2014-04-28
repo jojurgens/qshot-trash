@@ -1,8 +1,5 @@
 import os
-try:
-	from qshot.qt.QtGui import QIcon, QPixmap, QImage
-except:
-	pass
+from qshot.qt.QtGui import QIcon, QPixmap
 from qshot.lib.dicts import sdict
 from qshot.lib.qpath import Path
 
@@ -12,7 +9,6 @@ tm = time.time()
 class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
-	__cached_images__ = {}
 
 	def getQIcon(self):
 		icon = QIcon()
@@ -27,13 +23,6 @@ class Icon(Path):
 			self.__cached_pixmaps__[self] = pixmap
 		return self.__cached_pixmaps__[self]
 
-	def getQImage(self):
-		if self not in self.__cached_images__:
-			image = QImage(self)
-			image.path = self
-			self.__cached_images__[self] = image
-		return self.__cached_images__[self]
-
 	def getQIcon(self, disabled=None):
 		if self not in self.__cached_icons__:
 			icon = QIcon()
@@ -45,27 +34,13 @@ class Icon(Path):
 		return self.__cached_icons__[self]
 
 	@property
-	def url(self):
-		return 'file:///'+self.str
-
-	@property
-	def QUrl(self):
-		from qshot.qt.QtCore import QUrl
-		return QUrl(self.url)
-
-
-	@property
-	def QIcon(self):
+	def icon(self):
 		return self.getQIcon()
-
-	@property
-	def QPixmap(self):
-		return self.getQPixmap()
 
 
 class _Icons(sdict):
 	def __init__(self, path):
-		for ic in [ic for ic in os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
+		for ic in [ic for ic in os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif')]:
 			key = ic.split('.')[0]
 			value = os.path.join(path, ic)
 			setattr(self, key, Icon(value))
@@ -79,13 +54,6 @@ class _Icons(sdict):
 
 HERE = os.path.dirname(__file__).replace('\\', '/')
 ROOT = HERE.split('/packages/')[0]
-
-# STARTUP PATHS
-if 'qvisten_pipeline' in ROOT:
-	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
-		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
-	else:
-		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
 ICONS = Icon(ROOT + '/packages/gui/resources/')
 del(HERE)
 
@@ -98,7 +66,6 @@ filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
 filetypes.tree    = ICONS + 'fileicons/tree.png'
 
 apps    = _Icons(ICONS + 'applications/')
-subversion = _Icons(ICONS + 'applications/subversion')
 arrow   = _Icons(ICONS + 'icons/arrow/')
 gui     = _Icons(ICONS + 'gui/')
 icons   = _Icons(ICONS + 'icons/')
@@ -110,10 +77,6 @@ tasks   = _Icons(ICONS + 'icons/tasks/')
 film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
 maya    = _Icons(ICONS + 'maya/')
-qvisten = _Icons(ICONS + 'icons/qvisten')
-
-
-# ------------------------------------------------------------------------------
 
 class Shotgun(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/'):
@@ -132,32 +95,12 @@ class Shotgun(_Icons):
 shotgun = Shotgun()
 shotgun.Sequence_dark = ICONS + 'shotgun/entities_dark/icon_Sequence.png'
 
-
-class Qshot(_Icons):
-	def __init__(self, rootpath=ICONS + 'qshot/'):
-		for subdir in ('entities', 'status', 'step', 'solan'):
-			path = rootpath+subdir
-			for ic in [ic for ic in os.listdir(path) if ic.endswith('.png')]:
-				key = ic.split('.')[0]
-				value = os.path.join(path, ic)
-				setattr(self, key, Icon(value))
-		self.logo = ICONS + 'icons/film/clapper.png'
-
-qshot = Qshot()
-
 class StatusIcons(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/status'):
 		for ic in [ic for ic in os.listdir(rootpath) if ic.endswith('.png')]:
 			key = ic.split('.')[0].replace('icon_','')
 			value = os.path.join(rootpath, ic)
 			setattr(self, key, Icon(value))
-		self.tcheck = qshot.techCheck
-		self.tfix = qshot.techFix
-		self.ign = shotgun.omt
-		self.vwd = qshot.green_check12
-
-# ------------------------------------------------------------------------------
-
 
 
 balls = sdict()
@@ -195,14 +138,15 @@ app_wingIDE =      ICONS + 'applications/wingIDE.png'
 
 
 # qvisten icons
-qvisten_logo = ICONS + 'logos/qvisten-32.png'
+ludvig = ICONS + 'icons/ludvig.png'
+qvisten = ICONS + 'logos/qvisten-32.png'
+
 qvistenYellow = ICONS + 'icons/qvisten/qvistenYellow.png'
 qvistenGreen  = ICONS + 'icons/qvisten/qvistenGreen.png'
 qvistenRed    = ICONS + 'icons/qvisten/qvistenRed.png'
-qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
 
 # package logos
-qshot_logo =  clapper
+qshot =       clapper
 qRender =     actions.render
 qrender =     actions.render
 healthCheck = ICONS + 'icons/medicine.png'
@@ -217,17 +161,4 @@ def icon(pth):
 		icon.addPixmap(QPixmap(pth), QIcon.Normal, QIcon.Off)
 	return icon
 
-
-def get_qvisten_icon():
-	if 'c:' in __file__.lower():
-		systray_icon = qvistenIcons.qvistenBlue
-	elif 'beta' in __file__:
-		systray_icon = qvistenIcons.qvistenYellow
-	elif 'jj' in __file__:
-		systray_icon = qvistenIcons.qvistenRed
-	else:
-		systray_icon = qvistenIcons.qvistenGreen
-	return systray_icon
-
-
-#prinxt 'INIT QICONS: %s' % round(time.time()-tm, 3)
+print 'INIT QICONS: %s' % round(time.time()-tm, 3)

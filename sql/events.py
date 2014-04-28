@@ -23,20 +23,6 @@ Nah, less work to search, and readable directly in databse.
 Deal with it later when we have a million events
 """
 
-"""
-DELETE FROM eventlog WHERE description LIKE "%'created_by_str'%";
-DELETE FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-DELETE FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-DELETE FROM eventlog WHERE description LIKE "%'updated_at'%";
-DELETE FROM eventlog WHERE description LIKE "%'created_at'%";
-DELETE FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-DELETE FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-DELETE FROM eventlog WHERE description LIKE "%on Media%";
-"""
-
-# SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
-
-
 import os
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
@@ -45,9 +31,6 @@ import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
 
 NO_EVENTS = False
-PRINT_EVENTS = False
-COUNT_NOTES = False
-
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
@@ -76,14 +59,13 @@ class EventLog(DeclarativeBase):
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
-			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
 
 		if not hasattr(cls._SESSION, '_shotgun_sync'):
 			cls._SESSION._shotgun_sync = False
 
 		#if config.PRINT_SESSION_ID:
-		#	prinxt 'get', str(cls._SESSION).split(' ')[-1][:-1]
+		#	print 'get', str(cls._SESSION).split(' ')[-1][:-1]
 		return cls._SESSION
 
 	_get_session=classmethod(_get_session)
@@ -106,28 +88,8 @@ def get_user():
 		user = 'shotgun_sync (%s %s)' % (qshot.__version__, qshot.__qscripts_version__)
 		username = 'shotgun_sync'
 	else:
-		username = user = qshot.LoggedInUser.name
+		username = user = os.getenv('USERNAME', os.getenv('USER'))
 	return username, user
-
-
-def before_update(mapper, connection, instance):
-	""" set the updated_at  """
-
-	if hasattr(instance, 'created_by_str'):
-		username, user = get_user()
-		instance.updated_by_str = username
-
-	if hasattr(instance, '__TASK__CHANGED_NOTES__'):
-		set_count_notes(instance)
-
-	if COUNT_NOTES:
-		if hasattr(instance, '__BEFORE_UPDATE__'):
-			#for func, args in instance.__BEFORE_UPDATE__:
-			func, args = instance.__BEFORE_UPDATE__
-			func(*args)
-			del(instance.__BEFORE_UPDATE__)
-
-	instance.updated_at = dt.datetime.now()
 
 
 def before_insert(mapper, connection, target):
@@ -146,13 +108,10 @@ def before_insert(mapper, connection, target):
 	broken up into individual (and more poorly performing) event->persist->event
 	steps.
 	"""
-
+	if NO_EVENTS:
+		return
 	if isinstance(target, EventLog):
 		return
-
-	if hasattr(target, '__TASK__CHANGED_NOTES__'):
-		set_count_notes(target)
-
 ##		d = target.__dict__
 ##		if isinstance(target.description, list):
 ##			if len(target.description)==1:
@@ -175,52 +134,33 @@ def before_insert(mapper, connection, target):
 
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
-		print RequiredFieldMissing("%s: 'code' not set" % target)
+		raise RequiredFieldMissing("%s: 'code' not set" % target)
 
 	if 'project_id' in columnnames and not target.__tablename__=='Project'\
 	   and not target.project_id\
 	   and target._force_project:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 	#if target.__tablename__=='Task' and
-
-	if not NO_EVENTS:
-		event = eventlog_entry(target, None, 'create', None, None)
+	event = eventlog_entry(target, None, 'create', None, None)
 
 
 def set(target, new_value, old_value, initiator):
-	import qshot.sql.model as m
+	if NO_EVENTS:
+		return new_value
 
 	if isinstance(initiator, str):
 		key = initiator
 	else:
 		key = initiator.key
 
-##	if isinstance(target, m.Task):
-##		if key=='asset_id':
-##			target.link_type = (None,'Asset')[new_value is not None]
-##		elif key=='shot_id':
-##			target.link_type = (None,'Shot')[new_value is not None]
+	if new_value=='':
+		new_value = None
 
-	# dont store events for boring attributes
-	if key in ('created_by', 'created_at', 'created_by_str',
-	           'updated_by', 'updated_by_str', 'updated_at'): # retired
-		return new_value
+##	if key.startswith('t_') and key.endswith('_meta')\
+##	   or key in ('id','sg','created_at','created_by','updated_at','updated_by'):
+##		return new_value # return if task, are you sure? Gotta test
 
-	if key == 'retired':
-		if old_value is None and new_value==0:
-			# dont store events when just setting defaults
-			return new_value
-
-	if new_value in (None, ''):
-		if target.__tablename__=='Task':
-			if key in ('usernames', 'status'):
-				new_value = ''
-			else:
-				new_value = None
-		else:
-			new_value = None
-
-	if old_value.__class__.__name__== 'symbol': # huh?
+	if old_value.__class__.__name__== 'symbol':
 		old_value = None
 
 	if isinstance(old_value, str): #
@@ -228,32 +168,14 @@ def set(target, new_value, old_value, initiator):
 	if isinstance(new_value, str):
 		new_value = unicode(new_value, 'latin1')
 
-	if COUNT_NOTES:
-		if target.__tablename__ == 'Note'\
-		   and key in ('closed','type'):
-			for t in target.tasks:
-				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
-
-##		import qshot.sql.maintenance as maintenance
-##		if target.tasks:
-##			#maintenance.task_set_note_count(target.tasks, commit=False)
-
-	if old_value == new_value: # todo: possile mismatches with datetime ma register a new event even if that is not the case
-		# dont generate event when value hasnt changed
-		# todo: set obj.changed
+	if old_value == new_value:
 		return new_value
 
+	# skip pickle stuff to avoid errors
+	if target.__tablename__=='Task' and key=='meta':
+		return new_value
 
-	if not NO_EVENTS:
-		event = eventlog_entry(target, key, 'update', old_value, new_value)
-		if PRINT_EVENTS:
-			try:
-				print event.description
-			except:
-				try:
-					print event.description.encode('utf8')
-				except:
-					pass
+	event = eventlog_entry(target, key, 'update', old_value, new_value)
 
 	return new_value
 
@@ -326,20 +248,10 @@ def after_commit(session):
 
 	for event in pending_events['set_one2many']:
 		#entity = event.ENTITY
-		if 'unlinked' in event.description:
-			# 3014-03-30 changed events on remove o2m
-			event.description = event.description \
-				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
-			#print event.description
-			if not event.ENTITY:
-				# extra trouble with shot.scene = None - but only on Shot side
-				#print 'old child is entity (%s)' % event.OLD_CHILD
-				event.ENTITY = event.OLD_CHILD
-
-		else:
-			event.description = event.description \
-				% {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-
+		event.description = event.description \
+		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
+		#if not event.entity_id:
+		#	if entity:
 		event.entity_id = event.ENTITY.id
 		event.entity_name = event.ENTITY.code
 		if hasattr(event.ENTITY, 'projectname'):
@@ -466,16 +378,10 @@ class ChildrenAttributeExtension(AttributeExtension):
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
-		hello = []
 		if NO_EVENTS:
 			return child
-
-		if child == oldchild:
-			# nothing changed, so no event
-			return child
-
 		parent = state.obj()
-		#prinxt 'append %s.%s = %s' % (child, initiator.key, parent)
+		#print 'append %s.%s = %s' % (child, initiator.key, parent)
 
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
@@ -487,14 +393,12 @@ class ChildrenAttributeExtension(AttributeExtension):
 						    "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s unlinked %%(child)s.%(back_populates)s "
 						    "from %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
-			hello.append(1)
 		else:
 			description1 = (u"%(username)s linked %%(parent)s.%(key)s "
 						    "to %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
-			hello.append(2)
-		#prinxt description
+		#print description
 		args1 = dict(
 
 			created_at = dt.datetime.now(),
@@ -515,29 +419,11 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		args2 = args1.copy()
 		if not child:
-			# 3014-03-30 changed events on remove o2m
-			if oldchild:
-				tablename = oldchild.__tablename__
-			else:
-				# this is turning into more trouble than it's worth, man
-				tablename = 'WHATEVER'
-##			if 'Scene' in str(oldchild):
-##				hello.append(3)
-##			else:
-##				#child = oldchild
-##				# 3014-03-30 changed events on remove o2m
-##				# why in heaven's name would i do this? Ned to test; just solve
-##				# that scene issue now. Maybe juste because of getting tablename?
-##				print 'fluffy bunny event'
-##				hello.append(4)
-		else:
-			tablename = child.__tablename__
-			hello.append(5)
-
+			child = oldchild
 		args2.update({
 		    #'ENTITY': child,
 			#'entity_id': child.id,
-			'entity_type': tablename,
+			'entity_type': child.__tablename__,
 			#'entity_name': child.code,
 			'description': description2,
 			#'projectname': getattr(child, 'projectname', None),
@@ -550,39 +436,12 @@ class ChildrenAttributeExtension(AttributeExtension):
 		event1.ENTITY = parent
 		event1.PARENT_ENTITY = parent
 		event1.CHILD_ENTITY = child
-		event1.OLD_CHILD = oldchild
-		event1.HELLO = hello
+		event1.hello = '32rqq'
 
 		event2.ENTITY = child
 		event2.PARENT_ENTITY = parent
 		event2.CHILD_ENTITY = child
-		event2.OLD_CHILD = oldchild
-		event2.HELLO = hello
-
-
-		"""
-		event1.ENTITY = parent
-		event1.PARENT_ENTITY = parent
-		event1.EVENT = 1
-		event1.HELLO = hello
-
-		event2.PARENT_ENTITY = parent
-		event2.EVENT = 2
-		event2.HELLO = hello
-
-
-		if child:
-			event1.ENTITY = child
-			event1.CHILD_ENTITY = child
-			event2.CHILD_ENTITY = child
-			hello.append(6)
-		else:
-			# removal has been done
-			event2.ENTITY = oldchild
-			event1.CHILD_ENTITY = oldchild
-			event2.CHILD_ENTITY = oldchild
-			hello.append(7)
-		"""
+		event2.hello = '2e1ew'
 
 		EventLog.session.add_all([event1, event2])
 
@@ -603,7 +462,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 
 	def remove(self, state, child, initiator):
 		parent = state.obj()
-		#prinxt 'remove %s.%s = %s' % (child, initiator.key, parent)
+		#print 'remove %s.%s = %s' % (child, initiator.key, parent)
 		return self.make_event('remove', state, child, None, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
@@ -613,25 +472,6 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		username, user = get_user()
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
-
-		import qshot.sql.model as m
-		if parent.__tablename__=='Task' \
-		   and child.__tablename__=='Note'\
-		   and key in ('notes', 'tasks'):
-			parent.__TASK__CHANGED_NOTES__ = True
-		elif parent.__tablename__=='Task':
-			print key
-			parent
-
-##		if child.__tablename__=='Note' and key=='notes':
-##			child.linked_entity_type = parent.__tablename__
-##		if child.__tablename__=='Note' and key=='tasks':
-##			child.step = parent.step
-
-##		elif parent.__tablename__=='Task' and child.__tablename__=='Note' \
-##		     and key=='tasks':
-##			parent.__TASK__CHANGED_NOTES__ = True
-
 
 
 ##		old_value_parent = [e for e in getattr(parent, back_populates)]
@@ -662,7 +502,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		)
 
 		#EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
-##		prinxt description[0] % description[1]
+##		print description[0] % description[1]
 
 		args2 = args1.copy()
 		args2.update(dict(
@@ -693,13 +533,9 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		EventLog.session.add_all([event1, event2])
 		return child
 
-def set_count_notes(target):
-	import qshot.sql.maintenance as maintenance # avoid circular import
-	maintenance.task_set_note_count(tasks=[target], commit=False)
-	del(target.__TASK__CHANGED_NOTES__)
+
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
 	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)
+	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)

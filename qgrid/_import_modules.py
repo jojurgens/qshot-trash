@@ -121,12 +121,10 @@ RAISE_ON = { # to defaults
              'missing_column': True
 }
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
-_is_dev = False#_username in ('jo','jo')
+_is_dev = False#_username in ('jo','joju')
 _reload_menus = (False, False)[_is_dev]
 
 def dark_scheme():
-	import qshot.config
-	return qshot.config.SCHEME != 'white'
 	executable = sys.executable.lower()
 	if 'maya' in executable or 'nuke' in executable:
 		dark = True
@@ -152,8 +150,8 @@ class GuiError(Exception):
 
 ##def log(level, *text):
 ##	for tex in text:
-##		prinxt tex,
-##	prinxt
+##		print tex,
+##	print
 
 ##pth = os.path.dirname(__file__) + '/ui/icons/'
 ##treeIcons = {

@@ -3,109 +3,7 @@ import qshot.loggers
 
 from qshot.lib.dicts import DictMixin
 
-class ColumnConfig(object):
-	"""
-	Helper class to build a list of columns to display in the grid.
-	"""
-	def do_that_thing(self):
-		self.columns = []
-		defaultWidths = self.args['defaultColumnWidths']
-		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
-		alwaysHideColumns = self.args['gridConfig'].get('alwaysHideColumns', {})
-
-		if alwaysHideColumns:
-			alwaysHideColumns
-
-		for entry in self._columns_config:
-			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
-				config = config or {}
-				col = {
-					'code':     code,
-					'name':     code,
-					'grouping': code not in self.args['no_grouping'],
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-					'hidden':   config.get('hidden', False),
-				    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
-				}
-				if config:
-					col.update(config)
-
-				self.columns.append(col)
-			else:
-				if not isinstance(entry, Column):
-					raise TypeError(str(entry))
-				#if entry.width is None:
-				entry.width = widthOverrides.get(entry.code, defaultWidths.get(entry.code, 50))
-				self.columns.append(entry)
-##				debug = {
-##				    'orig': entry.width,
-##				    'widthOverrides': widthOverrides.get(code),
-##				    'defaults': defaultWidths.get(code)
-##				}
-##
-##				if entry.code in widthOverrides:
-##					entry.width = widthOverrides[entry.code]
-##				else:
-##					entry.width = defaultWidths.get(entry.code, 50)
-
-		for col in self.columns:
-			if col['code'] in alwaysHideColumns:
-				col['hidden'] = True
-
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
-
-		self.set_colors()
-		self.set_tooltip()
-
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
-	def set_colors(self):
-		pass
-
-	def set_tooltip(self):
-		pass
-
-
-
 class Column(DictMixin):
-	"""
-	=====================      =======    =======    ============================================================
-	Key                        Type       Default    Help
-	=====================      =======    =======    ============================================================
-	**code**                   str                   The column's internal name.
-	**nicename**               str                   The column's display name.
-	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
-	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
-	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
-	**wordwrap**               bool       False      Draw the text as html with wordwrap.
-	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
-	**editable**               bool       False      Make column editable.
-	**grouping**               bool       True       Grouping enabled for this column.
-	**hidden**                 bool       False      Column is hidden by default.
-	**private**                bool       False      Column is invisible.
-	**width**                  int        50         Column width.
-	**icon**                   str                   Path to icon to display in each cell. Proably decrepated.
-	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
-	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
-	**textColor**              mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
-	**singleClick**            bool       False      Edit on single mouse click
-	**align**                  str        left       Horizontal text alignment.
-	**html**                   bool       False      Use a html delegate for painting the cells.
-	**image_ratio**            float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
-	**hoverImage**             str                   Path to image o display when mouse is over cell.
-	**headerIcon**             str                   Path to icon to show in the column header
-	**isGroupingRow**          bool       False      Internal use only.
-	**showTooltip**            bool       False      Show cells's text in tooltip when mouse is over it
-	**cellContextMenu**        class                 Class to use for context menu.
-	**showMenuOnDoubleClick**  bool       False      Show context menu (if any) when double clicking (or on single click if ``singleClick`` is True)
-	=====================      =======    =======    ============================================================
-
-    """
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    'name': '',
@@ -122,56 +20,38 @@ class Column(DictMixin):
 	    'backgroundColor': None,
 	    'textColor': None,
 	    'singleClick': False,
+	    'grouping': True,
 	    'align': 'left',
+	    #'groupText_getter': None,
 	    'html': False,
-
 	    'wordwrap': False,
-	    'lineBreaks': False,
-
 	    'image_ratio': None,
 	    #'image_getter': None,
 	    'hoverImage': None,
 	    #'headerImage': None, # todo: clean up headerImage, headerIcon
 	    'headerIcon': None,
 	    'isGroupingRow': False,
-	    'showTooltip': False,
-	    'cellContextMenu': None,
 
-	    # let's get everything in here at some point
-	    'showMenuOnDoubleClick': False
+	    'cellContextMenu': None
 	}
-
 	_defaults = {}
 
-	def __init__(self,
-	             code=None,
-	             nicename=-1,
-	             datatype=-1,
-	             editable=-1,
-	             gridConfig=None,
-	             **kwargs):
+	def __init__(self, code=None, nicename=-1, datatype=-1, editable=-1, **kwargs):
 		args = dict((k,v) for k,v in locals().items() \
-		            if v!=-1 and k in ('code', 'nicename', 'datatype',
-		                               'editable', 'gridConfig'))
+		            if v!=-1 and k in ('code', 'nicename', 'datatype', 'editable')) #  backw comp cunt
 		kwargs.update(args)
-		self.gridConfig = gridConfig
 
 		if not nicename:
 			kwargs['nicename'] = self._get_nicename(code)
 
 		self.__dict__ = self._global_defaults.copy()
 		self.__dict__.update(self._defaults.copy())
-		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), because passed callables
-			# aren't included for some reason
-			setattr(self, k, v)
+		self.__dict__.update(kwargs)
 
 		if not self.code:
 			self.code = self.name
 		else:
 			self.name = self.code
-
-		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
 
 
 	def _get_nicename(self, name): # not touched
@@ -183,20 +63,15 @@ class ColumnList(DictMixin):
 	__logname = 'qgrid.columns.Columns'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
+	def __init__(self, columns=None, data=None, columnOrder=None):
 		self.__debug('')
-		self.gridConfig = gridConfig
-
-		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
 		columns = columns or []
-		if data:
-			print 'ColumnList.data?'
-			self.DATA = data or []
+		self.DATA = data or []
 
 		self._columns_ = []#columns
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
-				c = Column(gridConfig=gridConfig, **c)
+				c = Column(**c)
 				c.FANCY_NEW = False
 			else:
 				c.FANCY_NEW = True

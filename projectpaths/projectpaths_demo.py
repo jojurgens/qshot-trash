@@ -38,8 +38,8 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.setupUi(self)
 
-		self.applyButton.clicked[bool].connect(self.applyArguments)
-		self.resetButton.clicked[bool].connect(self.reset)
+		self.applyButton.clicked.connect(self.applyArguments)
+		self.resetButton.clicked.connect(self.reset)
 
 		#settings = self.settingsRead()
 		self.setWindowSize()
@@ -140,7 +140,7 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		settings = QtCore.QSettings('ProjectPathsDemo', '1.3.5')
 		settings.beginGroup("MainWindow")
 		collapse = settings.value('collapseState', {})
-		collapse = dict([(str(k), v) for k, v in collapse.items()])
+		collapse = dict([(str(k), v.toBool()) for k, v in collapse.toMap().items()])
 		return collapse
 
 	def settingsWrite(self):
@@ -159,8 +159,8 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 		size = settings.value("windowSize", self.default_width)
 		pos = settings.value("windowPos", QtCore.QPoint(200, 200))
 
-		self.resize(size)
-		self.move(pos)
+		self.resize(size.toSize())
+		self.move(pos.toPoint())
 
 
 

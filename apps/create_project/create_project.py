@@ -238,7 +238,7 @@ class qProject(object):
 	                           technique='', PROJECTDIR_SERIOUSLY='', **swallow):
 		if swallow.get('projectdir') and PROJECTDIR_SERIOUSLY != swallow['projectdir']:
 			1
-		# prinxt '\n'.join([p[1] for p in self.paths.items()])
+		# print '\n'.join([p[1] for p in self.paths.items()])
 		try:
 			for k, pth in self.paths.items():
 				pth.mkdir()
@@ -541,7 +541,7 @@ if __name__=='__main__':
 ##	#main()
 ##	PM = qProject()
 ##	folders = PM.getFolderList(**args)
-##	#prinxt folders[0]
+##	#print folders[0]
 ##	#assert folders[0] == 'P:/elkjoep_%s/documents' % rand
 ##	assert 'Path' in str(type(folders[0]))
 ##
@@ -550,4 +550,4 @@ if __name__=='__main__':
 ##
 ##
 ##
-##	prinxt
+##	print

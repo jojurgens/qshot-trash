@@ -287,7 +287,7 @@ class PathWidget(QtGui.QWidget):
 ##		# not override, don't call onTextChanged
 ##		if text==self.lineEdit.text():
 ##			return
-##		prinxt 'setText', self.name, text
+##		print 'setText', self.name, text
 ##		self.lineEdit.blockSignals(True)
 ##		self.defaultValue = text
 ##		self.lineEdit.setText(text)

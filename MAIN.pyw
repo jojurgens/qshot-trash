@@ -10,19 +10,19 @@ for i, p in enumerate(sys.path):
 
 import qshot.gui.main
 
-##class ErrorHandler(object):
-##	def __init__(self):
-##		pth = r'S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qcut_1_3/qshot'
-##		self.fname = '%s/_errorlog_%s_%s_%s.txt' %\
-##		             (pth, gethostname(), os.environ.get('USER', os.environ.get('USERNAME')),
-##		              time.strftime("%Y-%m-%d %I-%M%p"))
-##
-##
-##	def write(self, string):
-##		string = string or ''
-##		handler = open(self.fname, "w")
-##		handler.write(string)
-##		handler.close()
+class ErrorHandler(object):
+	def __init__(self):
+		pth = r'S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qcut_1_3/qshot'
+		self.fname = '%s/_errorlog_%s_%s_%s.txt' %\
+		             (pth, gethostname(), os.environ.get('USER', os.environ.get('USERNAME')),
+		              time.strftime("%Y-%m-%d %I-%M%p"))
+
+
+	def write(self, string):
+		string = string or ''
+		handler = open(self.fname, "w")
+		handler.write(string)
+		handler.close()
 
 
 class SwallowStdOut:
@@ -33,7 +33,7 @@ class SwallowStdOut:
 	def flush(self):
 		pass
 
-def main(no_chrome=True, dark=True):
+def main(no_chrome=False):
 	import qshot
 	logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
 	if not os.path.exists(logdir):
@@ -47,11 +47,7 @@ def main(no_chrome=True, dark=True):
 	sys.stdout = SwallowStdOut()
 	sys.stderr = open(fname, 'a')
 
-	qshot.gui.main.QshotWindow.launch(step = 'block',
-	                                  dark = dark,
-	                                  no_chrome = no_chrome,
-	                                  #error_log = fname
-	                                  )
+	qshot.gui.main.QshotWindow.launch(step='block', dark=True, no_chrome=no_chrome)#, child=True)
 
 
 if __name__=='__main__':

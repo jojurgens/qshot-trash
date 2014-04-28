@@ -276,11 +276,11 @@ def test__big_buck_bunny():
 		print '%s%s%s' % (k.ljust(18,'.'), shitFuckers[k].ljust(60), shitFuckers[k].exists())
 
 ##test__test_project()
-##prinxt
+##print
 ##test__big_buck_bunny()
 
 
-##prinxt shot, '\n', shotpath(shot)
+##print shot, '\n', shotpath(shot)
 ##
 ##
 ##TPL = ('''
@@ -299,12 +299,12 @@ def test__big_buck_bunny():
 ##
 ##template = Template(TPL)
 ##
-###prinxt template.render(shots=shots)
+###print template.render(shots=shots)
 ###for shot in shots.values():
-###	prinxt shot.code
+###	print shot.code
 ###shotdata = [s.data.__dict__ for s in shots.values()]
 ##text = template.render(drive=DRIVE, shots=shots)
-##prinxt '\n'.join([t.strip() for t in text.split('\n') if t.strip()!=''])
+##print '\n'.join([t.strip() for t in text.split('\n') if t.strip()!=''])
 ##
 ##
 ##
@@ -341,7 +341,7 @@ def test__big_buck_bunny():
 ####for s in shots:
 ####    projectdir = '%(drive)s/%(project.name)s' % shot
 ####    seqdir = '%(projectdir)s/footage/%(seqname)s' % shot
-######prinxt shotdir
+######print shotdir
 ##
 ##"""
 ##

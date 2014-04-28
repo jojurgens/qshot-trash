@@ -1,112 +1,107 @@
-IMAGEFORMAT = 'jpeg'
 TEMPSHIT = False
-IMFORMAT = (32, 'png')
-IMFORMAT = (8,'jpg')
+IMFORMAT = [(32, 'png'), (8,'jpg')][TEMPSHIT]
 
-import os, sys, time
+import os
+import time
 import socket
-def ppformat(x):
-	from pprint import pformat
-	print pformat(x)
 
-if 'maya' in sys.executable:
-	import pymel.all as p
-	import maya.cmds as m
-else:
-	import qshot.programs.maya._fake_pymel.pymel.all as p
-	import qshot.programs.maya._fake_pymel.maya.cmds as m
+import pymel.all as p
+import maya.cmds as m
 
+import qscripts_config as qsconfig
 from qshot.lib.qpath import Path
 
 import qshot
 import apps.maya.scene.sceneState as sceneState
 import apps.maya.scene.reference as reference
+#reload(sceneState)
+#reload(reference)
+import qshot.publish.publish3 as pub
+reload(publish)
 import qshot.programs.maya.hud as qhud
-import qshot.programs.maya.commands as commands
-import qshot.programs.maya.playblast_qube as playblast_qube
+import qshot.programs.maya.commands as qcm
+import qshot.programs.maya.commands as qc
 import qshot.projectpaths as prp
+reload(prp)
 from apps.maya.model.commands import setSmoothing
+import playblast_qube
+reload(playblast_qube)
 
-PUBLISH = False
+
 NUM_FRAMES = 0
 
-#import qshot.programs.loggers as loggers
-import qshot.loggers as loggers
-reload(loggers)
-_LOGNAME = loggers.get_logname(__file__)
-LOG = loggers.register_logger(_LOGNAME).debug
+#p.setEnv(
 
 
 
-def blastSetup(panel=None,
-               imageFormat=IMAGEFORMAT,
-               hud=True,
-               quality='base',
-               smoothing=True,
-               textures=False,
-               lights=False,
-               loadReferences=True,
-               **swallow): # blastSetup()
+def pelleRenderPrep():
+	char_roots = p.ls('*:Root', transforms=1)
+	for root in char_roots:
+		if not p.referenceQuery(root, isNodeReferenced=True):
+			p.confirmDialog(t='Error',
+			                m=("The node '%s' is not from a reference. "
+			                   "You shouldn't have local assets in your scene")%root)
+			continue
+		if 'pelle/' in p.referenceQuery(root, filename=1):
+			root.hiLo.set(1)
+
+		if root.hasAttr('nurbInfluences'):
+			root.nurbInfluences.set(0)
+
+	for control in p.ls(['*:facialControls_moveScale', '*:*:facialControls_moveScale']):
+		control.v.set(0)
+
+def pelleRenderRestore():
+	for control in p.ls(['*:facialControls_moveScale', '*:*:facialControls_moveScale']):
+		control.v.set(1)
+
+##self.config = {
+##                'smoothing': smoothing,
+##                'textures': textures,
+##                'light': light,
+##                'huds': huds,
+##            }
+
+def blastSetup(panel=None, imageFormat='png', hud=True, quality='base',
+               smoothing=True, textures=False, light='default',
+               loadReferences=True, **swallow): # blastSetup()
 	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
-	LOG('')
 	p.select(cl=True)
 	panel = panel or getBlastPanel()
 
-	# save scene state (visibility settings, viewport rendererer etc)
-	# we'll apply a lot of changes before blasting, then use the sceneState
-	# instance to reset afterwards
-	#reload(sceneState)
-	state = sceneState.SceneState()
-	state.get()
-
-	# set up huds
 	if hud:
-		reload(qhud)
 		qhuds = qhud.qHuds() # reload(qhud)
 		qhuds.remove()
 		qhuds.create(main_only=False, size='large')
 
 	# set output format
-	imageFormat = {'png': 32, 'jpeg': 8}[imageFormat]
-	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat)
+	p.SCENE.defaultRenderGlobals.imageFormat.set(IMFORMAT[0])
+##	if TEMPSHIT:
+##		p.SCENE.defaultRenderGlobals.imageFormat.set(IMFORMAT[0])
+##	elif imageFormat=='png' :
+##		p.SCENE.defaultRenderGlobals.imageFormat.set(32)
+##	else:
+##		raise ValueError('Only PNG supported for now')
 
 	# set blast res
-	p.SCENE.defaultResolution.width.set(1332) # make config
+	p.SCENE.defaultResolution.width.set(1280)
 	p.SCENE.defaultResolution.height.set(720)
 
 	# set shading
 	p.modelEditor(panel, e=1,
-	              displayAppearance = 'smoothShaded',
-	              displayTextures = textures,
-	              displayLights = ['default','all'][lights])
+	              displayAppearance='smoothShaded',
+	              displayTextures=textures,
+	              displayLights='default')
 
 	# set OpenGl quality
-	p.setFocus(panel)
-	p.mel.setRendererInModelPanel(quality, panel)
-
-	if quality == 'viewport20':
-		p.mel.ActivateViewport20() # sources everything needed, so Maya doesnt crash
-
-		# enable ambient occlusion
-		p.setAttr("hardwareRenderingGlobals.ssaoEnable", 1)
-
-		# anti alias
-		p.setAttr("hardwareRenderingGlobals.lineAAEnable", 1)
-		p.setAttr("hardwareRenderingGlobals.multiSampleEnable", 1)
-
-		# gamma correction (little bit lighter)
-		p.setAttr("hardwareRenderingGlobals.gammaCorrectionEnable", 1)
-		p.setAttr("hardwareRenderingGlobals.gammaValue", 1.2)
-	else:
-		p.mel.setRendererInModelPanel(quality, panel)
-
-
-##	else:
-##		p.mel.setRendererInModelPanel('ogsRenderer', panel)
+	p.mel.setRendererInModelPanel(quality+'_OpenGL_Renderer', panel)
 
 	# only poly and nurb visible in view
 	if not p.mel.exists('updatePlayblastMenus'):
 		p.mel.source('createModelPanelMenu')
+##	p.modelEditor(panel, e=1, allObjects=False)
+##	p.modelEditor(panel, e=1, grid=False)
+##	p.modelEditor(panel, e=1, polymeshes=True)
 
 ##	p.mel.eval('''
 ##		optionVar -intValue playblastOverrideViewport true; updatePlayblastMenus("playblastOverrideViewport","overrideViewportItemPB");
@@ -114,31 +109,34 @@ def blastSetup(panel=None,
 ##		optionVar -intValue playblastShowNURBSSurfaces true; updatePlayblastMenus("playblastShowNURBSSurfaces", "showNurbsSurfacesItemPB");
 ##		optionVar -intValue playblastShowPolyMeshes true; updatePlayblastMenus("playblastShowPolyMeshes", "showPolymeshesItemPB");''')
 
+	reload(sceneState)
+	state = sceneState.SceneState()
+	state.get()
 
 	state.hideDisplayTypes()
-	sceneState.setLayersHigh()
-	sceneState.turnOffCameraDisplay()
 
+	sceneState.setLayersHigh()
 	if loadReferences:
 		reference.loadAllReferences(filePrompt=False)
 
-##	pelleRenderPrep()
-##	if smoothing:
-##		setSmoothing(3, True)
+	sceneState.turnOffCameraDisplay()
 
-	p.mel.eval('doSwitchPanes(1, {"single", "%s"})' % panel)
+	pelleRenderPrep()
+	if smoothing:
+		setSmoothing(3, True)
 
+	p.mel.eval('doSwitchPanes(1, { "single", "%s"})' % panel)
+	#p.mel.eval('panelTearOff scriptedPanel sequenceEditorPanel1')
 
 def blastRestore(unloadReferences=True):
-	LOG('')
 	p.progressWindow(ep=True)
 
 	if p.window('PlayblastDiedWarning',q=1, ex=1):
 		p.deleteUI('PlayblastDiedWarning')
 
 	p.window('MayaWindow', e=1, t='Autodesk Maya x64: '+p.sceneName())
-	#setSmoothing(1, True)
-##	pelleRenderRestore()
+	setSmoothing(1, True)
+	pelleRenderRestore()
 	huds = qhud.qHuds()
 	huds.remove()
 
@@ -164,50 +162,23 @@ def getBlastPanel(silent=False):
 
 
 class PlayBlast(object):
-	__debug = loggers.register_logger(_LOGNAME+'.PlayBlast').debug
-	__critical = loggers.register_logger(_LOGNAME+'.PlayBlast').critical
-	def __init__(self,
-	             shots=None,
-	             seqname='',
-	             smoothing=True,
-	             textures=True,
-	             lights=False,
-	             quality='base',
-	             hud=True,
-	             loadReferences=True,
-	             unloadReferences=True,
-	             selectedOnly=False,
-	             step = None,
-	             test=False,
-	             movie=False,
-	             rvPlay=False,
-	             rvPlayAfter=False,
-	             updateQshot=True,
-	             updateThumbnails=True,
-	             **swallow):
-		self.__critical('')
+	imageformat = 'png'
+	def __init__(self, shots=None, smoothing=True, textures=True, light=False,
+	             rv_play=False, rv_play_after=False,
+	             quality='base', hud=True, loadReferences=True, unloadReferences=True,
+	             selectedOnly=False, test=False):
 		self.blasts = []
 		self.TEST = test
-		self.step = step
 		#self.currentScene = Path(p.sceneName())
-		if 'rulletrappen' in p.sceneName():
-			self.projectname = 'rulletrappen'
-		elif 'knutsen' in p.sceneName():
-			self.projectname = 'knutsen'
-		else:
-			raise Exception('Unknown project')
-
-		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
+		self.projectname = 'pelle2'
+		self.seqname = str(Path(p.sceneName()).stem.splitstr('_')[0])
 
 		from random import randint
 		self.rvpush_tag = str(randint(1000, 9999))
-		#self.rvPlay = rvPlay
-		#self.rvPlayAfter = rvPlayAfter
+		self.rv_play = rv_play
+		self.rv_play_after = rv_play_after
 
-		#SEQNAME = shots[0]['shotName'].split('_')[0]
-
-		self.ppaths = prp.ProjectPaths(self.projectname, self.seqname,
-		                               projectdir='N:/'+self.projectname)
+		self.ppaths = prp.GetImageSequence(self.projectname, self.seqname, step='block')
 
 		# get shots from sequencer or use passed
 		if not shots:
@@ -221,43 +192,28 @@ class PlayBlast(object):
 			unloadReferences = False
 
 		self.config = {
-		    'smoothing':        smoothing,
-		    'textures':         textures,
-		    'lights':           lights,
-		    'hud':              hud,
-		    'quality':          quality,
-		    'loadReferences':   loadReferences,
-		    'unloadReferences': unloadReferences,
-		    'movie':            movie,
-		    'rvPlay':           rvPlay,
-		    'rvPlayAfter':      rvPlayAfter,
-		    'updateQshot':      updateQshot,
-		    'updateThumbnails': updateThumbnails,
+		    'smoothing': smoothing,
+		    'textures': textures,
+		    'light': light,
+		    'hud': hud,
+		    'quality': quality,
+		    'loadReferences': loadReferences,
+		    'unloadReferences': unloadReferences
 		}
 
-		# temp hack
-		shots = p.sequenceManager(listShots=True)
-		for s in shots:# s = shots[0]; s.select()
-			if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:
-				s.addAttr('version', at='long', k=True, dv=1)
 
+		# TODO register scene refresh event
 
-	def get_shot_output_path(self, shot):
-		shotName = shot['shotName']
-		step = self.step
-		version = 'v%03d' % shot.get('version',1)
-		filepath = self.ppaths.get('output_anim', shotname=shotName) #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotName)s" % locals() # todo: use projectpaths
-		filepath = filepath.replace('_anim', '_'+step)
-		filepath += '/{version}/{shotName}_{step}_{version}'.format(**locals())
-		return version, filepath
+	def connect(self): # TODO TODO
+		# Dispatcher.connect.(self)
+		pass
+
 
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
-		self.__critical('')
-		if PUBLISH:
-			self.publish = publish.MayaPublish()
-			if self.publish.reject:
-				print 'Playblast cancelled'
-				return
+		self.publish = publish.MayaPublish()
+		if self.publish.reject:
+			print 'Playblast cancelled'
+			return
 		self.panel = getBlastPanel()
 		self.runConfig = {
 		    'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg}
@@ -276,169 +232,107 @@ class PlayBlast(object):
          				isInterruptable = True)
 		p.mel.evalDeferred('progressWindow -ep')
 
+		#SHOTS = shots or self.shots
 		for i, shot in enumerate(self.shots):
+			self.ppaths.set(shotname=shot['shotName'])
 			seqname = self.seqname # seqname = 'q018.0'
 
-			version, filepath = self.get_shot_output_path(shot)
+			shotname = shot['shotName']
+			filepath = self.ppaths.movie_shot #"N:/pelle2/edit/footage/%(seqname)s/shots/block/%(shotname)s" % locals() # todo: use projectpaths
 			camera = shot['currentCamera']
 
-			start = int(shot['startFrame'])
-			end = int(shot['endFrame'])
+			start = shot['startFrame']
+			end = shot['endFrame']
 
 			if self.TEST: # test hack: only blast couple of frames
 				#start = (end - ((end-start + 1)/2))
-				end = start
+				end = start + 1
 
-			shotName = shot['shotName']
-			p.mel.trace('''
----------------------------------------------------------------------------------------------
-	seqname:  {seqname}
-	shotName: {shotName}
-	step:     anim
-	version:  {version}
-	filepath: {filepath}
-	camera:   {camera}
-	start:    {start}
-	end:      {end}'''.format(**locals()))
+			paths = self.getPaths(seqname, shotname)
+			imseq_temp = paths['imseq_temp']
+			imseq_output = paths['imseq_output']
+			mov = paths['mov']
+
+			print ('''
+			---------------------------------------------------------------------------------------------
+				seqname:  %(seqname)s
+				shotname: %(shotname)s
+				filepath: %(filepath)s
+				camera:   %(camera)s
+				start:    %(start)s
+				end:      %(end)s
+				imseq_temp:   %(imseq_temp)s
+				imseq_output: %(imseq_output)s
+				mov:      %(mov)s''' % locals()).replace('\t', ' ')
 
 
-			p.progressWindow(progress, e=1, progress=i+1,
-			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotName))
+			p.progressWindow(progress, e=1, progress=i+1, status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotname))
 			if p.progressWindow(progress, q=1, isCancelled=True):
 				return self.onCancel(True)
 
-			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotName)
+			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotname)
 			p.window('MayaWindow', e=1, t=tits)
 			p.currentTime(p.currentTime(q=1))
 
 			if blast:
-				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
+				blasted = self.doBlast(seqname, shotname, camera, start, end, filepath)
 				if not blasted:
 					return self.onCancel(True)
 
 				self.blasts.append(blasted)
 
-			# ------------------------------------------------------------------
-			# rv stuff
-			# temp hack: use correct number of hashes
-			blasted = blasted.replace('#####', '%05d').replace('####', '%05d')\
-			    .replace('###', '%05d').replace('##', '%05d').replace('#', '%05d')
+			if self.rv_play:
+				self.rvpush(i, seqname, shotname, imseq_temp, start, end)
 
-##			audio = shot.get('audioPath')
-##			audioOffset = shot.get('audioOffset')
-##			if audioOffset:
-##				audioOffset = float(audioOffset / 24) * -1
+			if not TEMPSHIT:
+				self.submit_rvio(seqname, shotname, filepath, start, end, mov=rvio, jpg=blast)
 
-			#self.rvPlay = False
-			if self.config['rvPlay']:
-				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio='', audioOffset=None)
 
-			if self.config['movie']:
-				self.submitQube(shot, seqname, shotName, start, end, self.step,
-				                version, blasted)
-
-			if self.config['updateQshot']:
-				self.updateQshot(shotName)
-
-		p.mel.trace('blast done - call blastRestore')
-		blastRestore(unloadReferences=False)#$self.config['unloadReferences'])
-		p.mel.trace('blastRestore done')
+		blastRestore(unloadReferences=self.config['unloadReferences'])
 
 		import qshot.lib.helpers as h
 		tmm = time.time()-TM
 		message = 'Finished blasting %s shots in %s' % (len(self.blasts), h.sec2str(tmm))
 		p.confirmDialog(t='Playblast done', m=message)
 		print message
-		p.mel.trace(message)
+
 		return self
 
-
-
-	def doBlast(self, seqname, shotName, camera, start, end, filepath):
-		print ("PlayBlast.doBlast('{seqname}', '{shotName}', '{camera}', "
-		       "{start}, {end}, '{filepath}')").format(**locals())
-		tm = time.time()
-		filepath.parent.mkdir()
-
-		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
-
-		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
-		p.setFocus(self.panel)
-		BLAST = p.mel.eval(cmd)
-
-		print '// result:', BLAST
-		message = "Blasted '%s' to '%s' in %s seconds" % (shotName, filepath, round(time.time()-tm))
-		print message
-		p.mel.trace(message)
-		return BLAST
-
-
-	def updateQshot(self, shotName):
-		print ("PlayBlast.updateQshot('%s')") % shotName
-		import qshot.entities.version.scan_folders3 as scan_folders3
-		import qshot.lib.error_handling as error_handling
-
-		print '-'*80
-		print 'UPDATE QSHOT VERSION'
-
-		if 'jj' in __file__:
-			reload(scan_folders3)
-			scan_folders3.scan_shot('knutsen', self.step, shotName,
-		                            refresh_thumbnail=self.config['updateThumbnails'])
+	def rvpush(self, i, seqname, shotname, imseq_temp, start, end):
+		import subprocess
+		import qscripts_config as qconf
+##			rvpush = (qconf.rv_dir % 64) + r'\bin\rvpush.exe'
+##			rvpush = r"S:\pipeline\programfiles\rv\rv-win64-x86-3.12.15\bin\rvpush.exe"
+##			set_or_merge = i==0 and 'set' or 'merge'
+##			tag = self.rvpush_tag
+##			imseqpath =
+			#if i==0:
+		if TEMPSHIT:
+			imseq_temp = Path(self.getPaths(seqname, shotname)['imseq_output'].replace('\\','/')[:-6])+'.#.jpeg'
 		else:
-			try:
-				reload(scan_folders3)
-				scan_folders3.scan_shot('knutsen', self.step, shotName,
-			                            create_thumbnails=self.config['updateThumbnails'])
-			except Exception as err:
-				try:
-					error_handling.ERROR(err, 'warn', mail=True)
-				except:
-					print 'The error handler had an error. Please tell Jo'
+			imseq_temp = imseq_temp+'.#.png'
 
-		print 'UPDATE QSHOT DONE'
-		print '-'*80
+		cmd = '%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i ]' \
+	        % {
+	            'rvpush': r"S:\pipeline\programfiles\rv\rv-win64-x86-3.12.15\bin\rvpush.exe",
+	            'set/merge': i==0 and 'set' or 'merge',
+	            'tag': self.rvpush_tag,
+	            'path': imseq_temp,
+	            'start': start,
+	            'end': end
+	        }
 
-
-	def submitQube(self, shot, seqname, shotName, start, end, step, version, blasted):
-		print ("PlayBlast.doBlast(SHOT, '{seqname}', '{shotName}', "
-		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
-
-		version_name = '{shotName}_{step}_{version}'.format(**locals())
-##				movie_path = ('N:/knutsen/editorial/sequences/{seqname}/shots/'
-##				              '{step}/{shotName}_{step}_{version}.mov')
-		reload(playblast_qube)
-		audio = shot.get('audioPath')
-		audioOffset = None
-		if audio:
-			audioNode = shot['shotNode'].audioPath.listConnections()
-			if audioNode:
-				audioNode = audioNode[0]
-				audioOffset = audioNode.sourceStart.get()
-		#else:
-		#	print 'No audio linked to this shot. Can\t submikt movie'
-
-		print '-'*80
-		print 'SUBMIT MOVIE'
-		playblast_qube.submit_rvio(
-	        jobname     = 'playblast ' + version_name,
-	        source      = blasted,
-	        output_dir  = 'N:/knutsen/editorial/sequences/%s/shots/%s' % (seqname, step),
-	        output_name = version_name + '.mov',
-	        cut_in      = start,
-	        cut_out     = end,
-	        audio       = audio,
-	        audio_offset= audioOffset)
-		print 'SUBMIT MOVIE DONE'
-		print '-'*80
-
+		print '*'*80
+		subprocess.Popen(cmd, creationflags=0x08000000)
+		print cmd
+		print '*'*80
 
 	def onCancel(self, shitfuckerReturnedNada=False):
-		self.__debug('')
 
 		# Blast may have been been cancelled by user, but may also have been
-		# cancelled by accident. Ask if user wants to resubmit remaining shots
-		# (including current, cancelled one).
+		# cancelled by accident. This happens a quite a lot by accident, so ask if
+		# user wants to resubmit remaining shots (including current, cancelled
+		# one).
 		num_blasted_so_far = len(self.blasts)
 		remaining_shots = self.shots[num_blasted_so_far:]
 
@@ -474,20 +368,19 @@ class PlayBlast(object):
 
 
 	def _restartBlast(self, remaining_shots, window):
-		self.__debug('')
 		p.deleteUI(window)
 		self.reblast = self.__class__(shots=remaining_shots, **self.config)
 		self.initialBlast = self
 		self.reblast.run(applyRenderSetup=False, **self.runConfig)
+		#doBlast(remaining_shots, applyRenderSetup=False)
+		#self.__class__(remaining_shots, restarting=True) # dir(self)
+		#self.run(blast=True, rvio=rvio, applyRenderSetup=applyRenderSetup)
 
 	def _cancelBlast(self, window):
-		self.__debug('')
 		p.deleteUI(window)
 		blastRestore()
 
 	def getBlastCommand(self, start, end, output, imgformat):
-		self.__debug('')
-		padding = [4,5][self.projectname!='rulletrappen']
 		return ('''
 		playblast
 		    -format iff
@@ -500,40 +393,105 @@ class PlayBlast(object):
 		    -clearCache 1
 		    -showOrnaments 1
 			-percent 100
-			-wh 1280 720
+			-wh 1680 945
 			-offScreen
 			-viewer 0
-			-fp %(padding)s
+			-fp 4
 		    -quality 100
 		    -compression "%(imgformat)s";
 		''' % locals())
 
 
+	def doBlast(self, seqname, shotname, camera, start, end, filepath):
+		print "PlayBlast.doBlast('%(seqname)s', '%(shotname)s', %(start)s, %(end)s)" % locals()
+		tm = time.time()
+		if TEMPSHIT:
+			output = Path(self.getPaths(seqname, shotname)['imseq_output'].replace('\\','/')[:-6])
+		else:
+			output = self.getPaths(seqname, shotname)['imseq_temp'].replace('\\','/')
+		output.parent.mkdir()
 
-def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=24):
-	LOG('')
-	import subprocess
 
-	rvpush = r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe"
-	#  "N:\pelle2\edit\sequences\q001.0\audio\q001_0.wav"
+		cmd = self.getBlastCommand(start, end, output, IMFORMAT[1])
 
-	if audioPath:
-		audio = ' "%s" -ao %s ' % (audioPath, audioOffset)
-	else:
-		audio = ''
+		#if test:
+		#	print cmd
+		#else:
+		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
+		p.setFocus(self.panel)
+		BLAST = p.mel.eval(cmd)
 
-	cmd = r'%(rvpush)s -tag %(tag)s %(set/merge)s [ %(path)s -in %(start)i -out %(end)i %(audio)s ]' \
-        % {
-            'rvpush': r"C:\qvisten_pipeline\programfiles\rv\bin\rvpush.exe",
-            'set/merge': i==0 and 'set' or 'merge',
-            'tag': tag,
-            'path': filepath.replace('\\','/'),
-            'start': start,
-            'end': end,
-	        'audio': audio
-        }
+		print '// result:', BLAST
+		print "Blasted '%s' to '%s' in %s seconds" % (shotname, filepath, round(time.time()-tm))
 
-	print '*'*80
-	subprocess.Popen(cmd, creationflags=0x08000000)
-	print cmd
-	print '*'*80
+		return BLAST
+
+	def submit_rvio(self, seqname, shotname, filepath, start, end, mov=True, jpg=True):
+		tm = time.time()
+		paths = self.getPaths(seqname, shotname)
+		paths['mov'].parent.mkdir()
+
+		#name = shotname + ' playblast'
+		start, end = map(int, (start, end))
+
+		if self.TEST:
+			end = start + 1
+
+		#imageformat = 'exr' # stupid maya uses jpeg, not jpg!
+		#print 'START',start, str(start).zfill(4)
+		if self.TEST:
+			source = paths['imseq_temp'] # too much magic here
+		else:
+			source = '%s.%s.%s' % (paths['imseq_temp'], str(start).zfill(4), self.imageformat)
+		dest = paths['mov']+ '.mov'
+
+
+		playblast_qube.submit_rvio(shotname, source, dest, paths['imseq_output'], ('%s-%s' % (start, end)), test=self.TEST, mov=mov, jpg=jpg)
+
+		tm_A = (round(time.time()-tm, 4))
+		#print "# A: %s seconds" % tm_A
+
+	def getPaths(self, seqname, shotname, step='block'):
+		#from datetime import datetime
+
+		hostname = socket.gethostname()
+		server_unc = qsconfig.server
+		#datetime.now().strftime('%Y-%m-%d_%H.%M')
+		#tempshare = Path(r'\\stasjon41\qvisten_pipeline\playblast_temp\pelle2\%s\%(shotname)s_%(step)s'
+
+		# TODO: use projectpaths, not hardcoded paths
+##		reload(prp)
+##		self.ppaths = prp.GetImageSequence(self.projectname, self.seqname, step='block')
+##		self.ppaths.set(shotname=shotname)
+##
+##		out1 = Path("N:/pelle2/footage/%(seqname)s/shots/%(shotname)s/output_anim/%(step)s/%(shotname)s_%(step)s.#.jpg" % locals())
+##		out2 = self.ppaths.get_image_sequence(cut_in=)
+##
+##		temp1 = Path('N:/pelle2/edit/playblast_temp/%(shotname)s_%(step)s/%(shotname)s_%(step)s') % locals()
+##		temp2 = self.ppaths.playblast_temp
+##
+##		movie1 = Path(r"\\qfile01\feature\pelle2\edit\sequences\%(seqname)s\shots\%(step)s\%(shotname)s_%(step)s" % locals())
+##		movie2 = self.ppaths.movie_shot
+
+		if self.TEST:
+			paths = {
+			    'imseq_temp': Path('N:/footage/_testRenders/png/%(shotname)s_%(step)s' % locals()),
+			    'imseq_output': Path('N:/footage/_testRenders/jpg/%(shotname)s_%(step)s.jpg' % locals()),
+				'mov': Path('N:/footage/_testRenders/mov/%(shotname)s_%(step)s' % locals())
+			}
+		else:
+			paths = {
+			    'imseq_temp': Path('N:/pelle2/edit/playblast_temp/%(shotname)s_%(step)s/%(shotname)s_%(step)s' % locals()),
+			    'imseq_output': Path("N:/pelle2/footage/%(seqname)s/shots/%(shotname)s/output_anim/%(step)s/%(shotname)s_%(step)s.#.jpg" % locals()),
+			    'mov':          Path(r"\\%(server_unc)s\feature\pelle2\edit\sequences\%(seqname)s\shots\%(step)s\%(shotname)s_%(step)s" % locals())
+			}
+
+##		if self.TEST:
+##			paths['imseq_temp'] = 'N:/footage/_testRenders/jpg/%(shotname)s_%(step)s.jpg' % locals()
+##			paths['imseq_output'] = 'N:/footage/_testRenders/jpg/%(shotname)s_%(step)s.jpg' % locals()
+##			paths['mov'] = 'N:/footage/_testRenders/jpg/%(shotname)s_%(step)s' % locals()
+
+		return paths
+
+if __name__=='__main__':
+	PlayBlast()

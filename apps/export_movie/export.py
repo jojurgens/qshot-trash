@@ -1,8 +1,6 @@
 import os
 from qshot import loggers
-from qshot import Path
-from qshot.qt import QtGui
-import qshot.programs.rv.rv as rv
+import qshot.programs.rv.play as rv_play
 import qshot.config as CONFIG
 import qshot.apps.export_movie.rvio_qthread as rvio_qthread
 import qshot.apps.export_movie.outputlog_window as outputlog_window
@@ -16,7 +14,6 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 
-EXPORT_THREAD = False
 
 class ExportMovies(object):
 
@@ -25,11 +22,9 @@ class ExportMovies(object):
 	__critical = loggers.register_logger(__logname).critical
 
 	def __init__(self,
-	             thread_parent_widget=None, # move to qt
-	             shots=None,
+	             thread_parent_widget,
+	             shots,
 	             individual_files = True,
-	             sequence_path = '',
-	             sequence_filename = '',
 	             rv_outfps   = RV_DEFAULTS['outfps'],
 	             rv_quality  = RV_DEFAULTS['quality'],
 	             rv_outgamma = RV_DEFAULTS['outgamma'],
@@ -40,28 +35,23 @@ class ExportMovies(object):
 	             rv_max_height = None,
 
 	             OVERLAY = False,
-	             #submit_qube = False,
+	             submit_qube = False,
 	             parent_gui = None,
 
 	             batch_start_callback = None,
 	             batch_done_callback = None,
 	             movie_start_callback = None,
-	             movie_done_callback = None,
-	             **swallow
+	             movie_done_callback = None
 	             ):
 		self.__debug('')
-		if swallow:
-			print 'unexpected argument to ExportMovies'
 		self.thread_parent_widget = thread_parent_widget
 		args = locals().copy()
 		del(args['self'], args['thread_parent_widget'])
 
 		self.shots = args.pop('shots')
-		self.KILL = False
-		self.rv = None
 
 		self.args_rv = {}
-		self.callbacks = {} # qt
+		self.callbacks = {}
 		for k,v in args.items():
 			if k.startswith('rv_'):
 				self.args_rv[k.replace('rv_','')] = args.pop(k)
@@ -71,9 +61,9 @@ class ExportMovies(object):
 
 		self.commands = self.get_commands()
 
+		print '\n'.join(self.commands)
 
-	def cancel(self):
-		self.KILL = True
+		123
 
 
 	def emit_callback(self, what, *args, **kwargs):
@@ -82,40 +72,33 @@ class ExportMovies(object):
 			self.callbacks[what](*args, **kwargs)
 
 
-##	def run_thing(self, commands=None):
-##		self.__debug('submit to Qube or run locally')
-##
-##		commands = commands or self.commands
-##		commands = self._create_parentdirs(commands)
-##		if not commands:
-##			return
-##
-##		if self.args['submit_qube']:
-##			self.submit(self.commands)
-##		else:
-##			self.run_process(self.commands)
+	def run_thing(self, commands=None):
+		self.__debug('')
 
+		if CONFIG.reload_rv:
+			reload(rv_play)
 
-	def _create_parentdirs(self, commands):
-		commands_ok = []
-		for cmd in commands:
-			parentdir = Path(cmd['output']).parent
-			parentdir.mkdir()
-		return True
+		commands = commands or self.commands
+
+		if self.args['submit_qube']:
+			self.submit(self.commands)
+		else:
+			self.run_process(self.commands)
+
 
 	def get_commands(self):
 		self.__debug('')
 
 		commands = []
+
 		rv_options = dict((k,v) for k, v in self.args_rv.items() if v!=-1)
-		rv_options['session_beta'] = True
 
 		#self.window.setCursor(Qt.BusyCursor)
 		#if self.callbacks['
 		if self.args['individual_files']:
 			for s in self.shots:
-				#shotdata = s.copy()
-				#input = shotdata.pop('image_sequence')
+				shotdata = s.copy()
+				input = shotdata.pop('image_sequence')
 				#output = self.getOutputPath(shotdata.pop('output_dir'),
 				#                            shotdata.pop('output_name'))
 				# refactor: don't get Rv over and over again for each shot. Specify which shot convert should do shit on.
@@ -127,85 +110,72 @@ class ExportMovies(object):
 
 				#Path(s['output_dir']).mkdir() # just to be on the safe side
 
-				RV = rv.Rv(INPUT=[s],
-				           rvio_overlay=self.args['OVERLAY'],
-				           **rv_options)
-				rvio_command = RV.get_command(output)
-				print rvio_command
-
-##				rvio_command = rv_play.export_shot__get_command(
-##			        s, output, rvio_overlay=self.args['OVERLAY'], **rv_options)
+				reload(rv_play)
+				rvio_command = rv_play.export_shot__get_command(
+			        s, output, rvio_overlay=self.args['OVERLAY'], **rv_options)
 
 				commands.append(rvio_command)
-			return commands
-
 		else:
-			# build sequence rvio command
-			output = os.path.join(self.args['sequence_path'], self.args['sequence_filename'])
-			if not output.endswith('.mov'):
-				print 'Output doesnt end with .mov'
-				output += '.mov'
-			self.rv = rv.Rv(INPUT=self.shots,
-			                rvio_overlay=self.args['OVERLAY'],
-			                **rv_options)
-			rvio_command = self.rv.get_command(output)
-			#rvio_command.
-			if rvio_command.startswith('['):
-				print 'WARNING: Single file Rv command'
-				rvio_command = rvio_command[1:-1]
-			return [rvio_command]
-
-			#rvc = self.rvController(shotdata)
+			rvc = self.rvController(shotdata)
 			#output = self.getOutputPath(shotdata[0]['output_dir'], shotdata[0]['output_name'])
-			#Path(output).parent.mkdir()
-			#rvio_command = rvc.convert(output, execute=False)
-			#commands.append(rvio_command)
+			Path(output).parent.mkdir()
+			rvio_command = rvc.convert(output, execute=False)
+			commands.append(rvio_command)
+		return commands
 
 
-	def run(self, commands=None):
+	def run_process(self, commands):
 		self.__debug('')
+		#if CONFIG.reload_scripts:
+		#	reload(rvio_qthread)
+		#self.args['parent_gui']
+		thread = rvio_qthread.RvioThread(self.thread_parent_widget, commands)
 
-		commands = commands or self.commands
-		self._create_parentdirs(commands)
+		self.logWindow = outputlog_window.LogWindow(
+		    parent=None, num_shots=len(commands))
 
-		import subprocess
-		for i, cmd in enumerate(commands):
-			print '%s\nRunning %i of %i:\n%s' % (('-'*80), i+1, len(commands),cmd)
-			process = subprocess.Popen(cmd)
-##			while 1:
-##				stdout = process.stdout.readline().strip()
-##				if stdout:
-##					prinxt stdout
-##					if '(100% done)' in stdout:
-##						continue
+		self.logWindow = outputlog_window.LogWindow.launch(
+		    parent=None, num_shots=len(commands), dark=True, sysexit=False)
+
+		self.logWindow.setupUi(self.logWindow)
+		self.logWindow.show()
+
+		thread.stdoutUpdate.connect(self.logWindow.addText)
+		thread.progressUpdate.connect(self.logWindow.setProgress)
+		thread.progressMessage.connect(self.logWindow.setMessage)
+##		thread.jobStart.connect(self.onJobStart)
+##		thread.jobDone.connect(self.onJobDone)
+##		thread.jobFailed.connect(self.onJobFailed)
+##		thread.jobCancelled.connect(self.onJobCancelled)
+##		thread.licenseError.connect(self.onLicenseError)
+##		thread.errorMessage.connect(self.showError)
+
+		thread.done.connect(self.logWindow.whenDone)
+		#thread.jobFailed.connect(self.logWindow.onError)
+		thread.licenseError.connect(self.logWindow.onError)
+		thread.errorMessage.connect(self.logWindow.onError)
+
+		self.logWindow.cancel.connect(thread.cancel)
+		#self.logWindow.signals.cancel.connect(self.whenDone)
 
 
-	def play(self):
-		if not self.rv:
-			self.get_commands()
-		self.rv.play()
+		self.__critical('thread.start()')
+		thread.start()
+##		self.rthreads.append(thread)
 
 
 
-	def submit(self, commands=None):
+
+	def submit(self, commands):
 		self.__debug('')
 		import apps.qube
 		import qrender.submit.renderargs as ra
 		from qrender import config as rconfig
 		jobs = []
 
-		commands = commands or self.commands
-		self._create_parentdirs(commands)
-
 		self.emit_callback('batch_start_callback')
 
 		for cmd in commands:
-			if self.KILL:
-				message = 'Submitted %s of %s jobs: %s' \
-				    % (len(jobs), len(commands), ', '.join(map(str, [j['id'] for j in jobs])))
-				self.emit_callback('batch_done_callback', message)
-				return
-
 			name = cmd.split('/')[-1].split('\\')[-1].split('.mov')[0]
 			name = 'p2: %s (qshot rvio, %s)' % (name, os.environ.get('USERNAME', os.environ.get('USER', '')))
 			ARGS = {
@@ -245,10 +215,6 @@ class ExportMovies(object):
 					ARGS['package'][k] = str(v)
 
 			# SUBMIT
-			py = Path(r'N:\rulletrappen\editorial\rv\%s.py'%name.split(' ')[1])
-			import pprint
-			py.write('SHOTS = ' + pprint.pformat(ARGS))
-
 			job = apps.qube.submit(ARGS)[0]
 			jobs.append(job)
 
@@ -262,80 +228,10 @@ class ExportMovies(object):
 
 		self.emit_callback('batch_done_callback', message)
 
-class ExportMovies_Qt(ExportMovies):
-	__logname = 'apps.export_movie.gui.ExportMovies_Qt'
-	__debug = loggers.register_logger(__logname).debug
-	__critical = loggers.register_logger(__logname).critical
 
-	def _create_parentdirs(self, commands):
-		commands_ok = []
-		fail = []
-		for cmd in commands:
-			parentdir = Path(cmd['output']).parent # not work right w sequence
-			if parentdir in fail:
-				continue
-			try:
-				parentdir.mkdir()
-				commands_ok.append(cmd)
-			except Exception as err:
-				fail.append(parentdir)
-				message = (u'Failed to create folder:\n%s.\nMovie will not be exported.\n\n'
-				           u'Original error message:\n' + unicode(err))%parentdir
-				QtGui.QMessageBox.critical(self.thread_parent_widget,
-				                           err.__class__.__name__,
-			                               message,
-			                               QtGui.QMessageBox.Ok)
-				continue
-		return commands_ok
-
-
-	def run(self, commands=None):
-		self.__debug('')
-		commands = commands or self.commands
-		self._create_parentdirs(commands)
-
-		if EXPORT_THREAD:
-			thread = rvio_qthread.RvioThread(self.thread_parent_widget, commands)
-
-			self.logWindow = outputlog_window.LogWindow(
-				parent=None, num_shots=len(commands))
-
-			self.logWindow = outputlog_window.LogWindow.launch(
-				parent=None, num_shots=len(commands), dark=True, sysexit=False)
-
-			self.logWindow.setupUi(self.logWindow)
-			self.logWindow.show()
-
-			thread.stdoutUpdate.connect(self.logWindow.addText)
-			thread.progressUpdate.connect(self.logWindow.setProgress)
-			thread.progressMessage.connect(self.logWindow.setMessage)
-	##		thread.jobStart.connect(self.onJobStart)
-	##		thread.jobDone.connect(self.onJobDone)
-	##		thread.jobFailed.connect(self.onJobFailed)
-	##		thread.jobCancelled.connect(self.onJobCancelled)
-	##		thread.licenseError.connect(self.onLicenseError)
-	##		thread.errorMessage.connect(self.showError)
-
-			thread.done.connect(self.logWindow.whenDone)
-			#thread.jobFailed.connect(self.logWindow.onError)
-			thread.licenseError.connect(self.logWindow.onError)
-			thread.errorMessage.connect(self.logWindow.onError)
-
-			self.logWindow.cancel.connect(thread.cancel)
-			#self.logWindow.signals.cancel.connect(self.whenDone)
-
-
-			self.__critical('thread.start()')
-			thread.start()
-		else:
-			bat = Path().tempfile(suffix='.bat')
-			bat.write(commands[0])
-			bat.startfile()
-##		self.rthreads.append(thread)
-
-
-
-
+"""
+S:\pipeline\programfiles\rv\rv-win64-x86-3.12.17\bin\rvio.exe"   "N:\pelle2\online\2013-04-04_conform\reel_03_v01\reel_03.130000-130010#.dpx"         -rthreads 8    -inlog -outsrgb  -v            -o "N:\pelle2\online\2013-04-04_conform\test\reel_03.#.jpeg"
+"""
 
 def split_framerange(start, end, increment=100):
 	range_start, range_end = start, end
@@ -387,8 +283,6 @@ def submit_multi_job(name, source, output, start, end, increment=300, outfps=RV_
 			                'regex_outputPaths': rconfig.regex_outputPaths['rvio']
 			            }}
 		apps.qube.submit(ARGS)
-"""
-multi submit pelle reeel things
 
 
 ##	offset = 0
@@ -401,7 +295,7 @@ multi submit pelle reeel things
 ##		end = start + increment - 1
 ##		if end > range_end:
 ##			end = range_end
-##		prinxt start, end
+##		print start, end
 ##		start  = start  + increment
 ##		offset = offset + increment
 if __name__=='__main__':
@@ -484,32 +378,3 @@ if __name__=='__main__':
 ##			                'regex_highlights':  config.regex_highlights['rvio'],
 ##			                'regex_outputPaths': config.regex_outputPaths['rvio']
 ##			            }}
-"""
-
-if __name__=='__main__':
-	export =  ExportMovies(**{'OVERLAY': False,
-	                          'individual_files': False,
-	                          'rv_max_height': 720,
-	                          'rv_max_width': 1280,
-	                          'rv_outfps': 24,
-	                          'rv_outgamma': 0.8,
-	                          'rv_quality': 1.0,
-	                          'rv_rthreads': 6,
-	                          'sequence_filename': u'q001.0_anim',
-	                          'sequence_path': u'N:/rulletrappen/editorial/sequences/q001.0/shots',
-	                          'shots': [{'audio': u'N:/rulletrappen/editorial/sequences/q001.0/audio/q001.0_v01.wav',
-	                                     'audio_offset_frames': 0L,
-	                                     'cut_in': 1001L,
-	                                     'cut_out': 1095L,
-	                                     'edit_in': 0L,
-	                                     'edit_out': 94L,
-	                                     'image_sequence': Path(u'N:/rulletrappen/footage/q001.0/shots/q001.0_s001.0/output_anim/v001/q001.0_s001.0_anim_v001.%04d.jpg')},
-	                                    {'audio': u'N:/rulletrappen/editorial/sequences/q001.0/audio/q001.0_v01.wav',
-	                                     'audio_offset_frames': 95L,
-	                                     'cut_in': 1201L,
-	                                     'cut_out': 1699L,
-	                                     'edit_in': 95L,
-	                                     'edit_out': 593L,
-	                                     'image_sequence': Path(u'N:/rulletrappen/footage/q001.0/shots/q001.0_s002.0/output_anim/v001/q001.0_s002.0_anim_v001.%04d.jpg')}],
-	                          'submit_qube': False})
-	export.run()

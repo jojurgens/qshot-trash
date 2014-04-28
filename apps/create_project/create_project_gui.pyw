@@ -26,12 +26,12 @@ def _get_architecture(errors='ignore'):
 tm = time.time()
 try:
 	# Try import from current sys.path (presumably local site-packages) first
-	from qshot.qt import QtCore, QtGui, Qt
+	from PyQt4 import QtCore, QtGui, Qt
 	_log('Importing local PyQt failed')
 except:
 	# Hm, probably not installed. Fall back to global version
 	sys.path.append(r'S:\pipeline\external\python\site-packages')
-	from qshot.qt import QtCore, QtGui, Qt
+	from PyQt4 import QtCore, QtGui, Qt
 _log('import PyQt: %s' % (round(time.time()-tm, 3)))
 _log(str(QtCore).split("'")[3])
 
@@ -55,7 +55,7 @@ class qProject_Gui(window3.MainWindow):
 		#QtGui.QMainWindow.__init__(self, parent) # tricky maya business
 		#else:
 		#Ui_MainWindow.__init__(self)
-		#prinxt locals()
+		#print locals()
 		#self.window = QtGui.QMainWindow()
 		#self.window = self
 
@@ -126,7 +126,7 @@ class qProject_Gui(window3.MainWindow):
 		import webbrowser
 		html = Path(__file__).parent / 'docs/index.html'
 		#html = 'file:///S:/pipeline/qscripts/qscripts_current/doc/pages/qProject.html'
-		#prinxt html
+		#print html
 		#webbrowser.open_new_tab(html.url)
 		Path(html).startfile()
 
@@ -483,7 +483,7 @@ class qProject_Gui(window3.MainWindow):
 		#if root[0] != self.values['projectdir']
 		self.currentValues = values
 
-		#prinxt self.__class__.__name__+'.updatePreview: %s seconds' % round(time.time()-tm, 4)
+		#print self.__class__.__name__+'.updatePreview: %s seconds' % round(time.time()-tm, 4)
 
 
 	def fillProjectList(self):

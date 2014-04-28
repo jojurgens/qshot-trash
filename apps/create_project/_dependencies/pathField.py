@@ -1,5 +1,5 @@
 import os, sys
-from qshot.qt import QtCore, QtGui
+from PyQt4 import QtCore, QtGui
 import qthelpers as qth
 ##def _context_hack_(self, *args, **kwargs):
 ##	pass

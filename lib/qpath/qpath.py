@@ -31,10 +31,6 @@ _textmode = 'r'
 if hasattr(file, 'newlines'):
 	_textmode = 'U'
 
-FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
-                   'dpx','exr','iff','bmp','dib','cr2','nef','dng']
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
-FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 
 class PathWalkWarning(Warning):
 	pass
@@ -69,7 +65,7 @@ def _handleException(exc, mode, warningObject):
 
 
 class PathStr(_base):
-	"""	Base class for constructing paths as unicode or string objects. Uses
+	"""Base class for constructing paths as unicode or string objects. Uses
 	``unicode`` for Windows; ``str`` for Posix.
 
 	Incorporates code from ``AbstractPath`` by Mike Orr, ``path`` by Jason
@@ -77,30 +73,26 @@ class PathStr(_base):
 
 	http://sluggo.scrapping.cc/python/unipath/
 
-	The ``PathStr`` class only contains methods that handle paths as strings.
-	Any method that requires accessing the file system is kept outside this class
-	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
+	This class only contains methods that handle paths as strings. Any method
+	that requires accessing the file system is kept outside this class. (There
+	are actually a few questionable cases, like abspath and cwd, but who cares.)
 
-	On Windows, the default behaviour is to use forward slashes, except with
-	unc paths (eg ``\\server\myFolder`).
+	This uses forward slashes even for Windows paths, EXCEPT UNC, because bakcslashes
+	are a pain and forward slashes work fine Windows most of the time.
 
+	TODO: Implement global switch
 	"""
 	os = os
 	_auto_norm = True
 	_backslash = False
-	_CALLS = 0
-	_TIME = 0
-	_tm = 0
-
-	def COUNT(self):
-		print 'calls: %s, time: %s' % (self._CALLS, round(self._TIME, 2))
 
 	def __new__(class_, *args, **kwargs):
-		class_._CALLS += 1
-		class_._tm = time.time()
-
 		norm = kwargs.pop("norm", None)
 		backslash = kwargs.pop("backslash", None)
+
+		# allow any silly kwarg
+		#if kwargs and 'skip_kwarg_check' not in kwargs:
+		#	raise TypeError("unrecognized keyword args: %s" % ', '.join(kwargs.keys()))
 
 		# If no args, return PathStr(".") or platform equivalent.
 		if args==('.',) or len(args)==0:
@@ -109,16 +101,14 @@ class PathStr(_base):
 		if args==('',):
 			return _base.__new__(class_, '')
 
-##		if len(args) == 1:
-##			args = [args[0]]
-##			if isinstance(args[0], class_):
-##				# Avoid making duplicate instances of the exact same path string.
-##				# SUCH A BAD IDEAD IT HURTS
-##				return args[0]
-##			else:
-##				args = [args[0]]
-##		else:
-		args = list(args)
+		if len(args) == 1:
+			if isinstance(args[0], class_):
+				# Avoid making duplicate instances of the exact same path string.
+				return args[0]
+			else:
+				args = [args[0]]
+		else:
+			args = list(args)
 
 		for i, arg in enumerate(args):
 			if arg is None:
@@ -130,7 +120,7 @@ class PathStr(_base):
 				args[i] = unicode(arg)
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
-			elif not isinstance(arg, (basestring, int, long, float)):
+			elif not isinstance(arg, (str, unicode, int, long, float)):
 				m = "Arguments must be str, unicode, int, long, or %s"
 				raise TypeError(m % class_.__name__)
 			elif isinstance(arg, (int, long, float)):
@@ -170,16 +160,14 @@ class PathStr(_base):
 		#_base.__init__(self, newpath)
 		if kwargs:
 			self.__dict__.update(kwargs) # why not vars().update(kwargs)?
-		cls = self.__class__
-		cls._TIME += time.time()-cls._tm
 
 
 
 	@classmethod
 	def _join(class_, a, *p):
 		"""Slightly modified os.path.join. Force slash if element is driveletter
-		We do not use os.path.join because it's bad at joining Windows drive
-		letter paths - ie os.path.join(c, 'asds', 'sda') > 'c:asds\\sda'"""
+		We do not use os.path.join because it sucks at joining Windows drive
+		# letter paths - ie os.path.join(c, 'asds', 'sda') > 'c:asds\\sda'"""
 		def isabs(s):
 			"""Test whether a path is absolute"""
 			s = os.path.splitdrive(s)[1]
@@ -279,8 +267,8 @@ class PathStr(_base):
 
 	def __setstate__(self, memo):
 		#self.__unpickled__ = True
-		#prinxt self
-		#prinxt _base(self)
+		#print self
+		#print _base(self)
 		#new = self.__class__(self)
 		#new.__dict__ = self.__dict__
 		self.__dict__.update(memo)
@@ -357,7 +345,7 @@ class PathStr(_base):
 	def up(self, levels):
 		what = self
 		for i in range(levels):
-			what = what.parent
+			what = self.parent
 		return what
 
 	def _os_environ_getvar(cls):
@@ -601,7 +589,7 @@ class PathStr(_base):
 		# REALLY NOT SURE ABOUT THIS>
 		# FOKKIT FOR NOW, too buggy, or...
 		if root == '':
-			#prinxt 'root is ""'
+			#print 'root is ""'
 			splat = self.splitall()
 			sep = '\\' in self and '\\' or '/'
 			#[type(p) for p in splat]
@@ -864,19 +852,6 @@ class PathStr(_base):
 
 		return False
 
-	@property
-	def filetype(self):
-		ext = self.ext[1:].lower()
-		if ext in FILETYPES_MOVIE:
-			return 'movie'
-		if ext in FILETYPES_IMAGE:
-			return 'image'
-		if ext in FILETYPES_DOCUMENT:
-			return 'document'
-		if ext in ('ma mb fbx blend obj ass 3ds max bvh c4d dae dxf lwo lws mud ztl'):
-			return '3d'
-		return ''
-
 
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
@@ -1032,9 +1007,7 @@ class orendorff_path(PathStr):
 		TODO: Save renamed file where it already is.
 
 		TODO: Compare to renames
-		TODO: working dir
-		TODO: Try to detect error if use is only passing name?
-		'''
+		TODO: working dir'''
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
 		self.mkdir(os_path.dirname(new))
@@ -1070,15 +1043,11 @@ class orendorff_path(PathStr):
 		if mkdir:
 			destination_folder = self.__class__(destination_folder) # make path
 			destination_folder.mkdir()
-		rename = self.__class__('%s/%s' % (destination_folder, os_path.basename(self)))
-		# tododo? Handle The process cannot access the file because it is being used by another process
-		# tododo? Ignore Thumbs.db errors?
-		os.rename(self, rename)
-		return rename
+		return os.rename(self, '%s/%s' % (destination_folder, os_path.basename(self)))
 
 
 	def move(self, destination_folder, mkdir=True): # jj
-		raise DeprecationWarning("Use ``Path.move_to()`` or ``Path.rename()``")
+		print "Decrepation Warning: Use ``Path.move_to()`` or ``Path.rename()``"
 		if mkdir:
 			destination_folder = self.__class__(destination_folder) # make path
 			destination_folder.mkdir()
@@ -1237,15 +1206,12 @@ class FileOperations(object):
 				# DIE IF NO DRIVE!
 				if head in ('//', r'\\'):
 					raise Exception, "Missing drive: "+self.drive
-				if head.endswith(':'):
-					raise Exception, "Missing drive: "+self.drive
 				self.mkdir(head)
 				folderCreated=1
 			if tail:
 				os.mkdir(newdir)
 				folderCreated=2
 		return self
-
 
 	def mkfile(self, name='', overwrite=False, errors='warn', mkdir=True, ignore_exists=False):
 		'''Creates ``self`` as a file.
@@ -1518,7 +1484,7 @@ class FileOperations(object):
 			           "Please remove this file manually"))
 
 		if isinstance(copy_result, Exception):
-			#prinxt ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
+			#print ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
 			#      copy_result.__class__.__name__ + ': ' + str(copy_result) )
 			raise copy_result
 
@@ -1540,7 +1506,7 @@ class FileOperations(object):
 		return copy_result
 
 	def _copy_handleErrors(self, err):
-		#prinxt err, self, destination
+		#print err, self, destination
 		return err
 
 	def _copy_autoRename(self, f, prefix=''):
@@ -1562,7 +1528,7 @@ class FileOperations(object):
 		if self.older(destination):
 			return self._copy_handleErrors('destination newer')
 		elif self.newer(destination):
-	##		prinxt '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
+	##		print '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
 	##			   % (self.slash(), self.date().modified,
 	##				  destination.slash(), destination.date().modified)
 			return 'destination older'
@@ -1579,8 +1545,8 @@ class FileOperations(object):
 ##		try:
 ##			os.remove(destination)
 ##		except OSError, err:
-##			prinxt err.message
-##			prinxt 'Failed to remove existing file. Try again some other time.' % destination
+##			print err.message
+##			print 'Failed to remove existing file. Try again some other time.' % destination
 
 ########################################################################
 class Stat(object):
@@ -1857,8 +1823,7 @@ class ReadWrite(object):
 		finally:
 			f.close()
 
-	def read(self, encoding='utf-8', errors='strict', secondary_encoding='iso-8859-1',
-	         pickle=False, clean_linebreaks=False):
+	def read(self, encoding='utf-8', errors='strict', pickle=False):
 		'''
 		Read file contents and return as unicode.
 
@@ -1867,17 +1832,12 @@ class ReadWrite(object):
 
 		:param str encoding:
 		  The Unicode encoding (or character set) of the file. If ``None``, the
-		  contents are returned as an 8-bit ``str``. Default is *utf-8*.
-		:param str secondary_encoding:
-		  Alternate encoding to use if selected ``encoding`` fails.
-		  Default is *iso-8859-1* (for reading Scandinavian charaters).
+		  contents are returned as an 8-bit ``str``.
 		:param str errors:
 		  How to handle Unicode errors. See ``help(str.decode)`` for details.
 		  Options are ``strict``, ``warn``, or ``ignore``; default is 'strict'
 		:param bool pickle:
 		  Read the file with cpickle
-		:param bool clean_linebreaks:
-		  Replace all *\r* line breaks with *\n*
 		'''
 		if pickle:
 			import cPickle
@@ -1907,18 +1867,9 @@ class ReadWrite(object):
 			# doesn't support 'U' mode, even in Python 2.3.)
 			try:
 				t = f.read()
-			except Exception as err:
+			finally:
 				f.close()
-				if secondary_encoding:
-					f = codecs.open(self, 'r', secondary_encoding, errors)
-					try:
-						t = f.read()
-					except Exception as err:
-						f.close()
-						raise(err)
-			f.close()
-
-			# todo: how much slower is replacing linebreaks on huge files?
+			# todo: how muc slower is replacing linebreaks on huge files?
 			return (t.replace(u'\r\n', u'\n')
 				    .replace(u'\r\x85', u'\n')
 				    .replace(u'\r', u'\n')
@@ -2180,7 +2131,7 @@ class WalkList(object):
 
 		##	tm = time.time()
 		##	filelist = win_listdir()
-		##	prinxt "win32: %s seconds" % round(time.time()-tm, 4)
+		##	print "win32: %s seconds" % round(time.time()-tm, 4)
 
 		import time
 		tm = time.time()
@@ -2222,21 +2173,6 @@ class WalkList(object):
 			return [p for p in filelist if len(_splitext(p)[1])>2]
 
 		return [p for p in filelist if _isfile(p)]
-
-	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
-		'''List of images in this directory.
-
-		Looks for files of type *jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff*'''
-		types = types or FILETYPES_IMAGE # make this a global config
-		return self.files(pattern, types, fast, guess, **kwargs)
-
-	def movies(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
-		'''List of movies in this directory.
-
-		Looks for files of type *mov, mpg, mpeg, mp4, m4v, avi, mkv.*'''
-		types = types or FILETYPES_MOVIE # make this a global config
-		return self.files(pattern, types, fast, guess, **kwargs)
-
 
 	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
 		'''List of items in this directory.
@@ -2295,8 +2231,7 @@ class WalkList(object):
 			matched = []
 			for pat in pattern:
 				matched.extend(fnmatch.filter(names, pat))
-			#try:
-			names = sorted(_list_unique(matched), key=lambda x: x.lower())
+			names = sorted(_list_unique(matched))
 
 		if not names:
 			return []
@@ -2419,8 +2354,6 @@ class WalkList(object):
 		#if ext in ('png jpg tif jpeg tiff exr dpx tga mov avi mpg mpeg'):
 		#else '''
 
-		# todo: if pattern matching files, also yields dirs
-
 		args = locals().copy()
 		del(args['self'])
 		del(pattern, fast, guess, errors, regex, dir_pattern,
@@ -2461,8 +2394,8 @@ class WalkList(object):
 		for child in children:
 			ext = _splitext(child)[1][1:]
 			if args['guess'] and ext in ('png jpg tif jpeg tiff exr dpx tga '
-			                             'mov avi mpg mpeg ma mb obj ztl dat bin'
-			                             'xml py pyc htm html csv txt doc').split(' '):
+		                         'mov avi mpg mpeg ma mb obj ztl dat bin'
+		                         'xml py pyc htm html csv txt doc').split(' '):
 				isdir = False
 			else:
 				isdir = _isdir(child)
@@ -2489,7 +2422,6 @@ class WalkList(object):
 					if args['ignore']:
 						if any([fnmatch(childname, ptrn) for ptrn in ignore]):
 							continue
-
 
 ##					if args['FILES_RIGHT_AWAY']:
 ##						parentdir = child
@@ -2596,7 +2528,7 @@ class WalkList(object):
 	##				if '.svn' in child:
 	##					continue
 	##				if prnt:
-	##					prinxt 'scanning', child
+	##					print 'scanning', child
 	##				if ( pattern is None or child.fnmatch(pattern) ) and ( regex is None or re.match( regex, child.name ) ):
 	##					if child.islink():
 	##						if parent_realpath is None:
@@ -2607,7 +2539,7 @@ class WalkList(object):
 	##							child_realpath = child.realpath()
 	##						# check for infinite recursion
 	##						if child_realpath == parent_realpath or parent_realpath.startswith( child_realpath + os.path.sep ):
-	##							#prinxt "skipping %s to prevent infinite recursion" % child
+	##							#print "skipping %s to prevent infinite recursion" % child
 	##							continue
 	##						else:
 	##							yield child
@@ -2713,8 +2645,6 @@ class Path(orendorff_path,
 			return self.fnmatch
 		if key=='rmdir':
 			raise DeprecationWarning("No method named 'rmdir' exists. Try 'rmtree'")
-		if key=='__pyqtSignature__':
-			return ''
 
 		# avoid some kinda funky PyMel error; don't remember what
 		if key=='__melobject__':
@@ -2722,7 +2652,7 @@ class Path(orendorff_path,
 		if key=='__name__': # pydoc thingy (i think)
 			return self.__class__.__name__
 
-		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+		raise KeyError, key
 
 
 ##	def add(self, *children):
@@ -2741,14 +2671,23 @@ class Path(orendorff_path,
 			p1, p2 = self.lower(), rel_path_to.lower()
 		return self.__class__(os.path.relpath(p2, p1))
 
+	############################################################################
+
+##	def ___stats(self):
+##		'''Just a helper for easier IDE navigation, sorry/'''
+##		pass
+
+
+
+
+	############################################################################
 
 	def ___util(self):
 		'''Just a helper for easier IDE navigation, sorry/'''
 		pass
 
 	def set_time(self, offset=0, now=True,
-	              cr=False, md=True, ac=False,
-	              d=False, h=False, m=False, s=False):
+	              cr=False, md=True, ac=False,  d=False, h=False, m=False, s=False):
 		'''
 		Sets file's creation, modified and/or accessed dates.
 
@@ -2759,7 +2698,7 @@ class Path(orendorff_path,
 		  Offset relative to the current time. If False, offsets
 		  relative to original file creation date.
 		:param bool cr: Change creation date (default False).
-		:param bool md: Change modified date (default ``True``).
+		:param bool md: Change modified date (default True).
 		:param bool ac: Change accessed date (default False).
 		:param bool d: Value of ``offset`` should be applied in days.
 		:param bool h: Value of ``offset`` should be applied in hours (default True).
@@ -3059,7 +2998,7 @@ def test_mkfile():
 	assert not f.exists()
 	f.mkfile()
 	assert f.size()==0
-	f.write(u'æøå')
+	f.write(u'Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥')
 	assert f.size()>0
 	f.mkfile()
 

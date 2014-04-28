@@ -18,14 +18,6 @@ class UniqueNameError(BaseException):
 ##	#def ensure_umnique(self, entity_class, code):
 
 
-##def set_value(task, key, value):
-##	if value != -1:
-##		if not hasattr(task, key):
-##			raise AttributeError("Table 'Task' has no column '%s'"%key)
-##		__debug(u'%s.%s = %s' % (task, key, value))
-##		setattr(task, key, value)
-##		updated.append(task)
-
 def create_user(firstname, lastname,
                 working=None, login=None, phone=None,
                 email=None, email_private=None,

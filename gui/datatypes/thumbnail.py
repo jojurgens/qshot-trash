@@ -1,174 +1,72 @@
-import os, datetime
 from qshot.qt import QtCore, QtGui
-import qshot.config as CONFIG
+
 import qshot.qgrid.columns
-import qshot.qgrid.data
-import qshot.qgrid.delegates
-from qshot.gui.thumbnail import thumbnail_path
-import qshot.sql.base as base
 
-
-class FilmStripColumn(qshot.qgrid.columns.Column):
+import os
+THUMBDIR_SERVER = 'N:/solan/editorial/publish/thumbnails'
+THUMBDIR_LOCAL = 'c:/qvisten_pipeline/qshot/thumbnails/solan/Shot'
+##if not os.path.exists(THUMBDIR_LOCAL):
+##	THUMBDIR = THUMBDIR_SERVER
+##	#import subprocess
+##	#bat =
+##	from qshot.lib.qpath import Path
+##	bat = Path().tempfile(suffix='.bat')
+##	bat.write('robocopy %s %s /S' % (THUMBDIR_SERVER, THUMBDIR_LOCAL))
+##	bat.startfile()
+##	#subprocess.Popen('robocopy %s %s /S' % (THUMBDIR_SERVER, THUMBDIR_LOCAL), shell=True)
+##else:
+##	THUMBDIR = THUMBDIR_LOCAL
+THUMBDIR = THUMBDIR_LOCAL
+class ThumbnailColumn(qshot.qgrid.columns.Column):
 	_defaults = {
-	    'datatype':   'filmstrip',
-	    'code':       'thumbnail',
+	    'datatype':   'image',
 	    'name':       'thumbnail',
 	    'nicename':   'Thumbnail',
-	    'FANCY_NEW':  True
+	    'html':       True,
+	    'wordwrap':   False,
+	    'editable':   False,
+	    'FANCY_NEW':  True,
+	    'width':      72
+	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
 	}
-	def __init__(self, *args, **kwargs):
-		super(FilmStripColumn, self).__init__(*args, **kwargs)
 
-ThumbnailColumn = FilmStripColumn
-
-class FilmStripCell(qshot.qgrid.data.Cell):
-	_lazy = False
-	def __init__(self, *args, **kwargs):
-		super(FilmStripCell, self).__init__(*args, **kwargs)
-		try:
-			viewType = self.controller.viewManager.currentViewType
-		except:
-			viewType = 'error'
-
-		if self.value == 'deferred' \
-		   and self._rowSourceData.get('entity_type') != 'Task':
-			del(self.value)
-
-		# this whole lazy loading is too much trouble right now
-##		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
-##			# lazy eval hack
-##			del(self.value)
-
-##	def isLazy(self):
-##		if
-##		lazy = super(FilmStripCell, self).isLazy()
-##		if CONF
-
-
-	def __getattr__(self, key):
-		if key=='value':
-			return self.set_data()
-		raise AttributeError(key)
+class ThumbnailCell(qshot.qgrid.data.Cell):
+	#_required_keys = ('backgroundColor',)
+	_lazy = False # todo?
+	#def __init__(self):
+	#	self
 
 	def set_data(self):
-		value = self._row_sourcedata.get('_thumbnail')
-		if not value:
-			self.value, self.value_display, self.value_sort = {},'',''
-			return {}# super(FilmStripCell, self).set_data()
-		else:
-			self.value = value = base.extract_thumbnail(value, force=True)
+		import qshot.gui.datatypes.thumbnail as thm
+		#reload(thm)
+		thm.fistfuck(self)
 
-		#if value:
-##		if isinstance(value, basestring):
-##			value = eval(value.replace('Path(','('))
 
-		# temp hack fixing
-##		if '
-##		if isinstance(value['filmstrip_sizes'], str):
-##			value['filmstrip_sizes'] = \
-##		        map(int, [x for x in value['filmstrip_sizes'].split(',') if x])
-##		if isinstance(value['thumbnail_sizes'], str):
-##			value['thumbnail_sizes'] = \
-##		        map(int, [x for x in value['thumbnail_sizes'].split(',') if x])
-
-##			display = '\n'.join(
-##			for k,v in value.items():
-##				display.append('%s%s' % (k.ljust(20),v))
-		self.value_display = str(value).replace(',',',\n\t')
-
-##		value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##	                              for k,v in value.items() if k.startswith('filmstrip_'))
-####		value['thumbnail'] = {}
-####		value['thumbnail_source'] = {}
-####		for k, v in value.items():
-####			if 'source'
-##
-##
-##		value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##	                              for k,v in value.items() if k.startswith('thumbnail_') and ')
-		self.value = value
-		#print value['thumbnail_path']
-		self.friendly_sort_hack()
-		if self.isLazy():
-			self.requestRefreshCallback()
-			#QtGui.QApplication.processEvents() # no no, crash
-
+##	def set_data(self):#, value=None
+##		#value = value or self._celldata
+##		#self.value = value
+##		if self.value is None:# sqlalchemy
+##			self.value_sort = self.value_display = ''
 ##		else:
-##			value = None
-####			value_display = ''
-##		self.value_sort = self._row_sourcedata.get('code',
-##		                        self.value.get('source') if self.value else 'XXX')
+##			if hasattr(self.value, 'path_full'): # imseq
+##				self.value_sort = self.value_display = self.value.path_full
+##			elif self.value is not None: # db
+##				self.value_sort = self.value_display = self.value.pathXX()
+##				self.value_display = get_version_summary(self.value)
+##			else:
+##				self.value_sort = self.value_display = '',''
 
 
-	def friendly_sort_hack(self):
-		d = self._rowSourceData
-		entity_type = d.get('entity_type')
-		if entity_type == 'Shot':
-			#if '%s_%i' in self.value:
-			self.value_sort = '%s/%s/%s' % (d['projectname'],d['seqname'],d['code'])
-		elif entity_type=='Asset':
-			type, subtype, code = d['type'], d['subtype'], d['code']
-			if not subtype:
-				subtype = 'zzz'
-			self.value_sort = u'{type}/{subtype}/{code}'.format(**locals())
-##			try:
-##				self.value_sort = '{type}/{subtype}/{code}'.format(**locals())
-##			except UnicodeEncodeError:
-##				#from qlib.helpers import unicode_hack
-##				#code = unicode_hack(code)
-##				self.value_sort = u'{type}/{subtype}/{code}'.format(**locals())
-		elif entity_type=='Project':
-			type, name = d['project_type'], d['name']
-			if not type:
-				type = 'zzz'
-			self.value_sort = u'{type}/{name}'.format(**locals())
-		elif entity_type=='User':
-			active = d['active'] or False
-			working, name = ('b','a')[active], d['code']
-			self.value_sort = u'{working}/{name}'.format(**locals())
-		elif 'projectname' in d:
-			self.value_sort = '%s/%s' % (d['projectname'],d['code'])
-		else:
-			self.value_sort = d['code']
+def fistfuck(self):
+	row = self._row_sourcedata
+	thumb = None
+	try:
+		thumb = THUMBDIR + '/%s/{code}_comp.jpg'.format(**row)
+	except: # CutPage
+		if 'shotname' in row:
+			thumb = THUMBDIR + '/%s/{shotname}_comp.jpg'.format(**row)
+	self.value = thumb
+	self.value_display = thumb
 
-
-ThumbnailCell = FilmStripCell
-
-class TaskFilmStripCell(ThumbnailCell):
-	_lazy = False # todo - doesnt work with ImageDelegate
-
-	def set_data(self):
-		value = self._row_sourcedata.get('_thumbnail')
-		if not value:
-			return super(FilmStripCell, self).set_data()
-		if value:
-			if isinstance(value, basestring):
-				value = eval(value.replace('Path(','('))
-
-			# temp hack fixing
-			if isinstance(value['filmstrip_sizes'], str):
-				value['filmstrip_sizes'] = \
-					map(int, [x for x in value['filmstrip_sizes'].split(',') if x])
-			if isinstance(value['thumbnail_sizes'], str):
-				value['thumbnail_sizes'] = \
-					map(int, [x for x in value['thumbnail_sizes'].split(',') if x])
-
-##			display = '\n'.join(
-##			for k,v in value.items():
-##				display.append('%s%s' % (k.ljust(20),v))
-			self.value_display = str(value).replace(',',',\n\t')
-
-			value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-			                          for k,v in value.items() if k.startswith('filmstrip_'))
-			value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-			                          for k,v in value.items() if k.startswith('thumbnail_'))
-			self.value = value
-
-		else:
-			value = None
-			value_display = ''
-		self.value_sort = self._row_sourcedata.get('code',
-		                        self.value.get('source') if self.value else 'XXX')
 
 ThumbnailColumn._defaults['cellClass'] = ThumbnailCell
-FilmStripColumn._defaults['cellClass'] = FilmStripCell

@@ -1,6 +1,3 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
-
 import os, time
 import datetime as dt
 import MySQLdb
@@ -12,14 +9,14 @@ import qscripts_config as qsconfig
 '''
 Examples: ::
 
-	/* select all items where complete path contains pombar or pomb√§r*/
-	SELECT * FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%'
+	/* select all items where complete path contains pombar or pomb‰r*/
+	SELECT * FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%'
 
-	/* select all items where complete path contains pombar or pomb√§r AND file is maya*/
-	SELECT * FROM files WHERE (fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%') AND (ext='ma' OR ext='mb') ORDER BY fullpath
+	/* select all items where complete path contains pombar or pomb‰r AND file is maya*/
+	SELECT * FROM files WHERE (fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%') AND (ext='ma' OR ext='mb') ORDER BY fullpath
 
 	/* count number of results*/
-	SELECT COUNT(filename) FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%'
+	SELECT COUNT(filename) FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%'
 
 	/* select all maya files, group by root folder (ie shows all project folders that contain maya files and the first maya file found)*/
 	SELECT * FROM files WHERE (ext='ma' OR ext='mb') GROUP BY root ORDER BY root
@@ -59,7 +56,7 @@ def scan(pth):
 		if values is False:
 			continue
 		#except:
-		#	prinxt 'FAIL', f
+		#	print 'FAIL', f
 		yield values
 
 def _do_file(f):
@@ -96,8 +93,8 @@ def _do_file(f):
 	        'ext': ext,
 	        'logged': str(dt.datetime.now())
 	      }
-	#prinxt _root, dirs, file
-	#prinxt f
+	#print _root, dirs, file
+	#print f
 	info = True
 
 	if info:
@@ -208,14 +205,14 @@ def sql(table, files, cursor):
 					except:
 						print '#',
 				print
-
+				
 	#cursor.commit()
 
 		#MySQL.query('INSERT INTO files (%s) VALUES (%s)' % (keys, values))
 ##		##queries.append('INSERT INTO files (%s) VALUES (%s)' % (keys, values))
 ##		i += 1
 ##		if i==2000:
-##			prinxt str('%s\n'+\
+##			print str('%s\n'+\
 ##			          '      Submit batch %s of %s (%s of %s files)\n'+\
 ##			          '      %s (total: %s/%s)')\
 ##			      % (dump.split('/')[-1].split(".")[0], y, totalBatches, u, len(files),

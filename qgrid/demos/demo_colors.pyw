@@ -22,7 +22,7 @@ else:
 		sys.path.append(here)
 		print "sys.path[%i] = '%s'" (i, here)
 
-from qshot.qt.color import Color2
+from qshot.qgrid.delegates.delegates import Color2
 
 
 

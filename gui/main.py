@@ -1,13 +1,42 @@
-# -*- coding: utf-
+# -*- coding: utf-8
+'''
+wing 5
+
+the Enter key doesnt work
+
+Unlike Wing4, the Exceptions tab auto-scrolls to the bottom, so you have to
+scroll up every time to read the error message
+
+Isn't it more logical that the message appears at the bottom. That way, you
+can read the message and then look at the closest points in the stack, just
+like the way the error is printed in Python. With errors that are deep down
+in the call chain, you have to scroll way down to get to the closest items,
+which are usually the most interesting ones
+
+Dragging tabs to move them between splits is nice, but why can we still only
+have a dockArea on one side of the main window. I always need to have another
+window containing more panels open next to the main window and would much
+prefer to have a single window with dockAreas on all sides
+
+The window is emptied when selecting 'Use Vertical Splits'
+
+It would be good to be able to exclude files and folders when searching the
+entire project. There are often lots of folders containing decrepated code,
+external code or stuff likee Qt ui file, that are jst useless noise in search
+results, but still good to have in the project so that you can navigate to
+them easily
+
+
+'''
+DOCKWIDGET_SETTINGS_HACK = True
+WINDOW_SAVE_GEOMETRY = True
+SHOW_DEBUG_TEXT = False
+
+NO_CHROME = True # dont show window titlebar (alpha)
 
 import os, sys, time
-TOTAL_TIME = time.time()
 import pprint
 print __file__ + '\n'
-
-NOTE_COUNT_THREAD = True
-
-#prinxt '\n'.join(sys.path)
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -20,93 +49,64 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-SHOW_DEBUG_TEXT = False
-NO_CHROME = True # dont show window titlebar
-
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
-	NO_CHROME = False
-
-# ------------------------------------------------------------------------------
-import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt, __version__
-QtGui.SHOW_SPLASHSCREEN = True
+tm = time.time()
+from qshot.qt import QtCore, QtGui
+from qshot.qt.QtCore import Qt
+print('Qt load: %s seconds' % round(time.time()-tm))
 
 import qshot
 from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading Scripts', True)
-import qshot.config as CONFIG
-SPLASH.showMessage('Loaded config', True)
-if CONFIG.SCHEME=='white':
-	import qshot.gui.ui.qshot_white_ui as qshot_ui
-else:
-	import qshot.gui.ui.qshot7_ui as qshot_ui
-SPLASH.showMessage('Loaded ui', True)
-from qshot.lib.qpath import Path
-SPLASH.showMessage('Loaded qpath', True)
-import qshot.qt.window as qtwindow
-SPLASH.showMessage('Loaded qtwindow', True)
-import qshot.qt.icons as qicons
-SPLASH.showMessage('Loaded qicons', True)
-import qshot.gui.main_pages
-SPLASH.showMessage('Loaded main_pages', True)
-import qshot.gui.misc as misc
-SPLASH.showMessage('Loaded misc', True)
+SPLASH.showMessage('Loading Python scripts')
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+import qshot.gui.ui.qshot7_ui as qshot_ui
+GAGAGAG = False
+
+##import qshot.gui.ui.qshot6_ui as qshot_ui
+##GAGAGAG = True
+tm = time.time()
+SPLASH.showMessage('Loading qshot.lib.qpath')
+from qshot.lib.qpath import Path
+SPLASH.showMessage('Loading qshot.qt.window')
+import qshot.qt.window as qtwindow
+SPLASH.showMessage('Loading qshot.qt.icons')
+import qshot.qt.icons as qicons
+SPLASH.showMessage('Loading qshot')
+import qshot
+SPLASH.showMessage('Loading loggers')
+import qshot.loggers
+SPLASH.showMessage('Loading qshot.config')
+import qshot.config as CONFIG
+SPLASH.showMessage('Loading qshot.gui.main_pages')
+import qshot.gui.main_pages
+SPLASH.showMessage('Loading qshot.gui.menus')
+import qshot.gui.menus as menus
+SPLASH.showMessage('Loading qshot.gui.misc')
+import qshot.gui.misc as misc
+
+import qconfig.environment.environment_setup as qenv
+
+SPLASH.showMessage('Script load: %s seconds' % round(time.time()-tm, 4))
+
+
 
 # ==============================================================================
 
-# qvisten hack
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'project_type': 'Feature Film',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'project_type': 'Feature Film',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98L,
-        'name': 'Big Buck Bunny',
-        'project_type': 'Commercial',
-        'status': 'Test'}
-}
-
 
 class QshotWindow(qtwindow.MainWindow):
-	_app_id = ('qScripts','qShot_%s%s' \
+	_version_number = qshot.__version_number__
+	_app_id = ('qScripts','CutListGui_%s%s' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-
+	name = '%s (%s) DB 2' % (qshot.__window_title__, qshot.__qscripts_version__)
 	windowIcon = qicons.film.clapper_blue
 
-	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
-	__signal = register_logger(_LOGNAME+'.QshotWindow.signals').warn
-	__error = register_logger(_LOGNAME+'.QshotWindow').error
+	__logname = 'qgui.QshotWindow'
+	__debug = qshot.loggers.register_logger(__logname).debug
+	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__error = qshot.loggers.register_logger(__logname+'.signals').error
 
+	_shotpage = ['Shot2','Shot']['maya' in sys.path]
+	_sql_error = ''
 
-	# Signals that are connected to and fired from children
-	# this is crap and will be decrepated
-	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
-
-	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
-	signal_project_changed    = QtCore.pyqtSignal(dict)
-	signal_data_loaded        = QtCore.pyqtSignal(list)
 
 	def __init__(self,
 	             parent=None,
@@ -116,93 +116,284 @@ class QshotWindow(qtwindow.MainWindow):
 	             step='',
 	             columns=None,
 	             FUCK_YEAH = False,
+	             playback_source='server',
 	             no_chrome = NO_CHROME,
-	             error_log = '',
+	             project_only = False,
 	             **kwargs):
-		self.__debug('START')
-		self.parts_of_gui_hidden = False
+		self.__debug('CLEAR_LOGVIEW!')
 		self.DICT = self.__dict__
 		tm = time.time()
 
-		if not hasattr(QtGui.QApplication.instance(), 'dark'):
-			QtGui.QApplication.instance().dark = True
-
 		if kwargs:
-			print 'QshotWindow kwargs:', kwargs
+			print kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-		# self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
+		# self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)#self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
-		# various stuff that is setup by methods on this class
-		self._hotkeyActions = None
-
-		# DECREPATED
 		self.classes = classes or {}
+		self.BETA = True
 		self.no_chrome = no_chrome
+		if project_only:
+			self.no_chrome = False
+		self.project_only = project_only
 		sql_error = None#self._test_sql_connection() # empty if everything okay
-		self._unMaximisedSize = None
+		self.qsettings = self.get_settings()
 
-		self.popup = None
-		self.project = None
-		self.projectname = ''
+		self.globalGridConfig = {
+		    'showGridLines': self.qsettings['showGridLines'],
+		    'hoverCells': self.qsettings['hoverCells'],
+		    'sql_error': sql_error,
 
-		self.config_global = Config(self)
-		self.config_global.error_log = error_log
-		self.config_global.mainwindow_instance = self
+		    # Widgets that have registered for QSettings saving when main window
+		    # is closed. This is formatted like: {'name':<QtGui.QWidget>}
+		    # Entries are made by the respective widgets' constructors
+		    'widget_save': {},
 
-		# INIT SUPER
+		    # previously saved widget settings
+		    'widget_settings': self.qsettings['widgets'],
+
+		    # not actually grid config, clean up later
+		    'playback':{
+		        'playback_format': self.qsettings['playback_format'],
+		        'play_audio': self.qsettings['play_audio'],
+		    }
+		}
+		self.globalGridConfig['id'] = id(self.globalGridConfig)
+
+		self.projectname = projectname  or self.qsettings.get('projectname', '')
+		self.projectname = self.projectname or CONFIG.default_project
+		# todo: set the project menu right away, before window.show()
+
+		self.FUCK_YEAH = FUCK_YEAH
+
+		self.config = {
+		    'FUCK_YEAH': FUCK_YEAH,
+		    'playback_source': playback_source
+		}
+
+		self._beta = dict([(k.replace('beta_',''),v) \
+		                   for k,v in self.get_settings().items() if 'beta' in k])
+
+		self.window = self
+		self.gui = self._init_ui_()
+
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
-		if CONFIG.look['colors']['MainWindow']:
-			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
+
 
 		# window things
-		self.setWindowTitle(qshot.__window_title__)
+		self.setWindowTitle(self.name)
+		if self.project_only:
+			self.setWindowTitle('qShot Projects (beta)')
 
-		# select what to show initially
-		self.set_project(set_page=False)
-		self._set_initial_page()
+
+		# add the initial page
+		initial_page = self.qsettings.get('page')
+		initial_page = initial_page or 'Project'
+		initial_page = 'Project' # always (for now)
+		self.__debug('set initial page: %s' % initial_page)
+
+		# update toolbar before show
+		self._update_projectbutton(self.projectname)
+
+		if 'maya' in sys.executable:
+			self.__debug('show window early if in maya')
+			self.show()
+
+		self.pages.add_page(self.projectname, initial_page)
+		self.pages.set_page(self.projectname, initial_page)
+
+		self.panels = {}
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
-##		self._stayin_alive()
-##
-##	def _stayin_alive(self):
-##		def do_that_thing(*x):
-##			import qshot.sql.model as m
-##			print "Stayin' alive"
-##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
-##		self._stayin_alive_timer = QtCore.QTimer(self)
-##		self._stayin_alive_timer.timeout.connect(do_that_thing)
-##		self._stayin_alive_timer.start(10000)
 
 
 	def setupUi(self, parent):
 		self.__debug('')
 
-		SPLASH.showMessage('Building GUI', True)
+		SPLASH.showMessage('Building GUI')
 
 		# execute the auto generated Qt Designer UI file
 		self.__debug('Execute ui file')
-		self.gui = Header(self, self.no_chrome)
 		self.gui.setupUi(self)
-		self.gui
 
-		self.statusbar_contents = StatusBarContents(self, self.statusBar())
+		# not supported: Show gui with light color scheme
+		#self.setStyleSheet('border-color: red')
+		#self.setAttribute(Qt.WA_TranslucentBackground);
+
+		if not getattr(QtGui.QApplication.instance(), 'dark'):
+			#QtGui.QApplication.setStyle('Plastique')
+			palette = QtGui.QPalette()
+
+			#self.gui.scrollArea.setStyleSheet('')
+			#self.gui.frame.setStyleSheet('')
+
+			for k, v in self.gui.__dict__.items():
+				if k.startswith('pageLink_'):
+					button = getattr(self.gui, k)
+					button.setStyleSheet('')
+					button.setPalette(palette)
+					button.setFlat(True)
+					button.setStyleSheet('''
+						QPushButton{
+						    color: rgb(40,40,40);
+						}
+						QPushButton:pressed {
+						    background-color: #3c3c3c;
+						}
+
+						QPushButton:checked {
+						    color: blue;
+					        background-color: transparent;
+						}
+
+						/* QPushButton:default {
+						    border-color: navy; make the default button prominent
+						} */
+					''')
+
+			self.gui.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
+			self.gui.top_navBar_scrollArea.setStyleSheet('')
+##
+##			line = QtGui.QFrame()
+##			line.setGeometry(QtCore.QRect(320, 150, 118, 3));
+##			#line.setFrameShape( QtGui.HLine);
+##			#line.setFrameShadow( QtGui.Sunken);
+##			self.gui.verticalLayout.addWidget(line)
+
+##		else:
+##			self.gui.infoBox.setStyleSheet('background-color: rgb(55,55,55)')
 
 		self.setup_pages()
 		self.gui.verticalLayout.addWidget(self.pages)
+		#verticalLayout_3.setContentsMargins(0,0,0,0)#ltrb
+
+		#self.pages.setContentsMargins(0,0,0,0)
+		#self.gui.frame.setContentsMargins(5, 2, 0, 12)
 
 		#-----------------------------------------------------------------------
+
+		#self._hide_stuff()
+		#self._setup_sidebar()
+
 		self.restoreWindowSettings()
+
+##		self.gui.button_setView_columns.hide()
+##		self.gui.button_setView_thumbnails.hide()
+##		self.gui.menuBar.hide()
+##		self.gui.scrollArea.hide()
+
+
 		# ----------------------------------------------------------------------+
 
 		if self.no_chrome:
-			self.setFrameless()
+			self.setWindowFlags(Qt.FramelessWindowHint)#Qt.CustomizeWindowHint)#
+			#close_circle = qicons.actions.close_circle.getQIcon()
+			self.resizeEvent = self._no_chrome_resizeEvent
+			restartButtn = misc.setup_restart_button(__file__)
+			fullscreenButtn = misc.setup_fullscreen_button(self)
+			self.gui.horizontalLayout_3.insertWidget(1, fullscreenButtn)
+			self.gui.horizontalLayout_3.insertWidget(1, restartButtn)
+			#self.gui.infoBox_closeButton.setIcon(close_circle)
+			#self.gui.menubarLayout = QtGui.QHBoxLayout(self.gui.titleBar)
+			#self.gui.verticalLayout_2.addLayout(self.gui.menubarLayout)
+		else:
+			self.gui.windowButtons.hide()
+			if GAGAGAG:
+				self.gui.titleBar.hide()
+			self.gui.menubarLayout = QtGui.QHBoxLayout(self.gui.centralwidget)
+			if hasattr(self.gui, 'menubarLayout'):
+				self.gui.verticalLayout.insertLayout(0, self.gui.menubarLayout)
 
+		self.gui.projectCombo.hide()
+		self.gui.toolMenu = menus.ConfigMenu(self.gui.centralwidget, self, self._app_id)
+		self.gui.toolButton.setMenu(self.gui.toolMenu)
+
+		# ----------------------------------------------------------------------
+		# Glue mouseEvent methods to the top navbar (the pretty silvery one),
+		# to allow dragging it in order to move the whole window
+		def _mousePressEvent(widget, event):
+			if event.button() == Qt.LeftButton:
+				widget.moving = True
+				widget.offset = event.pos()
+
+		def _mouseMoveEvent(widget, event, parentWindow):
+			if widget.moving:
+				parentWindow.move(event.globalPos()-widget.offset)
+
+		bar = self.gui.top_navBar_scrollAreaWidgetContents
+		bar.moving = False
+		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
+		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self)
+
+		# ----------------------------------------------------------------------
+
+
+		if hasattr(self.gui, 'menuBar'):
+			from qshot.qt.widgets.separator import Separator
+			sep = Separator(self.gui.centralwidget)
+			self.gui.verticalLayout.insertWidget(1, sep)
+
+			self.gui.menubarLayout.addWidget(self.gui.menuBar)
+			self.gui.menubarLayout.setMargin(0)
+			self.gui.menubarLayout.setSpacing(0)
+			self.gui.verticalLayout.setMargin(0)
+			self.gui.verticalLayout.setSpacing(0)
+
+			if self.no_chrome:
+				self.gui.menubarLayout.addWidget(restart)
+				spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+				self.gui.menubarLayout.addItem(spacerItem)
+			else:
+				spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+				self.gui.menubarLayout.addItem(spacerItem)
+				self.gui.menubarLayout.addWidget(restart)
+
+			self.url_field = QtGui.QLineEdit()
+			self.url_field.setPlaceholderText('url')
+			#self.url_field.setMinimumWidth(600)
+			#self.url_field.setMaximumWidth(250)
+			self.gui.menubarLayout.addWidget(self.url_field)
+			self.gui.menubarLayout.addWidget(QtGui.QLabel('  '))
+
+			KUK = QtGui.QLineEdit()
+			KUK.setPlaceholderText('Search...')
+			KUK.setMinimumWidth(100)
+			KUK.setMaximumWidth(150)
+			self.gui.menubarLayout.addWidget(KUK)
+			self.gui.menubarLayout.addWidget(QtGui.QLabel('  '))
+
+
+			fullscreen = QtGui.QPushButton()
+			self.gui.menubarLayout.addWidget(fullscreen)
+			fullscreen.setIcon(qicons.actions.fullscreen.getQIcon())
+			fullscreen.setFlat(True)
+			fullscreen.resize(16, 16)
+			self.FULLSCREEN = False
+			def FULLSCREN(*x):
+				if not self.FULLSCREEN:
+					self.showFullScreen()
+					fullscreen.setIcon(qicons.actions.fullscreen_exit.getQIcon())
+					self.FULLSCREEN = True
+				else:
+					self.showNormal()
+					fullscreen.setIcon(qicons.actions.fullscreen.getQIcon())
+					self.FULLSCREEN = False
+			fullscreen.clicked.connect(FULLSCREN)
+
+
+		if SHOW_DEBUG_TEXT:
+			self.fuckThis = QtGui.QLabel()
+			self.fuckThis.setTextFormat(QtCore.Qt.RichText)
+			self.gui.verticalLayout_4.addWidget(self.fuckThis)
+
+
+		if CONFIG.debug['show_layout_labels']:
+			from qshot.gui.widgets import RotatedLabel
+			self.gui.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
+			self.gui.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
 
 	def paintEvent(self, event):
 		'''Draw border around window if no chrome'''
-		# hasnt this been moved to qt.window.MainWindow?
-
 		super(QshotWindow, self).paintEvent(event)
 		if self.no_chrome:
 			rect = self.rect()
@@ -212,8 +403,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 			painter.begin(self)
 
-			border_color = [(30,30,30),(130,130,130)][CONFIG.SCHEME=='white']
-			pen = QtGui.QPen(QtGui.QColor(*border_color))
+			pen = QtGui.QPen(QtGui.QColor(30,30,30))
 			pen.setWidth(1)
 			painter.setPen(pen)
 
@@ -224,72 +414,222 @@ class QshotWindow(qtwindow.MainWindow):
 			painter.save()
 			painter.restore()
 
-
 	def setup_pages(self):
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget,
-	                                            config_global = self.config_global,
-		                                        app_id = self._app_id)
+		self.pages = qshot.gui.main_pages.Pages(self.gui.centralwidget,
+	                                            globalGridConfig = self.globalGridConfig)
 
-		self.pages.signal_data_loaded.connect(self._on_data_loaded)
-		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
+		self.pages.set_window_title.connect(self.set_window_title)
+		self.pages.set_url.connect(self.set_url)
+		self.pages.view_selection_changed.connect(self.on_view_selection_changed)
+		self.pages.show_panel.connect(self.show_panel)
+		self.pages.database_error.connect(self.show_database_error)
+		self.pages.set_pagebuttons_checkstate.connect(self._set_pagebuttons_checkstate)
 
-		self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
-		#self.pages.signal_view_selection_changed.connect(lambda *x:self.signal_view_selection_changed.emit(*x))
-		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
-
-		self.pages.signal_go_to_project.connect(self.set_project)
-		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-		self.pages.signal_set_url.connect(self.__set_url)
-		self.pages.signal_database_error.connect(
-		    lambda err: misc.show_database_error(self, err))
-		self.pages.signal_set_dirty.connect(self.set_dirty)
-		self.pages.set_pagebuttons_checkstate.connect(self.gui._set_pagebuttons_checkstate)
-		self.pages.signal_show_message.connect(self.show_message2)
-		self.pages.signal_show_info_popup.connect(self.show_info_popup)
-
-		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
-		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
+		#self.show_processlist()
 
 
-	def __build(self): pass
+##	def _test_sql_connection(self):
+##		self.__debug('')
+##		SPLASH.showMessage('Connecting to database')
+##		from qshot.sql.helpers import execute
+##		if 'jj' in __file__:
+##			processlist = execute('SHOW PROCESSLIST')
+##		try:
+##			processlist = execute('SHOW PROCESSLIST')
+##		except Exception as err:
+##			return '%s: %s' % (err.__class__.__name__, err)
+##		return ''
 
-	def set_dirty(self, args):
-		# maybe move to main_pages? IS THIS IN USE? Maybe that seq thumbnail thing
-		page = self.pages.pages[args['page_type']].get(args['projectname'])
-		if page:
-			page.GRID.reload('set_dirty', busyCursor=False)
+
+	def show_database_connections(self):
+		self.__debug('')
+		from qshot.sql.helpers import execute
+		processlist = execute('SHOW PROCESSLIST')
+		hosts = {}
+		for process in processlist:
+			hostname = process['Host'].split('.')[0].split(':')[0]
+			hosts.setdefault(hostname, 0)
+			hosts[hostname] += 1
+
+		text = '%i database connections\n' % (len(processlist))
+		text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
+
+		self.show_message('Database Connections', text)
+
+	def __build(): pass
+
+	def _init_ui_(self):
+		self.__debug('execute ui file')
+		return qshot_ui.Ui_MainWindow()
+
+
+##	def _hide_stuff(self):
+##		self.__debug('')
+##		if hasattr(self, 'pageLink_Render'):
+##			self.gui.pageLink_Render.hide()
+##		if hasattr(self, 'pageLink_Render'):
+##			self.gui.pageLinkSep_Take.hide()
+
+
+##	def _setup_sidebar(self):
+##		# totally decrepated old solan sidebar
+##		return
+
+##
+##		# dockWidget
+##		self.gui.dockWidget.setMaximumHeight(200)
+##		self.gui.dockWidget.setGeometry(0,0,400,300)
+##		self.gui.dockWidget.setMinimumHeight(200)
+##		self.gui.dockWidget.setMaximumHeight(200)
+##		QtGui.QApplication.processEvents()
+##		self.gui.dockWidget.setMaximumHeight(2000)
+
+##		self.gui.dockWidgetContents.resize(QtCore.QSize(100, 200))
+##		self.gui.webView.setGeometry(0,0,400,300)
+##		self.gui.dockWidgetContents.setGeometry(0,0,400,300)
 
 
 	def show(self):
 		self.__debug('')
-		# stylesheet error
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		# if projectname isnt't passed by user, use same as last session
+		# (stored in settings)
+		projectname = self.projectname or self.getSetting('current_project', '')#PYSIDE
+		#    or QtCore.toString(self.getSetting('current_project', ''))
+
+		#self.gui.infoBox.hide()
+
+		if projectname:
+			self.__debug('set initial project to '+projectname)
+			self.set_projectname(projectname)
+		else:
+			self.__debug('set initial project to PELLE (hack)')
+			self.set_projectname(CONFIG.default_project)
+
+##		if DOCKWIDGET_SETTINGS_HACK:
+##			self.gui.dockWidget.setMinimumWidth(self.gui.dockWidget.WIDTH)
+##			self.gui.dockWidget.setMaximumWidth(self.gui.dockWidget.WIDTH)
+##			self.gui.dockWidget.setMinimumHeight(self.gui.dockWidget.HEIGHT)
+##			self.gui.dockWidget.setMaximumHeight(self.gui.dockWidget.HEIGHT)
+
 		self.__debug('call super show')
+		#super(QshotWindow, self).show()
 		self.showNormal()
 
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-		self.shown = True # decrepate?
+		if self.project_only:
+			self.gui.top_navBar_scrollArea.hide()
+			self.gui.subTopBar.hide()
+
+		QtGui.QApplication.processEvents()
+		self.shown = True
+
+##		if DOCKWIDGET_SETTINGS_HACK:
+##			self.gui.dockWidget.setMinimumWidth(0)
+##			self.gui.dockWidget.setMaximumWidth(2000)
+##			self.gui.dockWidget.setMinimumHeight(0)
+##			self.gui.dockWidget.setMaximumHeight(2000)
 
 		SPLASH.hide()
-		print 'Loaded qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
-		print '-'*80
 
-		page = self.current_page()
+		import qshot.gui.misc as misc
 
-		if page.config_page['auto_load']:
-			page.load(None, _caller='_after_page_selected()')
-			page.config_page['auto_load'] = -1
+##		self.gui.infoBox_closeButton.setIcon(qicons.actions.close_circle.getQIcon())
+##		self.gui.infoBox_closeButton.clicked.connect(lambda x: self.gui.infoBox.hide())
+##		self.gui.infoBoxLabel.setText('qShot has been updated to '+qshot.__version_string__)
 
-		if self.gui._note_count[1]:
-			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
+		#self.show_hide_updates_bar()
 
-##		self._keep_alive_thread = KeepAliveThread(self)
-##		self._keep_alive_thread.run()
+		#yweah = misc.CoolShit(None)
+		#self.gui.verticalLayout_4.insertWidget(0, yweah)
+
+		# show update info
+		#import qshot.gui.misc as misc
+
+##			try:
+##				misc.show_updates(self.gui.centralwidget, qshot.__version_string__)
+##			except:
+##				pass
+
+		if self.globalGridConfig['sql_error']:
+			self.show_error('Database error',
+			                ('Could not connect to the database.\n'
+			                 'A lot of functionality will not be available.\n\n'
+			                 'The error message was:\n' + self.globalGridConfig['sql_error']))
+
+		if os.name=='posix' or 'nuke' in sys.executable.lower()\
+		   or not getattr(QtGui.QApplication.instance(), 'dark'):
+			for k in dir(self.gui):
+				if 'pageLink_' in k and 'Sep' not in k:
+					widget = getattr(self.gui, k)
+					widget.setMinimumWidth(widget.width()+10)
+
+		# copy rfv, imagemagick etc locally
+		qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 
+	def show_hide_updates_bar(self):
+		self.gui.infoBox.hide()
+		raise Exception('desecrated')
+		SHOW_UPDATES = False
+		if SHOW_UPDATES:
+			def show_updates(*x):
+				self.gui.infoBox.hide()
+				misc.show_updates(self.gui.centralwidget, qshot.__version_string__)
+				self.qsettings['changeLogRead'] = qshot.__version_number__
 
-	def __slots(self): pass
+			self.gui.infoBox_closeButton.clicked.connect(lambda x: self.gui.infoBox.hide())
+			self.gui.infoBox_whatsNewButton.clicked.connect(lambda x: show_updates())
+
+			if self.qsettings['changeLogRead']==qshot.__version_number__\
+		       or 'jj' not in __file__:
+				self.gui.infoBox.hide()
+		else:
+			self.gui.infoBox.hide()
+
+
+	if SHOW_DEBUG_TEXT:
+		def set_debug_text(self, text=''):
+			if text:
+				self.fuckThis.setText(text)
+			elif text is False:
+				self.fuckThis.setText('')
+			else:
+				model = self.current_page().model()
+				self.fuckThis.setText('sorting: %s, grouping: %s' \
+			                          % (model.modelSortConfig, model.modelGroupBy))
+				##		'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
+				##		                % (colname, model.modelSortBy[0],
+				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
+				##		                   model.modelSortBy[0],
+				##		                   model.modelSortConfig))
+	else:
+		def set_debug_text(self, text=''):
+			pass
+
+
+	def set_url(self, YEAH):
+		self.url_field.setText(str(YEAH))
+		self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
+
+
+	def set_window_title(self, info='', selected=None):
+		self.__debug('')
+		return
+		title = qshot.__window_title__
+
+		if self.project_only:
+			self.setWindowTitle('qShot Projects')
+
+		#if selected:
+		info = self.current_page().get_info(selected)
+
+		if info:
+			title += '  -  '+info
+
+		self.setWindowTitle(title)
+
+
+	def __slots(): pass
+
 
 	def initSlots(self):
 		#self.signals_slots = Connections(self)
@@ -297,96 +637,96 @@ class QshotWindow(qtwindow.MainWindow):
 		super(QshotWindow, self).initSlots()
 		self.__debug('super > QshotWindow')
 
-		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
-		            'Overview', 'Asset', 'Sequence', 'Shot', 'Task', 'Version',
-		            'Cut', 'Take'):
-			button = getattr(self.gui, 'pageLink_'+typ, None)
+		# linkbar
+		self.gui.pageLink_Project.clicked.connect(
+		    lambda x:self.pages.set_page(self.projectname, 'Project'))
 
-			if button:
-				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
-				button.clicked[bool].connect(callback)
+		self.gui.pageLink_User.clicked.connect(
+		    lambda x:self.pages.set_page('', 'User'))
 
-		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
+		self.gui.pageLink_Sequence.clicked.connect(
+		    lambda x:self.pages.set_page(self.projectname, 'Sequence'))
 
+		self.gui.pageLink_Sequence.clicked.connect(
+		    lambda x:self.pages.set_page(self.projectname, 'Sequence'))
+
+		self.gui.pageLink_Shot.clicked.connect(
+		    lambda x:self.pages.set_page(self.projectname, 'Shot'))
+
+		self.gui.pageLink_Cut.clicked.connect(
+		    lambda x:self.pages.set_page(self.projectname, 'Cut'))
+
+		if hasattr(self.gui, 'pageLink_Take'):
+			self.gui.pageLink_Take.clicked.connect(
+			    lambda x:self.pages.set_page(self.projectname, 'Take'))
+
+		if hasattr(self.gui, 'pageLink_Shotgun'):
+			self.gui.pageLink_Shotgun.clicked.connect(
+			    lambda x:self.pages.set_page(self.projectname, 'Shotgun'))
+
+		if hasattr(self.gui, 'pageLink_Render'):
+			self.gui.pageLink_Render.clicked.connect(
+			    lambda x:self.pages.set_page(self.projectname, 'Render'))
+
+##		if hasattr(self.gui, 'pageLink_Project'):
+##			self.gui.pageLink_Project.clicked.connect(
+##			    lambda x:self.pages.set_page(self.projectname, 'Project'))
+##			self.gui.pageLink_User.clicked.connect(
+##			    lambda x:self.pages.set_page(self.projectname, 'User'))
+
+		self.gui.projectCombo.projectChanged.connect(self.set_projectname)
 
 		def _toggle_project(*x):
-			knutsen = _DEFAULT_PROJECTS['knutsen']
-			solan2 = _DEFAULT_PROJECTS['solan2']
-			if self.project['code'] not in ('solan2','knutsen'):
-				self.set_project(knutsen)
-			elif self.projectname=='solan2':
-				self.set_project(knutsen)
+			if self.projectname=='solan':
+				self.set_projectname('pelle2')
 			else:
-				self.set_project(solan2)
-		self.gui.logoButton.clicked[bool].connect(_toggle_project)
-		self.gui.logoButton.setStyleSheet('background-color: transparent')
+				self.set_projectname('solan')
+		self.gui.logoButton.clicked.connect(_toggle_project)
 
-		self._setupHotkeys()
+		self.closeEvent = self.closeEvent
 
-		# signals connected and received from children. Decrepating
-		self._sig_rcv_show_info_popup.connect(self.show_info_popup)
-		self._sig_rcv_hide_info_popup.connect(self.hide_info_popup)
+		self.initHotkeys()
+
+		# main window actions
+		self.gui.actionRestore_Defaults.triggered.connect(self.restore_settings)
+
+		self.gui.actionShow_Log_Window.triggered.connect(
+		    lambda: os.startfile(qshot.rootdir_qscripts + '/external/logview/logview2.pyw'))
+
+		self.gui.actionShow_Database_Connections.triggered.connect(
+		    lambda: self.show_database_connections())
+
+		self.gui.actionCreateProject.triggered.connect(
+		    lambda: os.startfile((qshot.rootdir + '/apps/create_project/create_project_gui.pyw')))
+
+		self.gui.actionCreateUser.triggered.connect(
+		    lambda: self.show_create_entity_dialog('User'))
+
+	def show_create_entity_dialog(self, entity_type):
+		self.__debug('')
+		import qshot.gui.create_entities as cr
+		#reload(cr)
+		dialog = cr.show_dialog(self.gui.centralwidget, entity_type)
+
+##		dialog.after_save.connect(self._on_saved)
+##		dialog.shotgun_submit_done.connect(
+##		    lambda: self.load('shotgun_submit_done', clear=False))
 
 
-	def _hideThings(self):
-		if not hasattr(self, 'parts_of_gui_hidden'):
-			self.parts_of_gui_hidden = False
-		page_layout = self.current_page().page_layout
-		showhide = not self.parts_of_gui_hidden
-
-		for name in ('_splitter_center__bottom_frame', '_widget_right'):
-			widget = page_layout[name]
-			if widget:
-				if self.parts_of_gui_hidden:
-					widget.show()
-				else:
-					widget.hide()
-		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
-
-
-	def _setupHotkeys(self):
+	def initHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
-			from qshot import Path
-			Path().COUNT()
-			page = self.current_page()
-##			if page.page_type=='Shot':
-##				self.current_page()._set_seq_combo_focus()
-##			elif page.page_type=='Project':
-			page.set_focus_searchfield()
+			self.current_page()._set_seq_combo_focus()
 
-		def open_dir(*x):
-			page = self.current_page()
-			#paths = [e['path_root'] for e in page.grid.get_selected_entities2()]
-			page.cmd_open_dir()
-
-		def hotkey_pressed(key):
-			# pass on to current page
-			self.current_page()._on_hotkey_pressed(key)
-
-		def clear_grid_selection():
-			self.current_page().GRID.CONTROLLER.clearSelection(True)
-
-
-		self._hotkeyActions = (
-		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
-		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
-
-		    ('`',      lambda: self._hideThings(),   'Only show shit'),
-		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
+		self.hotkey_actions = (
+		    ('Ctrl+Space', lambda: self.cmd_play(),                 'Play all in Rv'),
+		    ('Space',      lambda: self.cmd_play(True),             'Play selected in Rv'),
 
 		    ('Ctrl+Left',  lambda: self.current_page().set_sequence_prev(), 'Go to previous sequence (left arrow button)'),
 		    ('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
-		    ('Alt+Left Arrow',  lambda: self.pages.history_go(-1), 'Go to previous page'),
-		    ('Alt+Right Arrow', lambda: self.pages.history_go(1), 'Go to previous page'),
-
 		    ('-','-','-'),
-		    ('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('O',          open_dir, 'Open folder'),
-		    ('Ctrl+O',     open_dir, 'Open folder'),
+		    ('Q',          seqPromp, 'Set focus to Sequence menu. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('-','-','-'),
 
 		    ('Alt+1',      lambda: self.current_page().set_step(1), 'Select first pipeline step in step menu'),
@@ -394,31 +734,29 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+3',      lambda: self.current_page().set_step(3), 'Select third pipeline step in step menu'),
 		    ('-','-','-'),
 
-##		    ('Alt+A',      lambda: self.pages.set_page('', 'Asset'),   'Go to Render page'),
-##		    ('Alt+Q',      lambda: self.pages.set_page('', 'Sequence'), 'Go to Sequence page'),
-##		    ('Alt+S',      lambda: self.pages.set_page('', 'Shot'),     'Go to Shot page'),
-##		    ('Alt+T',      lambda: self.pages.set_page('', 'Task'),     'Go to Take page'),
-##		    ('Alt+N',      lambda: self.pages.set_page('', 'Note'),     'Go to Note page'),
+		    ('Alt+Q',      lambda: self.pages.set_page('Sequence'),       'Go to Sequence page'),
+		    ('Alt+S',      lambda: self.pages.set_page('Shot'),           'Go to Shot page'),
+		    ('Alt+T',      lambda: self.pages.set_page('Take'),           'Go to Take page (solan)'),
+		    ('Alt+R',      lambda: self.pages.set_page('Render'),         'Go to Render page'),
 		    ('-','-','-'),
 
-		    #('F1',         self.show_help, 'Show Help'),
-		    ('F5',         self.reload_page, 'Reload'),
+		    ('F1',         self.show_help, 'Show Help'),
+		    #('F5',         self.reload_page, 'Reload'),
 		    #('Ctrl-R',     reload_page, 'Reload'),
 		    ('-','-','-'),
 
-		    ('Esc', clear_grid_selection, 'Deselect rows'),
+		    ('Alt+O',      lambda: self.set_projectname('solan'), 'Show Solan'),
+		    ('Alt+P',      lambda: self.set_projectname('pelle2'),'Show Pelle2'),
+
+		    ('Esc', None, 'Deselect rows'),
 		    ('Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), ''),
-		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), ''),
-		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), ''),
-		    ('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
-		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), ''),
-		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
+		    #('Ctrl+S',     self.sidebar.save, 'Save Changes (Solan shots only)'),
 		)
 
+
 		# hotkey actions
-		for hotkey, callback, x in self._hotkeyActions:
+		for hotkey, callback, x in self.hotkey_actions:
 			if hotkey=='-' or callback is None:
 				continue
 			action = QtGui.QAction(self)
@@ -431,193 +769,212 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page()._set_thumbnail_size(sz)
 
 
-##	def keyPressEvent(self, event):
-##		super(QshotWindow, self).keyPressEvent(event)
-##		prinxt 'keyEvent', (event.type(), event.key(), event.modifiers(), event.text(),
-##		       event.isAutoRepeat(), event.count())
+	def _on_changed_beta_settings(self, name, value):
+		self.__debug('')
+		name = str(name)
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('beta_'+name, value)
+		self._beta[name] = value
 
-	def _on_data_loaded(self, data):
-		self.statusbar_contents.set_info('')
-		self.signal_data_loaded.emit(data)
+		if name == 'projectpaths':
+			self.current_page().load('main._on_changed_beta_settings')
+
 
 	def __pages(self):
 		pass
 
-	def set_project(self, project=None, set_page=True):
+	# linkbar
+	def set_projectname(self, projectname):
 		self.__debug('')
-		#self.statusbar_contents.set_info('', 'set_project')
-		if project:
-			self.__debug('project is '+project['code'])
+		self.set_window_title('')
+		projectname = str(projectname)
+
+		current_page = self.current_page()
+
+		self.projectname = str(projectname)
+		self.gui.projectCombo.setValue(projectname, blockSignals=True)
+##		self.gui.pageLinkSep_Shot.setVisible(self.projectname=='solan')
+##		self.gui.pageLink_Cut.setVisible(True)
+##		self.gui.pageLinkSep_Cut.setVisible(False)
+##		if hasattr(self.gui, 'pageLink_Take'):
+##			self.gui.pageLink_Take.setVisible(self.projectname=='solan')
+##			self.gui.pageLinkSep_Take.setVisible(False)#self.projectname=='solan')
+
+		self._update_projectbutton(projectname)
+
+		if current_page.type in ('Project', 'User', 'Render', 'Machines'):
+			pass # single page (use setting)
 		else:
-			project = self.project or self.config_global['initial_project']
-			self.__debug('project:'+project['code'])
-
-		self.projectname = project['code']
-		self.project = project
-
-		self.gui._update_projectbutton(project)
-
-		if set_page:
-			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
-			current_page = self.current_page()
-
-			if current_page is None:
-				self.__debug('')
-				print('ERROR: current_page not set; can\'t set project')
-				return
-			if current_page.page_type in ('User', 'Render', 'Machines'):
-				self.__debug('')
-				pass # single page (use setting)
-			elif current_page.page_type in ('Project', 'Task', 'MyTasks',
-			                                'Note', 'User', 'Help', 'Ticket'):
-				self.__debug('')
-				self.pages.set_page(project, 'Overview')
-			else:
-				self.__debug('')
-				self.pages.set_page(project, current_page.page_type)
+			self.pages.set_page(self.projectname, 'Shot')
 
 		if hasattr(self, 'url_field'):
-			self.url_field.setText('p=%s'%project['id'])
+			self.url_field.setText('p=%s'%projectname)
 
-		self.signal_project_changed.emit(project)
 
-	def set_page(self, projectname, page_type):
-		#self.gui.set_link_visibility(projectname)
-		self.pages.set_page(projectname, page_type)
+##			# quickhack
+##			if current_page.__class__.__name__=='ShotPage2' and projectname!='solan':
+##				self.pages.set_page('Shot2')
+##			else:
+##				self.pages.set_page(current_page.type)
+
+
+	def _update_projectbutton(self, projectname):
+		self.__debug('')
+		icon1 = QtGui.QIcon()
+		if projectname=='solan':
+			icon1.addPixmap((qicons.ICONS + 'icons/qvisten/ludvig.png').getQPixmap(), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		else:
+			icon1.addPixmap(QtGui.QPixmap((qicons.ICONS + 'icons/qvisten/pelle.png').getQPixmap()), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		#self.gui.logoButton.setIcon(icon1)
+		QtGui.QApplication.processEvents()
+
+
+	# linkbar
+	def _set_pagebuttons_checkstate(self, currentpage):
+		currentpage = str(currentpage)
+		self.__debug('')
+		pageLink_buttons = dict((name,widget) for name, widget in self.gui.__dict__.items() \
+		                        if name.startswith('pageLink'))
+		for name, widget in pageLink_buttons.items():
+			#if hasattr(self.gui, 'pageLink_%s' % butt):
+			#	getattr(self.gui, 'pageLink_%s' % butt).setChecked(butt==currentpage)
+			widget.setChecked(name=='pageLink_'+currentpage)
+			if name=='pageLink_'+currentpage:
+				print 'pageLink_'+name, name=='pageLink_'+currentpage
+
+
+##		if currentpage.startswith('Shot'):
+##			self.gui.pageLinkSep_Shot.setChecked(True)
+
+##		if self.globalGridConfig['sql_error']:
+##			for butt in ('Project', 'User', 'Take'):
+##				try:
+##					getattr(self.gui, 'pageLink_%s' % butt).hide()
+##					getattr(self.gui, 'pageLinkSep_%s' % butt).hide()
+##					getattr(self.gui, 'pageLinkSep_Shot').hide()
+##				except:
+##					pass
+
 
 	def current_page(self):
 		return self.pages.current_page()
-
-	def reload_page(self):
-		self.current_page().GRID.reload()
-
-	def _set_initial_page(self):
-		# add the initial page
-		initial_page = self.config_global.get('initial_page')
-		if self.gui._note_count[1]:
-			if initial_page!='Help':
-				initial_page = 'Note'
-			#self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 10)
-		elif 'rv' in sys.executable:
-			initial_page = 'Shot'
-		else:# or  # default initial page> move
-			if 'maya' in sys.executable and not initial_page:
-				# maya silliness: default value isnt used
-				initial_page = 'Project'
-			if initial_page=='Task':
-				initial_page = 'MyTasks' # hahaha
-
-		if initial_page=='emptyWidget':
-			initial_page = 'Help'
-		self.__debug('set initial page: %s' % initial_page)
-		self.pages.set_page(self.project, initial_page)
 
 	#---------------------------------------------------------------------------
 
 	def __save_restore_setting(self):
 		pass
 
-	def showEvent(self, event):
-		super(QshotWindow, self).showEvent(event)
-		# silly hack shit
-		width, height = self.width(), self.height()
-		self.resize(width, height-1)
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-
-
 	def closeEvent(self, event):
 		self.__debug('')
-		self.config_global.save()
-		if 'maya' in sys.executable.lower():
-			event.ignore()
-			self.hide()
-		else:
-			sys.exit(0)
+		self.settingsWrite()
+
+		if hasattr(self, '_RESTORED_DEFAULTS'):
+			# The user has just restored defaults. don't save prefs,
+			# so as not to write the current setting over again.
+			self.__debug('Cancel settingsSave')
+			event.accept()
+			return
+
+		for etype, project_pages in self.pages.pages.items():
+			if isinstance(project_pages, dict):
+					for page in project_pages.values():
+						page.settings_save()
+			elif project_pages:
+				project_pages.settings_save()
+
+		event.accept()
 
 
-	def toggleMaximize(self, *x):
-		"""Maximize window; taking Windows taskbar into account."""
-		# TODO: move to qt.window
-		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.gui.widget)
-		availableGeometry = desktop.availableGeometry(self.gui.widget)
+	def get_settings(self):
+		self.__debug('')
 
-		if self._unMaximisedSize:
-			siz = self._unMaximisedSize
-			self.move(siz[2], siz[3])
-			self.resize(siz[0], siz[1])
-			self._unMaximisedSize = None
-		else:
-			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.move(geometry.x(), geometry.y())
-			self.resize(availableGeometry.width(), availableGeometry.height())
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+
+		qsettings.beginGroup("MainWindow") # gotta clean this shit up, man
+		settings.update(dict((k, qsettings.value(k)) for k in qsettings.allKeys()))
+		settings['MainWindow'] = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+		qsettings.endGroup()
+
+		required = ('window_geometry', 'window_state', 'version', 'projectname',
+		            'changeLogRead', 'page', 'changeLogRead', 'hoverCells')
+		for k in required:
+			settings[k] = settings.get(k)
+
+		settings['showGridLines'] = settings.get('showGridLines', True)
+		settings['playback_format'] = settings.get('playback_format', 'proxy')
+		settings['play_audio'] = settings.get('play_audio', True)
+
+		qsettings.beginGroup('widgets')
+		settings['widgets'] = dict((k,qsettings.value(k))\
+		                           for k in qsettings.allKeys())
+
+		return settings
 
 
 	def settingsWrite(self):
-		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
-		by Config, which is called directly from closeEvent'''
-		pass
+		self.__debug('')
+		if hasattr(self, '_RESTORED_DEFAULTS'):
+			# The user has just restored defaults. don't save prefs if that's the
+			# case, so we don't write the current settings over again.
+			self.__debug('Cancel settingsWrite')
+
+			settings = QtCore.QSettings(*qshot.__id__)
+			return
+
+		settings = QtCore.QSettings(*qshot.__id__)
+
+		settings.setValue('showGridLines',  self.globalGridConfig['showGridLines'])
+		settings.setValue('hoverCells',     self.globalGridConfig['hoverCells'])
+		settings.setValue('play_audio',     self.globalGridConfig['playback']['play_audio'])
+		settings.setValue('playback_format',self.globalGridConfig['playback']['playback_format'])
+
+		settings.setValue('version', qshot.__version_number__)
+		settings.setValue('projectname', self.projectname)
+		settings.setValue('page', self.current_page().type)
+		settings.setValue('changeLogRead', self.qsettings['changeLogRead'])
+
+		settings.beginGroup('MainWindow')
+		settings.setValue('window_geometry', self.saveGeometry())
+		settings.setValue('window_state', self.saveState(1))
+
+		settings.endGroup()
+
+		prjdetails = self.pages.pages['Project'].gui.gui
+		settings.setValue('project_splitters', {
+		    'splitter1_geo': prjdetails.grid_subtabs_splitter.saveGeometry(),
+		    'splitter1_state': prjdetails.grid_subtabs_splitter.saveState(),
+		    'splitter2_geo': prjdetails.grid_details_splitter.saveGeometry(),
+		    'splitter2_state': prjdetails.grid_details_splitter.saveState()})
+
+		SETTINGS = qshot.gui.settings.Settings(self.gui.centralwidget)
+		#self.gui.
+		SETTINGS.save()
 
 
 	def restore_settings(self):
 		self.__debug('')
-		self.config_global.restore()
+
+		self.restoreWindowSettings()
+		settings = QtCore.QSettings(*qshot.__id__)
+		settings.clear()
+		self._RESTORED_DEFAULTS = True
+
 		QtGui.QMessageBox.information(self.gui.centralwidget,
-		                              'Restored grid defaults',
-		                              'Restart qShot to see changes',
-		                              QtGui.QMessageBox.Ok)
+				                'Restored grid defaults',
+				                'Restart qShot to see changes',
+				                QtGui.QMessageBox.Ok)
 
 
 	def restoreWindowSettings(self):
-		cnf = self.config_global['main_window']
-		if cnf['geometry']:
-			self.restoreGeometry(cnf['geometry'])
-			self.restoreState(cnf['state'], 1)
-		else:
-			self.resize(1300, 1000)
+		if self.qsettings['window_geometry']:
+			self.restoreGeometry(self.qsettings['window_geometry'])
+			self.restoreState(self.qsettings['window_state'], 1)
 
 
 	#---------------------------------------------------------------------------
 	def __show_stuff(self):
 		pass
-
-
-	def show_info_popup(self, message, timeout=4000):
-		self.__debug('')
-		if timeout<100:
-			print 'timeout is in microseconds, you monkey'
-		from qshot.qt.gpl.message import PopupMessageWidget
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		parent = self.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-		if not self.popup:
-			self.popup = PopupMessageWidget(parent)
-
-		self.popup.showMessage(message, timeout=timeout)
-
-		left_pos = (parent.width()/2) - (self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-		return self.popup
-
-	def hide_info_popup(self):
-		if self.popup:
-			self.popup.hide()
-
-	def show_message2(self, what, title, message):
-		messageBox = QtGui.QMessageBox.information
-		if what=='warning':
-			messageBox = QtGui.QMessageBox.warning
-		if what in ('error', 'critical'):
-			messageBox = QtGui.QMessageBox.critical
-
-		messageBox(self.gui.centralwidget, title,  message,
-		           QtGui.QMessageBox.Ok)
-
 
 	def show_message(self, title, message):
 		self.__debug('')
@@ -628,6 +985,48 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget, title,  message,
 		                           QtGui.QMessageBox.Ok)
+
+	def show_database_error(self, err):
+		self.__debug('')
+		if isinstance(err, (list, tuple)):
+			err = err[0]
+		from qlib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+
+		from qshot.qgrid._dependencies.window2 import Dialog
+
+		win = Dialog(self,
+		             title='Database Error',
+		             text='\n'.join(trace),
+			         buttons=False,
+			         width=400, height=200, font='courier',
+			         horizontalLayout=False)
+		win.layout.insertWidget(0,
+		        QtGui.QLabel(("A database error has ocurred. Please wait a few seconds and try again.\n"
+		                      "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
+		win.show()
+
+	def show_stacktrace(self, err):
+		self.__debug('')
+		if isinstance(err, (list, tuple)):
+			err = err[0]
+		from qlib.error_handling import stacktrace
+		trace = stacktrace(err)
+		print '\n'.join(trace)
+
+		from qshot.qgrid._dependencies.window2 import Dialog
+
+		win = Dialog(self,
+		             title='Python Error',
+		             text='\n'.join(trace),
+			         buttons=False,
+			         width=620, height=400, font='courier',
+			         horizontalLayout=False)
+		win.layout.insertWidget(0,
+		        QtGui.QLabel(("An error has ocurred.\n"
+		                      "Please email the message below to jo@qvisten.no and restart qShot.\n")))
+		win.show()
 
 
 	def show_question(self, title, message):
@@ -643,7 +1042,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def show_help(self, *x):
 		self.__debug('')
 		html = '<b>HotKeys:</b><br><table>'
-		for hotkey, x, text in self._hotkeyActions:
+		for hotkey, x, text in self.hotkey_actions:
 			if hotkey=='-':
 				html += '</table><hr color=grey><table>'
 				#html += '</table><table style="color: grey" width=100%><tr><td></td></tr><table>'
@@ -653,10 +1052,68 @@ class QshotWindow(qtwindow.MainWindow):
 		self.textWindow('Help', html, font='')
 
 
-	def on_view_selection_changedXXX(self, page, view, selected):
-		self.__debug('on_view_selection_changedXXX()')
-		self.statusbar_contents.set_info('', page) #
-		self.__set_debug_text()
+	def show_panel(self, what):
+		self.__debug('')
+		import qshot.gui.infopanels as infopanels
+		what = str(what)
+		panel_args = {'parent': self.gui.centralwidget,
+		              'buttons': False, 'app_id': self._app_id,
+		              'width': 500, 'height': 680}
+
+		if hasattr(self.panels, what):
+			self.panels[what]['window'].show()
+		else:
+			if what=='render':
+				panel = infopanels.FootagePanel(title='Render Info', **panel_args)
+				self.panels[what] = {
+				    'gui': panel,
+				    'show_on_page': ['Shot'],
+				    'show_with_project': []
+				}
+				self.update_info_windows(panel)
+
+			if what == 'take':
+				panel = infopanels.TakePanel(title='Take Info', **panel_args)
+				self.panels[what] = {
+				    'gui': panel,
+				    'show_on_page': ['Take'],
+				    'show_with_project': []
+				}
+				# silly signal must be on main gui
+				# TakePanel should have been owned by EntityPage
+				panel.play_take.connect(self._play_take)
+
+		rows = self.current_page().view().getSelected()
+		for window in self.panels.values():
+			if window['gui'].isVisible():
+				window['gui'].update(rows)
+
+
+	def on_view_selection_changed(self, selected):
+		tm = time.time()
+		self.__debug('on_view_selection_changed() START')
+		# update any visible info_windows (panels)
+		# selected, as passed by, view.selectedSIgnal, is dict of stuff.
+		# Should it be just indexes?
+		selected = [s for s in selected if not s.treeItemx.isGroupingRow]
+		self.update_info_windows(selected)
+		if hasattr(self, 'sidebar') and self.sidebar.isVisible():
+			self.sidebar.update(selected)
+
+		info = self.current_page().get_info(selected)
+		self.set_window_title(selected=selected)
+		self.set_debug_text()
+		self.__debug('on_view_selection_changed() DONE: %s sec' % round(time.time()-tm))
+
+
+	def update_info_windows(self, what, rows=None):
+		self.__debug('')
+		rows = rows or self.current_page().view().getSelected()
+		current_pagetype = self.current_page().type
+		windows = []
+		for window in self.panels.values():
+			if window['gui'].isVisible():
+				window['gui'].update(rows)
 
 	#---------------------------------------------------------------------------
 
@@ -664,804 +1121,97 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 
+	def _play_take(self, takename=None):
+		self.__debug('')
+		shotlist = self.current_page().SHOTLIST.play_takes(takenames=[str(takename)])
+
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
+		self.current_page().cmd_play(slected_only)
+
+
+	def cmd_export_csv(self):
+		self.__debug('')
+		from qshot.lib.dicts import odict
 		page = self.current_page()
-		if hasattr(page, 'cmd_play'):
-			page.cmd_play(slected_only)
-		else:
-			print '%s pages do not support playback'%page.page_type
-
-
-	def __set_debug_text(self, text=''):
-		# not in use - should decrepate, but maybe we'll decide to use it again
-		if not SHOW_DEBUG_TEXT:
-			return
-		else:
-			if text:
-				self.debug_label.setText(text)
-			elif text is False:
-				self.debug_label.setText('')
-			else:
-				model = self.current_page().model()
-				self.debug_label.setText('sorting: %s, grouping: %s' \
-			                          % (model.modelSortConfig, model.modelGroupBy))
-				##		'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
-				##		                % (colname, model.modelSortBy[0],
-				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
-				##		                   model.modelSortBy[0],
-				##		                   model.modelSortConfig))
-
-
-	def __set_url(self, YEAH): # not implemented - keep for future use
-		if hasattr(self, 'url_field'):
-			self.url_field.setText(str(YEAH))
-			self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
-
-
-from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
-class Config(DictMixin):
-	__shared_state = {}
-	__debug = register_logger(_LOGNAME+'.Config').debug
-
-	_defaults = {
-        'initial_page':  CONFIG.default_page,
-	    'initial_project': CONFIG.default_project,
-	    'fast_load': True,
-	    'widgets': {},
-        'main_window': {
-            'geometry': None,
-            'state': None
-        },
-        'playback': {
-            'fullscreen': False,
-	        'quicktime_in_rv': True,
-	        'session_beta': True,
-            'format':    'proxy',
-            'audio':      True,
-            'rvpush':     'set',
-	        'audio_offset': 0
-        },
-	    'task_display': {
-	        'show_assigned_waiting': False,
-	        'show_unassigned_waiting': False,
-	        'show_assigned_omit': False,
-	        'show_unassigned_omit': False,
-	        'show_time_range': True}
-    }
-
-	def __init__(self, parent):
-		self.__dict__ = self.__shared_state
-		if self.__shared_state:
-			return
-		self.__debug('')
-
-		self._parent = parent
-		self.get_saved_settings()
-		self.set_defaults()
-
-		self.playback['audio_offset'] = 0
-
-		'''temp hack: force update of gridDefaults, since they've just changed
-		Todo: Merge new settings into saved settings'''
-		#self.gridDefaults = self._defaults['gridDefaults']
-
-	def get_saved_settings(self):
-		self.__debug('')
-		tm = time.time()
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		settings = {}
-		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				qsettings.remove('mainwindow_instance')
+		data_orig = page.SHOTLIST.extract(deepcopy=True)
+		data = []
+		for d in data_orig:
+			if d['status']=='ip':
 				continue
-			#print k, qsettings.value(k)
-			settings[k] = qsettings.value(k)
-		#settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+			dd = odict()
+			for k in ('name', 'sequence', 'shot', 'layer', 'take'):
+				dd[k] = d[k]
+			#dd['finished'] = d['finished']
+			#dd['path'] = d['image_sequence'].replace('N:/solan/footage/takes.csv','')
+			#dd['notes'] = d['notes']
+			#data.append(dd)
+			d['imseq_status'] = d['imseq']['status']
+			d['missing_frames'] = d['imseq']['missing_frames']
+			#d['synced'] = d['synced']['value']
+
+			for k in ('tech', '_sql', '_source_obj', 'imseq', 'image_sequence_info',
+			          'seconds', 'cut_duration', 'audio', 'nicename'):
+				d.pop(k, None)
+
+			#if 'imseq' in d:# and '_sql' in d['imseq']:
+			#	d['imseq'] = d['imseq'].copy()
+			#	d['imseq'].pop('_sql', None)
+			d.pop('imseq_info', None)
+			d.pop('imseq_info', None)
+			data.append(d)
+
+		from qshot.sql.util.write_csv import write_csv
+		csv = Path('N:/solan/footage/reports/takes.csv').append_date(now=True)
+		try:
+			write_csv(
+			    fieldnames = data[0].keys(),
+			    dictrows = data,
+			    filename = csv)
+		except Exception as err:
+			page.show_error(title = err.__class__.__name__,
+			                err = err)
+
+		csv.startfile()
+		QtGui.QMessageBox.information(self, 'Happy Monkey',
+		                              'Set Separator options to tab when opening in OpenOffice',
+		                              QtGui.QMessageBox.Ok)
+
+	#def mousePressEvent(self, event):
+	#	focused_widget = QtGui.QApplication.focusWidget()
+	#	print focused_widget
+
+
+def makeIconButton(owner, layout=None, text='', icon=None, slot=None,
+                   flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip=''):
+	button = QtGui.QPushButton(owner)
+	button.setText(text)
+	if icon:
+		button.setIcon(icon.getQIcon())
+		button.setIconSize(QtCore.QSize(iconWidth, iconHeight))
+	button.setFlat(flat)
+
+	if layout:
+		layout.addWidget(button)
+
+	if slot:
+		button.clicked.connect(slot)
+
+	button.setEnabled(enabled)
+
+	if tooltip:
+		button.setToolTip(tooltip)
+		button.setStatusTip(tooltip)
+	return button
 
-##		def avoid_goddamn_crash(data, depth=0):
-##			for k, v in data.items():
-##				print ' '*depth, type(v), k
-##				if isinstance(v, dict):
-##					avoid_goddamn_crash(v, depth+4)
-##		avoid_goddamn_crash(settings)
 
-##		if not settings:
-##			'''When launching a new version for the first time, copy over settings
-##			from previously used one (if any). Do not copy grid settings, since
-##			that just lead to a world of pain if columns have been added or removed.
-##
-##			TODO: Some way of counting columns, to detect if columms have changed.
-##			TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-##			previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##			for k in dict((k, previous_qsettings.value(k)) \
-##			                         for k in previous_qsettings.allKeys()):
-##				if not k.startswith('views:'):
-##					settings[k] = previous_qsettings.value(k)
-##			settings
 
-		settings.pop('gridDefaults', None)
-		settings.pop('restore_defaults', None)
 
-		if settings.get('last_version_used') != qshot.__version__:
-			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
 
-		self._saved_settings = settings
-
-		self.__dict__.update(settings)
-		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
-
-
-	def set_defaults(self):
-		self.__debug('')
-		def set_values(slef, values):
-			for k, v in values.items():
-				if k in slef:
-					continue
-				if k=='initial_project':
-					slef[k] = v
-				elif isinstance(v, dict):
-					slef[k] = set_values(slef.get(k,{}), v)
-				elif k not in slef:
-					slef[k] = v
-			return slef
-		set_values(self, self._defaults)
-
-		if 'pages' not in self:
-			self.pages = {}
-
-		import qshot.gui.main_pages as main_pages
-		for page_type in main_pages.PageManager.pages:
-			self.pages.setdefault(page_type, {})
-		if 'quicktime_in_rv' not in self.playback:
-			self.playback['quicktime_in_rv'] = True
-		if 'session_beta' not in self.playback:
-			self.playback['session_beta'] = True
-
-		if 'quicktime' not in self.playback:
-			self.playback['quicktime'] = {
-			    'play_with_rv': False,
-			    'play_with_quicktime': True,
-			    'auto_load': False,
-			    'auto_play': True,
-			    'loop': False,
-			    'play_audio': True
-		}
-		self.playback['quicktime']['auto_load'] = False
-		if 'play_audio' not in self.playback['quicktime']:
-			self.playback['quicktime']['play_audio'] = True
-
-
-	def save(self):
-		self.__debug('')
-		tm = time.time()
-
-		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults. don't save prefs if that's the
-			# case, so we don't write the current settings over again.
-			self.__debug('Cancel settingsWrite')
-			qsettings = QtCore.QSettings(*qshot.__id__)
-			qsettings.setValue('restore_defaults', True)
-			return
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		self.initial_page = self._parent.current_page().page_type
-		self.initial_project = self._parent.project
-
-		if self._parent._unMaximisedSize:
-			self._parent.hide()
-			self._parent.toggleMaximize()
-		self.main_window['geometry'] = self._parent.saveGeometry()
-		self.main_window['state'] = self._parent.saveState(1)
-
-		for k, v in self.items():
-			if k.startswith('_'):
-				continue
-			elif isinstance(v, QtGui.QWidget):
-				continue
-##			elif k=='widgets':
-##				self.__debug('widgets: %s' % ', '.join(v.keys()))
-##			else:
-##				self.__debug('%s: %s' % (k, v))
-			qsettings.setValue(k, v)
-
-		self.save_pages(qsettings)
-		self.save_widgets(qsettings)
-		self.save_grids(qsettings)
-		qsettings.setValue('fast_load',
-		                   self._parent.gui.live_dangerously.isChecked())
-		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
-
-
-	def save_pages(self, qsettings):
-		page_settings = qsettings.value('pages')
-		if not page_settings:
-			page_settings = self.pages
-		for projectname, shotpage in self._parent.pages.pages['Shot'].items():
-			page_settings['Shot'].setdefault(projectname, {})
-			page_settings['Shot'][projectname]['step'] = shotpage.step
-
-		task_page = self._parent.pages.pages['MyTasks']
-		if task_page:
-			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
-
-##		for projectname, shotpage in qsettings.value('pages')['Shot'].items():
-##			page_settings['Shot'].setdefault(projectname, {})
-##			page_settings['Shot'][projectname]['step'] = shotpage.step
-		qsettings.setValue('pages', page_settings)
-
-
-	def save_widgets(self, qsettings=None):
-		self.__debug('')
-		qsettings = qsettings or QtCore.QSettings(*qshot.__id__)
-		import qshot.qt.widgets.stateful as stateful
-
-		widgetdata = stateful.getStates(self._parent.centralWidget())#.get_stateful()
-		savedata = qsettings.value('widgets', {})
-		savedata.update(widgetdata)
-		qsettings.setValue('widgets', savedata)
-
-	def save_grids(self, qsettings):
-		self.__debug('')
-
-		def getGrids(topWidget):
-			import qshot.qgrid.view as view
-			grids = []
-			def recurse_children(widget):
-				if isinstance(widget, view.TreeView):
-					grids.append(widget)
-				else:
-					try:
-						for c in widget.children():
-							recurse_children(c)
-					except:
-						pass
-			recurse_children(self._parent)#, is_stateful)
-			return grids
-		grids = getGrids(self._parent)
-		for grid in grids:
-			grid.CONTROLLER.settingsSave()
-
-	def restore(self):
-		self.__debug('')
-		settings = QtCore.QSettings(*qshot.__id__)
-		settings.clear()
-		self._RESTORED_DEFAULTS = True
-
-
-class NoteCountThread(QtCore.QThread):
-	got_count = QtCore.pyqtSignal(list, list)
-
-	def run(self):
-		# Do not execute queries here, just tell the main thread to do stuff?
-		while 1:
-			import qshot.entities.note.page.note_page_scratch as scratch
-			all_notes, new_notes = scratch.get_user_note_count()
-			self.got_count.emit(all_notes, new_notes)
-			time.sleep(60)
-
-##class KeepAliveThread(QtCore.QThread):
-##	count = 1
-##	def run(self):
-##		while 1:
-##			import qshot.sql.model as m
-##			print "Stayin' alive", self.count
-##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
-##			self.count += 1
-##			if 'jj' in __file__:
-##				time.sleep(10)
-##			else:
-##				time.sleep(60)
-
-class Header(qshot_ui.Ui_MainWindow):
-	#signal_set_page = QtCore.pyqtSignal(str)
-	# gonna move ui stuff here
-	def __init__(self, parent, no_chrome):
-		self._parent = parent
-		self = self
-		self.no_chrome = no_chrome
-		self._note_count = None,None
-
-		if NOTE_COUNT_THREAD:
-			self.note_count_thread = NoteCountThread(parent)
-			self.note_count_thread.got_count.connect(self.set_note_count)
-
-	def parent(self):
-		return self._parent
-
-	def setupUi(self, parent):
-		super(Header, self).setupUi(parent)
-		#self.centralwidget.setStyleSheet('')
-		self._setup_login_button()
-		self._setup_buttons_stylesheet()
-		self._setup_chrome()
-		self._add_projectMenu()
-		self._add_toolMenuButton()
-		self._setup_dragging()
-		self._debug_stuff()
-		self._hide_stuff()
-		self._set_stylesheet()
-		self._linux_adjustments()
-		self._add_test_db_warning()
-
-		MENU = QtGui.QMenu(self.centralwidget)
-		import qshot.qt.qthelpers as qth
-##		qth.makeAction(MENU, 'Qvisten Assets',
-##		               lambda: self._parent.set_page('All', 'Asset'))
-##		qth.makeAction(MENU, 'Blender Assets',
-##		               lambda: self._parent.set_page('assetlib_demo', 'Asset'))
-
-		qth.makeAction(MENU, 'Qvisten Assets',
-		               lambda: self._parent.set_page({'code':'Qvisten',
-		                                              'name':'Qvisten'}, 'Asset'))
-		qth.makeAction(MENU, 'Blender Assets',
-		               lambda: self._parent.set_page({'code':'assetlib_demo',
-		                                              'name':'Blender Assets'}, 'Asset'))
-
-
-		if CONFIG.ENABLE_TICKETS:
-			qth.makeAction(MENU, 'Bug Reports',
-				           lambda: self._parent.set_page(None, 'Ticket'))
-
-		qth.makeAction(MENU, 'Help',
-		               lambda: self._parent.set_page(None, 'Help'))
-
-		self.pageLink_Pages.setMenu(MENU)
-		self.pageLink_Pages.setMinimumWidth(63)
-
-		MENU.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
-
-		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-		if NOTE_COUNT_THREAD:
-			self.note_count_thread.start()
-
-		self.history_menu = HistoryMenu(self._parent)
-		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
-		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-
-
-	def set_note_count(self, all_notes=None, new_notes=None):
-		import qshot.entities.note.page.note_page_scratch as scratch
-		if all_notes:
-			ARGS = all_notes[:], new_notes[:]
-
-		if all_notes is None:
-			all_notes, new_notes = scratch.get_user_note_count()
-
-		count_all, count_new = len(all_notes), len(new_notes)
-
-
-		if self._note_count != (None, None) \
-		   and count_new > self._note_count[1]:
-			self._parent.show_info_popup('You have received a new note', 6000)
-			current_page = self._parent.current_page()
-			if current_page.page_type == 'Note':
-				current_page.load()
-
-		self._note_count = count_all, count_new
-
-		self.noteCountLabel.hide()
-
-		if count_new:
-			#self.noteCountLabel.setPixmap(qicons.qshot.note_yellow_10.getQPixmap())
-			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: red;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-weight: bold;
-			                                     font-size: 11px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
-			self.noteCountLabel.show()
-
-		elif all_notes:
-			count_notes = [n for n in all_notes if n['type'] == 'todo']
-			if count_notes:
-				self.noteCountLabel.setText('%i'%len(count_notes))
-				self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: grey;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-size: 10px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
-				self.noteCountLabel.show()
-
-
-	def mark_notes_as_read(self):
-		import qshot.entities.note.page.note_page_scratch as scratch
-		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
-		self.set_note_count(all_notes, new_notes)
-
-
-	def _setup_login_button(self):
-		self.loginMenu = misc.LoginMenu(self.centralwidget)
-		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
-		self.login_button.setMenu(self.loginMenu)
-		#if 'jj' not in __file__:
-		#self.login_button.hide()
-		self._on_user_selected(self.loginMenu.user, True)
-
-
-	def _on_user_selected(self, user, blockSignals=False):
-		if user:
-			qshot.LoggedInUser.set_user(user)
-			self.login_button.setStyleSheet('''
-			QPushButton{
-				   color:rgb(50,50,50);
-				   background-color: transparent;}
-			QPushButton:hover{color:orange;}''')
-			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
-
-			# ask daddy to change page that depend on which user is selected
-			# TODO: Use signal
-			if not blockSignals:
-				if self._parent.current_page().page_type in ('Note', 'Task'):
-					self._parent.current_page().load()
-
-		self.set_note_count()
-
-
-##	def _setup_buttons_stylesheet(self):
-##		#if not getattr(QtGui.QApplication.instance(), 'dark', True):
-##		#palette = QtGui.QPalette()
-##
-##		for k, v in self.__dict__.items():
-##			if k.startswith('pageLink_'):
-##				button = getattr(self, k)
-##				#button.setPalette(palette)
-##				#button.setFlat(True)
-##				button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
-
-	def _setup_chrome(self):
-		if self.no_chrome:
-			#self._parent.setFrameless()
-			restartButtn = misc.setup_restart_button(__file__)
-			if 'jj' not in __file__ and 'beta' not in __file__:
-				restartButtn.hide()
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
-
-			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
-			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
-
-			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
-			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
-			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
-
-			helpButton = QtGui.QPushButton()
-			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
-			helpButton.setFlat(True)
-			helpButton.resize(30, 16)
-			#self.horizontalLayout_3.insertWidget(2, helpButton)
-			self.horizontalLayout_5.addWidget(helpButton)
-			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
-
-		else:
-			self.window_closeButton.hide()
-			self.window_minimizeButton.hide()
-			self.window_maximizeButton.hide()
-
-			self.menubarLayout = QtGui.QHBoxLayout(self.centralwidget)
-			if hasattr(self, 'menubarLayout'):
-				self.verticalLayout.insertLayout(0, self.menubarLayout)
-
-
-	def _add_test_db_warning(self):
-		import qscripts_config
-		warning = 'qShot 2.2 '
-
-		self.test_db_warning.setStyleSheet('color:lightBlue; font-size:18;font-weight:bold')
-
-		if qshot.__qscripts_version__ != 'release':
-			warning += qshot.__qscripts_version__.upper()
-
-		if qscripts_config.mysql_test_database:
-			warning += ' - Using test database'
-			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
-
-
-		self.test_db_warning.setText(warning)
-		#if hasattr(self, 'live_dangerously')
-		danger = self._parent.config_global.get('fast_load', True)
-		if isinstance(danger, basestring):
-			danger = danger == 'true'
-		self.live_dangerously.setChecked(danger)
-
-		def enable_fastload(state, reloadPage=True):
-			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
-			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
-			CONFIG.LOAD_SETTINGS['tasks'] = state
-			if reloadPage:
-				self.parent().reload_page()
-		enable_fastload(danger, reloadPage=False)
-
-		self.live_dangerously.clicked.connect(enable_fastload)
-		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-		self.live_dangerously.setToolTip(
-	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
-	        'When on, loading data will be faster, but there will be a slight\n'
-	        'delay before each row is shown when scrolling.')
-		self.live_dangerously.setText('Enable faster loading (beta)')
-		self.live_dangerously.setStyleSheet('color:yellow')
-
-
-	def _add_projectMenu(self):
-		self.projectMenu = misc.ProjectButtonMenu(self.centralwidget,
-	                                              self._parent, self.projectButton)
-		self.projectButton.setMenu(self.projectMenu)
-		self.projectButton.setStyleSheet('''
-		                        QPushButton {
-		                           color: rgb(255,227,117);}
-		                        QPushButton:pressed {
-		                            background-color: transparent;
-		                        }''')
-
-
-	def _add_toolMenuButton(self):
-		self.toolButton.setText('Tools')
-		self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
-		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
-
-		self.toolMenu = misc.ConfigMenu(self.centralwidget,
-		                                self._parent, self._parent._app_id)
-		self.toolButton.setMenu(self.toolMenu)
-		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
-
-		self.toolMenu.show_database_connections.connect(
-	        lambda: misc.show_database_connections(self._parent))
-
-		#self.toolMenu.signal_saved_bug_report.connect(
-		#    lambda: misc.on_saved_bug_report(self._parent))
-
-		def show_database_queries():
-			misc.show_database_queries(self._parent)
-		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
-
-		def show_task_history():
-			import qshot.gui.history as history
-			self.task_history_window = history.show_history('Task',
-			                                                standalone=False,
-			                                                projectname=self.parent().projectname)
-
-		self.toolMenu.signal_show_task_history.connect(show_task_history)
-
-		def show_editorial_history():
-			import qshot.gui.history as history
-			self.editorial_history_window = history.show_history('Editorial',
-			                                                standalone=False,
-			                                                projectname=self.parent().projectname)
-
-		self.toolMenu.signal_show_editorial_history.connect(show_editorial_history)
-
-		self.toolMenu.show_about_qshot.connect(
-	        lambda: misc.show_about_qshot(self._parent))
-
-
-	def _setup_dragging(self):
-		# ----------------------------------------------------------------------
-		# Glue mouseEvent methods to the top navbar,
-		# to allow dragging it in order to move the whole window
-		# TODO: doubleClick to maximize
-		def _mousePressEvent(widget, event):
-			if self._parent._unMaximisedSize:
-				event.ignore()
-				return
-			if event.button() == Qt.LeftButton:
-				widget.moving = True
-				widget.offset = event.pos()
-
-		def _mouseMoveEvent(widget, event, parentWindow):
-			if self._parent._unMaximisedSize:
-				# window is maximized; cancel move for now
-				#self._parent.toggleMaximize()
-				event.ignore()
-				return
-			if widget.moving:
-				parentWindow.move(event.globalPos()-widget.offset)
-
-		bar = self.top_navBar_scrollAreaWidgetContents
-		bar.moving = False
-		bar.mouseDoubleClickEvent = self._parent.toggleMaximize
-		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
-		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
-		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
-
-
-	def _debug_stuff(self):
-		if SHOW_DEBUG_TEXT:
-			self.debug_label = QtGui.QLabel()
-			self.debug_label.setTextFormat(QtCore.Qt.RichText)
-			self.verticalLayout_4.addWidget(self.debug_label)
-
-		if CONFIG.debug['show_layout_labels']:
-			from qshot.gui.widgets import RotatedLabel
-			self.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
-			self.horizontalLayout_2.insertWidget(0, QtGui.QLabel('gui.horizontalLayout_2'))
-
-
-	def _hide_stuff(self):
-		self.pageLink_Home.hide()
-		self.pageLink_MyTasks.setText('Tasks')
-		self.pageLinkSep_Home.hide()
-		self.pageLink_Task.hide()
-		self.pageLinkSep_Task.hide()
-		self.pageLink_Cut.hide()
-		self.pageLinkSep_Cut.hide()
-
-	def _set_stylesheet(self):
-		if CONFIG.SCHEME=='white':
-			return
-		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
-		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
-
-		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-
-	def _setup_buttons_stylesheet(self):
-		if CONFIG.SCHEME=='white':
-			return
-		for k, v in self.__dict__.items():
-			if k.startswith('pageLink_'):
-				button = getattr(self, k)
-				if isinstance(button.parent(), QtGui.QFrame):
-					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
-				else:
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-					#button.setMinimumWidth(button.minimumWidth()+80)
-
-		if not getattr(QtGui.QApplication.instance(), 'dark', True):
-			for k, v in self.__dict__.items():
-				if k.startswith('pageLink_'):
-					button = getattr(self, k)
-					button.setPalette(palette)
-					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
-
-	def _linux_adjustments(self):
-		if os.name=='posix' or 'nuke' in sys.executable.lower()\
-	       or not getattr(QtGui.QApplication.instance(), 'dark', True):
-			for k in dir(self):
-				if 'pageLink_' in k and 'Sep' not in k:
-					widget = getattr(self, k)
-					widget.setMinimumWidth(widget.width()+10)
-
-
-	def _set_pagebuttons_checkstate(self, currentpage): # kind'a decrepatish
-		currentpage = str(currentpage)
-		#self.__debug('')
-		pageLink_buttons = dict((name,widget) for name, widget in self.__dict__.items() \
-		                        if name.startswith('pageLink'))
-		for name, widget in pageLink_buttons.items():
-			widget.setChecked(name=='pageLink_'+currentpage)
-
-
-	def _update_projectbutton(self, project):
-		self.projectMenu.set_project(project, blockSignals=True)
-
-		if 'pelle' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-		elif 'knutsen' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
-		elif 'solan' in project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-		elif 'rulletrappen' == project['code'].lower():
-			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-		elif project['code'] == 'big_buck_bunny':
-			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-		elif project['code'] in ('all','assetlib'):
-			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
-		else:
-			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
-
-
-class HistoryMenu(QtGui.QMenu):
-##	def __init__(self, parent):
-##		super(HistoryMenu, self).__init__(parent)
-##		#self.DADDY = daddy
-
-	def showMenu(self, pos):
-		import qshot.gui.misc as misc
-		misc.historyMenu__showMenu(self,pos)
-
-
-class StatusBarContents(object):
-	def __init__(self, daddy, statusbar):
-		self.daddy = daddy
-		self.statusbar = statusbar
-		self.build()
-
-	def build(self):
-		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black; }");
-
-		self.info_thingy = QtGui.QLabel('')
-		self.info_thingy.setMinimumWidth(180)
-		#self.info_thingy.setMaximumWidth(180)
-		self.info_thingy.setStyleSheet('border: 0px solid black')
-		self.info_thingy.setAlignment(Qt.AlignRight)
-
-		self.memory_thingy = QtGui.QLabel('')
-		self.memory_thingy.setStyleSheet('border: 0px solid black')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		self.memory_thingy.setMinimumWidth(130)
-		self.memory_thingy.setMaximumWidth(130)
-
-		versionstr = 'qshot %s (%s) - X %s/%s' \
-		    % (qshot.__version_string__, qshot.__qscripts_version__,
-		       qshot.qt.__version__[0], qshot.qt.__version__[1])
-
-		if QtCore.PYSIDE:
-			versionstr = versionstr.replace('X', 'PySide')
-		else:
-			versionstr = versionstr.replace('X', 'PyQt')
-
-		if 'jj' in __file__:
-			self.qt_version = QtGui.QLabel(versionstr)
-			self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
-			self.qt_version.setMinimumWidth(240)
-			self.qt_version.setMaximumWidth(240)
-
-			self.statusbar.addPermanentWidget(self.qt_version)
-			self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
-
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
-		self.statusbar.addPermanentWidget(self.info_thingy)
-		self.statusbar.setSizeGripEnabled(False)
-
-
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		tm = time.time()
-##		try:
-##			from wmi import WMI
-##			w = WMI('.')
-##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##				              "WHERE IDProcess=%d" % os.getpid()))
-##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##
-##			if result > 1800:
-##				if not hasattr(self, 'MEMORY_WARNING'):
-##					self.show_message('My head is gonna explode',
-##						              'qShot is running out of memory. Please restart')
-##					self.MEMORY_WARNING = True
-##
-##			result = str(round(result, 2))
-##			self.memory_thingy.setText(
-##				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			if not 'jj' in __file__:
-##				self.memory_thingy.hide()
-##			#prinxt 'wmi:', round(time.time()-tm, 4)
-##		except:
-##			pass
-
-		if not info:
-			page = page or self.daddy.current_page() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
-
-_INSTANCE = None
 def main():
-	global _INSTANCE
-	if 'maya' in sys.executable.lower():
-		if _INSTANCE:
-			_INSTANCE.show()
-		else:
-			import weakref
-			gui = QshotWindow.launch(dark=True)
-			_INSTANCE = weakref.proxy(gui)
-	else:
-		return QshotWindow.launch(dark=True)
+	cuts = QshotWindow.launch(dark=True)
 
 if __name__=='__main__':
-	main()
+	cuts = QshotWindow.launch(dark=True)
+
+

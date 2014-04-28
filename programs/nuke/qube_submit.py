@@ -28,7 +28,7 @@ def submit(source, framerange, name='', nuke=None, cpus=5, chunksize=5,
 ##	except:
 ##		pass
 
-##	prinxt '%s\nqscripts.NUKE_PATH: %s\nNUKE_INPUT: %s\nNUKE_OUTPUT_EXR %s\nNUKE_OUTPUT_JPEG %s\nDAY_NIGHT: %s\nFRAME_RANGE:%s' \
+##	print '%s\nqscripts.NUKE_PATH: %s\nNUKE_INPUT: %s\nNUKE_OUTPUT_EXR %s\nNUKE_OUTPUT_JPEG %s\nDAY_NIGHT: %s\nFRAME_RANGE:%s' \
 ##		  % (sys.executable, qscripts.NUKE_PATH, source, dest_exr, dest_jpg, day_night, framerange)
 
 ##	name = 'solan: denoise - %s (nuke, %s)' %\
@@ -119,7 +119,7 @@ def submit(source, framerange, name='', nuke=None, cpus=5, chunksize=5,
 ##	                   pth_dest_jpeg,
 ##	                   framerange,
 ##	                   'day')
-##	prinxt '%s\nSubmitted job in %s seconds\n%s' % (('-'*80), round(time.time()-tm, 4), ('-'*80))
+##	print '%s\nSubmitted job in %s seconds\n%s' % (('-'*80), round(time.time()-tm, 4), ('-'*80))
 ##	return jobs[0]
 
 

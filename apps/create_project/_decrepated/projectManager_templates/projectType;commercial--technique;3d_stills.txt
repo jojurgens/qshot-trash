@@ -1,0 +1,12 @@
+                 PRODUCT/documents
+                 PRODUCT/promotion_presentation
+                 PRODUCT/pitch
+asset            PRODUCT/PROJECT/asset
+render           PRODUCT/PROJECT/render
+element          PRODUCT/PROJECT/element
+preproduction    PRODUCT/PROJECT/preproduction
+client_from      PRODUCT/PROJECT/client_from
+client_to        PRODUCT/PROJECT/client_to
+transfer         PRODUCT/PROJECT/transfer
+client_from      PRODUCT/PROJECT/transfer/client_from
+client_to        PRODUCT/PROJECT/transfer/client_from

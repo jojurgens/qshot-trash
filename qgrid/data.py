@@ -1,19 +1,13 @@
 import os, sys, time
 from datetime import datetime, timedelta
 import pprint
-#from qshot import Path # temp until fxed in thumbnail eval
 
 from _import_modules import *
 import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
-#from UserList import UserList
 from qshot.qt.color import Color2 # temp backw compatible hack
-from qshot.loggers import get_logname, register_logger
-_LOGNAME = get_logname(__file__)
 
-##class Rows(UserList):
-##	pass
 class Row(DictMixin):
 	pass
 ##	def __init__(self, parent):
@@ -32,32 +26,14 @@ class Row(DictMixin):
 ##		return self.__dict__.get(x, default)
 
 
-
 class Cell(DictMixin): # TODO: base dict; not sdict
-	_lazy = False
+	_lazy = True
 	_inherit_from_columnConfig = (
 	    'textColor', 'cellContextMenu', 'isGroupingRow')
 	#
 	_required_keys = ('backgroundColor','foregroundColor')
-	pixmaps = {}
 
-	def __init__(self,
-	             rowNum,
-	             key,
-	             rowSourceData,
-	             columnConfig,
-	             requestRefreshCallback = None,
-	             gridConfig = None,
-	             sourceData = None,
-	             controller = None):
-		self.requestRefreshCallback = requestRefreshCallback
-		self.gridConfig = gridConfig
-		self.controller = controller
-		if not controller:
-			controller
-		self.sourceData = sourceData
-		self.colName = key
-
+	def __init__(self, rowNum, key, rowSourceData, columnConfig):
 		for k in self._inherit_from_columnConfig:
 			self.__dict__[k] = columnConfig.get(k)
 
@@ -67,8 +43,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		self._columnConfig = columnConfig
 		self._rownum = rowNum
 		self._rowSourceData = rowSourceData
-		self._pixmaps = {}
-		self.highlighted = False
 
 		self.value = rowSourceData.get(key,
 		                    CONFIG.missing_celldata_placeholder)
@@ -82,59 +56,31 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##			raise TypeError("row[%i]['%s'] is %s; expected number" \
 ##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
 
-##		if key != 'code':
-##			self._lazy = True
-
-		if not self.isLazy():
-			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
-			##		   and (sourceData and len(sourceData)>500 and key!='code'):
-			##			pass
-			##		elif self.value == 'deferred' or (self._lazy and key!='code'):
-			##			pass
-			##		else:
+		if not self._lazy:
 			self.set_data()
-
-	def isLazy(self):
-		defer = qshotConfig.LOAD_SETTINGS['defer_paint']
-		if not defer:
-			return False
-		if (len(self.sourceData) >= defer and self.colName!='code')\
-		   or self.value == 'deferred' \
-		   or (self._lazy and self.colName != 'code'):
-			return True
-		return False
-
-	def __repr__(self):
-		return "%s('%s')" % (self.__class__.__name__, self._columnConfig['code'])
 
 	@property
 	def _column(self):
-		#prinxt 'desecrated: _column'
+		#print 'desecrated: _column'
 		return self._columnConfig
-
 	@property
 	def _celldata(self):
-		#prinxt 'desecrated: _celldata'
+		#print 'desecrated: _celldata'
 		return self.value
-
 	@property
 	def _cell(self):
-		#prinxt 'desecrated: _cell'
+		#print 'desecrated: _cell'
 		return self.value
-
 	@property
 	def _row_sourcedata(self):
-		#prinxt 'desecrated: _row_sourcedata'
+		#print 'desecrated: _row_sourcedata'
 		return self._rowSourceData
 
 
 	def __getattr__(self, key):
 		if key=='value_display':
-			value = self.set_data()
-			#if 'value_display' not in self.__dict__:
-			#	raise Exception("self.set_data() did not set the 'value_display' attribute")
-			self.requestRefreshCallback()
-			return value
+			self.set_data()
+			return self.value_display
 
 		if key=='tooltip': # lazy setting
 			self.tooltip = self.get_tooltip()
@@ -151,79 +97,34 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		if key =='_row_sourcedata':
 			return self._row_sourcedata
 
-		if key == 'tooltip':
-			self.tooltip = self.get_tooltip()
-			return self.tooltip
+		if key in ('tooltip',  'value_display'):
+			return getattr(self, key)
+		return self.__dict__[key]
 
-		return getattr(self, key) # must use getattr, in case we need to init lazy values
-
-
-	def inject(self, value, model, highlight=False):
-		#self.__debug('')
+	def inject(self, value, model):
 		self.value = value
-		try:
-			self.set_data(value) # if is task, hack clean up
-		except:
-			self.set_data()
-		if highlight:
-			self.highlightCell(model)
-
-##	highlight_color = (91,131,177)
-##	highlight_color = (128,159,195)
-##	highlight_color = (76,120,171) # blue
-##	highlight_color = (113,154,93) # ligh green
-	highlight_color = (93,129,75)
-
-	def highlightCell(self, model, color=None, duration=1000):
-		#self.foregroundColor = Color2((71,127,83))
-		# self.highlight_color = (99,64,75)
-		color = color or self.highlight_color
-		self.foregroundColor = Color2(color)
-		self.highlighted = True
-
+		self.set_data()
+		self.foregroundColor = Color2((71,127,83))
 		model.layoutChanged.emit()
 		def restore_color():
 			self.foregroundColor = None
-			self.highlighted = False
 			model.layoutChanged.emit()
-		QtCore.QTimer.singleShot(duration, restore_color)
+		QtCore.QTimer.singleShot(4000, restore_color)
 
 
 	def set_data(self):
 		self.value_edit = self.value
-
-		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-			values = []
-			# VERY TEMP HACK!!! asset page sequence field
-			for seq in self.value:
-				code = seq['code']
-				if code.endswith('.0'):
-					seq['name'] = 'q'+str(int(code[1:4]))
-				else:
-					seq['name'] = 'q'+str(float(code[1:]))
-
-			#names = [q['code'] for q in self.value]
-
-		if isinstance(self.value,basestring):
-			self.value_display = self.value
-		elif self.value is None:
-			# set value display to empty string when value is nada
+		if self.value is None:
 			self.value_display = ''
+		elif isinstance(self.value,basestring):
+			self.value_display = self.value
 		else:
-			# any other data types (int, float, list, tuple, date, etc) are displayed as string
-			self.value_display = unicode(self.value)
+			self.value = unicode(self.value)
 
 
 	def get_tooltip(self):
 		# TODO: font metrics
-		if self._columnConfig.showTooltip:
-			# goota improve this - pass tooltip as part of data
-			return self.value_display
-		return ''
-
-	def validate(self, value):
-		return value
-
+		return self.value_display
 
 ##	def highlight(self, settings=None):
 ##		self.foregroundColor = Color2((71,127,83))
@@ -246,8 +147,11 @@ class DisplayData(QtCore.QObject):
 	example, there is no need to figure out the font or text color of a cell
 	every time it is refreshed by ``Model.data``; we might as well set that here
 	while parsing the data that will be displayed.
+
+	:param str idField:
+	  Name of a field containing a unique value, used to identify each row.
+	  For example the primary key for a database record. Optional. BOLLSHIT
 	'''
-	__debug = register_logger(_LOGNAME+'.DisplayData').debug
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 
 	COLOR2 = False
@@ -258,10 +162,8 @@ class DisplayData(QtCore.QObject):
 	# cache all QColor instances, to avoid creating the same colors over and over again
 	colors = {}
 
-	def __init__(self, data, columns, controller, requestRefreshCallback=None,
-	             gridConfig=None, **kwargs):
+	def __init__(self, data, columns, idField='', **kwargs):
 		super(DisplayData, self).__init__(None)
-		self.__debug('')
 		self.timing = {
 		    'setText': 0,
 		    'setAlign': 0,
@@ -273,20 +175,23 @@ class DisplayData(QtCore.QObject):
 		    'timecodes': []
 		}
 		self.DIE = False
-		self.controller = controller
-		self.requestRefreshCallback = requestRefreshCallback
-		self.gridConfig = gridConfig
-
 		data = data or []
-		for i, d in enumerate(data):
-			# TEMP HACK IF THERE EVER WAS ONE!!!
-			if str(type(d)) == "<class 'qshot.entities.shotlist_old.Shot'>":
-				data[i] = d.extract()
-
 
 		self.sourceData = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
+
+##		if not isinstance(data, list):
+##			raise TypeError("23929: 'data' must be list")
+##		data = deepcopy(data)
+
+##		# VERY DRAMATIC CHANGE. NO LONGER DEEP COPYING!!!
+##		if qshotConfig.DEEPCOPY_DATA:
+##			try:
+##				data = deepcopy(data) # do we need to do this. probably decrepate
+##			except:
+##				print 'Failed to perform deepcopy of data. Weird things may happen'
+##				# don't care. Decrepate: Should be handled outside! Maybe not
 
 		self._args = kwargs
 
@@ -319,7 +224,7 @@ class DisplayData(QtCore.QObject):
 ##			       and columns[k].datatype in ('int', 'float')\
 ##			       and v is not None \
 ##			       and isinstance(v, basestring):
-##					prinxt TypeError("row[%i]['%s'] is %s; expected number" \
+##					print TypeError("row[%i]['%s'] is %s; expected number" \
 ##				                    % (i, k, str(type(v)).split("'")[1]))
 
 ##	def _setMissingData(self, data):
@@ -343,49 +248,23 @@ class DisplayData(QtCore.QObject):
 
 
 	def highlightRows(self, rows):
-		#return
-		self.__debug('')
 		def setHighlight(onOff):
-			highlighted = False
 			for row in rows:
-				# project creating passes lord knows what
-				# note passes indexes
-				if isinstance(row, QtCore.QModelIndex) and row.isValid():
-					item = row.internalPointer()
-					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-						#cell = row.internalPointer()
-						if not getattr(item, 'itemData', None):
-							print item, 'has no itemData'
-							continue
-						for cell in item.itemData:
-							if isinstance(cell, Cell):
-								if onOff:
-									highlighted = True
-									cell.foregroundColor = Color2((191,110,41))
-								else:
-									highlighted = True
-									cell.foregroundColor = None
-				else:
-					# project creating passes lord knows what
-					# note passes indexes
-					for item in row.values():
-						if isinstance(item, Cell):
-							if onOff:
-								item.foregroundColor = Color2((71,127,83))
-							else:
-								item.foregroundColor = None
-			return highlighted
-		#try:
-		highlighted = setHighlight(True)
-		#except:
-		#	return
-		if highlighted:
-			def restore_color():
-				setHighlight(False)
-				self.emitLayoutChanged.emit()
-				#if callable(callback):
-				#	callback()
-			QtCore.QTimer.singleShot(4000, restore_color)
+				for item in row.values():
+					if isinstance(item, Cell):
+						if onOff:
+							item.foregroundColor = Color2((71,127,83))
+						else:
+							item.foregroundColor = None
+
+		setHighlight(True)
+
+		def restore_color():
+			setHighlight(False)
+			self.emitLayoutChanged.emit()
+			#if callable(callback):
+			#	callback()
+		QtCore.QTimer.singleShot(4000, restore_color)
 
 ##
 ##	def highlight(self, settings=None):
@@ -397,7 +276,6 @@ class DisplayData(QtCore.QObject):
 
 
 	def append(self, row):#, highlight=True, highlight_callback=None, highlight_settings=None):
-		self.__debug('')
 		for cn in self.columnNames: # add any missing keys
 			if cn not in row:
 				row[cn] = None
@@ -417,7 +295,6 @@ class DisplayData(QtCore.QObject):
 		rowdata = rowdata
 		row = rowdata.copy()
 		# why? hm, not to mess with entity, i guess
-
 ##		except: # sqlalchemy hack
 ##			row = rowdata.__dict__.copy()
 ##			for k in ('DATA', '_sa_instance_state'):
@@ -425,11 +302,9 @@ class DisplayData(QtCore.QObject):
 ##		try:
 ##			row = rowdata.copy() # don't DEEPCOPY HERE! should be done higher up
 ##		except Exception as err:
-##			prinxt 'Data.copy() failed:', err
+##			print 'Data.copy() failed:', err
 ##		row = rowdata
 		#row['isDAta'] = True
-##		if getattr(self, '___HACK_SHOW_CLOSED_NOTES', False):
-##			self
 
 		row = Row()
 
@@ -439,29 +314,20 @@ class DisplayData(QtCore.QObject):
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
 
-##			#coldata = row.get(cn, '!#!')
-##
-##			if isinstance(rowdata.get(cn), dict):
-##				# dude, this is an entity
-##				# only deepcopy in order to assert that is  depcopy, JUJST DONT CHANGE IT
-##				raise Exception("coldata_orig = coldata.copy() # seriously?")
-##			#else:
-##			#	coldata_orig = coldata
-##			# ------------------------------------------------------------------
+			#coldata = row.get(cn, '!#!')
+
+			if isinstance(rowdata.get(cn), dict):
+				raise Exception("coldata_orig = coldata.copy() # seriously?")
+			#else:
+			#	coldata_orig = coldata
+			# ------------------------------------------------------------------
 
 			cellClass = columnConfig.cellClass or Cell
-			row[cn] = cellClass(i, cn, rowdata, columnConfig,
-			                    gridConfig = self.gridConfig,
-			                    requestRefreshCallback = self.requestRefreshCallback,
-			                    sourceData = self.sourceData,
-			                    controller = self.controller)
+			row[cn] = cellClass(i, cn, rowdata, columnConfig)
 
 		for v in rowdata.values():
 				if isinstance(v, Cell):
 					raise Exception('original source data has been modified')
-		for r in row.values():
-				if isinstance(r, dict):
-					raise TypeError('expected cell, got dict')
 
 		return row
 
@@ -497,15 +363,7 @@ class DisplayData(QtCore.QObject):
 		return rows
 
 
-	def find_one(self, key, value, errors='strict'):
+	def find_one(self, key, value):
 		rows = self.find(key, value)
-		if len(rows) > 1:
-			if errors == 'strict':
-				raise Exception('Found %i rows matching criteria' % len(rows))
-			return None
-		if not rows:
-			if errors == 'strict':
-				raise Exception('Found no rows matching criteria')
-			return None
-
-		return rows[0]
+		if rows:
+			return rows[0]

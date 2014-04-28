@@ -1,45 +1,61 @@
-import sys, os, time, datetime
-import imp
+import time, datetime
 from copy import deepcopy
 _now = datetime.datetime.now
 
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
+
 from qshot.gui.splashscreen import SPLASH
-SPLASH.showMessage('Loading entity_page ', True)
-import qshot
-SPLASH.showMessage('Loaded qshot', True)
-import qshot.config_tasks
-SPLASH.showMessage('Loaded config_tasks', True)
-from qshot import _get_page_module
-SPLASH.showMessage('Loaded _get_page_module', True)
+
+SPLASH.showMessage('Loading qshot.lib.qpath')
+from qshot.lib.qpath import Path
+
+SPLASH.showMessage('Loading qshot.lib.helpers')
 import qshot.lib.helpers as h
-SPLASH.showMessage('Loaded helpers', True)
+
+SPLASH.showMessage('Loading qshot.qt.qthelpers')
 import qshot.qt.qthelpers as qth
-SPLASH.showMessage('Loaded qthelpers', True)
+
+SPLASH.showMessage('Loading qshot.qt.color')
 from qshot.qt.color import Color2
-SPLASH.showMessage('Loaded color', True)
-import qshot.config2 as config2
-SPLASH.showMessage('Loaded config2', True)
+
+SPLASH.showMessage('Loading qshot.config_tasks')
+import qshot.config_tasks
+
+SPLASH.showMessage('Loading qshot.config')
+import qshot.config as CONFIG
+f = CONFIG.fieldnames
+
+SPLASH.showMessage('Loading qshot.loggers')
 import qshot.loggers as loggers
-SPLASH.showMessage('Loaded loggers', True)
+
+
+SPLASH.showMessage('Loading qshot.qt.icons')
+import qshot.qt.icons as qicons
+
+SPLASH.showMessage('Loading qshot.qgrid.controller')
 import qshot.qgrid.controller
-SPLASH.showMessage('Loaded qgrid', True)
-import qshot.gui.menus
-SPLASH.showMessage('Loaded gui.menus', True)
-import qshot.gui.toolbar3 as toolbar
-SPLASH.showMessage('Loaded toolbar', True)
-import qshot.qt.widgets.stateful
-SPLASH.showMessage('Loaded toolbar', True)
+
+SPLASH.showMessage('Loading qshot.shotlist')
+import qshot.shotlist
+
+SPLASH.showMessage('Loading qshot.gui.threads')
+import qshot.gui.threads as threads
+
+SPLASH.showMessage('Loading qshot.gui.columnconfig')
+import qshot.gui.columnconfig as columnconfig
+
+SPLASH.showMessage('Loading qshot.gui.toolbar')
+import qshot.gui.toolbar as toolbar
+
+SPLASH.showMessage('Loading qshot.gui.settings')
+import qshot.gui.settings
 
 LABELS = False
+SPLASH.showMessage('Loading qshot.gui.widgets')
 from qshot.gui.widgets import RotatedLabel
-SPLASH.showMessage('Loaded qshot.gui.widgets')
 
-from qshot.lib.qpath import Path
-import qshot.config as CONFIG
-import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):
 	__debug = loggers.register_logger('qgui.entity_pages.SignalSlotManager').debug
@@ -58,76 +74,40 @@ class SignalSlotManager(object):
 		receiver_name = receiver.__class__.__name__
 
 		self.connections[(sender_name, signal, receiver_name, slot)] \
-			= (sender, signal, receiver, slot)
+            = (sender, signal, receiver, slot)
 
 		return 'Connect %s.%s > %s.%s' \
-			   % (sender_name, signal, receiver_name, slot)
-
-
-class LazyWidget(QtGui.QWidget):
-	def __init__(self, parent, build_method):
-		super(LazyWidget, self).__init__(parent)
-		#self._build_method = build_method
-		self._built = False
-		self._build_method = build_method
-
-	def build(self):
-		if not self._built:
-			self.child_widget = self._build_method()
-			self._built = True
-			layout = QtGui.QVBoxLayout(self)
-			self.setContentsMargins(0,0,0,0)
-			layout.setContentsMargins(0,0,0,0)
-			layout.addWidget(self.child_widget)
-		return self.child_widget
-
+               % (sender_name, signal, receiver_name, slot)
 
 
 class EntityPage_mainWidget(QtGui.QWidget):
 	__logname = 'qgui.entity_pages.EntityPage'
 	__signal = loggers.register_logger(__logname+'.signals').warn
 
-	# these are used for sure
-	# connected to slots on main window by QshotWindow.setup_pages
-	signal_go_to_project = pyqtSignal(object, bool)
-
-	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
-	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	signal_data_loaded = pyqtSignal(list)
-
-	signal_set_window_title = QtCore.pyqtSignal(str)
-	signal_set_url = QtCore.pyqtSignal(dict)
-	signal_database_error = pyqtSignal(list) # dont think this is emitted anywhere
-	signal_show_message = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup = QtCore.pyqtSignal(str, int)
-	signal_set_dirty = QtCore.pyqtSignal(dict)
-
-	# dont know anout these
 	kuk = pyqtSignal()
-	signal_got_sequence_list = pyqtSignal(list)
+	got_sequence_list = pyqtSignal(list)
 	data_loaded = pyqtSignal(list)
 	got_imseq = pyqtSignal(unicode, unicode, unicode)
 	restore_defaults = pyqtSignal()
 	show_panel = pyqtSignal(str)
+	#model_data_changed = pyqtSignal()
 	model_sorted = pyqtSignal(int, int, str)
+	database_error = pyqtSignal(list)
 
-	#set_debug_text = QtCore.pyqtSignal(str)
+	view_selection_changed = QtCore.pyqtSignal(list)
+	set_window_title = QtCore.pyqtSignal(str)
+	set_url = QtCore.pyqtSignal(dict)
+	set_debug_text = QtCore.pyqtSignal(str)
 
 	switch_to = QtCore.pyqtSignal(str, list)
 
 	# belongs to VersionPage
 	load_media_from_versionpage = QtCore.pyqtSignal(list)
 
-	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
-	_sig_recv_detailpage_updated = QtCore.pyqtSignal(list)
-
 
 	def __init__(self, parent, page):
 		super(EntityPage_mainWidget, self).__init__(parent)
-		self.config_page = page.config_page# or self.__class__.__name__
+		self._WIDGET_NAME = page._PAGE_NAME# or self.__class__.__name__
 		self.page = page
 
 
@@ -135,529 +115,328 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.__signal('emit restore defaults')
 		self.restore_defaults.emit()
 
-
-
-_DEFAULT_CLASSES = {
-    'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
-    'GridContextMenuX_module': qshot.gui.menus,
-    'fistFUCK': 123
-}
-
 class EntityPage(object):
+	type = None
+	SQL = False
+	project_specific = False # always show regardless of project if False; otherwise hide when switching projects
+
 	__logname = 'qgui.entity_pages.EntityPage'
 	__debug = loggers.register_logger(__logname).debug
-	__info = loggers.register_logger(__logname).info
 	__critical = loggers.register_logger(__logname).critical
 	__signal = loggers.register_logger(__logname+'.signals').warn
 	__error = loggers.register_logger(__logname+'.signals').error
 
-	_config_overrides = {}
+	_classes = {}
 	_defaults = {}
 	_column_config = None
 
+	#_auto_load = False
+
 	def __init__(self, parent,
-	             project = None,
-		         projectname = '',
-		         app_id = None,
-		         beta = None,
-	             config_page = None,
-	             config_global = None,
-	             initialView = '',
-##	             hide_toolbar = False,
-##	             hide_sidebar = False,
-##	             hide_details = False,
-##	             hide_subtabs = False,
-	             widget_name = '',
-	             is_subtab = False,
-	             **swallow):
+	             projectname = '',
+	             controller = None,
+	             #classes = None,
+	             data = None,
+	             groupBy = '',
+	             columnConfig = None,
+	             datasource = '', # cache/maya, sql
+	             dataShitFuck = None, # yes, and...?
+	             editable = None,
+	             app_id = None,
+	             parent_window_visible = False,
+	             beta = None,
+	             parent_widget = None,
+	             globalGridConfig = None,
+	             **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
-		self.DICT = self.__dict__
 
 		if not app_id:
 			raise ValueError('app_id')
-		if project and not isinstance(project, dict):
-			raise TypeError('project')
-
-		# ----------------------------------------------------------------------
-		# this is passed to all children
-		self.config_page = {}
-		self.config_page.update(self._config_overrides.get('config', {}))
-
-		self.config_page.update({
-		    'page_type':    self.page_type,
-		    'app_id':       app_id,
-		    'name':         widget_name or ('%s-%s' % (projectname, self.page_type) \
-		                                    if projectname else self.page_type),
-		    'project':      project,
-		    'projectname':  projectname,
-		    'config_global':config_global,
-##		    'hide_toolbar': hide_toolbar,
-##		    'hide_sidebar': hide_sidebar,
-##		    'hide_details': hide_details,
-##		    'hide_subtabs': hide_subtabs,
-		    'initialView': initialView,
-		    'is_subtab':   is_subtab
-		})
-
-		self._current_filters = -666
-		self._beta = beta
-		self.note_widget = None
-		self._is_loading = False
-
+		self.RECEIVED = []
+		self._session = None
 		self._app_id = app_id
-		self.project = project
+		self._name = '%s_%s_%s' % (app_id[0], app_id[1], self.__class__.__name__)
+		self._widget_name = self._name
+
+		self._PAGE_NAME = '%s/%s' % (projectname, self.__class__.__name__)
+
+		if not globalGridConfig:
+			raise ValueError('globalGridConfig')
+
+		self.globalGridConfig = globalGridConfig
+
+		self._beta = beta
+
+		self.columnConfig = columnconfig or self._column_config
+
 		self.projectname = projectname
 		self.args = locals().copy()
 		del(self.args['self'], self.args['projectname'])
 		self.SIGNALS = SignalSlotManager(self)
 
-		self.config_page['classes2'] = _DEFAULT_CLASSES.copy()
-		self.config_page['classes2'].update(self._config_overrides.get('classes', {}))
+		for k, v in self._defaults.items():
+			if self.args.get(k) is None:
+				self.args[k] = v
 
-		self._set_config(config_global, config_page)
+		self.loader = None
 
 		self.widget = EntityPage_mainWidget(parent, self)
+
 		self.widget.setContentsMargins(0,0,0,0)
 		self.widget.daddy = self
+		self.widget.kuk.emit()
+
+		# child window - set to None until they're created
+		self._mail_window = None
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+		self._parent_window_visible = False
+		self._view_settings = {}
 
-	def _set_config(self, config_global, config_page):
-		if config_global:
-			print ValueError('config_global')
-		self.config_global = config_global
+		self._init_slots()
+		#self._init_threads()
 
-		for k, v in self._defaults.items():
-			if self.args.get(k) is None:
-				print 'HEY, its in use after all'
-				self.args[k] = self.config_page['page_type'] in values
-
-		for key, pages in config2.pages.items():
-			if key not in self.config_page:
-				self.config_page[key] = self.config_page['page_type'] in pages
-
-		for k, v in self._defaults.items():
-			if k not in self.config_page:
-				self.config_page[k] = v
-
-		for k, v in config2.default_page_config.items():
-			if k not in self.config_page:
-				self.config_page[k] = v
-
-		if config_page:
-			# configs that are passed explicitely to this constructor trump everything else
-			for k, v in config_page.items():
-				if isinstance(v, dict):
-					self.config_page.setdefault(k, {})
-					for kk, vv in v.items():
-						self.config_page[k][kk] = vv
-				else:
-					self.config_page[k] = v
-
-		if 'gridConfig' not in self.config_page:
-			self.config_page['gridConfig'] = {}
-
-		for k, v in config2.grids.items():
-			if k not in self.config_page['gridConfig']:
-				self.config_page['gridConfig'][k] = \
-				    self.config_page['page_type'] in config2.grids[k]
+	@property
+	def session(self):
+		self.__debug('')
+		if not self._session:
+			from qshot.sql2.session import SESSION
+			self._session = SESSION
+		return self._session
 
 
-	def _get_module(self, projectname, what):
-		if what in self.config_page['classes2']:
-			return self.config_page['classes2'][what]
-		elif what.capitalize() in self.config_page['classes2']:
-			print 'WARNING: Capitalized class name'
-			return self.config_page['classes2'][what.capitalize()]
-
-
-		return qshot._get_page_module(self.page_type, projectname, what)
+	def _init_slots(self):
+		self.__debug('')
+		self.__signal(self.SIGNALS.connect(
+		    self.widget, 'data_loaded', self, '_on_data_loaded'))
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __build():pass
 
-	def _build_pagelayout(self):
-		self.__debug('')
-		"""
-		decrepated separate page_layout classes - for now, anyway
-		module = qshot._get_page_module(self.page_type, self.projectname, 'page_layout')
-		if module is None:
-			import qshot.gui.pages.page_layout as module
-		#if self.page_type=='Shot': # get_module
-		#	#from qshot.entities.shot.page.page_layout import PageLayout
-		self.page_layout = module.PageLayout(self.widget, 'Project', self.config_page)
-		"""
-		import qshot.gui.pages.page_layout as page_layout
-		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
-
-		if self.config_page.get('main_area_tabs'):
-			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
-
-		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
-		    = None, None, None, None, None
-
-		config = self.config_page
-		pg = self.page_layout
-##		if config['has_toolbar']:
-##			self.toolBar = self._set_toolbar()
-##			pg.grid_mainLayout.insertWidget(0, self.toolBar)
-##			pg._splitter_center__top_frame.addWidget(QtGui.QPushButton)
-##		else:
-##			pg._splitter_center__top_frame.hide()
-
-		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
-			self.sub_tabs = self._build_subtabs()
-		else:
-			pg._splitter_center__bottom_frame.hide()
-
-		if config['has_sidebar']: # TODO: maybe not need this - enough to look for module?
-			self.sidebar = self._build_sidebar()
-			if self.sidebar:
-				pg._sidebar_layout.addWidget(self.sidebar)
-			else:
-				print 'WARNING: %s has not sidebar' % self.page_type
-		if not self.sidebar:
-			pg.sidebar_widget.hide()
-			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
-
-		if (config['has_details']) \
-		   or config.get('has_notes'):
-			layout, TAB = self._hacky_sidebar_right_tabs(pg)
-		else:
-			pg._widget_right.hide()
-			return
-
-		if config['has_details']:
-			self.details = self._build_sidebar_details_form()
-			TAB.addTab(self.details,
-			           qicons.gui.form.getQIcon(),
-			           self.config_page['page_type'] + ' Details')
-
-		if config.get('has_notes'):
-			notewidget = self._build_note_panel()
-			notewidget.setContentsMargins(0,0,5,0) # ltrb
-			notewidget.setContentsMargins(5,5,5,5) # ltrb
-
-			layout.insertWidget(0, notewidget.title_label)
-			notewidget.title_label.setFixedHeight(27)
-
-			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-			TAB.addTab(notewidget,
-			           qicons.qshot.Note.getQIcon(),
-			           'Notes')
-
-			if CONFIG.DEMO:
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Task.getQIcon(), 'Task Details')
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Shot.getQIcon(), 'Shot Details')
-
-
-		if self.sidebar_right:
-			pg._layout_left.insertWidget(2, self.sidebar_right)
-
-	def _hacky_sidebar_right_tabs(self, pg):
-		self.__debug('')
-		sillyHackFrame = QtGui.QWidget(self.widget)
-		pg._layout_right.addWidget(sillyHackFrame)
-		layout = QtGui.QVBoxLayout(sillyHackFrame)
-		sillyHackFrame.setContentsMargins(0,0,0,0)
-		layout.setContentsMargins(0,0,0,0)
-		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
-
-		TAB = QtGui.QTabWidget(self.widget)
-		TAB.setTabPosition(QtGui.QTabWidget.East)
-		TAB.setDocumentMode(config2.look['documentMode'])
-		TAB.setStyleSheet('''{
-	            border-top: 1px solid red;
-	            border-right: 1px solid red;
-	    }''')
-		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
-		layout.addWidget(TAB)
-
-		return layout, TAB
 
 
 	def build(self):
-		tm = time.time()
-		self.__critical('Build %sPage' % self.page_type)
+
+		if self.type not in ('Shot', 'Project'):
+			# ugly temp hack to ONLY use full page layout with Shot
+			return self.build_old()
+
+		self.__critical('BUILD %sPage' % self.type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
+		#self.main_layoutX.addWidget(QtGui.QLabel('main_layoutX'))
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
 		self.main_layoutX.setSpacing(0)
 
-		# add qgrid views
+		#if self.type=='Shot':
 		self._add_view()
-		# hide until it's been parented to the correct widget
-		#self.view2().hide()
 
-		self._build_pagelayout()
-		self.page_layout_widget = self.page_layout
+		if self.type=='Shot':
+			subtabs_splitter = self.add_subtabs()
+			self.sidebar = self.add_funky_sidebar()
+		self.toolBar = self._set_toolbar()
+		#self.sidebar = self.add_funky_sidebar()
+		self.sidebar_right = self.add_sidebar_right()
+
+		if self.type=='Shot':
+			from qshot.entities.shot.page.shot_page_layout import ShotPageLayout
+			self.page_layout = ShotPageLayout(self.widget, self._widget_name)
+		elif self.type=='Project':
+			from qshot.entities.project.page.project_page_layout import PageLayout
+			self.page_layout = PageLayout(self.widget, self._widget_name)
+			self.page_layout.detailpage_saved_updates2.connect(self.INJECT_PROJECT_CHANGES_LALALA)
+			self.page_layout.detailpage_saved_new2.connect(self.INJECT_NEW_PROJECT_LALALA)
+			self.page_layout.show_info_popup2.connect(self.show_info_popup)
+			#subtabs_splitter = self.page_layout._add_subtabwidget_tabs()
+		elif self.type=='User':
+			from qshot.entities.user.page.user_page_layout import PageLayout
+			self.page_layout = PageLayout(self.widget, self._widget_name)
+			self.page_layout.detailpage_saved_updates2.connect(self.INJECT_PROJECT_CHANGES_LALALA)
+			self.page_layout.detailpage_saved_new2.connect(self.INJECT_NEW_PROJECT_LALALA)
+			#subtabs_splitter = self.page_layout._add_subtabwidget_tabs()
+		else:
+			from qshot.gui.pages.page_layout import PageLayout
+			self.page_layout = PageLayout(self.widget, self._widget_name,
+		                                  self.sidebar, self.sidebar_right)
+
+		if isinstance(self.page_layout, QtGui.QWidget):
+			self.page_layout_widget = self.page_layout
+		else:
+			self.page_layout_widget = self.page_layout.widget
 		self.main_layoutX.addWidget(self.page_layout_widget)
 
-		self.view2().show()
+		if self.type=='Shot':
+			self.page_layout._sidebar_layout.addWidget(self.sidebar)
 
-		# COCK COCK COCK
-		if self.config_page['has_toolbar']:
-			self.toolBar = self._set_toolbar()
+		if hasattr(self, 'CONTROLLER'):
+			self.page_layout._view_mainLayout = \
+			    self.CONTROLLER.views.setupLayout(self.page_layout_widget)
+		else:
+			self.page_layout.set_main_layout()
+
+		if self.type=='Shot':
+			center_top = self.page_layout._splitter_center__top_frame
+			center_top.addWidget(self.toolBar)
+			center_top.addLayout(self.page_layout._view_mainLayout)
+
+			center_bottom = self.page_layout._splitter_center__bottom_frame
+			center_bottom.addWidget(subtabs_splitter)
+
+			self.page_layout._layout_left.insertWidget(2, self.sidebar_right)
+
+		if self.type=='Shot':
+			from qshot.entities.shot.page.shot_page import DetailsPane
+			self.details_pane = DetailsPane(self.widget)
+			self.page_layout._splitter_mainx.addWidget(self.details_pane)
 
 		self._init_slots_after_build()
+		self._init_threads(self.main_layoutX)
 		self._after_build() # this must be last
 
 		self._built = True
 
-		self.__info('parent views to layout')
 
-		self.page_layout.insert_grid(self.CONTROLLER)
+	def add_subtabs(self):
+		self.page_layout._add_subtabwidget_tabs()
 
-		# we're iserting the toolbar into the grid's mainLayout, so do that last
-		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
-		if not self.toolBar:
-			if self.config_page['has_toolbar']:
-				self.toolBar = self._set_toolbar()
-				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
-				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton('decrepate _splitter_center__top_layout'))
-			else:
-				self.page_layout._splitter_center__top_frame.hide()
-
-		if self.toolBar: # cocketi cock
-			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
-
-		# this too must be done after, which is silly and should be changed
-##		if self.config_page.get('main_area_tabs') \
-##		   or self.page_type=='Shot': # HAC HACH ACk 2014-01
-		if self.config_page.get('has_details_tabXXX'):
-			self._build_details_tab()
-
-		self._hide_stuff()
-
-		self.__critical('Build %sPage done - %s sec' % (self.page_type, time.time()-tm))
+		return self.page_layout.sub_tabs
 
 
-	def _hide_stuff(self):
-		if not self.sidebar:
-			self.page_layout.sidebar_widget.hide()
-		if not self.sub_tabs:
-			self.page_layout._splitter_center__bottom_frame.hide()
+	def build_old(self):
+		self.__critical('BUILD %sPage' % self.type)
 
 
-	def _build_subtabs(self):
-		self.__debug('')
-		#module = self._get_module(self.projectname, 'subtabs')
+
+		'''
+		   |---------------|--------------------------|------------------|
+        l  |  sidebar_left |   layout_views           |  toolbar_right   |
+        a  |               |   ---------------------  |                  |
+		y  |               |   topbar                 |                  |
+		o  |               |   views                  |                  |
+		u  |               |   bottombar              |                  |
+		t  |               |                          |                  |
+		   |---------------|--------------------------|------------------|
+		'''
+
+		from qshot.gui.widgets import RotatedLabel
+		def WITH(x):
+			return x is not None
+
+		self.main_layout = QtGui.QHBoxLayout(self.widget)
+
+		if WITH(self.main_layout):
+			self.main_layout.setMargin(0)
+
+			if CONFIG.debug['show_layout_labels']:
+				self.main_layout.addWidget(RotatedLabel('EntityPage.layout'))
+
+##			self.sidebar = self.add_funky_sidebar()
+##
+##			if WITH(self.sidebar):
+##				sidebar_daddy = QtGui.QVBoxLayout(self.widget)
+##				self.main_layout.addLayout(sidebar_daddy)
+##				sidebar_daddy.addWidget(self.sidebar)
+##				sidebar_daddy.setContentsMargins(0,0,0,0)
+##				self.sidebar.setFixedWidth(250)
+
+			self.layout_center = QtGui.QVBoxLayout(self.widget)
+
+			if WITH(self.layout_center):
+				self.main_layout.addLayout(self.layout_center)
+				self.layout_center.setContentsMargins(0,0,0,0) # ltrb
+
+				if CONFIG.debug['show_layout_labels']:
+					self.layout_center.addWidget(
+					    QtGui.QLabel('EntityPage.layout_views'))
+
+				# ADD VIEWS
+				self._add_view()
+				self.view_parent = self.CONTROLLER.views.setupLayout(None)
+
+				# ADD TOOLBAR
+				# (after adding views, cause toobar needs the view controller)
+				#try:
+				self.toolBar = self._set_toolbar()#height=25
+				if self.toolBar:
+					self.toolBar.setContentsMargins(0,7,0,0) # ltrb
+					self.layout_center.addWidget(self.toolBar)
+
+				if self.type!='Shot':
+					print 'temp layout hack'
+					self.layout_center.addLayout(self.view_parent)
+
+				#self.add_subtabs()
+
+			try:
+				self.sidebar_right = self.add_sidebar_right()
+				self.main_layout.addWidget(self.sidebar_right)
+			except:
+				pass
+
+		self._init_slots_after_build()
+		self._init_threads(self.main_layout)
+		self._after_build() # this must be last
+
+		self._built = True
 
 
-		def on_subtabs_tearoff(parent_widget):
-			parent_widget.hide()
 
-		def on_subtabs_restore(parent_widget, parent_layout, widget):
-			parent_layout.addWidget(widget)
-			parent_widget.show()
-
-		tm = time.time()
-		parent_layout = self.page_layout._splitter_center__bottom_layout
-		parent_widget = self.page_layout._splitter_center__bottom_frame
-		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
-			import qshot.gui.pages.entity_tabs as entity_tabs
-			SUBTAB_ARGS = {'projectname': self.projectname,
-				           'app_id':      self._app_id,
-				           'page_type':   self.page_type,
-				           'config_page': self.config_page,
-				           'config_global': self.config_global}
-			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS)
-			parent_layout.addWidget(sub_tabs)
-
-			sub_tabs.signal_window_torn_off.connect(
-			    lambda: on_subtabs_tearoff(parent_widget))
-			sub_tabs.signal_restore_panel.connect(
-			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
-
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD EntityTabWidget 2: %s sec' % round(time.time()-tm, 2)
-			return sub_tabs
-
-
-	def _build_sidebar(self):
+	def add_funky_sidebar(self):
 		'''Todo: Make this page and project dependent'''
 		self.__debug('')
-		module = self._get_module(self.projectname, 'sidebar')
-		if not module:
-			return None
-		sidebar = module.SideBar(self.widget, config_page=self.config_page)
-		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+		if self.type=='Shot':
+			import qshot.entities.shot.page.shot_sidebar # default module; just for ide navigation
 
-		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
-		if self.page_type=='Task':
-			def doodah(text):
-				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-				task_sidebar_scratch.on_searchfield_textChanged(sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
+			module = self._get_module(self.projectname, 'shot_sidebar')
 
-			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
+			##		project_override_dir = Path(qshot.rootdir, 'projects/%s/gui/pages/shot' % self.projectname)
+			##
+			##		if Path(project_override_dir, 'shot_sidebar.py').exists():
+			##			import imp
+			##			modules = imp.find_module('shot_sidebar', [project_override_dir])
+			##			shot_sidebar_override = imp.load_module('shot_sidebar', *modules)
+			##
+			##			return shot_sidebar_override.ShotSidebar(self.widget, self.projectname)
 
-		# sidebar.sidebar_filters_changed initiates reload of main grid
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-	        sidebar.sidebar_filters_changed)
-		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-	        sidebar.sidebar_filters_changed)
+			return module.SideBar(self.widget, self.projectname)
 
-		if self.page_type=='Task':
-			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-			    sidebar.FILTERS_CHANGED)
-			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-			    sidebar.FILTERS_CHANGED)
-
-		return sidebar
-
-
-	def _build_sidebar_details_form(self):
-		'''Todo: Make this page and project dependent'''
-		tm = time.time()
-		self.__debug('')
-		module = self._get_module(self.projectname, 'details_form')
-		if not module:
-			return None
-		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(time.time()-tm, 2)
-		return details
-
-
-	def _build_details_tab(self):
-		self.__debug('')
-
-		def lazy_build():
-			tm = time.time()
-			module = self._get_module(self.projectname, 'details')
-			if not module:
-				if self.page_type == 'Task': # ahck 2014-01
-					import qshot.entities.task.page.task_details_tab as module # a/s
-				elif self.page_type == 'Sequence': # ahck 2014-01
-					import qshot.entities.shot.page.shot_details as module # a/s
-				else:
-					import qshot.entities.asset.page.asset_details as module # hacketi
-
-			tab_details = module.DetailsTab(self.widget, self.page_type,
-				                                 self.projectname, self)
-
-			if hasattr(tab_details.gui, 'gridCombo'):
-				import qshot.qgrid.gridCombo
-				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
-					                                     tab_details.gui.gridCombo)
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD details_tab: %s sec' % round(time.time()-tm, 2)
-			return tab_details
-
-		self.tab_details = LazyWidget(self.widget, lazy_build)
-		try:
-			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
-		except Exception as err:
-			print err
-
-		if 'maya' in sys.executable.lower():
-			self.tab_details.hide()
-		return self.tab_details
-
-
-	def _on_switch_tabs(self, tabnum):
-		self.__debug('')
-		if tabnum == 1:
-			if isinstance(self.tab_details, LazyWidget):
-				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
-				self.tab_details = self.tab_details.build()
-
-			selected = self.get_selected_entities(quiet=True)
-			if selected:
-				self.tab_details.set_entity(selected[0])
-			elif self.ENTITY_LIST2:
-				self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			else:
-				self.tab_details.clear()
-		elif tabnum==0:
-			if hasattr(self, 'tab_details') and self.tab_details.__dict__.get('DIRTY'):
-				self.tab_details.clear()
-				if self.tab_details.DIRTY:
-					self.GRID.reload(_caller='_on_switch_tabs')
-					self.tab_details.DIRTY = False
-
-
-	def _build_note_panel(self):
-		'''Todo: Make this page and project dependent'''
-		self.__debug('')
-		tm = time.time()
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, self.config_page)
-		if CONFIG.debug['print_build_timing']:
-			print '    BUILD note widget: %s sec' % round(time.time()-tm, 2)
-
-		return self.note_widget
-
-
-	def _set_toolbar(self):#, width=None, height=None):
-		self.__debug('')
-		toolbar_module = self._get_module(self.projectname, 'toolbar')
-		if toolbar_module:
-			toolbar = toolbar_module.ToolBar(self.widget,
-			                                 page_type = self.page_type,
-			                                 project = {'code': self.projectname},
-			                                 config_global = self.config_global,
-			                                 config_page = self.config_page,
-			                                 #is_subtab = self.is_subtab,
-			                                 view_controller = self.CONTROLLER) # todo: self.classes
+		elif self.type=='Project':
+			#import qshot.entities.project.page.project_sidebar as sidebar
+			#return sidebar.SideBar(self.widget, self.projectname)
+			return QtGui.QWidget()
 		else:
-			import qshot.gui.toolbar3 as tb3
-			toolbar = tb3.ToolBar(self.widget,
-			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			return QtGui.QWidget()
 
-		# set the view buttons state (grid, thumbs, cards)
-		if hasattr(toolbar, 'view_buttons'):
-			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
-			                                    blockSignals=True)
-		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.GRID.reload(_caller='button', busyCursor=False))
-		toolbar.signal_open_dir.connect(self.cmd_open_dir)
-		toolbar.signal_create.connect(self.cmd_create)
-		return toolbar
-
+	def _set_toolbar(self, width=None, height=None):
+		pass
 
 	def _add_view(self):
 		self.__debug('')
-		module = self._get_module(self.projectname, 'grid')
-		if not module:
-			import qshot.gui.pages.entity_grid as module
-		#if page_module
 
-		gridConfig = self.config_page['gridConfig']
-		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
-			print 'WARNING: Forcing dragEnabled on page with Notes'
-			gridConfig['enableDragXXX'] = True
+		self.args['kwargs'].pop('classes','')# temp
 
-		if 'initialView' not in gridConfig:
-			gridConfig['initialView'] = self.config_page.get('initialView', '')
-
-		args = dict(DADDY = self,
-		            page_type      = self.config_page['page_type'],
-		            projectname    = self.config_page['projectname'],
-		            name           = self.config_page['name'],
-		            app_id         = self.config_page['app_id'],
-		            parent_widget  = self.widget,
-		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig,
-		            auto_load      = self.config_page['auto_load']
-		            )
-		self.GRID = module.Grid(**args)
-		self.GRID.add_view()
-		self.CONTROLLER = self.GRID.CONTROLLER
+		self.CONTROLLER = qshot.qgrid.controller.Controller(
+		                            name = '%s/%s' % (self._name, self.projectname),
+		                            app_id = self._app_id,
+		                            parent = self.widget,
+		                            classes = self._classes,
+		                            data = self.args['data'],
+		                            columnConfig = self._column_config.columns,
+		                            groupBy = self.args['groupBy'],
+		                            editable = self.args['editable'],
+		                            globalGridConfig = self.args['globalGridConfig'],
+		                            **self.args['kwargs'])
 
 
 	def _after_build(self): # signal?
-		self.__debug('')
 		self._after_build__apply_settings()
-		#self._init_slots()
 
 
 	def _init_slots_after_build(self):
 		self.__debug('')
 		# connect to contextMenu signal on view
-
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
@@ -675,55 +454,13 @@ class EntityPage(object):
 			self.__signal(self.SIGNALS.connect(
 				self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
-##			self.CONTROLLER.signal_dataLoaded.connect(
-##				lambda x: self.widget.signal_data_loaded.emit(x))
+			self.CONTROLLER.VIEW.selectionChanged2.connect(
+				lambda x: self.widget.view_selection_changed.emit(x))
 
-			# controller.selectionChanged routes all selectionChanged from grids
-			# through one signal. Passes view and list of a selection dicts
+			self.CONTROLLER.VIEW.selectionChanged2.connect(
+				self._on_selection_changed)
 
-			self.CONTROLLER.signal_selectionChanged.connect(
-			    self._on_grid_selection_changed)
-
-			# selection changed signals
-
-			self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_command.connect(self._command_delegator)
-
-			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
-
-			# selection changed slots in this class
-			self.CONTROLLER.signal_afterSelectionChanged.connect(
-				self._after_grid_selection_changed)
-			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
-
-		self.widget._sig_recv_detailpage_save_new.connect(
-			self.GRID.INJECT_NEW_PROJECT_LALALA)
-		self.widget._sig_recv_detailpage_updated.connect(
-			self.GRID.INJECT_PROJECT_CHANGES_LALALA)
-
-		if self.sidebar:
-			self.sidebar.sidebar_filters_changed.connect(
-				lambda: self._on_sidebar_filters_changed())
-
-		if hasattr(self.sidebar, 'fill_seqlist'):
-			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
-
-		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
-		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
-
-		self.widget.data_loaded.connect(self.GRID._on_data_loaded) # when is this used?
-
-		if hasattr(self, '_mixin__init_slots_after_build'):
-			self._mixin__init_slots_after_build()
-
-
-	def tear_off_grid(self, parent=None):
-		if parent:
-			parent.addWidget(self.view().parent())
+			self.CONTROLLER.VIEW.doubleClicked.connect(self.on_double_clicked)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -733,103 +470,281 @@ class EntityPage(object):
 
 	def disable_toolbar(self, busycursor=True):
 		'''Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
-		just in case something goes south and the method that is supposeed to
-		re-enable it is never called'''
+		just in case something goes south and the loaded() method (which
+		is supposeed to re-enable it) is never called)'''
 		self.__debug('')
+
+##		if getattr(self, 'toolBar') is not None:
+##			self.toolBar.setEnabled(True)
+##		elif hasattr(self, 'gui') and  getattr(self.gui, 'toolBar') is not None:
+##			self.gui.toolBar.setEnabled(True)
+
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
 
 		QtCore.QTimer.singleShot(5000, self.enable_toolbar)
 
 	def enable_toolbar(self):
+		self.__debug('')
+
+##		if getattr(self, 'toolBar') is not None:
+##			self.toolBar.setEnabled(True)
+##		elif hasattr(self, 'gui') and  getattr(self.gui, 'toolBar') is not None:
+##			self.gui.toolBar.setEnabled(True)
+
 		self.widget.setCursor(Qt.ArrowCursor)
 
+	def add_bottombar(self):
+		pass
+
+	def add_sidebar_left(self, width=40):
+		pass
+
+	def add_sidebar_right(self):
+		pass
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __data():pass
 
-	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, _caller='EntityPage'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		if hasattr(self, 'step'):
-			self.GRID.STEPSTEPSTEP = self.step
-		filters = filters or self.get_filters()
+	def _before_load(self, clear=True, maintain_selection=False, select_rows=None):
+		self.__debug('')
 
-		self.GRID.load(filters,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               _caller=_caller)
+		self.disable_toolbar()
+
+		if select_rows:
+			self.selected_rows = select_rows
+		elif maintain_selection:
+			self.selected_rows = [x.treeItemx.get('id')['value']\
+			                      for x in self.view().getSelected()\
+			                      if not x.item.isGroupingRow]
+		else:
+			self.selected_rows = []
+
+		if clear:
+			self.clear()
+			QtGui.QApplication.processEvents()
+
+
+
+
+	def _on_data_loaded(self, entitylist=None, inject=False):
+		self.__critical('%s._on_data_loaded() - %s entities' % (self.__class__.__name__, len(entitylist)))
+# wtf
+##		if isinstance(entitylist, list) and len(entitylist)==1:
+##			entitylist = entitylist[0]
+
+##		if entitylist is not None:
+##			self.SHOTLIST = entitylist
+##		else:
+##			entitylist = qshot.shotlist.ShotList(empty=True)
+
+		if not entitylist:
+			self.clear()
+			self.enable_toolbar()
+			return
+
+		if not isinstance(entitylist, list):
+			raise TypeError('30939')
+		elif entitylist:
+			if not isinstance(entitylist[0], dict):
+				raise TypeError('23020')
+
+		# todo: Copying shold happen deeper down, but do it here to be on teh safe side
+		#entitylist_copy = [e.copy() for e in entitylist]
+		if inject:
+			self.ENTITY_LIST2.extend(entitylist)
+		else:
+			self.ENTITY_LIST2 = entitylist
+
+##		KUK = []
+##		tm = time.time()
+##		for i in range(100):
+##			KUK.extend(deepcopy(entitylist))
+##		print 'DEEPCOPY %i items, %s seconds' % (len(KUK), time.time()-tm)
+##		KUK = []
+##		tm = time.time()
+##		for i in range(100):
+##			KUK.extend([e.copy() for e in entitylist])
+##		print '[:] %i items, %s seconds' % (len(KUK), time.time()-tm)
+
+		#try:
+		#entitylist_data = entitylist.extract()
+##		except:
+##			print 'solan EntityList cock'
+##			entitylist_data = entitylist
+
+		# todo: store groupBy, sortBy somewhere
+		if CONFIG.debug['print_load_time']:
+			tm = time.time()
+			print 'H28A %s - %s._on_data_loaded() > call updateView()' \
+				  % (_now().strftime('%S:%f'), self.__class__.__name__)
+
+		# ======================================================================
+		# UPDATE VIEW data - s
+		self.CONTROLLER.updateView(entitylist,
+		                           emit_layout_changed = False,
+		                           inject = inject,
+		                           **self.args['kwargs'])
+		# ======================================================================
+
+		if CONFIG.debug['print_load_time']:
+			print 'H28A %s - updateView done: %s sec' \
+			      % (_now().strftime('%S:%f'), round(time.time()-tm,4))
+			print 'H28A' + (' '*13) + 'total: %s sec' \
+			      % round(time.time()-CONFIG.debug['load_time_total'], 5)
+		#self._emit_layoutChanged() # disabkled in 2.0, maybe we don't need?
+
+		self.CONTROLLER.MODEL.DATA_EDITED.connect(self._on_data_edited)
+		self.CONTROLLER.MODEL.DATA_SORTED.connect(lambda *x: self.widget.model_sorted.emit(*x))
+
+##		if self._use_thumbnailthread() and self.has_thumbnails():
+##			try:
+##				self._run_thumbnail_thread()
+##			except Exception as err:
+##				self.__error(err)
+
+		# this doesnt work on ProjectPage, UserPage
+		self.widget.set_window_title.emit(self.get_info())
+
+		if getattr(self, 'selected_rows', None):
+			self.select_rows(self.selected_rows)
+
+		self.enable_toolbar()
+
+		#self.widget.model_data_changed.emit()
+		QtGui.QApplication.processEvents()
+
+	#@execute_with_catch
+	#@execute_protected
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore):
+		if isinstance(column, list):
+			column = column[0]
+		if isinstance(value, dict) and 'VALUE' in value:
+			value = value['VALUE']
+		#self.widget.model_data_changed.emit() # first or last?
+		if bugfixwhore in self.RECEIVED:
+			self.__signal('already received, abort')
+			self.RECEIVED.append(bugfixwhore)
+			return
+		self.RECEIVED.append(bugfixwhore)
+
+		self.__signal('received model.DATA_CHANGED')
+		import qshot.write
+		self.widget.setCursor(Qt.BusyCursor)
+
+		#if CONFIG._is_dev:
+		changed_records = qshot.write.set_value(self.type, rowdata['id'], column['code'], value)
+		self._after_data_changed(rowdata['id'], column['code'], value, [changed_records])
+##		else:
+##			try:
+##				changed_records = qshot.write.set_value(self.type, rowdata['id'], column['code'], value)
+##				self._after_data_changed(changed_records)
+##			except Exception as err:
+##				self.__error('_on_data_edited: %s' % err)
+##				self.widget.database_error.emit([err])
+##				self.load('database error')
+
 		self.widget.setCursor(Qt.ArrowCursor)
 
-		if _caller=='_on_sidebar_filters_changed' \
-		   and hasattr(self, 'tab_details')\
-		   and self.page_layout.shitTab.currentIndex()==1:
-			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
+	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
+		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
+		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+
+		for ID, key, value in changed:
+			data = entities_by_id[ID['id']]
+			data[key] = value
+			if key=='path_thumbnail':
+				key = 'thumbnail'
+			row  = rows_by_id[int(ID['id'])]
+			cell = row.get(key)
+			if cell:
+				cell.inject(value, self.model())
+
+	def INJECT_NEW_PROJECT_LALALA(self, new):
+		if not isinstance(new, (list,tuple)):
+			raise TypeError('39238: Expected list')
+		self._on_data_loaded(new, inject=True)
 
 
-	def clear_subtabs(self):
-		self.__debug('')
-		if self.sub_tabs:
-			self.sub_tabs.clear()
 
+	def _after_data_changed(self, id, colname, value, changed_records):
+		'''Called by _on_data_edited, set_task_status,
+		set_task_comment_status, set_task_artist - after an edit has been
+		saved to the database'''
+		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
 
-	def get_filters(self):
-		self.__debug('')
-		if self.sidebar:
-			return self.sidebar.get_filters()
-		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters()
+		def inject(colname, id, value):
+			self.__debug('inject data; %s %s' % (id, value))
 
+			entity = [e for e in self.SHOTLIST if e.id==id][0]
+			row = self.data().find_one('id', id)
+			c = row.get(colname) # cell data
+			#value = changed_records[0][colname]
+			entity[colname] = value
+			c['value'] = c['value_sort'] = c['value_edit'] = value
+			c['value_display'] = (str(value), '')[value is None]
 
-	@property
-	def ENTITY_LIST2(self):
-		return self.GRID.ENTITY_LIST2
+		inject(colname, id, changed_records[0][colname])
+
+		if colname in ('cut_in', 'cut_out'):
+			duration = changed_records[0]['cut_duration']
+			inject('cut_duration', id, duration)
+			inject('seconds', id, h.sec2str(float(duration)/24, decimals=1, shortname=True))
+
+			row = self.data().find_one('id', id)
+			#shotdata['seconds'] = h.sec2str(float(shotdata['cut_duration']) / 24, shortname=True, decimals=1)
+
+			#if changed_records[0].cut_out < changed_records[0].cut_in:
+			wrong = changed_records[0].cut_out < changed_records[0].cut_in\
+			    or changed_records[0].cut_duration < 0
+
+			for k in ('cut_in', 'cut_out', 'cut_duration'):
+				cell = self.data().find_one('id', id).get(k)
+				if wrong and cell['value'] is not None:
+					self.data().SET_COLOR_2('text', k, row, -1, Color2('red'))
+				else:
+					self.data().SET_COLOR_2('text', k, row, -1, None)
+
+			self._emit_layoutChanged()
+
+##		if updated:
+##			inject = {}
+##			for s in self.SHOTLIST:
+##				imseq_info = s.data.image_sequence_info
+##				if imseq_info:
+##					if s.data.image_sequence not in (None, '', '...'):
+##						inject[s['id']] = {
+##							#'qube': s.data.qube,
+##							'image_sequence': s.data.image_sequence,
+##							'image_sequence_info': imseq_info,
+##							'image_sequence_info': '%s\n%s old' % (imseq_info['modified_str'],
+##							                                 imseq_info['modified_age'])
+##						}
+##						if 'qube' in s.data:
+##							inject[s['id']]['qube'] = s.data.qube
+##			self.load('pelle_sql_save',
+##			          clear=False,
+##			          inject=inject,
+##			          maintain_selection=True)
 
 
 	def get_url_data(self, items=None):
 		return {
-			'project': self.projectname,
-			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
+		    'project': self.projectname,
+		    'seqs': sorted(set([s.seqname for s in self.SHOTLIST]))
 		}
 
-	# DECREPATE THIS!!!
-	def get_sequences(self, projectname, emit=True):
-		'''Returns list of sequence names for current project.
-		Used by Shot, Task, Version pages'''
-		# Note: we end up here in a rather roundabout weay. Check the trace
-		if not projectname:
-			self.__debug('get_sequences > no projectname')
-			return
-		self.__debug('')
-		tm = time.time()
 
-		import qshot.reader2
-		self.sequences = qshot.reader2.get_seqnames(projectname, title=True, caller='Shotpage.get_sequences')
-
-		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(time.time()-tm, 4))
-		self.__critical(message)
-		print message
-
-		if emit:
-			self.__signal("Page.get_sequences > emit got_sequences([%s])" \
-			              % len(self.sequences))
-			self.widget.signal_got_sequence_list.emit(self.sequences)
-
-		return self.sequences
-
-
-	def get_info(self):
-		if not hasattr(self, 'GRID') or not self.GRID.ENTITY_LIST2:
+	def get_info(self, items=None):
+		if not self.__dict__.get('SHOTLIST'):
 			return ''
-		count_all = len(self.GRID.ENTITY_LIST2)
-		items = self.get_selected_entities()
+		count_all = len(self.SHOTLIST)
+		items = items or []
 		count_selected = len(items)
 
-		what = self.page_type.lower()
+		what = self.type.lower()
 		if count_all==0:
 			text = ''
 		elif items and count_all!=count_selected:
@@ -840,43 +755,162 @@ class EntityPage(object):
 		return text
 
 
+	def _emit_layoutChanged(self):
+		if CONFIG.QUBE_GROUPSHIT:
+			if self.model().modelGroupBy=='qube' \
+			   and getattr(self, '_qube_fetched') is False:
+				return
+		self.model().layoutChanged.emit()
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __save(): pass
+	def __commands(): pass
 
 
-	def set_task_value(self, entities, step, key, value):
-		# entities is eg (entity.id, Task), eg Shot.id, Asset.id
-		# this wont work with multiple tasks
-		# NOOO. entity id if not task exists, huh?
+	def _save_task(self, ids, **kwargs):
 		self.__debug('')
-		self.widget.setCursor(Qt.BusyCursor)
+		import qshot.sql.save
+		reload(qshot.sql.save)
+		events = qshot.sql.save.save_task(ids, **kwargs)
+		#self._after_data_changed(events)
+		self.load('after task saved', force=True)
 
-		import qshot.api.task as task
-		kwargs = {str(key): value}
-		reload(task)
-		tasks = task.create_or_update(step, entities, **kwargs)
-		tasks = [t.extract() for t in tasks]
 
-		if CONFIG.INJECT:
-			self.GRID.inject_task(tasks, step, key, value)
+	def set_task_status(self, ids, value):
+		self.__debug('')
+		self._save_task(ids, status=value)
+
+
+	def set_task_comment_status(self, ids, value):
+		self.__debug('')
+		self._save_task(ids, comment_status=value)
+
+
+	def set_task_artist(self, ids, value):
+		self.__debug('')
+		self._save_task(step, ids, artist=value)
+
+	def __threads():pass
+
+	def _on_found_imseq(self, shotname, imseq_version, emit_layoutChanged=True): # todo: move UP ^
+		self.__debug('')
+		row = self.data().find_one('code', str(shotname))
+##		try:
+##			row['image_sequence_info'].inject(imseq)
+##		except:
+##			pass
+		if row and imseq_version not in (None, [19865623]):
+			row['version_latest'].inject(imseq_version)
+		self._emit_layoutChanged()
+	"""
+		# signalled by ImseqThread for each imseq that is found.
+		# Adds the imseq path to TreeView.Data *and* shotlist
+
+##		if loggers.annoying_logging['gui.threads.ImseqThread']:
+##			self.__signal('')
+		if self.type=='Take':
+			imseq, imseq_info = imseq['HACK']
 		else:
-			self.GRID.reload('after task saved', busyCursor=False)
-		self.widget.setCursor(Qt.ArrowCursor)
+			imseq = imseq[0] # passed inside list, to preserve object
+			imseq_info = imseq.info
+
+		# solan imseq takes hacking
+		if self.projectname=='solan' and '_VERSION' in imseq:
+			imseq = ''
+
+		# update view's data
+		# TODO: refactor, extract row get?
+		# solamn thumbnail thread has similar
+		rows = [(i,s) for i, s in enumerate(self.data())\
+	              if s['name']['value']==shotname]
+		if not rows:
+			return
+		else:
+			rownum, row = rows[0]
+		del(rows, i, s)
+
+		for k in ('value', 'value_display', 'value_edit', 'value_sort'):
+			row['image_sequence'][k] = imseq
+		row['image_sequence_info'] = imseq_info
+
+		# todo: solan/pelle specific
+		if '%' in imseq and not imseq_info['missing']:
+			# beta hack
+			try:
+				# hm, this or cut in/out. audio gonna be wrong
+				imseq_realpath = imseq % imseq_info.get('framerange',
+					        imseq_info.get('VERSION_framerange'))[0]
+			except:# solan takes BETA HACK
+				try:
+					imseq_realpath = str(imseq) % imseq_info['framerange'][0]
+				except:
+					imseq_realpath = 'ERROR-3939'
+
+			row['image_sequence']['value_display'] = imseq
+
+		if 'imseq_status' in row:
+			row['imseq_status'].update({
+		        'value': imseq_info,
+		        'value_display': imseq_info['status']
+		    })
+
+		if imseq_info.get('modified_str'):
+			row['_SOURCE_DATA']['image_sequence_info'] = imseq_info['modified_str']
+			row['image_sequence_info'].update({
+			    'value': imseq_info['modified_str'],
+			    'value_display': '%s\n%s old' % (imseq_info['modified_str'],
+			                                     imseq_info['modified_age'])
+			})
+
+		# CHANGE THIS TO NEW STYLE
+		#self.data().setTooltip(rownum, row)
+		#self.data().setText_imseq_html(row)
+
+		if emit_layoutChanged and self.projectname!='solan':
+			self._emit_layoutChanged()
+
+		# update original shotlist
+		if str(shotname) not in self.SHOTLIST.named:
+			# todo: cancel old thread
+			# most likely, this is from and old thread and no longer interesting
+			print 'Cancel outdated thread callback', str(shotname)
+			return
+
+		self.SHOTLIST.named[str(shotname)].update({
+	        'image_sequence': unicode(imseq),
+	        'image_sequence_info': imseq_info
+	    })
+
+		if self.projectname=='solan':
+			import qshot.solan.solan_imseqs
+			if CONFIG.reload_scripts: reload(qshot.solan.solan_imseqs)
+			return qshot.solan.solan_imseqs.solan_Shot__on_found_image_sequence(
+			    self, row, imseq, imseq_info, emit_layoutChanged)
+
+		return row
+	"""
+
+	def _init_threads(self, parent):
+		# Bobby Banana wanted to join the party
+		self.__debug('')
+		self.threads = threads.ThreadManager(parent, beta=self._beta)
+##		self.threads.thread_started.connect(
+##		    lambda: self.sidebar_right.spinner.on_thread_started(self.threads))
+##		self.threads.thread_stopped.connect(
+##		    lambda: self.sidebar_right.spinner.on_thread_stopped(self.threads))
 
 
-	def set_task_multiple_values(self, entities, step, values):
-		self.widget.setCursor(Qt.BusyCursor)
-		assert isinstance(values, dict)
+	def thread_run(self, what):
+		pass
 
-		import qshot.api.task as task
-		for k, v in values.items():
-			values[str(k)] = v
-		task.create_or_update(step, entities, **values)
 
-		self.GRID.reload('after task saved', busyCursor=False)
-		self.widget.setCursor(Qt.ArrowCursor)
+	def thread_stop(self, what):
+		self.__debug('')
+		try:
+			self.threads.stop_thread(what)
+		except AttributeError:
+			self.__error("%sPage has no thread named '%s'" % (self.type, what))
 
 	def __controller():pass
 
@@ -885,11 +919,7 @@ class EntityPage(object):
 
 	def views(self): return self.CONTROLLER.views
 	def view(self): return self.CONTROLLER.VIEW
-	def data(self):
-		data = self.CONTROLLER.DATA
-		isinstance(data, qshot.qgrid.data.DisplayData)
-		return data
-
+	def data(self): return self.CONTROLLER.DATA
 	def model(self): return self.CONTROLLER.MODEL
 	def columns(self): return self.CONTROLLER.COLUMNS
 
@@ -903,15 +933,15 @@ class EntityPage(object):
 
 		if self._built:
 			self.views().clear()
-			self.widget.signal_set_window_title.emit('') # todo: not if subtab
+			self.widget.set_window_title.emit('')
+			QtGui.QApplication.processEvents()
 
-			if CONFIG.process_events:
-				self.__debug('EntityPage.clear > processEvents start')
-				QtGui.QApplication.processEvents() #
-				self.__error('EntityPage.clear > processEvents done')
+		# stop any running threads belonging to page (what others are there?)
+		# todo: better way of stopping threads on page load
+		self.thread_stop('ImseqThread')
 
 
-	def new_rows(self, ids):
+	def select_rows(self, ids):
 		self.__debug('maintain selection: %s'%ids)
 
 		indexes = []
@@ -926,200 +956,71 @@ class EntityPage(object):
 		view.selectRows(indexes)
 
 
-	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
+	def get_selected_entities(self): # refactored version, ugly one in ShotPage
 		self.__debug('')
-		if not self.ENTITY_LIST2:
-			if quiet:
-				return []
-			err = CONFIG.UserError('No %ss loaded' % self.page_type.lower())
+		if not hasattr(self, 'SHOTLIST'):
+			return []
+		if not self.SHOTLIST:
+			err = UserError('No %ss loaded' % self.type.lower())
 			self.show_error(err)
 			raise err
 
-		rows = self.view2().getSelected() # something selected signal
-		return [row.sourcedata for row in rows]
+		selectedRows = self.view2().getSelected() # something selected signal
+		selectedShots = []
+		for row in selectedRows:
+			# todo: extract this to treeView
+			# todo: ignore disabled shots
+			selectedShots.append(row.treeItemx.get('name')['value'])
+		shots = [s for s in self.SHOTLIST.shots if s['name'] in selectedShots]
+		self.__debug('got %i shots' % len(shots))
+
+		return shots
+
+
+	def get_enabled_entities(self):
+		#print('get_enabled_entities Not implemented')
+		return self.SHOTLIST.shots
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def __view_signals():pass
+	def __view_slots():pass
 
-
-	def on_double_clicked(self, view, index):
+	def on_double_clicked(self, index):
 		self.__signal('%i/%i' % (index.row(),index.column()))
-		if hasattr(self, '_mixin__on_double_clicked'):
-			self._mixin__on_double_clicked(view, index)
-
-
-	def _on_sidebar_filters_changed(self):
-		self.__signal('')
-		filters = self.sidebar.get_filters()
-		if not filters:
-			if self.config_page['auto_load']:
-				# clean up this: supposed to show ALL assets etc on load
-				# ie show everything when no filters
-				# Shot Task Version NO.
-				# Asset yes
-				self.__critical('no filters - show everything')
-				self.load(filters=None, _caller='_on_sidebar_filters_changed')
-			else:
-				self.views().clear()
-		else:
-			self.load(filters=filters, _caller='_on_sidebar_filters_changed')
 
 
 	def _on_show_contextmenu(self, menu):
 		self.__debug('')
+		if isinstance(menu, list):
+			menu = menu[0]
+		if hasattr(menu, 'reload_data'):
+			def reload_data():
+				self.__debug('')
+				self.load('_on_show_contextmenu',
+				          clear=True, maintain_selection=True)
+			menu.reload_data.connect(reload_data)
+		if hasattr(menu, 'export_data'):
+			menu.export_data.connect(self.cmd_export_data)
 
-		if hasattr(menu, 'signal_set_task_value'):
-			self.__signal(self.SIGNALS.connect(
-				menu, 'signal_set_task_value', self, 'set_task_value'))
-			self.__signal(self.SIGNALS.connect(
-				menu, 'signal_set_task_multiple_values', self, 'set_task_multiple_values'))
 
-		if hasattr(menu, 'signal__reload_data'):
-			menu.signal__reload_data.connect(
-			    lambda: self.GRID.reload(clear=True))
-
-		if hasattr(menu, 'signal_show_message'):
-			menu.signal_show_message.connect(
-			    lambda *x: self.widget.signal_show_message.emit(*x))
-
-		if hasattr(menu, 'show_panel'):
-			menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
-
-		if hasattr(menu, 'show_error'):
-			menu.show_error.connect(lambda t, m: self.show_error(m, t))
-
-		if hasattr(menu, 'signal_refresh_thumbnails'):
-			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
-
-		if hasattr(menu, 'signal_set_dirty'):
-			menu.signal_set_dirty.connect(lambda x: self.widget.signal_set_dirty.emit(x))
-
-		if hasattr(self, '_mixin__on_show_contextmenu'):
-			self._mixin__on_show_contextmenu(menu)
-
+	def _on_show_taskmenu(self, menu):
+		self.__debug('')
+		menu = menu[0]
+		self.__signal(self.SIGNALS.connect(
+	        menu, 'set_task_status_sig', self, 'set_task_status'))
+		self.__signal(self.SIGNALS.connect(
+	        menu, 'set_task_artist_sig', self, 'set_task_artist'))
+		self.__signal(self.SIGNALS.connect(
+	        menu, 'set_task_comment_status_sig', self, 'set_task_comment_status'))
 
 	def _on_view_changed(self):
 		self.__debug('')
-		if CONFIG.BETA_DELAYED_BUILD:
-			self.__debug('delayed build')
-			if self.page_type=='Shot' and not self.sidebar.BUILT:
-				QtGui.QApplication.processEvents()
-				self.sidebar.build_widgets()
 		return
 
-
-	def _on_grid_selection_changed(self, view, rows):
-		self.__debug('_on_grid_selection_changed start')
-		if self.details and self.details.isVisible():
-			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-			self.__debug('call self.details.set_values')
-			self.details.set_values([r.sourcedata for r in rows])
-		self.__debug('_on_grid_selection_changed done')
-
-	def _after_grid_selection_changed(self, view, rows):
-		self.__debug('_after_grid_selection_changed start')
-
-		if self.sub_tabs:
-			self.__debug('call load on subtabs')
-			self.sub_tabs.load([r.sourcedata for r in rows],
-			                   self.projectname, '', '')
-
-		if self.note_widget:
-			# how to know is visible ASK FOR CURRENT TAB BITCH
-			#and self.note_widget.isVisible():
-			sourcedata = None
-			if rows:
-				sourcedata = rows[0].sourcedata
-
-			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-			if CONFIG.debug['reload_notes']: reload(note_sidepanel_scratch)
-
-			self.__debug('call load on NotePanel')
-			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
-			                                        self.page_type,
-			                                        sourcedata)
-		self.__debug('_after_grid_selection_changed done')
-
-
-	def _on_received_drop(self, view, cell, dropped):
-		"""Handle dropped thumbnail"""
-		print 'EntityPage received drop:',dropped
-		self.__debug('')
-		id = cell._rowSourceData['id']
-		print '_on_received_drop', id, dropped
-		import qshot.gui.thumbnail
-		print 'reload qshot.gui.thumbnail'
-		reload(qshot.gui.thumbnail)
-
-		if dropped[0].startswith('qshot_drag'):
-			dropped[0] = eval(dropped[0].split('|')[-1])
-			dropped[0] = dropped[0][0]['path']
-
-		if self.page_type=='Asset':
-			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
-				if not ass.path_root:
-					ass.path_root = Path(dropped[0]).parent
-				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
-				return
-			elif Path(dropped[0]).isdir():
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_root = Path(dropped[0])
-				Asset.commit()
-				self.GRID.reload(_caller='_on_received_drop')
-				return
-
-		if any([Path(f).filetype!='image' for f in dropped]):
-			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				reload(qshot.gui.thumbnail.thumbnail)
-				try:
-					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
-				except Exception as err:
-					self.show_error(err.message)
-					return
-				# show message
-				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-					    % (Path(dropped[0]).name, cell._rowSourceData['entity_type'].lower(),
-					       cell._rowSourceData['code']), 3000)
-				self.GRID.reload(_caller='_on_received_drop')
-				return
-			else:
-				self.show_error('Images only, thank you')
-				return
-
-##	# do in caller
-##	try:
-##		self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-##	except:
-##		pass
-##
-##			self.GRID.reload('_on_received_drop (movie)')
-##			return
-
-
-		# all types support thumbnail, yes?
-		if self.page_type in ('Asset','User','AssetFile'):
-			w,h, fit = 320, 320, 'square'
-		else:
-			w,h, fit = 320, 180, '16:9'
-
-		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
-		                                   fit=fit, widget=self, fancy_return=True,
-		                                   target_width=w,target_height=h)
-
-	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
-		   and self.note_widget:
-			self.note_widget._on_hotkey_pressed(hotkey)
-
-
-
+	def _on_selection_changed(self, rows):
+		if hasattr(self, 'sub_tabs'):
+			self.sub_tabs.load([r.sourcedata for r in rows])
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1128,7 +1029,6 @@ class EntityPage(object):
 
 	def set_projectname(self, projectname):
 		# this should be decrepated
-		self.__debug('')
 		projectname = str(projectname) # sip
 		self.__debug("EntityPage.set_projectname('%s')" % projectname)
 
@@ -1157,26 +1057,9 @@ class EntityPage(object):
 		This may be used to synchronize selection/entities between pages.'''
 		self.__debug('')
 
-		#self.widget.set_debug_text.emit('')
-
-		if not self.widget.children():
-			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
-			# this messes up with load - initial load is always a pain
-			# todo: autoload yeah no
-			tm = time.time()
-			self.build()
-			if CONFIG.debug['print_build_timing']:
-				print '    BUILD',self.projectname, self.config_page['page_type'], round(time.time()-tm, 3), 'seconds'
-			try:
-				window = self.widget.parent().parent().parent()
-				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
-					return
-			except:
-				pass
-			self._auto0000_lo00000ad()
+		self.widget.set_debug_text.emit('')
 
 		if kwargs.get('names'):
-			raise Exception('That wasnt supposed to happen')
 			self.__debug('syncing Shot/Take page; set toolbar stuff')
 			self.toolBar.clear(blockSignals=True)
 			self.toolBar.custom.setChecked(True)
@@ -1185,6 +1068,8 @@ class EntityPage(object):
 			qth.setValue(self.toolBar.shotnames, ','.join(kwargs['names']), True)
 
 			# unset seqname - maybe we could have synced that, but keep it simple
+
+			#if hasattr(self, 'seqname'):
 			self.__debug("self.seqname=''")
 			self.seqname = ''
 
@@ -1194,15 +1079,13 @@ class EntityPage(object):
 				pass
 			self.load('_after_page_selected')
 
-	def _auto0000_lo00000ad(self):
-		if self.page_type=='Assetfile' \
-		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
-			print 'Gallery load - ugliest hack of the week'
-			self.load(None, projectname=self.projectname,
-			          _caller='_auto0000_lo00000ad()')
-		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_after_page_selected()')
-			self.config_page['auto_load'] = -1
+		#self.gui
+		if not self.widget.children():
+			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
+			# this messes up with load - initial load is always a pain
+			# todo: autoload yeah no
+			# y
+			self.build()
 
 
 	def _toggle_views(self, which):
@@ -1223,17 +1106,31 @@ class EntityPage(object):
 	def __show_stuff():pass
 
 
+	def show_info_popup(self, lines, timeout=4000):
+		self.__debug('')
+		from qshot.qt.gpl.message import PopupMessageWidget
+		popup = PopupMessageWidget(self.widget)
+		popup.showMessage('<br>'.join(lines), timeout=timeout)
+
+		left_pos = (self.widget.width()/2) - (popup.width()/2)
+		popup.updatePosition(QtCore.QPoint(left_pos, 30))
+		return popup
+
 	def show_error(self, err, title='Error'):
 		self.__debug('')
 
 		if isinstance(err, Exception):
+##			if err.__class__.__name__ not in ('UserError', 'ShotgunError', 'WindowsError', 'OSError'):
+##				message = errorType + str(err)
+##			else:
+##				message = str(err)
 			title = err.__class__.__name__
 			message = str(err)
 		else:
 			message = err
 
 		QtGui.QMessageBox.critical(self.widget, title,  message,
-				                   QtGui.QMessageBox.Ok)
+				                    QtGui.QMessageBox.Ok)
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
@@ -1242,7 +1139,7 @@ class EntityPage(object):
 
 	def _view_Qsettings(self, etype='', projectname=''):
 		self.__debug('')
-		etype = etype or self.page_type
+		etype = etype or self.type
 		projectname = projectname or getattr(self, 'projectname', '')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup('views')
@@ -1252,17 +1149,15 @@ class EntityPage(object):
 	def get_setting(self, what):
 		self.__debug('')
 		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
+		settings.beginGroup(self.type)
 
 		if what=='seqname':
 			self.__error('storing seqname disabled')
 			return ''
 			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
 		elif what=='step':
-			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
-			step = settings.value(self.projectname+'/step') # hmm
-			if not step:
-				step = default_steps[0]
+			default = qshot.config_tasks.get_steps('Shot', self.projectname)
+			step = settings.value(self.projectname+'/step', default) # hmm
 			return step
 		raise ValueError('Unknown QSettings key: %s' % what)
 
@@ -1270,7 +1165,7 @@ class EntityPage(object):
 	def settings_save(self):
 		self.__debug('')
 		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
+		settings.beginGroup(self.type)
 
 ##		if hasattr(self, 'splitter'):
 ##			settings.setValue('splitter_geometry', self.splitter.saveGeometry())
@@ -1280,88 +1175,361 @@ class EntityPage(object):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
 			self.__debug("    %s: '%s'" \
-						 % (prefix , settings.value(prefix, '')))
+			    % (prefix , settings.value(prefix, '')))
 		else:
-			self.__debug("%sPage has no steps" % self.page_type)
+			self.__debug("%sPage has no steps" % self.type)
 
 	def _after_build__apply_settings(self):
 		SPLASH.showMessage('Loading settings 1')
 		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup(self.page_type)
+		settings.beginGroup(self.type)
 		SPLASH.showMessage('Loading settings')
-
-	def __commands():pass
-
-	def _command_delegator(self, what, args):
-		if what=='save_multiple':
-			import qshot.gui.pages.details_scratch as scratch
-			reload(scratch)
-			scratch.save_MULTI_SHITBANG(self, **args)
+##
+##		if hasattr(self, 'splitter'):
+##			geometry = settings.value('splitter_geometry', None)
+##			if geometry:
+##				self.splitter.restoreGeometry(geometry)
+##				self.splitter.restoreState(settings.value('splitter_state', None))
 
 
-	def cmd_refresh_thumbnails(self, fit=None):
-		entities = self.get_selected_entities()
-		import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-		print 'RELOAD thumbnail_scratch'
-		reload(thumbnail_scratch)
-		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+
+	def cmd_export_data(self, format):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.export_data(
+		    self.data(),
+		    self.columns().getColumnNames(False),
+		    format)
 
 
-	def cmd_open_dir(self, paths=''):
-		if paths and isinstance(paths, basestring):
-			paths = paths,
 
-		if not paths or paths==('',):
-			rows = self.view().getSelected()
+def export_data(data, columnnames, format='csv'):
+	1
+	from qshot.lib.dicts import odict
+	page = self.current_page()
+	data_orig = page.SHOTLIST.extract(deepcopy=True)
+	data = []
+	for d in data_orig:
+		if d['status']=='ip':
+			continue
+		dd = odict()
+		for k in ('name', 'sequence', 'shot', 'layer', 'take'):
+			dd[k] = d[k]
+		#dd['finished'] = d['finished']
+		#dd['path'] = d['image_sequence'].replace('N:/solan/footage/takes.csv','')
+		#dd['notes'] = d['notes']
+		#data.append(dd)
+		d['imseq_status'] = d['imseq']['status']
+		d['missing_frames'] = d['imseq']['missing_frames']
+		#d['synced'] = d['synced']['value']
 
-			if not rows:
-				QtGui.QMessageBox.warning(self.widget,
-								          'Angry man says:', 'Nothing selected.',
-								          QtGui.QMessageBox.Ok)
-				return
+		for k in ('tech', '_sql', '_source_obj', 'imseq', 'image_sequence_info',
+	              'seconds', 'cut_duration', 'audio', 'nicename'):
+			d.pop(k, None)
 
-		if self.page_type not in ('Project', 'Asset', 'Sequence'):
-			raise Exception('OPEN_DIR NOT IMPLEMENTED')
+		#if 'imseq' in d:# and '_sql' in d['imseq']:
+		#	d['imseq'] = d['imseq'].copy()
+		#	d['imseq'].pop('_sql', None)
+		d.pop('imseq_info', None)
+		d.pop('imseq_info', None)
+		data.append(d)
+
+	from qshot.sql.util.write_csv import write_csv
+	csv = Path('N:/solan/footage/reports/takes.csv').append_date(now=True)
+	try:
+		write_csv(
+	        fieldnames = data[0].keys(),
+	        dictrows = data,
+	        filename = csv)
+	except Exception as err:
+		page.show_error(title = err.__class__.__name__,
+	                    err = err)
+
+	csv.startfile()
+	QtGui.QMessageBox.information(self.window, 'Happy Monkey',
+                                  'Set Separator options to tab when opening in OpenOffice',
+                                  QtGui.QMessageBox.Ok)
 
 
-		if self.page_type == 'Sequence':
-			paths = []
-			for r in rows:
-				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
-				                                r.sourcedata['code']))
-		else:
-			paths = [r.sourcedata['path_root'] for r in rows]
-			paths = [p for p in paths if p]
 
-		if not paths:
-			QtGui.QMessageBox.critical(self.widget,
-						               'Can\'t do that!',
-						               'The root folder has not been set for any of the selected items',
-						               QtGui.QMessageBox.Ok)
-			return
 
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
+class DockArea(QtGui.QMainWindow):
+	def setupUi(self, MainWindow):
 
-		if missing:
-			QtGui.QMessageBox.critical(self, u'Error',
-						               ('Could not find\n.%s') % '\n'.join(missing),
-						               QtGui.QMessageBox.Ok)
+		self.centralwidget = QtGui.QWidget(MainWindow)
 
-	def cmd_create(self):
-		def after_save(records):
-			ids = [r.id for r in records]
-			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
-		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
-		gui.after_save.connect(after_save)
+		self.mainLayout = QtGui.QVBoxLayout(self.centralwidget)
 
-	def set_focus_searchfield(self):
-		self.__debug('')
-		self.page_layout.search_lineedit_UGLY.setFocus()
+		#self.groupBox = QtGui.QGroupBox(self.centralwidget)
+
+		#self.verticalLayout.addWidget(self.groupBox)
+		MainWindow.setCentralWidget(self.centralwidget)
+		self.bot_dockWidget = QtGui.QDockWidget(MainWindow)
+		self.bot_dockWidget.setAllowedAreas(QtCore.Qt.BottomDockWidgetArea|QtCore.Qt.RightDockWidgetArea)
+
+		self.dockWidgetContents = QtGui.QWidget()
+
+		self.bot_dockWidget.setWidget(self.dockWidgetContents)
+		MainWindow.addDockWidget(QtCore.Qt.DockWidgetArea(8), self.bot_dockWidget)
+		self.right_dockWidget = QtGui.QDockWidget(MainWindow)
+		self.right_dockWidget.setFeatures(QtGui.QDockWidget.AllDockWidgetFeatures)
+		self.right_dockWidget.setAllowedAreas(QtCore.Qt.AllDockWidgetAreas)
+
+		self.right_dockWidgetContents = QtGui.QWidget()
+
+		self.right_dockWidget.setWidget(self.right_dockWidgetContents)
+		MainWindow.addDockWidget(QtCore.Qt.DockWidgetArea(2), self.right_dockWidget)
+
+
+
+
+
+##class PageLayout(QtGui.QWidget):
+##	_WIDGET_NAME = 'PageLayout'
+##	def __init__(self, parent, widget_name, sidebar, sidebar_right):
+##		from qshot.entities.shot.page.shot_page import qGroupBox, qHBoxLayout, qVBoxLayout, \
+##		     qTabWidget, qWidget, RotatedLabel, SIDEBAR_WIDTH, FitteTab, LABELS, \
+##		     _StatefulSplitter
+##		super(PageLayout, self).__init__(parent)
+##		self._WIDGET_NAME = widget_name
+##		self.SIDEBAR = sidebar
+##		self.SIDEBAR_RIGHT = sidebar_right
+##		#self.parent = parent
+##		#self.view_controller = view_controller
+##
+##		self.main_layoutX = qHBoxLayout(self)#.main_layoutX
+##
+##		def WITH(x):
+##			return True
+##		if WITH(self.main_layoutX):
+##			if LABELS:
+##				self.main_layoutX.addWidget(RotatedLabel('main_layoutX'))
+##
+##			sidebar_widget = qWidget(self)
+##			if WITH(sidebar_widget):
+##				self.main_layoutX.addWidget(sidebar_widget)
+##				sidebar_widget.setMinimumWidth(SIDEBAR_WIDTH)
+##				sidebar_widget.setMaximumWidth(SIDEBAR_WIDTH)
+##
+##				# sidebar_widget_layout
+##				sidebar_widget_layout = qVBoxLayout(sidebar_widget)
+##				if WITH(sidebar_widget_layout):
+##					sidebar_widget.setLayout(sidebar_widget_layout)
+##					sidebar_widget_layout.setContentsMargins(10, 10, 0, 10) # ltrb
+##
+####					buttons = qHBoxLayout()
+####					sidebar_widget_layout.addLayout(buttons)
+####
+####					save_search = QtGui.QPushButton('')
+####					save_search.setMaximumWidth(16)
+####					save_search.setMaximumHeight(16)
+####					save_search.setIcon(qicons.actions.save_grey.getQIcon())
+####					buttons.addWidget(save_search)
+####
+####					menu = QtGui.QMenu()
+####					from qshot.qt.qthelpers import makeAction
+####					makeAction(menu, 'Save Filters')
+####					makeAction(menu, 'Edit Saved Filters...')
+####					menu.addSeparator()
+####					makeAction(menu, 'My Tasks')
+####					makeAction(menu, 'My happy filter')
+####					makeAction(menu, 'Some shit I saved')
+####
+####					save_search.setMenu(menu)
+####
+####					spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+####	                                   QtGui.QSizePolicy.Minimum)
+####					buttons.addItem(spacerItem)
+######
+######					fullscreen = QtGui.QPushButton('fullscreen')
+######					fullscreen.setMaximumWidth(50)
+######					fullscreen.setMaximumHeight(15)
+######					self.FULLSCREEN = False
+######					def FULLSCREN(*x):
+######						if not self.FULLSCREEN:
+######							self.parent().parent().parent().parent().showFullScreen()
+######							self.FULLSCREEN = True
+######						else:
+######							self.parent().parent().parent().parent().showNormal()
+######							self.FULLSCREEN = False
+######					fullscreen.clicked.connect(FULLSCREN)
+######					buttons.addWidget(fullscreen)
+##
+##
+##					self.spacer(sidebar_widget_layout, 1, 20)
+##					if LABELS:
+##						sidebar_widget_layout.addWidget(QtGui.QLabel('sidebar_widget'))
+##
+##
+####					from qshot.qt.widgets.separator import Separator
+####					sep = sidebar_widget_layout.addItem(Separator())
+##
+##					sidebar_groupbox = qGroupBox()
+##					if WITH(sidebar_groupbox):
+##						sidebar_groupbox.setContentsMargins(0, 0, 0, 0)
+##						sidebar_groupbox.setFlat(True)
+##
+##						self._sidebar_layout = QtGui.QVBoxLayout()
+##						self._sidebar_layout.setContentsMargins(0, 10, 20, 0) # ltrb
+##						if LABELS:
+##							self._sidebar_layout.addWidget(QtGui.QLabel('_sidebar_layout'))
+##
+##						sidebar_groupbox.setLayout(self._sidebar_layout)
+##						sidebar_widget_layout.addWidget(sidebar_groupbox)
+##
+##						# search lineEdit
+##						qHbox = qHBoxLayout()
+##						if WITH(qHbox):
+##							self._sidebar_layout.addLayout(qHbox)
+##							qHbox.setContentsMargins(0, 0, 0, 0) # ltrb
+##
+####							fisk = QtGui.QPushButton('s ')
+####							fisk.setFlat(True)
+####							fisk.setMaximumWidth(15)
+####							qHbox.addWidget(fisk)
+####							fisk = QtGui.QPushButton(' x')
+####							fisk.setFlat(True)
+####							fisk.setMaximumWidth(15)
+####							qHbox.addWidget(fisk)
+##
+##
+##
+##							save_search = QtGui.QPushButton('')
+##							save_search.setMaximumWidth(16)
+##							save_search.setMaximumHeight(16)
+##							save_search.setIcon(qicons.actions.save_grey.getQIcon())
+##							qHbox.addWidget(save_search)
+##
+##							menu = QtGui.QMenu()
+##							from qshot.qt.qthelpers import makeAction
+##							makeAction(menu, 'Save Filters...')
+##							makeAction(menu, 'Edit Saved Filters...')
+##							menu.addSeparator()
+##							makeAction(menu, 'My Tasks')
+##							makeAction(menu, 'My happy filter')
+##							makeAction(menu, 'Some shit I saved')
+##
+##							save_search.setMenu(menu)
+##
+##
+##							self.spacer(qHbox, 7, 1)
+##							qHbox.addWidget(QtGui.QLineEdit())
+##
+##
+####						self.sidebar.setMinimumWidth(250)
+####						self.sidebar.setMaximumWidth(250)
+##
+##						#self._sidebar_layout.addWidget(self.sidebar)
+##
+##		# main_tabWidget
+##		kakakak = qHBoxLayout()
+##		if WITH(kakakak):
+##			kakakak.setContentsMargins(0, 10, 0, 0) # ltrb
+##			self.main_layoutX.addLayout(kakakak)
+##			#spacerItem = QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
+##			#                               QtGui.QSizePolicy.Minimum)
+##			#kakakak.addItem(spacerItem)
+##
+##			main_tabWidget = FitteTab(self)
+##			if WITH(main_tabWidget):
+##				kakakak.addWidget(main_tabWidget)
+##				main_tabWidget.setDocumentMode(True)
+##
+##				# self._splitter_mainx
+##				self._splitter_mainx = _StatefulSplitter(self,
+##				                    self._WIDGET_NAME+'/splitter_mainx')
+##				if WITH(self._splitter_mainx):
+##					self.main_layoutX.addWidget(self._splitter_mainx)
+##
+##					# self._widget_left
+##					self._widget_left = qWidget()
+##					if WITH(self._widget_left):
+##						# self._layout_left
+##						self._layout_left = qHBoxLayout()
+##						if WITH(self._layout_left):
+##							self._layout_left.setSpacing(10)
+##							self._widget_left.setLayout(self._layout_left)
+##							if LABELS:
+##								self._layout_left.addWidget(RotatedLabel('splitter_mainx>widget_left>layout_left'))
+##
+##							# self._splitter_center
+##							self._splitter_center = _StatefulSplitter(self,
+##							            self._WIDGET_NAME+'/splitter_center')
+##
+##							if WITH(self._splitter_center):
+##								self._splitter_center.setOrientation(Qt.Vertical)
+##								self._layout_left.addWidget(self._splitter_center)
+##
+##								frame, layout = self.silly_frame(
+##								    'ShotPageLayout._splitter_center__top_frame', self._splitter_center)
+##								self._splitter_center__top_frame = layout
+##
+##								frame, layout = self.silly_frame(
+##								    'ShotPageLayout._splitter_center__bottom_frame', self._splitter_center)
+##								self._splitter_center__bottom_frame = layout
+##
+##								#self._layout_left.setSpacing(29)
+##
+##								#self.views = self.add_views(parent.widget)
+##								#self._splitter_center.addWidget(self.views)
+##								#self._splitter_center = self._splitter_center
+##								self.spacer(self._layout_left, 1, 10)
+####
+####								import qshot.gui.pages.entity_tabs as entity_tabs
+####								self.sub_tabs = entity_tabs.EntityTabWidget(
+####									parent.widget, self.projectname, self._app_id, self.globalGridConfig)
+####								self._splitter_center.addWidget(self.sub_tabs)
+##
+####							self.sidebar_right = QtGui.QPushButton('self.parent.add_sidebar_right()')
+####							#self.layout_center.addWidget(self.sidebar_right)
+####							self._layout_left.addWidget(self.sidebar_right)
+######
+##							self._splitter_mainx.addWidget(self._widget_left)
+####
+##				main_tabWidget.addTab(self._splitter_mainx, 'Shots')
+##				main_tabWidget.addTab(QtGui.QWidget(), 'Shot Details')
+##				main_tabWidget.addTab(QtGui.QWidget(), 'Takes')
+##				main_tabWidget.addTab(QtGui.QWidget(), 'Versions')
+##				main_tabWidget.addTab(QtGui.QWidget(), 'Tasks')
+##
+##
+##
+####		right_tab = qTabWidget()# as right_tab:
+####		self._splitter_mainx.addWidget(right_tab)
+####		right_tab.setTabPosition(QtGui.QTabWidget.East)
+####		right_tab.setDocumentMode(True)
+####		right_tab.setContentsMargins(10,7,0,0) # ltrb
+##
+##
+##
+##	def spacer(self, layout, width, height):
+##		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
+##	                                   QtGui.QSizePolicy.Minimum)
+##		layout.addItem(spacerItem)
+##		return spacerItem
+##
+##	def silly_frame(self, name, splitter):
+##		frame = QtGui.QFrame(self)
+##		splitter.addWidget(frame)
+##		layout = QtGui.QVBoxLayout(self)
+##		if LABELS:
+##			layout.addWidget(QtGui.QLabel(name))
+##		frame.setLayout(layout)
+##		return frame, layout
+##
+##	def add_views(self, parent):
+##		frame = QtGui.QFrame(parent)
+##		frame.setStyleSheet('background-color=blue')
+##		#parent.addWidget(frame)
+##
+##		#self.parent._add_view()
+##		self.view_mainLayout = self.view_controller.views.setupLayout(frame)
+##
+##		if LABELS:
+##			self.view_mainLayout.insertWidget(0, QtGui.QLabel('controller.views.mainLayout'))
+##
+####		self.toolBar = self.parent._set_toolbar()
+####		if self.toolBar:
+####			self.toolBar.setContentsMargins(0,7,0,0) # ltrb
+####			self.view_mainLayout.insertWidget(0, self.toolBar)
+####		frame.setLayout(self.view_mainLayout)

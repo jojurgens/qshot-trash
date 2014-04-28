@@ -3,10 +3,8 @@ import os, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QSettings, QObject, SIGNAL
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView, QItemSelectionModel
-import qshot.qgrid.view
 import qshot.loggers
 import qshot.config as qsconfig
-import qshot.qgrid.config as qgrid_config
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 SYNC_SELECTION = False
@@ -18,11 +16,7 @@ class ViewManager(object):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
-	#doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
-
-##	signal_command = QtCore.pyqtSignal(str, dict)
-##	'''Any kind of command that may be emitted from a context menu. Use this to
-##	semnd arbitrary signals from view contect menus to any parent gui widget.'''
+	doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
 
 	def __init__(self,
 	             parent = None,
@@ -32,29 +26,39 @@ class ViewManager(object):
 	             #rowHeight=None,
 	             sortBy = '',
 	             groupBy = '',
+		         decoration = None,
 	             gridConfig = None,
+	             globalGridConfig = None,
 	             setupLayout = True,
-	             initialView = 'gridView',
+	             showAll = False,
+	             showWhich = 'kuk_gridView',
 	             **kwargs):
 		self.__debug('')
-		if kwargs:
-			self.__debug('ViewManager kwargs:' + unicode(kwargs))
-		self._parent = parent
+		self.parent = parent
 		self.classes = classes
 		self.controller = controller
-
 		self.gridConfig = gridConfig
-
+		self.globalGridConfig = globalGridConfig
+		#self.rowHeight = rowHeight
+		self.decoration = decoration
+		self.args = {
+		    'sortBy': sortBy,
+		    'groupBy': groupBy
+		}
 		self.model = model
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
 
+		self.showAll = showAll
+
+		if kwargs:
+			print 'ViewManager kwargs:', kwargs
 		self.setupTreeViews(**kwargs)
 
 		if setupLayout:
 			self.setupLayout(parent)
-		self.setLayout(initialView)
+		self.setLayout(showWhich)
 
 	def views(self):
 		self.__debug('')
@@ -66,40 +70,52 @@ class ViewManager(object):
 ##		elif self.gridView.isVisible():
 ##			return self.gridView
 ##		else:
-##			prinxt 'ViewManager.currentView dunno'
+##			print 'ViewManager.currentView dunno'
 ##			return self.gridView
 
 	def setupTreeViews(self, **kwargs):
 		self.__debug('')
-		args = {
-			'parent': self._parent,
-			'controller': self.controller,
-			'classes': self.classes,
-			'model': self.model,
-		    'gridConfig': self.gridConfig
-			}
-		self.gridView = self.classes['View'](**args)
+		self.gridView = self.classes['View'](
+			parent = self.parent,
+			controller = self.controller,
+			classes = self.classes,
+			#viewManager = self,
+			model = self.model,
+		    gridConfig = self.gridConfig,
+		    globalGridConfig = self.globalGridConfig,
+			#rowHeight = self.rowHeight,
+			decoration = self.decoration,
+		    #globalGridConfig = {'showGridLines':
+			**kwargs)
 		#self.gridView.setFrameShape(QtGui.QFrame.NoFrame)
 
 		self.model.initialLoad = False
-		self.gridView._updateThumbnailSize()
+		self.gridView.goFuckAduck()
 
 		#self.model().setHeaderData(1, Qt.Vertical, "Summe", Qt.DisplayRole)
 		#self.gridView.header().setModel(self.model) # not in use, i think
 		#self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		self.boxView = qshot.qgrid.view.ListView(parent = self._parent,
-		                                         controller = self.controller,
-		                                         classes = self.classes,
-		                                         gridConfig = self.gridConfig)
+		import view
+		self.boxView = view.ListView(parent=self.parent,
+		                              controller = self.controller,
+		                              imageRatio = kwargs.get('imageRatio'))
 		self.boxView.setModel(self.model)
+		#self.boxView.setFrameShape(QtGui.QFrame.NoFrame)
+		#self.model.DATA_SORTED.connect(self.gridView._onDataSorted)
+		#self.model.DATA_SORTED.connect(self.boxView._onDataSorted)
 
-##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
-##		self.boxView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+		if SYNC_SELECTION:
+			self.boxView.selectionChanged_indexes.connect(
+			    lambda indexes: self.onSelectionChanged('listView', indexes))
+
+			self.gridView.selectionChanged_indexes.connect(
+				lambda indexes: self.onSelectionChanged('treeView', indexes))
 
 
-	def parent(self):
-		return self._parent
+			#self.gridView.selectionChangedSignal.connect(
+			#	lambda indexes: self.onSelectionChanged('treeView', indexes))
+
 
 	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
 		self.__debug('')
@@ -137,38 +153,37 @@ class ViewManager(object):
 ##			# todo: don't sort if default; data is already sorted
 ##			model.sort(sortBy,0)# HAAHAHAH!
 
+		self.gridView.setToolTip('view:%s<br>model:%s' % (self.gridView, model))
 
-##	if qsconfig.PERSIST_MODEL:
-##		def clear(self, clear_model=False):
-##			self.__debug('')
-##			#if clear_model:
-##			self.controller.clear()
-##			##		else:
-##			##			# clear each view. This preserves the model data. Not sure why we would
-##			##			# want that but hey. Maybe we shouldn't clear the model at all.
-##			##			# Test that later
-##			##			self.gridView.clear()
-##			##			self.boxView.clear()
-##	else:
-	def clear(self, clear_model=False):
-		self.__debug('')
-		if clear_model:
+
+	if qsconfig.PERSIST_MODEL:
+		def clear(self, clear_model=False):
+			self.__debug('')
+			#if clear_model:
 			self.controller.clear()
-		else:
-			# clear each view. This preserves the model data. Not sure why we would
-			# want that but hey. Maybe we shouldn't clear the model at all.
-			# Test that later
-			self.gridView.clear()
-			self.boxView.clear()
+			##		else:
+			##			# clear each view. This preserves the model data. Not sure why we would
+			##			# want that but hey. Maybe we shouldn't clear the model at all.
+			##			# Test that later
+			##			self.gridView.clear()
+			##			self.boxView.clear()
+	else:
+		def clear(self, clear_model=False):
+			self.__debug('')
+			if clear_model:
+				self.controller.clear()
+			else:
+				# clear each view. This preserves the model data. Not sure why we would
+				# want that but hey. Maybe we shouldn't clear the model at all.
+				# Test that later
+				self.gridView.clear()
+				self.boxView.clear()
 
 
 	def setupLayout(self, parent):
 		self.__debug('')
 
-		# goddamn: QLayout: Attempting to add QLayout "" to EntityPage_mainWidget "", which already has a layout
-		#self.mainLayout = parent.layout()
-
-		self.mainLayout = QtGui.QVBoxLayout()
+		self.mainLayout = QtGui.QVBoxLayout(parent)
 		self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
 		self.mainLayout.setSpacing(6)
 
@@ -179,26 +194,34 @@ class ViewManager(object):
 		self.verticalLayout.addWidget(self.boxView)
 		self.mainLayout.addLayout(self.verticalLayout)
 
+##		if not self.showAll:
+##			if self.which=='treeView':
+##				self.boxView.hide()
+##				self.currentView = self.gridView
+##			else:
+##				self.gridView.hide()
+##				self.currentView = self.boxView
+
+##		self.toolbar = self.setupToolbar(self.centralwidget)
+##		#self.toolbar.horizontalSlider.valueChanged.connect(self.setThumbSize)
+##		self.toolbar.setLayout.connect(self.setLayout)
+##		self.mainLayout.addWidget(self.toolbar)
+
 		return self.mainLayout
 
 
 	def setLayout(self, which):
 		self.__debug('')
-		which = which or 'gridView'
-
-		if which==self.which:
-			if which=='gridView':#and self.currentView!=self.gridView:
-				# bug: this isnt always set - at least not in shot details.set_values
-				# NOOOOO i dont  think it was a bug anyway, jsut me being stupid. test later
-				self.currentView = self.gridView
-			elif which in ('boxView', 'cardView'):# and self.currentView!=self.boxView:
-				self.currentView = self.boxView
+		if self.showAll:
+			self.currentViewType = 'all'
 			return
-
+		if which==self.which:
+			return
+		which = which or 'kuk_gridView'
 		self.which = which
 		self.currentViewType = which
 
-		if which=='gridView':
+		if which=='kuk_gridView':
 			self.model.groupable = True
 			self.gridView.show()
 			self.boxView.hide()
@@ -213,14 +236,17 @@ class ViewManager(object):
 				#self.model.setupModelData()
 				self.gridView.setGrouping(self.model.modelGroupBy)
 
-		elif which in ('boxView', 'cardView'):
+		elif which=='kuk_boxView':
 			self.model.groupable = False
+##			if self.controller.MODEL.groupBy:
+##				self.GROUPINGCOCK = self.controller.MODEL.groupBy
+##				self.controller.refreshModel(self.controller.DATA, '', '')
+##			else:
+##				self.GROUPINGCOCK = None
 
 			self.gridView.hide()
 			self.boxView.show()
 			self.currentView = self.boxView
-
-			self.boxView.delegate.FISKEFEST = which=='cardView'
 
 			if hasattr(self, 'toolbar'):
 				self.toolbar.columnVisButton.setEnabled(False)
@@ -232,7 +258,7 @@ class ViewManager(object):
 					self.model.clear(emitLayoutChanged=False)
 					self.model.setupModelData()
 		else:
-			raise ValueError("Must be 'gridView' or 'boxView'")
+			raise ValueError("Must be 'kuk_gridView' or 'kuk_boxView'")
 
 		#if self.model.modelGroupBy:
 		#	self.model.layoutChanged.emit()
@@ -301,17 +327,11 @@ class ViewManager(object):
 			if hasattr(view, signalName):
 				getattr(view, signalName).connect(callback)
 
-	def getSelected(self):
-		return self.currentView.getSelected()
-
-
-	def __view_commands():pass
-
 	def setAcceptDrops(self, *x):
 		[v.setAcceptDrops(*x) for v in self.views()]
 
-	def setSelectionMode(self, mode):
-		[v.setSelectionMode(mode) for v in self.views()]
+	def getSelected(self):
+		return self.currentView.getSelected()
 
 
 ##import menus
@@ -377,7 +397,7 @@ class ViewManager(object):
 ##		    makeButton(self, self.horizontalLayout, '',
 ##		               (_icons+"columns-dark.png"), tooltip = 'Show grid view',
 ##		               iconWidth=10, iconHeight=10, width=10, height=10)
-##		button.clicked[bool].connect(lambda x: self.onSetLayout('treeView'))
+##		button.clicked.connect(lambda x: self.onSetLayout('treeView'))
 ##		self.showTreeButton.setCheckable(True)
 ##		self.showTreeButton.setChecked(True)
 ##
@@ -388,7 +408,7 @@ class ViewManager(object):
 ##		               (_icons+"thumbnails-dark.png"),
 ##		               tooltip = 'Show thumbnail view',
 ##		               iconWidth=10, iconHeight=10, width=10, height=10)
-##		button.clicked[bool].connect(lambda x: self.onSetLayout('listView'))
+##		button.clicked.connect(lambda x: self.onSetLayout('listView'))
 ##		self.showThumbnailsButton.setCheckable(True)
 ##
 ##	def addColumnVisButton(self):
@@ -468,7 +488,7 @@ class ViewManager(object):
 ##			button.setFlat(flat)
 ##
 ##		if slot:
-##			button.clicked[bool].connect(slot)
+##			button.clicked.connect(slot)
 ##		if not enabled:
 ##			button.setDisabled(True)
 ##

@@ -1,11 +1,11 @@
+#!/usr/bin/python
 # -*- coding: utf-8-*-
-
-SYNC_BUNNY_TASKS = True
-
+'''
+todo: encoding error, sintel description Charges towards SM and her weapon swings down – SM catches it bluntly with his bare hand.
+'''
 import os, sys, time
 import datetime as dt
 import apps.shotgun.schema
-import apps.shotgun
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -38,10 +38,6 @@ from qscripts_config import cachedir
 import qshot.loggers
 qshot.loggers.LOGGING = True
 
-NAGGY1 = True
-NAGGY2 = False
-
-
 def decode(value):
 	if value is not None:
 		if isinstance(value, unicode):
@@ -49,29 +45,15 @@ def decode(value):
 		return unicode(value, 'latin1')
 
 
-'''
-SELECT sg AS id, id AS "Db Id", `code`, project_id AS "Project id", `code`, `name` AS "Project Name",
-	   project_type AS "Type", agency, `client`,  `status`,
-	   agency, `client` AS "Client/Product", description, fps, shortname, YEAR, technique,
-	   description
-	   /*crew_director as director, crew_art_director as "Art Director", crew_production_manager as "Project Manager"*/
-	   FROM project  ORDER BY CODE
-'''
-
-
-
-class Entities(object):
-	__logname = 'qshot.sql.util.sg_sync.Entities'
-	__info     = qshot.loggers.register_logger(__logname).info
+class ShotgunSync(object):
+	__logname = 'qshot/sql/util/sg_sync.ShotgunSync'
+	__info     = qshot.loggers.register_logger(__logname).debug
 	__debug    = qshot.loggers.register_logger(__logname).debug
-	__critical = qshot.loggers.register_logger(__logname).critical
+	__critical = qshot.loggers.register_logger(__logname).debug
 
 	session = SESSION
 
-	_entity_types = ['Project', 'User', 'Asset',
-	                 'Sequence', 'Scene', 'Shot',
-	                 'Task']
-
+	_entity_types = ['Project', 'User', 'Sequence', 'Scene', 'Shot', 'Task']
 
 	_db_entity_classes = {
 	    'User': m.User, 'Project': m.Project, 'Asset': m.Asset,
@@ -84,241 +66,37 @@ class Entities(object):
 	     'Task': qb.Task
 	}
 
-	_db_entity_ids = dict((e,None) for e in _entity_types)
-	#del(e)
-
-
 	_fields = {
-	    'Project':[
-	        'db_id',
-	        'name',
-	        'code',
-	        #'status',
-	        'project_id',
-	        ('sg_type','project_type'),
-	        'agency', 'client', 'description', 'status',
-	        'fps', 'shortname',  'year', 'technique',
-	        ('harvest_id', 'timetracker_id'),
-	         'due',
-	        #('harvest_active', 'timetracker_active'),
-	        'created_by', 'created_at', 'updated_at', 'users',
-##	        'created_by', 'created_at',
-##	        ('start', 'start_date'),
-##	        ('harvest_id', 'timetracker_id'),
-	         'tag_list',
-	        #'path_root','path_online','path_movie',
-	        ('director', 'crew_director'),
-	        ('art_director','crew_art_director'),
-	        ('project_manager','crew_production_manager')
-	        ],
+	    'Project': 	['agency', 'client', 'description', 'status', 'due', 'code',
+	                 'name', 'fps', 'shortname',  'year', 'technique',
+	                 ('start', 'start_date'),
+	                 ('sg_type','project_type'),
+	                 ('harvest_id', 'timetracker_id'),
+	                 'project_id', 'tag_list',
+	                 'path_root','path_online','path_movie',
+	                 ('director', 'crew_director'),
+	                 ('art_director','crew_art_director'),
+	                 ('project_manager','crew_production_manager')],
 
-	    'User': ['firstname', 'lastname', 'name', 'shortname',
-	             'email', 'email_private', 'phone',
-	             'long_gone',  'projects', 'info',
-	             ('working','active'),('status_list', 'shotgun_status'),
-	             ('harvest_id', 'timetracker_id'),
-	             'created_by', 'created_at', 'updated_at'],
-
-        'Asset': ['project',
-	              'code',
-	              'description',
-	              'tag_list',
-	              'sequences',
-	              'scenes',
-	              'shots',
-	              ('asset_type', 'type'),
-	              'parents',
-	              ('subcategory', 'subtype'),
-	              'technique',
-	              #'path_root','path_ref',#'path_thumbnail','path_thumbnail_source',
-	              ('status_list', 'status'),
-	              'created_by', 'created_at', 'updated_at',],
+	    'User': 	['firstname', 'lastname', 'name',
+	                 'email', 'email_private', 'phone',
+	                 'long_gone',  'projects', 'info',
+	                 ('working','active'),('status_list', 'shotgun_status'),
+	                 ('harvest_id', 'timetracker_id')],
 
         'Sequence': ['project', 'title', 'description', 'project',
-	                 ('status_list', 'status'),
-	                 'created_by', 'created_at', 'updated_at',],
+	                 ('status_list', 'status'), 'created_at','updated_at'],
 
 	    'Shot': ['description', 'project',  'comments', 'comments_cleanup',
 	             'cut_in', 'cut_out', 'edit_in', 'edit_out', 'time_of_day',
 	             'scene', 'sequence', ('status_list', 'status'),
-	             'created_by', 'created_at','updated_at'],
+	             'created_at','updated_at'],
 
-	    'Task': ['entity', 'step',
-	             #('task_assignees','users'),
-	             #('status_list', 'status'),
-	             'start_date', 'due_date',
-	             #'content', 'project',
-	             'created_by', 'created_at','updated_at'
-	             ],
+	    'Task': ['entity', 'task_assignees', 'step', ('status_list', 'status'),
+	             'start_date', 'due_date', 'updated_at', 'content', 'project'],
 	}
 
-	def __init__(self):
-		self.db_entities_by_sg   = dict((k,None) for k in self._entity_types)
-		self.db_entities_by_id   = dict((k,None) for k in self._entity_types)
-		self.db_entities_by_code = dict((k,None) for k in self._entity_types)
-		self.db_entitity_ids = dict((k,None) for k in self._entity_types)
-		self.sg_entities     = dict((k,None) for k in self._entity_types)
-
-
-	def query(self, entity_class):
-		query = self.session.query(entity_class)
-
-		# most related fields are loaded with lazy='select'
-		# we need to eager load them when syncing
-		# todo: introspection to find all relations
-		if entity_class.__tablename__=='Project':
-			query = query.options(sqlalchemy.orm.subqueryload('users'))
-		elif entity_class.__tablename__=='User':
-			query = query.options(sqlalchemy.orm.subqueryload('projects'))
-
-		return query
-
-
-	def _get_fields(self, entity_type):
-		fields = []
-		for field in self._fields[entity_type]:
-			if isinstance(field, (list, tuple)):
-				sg_field, db_field = field
-			else:
-				sg_field, db_field = field, field
-
-			fields.append((sg_field, db_field))
-		return fields
-
-
-	def get_from_shotgun(self, entity_type, projectname='', seqname='', task_entity_type=''):
-		'''Get all Shotgun entities of given type, belonging to project (if applicable)'''
-		self.__debug(entity_type)
-
-		fields = [f[0] for f in self._get_fields(entity_type)]
-		entity_class = self._sg_entity_classes[entity_type]
-		sg_entity_type = [entity_type,'HumanUser'][entity_type=='User']
-
-		filters = []
-		#if entity_type == 'Project':
-		#	filters.append(['name', 'is_not', 'Template Project'])
-
-		if projectname and 'project' in SG_SCHEMA[sg_entity_type]:
-			filters = [['project.Project.code', 'is', projectname]]
-
-		if seqname:
-			if entity_type=='Task':
-				filters.append(['entity.Shot.sg_sequence.Sequence.code', 'is', self.seqname])
-				# todo filter tasks by shot
-				#filters.append(['sg_sequence.Sequence.code', 'is', self.seqname])
-			elif entity_type=='Shot':
-				filters.append(['sg_sequence.Sequence.code', 'is', seqname])
-			elif entity_type=='Project':
-				pass
-			else:
-				raise ValueError('Can only filter by sequence name on shots and tasks')
-
-		if task_entity_type:
-			filters.append(['entity', 'type_is', task_entity_type])
-
-		# TODO: limit to Shot
-		entities = entity_class.find(filters=filters, fields=fields, exclude_omt=False)
-		self.sg_entities[entity_type] = dict((e.id,e) for e in entities)
-
-		self.__debug("Get sg %s - %s" % (entity_type, filters))
-		self.__info("Get sg %s - found %i sg %ss" % (entity_type, len(entities), entity_type))
-		return self.sg_entities[entity_type]
-
-
-	def get_from_qshot(self, entity_type, return_what='sg'):#, projectname='', seqname=''):
-		'''Get database entities of type ``entity_type`` - possibly filtered by
-		project and sequence where applicable'''
-		if entity_type=='HumanUser':
-			entity_type = 'User'
-		def return_thing():
-			if return_what=='sg':
-				return self.db_entities_by_sg[entity_type]
-			else:
-				return self.db_entities_by_id[entity_type]
-
-		if self.db_entities_by_sg[entity_type]:
-			return return_thing()
-
-		_message = ("get_from_qshot('%s')" % (entity_type))
-		self.__debug(_message)
-
-		entity_class = self._db_entity_classes[entity_type]
-
-		filters = []
-# fix later
-##		# if instance limited to project, append project to filters if applicable
-##		if projectname and hasattr(entity_class, 'projectname'):
-##			filters.append(getattr(entity_class, 'projectname')==projectname)
-##
-##		# if instance limited to seq, append seq to filters if applicable
-##		if seqname and hasattr(entity_class, 'seqname'):
-##			filters.append(getattr(entity_class, 'seqname')==seqname)
-
-		query = self.query(entity_class)
-
-		if filters:
-			query = query.filter(entity_type, *filters)
-
-		self.__debug('...'+str(query).split('WHERE')[-1])
-
-		entities = query.all()
-
-		self.db_entities_by_sg[entity_type]   = dict((e.sg,e) for e in entities)
-		self.db_entities_by_id[entity_type]   = dict((e.id,e) for e in entities)
-		self.db_entities_by_code[entity_type] = dict((e.code,e) for e in entities)
-
-		self.__info("...found %i db %ss" % (len(entities), entity_type))
-
-		return return_thing()
-
-
-##	def get_db_ids(self, entity_type):
-##		if not self._db_entity_ids[entity_type]:
-##			from qshot.sql.helpers import execute
-##			ids = execute('SELECT id FROM %s ORDER BY id'%entity_type, as_dict=False)
-##			#return [x['id'] for x in ids]
-##			self._db_entity_ids[entity_type] = [x[0] for x in ids.fetchall()]
-##		return self._db_entity_ids[entity_type]
-
-
-	def get_entity(self, entity_type, sg_entity, create_missing=True):
-		'''Gets an entity from the database that matches given shotgun id.'''
-##		self.__debug('get_entity (db): '+str(sg_entity)) # unicode error!
-##		except
-##		self.__debug('get_entity (db): '+str(sg_entity))
-
-		entity_class = self._db_entity_classes[entity_type]
-
-		db_entities_by_sg = self.get_from_qshot(entity_type, 'sg')
-		db_entities_by_id = self.get_from_qshot(entity_type, 'id')
-
-		entity = None
-		try:
-			# We *may* store the database id on the shotgun entity, so that we
-			# can merge on that instead of Shotgun id/sg
-			# But it will not work on linked entities, since the Shotgun linked
-			# entity dict only gives us the sg id.
-			# Probably decrepate this
-			if sg_entity.data.get('sg_db_id'):
-				entity = db_entities_by_id.get(int(sg_entity['sg_db_id']))# temp hack: int
-			else:
-				entity = db_entities_by_sg.get(sg_entity['id'])
-		except:
-			entity = db_entities_by_sg.get(sg_entity['id'])
-
-		return entity
-
-
-
-class ShotgunSync(object):
-	__logname = 'qshot.sql.util.sg_sync.ShotgunSync'
-	__debug    = qshot.loggers.register_logger(__logname).debug
-	__info    = qshot.loggers.register_logger(__logname).info
-	__critical = qshot.loggers.register_logger(__logname).critical
-
-	session = SESSION
-
-	def __init__(self, projectname='', seqname='', entities=None):
+	def __init__(self, projectname='', seqname=''):
 		self.__debug('CLEAR_LOGVIEW!')
 		self.__debug("'{projectname}', '{seqname}'".format(**locals()))
 		self.projectname = projectname
@@ -330,33 +108,115 @@ class ShotgunSync(object):
 		if seqname and not isinstance(seqname, basestring):
 			raise TypeError('seqname must be string')
 
-		self.entities = entities or Entities()
-		self.sync_tasks = None
+		self.db_entities     = dict((k,None) for k in self._entity_types)
+		self.db_entitity_ids = dict((k,None) for k in self._entity_types)
+		self.sg_entities     = dict((k,None) for k in self._entity_types)
 
 		qb.Project.new_session()
 
 
-	def SYNC(self, entity_type, task_entity_type='', **private):
+	def SYNC(self, entity_type):
 		'''Sync all Shotgun entities of type, belonging to project (if applicable)'''
 		self.__debug("SYNC('%s')"%entity_type)
-		if entity_type=='Task' and not private.get('_syncing_tasks'):
-			if not self.sync_tasks:
-				self.sync_tasks = SyncTasks(task_entity_type,
-				                            self.projectname,
-				                            self.seqname,
-				                            self.entities)
-			self.sync_tasks.SYNC('Task', _syncing_tasks=True)
-			return
+		# TODO: Get retired entities?
+
+##		if entity_type == 'Task':
+##			self.sync_tasks()
+##			return
 
 		# get shotgun entities. Result is keyed by Shotgun id
-		sg_entities = self.get_from_shotgun(entity_type,
-		                                    self.projectname, self.seqname) ## [sg.project.code for sg in sg_entities.values()]
+		sg_entities = self._get_shotgun_entities(entity_type) ## [sg.project.code for sg in sg_entities.values()]
 
 		i = 0
 		for id_ in sorted(sg_entities.keys()):
-			self._sync_entity(entity_type, sg_entities[id_])
+			sg_entity = sg_entities[id_]
+			if entity_type=='Task' and sg_entity['step']:
+				step = sg_entity['step'].get('name', sg_entity['step'].get('code')).lower()
 
-			if i==500:
+			# Get the matching entity from database.
+			# It will be created automatically if it doesnt exist
+			db_entity, db_entity_exists = self.get_entity(entity_type, sg_entity)
+
+			step = ''
+			if entity_type=='Task' and sg_entity['step']: # self.is_one_to_many, self.is_many_to_many
+				step = sg_entity['step'].get('name',
+				                    sg_entity['step'].get('code', '')).lower()
+
+			for sg_field, db_field in self._get_fields(entity_type):
+##				if sg_field not in ('status_list', 'sg_conform', 'conform'):
+##					continue
+				# tag_list
+				if sg_field=='path_movie' and sg_entity.path_movie:
+					db_entity.path_movie = sg_entity.path_movie.replace('"','')
+					continue
+				if sg_field=='tag_list':
+					tag_str = ', '.join(sorted(sg_entity['tag_list']))
+					if db_entity.tag_str != tag_str:
+						db_entity.tag_str = ', '.join(sg_entity['tag_list'])
+					continue
+				# Project
+				if db_field=='projects' and entity_type=='User':
+					self.set_entity_link__many2many__user_projects(sg_entity, db_entity)
+				elif db_field=='users' and entity_type=='Project':
+					self.set_entity_link__many2many__user_projects(sg_entity, db_entity)
+
+				elif sg_field in ('director', 'art_director','project_manager','project_manager'):
+					sg_entity.data.__dict__[sg_field] = ', '.join([usr['name'] for usr in sg_entity[sg_field]])
+					self._sync_field('Project', sg_entity, sg_field, db_entity, db_field)
+
+				# Entity.project
+				elif db_field=='project': # self.is_one_to_many, self.is_many_to_many
+					self.set_entity_link('Project', sg_entity['project'], db_entity)
+
+				# Task.task_assignees
+				elif entity_type=='Task' and db_field=='task_assignees': # self.is_one_to_many, self.is_many_to_many
+					self.set_entity_link__many2many__task_assignees(sg_entity, db_entity)
+
+				# Task.entity
+				elif entity_type=='Task' and sg_field=='entity': # self.is_one_to_many, self.is_many_to_many
+					# link to SINGLE shot or whatev
+					#self._set_task_entitylink(sg_entity, db_entity)
+					if sg_entity['entity']:#sg_entity['entity']['type'] != 'Shot':
+						if sg_entity['entity']['type'] == 'Shot':
+							shot, x= self.get_entity('Shot', sg_entity['entity'], create_missing=True)
+							db_entity.shot = shot
+						db_entity.link_type = sg_entity.entity['type']
+					else:
+						if sg_entity['project']:
+							db_entity.link_type = 'Project'
+						else:
+							db_entity.link_type = ''
+
+				# Task.code
+				elif entity_type=='Task' and sg_field=='content': # self.is_one_to_many, self.is_many_to_many
+					if step and sg_entity['entity']:
+						db_entity.code = '%s_%s' % (sg_entity['entity']['name'], step)
+					else:
+						db_entity.code = sg_entity['content']
+
+
+				# Task.step
+				elif entity_type=='Task' and sg_field=='step': # self.is_one_to_many, self.is_many_to_many
+					#step = sg_entity['step']['code'].lower()
+					db_entity.step = step
+
+				# Shot.sequence
+				elif db_field=='sequence':
+					self.set_entity_link('Sequence', sg_entity['sg_sequence'], db_entity)
+
+				elif db_field=='scene':
+					continue
+
+				# all others
+				else:
+					self._sync_field(entity_type, sg_entity, sg_field, db_entity, db_field)
+
+				# retired
+				if sg_entity.get('status_list','')=='omt' and entity_type!='Task':
+					db_entity.retired = True
+
+
+			if i==100:
 				self.commit(entity_type)
 				i = 0
 
@@ -366,170 +226,171 @@ class ShotgunSync(object):
 		return self
 
 
-	def get_from_shotgun(self, entity_type, projectname, seqname):
-		return self.entities.get_from_shotgun(entity_type, projectname, seqname)
-
-
-	def _sync_entity(self, entity_type, sg_entity):
-		self.__debug(u'SYNC %s'%sg_entity)
-##		if entity_type=='Task' and sg_entity['step']:
-##			step = sg_entity['step'].get('name', sg_entity['step'].get('code')).lower()
-
-		# Get the matching entity from database.
-		create_new = False
-		db_entity = self.entities.get_entity(entity_type, sg_entity)
-		if not db_entity:
-			# Entity doesn't exist in database, so create it.
-			db_entity = self.create_entity(entity_type, sg_entity)
-			create_new = True
-
-		fields = self.entities._get_fields(entity_type)
-		if not create_new and SYNC_BUNNY_TASKS and entity_type=='Task':
-			self._sync_field(sg_entity, 'start_date', db_entity, 'start_date', entity_type)#, step)
-			self._sync_field(sg_entity, 'due_date',   db_entity, 'due_date', entity_type)#, step)
-			return
-
-		for sg_field, db_field in fields:
-			self._sync_field(sg_entity, sg_field, db_entity, db_field, entity_type)#, step)
-
-		# project temp hacky
-		self._set_value(entity_type, sg_entity, 'id', db_entity, 'sg')
-
-		# retired
-		if sg_entity.get('status_list','')=='omt' and entity_type!='Task':
-			db_entity.retired = True
-
-
-
-	def _sync_field(self, sg_entity, sg_field, db_entity, db_field, entity_type):#, step):
-		# tag_list
-##		if sg_field in ('path_movie', 'path_root', 'path_thumbnail'):# and sg_entity.path_movie:
-##			raise Exception('not syncing '+sg_field)
-##			#db_entity.path_movie = sg_entity.path_movie.replace('"','')
-##			#return
-		if sg_field=='tag_list':
-			tag_str = ', '.join(sorted(sg_entity['tag_list']))
-			if db_entity.tag_str != tag_str:
-				db_entity.tag_str = ', '.join(sg_entity['tag_list'])
-			#return
-
-		elif db_field=='parents':
-			if sg_entity['parents']:
-				db_entity.parents = [ass['name'] for ass in sg_entity['parents']][0]
-			else:
-				db_entity.parents = None
-
-
-		# Project
-		elif db_field=='projects' and entity_type=='User': # todo: m2m schema
-			self.set_entity_link__many2many(sg_entity, db_entity,
-			                                'Project', 'projects', 'projects')
-
-		elif db_field=='users' and entity_type=='Project': # todo: m2m schema
-			self.set_entity_link__many2many(sg_entity, db_entity,
-			                                'User', 'users', 'users')
-
-		elif sg_field in ('director', 'art_director','project_manager','project_manager'):
-			if sg_entity[sg_field]:
-				sg_entity.data.__dict__[sg_field] = ', '.join([usr['name'] for usr in sg_entity[sg_field]])
-			else:
-				sg_entity.data.__dict__[sg_field] = None
-			self._set_value('Project', sg_entity, sg_field, db_entity, db_field)
-
-		# Entity.project
-		elif db_field=='project': # todo: o2m schema
-			self.set_entity_link('Project', sg_entity['project'], db_entity)
-
-		# Shot.sequence
-		elif db_field=='sequence':
-			self.set_entity_link('Sequence', sg_entity['sg_sequence'], db_entity)
-
-		elif db_field=='scene':
-			return
-
-		# all others
-		elif isinstance(sg_entity[sg_field], list):
-			#sg_entity, db_entity, link_to_type, link_attr_sg, link_attr_db)
-			self.set_entity_link__many2many(sg_entity, db_entity, '', sg_field, db_field)
-		else:
-			self._set_value(entity_type, sg_entity, sg_field, db_entity, db_field)
-
 	# --------------------------------------------------------------------------
 
-	def query(self, *args):
-		return self.session.query(*args)
+	def query(self, *piss):
+		return self.session.query(*piss)
 
 
-	def create_entity(self, entity_type, sg_entity):#code, project, sg_id, db_entitylist):
-		self.__critical("Create %s" % entity_type)
+	def _get_shotgun_entities(self, entity_type):
+		'''Get all Shotgun entities of given type, belonging to project (if applicable)'''
+		#print '_get_shotgun_entities', entity_type
+		self.__debug("Get sg %s" % entity_type)
 
-		'''Only add the minimum required data at this point - Shotgun code and id.
-		Remaining data will have to be added by running sync on this entity
-		type.'''
-		#if create_missing:
-		if entity_type=='Project':
-			if sg_entity.get('code'):
-				code = str_safe(sg_entity['code'])
+		fields = [f[0] for f in self._get_fields(entity_type)]
+		entity_class = self._sg_entity_classes[entity_type]
+		sg_entity_type = [entity_type,'HumanUser'][entity_type=='User']
+
+		filters = []
+		if entity_type == 'Project':
+			filters.append(['name', 'is_not', 'Template Project'])
+
+		if self.projectname and 'project' in SG_SCHEMA[sg_entity_type]:
+			filters = [['project.Project.code', 'is', self.projectname]]
+
+		if self.seqname:
+			if entity_type=='Task':
+				filters.append(['entity.Shot.sg_sequence.Sequence.code', 'is', self.seqname])
+				# todo filter tasks by shot
+				#filters.append(['sg_sequence.Sequence.code', 'is', self.seqname])
+			elif entity_type=='Shot':
+				filters.append(['sg_sequence.Sequence.code', 'is', self.seqname])
+			elif entity_type=='Project':
+				pass
 			else:
-				code = str_safe(sg_entity['name'])
+				raise ValueError('Can only filter by sequence name on shots and tasks')
 
-		elif entity_type=='User':
-			code = str_safe(sg_entity['name'])
+		# TODO: limit to SHot
+		entities = entity_class.find(filters=filters, fields=fields, exclude_omt=False)
+		self.sg_entities[entity_type] = dict((e.id,e) for e in entities)
 
-		elif entity_type=='Task':
-			try:
-				code = '%s_%s' % (sg_entity['entity']['name'],
-			                      sg_entity['step']['name'].lower())
-			except:
-				code = 'CODE_MISSING'
+		self.__debug("Get sg %s - %s" % (entity_type, filters))
+		self.__debug("Get sg %s - found %i sg %ss" % (entity_type, len(entities), entity_type))
+		return self.sg_entities[entity_type]
 
-		else:
-			# We *must* set the code when creating the entity.
-			# If this is a complete Shotgun entity, use the code
-			# If it's a link on another entity - ie Shot.sequence >
-			# {'entity_type':'Shot', 'name':'s001', id:82} - use the name
-			code = sg_entity.get('code',
-		                    sg_entity.get('name', 'CODE_MISSING'))
-##			#elif entity_type=='User':
-##			#	code = sg_entity.get('name')
-##
-##			self.__debug('get_entity - auto create new entity')
-##			entity = self.create_entity(entity_type = entity_type,
-##		                                project = None,
-##		                                code = code,
-##		                                sg_id = sg_entity['id'],
-##		                                db_entitylist = db_entities)
-##		else:
-##			raise Exception('missing entity: %s(sg=%i)' % (entity_type, sg_id))
-####
 
-		entity_class = self.entities._db_entity_classes[entity_type]
-##		if entity_type not in ('Project', 'User')\
-##		   and sg_entity['project']:
-##			# just assume that project exists for now
-##			# todo: create missing project laididai, AND TEST IT
-##			project = self.entities.get_entity('Project', sg_entity['project'])
+	def _get_db_entities(self, entity_type):
+		'''Get database entities of type ``entity_type`` - possibly filtered by
+		project and sequence where applicable'''
+		if self.db_entities[entity_type]:
+			return self.db_entities[entity_type]
 
+		_message = ("_get_db_entities('%s')" % (entity_type))
+		print _message
+		self.__debug(_message)
+
+		entity_class = self._db_entity_classes[entity_type]
+
+		filters = []
+		# if instance limited to project, append project to filters if applicable
+		if self.projectname and hasattr(entity_class, 'projectname'):
+			filters.append(getattr(entity_class, 'projectname')==self.projectname)
+
+		# if instance limited to seq, append seq to filters if applicable
+		if self.seqname and hasattr(entity_class, 'seqname'):
+			filters.append(getattr(entity_class, 'seqname')==self.seqname)
+
+		query = self.query(entity_class)
+
+		if filters:
+			query = query.filter(*filters)
+
+		self.__debug('...'+str(query).split('WHERE')[-1])
+
+		entities = query.all()
+		#'created_by', 'created_at', 'updated_at', 'updated_by'
+		entities = dict((e.sg,e) for e in entities)
+
+		self.db_entities[entity_type] = entities
+
+		self.__debug("...found %i db %ss" % (len(entities), entity_type))
+		return entities
+
+
+	def _get_db_ids(self, entity_type):
+		from qshot.sql.helpers import execute
+		ids = execute('SELECT id FROM %s'%entity_type, as_dict=False)
+		#return [x['id'] for x in ids]
+		return [x[0] for x in ids.fetchall()]
+
+
+	def get_entity(self, entity_type, sg_entity, create_missing=True):
+		'''Gets an entity from the database that matches given shotgun id.
+
+		If no entity found, and ``create_missing`` is True, creates it with given
+		name and shotgun id.
+
+		This is *not* a general purpose method for finding entities. It should only
+		be used to find entities that have been synced with Shotgun.'''
+		self.__debug('get_entity (db): '+str(sg_entity))
+		exists = True
+		entity_class = self._db_entity_classes[entity_type]
+
+		db_entities = self._get_db_entities(entity_type)
+
+		entity = db_entities.get(sg_entity['id'])
+
+		if not entity:
+			'''Entity doesnt exist in database, so create it. We only add the
+			minimum required data at this point - Shotgun code and id.
+			Remaining data will have to be added by running sync on this entity type.'''
+			exists = False
+			if create_missing:
+				if entity_type=='Project':
+					code = sg_entity.get('code', str_safe(sg_entity.get('name')))
+				elif entity_type=='User':
+					code = str_safe(sg_entity['name'])
+				elif entity_type=='Task':
+					try:
+						code = '%s_%s' % (sg_entity['entity']['name'],
+							              sg_entity['step']['name'].lower())
+					except:
+						code = 'CODE_MISSING'
+
+				else:
+					# We *must* set the code when creating the entity.
+					# If this is a complete Shotgun entity, use the code
+					# If it's a link on another entity - ie Shot.sequence >
+					# {'entity_type':'Shot', 'name':'s001', id:82} - use the name
+					code = sg_entity.get('code',
+					                sg_entity.get('name', 'CODE_MISSING'))
+				#elif entity_type=='User':
+				#	code = sg_entity.get('name')
+
+				self.__debug('get_entity - auto create new entity')
+				entity = self.create_entity(entity_type = entity_type,
+				                            project = None,
+				                            code = code,
+				                            sg_id = sg_entity['id'],
+				                            db_entitylist = db_entities)
+			else:
+				raise Exception('missing entity: %s(sg=%i)' % (entity_type, sg_id))
+		return entity, exists
+
+
+	def create_entity(self, entity_type, code, project, sg_id, db_entitylist):
+		self.__critical("Create %s(code='%s', sg=%i)" % (entity_type, code, sg_id))
+		#print('Create %s(id=%i)' % (entity_type, sg_id))
+
+		entity_class = self._db_entity_classes[entity_type]
 
 		# todo: not include project if User etc
 		db_entity = entity_class(code=code,
-		                         sg=sg_entity['id'],
-		                         # project=project,
-		                         _dont_set_code=False, _dont_set_project=True) # todfo: _FORCE_code
+		                         sg=sg_id,
+		                         project=project,
+		                         _dont_set_code=False, _dont_set_project=False) # todfo: _FORCE_code
 
-##		''' Set sql id to same as Shotgun unless that id is already in use.
-##		This is only for convenience - we should never assume that sql id and
-##		Shotgun id are the same'''
-##		existing_db_ids = self.entities.get_db_ids(entity_type)
-##		#self.entities.db_entitity_ids[entity_type] \
-##		#    or self.entities.get_db_ids(entity_type)
-##		if sg_entity['id'] not in existing_db_ids:
-##			db_entity.id = sg_entity['id']
+		''' Set sql id to same as Shotgun unless that id is already in use.
+		This is only for convenience - we should never assume that sql id and
+		Shotgun id are the same'''
+		# NO< BUGGY FOR NOW. NEED TO GET AAAALL IDS, NOT JUST
+		existing_db_ids = self.db_entitity_ids[entity_type] \
+		    or self._get_db_ids(entity_type)
+		if sg_id not in existing_db_ids:
+			db_entity.id = sg_id
 
 		self.session.add(db_entity)
-		if sg_entity['id'] in self.entities.db_entities_by_sg[entity_type]:
-			raise Exception('Wasnt supposed to there, thats for sure')
-		self.entities.db_entities_by_sg[entity_type][sg_entity['id']] = db_entity
+		db_entitylist[sg_id] = db_entity
 
 		return db_entity
 
@@ -537,7 +398,11 @@ class ShotgunSync(object):
 	# --------------------------------------------------------------------------
 
 
-	def set_entity_link(self, entity_type, sg_linked_entity_dict, db_entity):
+	def set_entity_link(self, entity_type, linked_sg_entity, db_entity):
+		try:
+			self.__debug('link {entity_type}: {db_entity} > {linked_sg_entity}'.format(**locals()))
+		except:
+			self.__debug('')
 
 		if entity_type == 'Project':
 			entity_class, db_attr, sg_attr = m.Project, 'project', 'project'
@@ -546,113 +411,38 @@ class ShotgunSync(object):
 		elif entity_type == 'Scene':
 			entity_class, db_attr, sg_attr = m.Scene, 'scene', 'scene'
 
-		if sg_linked_entity_dict:
-			linked_db_entity = self.entities.get_entity(entity_type, sg_linked_entity_dict)
-			if not linked_db_entity:
-				self.__info(u'no db entity matching sg entity %s' % sg_linked_entity_dict)
-				self.create_entity(entity_type, sg_linked_entity_dict)
+		if linked_sg_entity:
+			linked_db_entity, db_entity_exists = \
+			    self.get_entity(entity_type, linked_sg_entity, create_missing=True)
 
-			if db_entity[db_attr] != linked_db_entity:
-				# db_entity[db_attr] , linked_db_entity, db_entity[db_attr] == linked_db_entity
-				try:
-					self.__debug(u'link {entity_type}: {db_entity} > {sg_linked_entity_dict}'.format(**locals()))
-				except:
-					self.__debug('')
+			if db_entity[db_attr] != linked_db_entity: # db_entity[db_attr] , linked_db_entity, db_entity[db_attr] == linked_db_entity
 				db_entity[db_attr] = linked_db_entity
-		elif db_entity[db_attr] is not None:
-			try:
-				self.__debug(u'link {entity_type}: {db_entity} > None'.format(**locals()))
-			except:
-				self.__debug('')
+		else:
 			db_entity[db_attr] = None
 
 
-	def set_entity_link__many2many(self, sg_entity, db_entity, link_to_type, link_attr_sg, link_attr_db):
-		if not sg_entity[link_attr_sg]: # eg HumanUser.projects
-			return
-
-		if not link_to_type: # eg Projects
-			link_to_type = sg_entity[link_attr_sg][0]['type']
-
-# fix multi entity check, including for User/HumanUser
-##		if len(sg_entity[link_attr_sg])>1 \
-##		   and not all([ent['type'] == link_to_type for ent in sg_entity[link_attr_sg][:]]):
-##			raise TypeError('linked to multiple entitity types')
-
-		# current links on db entry
-		db_linked = self.entities.get_from_qshot(link_to_type)
-
-		# ids of linked sg entities
-		sg_linked_entities_ids = sorted([s['id'] for s in sg_entity[link_attr_sg]]) # ie Asset.shots
-
-		# ids of linked db entities
-		if link_attr_db=='task_assignees':
-			link_attr_db = 'users'
-		db_linked_entities_sg_ids = sorted([d.sg for d in getattr(db_entity, link_attr_db)])
-
-		if sg_linked_entities_ids == db_linked_entities_sg_ids:
-			# dont do nothing if sg list of linked entities is same as in db
-			if NAGGY2: self.__debug('    abort m2m %s.%s > %s.%s - same value' \
-			                       % (sg_entity, link_attr_sg, link_to_type, link_attr_db))
-			return
-		else:
-			#del(sg_linked_entities_ids, db_linked_entities_sg_ids)
-			db_entities = []
-			for sg_linked_entity_dict in sg_entity[link_attr_sg]:
-				ent = db_linked.get(sg_linked_entity_dict['id'])
-				if not ent:
-					# No corresponding linked entity found in database - it probably has not
-					# been synced over yet. Create it with minimal data based on the SHotgun
-					# linik dict create if not exists
-					if NAGGY1: self.__info('no db entity matching sg entity %s' \
-					                      % sg_linked_entity_dict)
-					ent = self.create_entity(link_to_type, sg_linked_entity_dict)
-				db_entities.append(ent)
-
-			if NAGGY1:
-				try:
-					self.__debug('  set m2m: %s.%s = %s' \
-			            % (db_entity.__repr__(), link_attr_db, repr_db_entities))
-				except:
-					self.__debug('  set m2m: %s.%s = %s' \
-			            % (db_entity.__repr__(), link_attr_db, '(unicode error)'))
-
-			setattr(db_entity, link_attr_db, db_entities)
+	def set_entity_link__many2many__user_projects(self, sg_entity, db_entity):
+		db_projects = self._get_db_entities('Project')
+		sg_user_projects = sorted([p['id'] for p in sg_entity['projects']])
+		db_user_projects = sorted([p.sg for p in db_entity.projects])
+		if sg_user_projects != db_user_projects:
+			projects = [db_projects.get(sg) for sg in sg_user_projects]
+			db_entity.projects = [p for p in projects if p]
 
 
-	def _set_value(self, entity_type, sg_entity, sg_key, db_entity, db_key):
-		if sg_key=='db_id':
-			#assert sg_entity[sg_entity]
-			return
+	def set_entity_link__many2many__task_assignees(self, sg_entity, db_entity):
+		sg_usernames = []
+		for ass in sg_entity.task_assignees:
+			sg_usernames.append(ass['name'].split(' ')[0])
+		sg_usernames = ', '.join(sg_usernames)
+		if sg_usernames != db_entity.usernames:
+			db_entity.usernames = sg_usernames
 
-		if sg_key=='created_by' and sg_entity.created_by:
-			#value = u'Shotgun/%s' % __unicode_hack(sg_entity.created_by['name'])
-			value = u'Shotgun/%s' % sg_entity.created_by['name']
-
-			if db_entity.created_by_str != value:
-				if NAGGY1: self.__debug('  set %s.%s > %s.%s = %s' \
-					             % (sg_entity, sg_key, db_entity, 'created_by_str', value))
-				db_entity.created_by_str = value
-			return
-
+	def _sync_field(self, entity_type, sg_entity, sg_key, db_entity, db_key):
 		db_value = getattr(db_entity, db_key)
 		sg_value = getattr(sg_entity, sg_key)
 
-		if entity_type=='Project' and db_key=='year' and sg_value:
-			sg_value = int(sg_value)
-
-		if sg_key=='code' and db_value and not sg_value:
-			print sg_entity.ID, ('The code field has been set on the database entity, but not the Shotgun entity')
-			return False
-
-		if sg_key=='code':
-			if not sg_value:
-				raise ValueError('code not set')
-			sg_value = str_safe(sg_value)
-
 		if (db_value, sg_value) in ((None, None), ('','')):
-			if NAGGY2: self.__debug('    abort %s.%s > %s.%s - no value' \
-			                       % (sg_entity, sg_key, db_entity, db_key))
 			return False
 
 		if isinstance(sg_value, (dt.date, dt.datetime)) \
@@ -667,21 +457,40 @@ class ShotgunSync(object):
 				return False
 
 		elif db_value == sg_value:
-			if NAGGY2: self.__debug('    abort %s.%s > %s.%s - same value' \
-			                       % (sg_entity, sg_key, db_entity, db_key))
 			return False
 
-		if NAGGY1 and db_key!='updated_at':
-			self.__info('    set %s = %s (was %s)' \
-			            % (db_key, sg_value, db_entity[db_key]))
+##		if isinstance(sg_value, unicode):
+##			try:
+##				sg_value = sg_value.decode('utf8')
+##			except:
+##				sgv = []
+##				for x in sg_value:
+##					try:
+##						sgv.append(x.decode('utf8'))
+##					except:
+##						sgv.append('UNICODE_ERROR')
+##				sg_value = ''.join(sgv)
+
 		setattr(db_entity, db_key, sg_value)
 		return True
 
 	# --------------------------------------------------------------------------
 
 
+
+	def _get_fields(self, entity_type):
+		fields = []
+		for field in self._fields[entity_type]:
+			if isinstance(field, (list, tuple)):
+				sg_field, db_field = field
+			else:
+				sg_field, db_field = field, field
+
+			fields.append((sg_field, db_field))
+		return fields
+
+
 	def commit(self, what=''):
-		raw_input('go baby?')
 		dirty = self.session.dirty
 		new = self.session.new
 
@@ -697,142 +506,14 @@ class ShotgunSync(object):
 			return True
 
 
-class SyncTasks(ShotgunSync):
-	__logname = 'qshot.sql.util.sg_sync.SyncTasks'
-	__debug    = qshot.loggers.register_logger(__logname).debug
-	__critical = qshot.loggers.register_logger(__logname).critical
-
-	def __init__(self, task_entity_type='', *args, **kwargs):
-		self.task_entity_type = task_entity_type
-		super(SyncTasks, self).__init__(*args, **kwargs)
-		#self.entities.get_from_qshot('Task', task_entity_type=task_entity_type)
-
-
-	def get_from_shotgun(self, entity_type, projectname, seqname):
-		return self.entities.get_from_shotgun(
-		    entity_type, projectname, seqname, task_entity_type=self.task_entity_type)
-
-
-	def _set_value_directly(self, db_entity, db_key, value):
-		if getattr(db_entity, db_key) == value:
-			if NAGGY2:self.__debug('    abort %s.%s - same value' \
-			                      % (db_entity, db_key))
-		else:
-			if NAGGY1:self.__debug('  set %s.%s = %s' \
-			                      % (db_entity, db_key, __unicode_hack(value)))
-			setattr(db_entity, db_key, value)
-
-
-	def _sync_field(self, sg_entity, sg_field, db_entity, db_field, entity_type):
-		# translate Shotgun step name to whatever we're using
-		# todo: Step config or db table or something
-		if sg_field=='task_assignees': # self.is_one_to_many, self.is_many_to_many
-			self.set_entity_link__many2many__task_assignees(sg_entity, db_entity)
-		step = ''
-		if sg_entity['step']:
-			step = sg_entity['step'].get('name', sg_entity['step'].get('code', '')).lower()
-##		else:
-##			pass
-
-		if sg_field=='step':
-			self._set_value_directly(db_entity, 'step', step)
-
-		elif sg_field=='content': # self.is_one_to_many, self.is_many_to_many
-			# Shotgun tasks don't have a code field, whereas qShot does.
-			# By default, this is {entity.code}_{step}
-			# todo: check existing content string on Shotgun task; don't replace if custom naming
-			code = sg_entity['content']
-			if code==step:
-				# qvisten specific - dont set {entity.name}_{step} on Project
-				if entity_type != 'Project':
-					if not sg_entity['entity']:
-						code += ' - ORPHAN'
-					else:
-						code = '%s_%s' % (sg_entity['entity']['name'], step)
-			self._set_value_directly(db_entity, 'code', code)
-
-
-		elif sg_field=='task_assignees': # self.is_one_to_many, self.is_many_to_many
-			self.set_entity_link__many2many__task_assignees(sg_entity, db_entity)
-
-		elif sg_field=='entity': # self.is_one_to_many, self.is_many_to_many
-			if self._linked_entity_is_supported(sg_entity):
-				self._sync__set_task_entity_link(sg_entity, db_entity)
-
-		else:
-			super(SyncTasks, self)._sync_field(sg_entity, sg_field, db_entity,
-			                                   db_field, entity_type)
-
-
-	def set_entity_link__many2many__task_assignees(self, sg_entity, db_entity):
-		sg_usernames = []
-		for ass in sg_entity.task_assignees:
-			sg_usernames.append(ass['name'].split(' ')[0])
-		sg_usernames = ', '.join(sg_usernames)
-		if sg_usernames != db_entity.usernames:
-			db_entity.usernames = sg_usernames
-		self.set_entity_link__many2many(sg_entity, db_entity, 'User', 'task_assignees', 'task_assignees')
-
-
-	def _sync__set_task_entity_link(self, sg_entity, db_entity):
-		if sg_entity['entity']:#sg_entity['entity']['type'] != 'Shot':
-			# the type of entity that this task is linked to - eg Shot, Asset
-			task_entity_type = sg_entity['entity']['type']
-
-			# 'link_attr_name' is the corresponding one to many link field,
-			# for example 'Task.shot', 'Task.asset', 'Task.sequence'
-			# This is the same as 'Task.entity' in Shotgun, and is accessible through
-			# the 'Task.entity' property method on the database Task class
-			link_attr_name = task_entity_type.lower()
-			if not hasattr(db_entity, link_attr_name):
-				print 'NOT SUPPORTED: '+link_attr_name# AttributeError('Task.'+link_attr_name)
-
-			# find linked entity in database
-			linked_db_entity = self.entities.get_entity(task_entity_type, sg_entity['entity'])
-
-			if linked_db_entity is None:
-				# doesnt exist; create it
-				linked_db_entity = self.create_entity(task_entity_type, sg_entity['entity'])
-				#db_link_field = linked_db_entity
-				db_entity.link_type = task_entity_type
-				setattr(db_entity, link_attr_name, linked_db_entity)
-			else:
-				db_entity.link_type = linked_db_entity.__tablename__
-			#db_entity.link_type = None
-			setattr(db_entity, link_attr_name, linked_db_entity)
-
-##		# todo: set other link fields to empty in case we've change dthe etity type
-##		# that the task is linked to
-##		for task_link_field in ('Asset', 'Sequence', 'Scene', 'Shot',
-
-
-	def _linked_entity_is_supported(self, sg_entity):
-		return sg_entity['entity'] \
-	       and sg_entity['entity']['type'] in ('Project', 'Asset', 'Sequence', 'Scene', 'Shot')
-
-
-def __unicode_hack(value):
-	try:
-		value = str(value)
-	except:
-		valuex = []
-		for x in value:
-			try:
-				valuex.append(str(x))
-			except:
-				valuex.append('[UNICODE]')
-				print 'unicode error', ''.join(value)
-		value = ''.join(valuex)
-	return value
-
 
 def set_shotlength():
 	sg_shots = qb.Shot.find(project='pelle2', fields=['cut_in','cut_out','cut_duration'])
 	S = m.Shot
-	self.db_entities_by_sg['Shot'] = SESSION.query(S)\
+	self.db_entities['Shot'] = SESSION.query(S)\
 	    .filter(S.projectname=='pelle2')
-	self.db_entities_by_sg['Shot'] = self.db_entities_by_sg['Shot'].all()
-	for s in self.db_entities_by_sg['Shot']:
+	self.db_entities['Shot'] = self.db_entities['Shot'].all()
+	for s in self.db_entities['Shot']:
 		sg_shot = sg_shots.find(s.sg)
 		s.cut_in = sg_shot.cut_in
 		s.cut_out = sg_shot.cut_out
@@ -844,23 +525,20 @@ def set_shotlength():
 	SESSION.commit()
 	sg_shots.commit()
 
-# decrepated diff_entities() here; it was dirty
 
+def sync_users():
+	return ShotgunSync().sync_users()
+
+def sync_projects():
+	return ShotgunSync().sync_projects()
 
 if __name__=='__main__':
-	sync = ShotgunSync()#'big_buck_bunny')#, seqname='q002.0'
+	#users = [u.extract() for u in m.User.find()]
+	#projects = [u.extract() for u in m.Project.find()]
+
+	sync = ShotgunSync()#'atkins_advantage')#, seqname='q002.0'
 	sync.SYNC('Project')
-	sync.SYNC('Asset')
 	sync.SYNC('User')
-	sync.SYNC('Shot')
-	sync.SYNC('Task')
-	sync.SYNC('User')
-	sync.SYNC('Sequence')
-	sync.SYNC('Shot')
-	sync.SYNC('Asset')
-	sync.SYNC('Task')
-
-
-'''
-todo: encoding error, sintel description Charges towards SM and her weapon swings down – SM catches it bluntly with his bare hand.
-'''
+##	sync.SYNC('Sequence')
+	#sync.SYNC('Shot')
+	#sync.SYNC('Task')

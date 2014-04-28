@@ -6,6 +6,7 @@ import qconfig.environment as qenv
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
 from qshot.lib.qpath import Path
+#from _dependencies.qpath._dependencies.dicts import odict, sdict
 
 TEMPLATE = odict()
 tpl = TEMPLATE
@@ -22,13 +23,9 @@ def get_root(unc=False):
 
 
 	PROJECTPATHS = {
-		'pelle2':         Path(DRIVE+'pelle2'),
-		'solan':          Path(DRIVE+'solan'),
-		'big_buck_bunny': Path(DRIVE+'python_test_projects/big_buck_bunny'),
-	    'rulletrappen':   Path(DRIVE+'rulletrappen'),
-	    'knutsen':        Path(DRIVE+'knutsen'),
-	    'solan2':         Path(DRIVE+'solan2'),
-	    'solan2_animatic2':         Path(DRIVE+'solan2_animatic2'),
+		'pelle2': Path(DRIVE+'pelle2'),
+		'solan': Path(DRIVE+'solan'),
+		'big_buck_bunny': Path(DRIVE+'/python_test_projects/big_buck_bunny')
 	}
 
 	# server specific hack
@@ -88,7 +85,7 @@ tpl['documents']      = Entry('self.projectdir/documents', 'project')
 tpl['dailies']        = Entry('self.projectdir/dailies', 'project')
 
 #
-tpl['editorial']      = Entry('self.projectdir/editorial', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
+tpl['editorial']      = Entry('self.projectdir/edit', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
 tpl['animatic']       = Entry('self.editorial/animatic', 'project')
 tpl['storyboard']     = Entry('self.animatic/storyboard', 'project')
 tpl['element']        = Entry('self.projectdir/element', 'project')
@@ -102,42 +99,48 @@ tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
 # -----------------------------------------------------------------------------
 # seq/shot
 tpl['seqdir']     = Entry('self.footage/SEQ', 'sequence')
-tpl['shot_root'] = Entry('self.seqdir/shots')
-tpl['shotdir']    = Entry('self.shot_root/SHOT', 'shot')
+tpl['shoot_root'] = Entry('self.seqdir/shots')
+tpl['shotdir']    = Entry('self.shoot_root/SHOT', 'shot')
 tpl['animdir']    = Entry('self.seqdir/anim', 'shot') # pelle
 tpl['compdir']    = Entry('self.shotdir/comp', 'shot')
 tpl['compfile']   = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
 tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
 
 tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
-tpl['comp_template_seq']     = Entry('self.shot_root/templates/SEQ_comp_template.nk', 'comp')
+tpl['comp_template_seq']     = Entry('self.shoot_root/templates/SEQ_comp_template.nk', 'comp')
+
+# ------------------------------------------------------------------------------
+"""
+imseq = ('N:/solan_askim_backup/grExports/vfx/solan/footage/'
+	             '%(seqname)s/shots/%(shotname)s/plate/%(take_shortname)s/'
+	             'jpegNoCrop/%(take)s.0001.jpeg')\
+	        % {'seqname': take['sequence'],
+	           'shotname': take['shot'],
+	           'take_shortname': take['name'].replace('%s_' % take['shot'], ''),
+	           'take': take['name']}
+"""
 
 # ------------------------------------------------------------------------------
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
 
 # editorial
+##edit_project_reel = 'self.editorial / projects / SEQ / SEQ. + edit_app_ext'
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
+
 
 # audio
 tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequence', 'editorial'))
-tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
+tpl['audio_sequence'] = Entry('self.audiodir / SEQ.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-tpl['output_anim']             = Entry('self.shotdir / output_anim', 'render')
+tpl['output_anim']             = Entry('self.shotdir / output_anim/block', 'render')
 tpl['output_render']           = Entry('self.shotdir / output_render', 'render')
 tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
-
-# block and anim blasts are saved to the same place, so anim will eventually overwrite all blocks
-# sync pp2
-for step in ('animatic','layout','block','anim'):
-	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
-	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
-##tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-##tpl['image_sequence_anim']     = tpl['image_sequence_block']
-##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
-
+tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / STEP / SHOT_STEP[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_anim']     = Entry('self.shotdir / output_anim / STEP / SHOT_STEP[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 tpl['image_sequence_light']    = Entry('self.shotdir / output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
@@ -145,28 +148,27 @@ tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / S
 tpl['playblast_temp']          = Entry('self.editorial / playblast_temp / SHOT_STEP / SHOT_STEP', 'shot')
 
 tpl['movie_sequence'] = Entry('self.editorial / sequences / SEQ / SEQ_STEP.[movie_format]', ('sequence', 'editorial'))
-tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots', ('shot', 'editorial'))
-# BUG: Goddamn skullfucking version argument isnt passed, and this shit goes all the way through GetImageSequence
-tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
+tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots / STEP', ('shot', 'editorial'))
+tpl['movie_shot']     = Entry('self.movie_shotdir / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
 
 
 # ------------------------------------------------------------------------------
 # publish, thumbnails, etc
 
-### thumbnails
-### Some pipeline steps may have differently named thumbnails.
-### Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
-##tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
-##tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
-##
-### publish
-##tpl['xmldir']         = Entry('self.publish / xml', 'publish')
-##tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
-##tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
-##tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
-##tpl['history']        = Entry('self.publish / history', 'publish')
-##tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
-##tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
+# thumbnails
+# Some pipeline steps may have differently named thumbnails.
+# Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
+tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
+tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
+
+# publish
+tpl['xmldir']         = Entry('self.publish / xml', 'publish')
+tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
+tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
+tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
+tpl['history']        = Entry('self.publish / history', 'publish')
+tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
+tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
 
 class Template(object):
 	types = (
@@ -179,7 +181,7 @@ class Template(object):
 	    'asset',
 	    'publish')
 
-	def __init__(self, template=None, **overrides):
+	def __init__(self, template=None):
 		self.template = template or TEMPLATE.copy()
 
 		entries = odict()
@@ -189,10 +191,7 @@ class Template(object):
 		i = 0
 		while any([pt.startswith('self.') for pt in entries.values()]):
 			for k, pt in entries.items():
-				if k in overrides and overrides[k]:
-					pt = overrides[k]
-					entries[k] = overrides[k]
-				elif pt.startswith('self.'):
+				if pt.startswith('self.'):
 					path_chunks = pt.replace('self.','').split('/')
 					var, path = path_chunks[0], '/'.join(path_chunks[1:])
 					if var in entries and not entries[var].startswith('self'):
@@ -217,6 +216,9 @@ class Template(object):
 			if k=='compdir':
 				self.paths[k].set_requires()
 			self.paths[k].set_requires()
+		1
+
+	#def copy(self):
 
 
 	def fix_slash(self, values):

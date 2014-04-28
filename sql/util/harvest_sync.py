@@ -58,16 +58,9 @@ class HarvestSync(object):
 	def q_projects(self):
 		if not self._session.get('q_projects'):
 			data = m.Project.query().all()
-			entries = {'_orphans': {}}
-			for p in data:
-				if p.timetracker_id in (None, -1):
-					entries['_orphans'][p.name] = p
-				else:
-					entries[p.timetracker_id] = p
-			#dict((p.timetracker_id, p) for p in data)
-			self._session['q_projects'] = entries
+			data = dict((p.timetracker_id, p) for p in data)
+			self._session['q_projects'] = data
 		return self._session['q_projects']
-	#dict((p['name'],p) for p in self._session['h_projects'].values())
 
 	@property
 	def q_users(self):
@@ -83,95 +76,57 @@ class HarvestSync(object):
 
 		new_from_harvest = {}
 		whatever = {}
-		new_projects = []
-
 		for id, e in self.h_projects.items():
-			if e['code'] in ('170','183','200','185','178', '182'):
-				continue
-			changed = False
-			if e['notes'] in ('qshot_ignore', 'qshot:ignore'):
+			if e['notes']=='qshot:ignore':
 				continue
 
-			if e['name'] in ('Drift', 'Oveting', 'Skattefunn', u'Fredrik Kiøsterud',
+			if e['name'] in ('Drift', 'Oveting', 'Skattefunn', 'Fredrik Kiøsterud',
 		                     u'FRAVÆR',
 		                     u"(ikke bruk denne) Timene flyttes til 109a"):
 				continue
 			if e['name']==u"Solan & Ludvig - Jul i Flåklypa":
 				e['name'] = 'solan'
-			if e['name']==u"Herfra til Flåklypa":
-				e['name'] = 'solan2'
+			if e['name']==u"Solan & Ludvig - Jul i Flåklypa":
+				e['name'] = 'solan'
 
 			db_entity = self.q_projects.get(id)
 
-			if not db_entity:
-				print 'Qshot MISSING:',e['code'], e['id'], e['name']
+			if db_entity:
+				if e['id'] in self.q_projects:
+					db_entity.timetracker_id = e['id']
 
-			if not db_entity:
-				from qshot.lib.helpers import str_safe
-				db_entity = m.Project(
-				    code = str_safe(e['name']),
-				    name = e['name'],
-				    timetracker_id = e['id'],
-				    project_id = int(e['code'])
+					try:
+						if e['code'] in ('109a', '109b'):
+							db_entity.project_id = 109
+						else:
+							db_entity.project_id = int(e['code'])
+					except Exception as err:
+						print err
 
-				)
-				m.Project.session.add(db_entity)
-				new_projects.append(db_entity)
-				changed = True
-
-##				if e['id'] in self.q_projects:
-##					db_entity.timetracker_id = e['id']
-##
-##					try:
-##						if e['code'] in ('109a', '109b'):
-##							db_entity.project_id = 109
-##						else:
-##							db_entity.project_id = int(e['code'])
-##					except Exception as err:
-##						prinxt err
-
-			if e['active'] and db_entity.status != 'Active':
-				db_entity.status = 'Active'
-				changed = True
-			elif not e['active'] and db_entity.status=='Active':
-				db_entity.status = 'Done'
-				changed = True
-
-			if not db_entity.year:
-				if 'latest_record_at' in e:
-					db_entity.year = e['latest_record_at'][:4]
-					changed = True
-				elif 'hint_latest_record_at' in e:
-					db_entity.year = e['hint_latest_record_at'][:4]
-					changed = True
-	##			elif db_entity.status=='Active':
-	##				prinxt 'DONE', db_entity
-	##				db_entity.status = 'Done'
+					if e['active']:
+						db_entity.status = 'Active'
+					if not db_entity.year:
+						db_entity.year = e['latest_record_at'][:4]
+						print db_entity.year
+		##			elif db_entity.status=='Active':
+		##				print 'DONE', db_entity
+		##				db_entity.status = 'Done'
 
 
-			client = self.h_clients.get(e['client_id'])
-			if client:
-				if client['name']!=db_entity.client:
-					db_entity.client = client['name']
-					changed = True
+					client = self.h_clients.get(e['client_id'])
+					if client:
+						db_entity.client = client['name']
 
-			if changed:
-				changed
-			elif m.Project.session.dirty:
-				m.Project
+			else:
+				if e['id'] in self.q_projects:
+					new_from_harvest[e['name']] = e
+				else:
+					whatever[e['name']] = e
 
-##			else:
-##				#if e['id'] in self.q_projects:
-##				new_from_harvest[e['name']] = e
-##				#else:
-##				#	whatever[e['name']] = e
-##
-##			if new_from_harvest:
-##				for prj in new_from_harvest:
-##
-##				raise Exception('new stuff')
+			if new_from_harvest:
+				raise Exception('new stuff')
 
-		self.commit()
+		m.Project.session.commit()
 
 	def sync_users(self):
 		whatever = {}
@@ -180,7 +135,7 @@ class HarvestSync(object):
 			db_entity = self.q_users.get(id)
 
 			if db_entity:
-				if e['email'] in self.q_users:
+				if e['id'] in self.q_users:
 					db_entity.timetracker_id = e['id']
 					db_entity.firstname = e['first_name']
 					db_entity.lastname  = e['last_name']
@@ -188,15 +143,12 @@ class HarvestSync(object):
 					db_entity.working   = e['is_active']
 
 			else:
-				whatever[e['email']] = e
+				whatever[e['name']] = e
 
 ##			if new_from_harvest:
 ##				raise Exception('new stuff')
 
-		self.commit()
-
-	def commit(self):
-		m.Project.session.commit()
+		m.User.session.commit()
 
 if __name__=='__main__':
 	harvie = HarvestSync(cache=True)

@@ -1,10 +1,10 @@
-from qshot.lib.dicts import sdict, odict
+from qshot.lib.dicts import sdict
 _ = sdict
-#import qshot.icons as _qicons
-#_status_icons = _qicons.Shotgun().status
+import qshot.qt.icons as _qicons
+_status_icons = _qicons.Shotgun().status
 
-CLEAN = 'cleanup'
-VFX = 'vfx'
+CLEAN = 'clean'
+VFX = 'fx'
 
 STATUS_IDS = 0
 
@@ -12,29 +12,14 @@ class Status(sdict):
 	entity_type = 'Status'
 	STATUS_IDS = 0
 	def __init__(self, code, name, weight=None, icon=None, steps=None):
-		import qshot.icons as _qicons
-		_status_icons = _qicons.Shotgun().status
-
 		self.code = code
 		self.name = name
-		if code=='tchk':
-			self.icon = _qicons.qshot.techCheck
-		elif code=='view':
-			self.icon = _qicons.qshot.view
-		elif code=='tfix':
-			self.icon = _qicons.qshot.techFix
-		elif code=='ign':
-			self.icon = _qicons.shotgun.omt
-		elif code=='vwd':
-			self.icon = _qicons.qshot.green_check12
-		else:
-			self.icon = icon or _status_icons(code)
-
+		self.icon = icon or _status_icons(code)
 		self.steps = steps
 		self.weight = weight
 
 		self.id = self.__class__.STATUS_IDS
-		self.__class__.STATUS_IDS += 1
+		self.__class__.STATUS_IDS = self.STATUS_IDS+1
 
 	def __repr__(self):
 		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
@@ -45,16 +30,16 @@ class Status(sdict):
 
 
 
+class NoneStatus(object):
+	code = None
+	icon = None
+	name = None
+	steps = None
+	weight = 666
+
+
 class Statuses(sdict):
-	class NoneStatus(object):
-		code = None
-		icon = None
-		name = None
-		steps = None
-		weight = 666
-
 	_none = NoneStatus()
-
 	_statuses = [
 		('wtg',  'Waiting to Start'),
 		('rdy',  'Ready to Start'),
@@ -63,19 +48,14 @@ class Statuses(sdict):
 		('prw',  'Preview'),
 		('prw_apr', 'Preview Approved'),
 		('ip',   'In Progress'),
-		('hld',  'On Hold'),
-	    ('view',  'View'),
-	    ('rev',  'To Approval'),
+		('rev',  'To Approval'),
 		('apr',  'Approved'),
 		('rej',  'Rejected'),
 		('cmpt', 'Complete'),
-		('tchk', 'TechCheck'),
-		('tfix', 'TechFix'),
-		('cmpt', 'Complete'),
 		('fin',  'Final'),
-		('omt',  'Omit'),
-		('ign',  'Ignore'),
-		('vwd',  'Viewed')
+		('finfin','Really Final'),
+		('hld',  'On Hold'),
+		('omt',  'Omit')
 	]
 
 
@@ -100,36 +80,14 @@ class Statuses(sdict):
 			default = self._none
 		return self.__dict__.get(key, default)
 
-##	def __getitem__(self, key):
-##		print "Statuses KeyError: '%s'" % key
-##		return self._none
-
 
 STATUSES = Statuses()
 
-class GalleryStatuses(Statuses):
-	_statuses = [
-		('rev',  'To Approval'),
-	    ('view', 'View'),
-	    ('vwd',  'Viewed'),
-		('apr',  'Approved'),
-		('rej',  'Rejected'),
-		('ign',  'Ignore'),
-	]
-	def statuses(self):
-		statuses = []
-		for k in self._statuses:
-			statuses.append(self[k[0]])
-		return statuses
-
-GALLERY_STATUSES = GalleryStatuses()
-
 # ------------------------------------------------------------------------------
-_status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
+_status_defaults = ['wtg','rdy','ip','rev','apr','rej','cmpt','fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
-                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
+_t = _solan_task_statuses_2 = {'clean': _status_defaults[:]}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 
@@ -144,20 +102,8 @@ _t['render'].insert(_t['render'].index('ip'), 'prw_apr')
 del(_t)
 # ------------------------------------------------------------------------------
 
-"""
-SELECT id, projectname, retired, CODE,step, usernames, STATUS FROM task
-WHERE  link_type='Asset'
-AND step NOT IN ('design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-                 'rig', 'facerig', 'customrig', 'skin', 'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly')
-ORDER BY step, projectname, CODE
-
-KNERTEN: 'animready','animpolish','blockpolish'
-"""
 
 CONFIG = _(
-    # pipeline steps that have footage which can be played in rv
-    playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','light','render',CLEAN, VFX,'comp'],
     page = _(
         default = 'Shot',
     ),
@@ -165,108 +111,78 @@ CONFIG = _(
         default = 24
         ),
     tasks = _(
-        all = _(
-            status = _status_defaults,
-            steps = _(
-                Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
-                            'rig', 'facerig', 'customrig', 'skin',
-                            'uv', 'texture', 'shading',
-                            'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
-                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
-                Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp')
-            )
-        ),
         default = _(
-            status = _status_defaults,
-            steps = _(
-                Asset    = ('design', 'model', 'shading', 'rig'),
-                Shot     = ('anim', 'light', 'render', 'comp')
-            )
+            status = _status_defaults
         ),
-
-        All = _(
-            steps = _(
-                Asset = ('design','model','rig'))
-        ),
-
         solan = _(
             steps = _(
-                Shot = ('anim', 'light', CLEAN, 'comp')),
-            status = _solan_task_statuses_2
-        ),
-        solan2 = _(
-            steps = _(
-                Shot = ('animatic2','breakdown'),
-                Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
-                         'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
-                         'john_wright', 'semafor')
-                ),
-            status = _solan_task_statuses_2
-        ),
-        solan2_animatic2 = _(
-            steps = _(Shot = ('anim',)),
-            status = _solan_task_statuses_2
-        ),
-        solan2_animatic = _(
-            steps = _(Shot = ('anim',)),
-            status = _solan_task_statuses_2
-        ),
+                Shot = ('layout','block','anim','light', CLEAN, VFX, 'comp')),
 
-        hakkebakke_pilot = _(
-            steps = _(
-                Shot = ('anim','cleanup','comp'))
+            status = _solan_task_statuses_2,
+
+            assignees = _(
+                # SOLAN TASK ASSIGNEES
+                clean  =['Maldito Chroma'],
+                fx     = ['Martin Skarbo',
+                          'Markus Bruland',
+                          'Morten Overlie',
+                          'Raymond Kreppene',
+                          'Frode Mohrsen'],
+                comp   = ['Even Holte',
+                          'Heidi Dahle',
+                          'Steven Elvesaeter',
+                          'Johan Leuf',
+                          'Daan Spruijt',
+                          'Fredrik Fottland']
+            )
         ),
 
         pelle2 = _(
             steps = _(
-                Shot = ('anim','light','comp')),
-            status = _pelle2_task_statuses_2
-        ),
+                Shot = ('layout','block','anim','light','vfx','render','comp')),
 
-        big_buck_bunny = _(
-            steps = _(
-                Asset = ('design','model','uv','shading','texture','rig', 'facerig', 'customrig','skin'),
-                Shot  = ('setup', 'block','anim','light',VFX,'comp')
+            status = _pelle2_task_statuses_2,
+
+            assignees = _(
+                # PELLE TASK ASSIGNEES
+                layout = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
+                block  = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
+                anim   = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
+                vfx    = ['Daan Spruijt', 'Martin Skarbo', 'Markus Bruland'],
+                light  = ['Raymond Kreppene', 'Frode Mohrsen', 'Thomas Smestad','Rune Spaans','Fredrik Fottland'],
+                render = [],
+                comp  = ['Andreas Berg',
+                         'Are Austnes',
+                         'Daan Spruijt',
+                         'Even Holte',
+                         'Heidi Dahle',
+                         'Mehmet Ozdemir',
+                         'Knut Svanes',
+                         'Steven Elvesaeter',
+                         'Raymond Kreppene',
+                         'Rune Spaans',
+                         'Thomas Smestad',
+                         'Fredrik Fotland']
+
+
             )
-        ),
-
-        rulletrappen = _(
-            steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig'),
-                      Shot  = ('layout','block','anim','light','render','comp'))),
-
-        knutsen = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'light', 'render',
-                               'vfx', 'comp'),
-                      Sequence = ('setup', 'layout', 'editorial',
-                                  'block', 'anim', 'light', 'render',
-                                  'vfx', 'comp')
-                      )
-            ),
-
-        idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
-    ) # end tasks
+        )
+    )
 )
 
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'solan2_animatic']
-for prj in NO_TASKS:
-	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
-del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
+del(_solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
 
 
 # ------------------------------------------------------------------------------
 
-def get_step_icon(step): # decrepate this
-	import qshot.icons as qicons
-	icons = {
-	    'animatic': qicons.qshot.cut,
-	    'animatic1': qicons.qshot.cut,
-	    'animatic2': qicons.qshot.cut,
-	    'animatic3': qicons.qshot.cut,
+def get_steps(entity_type, projectname):
+	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+	if steps:
+		return steps
 
+def get_step_icon(step):
+	import qshot.qt.icons as qicons
+	icons = {
 	    'layout': qicons.tasks.layout_12,
 	    'block':  qicons.tasks.block_12,
 	    'anim':   qicons.tasks.anim_12,
@@ -276,264 +192,16 @@ def get_step_icon(step): # decrepate this
 	    'vfx':    qicons.tasks.fx_12,
 	    'comp':   qicons.tasks.comp_12,
 	    'cleanup':qicons.tasks.cleanup_12,
-	    'clean':  qicons.tasks.cleanup_12,
-
-	    # asset
-	    'design':   qicons.qshot.design,
-	    'model':    qicons.qshot.model,
-	    'sculpt':   qicons.qshot.sculpt,
-	    'proxy':    qicons.qshot.proxy,
-	    'texture':  qicons.qshot.texture,
-	    'shading':  qicons.qshot.shading,
-	    'shapes':   qicons.qshot.shapes,
-	    'rig':      qicons.qshot.rig,
-	    #'rig_custom':qicons.qshot.rig,
-	    'skin':     qicons.qshot.skin,
-	    'fur':      qicons.qshot.fur,
-	    'sim':      qicons.qshot.fur,
-	    'cloth':    qicons.qshot.cloth,
-
-	    # solan2
-	    'func_rig':      qicons.qshot.rig,
-	    'turnaround':    qicons.qshot.Rotate270AntiClockwise3Green,
-	    'maipo/aukrust': qicons.shotgun.rev,
-	    'action_pose':   qicons.qshot.action_pose,
-	    'sendoff':       qicons.qshot.sendoff,
-	    'john_wright':   qicons.qshot.john_wright,
-	    'pedri':         qicons.qshot.pedri,
-	    'semafor':       qicons.qshot.semafor,
-	    'breakdown':       qicons.qshot.breakdown,
-
+	    'clean':  qicons.tasks.cleanup_12
 	}
-	return icons.get(step, qicons.shotgun.Task)
-
-
-##	    ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
-##	     'action_pose', 'model', 'block_out', 'john_wright')
-
-class Step(Status):
-	entity_type = 'Step'
-	STEP_IDS = 0
-	def __init__(self, code):
-		self.code = code
-		self.name = ' '.join(
-		    map(str.capitalize, code.replace('_',' ').split(' ')))
-		self.icon =  get_step_icon(code)
-
-		self.id = self.__class__.STEP_IDS
-		self.weight = self.__class__.STEP_IDS
-		self.__class__.STEP_IDS += 1
-
-	@property
-	def qicon(self):
-		from qshot.qt import QtGui
-		return QtGui.QIcon(self.icon) # todo: cache this
-
-class Steps(sdict):
-	class NoneStep(object):
-		code = None
-		icon = None
-		name = None
-	_none = NoneStep()
-
-	__things = [
-	    # Seq/scene/shot
-	    'animatic', 'animatic1', 'animatic2', 'animatic3',
-	    'setup', 'layout','block','anim','light','render',CLEAN, VFX,'comp',
-
-	    # asset
-	    'design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-	    'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress',
-
-	    'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
-	    'john_wright','pedri','semafor'
-	]
-
-	def __init__(self, steps=None):
-		steps =  steps or self.__things
-		self._step_by_code, self._step_by_name, self._step_by_weight = {}, {}, []
-
-		for i, s in enumerate(steps):
-			kwargs = len(s)==3 and s[2] or {}
-			s = Step(s)
-			self._step_by_code[s.code] = s
-			self._step_by_name[s.name] = s
-
-		self.__dict__.update(self._step_by_code)
-		self.__dict__.update(self._step_by_name)
-
-	def get(self, key, default=None):
-		if default is None:
-			default = self._none
-		return self.__dict__.get(key, default)
-
-	def all(self):
-		return [v for k,v in self.__dict__.items() if not k.startswith('_')]
-
-
-class Steps2(Steps):
-	__stupidshit__need_to_know_what_entity_step_is_used_on = {
-	    'Shot': [
-	        'animatic', 'animatic1', 'animatic2', 'animatic3',
-	        'setup', 'layout','block','anim','light','render',CLEAN, VFX,'comp'
-	    ],
-	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress',
-	              'func_rig','turnaround','maipo/aukrust','action_pose','sendoff',
-	              'john_wright','pedri','semafor']
-	}
-
-	def get(self, entity_type):
-		jaddajadda_fix_this = []
-		for k in self.__stupidshit__need_to_know_what_entity_step_is_used_on[entity_type]:
-			jaddajadda_fix_this.append(self.__dict__[k])
-		return jaddajadda_fix_this
-
-
-class Steps3(Steps):
-##	_steps_by_entity_type = {
-##	    'Shot': [
-##
-##	    ],
-##	    'Asset': ['design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-##	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress']
-##	}
-	def __init__(self, steps=None):
-		self['Asset'] = odict()
-		self['Shot'] = odict()
-		self['Sequence'] = odict()
-
-		for entity_type in ('Asset', 'Sequence', 'Shot'):
-			for i, code in enumerate(CONFIG.tasks['all']['steps'][entity_type]):
-				step = Step(code)
-				step.used_in = entity_type
-				step.weight = i
-				self[entity_type][code] = step
-		self
-
-	def __getitem__(self, key):
-		if key in ('', None):
-			return None
-		if key=='Ticket':
-			return []
-		return getattr(self, key)
-
-	def get(self, entity_type, projectcode=-1, playable=False):
-		if entity_type=='Ticket':
-			return []
-		if projectcode:
-			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
-
-			if steps is False:
-				return []
-			if not steps:
-				steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-
-			steps_cleaned = []
-			for code in steps:
-				st = self[entity_type].get(code)
-				if st:
-					steps_cleaned.append(st)
-				else:
-					unknown_step = Step(code)
-					steps_cleaned.append(unknown_step)
-			steps = steps_cleaned
-
-		else:
-			if not entity_type:
-				print 'ERROR: Steps3 called with entity_type None'
-				return []
-			steps = self[entity_type].values()
-
-		if playable:
-			return [s for s in steps if s.code in CONFIG.playable_steps]
-
-		if not all([isinstance(x, Step) for x in steps]):
-			raise TypeError('Step')
-
-		return steps
-
-
-STEPS = Steps()
-STEPS2 = Steps2()
-STEPS3 = Steps3()
-
-
-def sort_tasks_by_step(entities):
-	sortdict = {}
-	for i, e in enumerate(entities):
-		step = STEPS3[e['link_type']].get(e['step'])
-		if step:
-			key = (step.weight, e['id'],step)
-		else:
-			key = 666, i, 0
-		sortdict[key] = e
-	return [sortdict[k] for k in sorted(sortdict.keys())]
-
-
-def get_steps(entity_type, projectname, playable=False):
-	if not entity_type and not projectname:
-		return STEPS.all()
-
-	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-	if steps is False:
-		return []
-	if not steps:
-		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
-	if playable:
-		steps = [s for s in steps if s in CONFIG.playable_steps]
-	return steps[:]
-
-def get_steps2(entity_type, projectname, playable=False):
-	steps = get_steps(entity_type, projectname, playable)
-	if steps is False:
-		return []
-	return [STEPS[st] for st in steps]
-
-def get_steps3(entity_type, projectname, playable=False):
-	steps = STEPS3.get(entity_type, projectname, playable)
-	if steps is False:
-		return []
-	return steps
-##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-##	if not steps:
-##		steps = CONFIG.tasks['default'].get('steps', {})
-##		if entity_type:
-##			steps = steps.get(entity_type, [])
-##		else:
-##			all_steps = [x for x in steps.values()]
-##			for k
-##	if playable:
-##		steps = [s for s in steps if s in CONFIG.playable_steps]
-##	return steps
-
-
-##def get_steps2(entity_type, projectname, playable=False):
-##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-##	if not steps:
-##		steps = CONFIG.tasks['default'].get('steps', {})
-##		if entity_type:
-##			steps = steps.get(entity_type, [])
-##		else:
-##			all_steps = [x for x in steps.values()]
-##			for k
-##	if playable:
-##		steps = [s for s in steps if s in CONFIG.playable_steps]
-##	return steps
-
-
-
-
-
-
+	return icons[step]
 
 def get_artists(entity_type, projectname, step):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
 def get_statuses(entity_type, projectname, step):
-	if projectname not in ('pelle2','solan','solan2'):
-		codes = CONFIG.tasks.default.status
-		return STATUSES.get_statuses(codes)
+	if projectname not in ('pelle2','solan'):
+		return CONFIG.tasks.default.status
 
 	status = CONFIG.tasks.get(projectname, {}).get('status', {})
 	codes = status.get(step)
@@ -545,16 +213,13 @@ def get_statuses(entity_type, projectname, step):
 	return STATUSES.get_statuses(default)
 
 if __name__=='__main__':
-	all_statuses  = get_statuses('', '',  '')
-	all_steps  = get_steps('', '',  '')
-	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
-	solan_comp   = get_statuses('Shot', 'solan',  'comp')
-	pelle_anim   = get_statuses('Shot', 'pelle2', 'anim')
-	pelle_render = get_statuses('Shot', 'pelle2', 'render')
-	pelle_comp   = get_statuses('Shot', 'pelle2', 'comp')
+	solan_clean = get_statuses('Shot', 'solan',  CLEAN)
+	solan_comp = get_statuses('Shot',  'solan',  'comp')
+	pelle_anim = get_statuses('Shot',  'pelle2', 'anim')
+	pelle_render = get_statuses('Shot','pelle2', 'render')
+	pelle_comp = get_statuses('Shot',  'pelle2', 'comp')
 
-	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'design')
-	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'comp')
+	bbb_comp = get_statuses('Shot',  'bigbuckbunny', 'comp')
 	1
 
 
