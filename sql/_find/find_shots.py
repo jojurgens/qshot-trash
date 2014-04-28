@@ -1,9 +1,11 @@
 import time
 import pprint
+import datetime as dt
 from datetime import date, timedelta
-from qshot.loggers import register_logger
-__debug = register_logger('qshot.sql.find').debug
-__critical = register_logger('qshot.sql.find').critical
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+__debug = register_logger(_LOGNAME).debug
+__critical = register_logger(_LOGNAME).critical
 
 from sqlalchemy import or_, and_
 import qshot.config2 as CONFIG2
@@ -17,18 +19,29 @@ import pprint
 
 
 
-
-def find_seqs(project, fields=None):
-	return QuerySet('Sequence', project, fields)
+def find_seqs(project, columns=None):
+	raise Exception('blah blah blah')
+	return QuerySet('Sequence', project, columns)
 find_sequences = find_seqs
 
-def find_tasks(conditions=None, dates=None):
-	if not dates: # TEMP HACK - DONT LOAD ALL
+def find_tasks(conditions=None,
+               dates=None,
+               columns=None,
+               group_by=None,
+               order_by=None,
+               exclude_omitted=True,
+               joinedload=None):
+	if conditions and not dates: # TEMP HACK - DONT LOAD ALL
 		if len(conditions['conditions'])==2\
 		   and sorted([conditions['conditions'][0][0],conditions['conditions'][1][0]]):
 			conditions['conditions'].append(['status', 'is', ['ip','rev','apr','rej']])
 
-	queryset = QuerySet('Task', conditions)
+	queryset = QuerySet('Task', conditions,
+	                    columns = columns,
+	                    group_by = group_by,
+	                    order_by = order_by,
+	                    exclude_omitted = exclude_omitted,
+	                    joinedload = joinedload)
 	q = queryset.query
 
 	start = m.Task.start_date
@@ -84,15 +97,48 @@ def find_tasks(conditions=None, dates=None):
 				elif when == 'after':
 					q = q.filter(end > date)
 
+	queryset.query = q
+	return queryset
 
 
-	sqh.print_query(q)
-	print '\n\n'
+##	sqh.print_query(q)
+##	print '\n\n'
+##
+##	rows = q.all()
+##	if not fields:
+##		result = [e.extract() for e in rows]
+##	else:
+##		result = []
+##		for r in rows:
+##			row_data = {}
+##			for i, f in enumerate(fields):
+##				#if isinstance(f, sqlalchemy.sql.functions
+##				if hasattr(f, 'parententity'):
+##					key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
+##				elif hasattr(f, 'name'):
+##					key = str(f)
+##				row_data[key] = r[i]
+##			result.append(row_data)
+##
+##	result = {
+##		    'size_total': len(result),
+##		    'size_result': len(result),
+##		    'rows': rows,
+##		    'result': result,
+##		    'limit': None,
+##	        'query': q
+##		    }
+##	return result
 
-	rows = q.all()
-	result = [e.extract() for e in rows]
-	count = {'total': len(result), 'returned': len(result), 'limit': None} # not implemented
-	return count, result
+##		return {
+##		    'count': len(result)
+##		    'returned': len(result)
+##	rows = q.all()
+##	result = [e.extract() for e in rows]
+##	count = {'total': len(result), 'returned': len(result), 'limit': None} # not implemented
+##	return count, result
+
+
 ##
 ##def find_shots2(*args, **kwargs):
 ##	return _FIND_SEQ_SHOT('Shot', *args, **kwargs)
@@ -182,29 +228,48 @@ def find_tasks(conditions=None, dates=None):
 import sqlalchemy.orm
 sqlalchemy.orm.query.Query
 class QuerySet(object):
+	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
 	def __init__(self,
 	             entity_type,
 	             conditions = None,
+	             joinedload = None,
+	             lazyload = None,
+	             columns = None,
+	             group_by = None,
+	             order_by = None,
 	             linked = None,
+
 	             text_search = None,
 	             project = None,
 	             all_seqs = False, # SHOT ONLY
 	             exclude_omitted = True,
-	             fuck_bang_boing = None,
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             sequences = None,
 	             comments = '', # kwargs!
-	             joinedload = None,
-	             lazyload = None,
 	             **kwargs
                 ):
-		#__debug('1: %s, %s' % (projectname, seqname))
+		#__debug('1: %s, %s' % (projectname, seqname
+		columns = columns or []
+		if columns and not isinstance(columns, (list, tuple)):
+			raise TypeError("'columns' must be list")
+
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			columns = [m.Asset, m.func.count(m.Note.id)]
+####			columns.extend(m.Asset.__table__._columns)
+####			#session.query(Location, func.count(Work.id)).outerjoin(Work).group_by(Location)
+####			columns = [Location, func.count(m.Note.id)]
+
 		self.args = locals().copy()
 		self.entity_type = entity_type
+		del(self.args['self'])
+		self.__debug(str(self.args))
+
+		self._result, self._rows, self._size_total, self._size = None, None, None, None,
+
 		tm = time.time()
 		#print 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
-		del(self.args['self'])
 
 		if CONFIG2.print_calls['sql.find.find_shots - args']:
 			print 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
@@ -214,12 +279,40 @@ class QuerySet(object):
 ##			raise TypeError('conditions')
 
 		CLS = self.entity_class = m.TABLES[entity_type]
-		self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
+		#if columns:
 
-		if project:
+		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
+# count notes fail
+##		if entity_type in ('Asset', 'Shot') and 'tasks' in joinedload:
+##			self.query = self.query.outerjoin(m.Note).group_by(m.Asset)
+
+		#else:
+		#	self.query = CLS.query(joinedload=joinedload, lazyload=lazyload)
+
+		if order_by:
+			if not isinstance(order_by, (list, tuple)):
+				order_by = [order_by]
+			self.query = self.query.order_by(*order_by)
+
+		if project and entity_type!='Assetfile' and project!='All':
 			self.add_project(project)
 
-		self.exlude_omitted(exclude_omitted)
+		if project=='All':
+			"""SELECT id, projectname, TYPE, subtype, CODE, project_id, path_master, path_ref FROM Asset
+			WHERE path_root IS NULL AND projectname NOT IN ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
+			ORDER BY id, TYPE, subtype, CODE"""
+			ignore = ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'solan',
+			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
+			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
+
+		if kwargs.get('with_thumbnail'):
+			self.query = self.query.filter(m.Asset._thumbnail != None)
+		if kwargs.get('with_path'):
+			self.query = self.query.filter(m.Asset.path_root != None)
+
+##		if exclude_omitted:
+##			self.query = self.query.filter(self.entity_class.status!='omt')
+
 		if entity_type=='Shot':
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
 		self.add_linked(linked)
@@ -247,21 +340,24 @@ class QuerySet(object):
 
 		self.query = self.query.order_by(CLS.code)
 
-		if print_query:
+		if group_by:
+			self.query = self.query.group_by(group_by)
+
+		if print_query or 1:
 			print '-'*80
 			print __file__ + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
+		self.query
 
 	def all(self):
 		return self.query.all()
 
-	def exlude_omitted(self, exclude_omitted):
-		if not exclude_omitted:
-			raise NotImplementedError('exclude_omitted')
-		#if hasattr(self.entity_class, 'status'):
-		self.query = self.query.filter(or_(self.entity_class.status!='omt',
-		                                   self.entity_class.status==None))
+##	def exlude_omitted(self):
+##		#if not exclude_omitted:
+##		#	raise NotImplementedError('exclude_omitted')
+##		#if hasattr(self.entity_class, 'status'):
+##		self.query = self.query.filter(or_(self.entity_class.status!='omt')
 
 
 	# bump to super
@@ -334,6 +430,70 @@ class QuerySet(object):
 		print '-'*80
 		sqh.print_query(self.query)
 
+		#	sqh.print_query(q)
+	#print '\n\n'
+
+	def all(self):
+		#if not self._result:
+		tm = time.time()
+		self._result = self.query.all()
+		self.time = time.time()-tm
+		return self._result
+
+	def result(self):
+		if not self._result:
+			self._result = self.all()
+		return self._result
+
+	def size(self):
+		return len(self.result())
+
+	def extract(self):
+		result = []
+		if self.args['columns']:
+			for row in self.result():
+				##				row_data = {}
+				##				for i, f in enumerate(self.args['columns']):
+				##					key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
+				##					row_data[key] = r[i]
+				##			result.append(row_data)
+				row_data = {}
+				for i, f in enumerate(self.args['columns']):
+					#if isinstance(f, sqlalchemy.sql.functions
+					if hasattr(f, 'parententity'):
+						key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
+					elif hasattr(f, 'name'):
+						key = str(f).replace('"','')
+					row_data[key] = row[i]
+				result.append(row_data)
+		else:
+			result = self.result()
+			result = [row.extract() for row in result]
+		return result
+
+
+##	rows = q.all()
+##	if not columns:
+##		result = [e.extract() for e in rows]
+##	else:
+##		result = []
+##		for r in rows:
+##			row_data = {}
+##			for i, f in enumerate(columns):
+##				key = '%s.%s' % (f.parententity.mapped_table.key, f.key)
+##				row_data[key] = r[i]
+##			result.append(row_data)
+
+##	result = {
+##		    'size_total': len(result),
+##		    'size_result': len(result),
+##		    'rows': rows,
+##		    'result': result,
+##		    'limit': None,
+##	        'query': q
+##		    }
+##	return result
+
 
 class ShotQuery(QuerySet):
 	def shot_add_sequences(self, all_seqs, seqnames):
@@ -399,7 +559,84 @@ def get_days_in_month(year=None, month=None, offset=None):
 
 
 if __name__=='__main__':
-	"""
+	from qshot.sql.model import Task, Note
+	TASKS = find_tasks({'operator': 'and',
+	                    'conditions': [
+	                        ['projectname', 'is', [u'big_buck_bunny']],
+	                        ['status', 'is', [u'rev']],
+	                        ['step', 'is', [u'anim']]]},
+	                   #columns=[m.Task.id, m.func.count(m.Note.id)],
+	                   group_by = Task.id
+	                   )
+
+	def find_notes_by_linked_entity(entity_type, linked_ids, extract=False):
+		#LOG('')
+		if entity_type=='Note':
+			return
+		table = m.TABLES[entity_type]
+
+		if isinstance(linked_ids, (int,long)):
+			joinedquery = Note.query().join(table.notes)\
+			    .filter(table.id==linked_id)
+		else:
+			joinedquery = Note.query().join(table.notes)\
+			    .filter(table.id.in_(linked_ids))
+		#sqh.print_query(joinedquery)
+
+		result = joinedquery.all()
+		if extract:
+			result = [x.extract() for x in result]
+		return result
+
+	linked_notes = find_notes_by_linked_entity('Task', [t.id for t in TASKS.result()])
+	linked_notes
+"""
+table actors
+id  int  11  primary key auto_increment
+name  varchar  30
+
+table movies
+id  int  11  primary key auto_increment
+name  varchar  30
+
+table actors_movies
+actor_id  int  11
+movie_id  int  11
+
+
+select movies.id, movies.name
+from movies inner join actors_movies
+on actors_movies.movie_id=movies.id
+where actors_movies.actor_id=$actor_id
+"""
+
+	#NOTES = Note.find(func.count(Note.id), Task.id).filter(Note.task
+##	tits = TASKS.all()
+##	from qshot.sql.model import Task, Note
+##	qququq = TASKS.query.join(m.func.count(m.Note.id))
+##	ka = qququq.all()
+##	TASKS.print_()
+##	ka
+
+##	def find_linked_notes(owner_entity_type, owner_ids):
+##		queryset = QuerySet('Note',
+
+
+
+##	                        {'date': dt.date(2013, 11, 23),
+##	                         'what': 'ip', 'when': 'on'},
+##	task_query = find_tasks(None,
+##	                        {'date': dt.date(2013, 11, 23),
+##	                         'what': 'ip', 'when': 'on'},
+##	                        columns = [m.func.count(m.Task.status),
+##	                                  m.Task.status],
+##	                        group_by = m.Task.status)
+##	task_query.all()
+####	.filter(
+####	    Notes.task_id.in_(['keyword1', ...])
+##	print task_query.time
+
+"""
 	query = QuerySet(**{
 	              'entity_type': 'Shot',
 	              'project': 'solan',
@@ -413,28 +650,28 @@ if __name__=='__main__':
 	                                  {'assignee': '', 'status': '', 'step': 'clean'}]},
 	              'print_query': False,
 	              'tm': 1369475702.8859999})
-	"""
-	query = QuerySet(**{
-	    'all_seqs': False,
-	    'comments': '',
-	    'linked': {'Task': {
-	        'conditions': [
-	            {'conditions': [
-	                ['status', 'is', [{'entity_type': 'Status', 'code': 'cmpt', 'id': 10}]],
-	                ['step', 'is', 'light'],
-	                ['projectname', 'is', 'big_buck_bunny'],
-	                ['link_type', 'is', 'Shot']],
-	             'operator': 'and'},
-	            {'conditions': [['task_assignees', 'is', [{'id': 61, 'name': u'Klaus Sandvik', 'type': 'Shot'}]],
-	                            ['status', 'is', [{'entity_type': 'Status', 'code': 'ip', 'id': 6}]],
-	                            ['step', 'is', 'comp'],
-	                            ['projectname', 'is', 'big_buck_bunny'],
-	                            ['link_type', 'is', 'Shot']],
-	             'operator': 'and'}],
-	        'operator': 'or'}},
-	    'project': 'big_buck_bunny',
-	    'seqnames': []})
-	result = query.all()
-	result
+"""
+##	query = QuerySet(**{
+##	    'all_seqs': False,
+##	    'comments': '',
+##	    'linked': {'Task': {
+##	        'conditions': [
+##	            {'conditions': [
+##	                ['status', 'is', [{'entity_type': 'Status', 'code': 'cmpt', 'id': 10}]],
+##	                ['step', 'is', 'light'],
+##	                ['projectname', 'is', 'big_buck_bunny'],
+##	                ['link_type', 'is', 'Shot']],
+##	             'operator': 'and'},
+##	            {'conditions': [['task_assignees', 'is', [{'id': 61, 'name': u'Klaus Sandvik', 'type': 'Shot'}]],
+##	                            ['status', 'is', [{'entity_type': 'Status', 'code': 'ip', 'id': 6}]],
+##	                            ['step', 'is', 'comp'],
+##	                            ['projectname', 'is', 'big_buck_bunny'],
+##	                            ['link_type', 'is', 'Shot']],
+##	             'operator': 'and'}],
+##	        'operator': 'or'}},
+##	    'project': 'big_buck_bunny',
+##	    'seqnames': []})
+##	result = query.all()
+##	result
 
 

@@ -26,49 +26,48 @@ accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.qt.icons as qicons
 from qshot.qt.widgets.separator import Separator
+from qshot import odict
+#from qshot.entities.project.page.project_sidebar import PROJECT_TYPE_ICONS_also_used_elsewhere as TYPES
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers
+import qshot.gui.ui.task_date_ui as task_date_ui
+
 _LOGNAME = 'qgui.pages.asset.sidebar'
+#from qshot.entities.task.page import kPROJECTS, kUSERS, USERNAME, INCLUDE_BUNNY, MYTASKS_ONLY, ROW_HEIGHT
 
-USERNAME = os.getenv('USERNAME', os.getenv('USER'))
-if USERNAME == 'joju':
-	USERNAME = 'jo'
+import os
 MYTASKS_ONLY = True
-
-
-ICONS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/'
-
-##projectnames = sqh.execute(("SELECT projectname FROM task "
-##                             "WHERE `status` IN ('ip','rev','apr','cmpt') "
-##                             "AND link_type='Shot' GROUP BY projectname"), as_dict=False)
-##projectnames = [_pr[0] for _pr in _projectnames]
-
-
-PROJECTS = [
-    #('hydro_seeds',    'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/commercial.png'),
-    ('fjordland_alver', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/commercial.png'),
-    ('kongsberg',      'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/commercial.png'),
-    ('knutsen',        'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/feature_film.png'),
-    #('pelle2',         'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/feature_film.png'),
-    ('rulletrappen',   'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/short_film.png'),
-    #('solan',          'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/project_type/feature_film.png'),
-    ('big_buck_bunny', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/status/test.png')
-]
-"""
-SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-FROM Task
-INNER JOIN Project ON Task.project_id = Project.id
-WHERE Task.status NOT IN ('fin', 'omt')
-AND Task.link_type='Shot'
-AND Project.status='Active' OR Project.code IN ('big_buck_bunny','knutsen')
-GROUP BY Project.name ORDER BY Project.name
-"""
+kPROJECTS = 'project'
+kUSERS = 'users'
+INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunny')['jj' in __file__]
+ROW_HEIGHT = 17
 
 PEKKA = False
+NEW_STYLE_BOXES = False
+
+# keys oh my
+
+_projects = sqh.execute(
+    """SELECT project.id, project.code, project.project_type
+    FROM project
+    INNER JOIN Task
+    ON Task.status NOT IN ('omt', 'fin')
+       AND Task.retired!=1
+       AND  Task.project_id=Project.id
+       AND (Project.status='active' OR Project.code='%s')
+    GROUP BY Project.id
+    ORDER BY Project.name"""% INCLUDE_BUNNY)
+
+PROJECTS = []
+import qshot.gui.datatypes.project as pp
+pp.get_icon('project_type', 'commetrcial')
+
+for p in _projects:
+	PROJECTS.append([ p['code'], pp.get_icon('project_type', p['project_type'])])
 
 
 class SideBar(sidebar.SideBar):
@@ -78,59 +77,128 @@ class SideBar(sidebar.SideBar):
 	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
+	def build(self):
+		super(SideBar, self).build()
+		filters = self.get_filters()
+		filters = self.get_filters()
+		self.boxes['status'].load(filters)
+		self.boxes['shot_steps'].load(filters)
+		self.boxes['asset_steps'].load(filters)
+
+		# preselect work steps in Status box
+		#self.boxes['status'].listWidget.selectByValue(0, 'rdy ip rev apr rej'.split(' '))
+		#if not NEW_STYLE_BOXES:
+		#	self.accordions['status2'].hide()
+
 
 	def add_items(self):
 		self.__debug2('')
-		self.boxes = {}
+		self.boxes = odict()
 		self.accordion_items = {}
+		self.loading = False
 		add = self.accordion_widget.addItem
 
 		shot_or_asset_or_what = 'Shot'
 
-		# PROJECT
-		self.boxes['project'] = sidebar.FilterBox(self, PROJECTS, 130)
-		self.accordions['project'] = add('Projects', self.boxes['project'], False)
-		self.boxes['project'].listWidget.selectAll()
+		# BOXES
+		self._add_box(kPROJECTS, 'Projects')
+		self._add_box(kUSERS, 'Assignees', 200, False)
+		#self._add_box__status(shot_or_asset_or_what)
+		self._add_box('status', 'Status')
+		self._add_box('status2', 'Status2')
+		self._add_box('date', 'Date')
+		self._add_box__steps()
+		self._add_box('notes', 'Notes')
+		self._add_checkBoxes()
 
-		# STEP
-		steps = qshot.config_tasks.get_steps2('Shot', '', '')
-		steps = [(st.code, st.icon) for st in steps]
-
-		self.boxes['steps'] = sidebar.FilterBox(self, steps, 80)
-		self.accordions['steps'] = add('Steps', self.boxes['steps'], False)
-		self.boxes['steps'].listWidget.selectAll()
-
-		#self.boxes['steps'].listWidget.selectAll()
-
-
-		# STATUS
-		statuses = qshot.config_tasks.get_statuses(shot_or_asset_or_what, self._projectname, '')
-		statuses = [(st.code, st.icon) for st in statuses]
-
-		self.boxes['status'] = sidebar.FilterBox(self, statuses, 180)
-		self.accordions['status'] = add('Status', self.boxes['status'], False)
-		self.boxes['status'].listWidget.selectByValue(0, 'rdy ip rev apr rej'.split(' '))
+		for acc in self.accordions.values():
+			acc.setMinimumWidth(210)
+			acc.setMaximumWidth(210)
 
 
-		# USERS
-		usernames = sqh.execute(('SELECT usernames FROM task '
-		                'WHERE project_id=324 AND usernames!="" '
-		                'AND usernames IS NOT NULL GROUP BY usernames'), as_dict=False)
-		usernames = [usr[0].split(', ') for usr in usernames.fetchall()]
-		usernames = sorted(set([(usr, None) for usr in itertools.chain(*usernames)]))
+	def _add_box(self, what, label, height=None, collapsed=False):
+		if what == kPROJECTS:
+			height = (len(PROJECTS)*ROW_HEIGHT) + 20
+			self.boxes[what] = sidebar.FilterBox(self, kPROJECTS, PROJECTS, height)
 
-		self.boxes['users'] = sidebar.FilterBox(self, usernames, 250)
-		self.accordions['users'] = add('Assignees', self.boxes['users'], False)
+		if what == kUSERS:
+			self.boxes[what] = UserBox(self, kUSERS, None, height)
+		elif what == 'notes':
+			self.boxes[what] = NoteFilters(self)
+		elif what=='date':
+			self.boxes[what] = DateBox(self)
+		elif what=='status':
+			self.boxes[what] = StatusBox(self)
+		elif what=='status2':
+			self.boxes[what] = StatusBox2(self, 'status2')
+		#elif what=='status':
+		#	self.boxes[what] = StatusBox(self, 'status', 111)
 
-		# DATE
-		self.boxes['date'] = TaskDateFilters(self)
-		self.accordions['date'] = add('Date', self.boxes['date'], False)
 
 
-		# NOTE
-		self.boxes['notes'] = NoteFilters(self)
-		self.accordions['notes'] = add('Notes beta', self.boxes['notes'], False)
+		self.accordions[what] = \
+		    self.accordion_widget.addItem(label, self.boxes[what], collapsed)
 
+		# signals
+		if what not in ('date', 'notes', 'status2'):
+			# todo: refactor so all boxes have same signals and same get_filters method
+			box = self.boxes[what]
+			self.accordions[what].clear_selection.connect(box.listWidget.clearSelection)
+			box.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
+
+		elif what=='date':
+			self.boxes['date'].signal_filters_changed.connect(self.FILTERS_CHANGED)
+			#self.accordions['date'].setCollapsed(True)
+
+		if what=='status':
+			def load_statuses():
+				filters = self.get_filters(True)
+				self.boxes['status'].load(filters)
+			box.signal_show_work_steps.connect(load_statuses)
+
+
+	def _add_box__steps(self):
+		self.steps = {}
+		for type, Type, height in [('shot','Shot', 140), ('asset','Asset', 170)]:
+			what = type+'_steps'
+##			self.steps[Type] = qshot.config_tasks.STEPS2.get(Type)
+##			self.steps[Type] = [(st.code, st.icon) for st in self.steps[Type]]
+##			height = (len(self.steps[Type])*ROW_HEIGHT) + 10
+
+			self.boxes[what] = StepBox(self, Type)#, height)
+			self.accordions[what] = \
+			    self.accordion_widget.addItem(Type+' Steps',
+			                                  self.boxes[what], False)
+
+			box, acc = self.boxes[what], self.accordions[what]
+			acc.clear_selection.connect(box.listWidget.clearSelection)
+			box.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
+			self.steps[Type] = self.boxes[what].steps
+			#box.listWidget.signal_selection_changed.connect(
+			#    self._on_change_project_filters)
+
+
+		#self.boxes['asset_steps'].setDisabled(True)
+		#self.accordions['asset_steps'].setCollapsed(True)
+		#self.accordions['shot_steps'].setCollapsed(True)
+
+
+##	def _add_box__status(self, shot_or_asset_or_what):
+##		statuses = qshot.config_tasks.get_statuses(shot_or_asset_or_what, self._projectname, '')
+##		statuses = [(st.code, st.icon) for st in statuses]
+##		height =  (len(statuses)*ROW_HEIGHT) + 10
+##
+##		box = self.boxes['status'] = sidebar.FilterBox(self, 'status', statuses, height)
+##		acc = self.accordions['status'] =  \
+##			    self.accordion_widget.addItem('Status', self.boxes['status'], False)
+##
+##		acc.clear_selection.connect(box.listWidget.clearSelection)
+##		#box.listWidget.signal_selection_changed.connect(lambda x:self.FILTERS_CHANGED('status'))
+##		box.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
+##		box.listWidget.selectByValue(0, 'rdy ip rev apr rej'.split(' '))
+
+
+	def _add_checkBoxes(self):
 		self.show_my_tasks_only = QtGui.QCheckBox('Show My Tasks Only')
 		self.show_my_tasks_only.clicked.connect(self.on_toggle_show_my_tasks)
 
@@ -143,91 +211,77 @@ class SideBar(sidebar.SideBar):
 		self.mainLayout.insertWidget(2, Separator(self))
 		self.mainLayout.insertWidget(3, QtGui.QLabel(''))
 
-		# signals
-		for name in self.boxes.keys():
-			if name not in ('date', 'notes'):
-				# todo: refactor so all boxes have same signals and same get_filters method
-				box = self.boxes[name]
-				accordion = self.accordions[name]
-				accordion.clear_selection.connect(box.listWidget.clearSelection)
-				box.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
-
-		self.boxes['date'].signal_filters_changed.connect(self.FILTERS_CHANGED)
-
 
 	def on_toggle_show_my_tasks(self, state, blockSignals=False):
 		#state = not state
-		print 'MY TASKS', state
-		acc = self.accordions['users']
-		self.accordions['users'].setCollapsed(state)
-		self.accordions['users'].setDisabled(state)
-		self.boxes['users'].setDisabled(state)
+		acc = self.accordions[kUSERS]
+		self.accordions[kUSERS].setCollapsed(state)
+		self.accordions[kUSERS].setDisabled(state)
+		self.boxes[kUSERS].setDisabled(state)
 		if state:
-			self.boxes['users'].setToolTip('boxes This box is disabled while <i>Show My Tasks Only</i> is on')
-			self.accordions['users'].setToolTip('accordions This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.boxes[kUSERS].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
+			self.accordions[kUSERS].setToolTip('This box is disabled while <i>Show My Tasks Only</i> is on')
 		else:
-			self.boxes['users'].setToolTip('boxes')
-			self.accordions['users'].setToolTip('accordions')
+			self.boxes[kUSERS].setToolTip('')
+			self.accordions[kUSERS].setToolTip('')
+			#self.boxes[kUSERS].load(self.get_filters())
 		if not blockSignals:
-			self.FILTERS_CHANGED()
+			self.FILTERS_CHANGED('show_my_tasks')
+
+##	def _on_change_project_filters(self, filters=None):
+##		print '_on_change_project_filters'
+##		filters = filters or self.get_filters()
+##		if not self.accordions[kUSERS].isCollapsed():
+##			self.boxes[kUSERS].load(filters)
 
 
-	def FILTERS_CHANGED(self):
+	def FILTERS_CHANGED(self, called_from=''):#, changed_what):
 		self.__signal('')
-		if PEKKA:
-			self.get_filters()
+		if self.loading:
+			# todo: thread to restore this in case of error
+			# or just try except below
+			return
+		self.loading = True
+		#if PEKKA:
+		filters = self.get_filters(True)
+		print 'EMIT FILTERS CHANGED'
 		self._emit_filters_changed()
 
+		if not self.accordions[kUSERS].isCollapsed()\
+		   and called_from != kUSERS:# and not self.boxes[kUSERS].dirty:
+			self.boxes[kUSERS].load(filters)
 
-	def get_filters(self):
+		if not self.accordions['status'].isCollapsed()\
+		   and called_from != 'status':
+			self.boxes['status'].load(filters)
+
+		if not self.accordions['status2'].isCollapsed()\
+		   and called_from != 'status2' and NEW_STYLE_BOXES:
+			self.boxes['status2'].load(filters)
+
+		if not self.accordions['shot_steps'].isCollapsed()\
+		   and called_from != 'shot_steps':
+			self.boxes['shot_steps'].load(filters)
+
+		if not self.accordions['asset_steps'].isCollapsed()\
+		   and called_from != 'asset_steps':
+			self.boxes['asset_steps'].load(filters)
+
+		self.loading = False
+
+
+##		#if changed_what in (kPROJECTS, 'status', 'show_my_tasks'):
+##		self._on_change_project_filters(filters)
+##			#self.boxes[changed_what].listWidget.signal_selection_changed.connect(
+##			#   lambda: self._on_change_project_filters(filters))
+
+
+	def get_filters(self, prnt=False):
+		import qshot.entities.task.page.task_sidebar_scratch as scratch
 		self.__critical('get database conditions from sidebar')
-		projects = [x.text() for x in self.boxes['project'].listWidget.selectedItems()]
-		users    = [x.text() for x in self.boxes['users'].listWidget.selectedItems()]
-		status   = [x.text() for x in self.boxes['status'].listWidget.selectedItems()]
-		steps    = [x.text() for x in self.boxes['steps'].listWidget.selectedItems()]
-		dates    = self.boxes['date'].get_filters()
-
-		#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
-
-		has_filters = False
-		filters = {}
-		conditions = {'operator': 'and', 'conditions': []}
-
-		if projects:
-			conditions['conditions'].append(['projectname', 'is', projects])
-		if status:
-			conditions['conditions'].append(['status', 'is', status])
-			has_filters = True
-
-		if steps:
-			conditions['conditions'].append(['step', 'is', steps])
-			has_filters = True
-
-		if dates:
-			filters['dates'] = dates
-
-		if self.show_my_tasks_only.checkState():
-			conditions['conditions'].append(['usernames', 'is', [USERNAME]])
-			has_filters = True
-
-		elif users:
-			conditions['conditions'].append(['usernames', 'is', users])
-			has_filters = True
-
-##		if not has_filters:
-##			print "At least one filter, in addition to Projects, must be enabled"
-##			return {}
-
-		#conditions['conditions'].append(['link_type', 'is', ['Shot']])
-
-		if conditions:
-			filters['conditions'] = conditions
-
-
-		import pprint
-		print pprint.pformat(filters)
-
-		return filters
+		print 'reload(qshot.entities.task.page.task_sidebar_scratch)'
+		reload(scratch)
+		return scratch.get_filters(self, prnt=prnt)
 
 	def has_filters(self):
 		self.__debug('')
@@ -235,12 +289,11 @@ class SideBar(sidebar.SideBar):
 
 
 
-import qshot.gui.ui.task_date_ui as task_date_ui
-class TaskDateFilters(QtGui.QWidget):
+class DateBox(QtGui.QWidget):
 	signal_filters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent):
-		super(TaskDateFilters, self).__init__(parent)
+		super(DateBox, self).__init__(parent)
 		self.gui = task_date_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -309,6 +362,88 @@ class NoteFilters(QtGui.QWidget):
 
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
+
+
+
+class UserBox(sidebar.FilterBox):
+	def load(self, filters):
+		import qshot.entities.task.page.task_sidebar_scratch as scratch
+		reload(scratch)
+		current_selection, records = \
+		    scratch.load_shittybang_banana(self, self.what, filters, PROJECTS)
+		super(UserBox, self).load(records)
+
+		if current_selection:
+			self.listWidget.selectByValue(0, current_selection)
+
+
+class StatusBox(sidebar.FilterBox):
+	signal_show_work_steps = QtCore.pyqtSignal()
+
+	def __init__(self, parent):
+		super(StatusBox, self).__init__(parent, 'status')
+		#self.load()
+
+	#def __init__(self, *args, **kwargs):
+	#	#statuses = qshot.config_tasks.get_statuses(shot_or_asset_or_what, self._projectname, '')
+	#	#statuses = [(st.code, st.icon) for st in statuses]
+
+	def build(self):
+		super(StatusBox, self).build()
+		self.work_only = QtGui.QCheckBox('Show Work Steps Only')
+		self.work_only.setChecked(True)
+		self.work_only.clicked.connect(
+		    lambda: self.signal_show_work_steps.emit())
+		self.mainLayout.addWidget(self.work_only)
+
+
+	def load(self, filters=None):
+		import qshot.entities.task.page.task_sidebar_scratch as scratch
+		reload(scratch)
+		current_selection, records = \
+		    scratch.load_shittybang_banana(self, 'status', filters, PROJECTS)
+
+		super(StatusBox, self).load(records)
+
+		if current_selection:
+			self.listWidget.selectByValue(0, current_selection)
+
+class StatusBox2(sidebar.FilterBox2):
+
+	def load(self, filters=None):
+		import qshot.entities.task.page.task_sidebar_scratch as scratch
+		reload(scratch)
+		current_selection, records = \
+		    scratch.load_shittybang_banana(self, 'status2', filters, PROJECTS)
+
+		#super(StatusBox2, self).load(records)
+		self.grid.VIEW.header().hide()
+
+		#if current_selection:
+		#	self.listWidget.selectByValue(0, current_selection)
+		self.grid.updateView(records)
+
+class StepBox(sidebar.FilterBox):
+	def __init__(self, parent, entity_type):
+		super(StepBox, self).__init__(parent, entity_type+'_steps')
+		self.entity_type = entity_type
+		steps = qshot.config_tasks.STEPS2.get(entity_type)
+		self.steps = dict((st.code, st) for st in steps)
+		#self.load()
+
+	def load(self, filters=None):
+		import qshot.entities.task.page.task_sidebar_scratch as scratch
+		reload(scratch)
+		current_selection, records = \
+		    scratch.load_shittybang_banana(self, self.entity_type.lower()+'_steps',
+		                                   filters, PROJECTS)
+
+		super(StepBox, self).load(records)
+
+		if current_selection:
+			self.listWidget.selectByValue(0, current_selection)
+
+
 
 if __name__ == '__main__':
 	PEKKA = True

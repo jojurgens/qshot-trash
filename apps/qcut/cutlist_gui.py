@@ -54,7 +54,6 @@ def log(text, level=1, logger=None):
 NAME = '%s %s (qScripts_%s, %s)' % (_init.__name__, _init.__version__,
                                     _init.__qscripts_version__, _init.__status__)
 
-XML_DIR = Path(r'N:\rulletrappen\edit\publish\xml')
 
 class ProjectShit(object):
 	def __init__(self, projectname):
@@ -62,11 +61,11 @@ class ProjectShit(object):
 
 	def getSequences(self, projectname):
 		self.sequences = []
-		#xml_dir = ('n:/%s/edit/xml' % projectname)
-		xml_dir = Path(XML_DIR)
-		if not Path(xml_dir).exists():
+		#CONFIG.xml_dir = ('n:/%s/edit/xml' % projectname)
+		CONFIG.xml_dir = Path(CONFIG.xml_dir)
+		if not Path(CONFIG.xml_dir).exists():
 			return self.sequences
-		for xml in Path(xml_dir).files('*.xml'):
+		for xml in Path(CONFIG.xml_dir).files('*.xml'):
 			self.sequences.append(str(xml.stem))
 		self.sequences.insert(0, '')
 		return self.sequences
@@ -140,7 +139,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 	def getCutList(self, xmlFile, maya=False, pass_overrides=True, **kwargs):
 		#try:
-		log("CutListController.getCutList('%s', maya=%s, pass_overrides=%s, **{%s})"\
+		print("CutListController.getCutList('%s', maya=%s, pass_overrides=%s, **{%s})"\
 			% (xmlFile, maya, pass_overrides, str(kwargs)))
 		options = self.getOptions()
 		if kwargs:
@@ -346,12 +345,15 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		if self.projectname=='rulletrappen':
 			# TEMP HACK 2013
-			audio = r'N:\rulletrappen\edit\sequences\SEQ\audio\SEQ_v001.wav'
+			audio = r'N:\rulletrappen\editorial\sequences\SEQ\audio\SEQ_v01.wav'
 			audio = audio.replace('SEQ', seqname)
-		else:
-			# TEMP HACK 2011
-			audio = paths.audio.replace('.0.wav', '_0.wav')
+##		else:
+##			raise Exception('audio')
+##			# TEMP HACK 2011
+##			audio = paths.audio.replace('.0.wav', '_0.wav')
 		#audio = paths.audio.parent / 'beep2.wav'
+		for s in shots:
+			s['audio'] = audio
 		self.box_rv.play(shots, audio, gaps, outfps=24, rv32=audioOffset)
 
 
@@ -445,7 +447,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 	def getXmlStartDir(self):
 		'''Returns path to start browsing for xml files. todo todo'''
 		#return 'N:/%s/edit/xml' % CONFIG.default_projects[0]
-		return XML_DIR
+		return CONFIG.xml_dir
 
 
 	def reload(self): # debug only

@@ -31,7 +31,9 @@ if 1:
 
 					step, what = self.modelGroupBy.split(':')[1].split('/')
 					task = row['task:'+step].value
-					if what=='artist':
+					if not task:
+						groupValue = 'No Task'
+					elif what=='artist':
 						#tasks_by_s
 						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task['usernames'].split(' ')[0]

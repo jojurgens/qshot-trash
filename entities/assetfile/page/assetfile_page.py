@@ -1,43 +1,31 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-import qshot.gui.menus
-class GridContextMenu(qshot.gui.menus.ViewContextMenu):
-	def add_items(self):
-		reload(assetfile_menu)
-		assetfile_menu.add_items(self)
 
-
-	# make view emit its doubleClick signal, in order to run whichever command
-	# that action is mapped to.
-	# This should be moved to qgrid.menus.BaseMenu, but fix that later
-	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
-
-
-	def _emit_doubleClicked(self):
-		#self.__debug('')
-		index = self.parent().getSelectedIndexes()[0]
-		self.sig_emitDoubleClicked.emit(index)
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Assetfile'
-
-	_config_page_specific = {
-	    'auto_load': False,
-	    'has_sidebar': False,
-	    'has_details': False,
-	    'has_subtabs': False,
-	    'thumbnailRatio': 1,
+	_config_overrides = {
 	    'classes': {
-	        'contextMenu': GridContextMenu # dont need this, use get_module
+	        'GridContextMenuX': assetfile_menu.ViewContextMenu,
+	        'GridContextMenuX_module': assetfile_menu
+	    },
+	    'config': {
+		        'auto_load': False,
+		        'has_sidebar': False,
+		        'has_details': False,
+		        'has_subtabs': False,
+		        'thumbnailRatio': 1,
+		        'config overrides hello': __file__,
 	    }
-
 	}
+
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical
@@ -53,22 +41,49 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		self.ENTITY = assets[0]
 
-		filters = {
+		filters = self.get_filters()
+
+		conditions =  [
+		    ['link_type', 'is', [assets[0]['entity_type']]],
+		    [assets[0]['entity_type'].lower()+'_id', 'is', assets[0]['id']]]
+
+		if filters['type']:
+			conditions.append(['type', 'is', filters['type']])
+		if filters['approved_only']:
+			conditions.append(['status', 'is', ['apr']])
+
+		self.__debug(str(conditions))
+		print conditions
+
+		conditions = {
 		    'conditions': {
 		        'operator': 'and',
-		        'conditions': [
-		            ['link_type', 'is', [assets[0]['entity_type']]],
-		            [assets[0]['entity_type'].lower()+'_id', 'is', assets[0]['id']]]
+		        'conditions': conditions
 		        }
 		    }
 
-		self.GRID.load(filters,
+		self.GRID.load(conditions,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
+	def	_set_toolbar(self):
+		self.__debug('')
+		toolbar = super(Page, self)._set_toolbar()
+		toolbar.signal_assetfile_filters_changed.connect(
+		    lambda: self.load([self.ENTITY], _caller='toolbar.signal_assetfile_filters_changed'))
+		return toolbar
+
+	def get_filters(self):
+		type = qth.getValue(self.toolBar.filter_type)
+		if type:
+			type = type.split(' ')
+		return {
+		    'type': type,
+		    'approved_only': qth.getValue(self.toolBar.filter_approved_checkbox)
+		}
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
@@ -81,10 +96,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		reload(qshot.gui.thumbnail.thumbnail)
 		thumbnail.ASSETFILE_DROP(self, dropped)
 
+
 	def on_double_clicked(self, view, index):
 		# todo: receive cell or index?
 		self.__signal('%i/%i' % (index.row(),index.column()))
-		import qshot.entities.note.note_sidepanel_scratch as note_scratch
+		import qshot.entities.note.note_edit_scratch as note_scratch
 		reload(note_scratch)
 		note_scratch.ASSETFILE_onClicked(self, self.widget, view, index)
 

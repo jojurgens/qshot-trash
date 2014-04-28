@@ -35,7 +35,7 @@ ICONS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/'
 PROJECT_ICONS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/'
 STATUS = [
         #('Pitch',        ICONS + "icons/monkey128.png"),
-        ('In Progress',  ICONS + "shotgun/status/icon_ip.png"),
+        ('Active',  ICONS + "shotgun/status/icon_ip.png"),
         ('On Hold',      ICONS + "shotgun/status/icon_hld.png"),
         ('Done',         "S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png"),
         ('Cleanup',      ICONS + "icons/tasks/cleanup.png"),
@@ -96,19 +96,19 @@ class SideBar(sidebar.SideBar):
 
 		add = self.accordion_widget.addItem
 
-		self.boxes['status'] = sidebar.FilterBox(self, STATUS, 130)
+		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUS, 130)
 		self.accordions['status'] = add('Status', self.boxes['status'], False)
 
-		self.boxes['project_type'] = sidebar.FilterBox(self, TYPE, 210)
+		self.boxes['project_type'] = sidebar.FilterBox(self, 'project_type', TYPE, 210)
 		self.accordions['project_type'] = add('Type', self.boxes['project_type'], False)
 
-		self.boxes['technique'] = sidebar.FilterBox(self, TECHNIQUE, 120)
+		self.boxes['technique'] = sidebar.FilterBox(self, 'technique', TECHNIQUE, 120)
 		self.accordions['technique'] = add('Technique', self.boxes['technique'], False)
 
-		self.boxes['year'] = sidebar.FilterBox(self, YEAR, 100)
+		self.boxes['year'] = sidebar.FilterBox(self, 'year', YEAR, 100)
 		self.accordions['year'] = add('Year', self.boxes['year'], False)
 
-		self.boxes['location'] = sidebar.FilterBox(self, LOCATION, 140)
+		self.boxes['location'] = sidebar.FilterBox(self, 'location', LOCATION, 140)
 		self.accordions['location'] = add('Location', self.boxes['location'], False)
 
 ##		self.boxes['asset_subtype'] = \

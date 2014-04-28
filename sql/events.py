@@ -24,6 +24,7 @@ Deal with it later when we have a million events
 """
 
 """
+DELETE FROM eventlog WHERE description LIKE "%'created_by_str'%";
 DELETE FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
 DELETE FROM eventlog WHERE description LIKE "%'updated_by_str'%";
 DELETE FROM eventlog WHERE description LIKE "%'updated_at'%";
@@ -98,7 +99,7 @@ def get_user():
 		user = 'shotgun_sync (%s %s)' % (qshot.__version__, qshot.__qscripts_version__)
 		username = 'shotgun_sync'
 	else:
-		username = user = os.getenv('USERNAME', os.getenv('USER'))
+		username = user = qshot.LoggedInUser.name
 	return username, user
 
 
@@ -106,8 +107,11 @@ def before_update(mapper, connection, instance):
 	""" set the updated_at  """
 
 	if hasattr(instance, 'created_by_str'):
-		import os
-		instance.updated_by_str = os.getenv('USERNAME', os.getenv('USER'))
+		username, user = get_user()
+		instance.updated_by_str = username
+
+	if hasattr(instance, '__TASK__CHANGED_NOTES__'):
+		set_count_notes(instance)
 
 	instance.updated_at = dt.datetime.now()
 
@@ -132,6 +136,10 @@ def before_insert(mapper, connection, target):
 		return
 	if isinstance(target, EventLog):
 		return
+
+	if hasattr(target, '__TASK__CHANGED_NOTES__'):
+		set_count_notes(target)
+
 ##		d = target.__dict__
 ##		if isinstance(target.description, list):
 ##			if len(target.description)==1:
@@ -165,6 +173,7 @@ def before_insert(mapper, connection, target):
 
 
 def set(target, new_value, old_value, initiator):
+	import qshot.sql.model as m
 	if NO_EVENTS:
 		return new_value
 
@@ -173,14 +182,26 @@ def set(target, new_value, old_value, initiator):
 	else:
 		key = initiator.key
 
+##	if isinstance(target, m.Task):
+##		if key=='asset_id':
+##			target.link_type = (None,'Asset')[new_value is not None]
+##		elif key=='shot_id':
+##			target.link_type = (None,'Shot')[new_value is not None]
+
+	# dont store events for boring attributes
+	if key in ('created_by', 'created_at', 'created_by_str',
+	           'updated_by', 'updated_by_str', 'updated_at'): # retired
+		return new_value
+
+	if key == 'retired':
+		if old_value is None and new_value==0:
+			# dont store events when just setting defaults
+			return new_value
+
 	if new_value=='':
 		new_value = None
 
-##	if key.startswith('t_') and key.endswith('_meta')\
-##	   or key in ('id','sg','created_at','created_by','updated_at','updated_by'):
-##		return new_value # return if task, are you sure? Gotta test
-
-	if old_value.__class__.__name__== 'symbol':
+	if old_value.__class__.__name__== 'symbol': # huh?
 		old_value = None
 
 	if isinstance(old_value, str): #
@@ -189,10 +210,6 @@ def set(target, new_value, old_value, initiator):
 		new_value = unicode(new_value, 'latin1')
 
 	if old_value == new_value:
-		return new_value
-
-	# skip pickle stuff to avoid errors
-	if target.__tablename__=='Task' and key=='meta':
 		return new_value
 
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
@@ -493,6 +510,25 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
 
+		import qshot.sql.model as m
+		if parent.__tablename__=='Task' \
+		   and child.__tablename__=='Note'\
+		   and key in ('notes', 'tasks'):
+			parent.__TASK__CHANGED_NOTES__ = True
+		elif parent.__tablename__=='Task':
+			print key
+			parent
+
+##		if child.__tablename__=='Note' and key=='notes':
+##			child.linked_entity_type = parent.__tablename__
+##		if child.__tablename__=='Note' and key=='tasks':
+##			child.step = parent.step
+
+##		elif parent.__tablename__=='Task' and child.__tablename__=='Note' \
+##		     and key=='tasks':
+##			parent.__TASK__CHANGED_NOTES__ = True
+
+
 
 ##		old_value_parent = [e for e in getattr(parent, back_populates)]
 ##		old_value_child = [e for e in getattr(child, key)]
@@ -553,7 +589,10 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		EventLog.session.add_all([event1, event2])
 		return child
 
-
+def set_count_notes(target):
+	import qshot.sql.maintenance as maintenance # avoid circular import
+	maintenance.task_set_note_count(tasks=[target], commit=False)
+	del(target.__TASK__CHANGED_NOTES__)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):

@@ -42,9 +42,11 @@ DOUBLE_TOOLBAR = False
 SQL3 = True#'jj' in __file__
 
 debug = {
+    'reload_paint_task':   False,
     'reload_projectpaths': False,
+    'reload_exploretab':   False,
     'reload_reader':       False,
-    'reload_menu':         IS_DEV,
+    'reload_menu':         False,
     'print_load_time':     False,
     'load_time_total':     False,
     'show_imseq_info_tooltip':  False,

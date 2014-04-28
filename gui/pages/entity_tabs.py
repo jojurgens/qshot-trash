@@ -131,20 +131,20 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		if page_type in ('Project', 'Asset', 'Shot', 'Task'):
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, globalGridConfig)
-			ADD_TAB(self.tabs['Explore'], 
+			ADD_TAB(self.tabs['Explore'],
 			        qicons.filetypes.folders.folder_grey.getQIcon(),
 			        "File Browser")
 
 		# todo: only import/load entity tabs when tab first shown
 		if page_type in ('Shot', 'Task'):
 			self.tabs['Version'] = VersionTab(self, self.config_page)
-			ADD_TAB(self.tabs['Version'], 
+			ADD_TAB(self.tabs['Version'],
 			        qicons.shotgun.Version.getQIcon(),
 			        "Versions")
 
 		elif page_type == 'Sequence':
 			self.tabs['Shot'] = ShotTab(self, self.config_page)
-			ADD_TAB(self.tabs['Shot'], 
+			ADD_TAB(self.tabs['Shot'],
 			        qicons.shotgun.Shot.getQIcon(),
 			        "Shots")
 
@@ -153,8 +153,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Assetfile'] = AssetfileTab(self,
 						                          self.config_page,
 						                          link_type=page_type)#, app_id, globalGridConfig)
-			ADD_TAB(self.tabs['Assetfile'], 
-			            qicons.icons.gallery_grey.getQIcon(), 
+			ADD_TAB(self.tabs['Assetfile'],
+			            qicons.icons.gallery_grey.getQIcon(),
 			            'Gallery')
 
 		if page_type == 'Project':
@@ -163,7 +163,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				ADD_TAB(self.tabs['User'], "Users")
 			except:
 				print 'PROJECT USERS NADA'
-				
+
 		# preselect tabs
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
@@ -206,31 +206,41 @@ class EntityTabWidget(TearOffableTabWidget):
 			return
 
 		self.setEnabled(True)
+		page_type = self.SUBTAB_ARGS['page_type']
+
+		def _load_assetfile():
+			self.__info('Assetfile.load start')
+			self.tabs['Assetfile'].load(data)
+			self.__info('Assetfile.load done - %s seconds'%round(time.time()-tm, 4))
+
+		def load_exploretab(page_type, dev=False):
+			self.__info('ExploreTab.load start')
+			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		tm = time.time()
-		if self.SUBTAB_ARGS['page_type']=='Project':
+		if page_type=='Project':
 			if visible_tab._widget_namex=='Explore':
-				self.__info('load explore start')
-				self.tabs['Explore'].content.set_shitfucker('Project', 'root', data)
-				self.__info('load explore done - %s seconds'%round(time.time()-tm, 4))
+				load_exploretab('Project')
 			elif visible_tab._widget_namex=='ProjectUsers':
-				self.__info('load project users start')
+				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
-				self.__info('load project users done - %s seconds'%round(time.time()-tm, 4))
+				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
 			else:
-				self.tabs['Assetfile'].load(data)
+				_load_assetfile()
 
 			return
 
-		elif self.SUBTAB_ARGS['page_type']=='Asset':
+		elif page_type=='Asset':
 			if visible_tab._widget_namex=='Explore':
-				self.tabs['Explore'].content.set_shitfucker('Asset', 'root', data)
+				load_exploretab('Asset')
 			else:
-				self.tabs['Assetfile'].load(data)
+				_load_assetfile()
 
 			return
 
-		elif self.SUBTAB_ARGS['page_type']=='Task':
+		elif page_type=='Task':
 			# just do this here for now, move to reader
 			# Tasks dont load shots by default, so get it now
 			if visible_tab._widget_namex=='Version':
@@ -252,33 +262,41 @@ class EntityTabWidget(TearOffableTabWidget):
 
 			elif visible_tab._widget_namex=='Explore':
 				import qshot.sql.model as m
-				if data[0]['shot_id']:
-					try:
-						shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
-					except:
-						# haha. this needs to be cleaned up big time
-						shot = m.Shot.query_include_retired().filter(m.Shot.id==data[0]['shot_id'])
-						if shot.all():
-							print 'RETIRED SHOT!'
-							return
+				if data[0]['link_type']=='Shot':
+					if data[0]['shot_id']:
+						try:
+							shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
+						except:
+							# haha. this needs to be cleaned up big time
+							shot = m.Shot.query_include_retired().filter(m.Shot.id==data[0]['shot_id'])
+							if shot.all():
+								print 'RETIRED SHOT!'
+								return
 
-					shotdata = shot.extract()
-				self.current_sequence  = shot['seqname']
-				self.tabs['Explore'].content.set_shitfucker('Shot', data[0]['step'], [shotdata],
-								                            projectname = shotdata['projectname'],
-								                            seqname     = shotdata['seqname'],
-								                            shotname    = shotdata['code'],
-								                            set_button = True)
+						shotdata = shot.extract()
+					self.current_sequence  = shot['seqname']
+					set_shitfucker('Shot', data[0]['step'], [shotdata],
+					               projectname = shotdata['projectname'],
+					               seqname     = shotdata['seqname'],
+					               shotname    = shotdata['code'],
+					               set_button = True)
+				elif data[0]['link_type']=='Asset':
+					if data[0]['asset_id']:
+						asset = m.Asset.find_one(m.Asset.id==data[0]['asset_id'])
+						assetdata = asset.extract()
+						if asset.path_root:
+							set_shitfucker('Asset', None, assetdata)
 
-		elif self.SUBTAB_ARGS['page_type']=='Sequence':
-			#self.tabs['Explore'].content.set_shitfucker('Asset', 'root', data)
+
+		elif page_type=='Sequence':
+			#set_shitfucker('Asset', 'root', data)
 			filters = {'conditions': {
 				'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
 			visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 
 		# temp page hack
-		elif self.SUBTAB_ARGS['page_type']=='Shot':
+		elif page_type=='Shot':
 			if projectname=='':
 				raise ValueError('projectname')
 
@@ -289,16 +307,16 @@ class EntityTabWidget(TearOffableTabWidget):
 					# seqname = seqname or self.current_sequence')
 					seqname = seqname or self.current_sequence
 					self.current_sequence = seqname
-					self.tabs['Explore'].content.set_shitfucker('Shot', what, data,
-										                        projectname=self.SUBTAB_ARGS['projectname'],
-										                        seqname=seqname)
+					set_shitfucker('Shot', what, data,
+					             projectname=self.SUBTAB_ARGS['projectname'],
+					             seqname=seqname)
 				else:
 					#print 'EntityTabWidget.load - useing shot.seqname'
 					self.current_sequence  = data[0]['seqname']
-					self.tabs['Explore'].content.set_shitfucker('Shot', what, data,
-										                        projectname = data[0]['projectname'],
-										                        seqname = data[0]['seqname'],
-										                        shotname = data[0]['code'])
+					set_shitfucker('Shot', what, data,
+					             projectname = data[0]['projectname'],
+					             seqname = data[0]['seqname'],
+					             shotname = data[0]['code'])
 			else:
 				#filters = ['id', 'is', [d['id'] for d in data]]
 				# VERSION TAB REFACTOR THIS, MAN!

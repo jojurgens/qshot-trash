@@ -25,23 +25,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.page_mixins.PlaybackMixin):
 	page_type = 'Shot'
 
-	_classes = qshot.gui.pages.page_mixins.SeqShotPage_Base._classes.copy()
-	_classes.update({
-	    'GridContextMenu': shot_menu.GridContextMenu, # dont need this, use get_module
-	    'ViewContextMenu_module': shot_menu
-	})
-	_config_page_specific = {
-	    'viewLayout_box': True,
-	    'viewLayout_card': True,
-	    'has_toolbar': True,
-	    'has_sidebar': True,
-	    'has_details': False,
-	    'has_subtabs': True,
-	    'thumbnailRatio': 1.77777777,
+	_config_overrides = {
 	    'classes': {
-	        'contextMenu': shot_menu.GridContextMenu # dont need this, use get_module
+	        'GridContextMenuX': shot_menu.ViewContextMenu,
+	        'GridContextMenuX_module': shot_menu
+	    },
+	    'config': {
+	        'viewLayout_box': True,
+	        'viewLayout_card': True,
+	        'has_toolbar': True,
+	        'has_sidebar': True,
+	        'has_details': False,
+	        'has_subtabs': True,
+	        'grid_enableDrag': True,
+	        'grid_enableDrop': 'FUCK NO',
+	        'thumbnailRatio': 1.77777777,
+	        'config overrides hello': __file__,
 	    }
 	}
+
 	__debug = register_logger(_LOGNAME+'Page').debug
 	__critical = register_logger(_LOGNAME+'Page').critical
 	__signal = register_logger(_LOGNAME+'Page.signals').warn

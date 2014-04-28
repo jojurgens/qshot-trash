@@ -52,17 +52,17 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.mainLayout.insertWidget(0, self.accordion_widget)
 
-		if CONFIG.SIDEBAR_DARK and QtGui.QApplication.instance().dark:
-			import qshot.qgrid._dependencies.darkscheme as scheme
-			palette = self.palette()
-			sidebar_color = QtGui.QColor(*scheme.SIDEBAR)
-			box_color = QtGui.QColor(*scheme.SIDEBAR_BOX_CONTENT)
-
-			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, sidebar_color)
-			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, sidebar_color)
-			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, box_color)
-			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, box_color)
-			self.frame.setPalette(palette)
+##		if CONFIG.SIDEBAR_DARK and QtGui.QApplication.instance().dark:
+##			import qshot.qgrid._dependencies.darkscheme as scheme
+##			palette = self.palette()
+##			sidebar_color = QtGui.QColor(*scheme.SIDEBAR)
+##			box_color = QtGui.QColor(*scheme.SIDEBAR_BOX_CONTENT)
+##
+##			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, sidebar_color)
+##			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, sidebar_color)
+##			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, box_color)
+##			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, box_color)
+##			self.frame.setPalette(palette)
 
 		self.add_items()
 
@@ -101,13 +101,14 @@ class SideBar(stateful.StatefulScrollArea):
 class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, entity_type, projectname, **kwargs):
+	def __init__(self, parent, entity_type, projectname, what='', **kwargs):
 		super(Box, self).__init__(parent)
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
 		self._projectname = projectname
 		self._entity_type = entity_type
 		self._kwargs = kwargs
+		self._what = what
 		self.build()
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
@@ -255,10 +256,14 @@ class FilterBox(Box):
 	sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	sig_filterbox_filters_changed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, values, height=None):
+	def __init__(self, parent, what, values=None, height=None, show_count=False):
 		#self._column = column
+		assert isinstance(what, basestring)
 		self.DATA = self.__dict__
 		self.values = values
+		self.dirty = False
+		self.what = what
+		self.show_count = show_count
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []
@@ -267,24 +272,149 @@ class FilterBox(Box):
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
 
+		try:
+			self.listWidget.signal_selection_changed.connect(self._set_dirty)
+		except:
+			print 'LALALALALALALALAL'
+
+	def _set_dirty(self):
+		self.dirty = len(self.listWidget.selectedItems())>0
+
+
 	def build(self):
 		super(FilterBox, self).build()
 		_fromUtf8 = str
 		#self.grid = FAEN_I_HELVETE(self.values)
-		self.listWidget = ListWidget(self, self.values)
+		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selection_changed.connect(
 		    lambda: self.sig_filterbox_filters_changed.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
+	def load(self, values):
+		self.listWidget.load(values)
+
+
+
+class FilterBox2(FilterBox):
+	sig_filterbox_clear_selection = QtCore.pyqtSignal()
+	sig_filterbox_filters_changed = QtCore.pyqtSignal()
+
+##	def __init__(self, parent, what, values=None, height=None, show_count=False):
+##		#self._column = column
+##		assert isinstance(what, basestring)
+##		self.DATA = self.__dict__
+##		self.values = values
+##		self.dirty = False
+##		self.what = what
+##		self.show_count = show_count
+##		#self.content = self
+##		#self.checkboxes = {}
+##		#self.all_shit = []
+##		super(FilterBox, self).__init__(parent, '', '')
+##		if height:
+##			self.setMinimumHeight(height)
+##			self.setMaximumHeight(height)
+##
+##		self.listWidget.signal_selection_changed.connect(self._set_dirty)
+
+	def _set_dirty(self):
+		self.dirty = len(self.listWidget.selectedItems())>0
+
+
+	def build(self):
+
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		#self.mainLayout.setSpacing(0)
+		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
+
+		#super(FilterBox, self).build()
+		#_fromUtf8 = str
+		#self.grid = FAEN_I_HELVETE(self.values)
+
+		from qshot.qgrid.controller import Controller
+##		ICON = r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\entities\project\page\project_type\commercial.png"
+##		DATA = [{'icon': ICON, 'code':'layout','name':'Layout', 'count':7},
+##		        {'icon': ICON, 'code':'block', 'name':'Block', 'count':12},
+##		        {'icon': ICON, 'code':'anim', 'name':'Anim', 'count':23},
+##		        {'icon': ICON, 'code':'light', 'name':'Light', 'count':232},
+##		        {'icon': ICON, 'code':'render', 'name':'Render', 'count':23},
+##		        {'icon': ICON, 'code':'vfx', 'name':'Vfx', 'count':18},
+##		        {'icon': ICON, 'code':'comp', 'name':'Comp', 'count':21}]
+
+		COLUMNS = [{
+		        'code': 'icon',
+		        'name': 'icon',
+		        'niceName': 'Icon',
+		        'datatype': 'icon',
+		        'editable': False,
+		        'width': 20
+		    },{
+		        'code': 'code',
+		        'name': 'code',
+		        'niceName': 'Step',
+		        'datatype': 'str',
+		        'editable': False,
+		        'width': 80,
+		        'hidden': True
+		    },{
+		        'code': 'name',
+		        'name': 'name',
+		        'niceName': 'Name',
+		        'datatype': 'str',
+		        'editable': False,
+		        'width': 100
+		    },{
+		        'code': 'weight',
+		        'name': 'weight',
+		        'niceName': 'weight',
+		        'datatype': 'int',
+		        'editable': False,
+		        'width': 22,
+		        'hidden': True
+		    },{
+		        'code': 'count',
+		        'name': 'count',
+		        'niceName': 'Count',
+		        'datatype': 'int',
+		        'editable': False,
+		        'width': 22
+		    }]
+
+		self.grid = Controller(
+		    name = 'asdfasf',
+		    app_id = ['asdfasd', 'asdfasdf'],
+		    #data = DATA,
+		    #sortBy = 'weight',
+		    globalGridConfig = {
+		        'showGridLines': False,
+		        'hoverCells': True
+		        },
+		    columnConfig = COLUMNS)
+		#self.grid.updateView(DATA)
+		self.grid.VIEW.header().hide()
+
+##		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
+##		self.listWidget.signal_selection_changed.connect(
+##		    lambda: self.sig_filterbox_filters_changed.emit())
+
+		self.mainLayout.addWidget(self.grid.VIEW)
+		self.mainLayout.setContentsMargins(5,15,5,5)
+
+	def load(self, values):
+		self.listWidget.load(values)
+
 
 class ListWidget(QtGui.QListWidget):
 	"""This class is just total shit"""
-	signal_selection_changed = QtCore.pyqtSignal()
+	signal_selection_changed = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent, values):
+	def __init__(self, parent, what, values, show_count=False):
 		super(ListWidget, self).__init__(parent)
+		assert isinstance(what, basestring)
+		self.DICT = self.__dict__
+		self.what = what
 		self.scrollBarWidgets
 		self.setMovement(QtGui.QListWidget.Static);
 		self.setResizeMode(QtGui.QListWidget.Adjust);
@@ -302,11 +432,18 @@ class ListWidget(QtGui.QListWidget):
 		colorScheme = qshot.qt.darkscheme.DarkScheme()
 		colorScheme.applyViewScheme(self)
 
+		self.load(values)
+
 
 ##		self.itemClicked.connect(self.fuckYOU)
 ##		self.clicked.connect(self.fuckYOU)
 
 
+	def load(self, values):
+		self.clear()
+		self.values = values
+		if not values:
+			return
 		for name, iconpath in values:
 			item = QtGui.QListWidgetItem(self)
 			item.setText(name)
@@ -333,7 +470,7 @@ class ListWidget(QtGui.QListWidget):
 				print 'PYSIDE WARNING: Shift selection disabled' # may cause crash
 			else:
 				self.model().layoutChanged.emit()
-				self.signal_selection_changed.emit()
+				self.signal_selection_changed.emit(self.what)
 			return
 		else:
 			if self.BLOCK_YOU_FUCKER:
@@ -370,7 +507,7 @@ class ListWidget(QtGui.QListWidget):
 ##			self.setSelection(selected_indexes[0])
 ##
 ##		#if len(deselected
-		self.signal_selection_changed.emit()
+		self.signal_selection_changed.emit(self.what)
 
 	def selectByValue(self, column, values):
 		indexes = []
@@ -393,7 +530,7 @@ def _demo(sidebar_class, **kwargs):
 		_app_id = ('x', 'y')
 		def __init__(self, parent=None):
 			super(Demo, self).__init__(parent)
-			self.resize(250, 900)
+			self.resize(260, 900)
 
 		def setupUi(self, parent):
 			widget = QtGui.QWidget()
@@ -403,6 +540,8 @@ def _demo(sidebar_class, **kwargs):
 			                                     'test', 'name':'kkdkdk',
 			                                     'page_type':'dkdkdkd'})
 			widget.setLayout(self.sidebar.mainLayout)
+			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton('lalalal'))
+			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton('boller og brus'))
 
 		def sequence_selected(self, selected):
 			print map(str, selected)

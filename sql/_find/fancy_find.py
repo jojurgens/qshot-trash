@@ -28,14 +28,16 @@ def do_condition(E, condition):
 #			print 'a1'
 			#if len(yet_anothers[0])==1:
 			thing = yet_anothers[0]
-			text = sqh.format_query(E._query_include_retired().filter(thing)).split('WHERE')[1].replace('\n',' ').replace('\t',' ')
+#			text = sqh.format_query(E._query_include_retired().filter(thing))
 		else:
 			and_or = (or_, and_)[condition['operator']=='and']
 			thing  = and_or(*yet_anothers)
-#			print 'a2', and_or
-			text = sqh.format_query(E._query_include_retired().filter(*thing)).split('WHERE')[1].replace('\n',' ').replace('\t',' ')
-
-		print text
+###			print 'a2', and_or
+##			text = sqh.format_query(E._query_include_retired().filter(*thing))
+##		if 'WHERE' in text:
+##			text = text.split('WHERE')[1].replace('\n',' ').replace('\t',' ')
+##
+##		#print text
 		return thing
 	else:
 		KLAUS_KNEGG = None
@@ -77,10 +79,10 @@ def fancy_find(entity_class, filters):
 	return entity_class._query_include_retired().filter(ffilters)
 
 if __name__=='__main__':
-	import qshot.sql.session 
+	import qshot.sql.session
 	import qshot.sql.model as m
 	"""
-	filters = do_condition(m.Task, {'conditions': [{'conditions': 
+	filters = do_condition(m.Task, {'conditions': [{'conditions':
 	                                                [['status', 'is', [{'entity_type': 'Status', 'code'='cmpt', 'id': 10}]],
                                                     ['step', 'is', 'light'],
                                                     ['projectname', 'is', 'big_buck_bunny'],
@@ -96,7 +98,7 @@ if __name__=='__main__':
 	#query = m.Task._query_include_retired().filter(filters)#.all()
 	#sqh.print_query(query)
 	S, T = m.Shot, m.Task
-	
+
 	"""
 	>>> from sqlalchemy.orm import aliased
 	>>> adalias1 = aliased(Address)
@@ -107,32 +109,32 @@ if __name__=='__main__':
 	...     join(adalias2, User.addresses).\
 	...     filter(adalias1.email_address=='jack@google.com').\
 	...     filter(adalias2.email_address=='j25@yahoo.com'):
-	...     print username, email1, email2      
+	...     print username, email1, email2
 	jack jack@google.com j25@yahoo.com
 	"""
 	from sqlalchemy.orm import aliased
 	Task2 = aliased(m.Task)
 	query = m.Shot().query().filter(S.projectname=='big_buck_bunny')
-		
+
 	A =  aliased(m.Task)
 	query = query.join(A, S.tasks).filter(A.step=='anim', A.status=='fin')
-	
+
 	A =  aliased(m.Task)
 	query = query.join(A, S.tasks).filter(A.step=='comp', A.status=='rdy')
-	
+
 	query = query.join(m.User, A.users).filter(m.User.shortname=='Rasmus')
-	
+
 	sqh.print_query(query)
 	result = query.all() # 9.7, 8, 9
 	for r in  result:
-		print '\t', r.ID 
-		
+		print '\t', r.ID
 
-		
+
+
 	#.join(Task1, S.tasks).filter(Task1.status=='cmpt', Task1.step=='light')\
 	#.join(Task2, S.tasks).filter(Task2.status=='ip', Task2.step=='comp')
 	result = query.all()
-	
+
 	sqh.print_query(query)
 
 	task_query = m.Task.query(T.id).filter(m.or_(
@@ -144,17 +146,17 @@ if __name__=='__main__':
 	Document.tags.any(Tag.id.in_([t.id for t in tag_list])).
 
 	A join could be more performant, which would be:
-	
+
 	query.join(Document.tags).filter(Tag.id.in_([t.id for t in tag_list]))
 	'''
 	# more readable
 	joined_query = query.filter(m.Shot.tasks.any(T.id.in_([t.id for t in tasks])))
 	sqh.print_query(joined_query)
 	aaa = joined_query.all()
-	    
+
 	#shotquery = m.Shot.query().filter(m.Shot.projectname=='big_buck_bunny').
-	
+
 	#task_query = m.Task.query().filter(m.Task.status=='fin',
 	#sqh.print_query(query)
-	
+
 	123

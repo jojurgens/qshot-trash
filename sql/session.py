@@ -14,6 +14,11 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 '''
+This Session's transaction has been rolled back due to a previous exception
+during flush. To begin a new transaction with this Session, first issue
+Session.rollback(). Original exception was: (OperationalError) (1205, 'Lock
+wait timeout exceeded; try restarting transaction'
+
 sqlalchemy.exc.InvalidRequestError: This Session's transaction has been
 rolled back due to a previous exception during flush. To begin a new
 transaction with this Session, first issue Session.rollback(). Original

@@ -2,6 +2,7 @@
 
 import time
 import datetime as dt
+import qshot
 from qshot.sql import whore
 from qshot.config import ArgumentError
 import qshot.lib.helpers as h
@@ -12,13 +13,14 @@ import qshot.sql.helpers as sqh
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
-version = float(sq.__version__[2:])
-if version < 7.5:
-	raise ImportError(('SqlAlchemy must be version 0.7.5 or higher. '
-	                   'Current versions is '+sq.__version__))
-if version < 7.9:
-	print (('Warning: Only SqlAlchemy 0.7.9 is supported; '
-	        'using ' + sq.__version__))
+if sq.__version__.startswith('0.7'):
+	version = float(sq.__version__[2:])
+	if version < 7.5:
+		raise ImportError(('SqlAlchemy must be version 0.7.5 or higher. '
+			               'Current versions is '+sq.__version__))
+	if version < 7.9:
+		print (('Warning: Only SqlAlchemy 0.7.9 is supported; '
+			    'using ' + sq.__version__))
 
 
 DeclarativeBase = sq.declarative_base()
@@ -120,6 +122,8 @@ class Base(object):
 			else:
 				setattr(self, k, v)
 
+		# auto set auditing columns
+		# maybe move this to insert event?
 		if 'created_at' not in kwargs:
 			self.created_at = dt.datetime.now()
 
@@ -128,8 +132,7 @@ class Base(object):
 			self.retired = 0
 		#if 'created_by' not in kwargs:
 		if 'created_by_str' in columns and 'created_by_str' not in kwargs:
-			import os
-			self.created_by_str = os.getenv('USERNAME', os.getenv('USER'))
+			self.created_by_str = qshot.LoggedInUser.name
 
 	def _set_joined_attr(self, key, value):
 		columns = self.__table__.columns._data
@@ -147,6 +150,24 @@ class Base(object):
 		else:
 			self.__dict__[key] = value
 
+			"""	def __setattr__(self, key, value):
+					if key not in ('_sa_instance_state','DATA','ID',
+								   '_thumbnail_decoded') \
+					   and key not in self.__dict__:
+						print "Unknown attribute '%s' on %s" % (key, self.__tablename__)
+					super(Base, self).__setattr__(key, value)
+			"""
+
+			##	def __setattr__(self, key, value):
+			##		if key not in ('_sa_instance_state','DATA','ID', '_thumbnail_decoded'):
+			##			super(Base, self).__setattr__(key, value)
+			##			#self.__dict__[key] = value
+			##		elif key in self.__dict__:
+			##			#self.__dict__[key] = value
+			##			super(Base, self).__setattr__(key, value)
+			##		else:
+			##			print "Unknown attribute '%s' on %s" % (key, self.__tablename__)
+			##			#self.__dict__[key] = value
 
 	def __getitem__(self, key):
 		#try:
@@ -238,6 +259,17 @@ class Base(object):
 					data[k] = self.__dict__[k]
 		del(keys, k)
 
+		if '_thumbnail' in data:
+			data['thumbnail'] = self.thumbnail
+			del(data['_thumbnail'])
+
+		if '_note_count' in data:
+			if data['_note_count']:
+				data['note_count'] = eval(data['_note_count'])
+			else:
+				data['note_count'] = {}
+			del(data['_note_count'])
+
 		if data.get('project_id') and self.__tablename__!='Project':
 			data['project'] = self.project.extract()
 			return data
@@ -284,34 +316,43 @@ class Base(object):
 		'''Shortcut to session.commit'''
 		cls.session.commit()
 
+	def add_to_session(self):
+		self.session.add(self)
+
 
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query. Use linked_entity.query().filter()")
+		# this is just a shitload of trouble. Should be argument to query
 		if args:
-			query = cls.session.query(*args, **kwargs)
-		else:
-			query = cls.session.query(cls)
+			args
+		if kwargs:
+			kwargs
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+		#if args:
+		query = cls.query(retired=True, *args, **kwargs)
+		#else:
+		#	query = cls.query(retired=True)
 		return query
 	_query_include_retired = query_include_retired
 
-	
+
 	@classmethod
 	def query(cls, *args, **kwargs):
+		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
 		if cls._SESSION and kwargs.get('precommit') is not False:
 			"""
-			By default, SqlAlchemy keeps previously fetched records in memory 
-			and reuses them whenever they're accessed later. Unfortunately, this 
-			means that we may not get the latest data from the database, if other 
-			users have made changes to those records. Use session.commit() - 
-			OR IS IT flush()? - before fetching data where you must be certain 
+			By default, SqlAlchemy keeps previously fetched records in memory
+			and reuses them whenever they're accessed later. Unfortunately, this
+			means that we may not get the latest data from the database, if other
+			users have made changes to those records. Use session.commit() -
+			OR IS IT flush()? - before fetching data where you must be certain
 			that you have the latest version of each record.
-			
+
 			This isn't on by default, as there are a lot of situation where auto
-			commiotting will result in hundreds or thousands of database queries 
+			committing will result in hundreds or thousands of database queries
 			being issued when looping through a previously fetched result set.
-			
+
 			MAYBE THIS ISNT TRUE?
 			"""
 			tm = time.time()
@@ -319,13 +360,19 @@ class Base(object):
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
 
-		query = cls._query_include_retired(*args)
-		query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
-		
+		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+
+		# create the query
+		query = cls.session.query(cls, *args)
+
+		if not kwargs.get('retired') is True:
+			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
+
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			if wrong in kwargs:
 				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
-			
 
 		for what, function in (('joinedload', sq.orm.joinedload),
 		                       ('lazyload', sq.orm.lazyload)):
@@ -373,8 +420,8 @@ class Base(object):
 
 
 	@classmethod
-	def find_one(cls, *filters):
-		return cls.query().filter(*filters).one()
+	def find_one(cls, *filters, **kwargs):
+		return cls.query_include_retired(**kwargs).filter(*filters).one()
 
 
 	@classmethod
@@ -449,7 +496,6 @@ class Base(object):
 
 ##	@classmethod
 ##	def print_query(class_, query):
-##		if 'jo' in os.getenv('USERNAME'):
 ##			try:
 ##				print_query(query)
 ##				return True
@@ -483,7 +529,7 @@ class EntityBase(Base):
 					raise TypeError("'project' must be instance of Project")
 				self.project = project
 			else:
-				raise ValueError('FUCK YOU WHORE this table doesnt have project fucker')
+				raise ValueError('%s has no relations to Project' % self.__tablename__)
 
 		#self._vissvass = {'columns':{}, 'unknown':{}, 'related': {}}
 
@@ -501,14 +547,14 @@ class EntityBase(Base):
 
 	def __repr__(self):
 		if hasattr(self, 'name') and self.name:
-			return "%s(code='%s', id=%s, sg=%s)" \
-			       % (self.__class__.__name__, self.name, self.id, self.sg)
+			return "%s(name='%s', code='%s', id=%s)" \
+			       % (self.__class__.__name__, self.name, self.code, self.id)
 		elif self.code:
-			return u"%s(code='%s', id=%s, sg=%s)"\
-				   % (self.__class__.__name__, self.code, self.id, self.sg)
+			return u"%s(code='%s', id=%s)"\
+				   % (self.__class__.__name__, self.code, self.id)
 		else:
-			return "%s(code=None, id=%s, sg=%s)" \
-			       % (self.__class__.__name__, self.id, self.sg)
+			return "%s(code=None, id=%s)" \
+			       % (self.__class__.__name__, self.id)
 
 	__str__ = __repr__
 
@@ -518,6 +564,33 @@ class EntityBase(Base):
 			self.ID['code'] = self.code
 		elif 'name' in self.columns():
 			self.ID['name'] = self.name
+
+	@property
+	def thumbnail(self):
+		import datetime
+		from qshot import Path # CLEN THIS!
+		if not hasattr(self, '_thumbnail_decoded'):
+			if not self._thumbnail:
+				self._thumbnail_decoded = None
+			else:
+				data = eval(self._thumbnail)
+				if ',' in data['thumbnail_sizes']:
+					data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+				data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+						                  for k,v in data.items() if k.startswith('filmstrip_'))
+				data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+						                  for k,v in data.items() if k.startswith('thumbnail_'))
+				self._thumbnail_decoded = data
+
+		return self._thumbnail_decoded
+##				thumbnail =
+##							value['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##			                          for k,v in value.items() if k.startswith('filmstrip_'))
+##			value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##			                          for k,v in value.items() if k.startswith('thumbnail_'))
+
+
 
 
 class ProjectLink_mixin(object):
@@ -578,8 +651,3 @@ class ProjectLink_mixin(object):
 ##	def _validate_project(self, key, value):
 ##		self.projectname = value and value.code or None
 ##		return value
-
-
-
-
-

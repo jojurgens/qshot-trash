@@ -16,8 +16,11 @@ from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
+if CONFIG.debug['reload_menu']:
+	reload(qshot.gui.menus)
 
-class GridContextMenu(qshot.gui.menus.ViewContextMenu):
+
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	play = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
 	export = QtCore.pyqtSignal()
@@ -25,9 +28,9 @@ class GridContextMenu(qshot.gui.menus.ViewContextMenu):
 	send_mail = QtCore.pyqtSignal(unicode)
 	show_panel = QtCore.pyqtSignal(unicode)
 	switch_to = QtCore.pyqtSignal(unicode)
-	
 
-	__logname = 'qgui.menus.GridContextMenu'
+
+	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
@@ -53,58 +56,58 @@ class GridContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def add_items(self):
-		self.__debug('')		
+		self.__debug('')
 		self.setup_rv_actions()
-		
+
 		if self.first['columnConfig'].code=='version_latest':
 			self.addSeparator()
 			self.setup_version_actions()
 			self.addSeparator()
-			
+
 		self.setup_path_actions()
-			
-			
+
+
 	def setup_version_actions(self):
 		versions = [row['sourcedata']['version_latest'] \
 		            for row in self.selected if row['sourcedata']['version_latest']]
-		
+
 		def open_version_folders(versions):
 			if len(versions)>5:
-				self.signal_show_message.emit('warn', 'Too many folders selected', 
+				self.signal_show_message.emit('warn', 'Too many folders selected',
 				                              'Can\'t open more than 5 folders at a time')
-				versions = versions[:4]				
-			
+				versions = versions[:4]
+
 			for version in versions:
 				pth = Path(version['path_root'],
 					       version['path_base']).parent
 				if pth.exists():
 					pth.startfile()
-					
+
 		def scan_versions():
 			projects = [row['sourcedata']['project']['code'] for row in self.selected]
 			shotnames = [row['sourcedata']['code'] for row in self.selected]
-			
-			pyfile = r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\entities\version\scan_kongsberg.py"
+
+			pyfile = r"S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qshot\qshot_2_0\qshot\entities\version\scan_kongsberg.py"
 			command = '"'+pyfile+'" %s light,comp %s' % (','.join(projects), ','.join(shotnames))
-			bat = Path().tempfile(suffix='.bat').write(command) 
+			bat = Path().tempfile(suffix='.bat').write(command)
 			bat.startfile()
-				
+
 		self.makeAction('Open Version Folder',
 		                lambda: open_version_folders(versions),
 	                    qicons.filetype_folder_open,
 		                enabled=len(versions))
-				
+
 		self.makeAction('Search for new versions',
 		                scan_versions,
 	                    qicons.actions.search)
-		
-		
+
+
 
 
 	def setup_path_actions(self):
 		self.__debug('')
 		import qshot.projectpaths.projectpaths as prp
-		if CONFIG.reload_scripts: 
+		if CONFIG.reload_scripts:
 			reload(prp) #r
 		#reload(prp)
 
@@ -145,10 +148,10 @@ class GridContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		ff = self.make_folder_action3
 		d = self.first['sourcedata']
-		
+
 		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
 		ff(self, 'Open Main Shot Folder', shotfolder, enabled = Path(shotfolder).exists())
-		
+
 		folders_submenu = QtGui.QMenu(self)
 		folders_submenu.setTitle('Folders')
 		folders_submenu.setIcon(qicons.filetype_folder_open.getQIcon())

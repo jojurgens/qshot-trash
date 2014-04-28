@@ -55,6 +55,8 @@ class Column(DictMixin):
 		else:
 			self.name = self.code
 
+		self.niceName = kwargs.get('nicename', kwargs.get('niceName', self._get_nicename(self.code)))
+
 
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])

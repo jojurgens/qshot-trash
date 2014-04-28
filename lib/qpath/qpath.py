@@ -129,7 +129,7 @@ class PathStr(_base):
 				args[i] = unicode(arg)
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
-			elif not isinstance(arg, (str, unicode, int, long, float)):
+			elif not isinstance(arg, (basestring, int, long, float)):
 				m = "Arguments must be str, unicode, int, long, or %s"
 				raise TypeError(m % class_.__name__)
 			elif isinstance(arg, (int, long, float)):
@@ -1837,7 +1837,8 @@ class ReadWrite(object):
 		finally:
 			f.close()
 
-	def read(self, encoding='utf-8', errors='strict', pickle=False):
+	def read(self, encoding='utf-8', errors='strict', secondary_encoding='iso-8859-1',
+	         pickle=False, clean_linebreaks=False):
 		'''
 		Read file contents and return as unicode.
 
@@ -1846,12 +1847,17 @@ class ReadWrite(object):
 
 		:param str encoding:
 		  The Unicode encoding (or character set) of the file. If ``None``, the
-		  contents are returned as an 8-bit ``str``.
+		  contents are returned as an 8-bit ``str``. Default is *utf-8*.
+		:param str secondary_encoding:
+		  Alternate encoding to use if selected ``encoding`` fails.
+		  Default is *iso-8859-1* (for reading Scandinavian charaters).
 		:param str errors:
 		  How to handle Unicode errors. See ``help(str.decode)`` for details.
 		  Options are ``strict``, ``warn``, or ``ignore``; default is 'strict'
 		:param bool pickle:
 		  Read the file with cpickle
+		:param bool clean_linebreaks:
+		  Replace all *\r* line breaks with *\n*
 		'''
 		if pickle:
 			import cPickle
@@ -1881,9 +1887,18 @@ class ReadWrite(object):
 			# doesn't support 'U' mode, even in Python 2.3.)
 			try:
 				t = f.read()
-			finally:
+			except Exception as err:
 				f.close()
-			# todo: how muc slower is replacing linebreaks on huge files?
+				if secondary_encoding:
+					f = codecs.open(self, 'r', secondary_encoding, errors)
+					try:
+						t = f.read()
+					except Exception as err:
+						f.close()
+						raise(err)
+			f.close()
+
+			# todo: how much slower is replacing linebreaks on huge files?
 			return (t.replace(u'\r\n', u'\n')
 				    .replace(u'\r\x85', u'\n')
 				    .replace(u'\r', u'\n')

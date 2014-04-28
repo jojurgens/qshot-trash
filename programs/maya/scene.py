@@ -209,10 +209,10 @@ class MayaScene(Path):
 		'''Returns cameras in scene by reading Maya Ascii file as text.
 		Can be run from outside Maya.'''
 		return readCameras(self)
-	
+
 	def getFileInfo(self):
 		return FileInfoRead(self)
-	
+
 	def getShots(self):
 		return readShots(self)
 
@@ -583,7 +583,7 @@ def readShots(self):
 				if shotNode in shots:
 					shots[shotNode]['_sequencer'] = sequencer
 
-				
+
 	return sorted(shots.values(), key=lambda x: x['startFrame'])
 
 
@@ -620,6 +620,24 @@ def savePrompt():#checkNeedSaving=True, checkIsEmpty=True):
 				# user probably cancelled saving new file
 				return 0
 			return 1
+
+
+
+def get_svn_revision():
+	try:
+		scene = p.sceneName()
+		revision = p.mel.system("svn info \"%s\"" % scene)
+		if 'Not a versioned' in revision:
+			return ' - svn: none'
+
+		if 'Revision: ' in revision:
+			revision = revision.split('Revision: ')[-1].split('\r')[0]
+
+		if all([x.isdigit() for x in revision]):
+			return int(revision)
+		return -1
+	except:
+		return -666
 
 if __name__=='__main__':
 	mf = MayaScene(r"N:\pelle2\footage\q053.0\anim\q053.0_anim.ma")

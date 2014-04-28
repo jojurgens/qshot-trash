@@ -1,15 +1,32 @@
 import qshot.config as CONFIG
 import qshot.projectpaths
-	
+
 if 1:
 	def set_shitfucker(self, entity_type, what, data, **kwargs):
+		if entity_type=='Asset':
+			if what in ('',None,'root'):
+				what = self.toolbar.buttonGroup.checkedAction()
+				if what:
+					what = what.text().lower()
+				else:
+					what = 'asset'
+			dev = self.toolbar.dev_checkBox.isChecked()
+			print 'FOKK', what
+			if what=='assetdir':
+				what = 'asset'
+
 		if data:
-			# CLEAN UP THIS: toolbar cant know what data is loaded, but eeds to call set_shitfucker
+			# CLEAN UP THIS: toolbar cant know what data is loaded, but needs to call set_shitfucker
 			self.entities = data
 		else:
 			data = self.entities
 
+		if data and not isinstance(data, (list, tuple)):
+			data = [data]
+
 		if not data or len(data)>1:
+			# why the hell do we call with LIST of selected shots?
+			# aw yeah, cause we still want sequence
 			if entity_type=='Shot':
 				set_shot(self, what, data, **kwargs)
 				self.spacer.hide()
@@ -21,7 +38,7 @@ if 1:
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
-			set_thing = set_asset(self, what, data)
+			set_thing = set_asset(self, what, dev, data)
 		elif entity_type=='Shot':
 			set_thing = set_shot(self, what, data, **kwargs)
 
@@ -44,25 +61,41 @@ if 1:
 		return (False, True)[set_dir]
 
 
-	def set_asset(self, what, data):
-		what = what or 'root'
-		if not data[0]['path_root']:
-			self.show_message('Project root folder not defined', timeout=2000)
-			self.treewidget.hide()
-			self.spacer.show()
-			return		
+	def set_asset(self, what, dev, data):
+		d = data[0]
+		if d['project']['code']!='knutsen':
+			return self.chdir(d['path_root'])
+		root = '%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
 
-		if CONFIG.debug['reload_projectpaths']:
-			print 'reload(qshot.gui.explorer_widget_scratch)'
-			reload(qshot.projectpaths)
-	
-		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
-		set_dir = self.chdir(data[0]['path_root'])
-		return (False, True)[set_dir]
+		dev = ['','/dev'][dev]
+
+		if d['project']['code']!='knutsen' or what in ('asset', 'design','outpuit'):
+			dev = ''
+
+		if what in ('asset','root'):
+			return self.chdir(root)
+		else:
+			return self.chdir(root+'/'+what+dev)
+
+##		what = what or 'root'
+##		if not data[0]['path_root']:
+##			#if data['project']
+##			self.show_message('Project root folder not defined', timeout=2000)
+##			self.treewidget.hide()
+##			self.spacer.show()
+##			return
+##
+##		if CONFIG.debug['reload_projectpaths']:
+##			print 'reload(qshot.gui.explorer_widget_scratch)'
+##			reload(qshot.projectpaths)
+##
+##		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
+##		set_dir = self.chdir(data[0]['path_root'])
+##		return (False, True)[set_dir]
 
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
-	             projectpaths=None, change_shot=True):
+	             projectpaths=None, change_shot=True, step=''):
 
 		import time
 		TM = tm = time.time()
@@ -77,8 +110,10 @@ if 1:
 		self.projectname = projectname or self.projectname
 		self.seqname     = seqname     or self.seqname
 		self.shotname    = shotname    or self.shotname
-
-		if change_shot:
+		wwhat = what
+		if self.toolbar.SUBTAB_ARGS['page_type']=='Task':
+			what = 'animdir'
+		elif change_shot:
 			if not shotname:
 				if seqname:
 					# too much trouble for now: maintain anim as selection when selecting new seq
@@ -102,7 +137,8 @@ if 1:
 						what = 'seqdir'
 				else:
 					raise ValueError('what')
-			self.toolbar.buttons[what].setChecked(True)
+			setCheckState(self.toolbar, self.toolbar.buttons[what], True)
+
 		else:
 			self.what = what
 
@@ -132,8 +168,8 @@ if 1:
 		elif not same or not self.projectpaths:
 			# todo: need access to sequence? seqdir
 			args = {
-			    'projectname': projectname, 
-			    'seqname': seqname, 
+			    'projectname': projectname,
+			    'seqname': seqname,
 			    'shotname': shotname,
 			    'projectdir': data[0]['project']['path_root'],
 			    'shotdir': data[0]['path_root']
@@ -196,3 +232,53 @@ if 1:
 
 		#self.show_message('%s/%s' % (what, self.what))
 		return True
+
+
+def set_button_visibility(self, entity_type, what):
+	if entity_type=='Shot' and self.SUBTAB_ARGS['page_type']=='Task':
+		for k, thing in self.buttons.items():
+			thing.setVisible(False)
+	else:
+		for k, thing in self.buttons.items():
+			thing.setVisible(thing.entity_type==entity_type)
+
+	if entity_type == 'Asset':
+		self.dev_checkBox.setEnabled(True)
+		self.dev_checkBox.setText('dev')
+		self.dev_checkBox.setMaximumHeight(22)
+		self.dev_checkBox.setMaximumWidth(222)
+	else:
+		self.dev_checkBox.setEnabled(False)
+		self.dev_checkBox.setText('')
+		self.dev_checkBox.setMaximumHeight(1)
+		self.dev_checkBox.setMaximumWidth(1)
+
+	select = self.selected_buttons[entity_type]
+	setCheckState(self, self.buttons2[entity_type][select], True)
+
+##	checked_button = self.buttons2[entity_type][select]
+##	checked_button
+##
+##
+##	#button_checked = any([x.isChecked() for x in self.buttons2[entity_type].values()])
+##	#if not checked_button.isChecked():
+##
+##
+##
+##	print entity_type, self.dev_checkBox, self.dev_checkBox.isVisible()
+
+
+def setCheckState(self, checked_button, True):
+	# set check state on all buttons (we have buttons for all entity_types, with
+	# the ones for the active type currently visible, so we need to make sure
+	# that none of the none-visible ones is selected)
+	self
+	for butt in self.buttons.values():
+		if butt is not checked_button:
+			butt.blockSignals(True)
+			butt.setChecked(False)
+			butt.blockSignals(False)
+
+		checked_button.blockSignals(True)
+		checked_button.setChecked(True)
+		checked_button.blockSignals(False)

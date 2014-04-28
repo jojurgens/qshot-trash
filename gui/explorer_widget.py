@@ -16,14 +16,93 @@ from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
-import qshot.loggers
+import qshot.gui.explorer_widget_scratch as scratch
 
-_LOGNAME = 'qgui.explorer_widget'
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+ADRESSBAR = False
+
+class AdressBar(QtGui.QToolBar):
+	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
+		super(AdressBar, self).__init__(parent)
+
+		self.treewidget = treeWidget # hack
+		self.SUBTAB_ARGS = SUBTAB_ARGS
+		self.setStyleSheet('{background-color:red}')
+
+		self.setIconSize(QtCore.QSize(16, 16))
+		self.setFixedHeight(30)
+
+		self._setup_navigation_actions()
+
+		self.adress_field = QtGui.QLineEdit(self)
+		#self.adress_field.setText(r'N:\pelle2\footage')
+		self.adress_field.setMinimumWidth(180)
+		if 'jj' in __file__:
+			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
+		self.addWidget(self.adress_field)
+
+		# jj: added open folder action
+		self.addWidget(QtGui.QLabel(' '))
+		def open_dir():
+			os.startfile(self.adress_field.text())
+		self.open_folder_action = ex.create_action(self, '',
+                                 icon=ex.get_icon('nounproject_folder_open.png'),
+                                 triggered=open_dir)
+		self.addAction(self.open_folder_action)
+		#self.open_folder_action.setEnabled(False)
+
+
+##		spacer = QtGui.QWidget(self)
+##		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+##		self.addWidget(spacer)
+		#self._setup_buttons()
+
+
+
+	def _setup_navigation_actions(self):
+		def go_to(slot):
+			# threewidget is hidden when trying to go to folders that dont exist
+			# this is a cheap hack to ensure that the widget becomes visible again
+			# when pressing the navigation buttons
+			# actually, we may not need this
+			changed_dir = slot()
+			if changed_dir:
+				self.parent().treewidget.show()
+				self.parent().spacer.hide()
+			else:
+				self.parent().treewidget.hide()
+				self.parent().spacer.show()
+
+		self.previous_action =  ex.create_action(self, text='',
+		                    icon=ex.get_icon('previous.png'),
+		                    triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+
+		self.addAction(self.previous_action)
+		self.previous_action.setEnabled(False)
+		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
+	                 self.previous_action.setEnabled)
+
+		self.next_action = ex.create_action(self, '',
+		                    icon=ex.get_icon('next.png'),
+		                    triggered = lambda: go_to(self.treewidget.go_to_next_directory))
+		self.addAction(self.next_action)
+		self.next_action.setEnabled(False)
+
+		set_next_enabled = QtCore.pyqtSlot(bool)
+
+		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
+	                 self.next_action.setEnabled)
+
+		parent_action = ex.create_action(self, text='',
+		                    icon=ex.get_icon('up.png'),
+		                    triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
+		self.addAction(parent_action)
 
 
 class ExplorerWidget(QtGui.QWidget):
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.ExplorerWidget').debug
+	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
@@ -50,6 +129,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
 		self.entities = None
+		#self.show_shortcut_buttons = show_shortcut_buttons
 
 
 		#name_filters=['*.py', '*.pyw']
@@ -74,9 +154,33 @@ class ExplorerWidget(QtGui.QWidget):
 		#sself.treewidget.chdir(rootdir)
 
 		# Setup toolbar
-		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS=SUBTAB_ARGS)
+		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
 
 		vlayout = QtGui.QVBoxLayout()
+		vlayout.setMargin(0)
+		if ADRESSBAR:
+			self.adress_bar = AdressBar(self, self.treewidget, SUBTAB_ARGS)
+			vlayout.addWidget(self.adress_bar)
+
+
+##		self.adress_field = QtGui.QLineEdit(self)
+##		#self.adress_field.setText(r'N:\pelle2\footage')
+##		self.adress_field.setMinimumWidth(180)
+##		if 'jj' in __file__:
+##			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
+##		vlayout.addWidget(self.adress_field)
+##
+##		# jj: added open folder action
+##		vlayout.addWidget(QtGui.QLabel(' '))
+##		def open_dir():
+##			os.startfile(self.adress_field.text())
+####		self.open_folder_action = ex.create_action(self, '',
+####                                 icon=ex.get_icon('nounproject_folder_open.png'),
+####                                 triggered=open_dir)
+####		self.addAction(self.open_folder_action)
+
+
+
 		vlayout.addWidget(self.toolbar)
 
 		#vlayout.addWidget(self.adress_field)
@@ -115,8 +219,9 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
 
 	def on_selection_changed(self, paths):
-		print paths[0]
-		self.tab_fileinfo.load(paths[0])
+		#print paths[0]
+		if paths:
+			self.tab_fileinfo.load(paths[0])
 
 	def set_url_field(self, path):
 		self.__debug('')
@@ -124,6 +229,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
+		self.toolbar.set_button_visibility(entity_type, what)
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button:
@@ -153,13 +259,13 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['shotdir'].setChecked(True)
 					self.what = 'shotdir'
 
-		import qshot.gui.explorer_widget_scratch as scratch
-		if CONFIG.debug['reload_projectpaths']:
+		if CONFIG.debug['reload_exploretab']:
 			print 'reload(qshot.gui.explorer_widget_scratch)'
 			reload(scratch)
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
 	def hide_treewidget(self):
+		return
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
@@ -170,6 +276,8 @@ class ExplorerWidget(QtGui.QWidget):
 		self.spacer.hide()
 
 	def chdir(self, path):
+		if not path:
+			return False
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
 			self.show_message('Qvisten only', timeout=500)
@@ -219,30 +327,41 @@ class ExplorerWidget(QtGui.QWidget):
 class ToolBar(QtGui.QToolBar):
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
 		super(ToolBar, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
 		self.SUBTAB_ARGS = SUBTAB_ARGS
+		self.show_shortcut_buttons = SUBTAB_ARGS['page_type'] != 'Task'
 
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
+		self.selected_buttons = {
+		    'Shot': 'shotdir',
+		    'Asset': 'assetdir'
+		}
 
-		self._setup_navigation_actions()
+		if not ADRESSBAR:
+			self._setup_navigation_actions()
+
+			# jj: added open folder action
+			self.addWidget(QtGui.QLabel(' '))
+			def open_dir():
+				os.startfile(self.adress_field.text())
+			self.open_folder_action = ex.create_action(self, '',
+				                     icon=ex.get_icon('nounproject_folder_open.png'),
+				                     triggered=open_dir)
+			self.addAction(self.open_folder_action)
+
 
 		self.adress_field = QtGui.QLineEdit(self)
-		#self.adress_field.setText(r'N:\pelle2\footage')
-		self.adress_field.setMinimumWidth(180)
-		if 'jj' in __file__:
-			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
-		self.addWidget(self.adress_field)
-
-		# jj: added open folder action
-		self.addWidget(QtGui.QLabel(' '))
-		def open_dir():
-			os.startfile(self.adress_field.text())
-		self.open_folder_action = ex.create_action(self, '',
-                                 icon=ex.get_icon('nounproject_folder_open.png'),
-                                 triggered=open_dir)
-		self.addAction(self.open_folder_action)
-		#self.open_folder_action.setEnabled(False)
+		if ADRESSBAR:
+			self.adress_field.hide()
+		else:
+			#self.adress_field.setText(r'N:\pelle2\footage')
+			self.adress_field.setMinimumWidth(180)
+			if 'jj' in __file__:
+				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
+			self.addWidget(self.adress_field)
+			#self.open_folder_action.setEnabled(False)
 
 
 ##		spacer = QtGui.QWidget(self)
@@ -294,31 +413,63 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		if self.SUBTAB_ARGS['page_type']=='Project':
-			#names_codes, switch_dir = self._setup_buttons__project()
-			return
-		elif self.SUBTAB_ARGS['page_type']=='Asset':
-			#names_codes, switch_dir = self._setup_buttons__asset()
-			return
-		elif self.SUBTAB_ARGS['page_type'] in ('Shot', 'Task'):
-			names_codes = self._setup_buttons__shot()
+		self.buttons2 = {'Asset':{},'Shot':{}}
+##		if self.SUBTAB_ARGS['page_type']=='Project':
+##			#names_codes, switch_dir = self._setup_buttons__project()
+##			return
+##		elif self.SUBTAB_ARGS['page_type']=='Asset':
+##			#names_codes, switch_dir = self._setup_buttons__asset()
+##			return
+##		elif self.SUBTAB_ARGS['page_type'] in ('Shot', 'Task'):
+##			names_codes = self._get_buttons__shot()
 
 		self.addWidget(QtGui.QLabel('   '))
 
-		def switch_dir(what):
-			self.parent().set_shitfucker('Shot', what, data=None, change_shot=False)
+		action = ex.create_action(self, text='TISSEFANT')
+		#action.entity_type = 'Shot'
+		self.addAction(action)
+		action.setCheckable(True)
+		action.setVisible(False)
 
-		for (name, code) in names_codes:
-			action = ex.create_action(self, text=name,
-			                triggered=lambda w=code: switch_dir(what=w))
-			self.addAction(action)
-			action.setCheckable(True)
-			self.buttons[code] = action
+		def switch_dir(entity_type, what):
+			self.selected_buttons[entity_type] = what
+			self.parent().set_shitfucker(entity_type, what, data=None, change_shot=False)
 
+		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)
-		for butt in self.buttons.values():
-			self.buttonGroup.addAction(butt)
-		self.set_shot_enabled(False)
+
+		for entity_type, category in (('Asset',self._get_buttons__asset()),
+		                              ('Shot', self._get_buttons__shot())):
+			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
+
+			if not X:
+				self.dev_checkBox = QtGui.QCheckBox('dev')
+				self.dev_checkBox.entity_type = 'Asset'
+				self.dev_checkBox.clicked.connect(
+				    lambda: switch_dir('Asset', self.selected_buttons['Asset']))
+				#self.dev_checkBox.hide()
+				self.addWidget(self.dev_checkBox)
+
+##				self.dev_checkBoxWidget = QtGui.QWidget(self)
+##				layout = QtGui.QVBoxLayout()
+##				self.addWidget(self.dev_checkBoxWidget)
+##				layout.addWidget(self.dev_checkBox)
+
+##				self.buttons['dev'] = self.dev_checkBox
+##				self.buttons2['Asset']['dev'] = self.dev_checkBox
+				X = True
+
+			for (name, code) in category:
+				triggered = lambda e=entity_type, w=code: switch_dir(e,w)
+				action = ex.create_action(self, text=name, triggered=triggered)
+				action.entity_type = entity_type
+				self.addAction(action)
+				action.setCheckable(True)
+				self.buttons[code] = action
+				self.buttons2[entity_type][code] = action
+				self.buttonGroup.addAction(action)
+				action.setVisible(False)
+		self.set_shot_enabled(1)
 
 ##	def _setup_buttons__project(self):
 ##		switch_dir = self.parent().set_project
@@ -331,7 +482,7 @@ class ToolBar(QtGui.QToolBar):
 ##		names_codes = (('Asset Root','root'),('Online','online'), ('Movie', 'movie'))
 ##		return names_codes, switch_dir
 
-	def _setup_buttons__shot(self):
+	def _get_buttons__shot(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
 
@@ -350,6 +501,15 @@ class ToolBar(QtGui.QToolBar):
 
 		return names_codes#, switch_dir
 
+	def _get_buttons__asset(self):
+		#switch_dir = self.parent().set_shot
+		projectname = self.SUBTAB_ARGS['projectname']
+
+		names_codes = [('Asset','assetdir')]
+		for k in ('design','sculpt','model','shapes','rig','look','output'):
+			names_codes.append((k.capitalize(), k))
+		return names_codes#, switch_dir
+
 	def set_shot_enabled(self, on_off):
 		for widget in self.buttons.values():
 			widget.setEnabled(on_off)
@@ -357,6 +517,12 @@ class ToolBar(QtGui.QToolBar):
 ##		          'movie_shotdir','plate','grExports','grShots',):
 ##			if k in self.__dict__:
 ##				self.buttons[k].setEnabled(on_off)
+
+	def set_button_visibility(self, entity_type, what):
+		if CONFIG.debug['reload_exploretab']:
+			print 'reload(qshot.gui.explorer_widget_scratch)'
+			reload(scratch)
+		scratch.set_button_visibility(self, entity_type, what)
 
 
 
@@ -933,12 +1099,26 @@ class ArtLabel(QtGui.QLabel):
 
 
 
-if __name__ == '__main__':
-	demo(os.path.dirname(os.path.dirname(ex.__file__)))
+##if __name__ == '__main__':
+##	from qshot.programs.maya import MayaConnection
+##	maya = MayaConnection()
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##	maya.send('fuckyou')
+##
+##	demo(os.path.dirname(os.path.dirname(ex.__file__)))
 
 
 
 if __name__ == "__main__":
+	#from qshot.programs.maya import MayaConnection
+	#maya = MayaConnection()
+
+
 	from qshot.lib.spyder.lib.qthelpers import qapplication
 	print 'import shit:',time.time()-ex.tm
 	tm = time.time()

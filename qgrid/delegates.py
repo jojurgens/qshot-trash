@@ -14,7 +14,7 @@ from qshot.qt.color import Color2
 import qshot.qt.icons as qicons
 import qshot.qgrid.editors
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-
+RELOAD_THUMB = False#'jj' in __file__
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -210,90 +210,110 @@ class DateDelegate(BaseDelegate):
 
 class _FilmStripMixin(object):
 
-	def _paintFilmStrip(self, painter, option, index, data, mouseLocalX=None, isHtmlBox=False):
-		rect = option.rect
-		if 'filmstrip_path' in data:
-			# CLEAN UP - HtmlBox jadda jadda
-			filmstrip = data['filmstrip']
-		else:
-			filmstrip = data.value['filmstrip']
+	def _paintFilmStrip(self, painter, option, index):
 
-		if not filmstrip['path']:
-			return
+		import qshot.qgrid.scratch as scratch
+		if RELOAD_THUMB:
+			reload(scratch)
+		scratch._paintFilmStrip(self, painter, option, index)
+##		FILMSTRIP = True
+##		rect = option.rect
+##		if 'filmstrip_path' in data:
+##			# CLEAN UP - HtmlBox jadda jadda
+##			filmstrip = data['filmstrip']
+##		else:
+##			filmstrip = data.value['filmstrip']
+##
+##		if not filmstrip['path']:
+##			return
+##
+##		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
+##		pixmap = QtGui.QPixmap(filmstrip['path']%frameWidth)
+##
+##		if 'imageWidth' not in filmstrip:
+##			filmstrip['imageWidth'] = pixmap.width()
+##			filmstrip['imageHeight'] = pixmap.height()
+##
+##		if filmstrip['imageWidth']==0:
+##			# file probably missing
+##			return
+##
+##		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
+##		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
+##
+##		if not mouseLocalX:
+##			mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
+##			mouseLocalX -= option.rect.x()
+##
+##		mouseLocalX_scaled = mouseLocalX * scaleFactor
+##		if mouseLocalX_scaled == 0:
+##			mouseLocalX_scaled = 1
+##
+##		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
+##		#rectWidth = frameWidth / scaleFactor
+##
+##		# hacky: just make sure we dont move past the width of image
+##		if offset > filmstrip['imageWidth']-frameWidth:
+##			offset = filmstrip['imageWidth'] - frameWidth
+##		if offset < 0:
+##			offset = 0
+##
+##		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
+##		pixmap = pixmap.copy(*crop)
+##
+##		#finalImageWidth =
+##		borderX1,borderX2,borderY  = 0,0,0
+##		if isHtmlBox:
+##			borderX1,borderX2,borderY = 7,7,6
+##
+##		rectWidth = option.rect.width() - borderX1#-borderX2
+##
+##		if isHtmlBox:
+##			imageHeight = rectWidth / self.thumbnailRatio
+##		else:
+##			imageHeight = filmstrip['imageHeight'] / scaleFactor
+##
+##		#,imageHeight,scale = filmstrip['imageWidth'], filmstrip['imageHeight'], scaleFactor
+##		pixmap = pixmap.scaled(rectWidth*2, imageHeight*2).scaled(rectWidth, imageHeight,
+##		                                                           Qt.IgnoreAspectRatio,
+##		                                                           Qt.SmoothTransformation)
+##
+##		painter.save()
+##
+##		clipRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
+##		                        option.rect.top() + borderY,
+##		                        option.rect.width() - borderX2,
+##		                        imageHeight)
+##		imageRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
+##		                         option.rect.top() + borderY,
+##		                         pixmap.width() - borderX2,
+##		                         imageHeight)
+##
+##		painter.setClipRect(clipRect)
+##		painter.drawPixmap(imageRect, pixmap)
+##		painter.restore()
+##
+##		if isHtmlBox:
+##			import qshot.qgrid.scratch as scratch
+##			if 'jj' in __file__:
+##				reload(scratch)
+##			scratch.thumbBox_paintText(self, painter, option, index, data,
+##			                           imageHeight, borderX1, borderX2)
+##
+##		else:
+##			self.drawGrid(painter, option, index)
+##
+####		if self.isUnderCursor(index) and 'jj' in __file__:
+####			loc = locals().copy()
+####			loc.pop('self')
+####			self._drawDebugTooltip(**loc)
 
-		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
-		pixmap = QtGui.QPixmap(filmstrip['path']%frameWidth)
 
-		if 'imageWidth' not in filmstrip:
-			filmstrip['imageWidth'] = pixmap.width()
-			filmstrip['imageHeight'] = pixmap.height()
-
-		if filmstrip['imageWidth']==0:
-			# file probably missing
-			return
-
-		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
-		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
-
-		if not mouseLocalX:
-			mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
-			mouseLocalX -= option.rect.x()
-
-		mouseLocalX_scaled = mouseLocalX * scaleFactor
-		if mouseLocalX_scaled == 0:
-			mouseLocalX_scaled = 1
-
-		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
-		#rectWidth = frameWidth / scaleFactor
-
-		# hacky: just make sure we dont move past the width of image
-		if offset > filmstrip['imageWidth']-frameWidth:
-			offset = filmstrip['imageWidth'] - frameWidth
-		if offset < 0:
-			offset = 0
-
-		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-		pixmap = pixmap.copy(*crop)
-
-		#finalImageWidth =
-		borderX1,borderX2,borderY  = 0,0,0
-		if isHtmlBox:
-			borderX1,borderX2,borderY = 7,7,6
-
-		rectWidth = option.rect.width() - borderX1#-borderX2
-
-		if isHtmlBox:
-			imageHeight = rectWidth / self.thumbnailRatio
-		else:
-			imageHeight = filmstrip['imageHeight'] / scaleFactor
-
-		#,imageHeight,scale = filmstrip['imageWidth'], filmstrip['imageHeight'], scaleFactor
-		pixmap = pixmap.scaled(rectWidth*2, imageHeight*2).scaled(rectWidth, imageHeight,
-		                                                           Qt.IgnoreAspectRatio,
-		                                                           Qt.SmoothTransformation)
-
-		painter.save()
-
-		clipRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
-		                        option.rect.top() + borderY,
-		                        option.rect.width() - borderX2,
-		                        imageHeight)
-		imageRect = QtCore.QRect(option.rect.left() + borderX1,# - int(offset/scaleFactor),
-		                         option.rect.top() + borderY,
-		                         pixmap.width() - borderX2,
-		                         imageHeight)
-
-		painter.setClipRect(clipRect)
-		painter.drawPixmap(imageRect, pixmap)
-		painter.restore()
-
-		self.drawGrid(painter, option, index)
-
-##		if self.isUnderCursor(index) and 'jj' in __file__:
-##			loc = locals().copy()
-##			loc.pop('self')
-##			self._drawDebugTooltip(**loc)
-
+	def _drawDebugTooltip2(self, option, **kwargs):
+		import qshot.qgrid.scratch as scratch
+		if RELOAD_THUMB:
+			reload(scratch)
+		scratch._drawDebugTooltip2(self, option, **kwargs)
 
 	def _drawDebugTooltip(self, option, **kwargs):
 		# show a tooltip BELOW the cell
@@ -394,10 +414,12 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		self.gridXConfig['showColumnBorders'] = True
 
-		self._icons = {'status':{},
-		               'project_type':{},  # project specific
-		               'technique':{},    # project specific
-		               'transparent': None}
+		transparent = qicons.gui.transparent
+		self._icons = {'status':{None: transparent, '':transparent},
+		               'project_type':{None: transparent, '':transparent},  # project specific
+		               'technique':{None: transparent, '':transparent},    # project specific
+		               'transparent': transparent,
+		               'grey': qicons.gui.grey128}
 
 
 	def setDimensions(self, imageWidth):
@@ -439,69 +461,98 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		if '%' in img:
 			img = img % self.getThumbnailSize(self.imageWidth)
 
+##		def paintBackground():
+##			data = data or index.internalPointer().itemData[index.column()]
+##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
+##				                                        alternatingRowColors)
+##			painter.fillRect(option.rect, backgroundColor)
+##			self.drawGrid(painter, option, index, drawTopGridLine)
+##			if self.gridXConfig['gradiated']:
+##				self.drawGradient(painter, option, index)
+
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
-		                     alternatingRowColors=False)
+		                     alternatingRowColors=False, hover=False)
 
 		if imageColumns:
 			if img and img not in self.pixmaps:
 				pixmap = QtGui.QPixmap(img)
 				self.pixmaps[img] = [pixmap, pixmap.width()]
 
-			if self.FISKEFEST:
+##			if self.FISKEFEST:
+##				html = self._get_html__infoBox(img, item, doc)
+##			else:
+##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
+##				import qshot.qgrid.scratch as scratch
+##				if 'jj' in __file__:
+##					reload(scratch)
+##				scratch.doOldStyleThing(**locals())
 
-				html = self._get_html__infoBox(img, item, doc)
+			if not img or img == 'Loading...': # decrepate Loading...
+				html = self._get_html__thumbBox_empty(item, doc)
+				return
 			else:
-				if not img or img == 'Loading...': # decrepate Loading...
-					html = self._get_html__thumbBox_empty(item, doc)
-				else:
-					if self.isUnderCursor(index):
-						if 'jsj' in __file__:
-							sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-							if sourcedata:
-								self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
-							return
-						else:
-							# dear me, this is so full of old dirt
-							try:
-								sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-								if sourcedata:
-									self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
-								return
-							except Exception as err:
-								#print 'HtmlBoxDelegate.paint() - ',err
-								pass # Doesnt use FilmStrip. Fix later
-					html = self._get_html__thumbBox(img, item, doc)
+				#sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
+				#if sourcedata:
+				self._paintFilmStrip(painter, option, index)
 
-			rect = option.rect
-			doc.setHtml(html)
-			doc.setTextWidth(rect.width())
-			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+##				if self.isUnderCursor(index):
+##					if 'jj' in __file__:
+##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
+##						if sourcedata:
+##							self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
+##						return
+##					else:
+##						# dear me, this is so full of old dirt
+##						try:
+##							sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
+##							if sourcedata:
+##								self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
+##							return
+##						except Exception as err:
+##							#print 'HtmlBoxDelegate.paint() - ',err
+##							pass # Doesnt use FilmStrip. Fix later
+##
+##			# draw thumbnail\
+##			import qshot.qgrid.scratch as scratch
+##			if 'jj' in __file__:
+##				reload(scratch)
+##			scratch.doRemainingThing(**locals())
 
-			painter.save()
-			painter.translate(rect.topLeft());
-			painter.setClipRect(rect.translated(-rect.topLeft()))
-			dl = doc.documentLayout()
-			dl.draw(painter, ctx)
-			painter.restore()
 
-	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
-		data = item.cell(index)
-		sourcedata = data._rowSourceData[imageColumns[0].code]
-		if isinstance(sourcedata, basestring):
-			# CLEAN UP - HtmlBox jadda jadda
-			import datetime
-			from qshot import Path
-			sourcedata = eval(sourcedata)
-
-			sourcedata['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                              for k,v in sourcedata.items() if k.startswith('filmstrip_'))
-			sourcedata['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
-
-			data._rowSourceData[imageColumns[0].code] = sourcedata
-		elif isinstance(sourcedata, qshot.qgrid.data.Cell):
-			return self.value
-		return sourcedata
+##	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
+##		data = item.cell(index)
+##		if imageColumns[0].code in data._rowSourceData:
+##			sourcedata = data._rowSourceData[imageColumns[0].code]
+##
+##		elif '_thumbnail' in data._rowSourceData: # hmmm
+##			sourcedata = data._rowSourceData['_thumbnail']
+##
+##		elif 'path_thumbnail' in data._rowSourceData:
+##			if data._rowSourceData['path_thumbnail']:
+##				# ugly butt hack OH MY GOD
+##				path, sizes = data._rowSourceData['path_thumbnail'].split('|')
+##				sizes = sizes.split(',')
+##				data._rowSourceData['_thumbnail'] = {
+##					'source': data._rowSourceData['path_thumbnail_source'],
+##				    'path':  path,
+##				    'sizes': map(int, sizes)}
+##				sourcedata = data._rowSourceData['_thumbnail']
+##
+##		if isinstance(sourcedata, basestring):
+##			# CLEAN UP - HtmlBox jadda jadda
+##			import datetime
+##			from qshot import Path
+##			sourcedata = eval(sourcedata)
+##
+##			sourcedata['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##		                              for k,v in sourcedata.items() if k.startswith('filmstrip_'))
+##			sourcedata['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
+##
+##			data._rowSourceData[imageColumns[0].code] = sourcedata
+##		elif isinstance(sourcedata, qshot.qgrid.data.Cell):
+##			return self.value
+##		return sourcedata
 
 ##			if self.isUnderCursor(index) and img or img != 'Loading...':
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
@@ -531,36 +582,6 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		return html
 
 
-	def _get_html__thumbBox(self, img, item, doc):
-		if not self.pixmaps[img][1]:
-			html = item.get('code')['value']
-		else:
-			if self.imageWidth < 80:
-				# todo: refactor this; needs its own delegate
-				url = 'file:///'+img
-				pixmap = self.pixmaps[img][0]
-
-				doc.addResource(QtGui.QTextDocument.ImageResource,
-			                    QtCore.QUrl(url), pixmap)
-				html = '<img src="%(url)s" width=%(imageWidth)i>' \
-			        % {'url': url,
-			           'imageWidth': self.imageWidth-0,
-			           'imageHeight': self.imageHeight}
-
-			else:
-				# todo: refactor this; needs its own delegate
-				url = 'file:///'+img
-				pixmap = self.pixmaps[img][0]
-
-				doc.addResource(QtGui.QTextDocument.ImageResource,
-			                    QtCore.QUrl(url), pixmap)
-
-				html = self.htmlTemplate % {'url': url,
-			                   'imageWidth': self.imageWidth-10,
-			                   'imageHeight': self.imageHeight,
-			                   'text': self.getText(item, doc),
-			                   'bgcolor': self.boxColors['bgcolor']}
-		return html
 
 	def getText(self, item, doc):
 		rowdata = item.rowSourceData()
@@ -600,7 +621,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 	def _get_html__infoBox(self, img, item, doc):
 		import qshot.qgrid.delegates_scratch as scratch
-		reload(scratch)
+		if RELOAD_THUMB:
+			reload(scratch)
 		return scratch.paint_info_fucker(self, img, item, doc)
 
 
@@ -676,6 +698,7 @@ if BACKGROUND_IMAGE_LOAD:
 # ------------------------------------------------------------------------------
 
 class ImageDelegate(BaseDelegate):
+	_transparent_png = qicons.gui.transparent
 
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
@@ -717,7 +740,9 @@ class ImageDelegate(BaseDelegate):
 		pth = pth or data['value']
 
 		if not pth:
-			return super(ImageDelegate, self).paint(painter, option, index, data)
+			#pth = r"S:\pipeline\qshot_storage\placeholders\drop_image_square_163.png"
+			#return super(ImageDelegate, self).paint(painter, option, index, data)
+			pth = self._transparent_png
 
 		self.paintBackground(painter, option, index)
 
@@ -730,75 +755,12 @@ class ImageDelegate(BaseDelegate):
 		else:
 			self._paintImage(painter, option, index, data, pth)
 
-
+	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
-		if not pth:
-			if isinstance(data.value, basestring):
-				pth = data.value
-			else:
-				pth = data.value['thumbnail_path']
-		if '%' in pth: # elif sizes
-			# Using multiple resolutions. The View will have decided the best
-			# one for current column width
-			pth = pth % self._delegatesSharedConfig['thumbSize']
-
-		"""if BACKGROUND_IMAGE_LOAD:
-			if pth not in self.PIXMAPS:
-				self.pixThread.queue.append(pth)
-				PICFUCK = self.PICFUCK
-		else:
-		"""
-		# load all at once
-		if pth not in self.PIXMAPS:
-			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
-
-		rect = QtCore.QRect(option.rect.left(),
-	                        option.rect.top(),
-	                        self._delegatesSharedConfig['thumbnailWidth'],
-	                        self._delegatesSharedConfig['rowHeight'])
-		painter.save()
-		painter.drawPixmap(rect, self.PIXMAPS[pth])
-		pen = QtGui.QPen(Qt.transparent)
-		pen.setWidth(44)
-		painter.setPen(pen)
-		painter.drawRect(rect)
-		painter.restore()
-
-##		# CONFIG.debug['show_thumbnailpath_tooltip']
-##		if 'jj' in __file__:
-##			data['tooltip'] = 'rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
-##		        % (option.rect.left(), option.rect.top(),
-##		           self._delegatesSharedConfig['thumbnailWidth'],
-##		           self._delegatesSharedConfig['rowHeight'], pth)
-
-		self.drawGrid(painter, option, index)
-
-		#QPaintDevice: Cannot destroy paint device that is being painted
-		#Process terminated with an exit code of -1073741819
-
-##		if '%' in pth: # elif sizes
-##			# Using multiple resolutions. The View will have decided the best
-##			# one for current column width
-##			pth = pth % self._delegatesSharedConfig['thumbSize']
-##
-##		if pth in self.PIXMAPS:
-##			pixmap = self.PIXMAPS[pth]
-##			if pixmap is None:
-##				return
-##		else:
-##			PIXFUCK = self.PIXMAPS
-##
-##			class PixThread(QtCore.QThread):
-##				def __init__(self, parent, pth):
-##					super(PixThread, self).__init__(parent)
-##					self.pth = pth
-##
-##				def run(self):
-##					pixmap = QtGui.QPixmap(pth)
-##					pixmap = QtGui.QPixmap(pth) # shold we store this somewhere or keep redrawing?
-##					PIXFUCK[pth] = pixmap
-##			PixThread(self, pth).start()
-##			return
+		import qshot.qgrid.scratch as scratch
+		if RELOAD_THUMB:
+			reload(scratch)
+		scratch._paintImage(self, painter, option, index, data, pth)
 
 	def _paintIcon(self, pth, option, painter):
 		pixmap = QtGui.QPixmap(pth)
@@ -839,10 +801,19 @@ class ImageDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 
-class FilmStripDelegate(ImageDelegate, _FilmStripMixin):
-	def __init__(self, *args, **kwargs):
-		super(FilmStripDelegate, self).__init__(*args, **kwargs)
-		#if QtCore.PYSUI
+class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
+##	def __init__(self, *args, **kwargs):
+##		super(FilmStripDelegate, self).__init__(*args, **kwargs)
+##		#if QtCore.PYSUI
+	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
+		BaseDelegate.__init__(self, parent, **kwargs)
+##		self.imageSize = imageSize
+##		self.sizes = sizes
+##		self.HEIGHT = height
+##		self.width = 64
+##		self.height = height
+		#self.PIXMAPS = {'transparent':qicons.gui.transparent}
+		self._transparent_png = qicons.gui.transparent.QPixmap
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]
@@ -854,24 +825,24 @@ class FilmStripDelegate(ImageDelegate, _FilmStripMixin):
 		# draw grid
 		self.paintBackground(painter, option, index)
 
-		# this gives us the mouse position relative to the TreeView, NOT the cell
-		# so if the filmstrip cell isnt the FIRST column, this won't work
-		mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
-		mouseLocalX -= option.rect.x()
-		#start, end = 10, option.rect.width()-10
-		start, end = 0, option.rect.width()
-		isInDragArea = mouseLocalX >= start and mouseLocalX <= end
+##		# this gives us the mouse position relative to the TreeView, NOT the cell
+##		# so if the filmstrip cell isnt the FIRST column, this won't work
+##		mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
+##		mouseLocalX -= option.rect.x()
+##		#start, end = 10, option.rect.width()-10
+##		start, end = 0, option.rect.width()
+##		isInDragArea = mouseLocalX >= start and mouseLocalX <= end
 
 ##		if option.state and QtGui.QStyle.State_MouseOver \
 ##		   and isinstance(data.value, dict) and data.value['filmstrip_path']:
 
-		isUnderCursor = self.isUnderCursor(index)
-		if isUnderCursor and isInDragArea \
-		 and isinstance(data.value, dict) and data.value['filmstrip_path']:
-			#   and (isInDragArea or mouseLocalX <= end+10):
-			self._paintFilmStrip(painter, option, index, data, mouseLocalX)
-		else:
-			self._paintImage(painter, option, index, data)
+##		isUnderCursor = self.isUnderCursor(index)
+##		if isUnderCursor and isInDragArea \
+##		   and isinstance(data.value, dict) and data.value['filmstrip_path']:
+##			#   and (isInDragArea or mouseLocalX <= end+10):
+		self._paintFilmStrip(painter, option, index)#, data, mouseLocalX)
+##		else:
+##			self._paintImage(painter, option, index, data)
 # draw x
 ##			if not data.value['filmstrip_path']:
 ##				x,y = option.rect.x()+10,option.rect.y()+10
@@ -897,6 +868,19 @@ class FilmStripDelegate(ImageDelegate, _FilmStripMixin):
 			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
 		return QtCore.QSize(1, self._delegatesSharedConfig['rowHeight'])
 
+
+##	def sizeHint(self, option, index):
+##		data = index.internalPointer().itemData[index.column()]
+##		if data['isGroupingRow']: # This must be at beginning of all sizeHint methods
+##			return self.sizeHint_groupRow(option, index)
+##
+##		if data._columnConfig.datatype=='icon':
+##			pixmap = QtGui.QPixmap(data['value'])
+##			return QtCore.QSize(pixmap.rect().width() + 5, pixmap.rect().height() + 5)
+##		return QtCore.QSize(1, self._delegatesSharedConfig['rowHeight'])
+
+	def flags(self, index):
+		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

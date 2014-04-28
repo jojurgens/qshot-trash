@@ -51,6 +51,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('missing_frameranges', 'Missing','str',     False,    {}),
 			('equal_length',  'Equal Length', 'str',     False,    {'hidden': True}),
 			('overshoot',     'Overshoot',    'str',     False,    {'hidden': True}),
+
+			('audio_offset',     '',    'int',     False,    {'hidden': True}),
+			('audio',  '', 'str',     False,    {'hidden': True}),
 		]
 		columns_width = {'_thumbnail': 134,
 		                 'age_difference': 54,
@@ -73,6 +76,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'source_out': 0,
 		                 'status': 43,
 		                 'step': 43,
+		                 'audio': 143,
+		                 'audio_offset': 43,
 		                 'summary_dates': 114,
 		                 'summary_frames': 113}
 

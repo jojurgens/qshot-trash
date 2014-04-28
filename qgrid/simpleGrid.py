@@ -211,9 +211,21 @@ if __name__=='__main__':
 
     HEADERS = ['Name', 'Type', 'Status']
 
+    HEADERS = ['step']
+    ASSETS = [
+        {'value': 'Shot Steps',
+         'children': ('layout', 'block', 'anim', 'light', 'render', 'vfx', 'comp')
+         },
+        {'value': 'Asset Steps',
+         'children': ('design', 'model', 'texture', 'shading', 'shapes', 'rig',
+                      'skin', 'fur', 'cloth')}]
+
+
     app = QtGui.QApplication([])
     view = setupView(None, HEADERS, ASSETS)
     view.show()
+    b = view.model().index(1,0, view.model()._root)
+    view.setExpanded(b)
     #dt = MainWindow()
     #dt.data = rv
     #dt.show()

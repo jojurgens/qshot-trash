@@ -339,8 +339,8 @@ class Controller(QtCore.QObject):
 			# only call sort5 if not grouped; it's already called by
 			# model.setGrouping() if the former is the case
 			self.MODEL.sort(modelSorting['num'],
-				        modelSorting['direction'],
-				        _initial_sort=True)
+			                modelSorting['direction'],
+			                _initial_sort=True)
 
 ##		if qshotConfig.UPDATEVIEW_MODEL_SORT__probably_decrepated:
 ##			# if model.sort() has been called, what to sort by is stored on model.modelSortBy,

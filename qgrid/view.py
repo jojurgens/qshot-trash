@@ -126,40 +126,9 @@ class DragDropMixin(QtCore.QObject):
 		super(self.__class__, self).mousePressEvent(event)
 
 	def _startDragging(self, indexAt, event):
-		visualRect = self.visualRect(indexAt)
-
-		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
-			visualRect = QtCore.QRect(visualRect.x(),
-			                          visualRect.y() + self.header().height(),
-			                          visualRect.width(),
-			                          visualRect.height())# + self.header().height())
-
-		isWithinDragArea = True
-		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
-			self.__debug('dragging')
-			# create the pixmap
-			pixmap = QPixmap.grabWidget(self, visualRect)
-
-			painter = QPainter(pixmap)
-			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QColor(0, 0, 0, 200))
-			painter.end()
-
-			import cPickle
-			pickled = cPickle.dumps(indexAt.internalPointer().rowSourceData())
-			mimeData = QtCore.QMimeData()
-			mimeData.setData('application/qgrid_dragdrop', pickled)
-
-			# create the drag
-			drag = QtGui.QDrag(self)
-			drag.setMimeData(mimeData)
-			drag.setPixmap(pixmap)
-
-			dropAction = drag.exec_(QtCore.Qt.CopyAction, QtCore.Qt.CopyAction)
-
-		else:
-			event.ignore()
-
+		import qshot.qgrid.scratch as scratch
+		reload(scratch)
+		scratch._startDragging(self, indexAt, event)
 
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls():
@@ -280,12 +249,9 @@ class ResizeImage_mixin(object):
 
 		if not self.data():
 			return
-##		if not hasattr(self, 'delegates_image'): # wtf * prolly old decrepated shit
-##			return
 
 		self._updateThumbnailSize(imageColNum['num'])
 		self.resizingColumns = True
-
 
 	def _updateThumbnailSize(self, num=None):
 		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
@@ -928,6 +894,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		GridDelegate        = self.classes.get('GridDelegate', delegates.GridDelegate)
 		ImageDelegate       = self.classes.get('ImageDelegate', delegates.ImageDelegate)
+		FilmStripDelegate   = self.classes.get('ImageDelegate', delegates.FilmStripDelegate)
 		HtmlDelegate        = self.classes.get('HtmlDelegate', delegates.HtmlDelegate)
 		#ShotDisplayDelegate = self.classes.get('ShotDisplayDelegate', delegates.ShotDisplayDelegate)
 		#RatingDelegate      = self.classes.get('RatingDelegate', delegates.RatingDelegate)
@@ -979,13 +946,10 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			if col.get('cellDelegateClass') is not None:
 				delegate = col['cellDelegateClass'](self, **args)
 
-			elif col['datatype']=='image':
-				delegate = ImageDelegate(self, **args)
+			elif col['datatype'] in ('image', 'filmstrip'):
+				delegate = FilmStripDelegate(self, **args)
 				self.delegates_image = delegate
 
-			elif col['datatype']=='filmstrip':
-				self.delegates_image = True
-##
 			elif col['datatype']=='icon':
 				delegate = ImageDelegate(self, **args)
 
@@ -1056,7 +1020,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				if event.key() == Qt.Key_A:
 					self.selectAll()
 		elif event.type() == keyPress and event.key() == Qt.Key_Escape:
-			self.clearSelection()
+			if self.hasFocus():
+				self.clearSelection()
 		super(TreeView, self).keyPressEvent(event)
 
 

@@ -22,9 +22,12 @@ def get_root(unc=False):
 
 
 	PROJECTPATHS = {
-		'pelle2': Path(DRIVE+'pelle2'),
-		'solan': Path(DRIVE+'solan'),
-		'big_buck_bunny': Path(DRIVE+'/python_test_projects/big_buck_bunny')
+		'pelle2':         Path(DRIVE+'pelle2'),
+		'solan':          Path(DRIVE+'solan'),
+		'big_buck_bunny': Path(DRIVE+'python_test_projects/big_buck_bunny'),
+	    'rulletrappen':   Path(DRIVE+'rulletrappen'),
+	    'knutsen':        Path(DRIVE+'knutsen'),
+	    'solan2':         Path(DRIVE+'solan2'),
 	}
 
 	# server specific hack
@@ -84,7 +87,7 @@ tpl['documents']      = Entry('self.projectdir/documents', 'project')
 tpl['dailies']        = Entry('self.projectdir/dailies', 'project')
 
 #
-tpl['editorial']      = Entry('self.projectdir/edit', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
+tpl['editorial']      = Entry('self.projectdir/editorial', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
 tpl['animatic']       = Entry('self.editorial/animatic', 'project')
 tpl['storyboard']     = Entry('self.animatic/storyboard', 'project')
 tpl['element']        = Entry('self.projectdir/element', 'project')
@@ -98,15 +101,15 @@ tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
 # -----------------------------------------------------------------------------
 # seq/shot
 tpl['seqdir']     = Entry('self.footage/SEQ', 'sequence')
-tpl['shoot_root'] = Entry('self.seqdir/shots')
-tpl['shotdir']    = Entry('self.shoot_root/SHOT', 'shot')
+tpl['shot_root'] = Entry('self.seqdir/shots')
+tpl['shotdir']    = Entry('self.shot_root/SHOT', 'shot')
 tpl['animdir']    = Entry('self.seqdir/anim', 'shot') # pelle
 tpl['compdir']    = Entry('self.shotdir/comp', 'shot')
 tpl['compfile']   = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
 tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
 
 tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
-tpl['comp_template_seq']     = Entry('self.shoot_root/templates/SEQ_comp_template.nk', 'comp')
+tpl['comp_template_seq']     = Entry('self.shot_root/templates/SEQ_comp_template.nk', 'comp')
 
 # ------------------------------------------------------------------------------
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
@@ -116,7 +119,7 @@ tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit
 
 # audio
 tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequence', 'editorial'))
-tpl['audio_sequence'] = Entry('self.audiodir / SEQ.wav', ('sequence', 'editorial'))
+tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
 tpl['output_anim']             = Entry('self.shotdir / output_anim', 'render')
@@ -124,9 +127,13 @@ tpl['output_render']           = Entry('self.shotdir / output_render', 'render')
 tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / STEP / SHOT_STEP[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_anim']     = Entry('self.shotdir / output_anim / STEP / SHOT_STEP[sep][framenum].[imformat_blast]', 'render')
+
+# block and anim blasts are saved to the same place, so anim will eventually overwrite all blocks
+# sync pp2
+tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_anim']     = tpl['image_sequence_block']
 tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
+
 tpl['image_sequence_light']    = Entry('self.shotdir / output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
@@ -134,7 +141,7 @@ tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / S
 tpl['playblast_temp']          = Entry('self.editorial / playblast_temp / SHOT_STEP / SHOT_STEP', 'shot')
 
 tpl['movie_sequence'] = Entry('self.editorial / sequences / SEQ / SEQ_STEP.[movie_format]', ('sequence', 'editorial'))
-tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots / STEP', ('shot', 'editorial'))
+tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots', ('shot', 'editorial'))
 tpl['movie_shot']     = Entry('self.movie_shotdir / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
 
 

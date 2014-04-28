@@ -11,12 +11,12 @@ del(imp, startup)
 import unittest
 import doctest
 
-import qshot.sql._unittests.find as find
+#import qshot.sql._unittests.find as find
 import qshot.sql._unittests.test_events as events
 import qshot.sql._unittests.test_main as api
 import qshot.sql._unittests.test_version as version
 
-class Test_Find(unittest.TestCase):
+class __Test_Find(unittest.TestCase):
 	def test_find_shots(self):
 		find.test_find_shots()
 
@@ -35,7 +35,6 @@ class Test_Api(unittest.TestCase):
 	def test_2(self):
 		api.test2()
 
-
 class Test_Version(unittest.TestCase):
 	def test_1(self):
 		version.test_versions()
@@ -47,7 +46,7 @@ def _run_test(cls):
 	unittest.TextTestRunner(verbosity=3).run(suite)
 
 if __name__=='__main__':
+	_run_test(Test_Events) # run first, not sqlite, blahrgh
 	_run_test(Test_Api)
-	_run_test(Test_Find)
+	#_run_test(Test_Find)
 	_run_test(Test_Version)
-	_run_test(Test_Events)

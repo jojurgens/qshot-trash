@@ -12,7 +12,7 @@ IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', **swallow):
-		
+
 
 		_widths = {'code': 160,
 		           'comment': 155,
@@ -31,8 +31,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		           'updated_at': 0,
 		           'updated_by_str': 0,
 		           'usernames': 75}
-		
-		
+
+
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			task_cell.TaskThumbnailColumn(width=_widths['thumbnail']),
@@ -43,25 +43,24 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    task_cell.TaskCodeColumn(width=_widths['code']),
 		    task_cell.TaskStatusColumn(width=_widths['status']),
 		    task_cell.TaskUserColumn(width=_widths['usernames']),
-			('technique',     '',          'str',      edit   , {'hidden': not IS_DEV}),
-		    
+
 
 			('start_date',    '',          'str',        edit ,
-		            {'wordwrap': True, 
+		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
 		             'cellDelegateClass': task_cell.IconTextDelegate}),
-		    
+
 			('due_date',      '',          'entitylist', edit  ,
-		            {'wordwrap': True, 
+		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
 		             'cellDelegateClass': task_cell.IconTextDelegate}),
-		    
+
 			('created_by_str','',          'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
 			('created_at',    '',          'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
 			('updated_by_str','',          'str',        False, {'wordwrap': True, 'hidden': True}),
 			('updated_at',      '',        'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 			('sg',            'Shotgun Id','int',        False, {'hidden': not IS_DEV}),
-			('comment',       '',          'str',        edit , {'wordwrap': True})
+			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 ##		steps = config_tasks.get_steps('Asset', projectname)
 ##		#i = len(_columns_config)
@@ -84,7 +83,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 
 ##		tooltips = {}
-		no_grouping = ['code', 'thumbnail','id','hack', 'path_thumbnail','path_thumbnail_source',]
+		no_grouping = ['code', 'thumbnail','id','hack',  'created_by_str',
+		               'created_at', 'updated_by_str', 'updated_at', 'sg']
 		columns_width = {'code': 126,
 		                 'comment': 196}
 		columns_hide = {}

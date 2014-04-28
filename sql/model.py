@@ -5,9 +5,10 @@ from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
 import sqlalchemy
-from sqlalchemy import not_, or_, and_, or_
 from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
+from sqlalchemy import not_, or_, and_, or_
+func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _base
@@ -15,8 +16,12 @@ from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, P
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 
+THUMBNAIL = False
 
 from qshot.entities.version.model import Version
+
+def commit():
+	EntityBase.commit()
 
 
 class Project(EntityBase, DeclarativeBase):
@@ -54,9 +59,8 @@ class Project(EntityBase, DeclarativeBase):
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	online_verified=sq.Column(sq.Boolean, nullable=True)
-	#thumbnail_date = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
-
 	tag_str        = sq.Column(sq.Unicode(512), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 ##	def _set_id(self):
 ##		self.ID = {'type': self.__tablename__, 'id': self.id}
@@ -83,7 +87,7 @@ class Project(EntityBase, DeclarativeBase):
 		seconds = float(self.seconds_worked(*filters))
 		return round((seconds / 60.0 / 60 / 24), 1)
 
-
+# ==============================================================================
 
 class User(EntityBase, DeclarativeBase):
 	__tablename__ =  whore('User')
@@ -98,17 +102,19 @@ class User(EntityBase, DeclarativeBase):
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
 	name          = sq.Column(sq.Unicode(77), nullable=True)
-	active        = sq.Column(sq.Boolean, nullable=True)
+	active        = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
 	shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
-	retired       = sq.Column(sq.Boolean)
+	retired       = sq.Column(sq.Boolean, default=0)
 	info          = sq.Column(sq.String(256), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
-	long_gone     = sq.Column(sq.Boolean, nullable=True)
+	long_gone     = sq.Column(sq.Boolean, default=0)
 	timetracker_id = sq.deferred(sq.Column(sq.Integer))
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
 
 
 	@sq.orm.validates('firstname')
@@ -143,6 +149,8 @@ class User(EntityBase, DeclarativeBase):
 ##			return self.extract(projects)
 ##		return data
 
+# ==============================================================================
+
 
 class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Asset')
@@ -165,8 +173,10 @@ class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	path_ref       = sq.Column(sq.Unicode(256), nullable=True) # defer
 	path_master    = sq.Column(sq.Unicode(256), nullable=True) # defer
 	url            = sq.Column(sq.String(256), nullable=True) # defer
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
+# ==============================================================================
 
 
 class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
@@ -185,6 +195,7 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
 # Version/Shot
@@ -207,6 +218,7 @@ Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
 ##                                      lazy=False)
 ##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
 
+# ==============================================================================
 
 
 class Element(EntityBase, DeclarativeBase, ProjectLink_mixin):
@@ -222,6 +234,8 @@ class Element(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#shots = sq.orm.project.id('Shot', backref='Sequence')
 
 
+# ==============================================================================
+
 
 class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Sequence')
@@ -236,12 +250,16 @@ class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
 ##	@sq.orm.validates('project')
 ##	def _validate_project(self, key, value):
 ##		self.projectname = value and value.code or None
 ##		return value
+
+
+# ==============================================================================
 
 
 class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
@@ -251,15 +269,36 @@ class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	projectname = sq.Column(sq.String(64), nullable=True)
 	seqname = sq.Column(sq.String(64), nullable=True)
 
-	@sq.orm.validates('Project')
+##	@sq.orm.validates('project')
+##	def _validate_sequence(self, key, value):
+##		self.seqname = value and value.code or None
+##		return value
+
+	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
 
-	@sq.orm.validates('Sequence')
-	def _validate_sequence(self, key, value):
-		self.seqname = value and value.code or None
-		return value
+# Sequence > Scene
+Sequence.scenes = sq.orm.relationship(whore('Scene'),   back_populates='sequence', lazy='select')
+Scene.sequence = sq.orm.relationship(whore('Sequence'), back_populates='scenes', lazy='subquery')
+##                                     primaryjoin='Scene.sequence_id==Sequence.id',
+##                                      lazy=False)
+Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+
+
+### Version/Shot
+##Asset.files = sq.orm.relationship(whore('Assetfile'),
+##                                  back_populates = 'asset',
+##                                  lazy=True)
+##Assetfile.asset = sq.orm.relationship(whore('Asset'),
+##                                      back_populates='files',
+##                                      primaryjoin='Assetfile.asset_id==Asset.id',
+##                                      lazy=False)
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+
+
+# ==============================================================================
 
 
 class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
@@ -289,18 +328,20 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	aspect_ratio = sq.Column(sq.Float, nullable=True)
 	scale        = sq.Column(sq.Float, nullable=True)
 	published    = sq.Column(sq.String(128), nullable=True)
+	audio        = sq.Column(sq.String(128), nullable=True)
+	audio_offset = sq.Column(sq.Integer, nullable=True)
 
-	_thumbnail = sq.Column(sq.VARCHAR(2048))
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	#rv_strings = sq.Column(sq.PickleType)
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
 
-	@sq.orm.validates('project')
-	def _validate_sequence(self, key, value):
-		self.seqname = value and value.code or None
-		return value
+##	@sq.orm.validates('project')
+##	def _validate_sequence(self, key, value):
+##		self.seqname = value and value.code or None
+##		return value
 
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
@@ -368,13 +409,14 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 
 
+# ==============================================================================
+
+
 class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Note')
 
 	author         = sq.Column(sq.String(64), nullable=True)
 	written_by     = sq.Column(sq.String(10), nullable=True)
-	to             = sq.Column(sq.String(64), nullable=True)
-	cc             = sq.Column(sq.String(256), nullable=True)
 	status         = sq.Column(sq.String(16), nullable=True)
 	closed         = sq.Column(sq.Boolean, nullable=True)
 	type           = sq.Column(sq.String(16), nullable=True)
@@ -385,6 +427,124 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	content        = sq.Column(sq.String(4444), nullable=True)
 	attachment     = sq.Column(sq.Text)
 
+	def link_tasks_to_note(note, tasks, append=False):
+		if not tasks:
+			return None
+		#if not isinstance(tasks,
+		all_tasks = tasks
+		if append:
+			#all_tasks.extend(note.tasks)
+			all_tasks.extend([t for t in note.tasks if t not in tasks])
+
+		task_step = [t.step for t in all_tasks]
+		task_step = list(set(task_step))
+		if len(task_step) != 1:
+			raise Exception('tasks with different step')
+
+		task_entities = [t.get_linked() for t in all_tasks]
+		task_entities = list(set(task_entities))
+		task_entity_type = [t.__tablename__ for t in task_entities]
+		task_entity_type = list(set(task_entity_type))
+		if len(task_entity_type) != 1:
+			raise Exception('tasks connected to different types')
+
+		if not tasks:
+			raise Exception('no matching tasks')
+
+		if append:
+			note.tasks.extend([t for t in tasks if t not in note.tasks])
+		else:
+			note.tasks = tasks
+
+		note.linked_entity_type = task_entity_type[0]
+		note.step = task_step[0]
+
+		return True
+
+	def set_task_step(self, step):
+		if self.linked_entity_type=='Asset':
+			linked_ids = [x.id for x in self.assets]
+			tasks = Task.find(Task.asset_id.in_(linked_ids),
+			                  Task.step == step)
+		elif self.linked_entity_type=='Shot':
+			linked_ids = [x.id for x in self.shots]
+			tasks = Task.find(Task.shot_id.in_(linked_ids),
+			                  Task.step == step)
+		else:
+			raise Exception('not implemented')
+		if not linked_ids:
+			raise Exception('linked')
+
+		self.tasks = tasks
+		self.step = step
+		return tasks
+
+
+##	@sq.orm.validates('step') #link
+##	def _validate_step(self, key, value):
+##		# setting step should only work as long note is linked to a single entity
+##		# AND a single task
+##
+##		# todo: fix linked_entity_type
+##		linked = self.assets
+##		if not linked:
+##			linked = self.shots
+##		tasks = [t for t in linked[0].tasks if t.step==value]
+##		# todo: remove old
+##		#current_tasks
+##		self.tasks = tasks
+##		#self.user_name = value.name
+##		#self.user_shortname = value.shortname
+##		return value
+
+
+
+
+# ==============================================================================
+
+
+class Recipient(DeclarativeBase):
+	__tablename__ =  whore('Recipient')
+
+	id = sq.Column(sq.Integer, primary_key=True)
+	user_name      = sq.Column(sq.String(256), nullable=True)
+	user_shortname = sq.Column(sq.String(256), nullable=True)
+	read           = sq.Column(sq.Boolean)
+	auto_linked    = sq.Column(sq.Boolean, nullable=True)
+
+	@sq.orm.validates('user') #link
+	def _validate_name(self, key, value):
+		self.user_name = value.name
+		self.user_shortname = value.shortname
+		return value
+
+### User > Recipient
+##User.received_notes = sq.orm.relationship(whore('Recipient'),
+##                                          back_populates = 'user',
+##                                          primaryjoin='Recipient.user_id==User.id',
+##                                          lazy='select')
+##Recipient.user = sq.orm.relationship(whore('User'),
+##                                     back_populates='received_notes',
+##                                     primaryjoin='Recipient.user_id==User.id',
+##                                     lazy='select')
+##Recipient.user_id = sq.Column(sq.Integer, sq.ForeignKey(whore('User.id')))
+##
+##
+### Note > Recipient
+##Note.recipients = sq.orm.relationship(whore('Recipient'),
+##                                      #back_populates = 'note',
+##                                      primaryjoin='Recipient.note_id==Note.id',
+##                                      lazy='subquery')
+##Recipient.note = sq.orm.relationship(whore('Note'),
+##                                     back_populates='recipients',
+##                                     primaryjoin='Recipient.note_id==Note.id',
+##                                     lazy='select')
+##Recipient.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
+
+
+
+# ==============================================================================
+
 
 class Reply(EntityBase, DeclarativeBase):
 	__tablename__ =  whore('Reply')
@@ -393,8 +553,6 @@ class Reply(EntityBase, DeclarativeBase):
 	written_by     = sq.Column(sq.String(10), nullable=True)
 	status         = sq.Column(sq.String(16), nullable=True)
 	content        = sq.Column(sq.String(4444), nullable=True)
-
-
 
 Note.replies = sq.orm.relationship(whore('Reply'),
                                    back_populates = 'note',
@@ -407,47 +565,58 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 
 
+# ==============================================================================
+
+
 class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Task')
 
-	step       = sq.Column(sq.String(32), nullable=True)
+	step       = sq.Column(sq.String(32), nullable=False)
 	status     = sq.Column(sq.String(10), nullable=True)
 	# todo: is this really unicode
 	usernames  = sq.Column(sq.Unicode(128), nullable=True)
-	comment    = sq.Column(sq.Unicode(2560), nullable=True)
-	comment_status = sq.Column(sq.String(16), nullable=True, default='open')
-	comment_metadata = sq.Column(sq.PickleType, nullable=True)
+	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
+	#comment_status = sq.Column(sq.String(16), nullable=True, default='open')
+	#comment_metadata = sq.Column(sq.PickleType, nullable=True)
 	start_date = sq.Column(sq.Date, nullable=True)
 	due_date   = sq.Column(sq.Date, nullable=True)
-	duration   = sq.Column(sq.Integer, nullable=True)
-	meta       = sq.Column(sq.PickleType, nullable=True)
-	priority   = sq.Column(sq.Integer, nullable=True)
+	duration   = sq.Column(sq.Float, nullable=True)
+	#meta       = sq.Column(sq.PickleType, nullable=True)
+	#priority   = sq.Column(sq.Integer, nullable=True)
 	link_type  = sq.Column(sq.String(32))
 	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	_note_count = sq.Column(sq.Integer, nullable=True)
+	_metadata   = sq.Column(sq.VARCHAR(2048))
+
+	@property
+	def note_count(self):
+		if self._note_count:
+			return eval(self._note_count)
+		else:
+			return {}
+
+	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+	@sq.orm.validates('asset')
+	def _validate_asset(self, key, value):
+		self.link_type = (None,'Asset')[value is not None]; return value
+	@sq.orm.validates('shot')
+	def _validate_shot(self, key, value):
+		self.link_type = (None,'Shot')[value is not None]; return value
+
+	def get_linked(self, link_type=''):
+		link_type = link_type = link_type or self.link_type
+		return getattr(self, link_type.lower())
+
+
+# ==============================================================================
+
 
 class Tag(Base, DeclarativeBase):
 	__tablename__ =  whore('Tag')
 	code = sq.Column(sq.Unicode(256), nullable=True)
 
-##class Thumbnail(Base, DeclarativeBase):
-##	__tablename__ =  whore('Thumbnail')
-##
-##	code         = sq.Column(sq.Unicode(256), nullable=True)
-##	source       = sq.Column(sq.Unicode(256), nullable=True)
-##	ext          = sq.Column(sq.String(4), nullable=True)
-##	source_in    = sq.Column(sq.Integer, nullable=True)
-##	source_out   = sq.Column(sq.Integer, nullable=True)
-##
-##	thumbnail_path        = sq.Column(sq.Unicode(256), nullable=True)
-##	thumbnail_sourceframe = sq.Column(sq.Integer, nullable=True)
-##	_thumbnail_sizes      = sq.Column(sq.Integer, nullable=True)
-##
-##	filmstrip_path    = sq.Column(sq.Unicode(256), nullable=True)
-##	filmstrip_frames  = sq.Column(sq.Integer, nullable=True)
-##	_filmstrip_sizes  = sq.Column(sq.Integer, nullable=True)
-##	filmstrip_gapsize = sq.Column(sq.Integer, nullable=True)
-##
-##	step = sq.Column(sq.String(16), nullable=True)
+
+# ==============================================================================
 
 
 class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
@@ -513,6 +682,9 @@ Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
 # ALTER TABLE `qshot3`.`version` ADD CONSTRAINT `fk_sequence` FOREIGN KEY (`sequence_id`) REFERENCES `qshot3`.`sequence`(`id`);
 
 
+# ==============================================================================
+
+
 class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Take')
 
@@ -544,6 +716,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
 	path_thumbnail = sq.Column(sq.String(256))
 	path_thumbnail_source = sq.Column(sq.String(256))
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 	# one to one: Take - TakeImseq
 	#imseq = sq.orm.relationship(whore('TakeImseq'), uselist=False, backref="Take", lazy='subquery')
@@ -552,6 +725,54 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	def find(cls, *args, **kwargs):
 		import qshot.sql.find as find
 		return find.find_takes(*args, **kwargs)
+
+
+# ==============================================================================
+
+if THUMBNAIL:
+	class Thumbnail(Base, DeclarativeBase):
+		__tablename__ =  whore('Thumbnail')
+
+		id      = sq.Column(sq.Integer, primary_key=True)
+		t_path  = sq.Column(sq.Unicode(256), nullable=True)
+		t_fit   = sq.Column(sq.Unicode(12), nullable=True)
+		t_sizes = sq.Column(sq.Unicode(256), nullable=True)
+		t_source= sq.Column(sq.Unicode(256), nullable=True)
+		t_source_origin = sq.Column(sq.Unicode(256), nullable=True)
+		t_source_date   = sq.Column(sq.Unicode(256), nullable=True)
+		t_source_width   = sq.Column(sq.Integer, nullable=True)
+		t_source_height  = sq.Column(sq.Integer, nullable=True)
+		t_source_size_kb = sq.Column(sq.Unicode(32), nullable=True)
+
+
+		f_path  = sq.Column(sq.Unicode(256), nullable=True)
+		f_gap_size = sq.Column(sq.Integer, nullable=True)
+		f_sizes = sq.Column(sq.Unicode(256), nullable=True)
+		f_source= sq.Column(sq.Unicode(256), nullable=True)
+		f_source_date    = sq.Column(sq.Unicode(256), nullable=True)
+
+
+	##Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+	##Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+	##Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+
+	for shot in (Project, User, Asset, Assetfile, Sequence, Shot, Task, Version):
+		Name = shot.__tablename__
+		name = shot.__tablename__.lower()
+		shot._thumbnail2 = sq.orm.relationship(whore('Thumbnail'),
+			                                 back_populates = name,
+			                                 uselist = False,
+			                                 primaryjoin = 'Thumbnail.%s_id==%s.id' % (name, Name),
+			                                 lazy = 'subquery')
+		setattr(Thumbnail, name,
+			    sq.orm.relationship(whore(Name),
+			                        back_populates='_thumbnail2',
+			                        primaryjoin = 'Thumbnail.%s_id==%s.id' % (name, Name),
+			                        lazy='select'))
+		setattr(Thumbnail, name+'_id',
+			    sq.Column(sq.Integer, sq.ForeignKey(whore(Name+'.id'))))
+
+
 
 
 ##class TakeImseq(_base.DeclarativeBase):
@@ -694,7 +915,7 @@ x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subque
 x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
-#x_Note_User       = sqh.setup_many_to_many(Note,      User,     lazy='select')
+#x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
 x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
@@ -702,6 +923,14 @@ x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
 x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
 x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+##x_Note_Recipients = sqh.setup_many_to_many(Note, User,
+##                                    first_attr = 'received_notes',
+##                                    second_attr = 'recipients',
+##                                    secondary_table_name = 'x_Note_Recipients',
+##                                    lazy_first = 'subquery',
+##                                    lazy_second = 'select',
+##                                    prnt=True)
+
 
 x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 x_Tag_User       = sqh.setup_many_to_many(Tag,      User,     lazy='select')
@@ -768,6 +997,7 @@ TABLES = {
     'Element': Element,
     'Note': Note,
     'Reply': Reply,
+    'Recipient': Recipient,
     'Sequence': Sequence,
     'Scene': Scene,
     'Shot': Shot,
@@ -810,7 +1040,7 @@ def set_sqlite_session(database = 'sqlite',
 		print '\n\nset', str(SESSION).split(' ')[-1][:-1]
 
 	for table in TABLES.values():
-		table._SESSION = SESSION
+		table._SESSION = [SESSION]
 
 	# EventLog usually has its own session, but use same session when testing with sqlite
 	# TODOTODOTODO: Events MUST work with sqlite unittesting

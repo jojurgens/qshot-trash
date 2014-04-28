@@ -144,7 +144,7 @@ def get_icon(type, what):
 
 # ------------------------------------------------------------------------------
 
-
+import qshot.qgrid.delegates
 class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 

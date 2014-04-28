@@ -55,7 +55,10 @@ class Pages(QtGui.QWidget):
 	show_info_popup4 = QtCore.pyqtSignal(list, int)
 
 
-	def __init__(self, parent, globalGridConfig=None, app_id=('x','y'), HACK=False):
+	def __init__(self, parent,
+	             globalGridConfig=None,
+	             app_id=None,
+	             HACK=False):
 		super(Pages, self).__init__(parent)
 
 		self._app_id = app_id
@@ -350,7 +353,7 @@ class Pages(QtGui.QWidget):
 			top_pages = ('Project','Task','User','Note')
 			if previous_page.page_type=='Task' and page_type=='MyTasks':#blahhrgggh
 					self.__debug('same page 0')
-					return				
+					return
 			if previous_page.page_type in top_pages:
 				if previous_page.page_type == page_type:
 					self.__debug('same page 1')
@@ -358,8 +361,8 @@ class Pages(QtGui.QWidget):
 			elif (previous_page.page_type, previous_page.projectname) == (page_type, projectname):
 				self.__debug('same page 2')
 				return
-		
-		if projectname=='assetlib' and page_type not in ('Project','User','MyTasks'):
+
+		if projectname in ('All', 'assetlib') and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 		self.signal_set_window_title.emit('')
@@ -411,7 +414,7 @@ class Pages(QtGui.QWidget):
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
-		
+
 		self.stackedLayout.currentWidget().show()
 		return page
 

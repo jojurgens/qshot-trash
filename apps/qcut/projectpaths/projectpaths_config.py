@@ -37,7 +37,7 @@ def editpaths(**args):
 		    'default':{
 		        'variables': (
 		            #('projectdir',   args['projectdir']),
-		            ('editdir',      args['projectdir'] + "/edit"),
+		            ('editdir',      args['projectdir'] + "/editorial"),
 		            ('shotname',    args['shotname']),
 		            ('step',         args['step']),
 		            ('seqname',args['seqname'])),
@@ -49,7 +49,7 @@ def editpaths(**args):
 		            edit_project   = "{{editdir}} / projects / {{seqname}} / {{seqname}}." + edit_app_ext,
 
 		            # todo: This should have a getter that checks if file exists and adjusts padding if its wrong
-		            image_sequence = ("{{editdir}} / footage / imseq / {{seqname}} / "
+		            image_sequence = ("{{editdir}} / animatic / {{seqname}} / "
 		                              "{{seqname}}%s%s.%s" \
 		                              % (imseq_separator, framenum, imseq_format)),
 		            sequence_movie = "{{editdir}} / footage / sequences / {{step}} / {{seqname}}." + movie_format,

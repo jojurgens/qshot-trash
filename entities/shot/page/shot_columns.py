@@ -3,7 +3,6 @@ edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
-from qshot.qgrid.delegates import FilmStripDelegate
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripColumn
 from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
@@ -31,7 +30,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
-			('scenename',      'scenename',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
+			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
 	    	('description',      '',                  'str',     edit,  {'hidden':True, 'width':50, 'showTooltip': True}),
 ##	    	('comments_cleanup',  'Comments Cleanup',  'str',     edit,  {'hidden':True, 'width':50, 'showTooltip': True}),
@@ -61,7 +60,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			                         editable = False,
 			                         width = 66,
 			                         step = step,
-			                         hidden = step in ('block','layout'),
+			                         #hidden = step in ('block','layout'),
 			                         headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			_columns_config.insert(i+y, task_column)
 

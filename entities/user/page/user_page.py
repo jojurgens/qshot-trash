@@ -65,11 +65,13 @@ _debug = register_logger(_LOGNAME).debug
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
-	_config_page_specific = {
-	    'auto_load': True,
-	    'has_sidebar': True,
-	    'has_subtabs': False,
-	    'thumbnailRatio': 1
+	_config_overrides = {
+	    'config': {
+	        'auto_load': True,
+	        'has_sidebar': True,
+	        'has_subtabs': False,
+	        'thumbnailRatio': 1
+	    }
 	}
 ##	_USER_IN_PROJECT_PAGE_HACK___auto_load = True
 ##	_USER_IN_PROJECT_PAGE_HACK___basic_layout = False

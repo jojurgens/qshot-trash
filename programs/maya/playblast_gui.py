@@ -126,17 +126,16 @@ class PlayblastGui():
 		import pprint
 		pprint.pprint(self.blaster.config)
 
-		self.blaster.run(blast=True, rvio=p.checkBox(self.cb_rvio, q=1, v=1))
+		rvio = p.checkBox(self.cb_rvio, q=1, v=1)
+		self.blaster.run(blast=True, rvio=rvio)
 
 
 def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this with something
 	'''Return list of shots to blast; selected shots
-	if any are selected in the sequencer - otherwsie, returns all shots
-
-	TODO: qShsot selection
-
-	TODO: Enabled shots only
+	if any are selected in the sequencer - otherwise, returns all shots
 	'''
+	# TODO: qShot selection
+	# TODO: Enabled shots only
 	if selectedOnly:
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
 	else:

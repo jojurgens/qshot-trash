@@ -513,12 +513,12 @@ class AccordionItem(QGroupBox):
 			# draw the borders
 			#if BOX_BORDER:
 
-
-			if not self.isCollapsed() and self.MOUSE_OVER:
-				cb = self.clearButton
-				#print (w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
-				painter.drawPixmap(w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
-				painter.drawPixmap( w-35, y + 6, self._config)
+# DRAW X
+##			if not self.isCollapsed() and self.MOUSE_OVER:
+##				cb = self.clearButton
+##				#print (w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
+##				painter.drawPixmap(w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
+##				painter.drawPixmap( w-35, y + 6, self._config)
 
 
 

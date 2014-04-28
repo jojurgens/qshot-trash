@@ -8,20 +8,20 @@ _LOGNAME = get_logname(__file__)
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.page_mixins.PlaybackMixin):
 	page_type = 'Version'
-	_classes = qshot.gui.pages.entity_page.EntityPage._classes.copy()
-##	_classes.update({
-##		    'ViewContextMenu': version_menu.ViewContextMenu, # dont need this, use get_module
-##		    'ViewContextMenu_module': version_menu
-##		})
 
-	_config_page_specific = {
-	    'auto_load': False,
-	    'has_sidebar': True,
-	    'has_subtabs': True,
-	    'thumbnailRatio': 1.77777,
-##	    'classes': {
-##	        'contextMenu': version_menu.ViewContextMenu # dont need this, use get_module
-##	    }
+	_config_overrides = {
+	    #'classes':{
+	    #    'GridContextMenuX': version_menu.ViewContextMenu,
+	    #    'GridContextMenuX_module': version_menu
+	    #},
+	    'config': {
+	        'auto_load': False,
+	        'has_sidebar': True,
+	        'has_subtabs': True,
+	        'sidebar_width': 280,
+	        'thumbnailRatio': 1.77777,
+	        'config overrides hello': __file__,
+	    }
 	}
 
 	__debug = register_logger(_LOGNAME).debug

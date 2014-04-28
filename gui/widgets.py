@@ -24,7 +24,7 @@ class EntityCombo(QtGui.QComboBox):
 			else:
 				self.addItem(entry[display_key])
 		self.blockSignals(False)
-		
+
 	def on_changed(self, idx):
 		if not self.data:
 			return
@@ -51,7 +51,7 @@ class EntityCombo(QtGui.QComboBox):
 		data = self.data[idx]
 		#if 'ID' in data:
 		return data#
-	
+
 	def set_value(self, value, blockSignals=True):
 		qth.setValue(self, value, blockSignals)
 

@@ -47,7 +47,10 @@ class FileSystemVersion(object):
 	             get_date = False,
 	             get_size = False,
 	             placeholder = False,
-	             metadata = None):
+	             metadata = None,
+	             requires_fullres = True,
+	             requires_proxy = True,
+	             requires_one_imseq_per_type=True):
 		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
@@ -63,6 +66,10 @@ class FileSystemVersion(object):
 		self._placeholder = placeholder
 		self.id_passes    = id_passes or {}
 		self.render_passes = render_passes or {}
+		self.args = {
+		    'requires_fullres': requires_fullres,
+		    'requires_proxy': requires_proxy,
+		    'requires_one_imseq_per_type': requires_one_imseq_per_type}
 
 		if placeholder:
 			return
@@ -102,17 +109,17 @@ class FileSystemVersion(object):
 			                   % (miss, ('','s')[miss>1]))
 			del(miss)
 
-		MUST_HAVE_FULLRES = True
-		MUST_HAVE_PROXY = True
-		ONE_IMSEQ_PER_TYPE = True
+		#MUST_HAVE_FULLRES = True
+		#MUST_HAVE_PROXY = True
+		#ONE_IMSEQ_PER_TYPE = True
 
-		if MUST_HAVE_FULLRES and not self._fullres:
+		if self.args['requires_fullres'] and not self._fullres:
 			self.errors.append('#2:Missing fullres')
-		if MUST_HAVE_PROXY and not self._proxy:
+		if self.args['requires_proxy'] and not self._proxy:
 			self.errors.append('#2:Missing proxy')
 
 
-		if ONE_IMSEQ_PER_TYPE:
+		if self.args['requires_one_imseq_per_type']:
 			if len(self._fullres)>1:
 				self.errors.append('#1:More than one fullres image sequence')
 			if len(self._proxy)>1:

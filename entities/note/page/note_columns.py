@@ -144,15 +144,17 @@ class ColumnConfig(object):
 		                                                       'cellDelegateClass': task_cell.IconTextDelegate}),
 
 
-			('created_at',    'Date',      'str',    edit,    {}),
+			('created_at',    'Date',      'str',    False,    {}),
 			#('status',        'S',         'str',   edit,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': task_cell.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
-			('author',        '',          'str',    edit,    {}),
-			('replies',       '',          'str',    edit,    {'hidden': showHide('replies')}),
+			('author',        '',          'str',    False,    {}),
+			('to',            '',          'str',    False,    {}),
+			('reply_count',   'Replies',   'int',    False,    {'hidden': showHide('replies')}),
 			('subject',       '',          'str',    edit,    {}),
-			('content',       '',          'str',    edit,    {'hidden':showHide('content')})]
+			('content',       '',          'str',    False,    {'hidden':showHide('content')})]
 
 
 		_widths = {'author': 57,
+	               'to': 57,
 	               'content': 494,
 	               'created_at': 64,
 	               'hack': 0,

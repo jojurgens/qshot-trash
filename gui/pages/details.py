@@ -69,7 +69,7 @@ def _QCombo_showPopup(self, *x):
 class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
-	_thumbnail_format = 'width'
+	_thumbnail_format = '16:9'
 	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
 	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
@@ -231,6 +231,7 @@ class Details(QtGui.QWidget):
 
 
 	def _on_received_thumbnail(self, path):
+
 		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
@@ -239,13 +240,18 @@ class Details(QtGui.QWidget):
 	                               QtGui.QMessageBox.Ok)
 			return
 
+		QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+		                           ('Drag and drop thumnbnails into the main grid.'),
+	                               QtGui.QMessageBox.Ok)
+		return
+
 		thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)
 		if not thumb:
 			return
 
-		self.thumbnail.setImage(thumb.split('|')[0]%320)
-		self.gui.f_path_thumbnail_source.setText(path)
-		self.gui.f_path_thumbnail.setText(thumb)
+		self.thumbnail.setImage(thumb['thumbnail_path'])
+		self.gui.f_path_thumbnail_source.setText(thumb['thumbnail_source_origin'])
+		self.gui.f_path_thumbnail.setText(thumb['thumbnail_path'])
 		self.initial_values[0]['path_thumbnail'] = thumb
 		self.initial_values[0]['path_thumbnail_source'] = path
 

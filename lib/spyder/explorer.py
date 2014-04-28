@@ -131,6 +131,212 @@ class DirView(QTreeView):
 		self.fsmodel = None
 		self.setup_fs_model()
 		self._scrollbar_positions = None
+		self.setDragEnabled(True)
+		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		self.DICT = self.__dict__
+
+		self.is_dragging = False
+		self.last_clicked_index = None
+
+	def mousePressEvent(self, event):
+		'''Start drag and drop operation.'''
+		super(DirView, self).mousePressEvent(event)
+		QtGui.QApplication.processEvents()
+
+		# store index of clicked row. This will be used by mouseMoveEvent to initilaize dragging
+		self.is_dragging = False
+		self.last_clicked_index = self.indexAt(event.pos())
+		print 'mousePressEvent', self.last_clicked_index.data()
+##		alt_key_down = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
+####
+##		if (event.button() in (Qt.MiddleButton, Qt.MiddleButton) or alt_key_down):
+##			self.is_dragging
+##			indexAt = self.indexAt(event.pos())
+##
+##			if indexAt.data():
+##				self._startDragging(indexAt, event)
+
+
+	def mouseMoveEvent(self, event):
+		print 'mouseMoveEvent', self.is_dragging
+		if not self.is_dragging:
+			self._startDragging()
+			self.is_dragging = True
+		super(DirView, self).mouseMoveEvent(event)
+
+##	def mouseReleaseEvent(self, event):
+##		print 'mouseReleaseEvent', self.is_dragging
+##		self.is_dragging = False
+##		super(DirView, self).mouseReleaseEvent(event)
+##
+##	def mouseEvent(self, event):
+##		print event.type()
+
+
+
+	def _startDragging(self):
+		indexes = self.selectionModel().selectedRows()
+		if not indexes:
+			indexes = [self.last_clicked_index]
+		#indexes = [self.last_clicked_index]
+		paths = []
+		for index in indexes:
+			paths.append(self.model().filePath(index))
+
+		# if all selected are maya files
+		if all([x.lower().split('.')[-1] in ('ma', 'mb') for x in paths]):
+			path_data =[]
+			for x in paths:
+				path_data.append({
+				    'path': x,
+				    'namespace': os.path.splitext(os.path.basename(x))[0]
+				})
+			entity_type = 'unknown'
+			operation = 'open'
+
+			if len(paths)>1:
+				operation = 'reference'
+			elif all([x.lower().endswith('.mb') for x in paths]):
+				operation = 'reference'
+
+			if '/asset/' in paths[0].lower():
+				entity_type = 'Asset'
+			elif '/footage/' in paths[0].lower():
+				entity_type = 'Shot'
+
+			entity_type = 'Asset'
+
+			pathstr = 'qshot_drag|%s|%s||%s' % (entity_type, operation, str(path_data))
+			urls = [QtCore.QUrl.fromLocalFile(pathstr)]
+		else:
+			urls = map(QtCore.QUrl.fromLocalFile, paths)
+
+		print 'dragging ',urls
+
+		#path = indexAt.data()
+		rects = [self.visualRect(indexes[0]), self.visualRect(indexes[-1])]
+		rects = sorted(rects, key=lambda r: r.y())
+		#yy = sorted(
+		#print visualRect1, indexes[0].data()
+		#print visualRect2, indexes[0].data()
+
+		# build drag image for selected rows. If only *some* rows are selected,
+		# this will include unselected rows between the first and last one in the image,
+		# but deal with that later
+		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
+			visualRect = QtCore.QRect(rects[0].x(),
+			                          rects[0].y() + self.header().height(),
+			                          rects[0].width(),
+			                          rects[1].y()-rects[0].y()+rects[1].height())# + self.header().height())
+##
+		#isWithinDragArea = True
+		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
+			#self.__debug('dragging')
+			# create the pixmap
+			pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
+
+			painter = QtGui.QPainter(pixmap)
+			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 200))
+			painter.drawText(visualRect, Qt.AlignLeft | Qt.AlignTop, 'basjen')
+			painter.end()
+
+		if 1:
+			mimeData = QtCore.QMimeData()
+
+##			# set pickled row data. This is used when
+##			sourcedata = indexAt.internalPointer().rowSourceData()
+##			import cPickle
+##			pickled = cPickle.dumps(indexAt.internalPointer().rowSourceData())
+			#mimeData.setData('text/uri-list', 'TIISEFANT;')
+
+##			# maya
+##			operation = 'reference'
+##			slected = [x.sourcedata for x in self.getSelected()]
+##			paths = []
+##			entity_type = slected[0]['entity_type']
+##			if entity_type=='Shot':
+##				slected = [slected[0]]
+##				operation = 'open'
+##
+##			for x in slected:
+##				code = x['code']
+##				if entity_type=='Asset':
+##					filepath = x['path_ref']
+##				elif entity_type == 'Shot':
+##					scene_id = x['scene_id']
+##					if scene_id:
+##						from qshot.sql.model import Scene
+##						scene = Scene.find_one(Scene.id == scene_id)
+##						filepath = 'N:/footage/%s/anim/%s_anim.ma' \
+##						    % (scene.seqname, scene.code)
+##					else:
+##						filepath = ''
+##
+##				entry = {
+##				    'entity_type': entity_type,
+##				    'path': filepath,
+##				    'namespace': code
+##				}
+##				if not filepath:
+##					entry['error'] = ('No master file has been registered in qShot '
+##					                  r'for %s `%s`' % (entity_type.lower(), code))
+##				paths.append(entry)
+##			if not paths:
+##				return
+####			if paths[0]['entity_type'] == 'Asset':
+####				operation = 'reference'
+			#paths = 'qshot_drag|%s|%s|%s' #% (entity_type,operation, paths)
+			#path = self.daddy._ExplorerTreeWidget__last_folder + '/' + path
+			#url = QtCore.QUrl.fromLocalFile(path)
+			mimeData.setUrls(urls)
+			#    r"P:\fjordland\fjordland_alver\footage\q001.0_alvefilm2013\q001.0_s002.0\output_comp\v003\q001.0_s002.0_comp_v003.0325.png")])
+
+
+			# create the drag
+			drag = QtGui.QDrag(self)
+			drag.setMimeData(mimeData)
+			drag.setPixmap(pixmap)
+
+			dropAction = drag.exec_(QtCore.Qt.CopyAction, QtCore.Qt.CopyAction)
+
+		else:
+			event.ignore()
+
+
+	def dragEnterEvent(self, event):
+		print('dragEnterEvent')
+		if event.mimeData().hasUrls():
+			# only accept drags that have urls - ie dragged from
+			# file system or a web browser
+			print('dragEnterEvent accept')
+			event.accept()
+		else:
+			print('dragEnterEvent ignore')
+			event.ignore()
+
+	def dragMoveEvent(self, event):
+		print('dragMoveEvent')
+		if event.mimeData().hasUrls():
+			# only accept drags that have urls - ie dragged from
+			# file system or a web browser
+			print('dragMoveEvent accept')
+			event.accept()
+		else:
+			print('dragMoveEvent ignore')
+			event.ignore()
+
+	def dropEvent(self, event):
+		print('dropEvent')
+		if event.mimeData().hasUrls():
+			# only accept drags that have urls - ie dragged from
+			# file system or a web browser
+			print('dropEvent accept')
+			event.accept()
+		else:
+			print('dropEvent ignore')
+			event.ignore()
+
 
 	#---- Model
 	def setup_fs_model(self):

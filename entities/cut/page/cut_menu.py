@@ -36,9 +36,10 @@ class CutMenu(QtGui.QMenu):
 			}
 		shots.append(data)
 
-		import qshot.programs.rv.play
-		playlist = qshot.programs.rv.play.PlayList('pelle2', shots)
-		playlist.play()
+		raise Exception('Decrepated')
+##		import qshot.programs.rv.play
+##		playlist = qshot.programs.rv.play.PlayList('pelle2', shots)
+##		playlist.play()
 
 
 	def folder_open(self, *x):

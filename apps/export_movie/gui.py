@@ -16,41 +16,36 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
+import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
-
-
-import qshot
-import qshot.config as CONFIG
-import qshot.gui.toolbar2 as tb2
-
-
+import qshot.gui.toolbar3 as tb2
 from qshot.qgrid._dependencies.window3 import MainWindow
 import qshot.qt.icons as qicons
 import qshot.qgrid.delegates
 import qshot.qgrid.view
 import qshot.qgrid.model
 import qshot.qgrid.menus
-import qshot.programs.rv.play as rv_play
+import qshot.programs.rv.rv as rv
 
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
 import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
-reload(output_paths)
 import qshot.qt.widgets.progressbar as progressbar
 
-RELOAD = True
+RELOAD = False
 
 from qshot import loggers
-LOG_ALL = False
+LOG_ALL = True
 
 import qshot.qgrid.data as data
 
 DARK = True
-BUGGY = False
+BUGGY = True
 NAME = 'MovieDrop 2.0 beta'
 
 # blahrggh - move to global
@@ -67,21 +62,19 @@ COLUMNS = [
     { 'name': 'thumbnail',     'datatype': 'image','width':  50},
     { 'name': 'name',          'datatype': 'text', 'width':  160},
     { 'name': 'cut_duration',  'datatype': 'int',  'width':  40},
-    { 'name': 'image_sequence','datatype': 'text', 'width': 200},
-    { 'name': 'output_dir',    'datatype': 'text', 'width': 250, 'editable': True},
+    { 'name': 'image_sequence','datatype': 'text', 'width': 250},
+    { 'name': 'output_dir',    'datatype': 'text', 'width': 160, 'editable': True},
     { 'name': 'output_name',   'datatype': 'text', 'width': 100, 'editable': True},
     { 'name': 'status',        'datatype': 'text', 'width':  50},
     { 'name': 'image_info',    'datatype': 'text', 'width': 100, 'html': True},
-    { 'name': 'seconds',       'datatype': 'text', 'width': 100, 'hidden': True},
+    { 'name': 'seconds',       'datatype': 'text', 'width':  60, 'hidden': True},
     { 'name': 'cut_in',        'datatype': 'int',  'width':  40, 'hidden': False},
     { 'name': 'cut_out',       'datatype': 'int',  'width':  40, 'hidden': False, 'align':'right'},
-    #{ 'name': 'rvio_overlay',  'datatype': 'dict', 'width':  50, 'wordwrap': True, 'hidden': True},
     { 'name': 'audio_offset_frames',
                                'datatype': 'int',  'width':  40, 'hidden': True},
     { 'name': 'audio_offset_seconds',
                                'datatype': 'float','width':  40, 'hidden': True},
-    { 'name': 'audio',         'datatype': 'text', 'width':  100, 'hidden': False},
-    { 'name': 'seconds',       'datatype': 'text', 'width':  100, 'hidden': True},
+    { 'name': 'audio',         'datatype': 'text', 'width': 100, 'hidden': False},
 ]
 
 for c in COLUMNS:
@@ -145,10 +138,14 @@ class ExportMovieWindow(MainWindow):
 		         dark = True,
 		         standalone = True,
 	             globalGridConfig = None,
-	             junior = False,
-	             splashscreen = None,
-		         **kwargs):
+	             #junior = False,
+	             #splashscreen = None,
 
+	             allow_drop = True,
+	             # override defaults/saved settings
+	             output = '', # default custom same parent common dailies
+		         **kwargs):
+		self.DICT = self.__dict__
 		self.globalGridConfig = globalGridConfig or {'showGridLines':True,
 		                                             'hoverCells': False}
 		self.globalGridConfig['playback'] = {
@@ -157,9 +154,14 @@ class ExportMovieWindow(MainWindow):
 		        'rvpush_operation': 'set',
 		        'rvpush_tag': str(randint(1000,9999))
 		    }
+		self.args = {
+		    'output': output,
+		    'allow_drop': allow_drop
+		}
 
 		# BUILD
 		super(ExportMovieWindow, self).__init__(parent)
+		self.gui.field_sequence_filename.setEnabled(True)
 
 		# todo: self.check_rv()
 		self.settings_override = kwargs
@@ -170,8 +172,8 @@ class ExportMovieWindow(MainWindow):
 
 		self.__debug('')
 		self.resize(QtCore.QSize(1300, 800))
-		self.junior = junior
-		self.splashscreen = splashscreen
+		#self.junior = junior
+		#self.splashscreen = splashscreen
 		self.standalone = standalone
 
 		#self.imseq_info_hack = {}
@@ -200,11 +202,14 @@ class ExportMovieWindow(MainWindow):
 	def setupUi(self, x):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		if not self.args['allow_drop']:
+			self.gui.groupBox_scan_folders_options.hide()
 
 	def show(self):
-		if self.splashscreen:
-			self.splashscreen.hide()
+##		if self.splashscreen:
+##			self.splashscreen.hide()
 		super(ExportMovieWindow, self).show()
+		self.setWindowTitle(__file__)
 		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 
@@ -218,7 +223,6 @@ class ExportMovieWindow(MainWindow):
 		#self.layout_views.addLayout(self.view_layout)
 
 		self.toolbar = ToolBar(self.gui.centralwidget,
-		                       height=30,
 		                       globalGridConfig = self.globalGridConfig,
 		                       view_controller=self.CONTROLLER)
 
@@ -226,9 +230,17 @@ class ExportMovieWindow(MainWindow):
 		layout.addWidget(self.toolbar)
 		layout.addLayout(self.CONTROLLER.mainLayout)
 
-		self.pathWidget = PathWidget()
-		self.pathWidget.setStatusTip('Drag and drop a folder here, or use the browse button')
-		self.gui.groupBox_outputDir.children()[0].addWidget(self.pathWidget)
+		self.custom_pathWidget = PathWidget()
+		self.custom_pathWidget.setStatusTip('Drag and drop a folder here, or use the browse button')
+		self.gui.widget_outputDir.children()[0].addWidget(self.custom_pathWidget)
+
+		self.sequence_pathWidget = PathWidget()
+		self.sequence_pathWidget.setStatusTip('Drag and drop a folder here, or use the browse button')
+		layout = QtGui.QVBoxLayout()
+		layout.setMargin(0)
+		self.gui.sequence_pathWidget_daddy.setLayout(layout)
+
+		self.gui.sequence_pathWidget_daddy.children()[0].addWidget(self.sequence_pathWidget)
 
 		self.getData_updateView_WTF()
 		self.setWindowTitle()
@@ -247,23 +259,24 @@ class ExportMovieWindow(MainWindow):
 			self.restoreGeometry(windowGeometry)
 			self.restoreState(windowState, 1)
 
-		if self.junior:
-			self.gui.groupBox_outputSeqShot.hide()
-			self.gui.groupBox_outputWhere.hide()
-			self.gui.groupBox_outputDir.hide()
-			self.gui.label.hide()
-			self.gui.groupBox_movieSettings.hide()
-			self.gui.groupBox_slateOverlay.hide()
-			self.gui.groupBox_commands.hide()
+##		self.junior = True
+##		if self.junior:
+##			self.gui.groupBox_outputSeqShot.hide()
+##			self.gui.groupBox_outputWhere.hide()
+##			self.gui.widget_outputDir.hide()
+##			self.gui.label.hide()
+##			self.gui.groupBox_movieSettings.hide()
+##			self.gui.groupBox_slateOverlay.hide()
+##			self.gui.groupBox_commands.hide()
 
 		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
 		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
 			butt.setEnabled(len(self.data())>0)
 
-		if BUGGY:
-			icon = QtGui.QIcon(Path(__file__).parent / 'ui/buggy_logo.png')
-			self.gui.pushButton.setIcon(icon)
-			self.gui.pushButton.hide()
+##		if BUGGY:
+##			icon = QtGui.QIcon(Path(__file__).parent / 'ui/buggy_logo.png')
+##			self.gui.pushButton.setIcon(icon)
+##			self.gui.pushButton.hide()
 
 	def __signals(): pass
 
@@ -280,7 +293,7 @@ class ExportMovieWindow(MainWindow):
 				      'output_same', 'output_parent', 'output_dailies'):
 			self.getWidget(field).clicked.connect(self.getData_updateView_WTF)
 
-		self.getWidget('single_file').setDisabled(True)
+		#self.getWidget('single_file').setDisabled(True)
 
 		self.gui.field_prefix.textEdited.connect(self.getData_updateView_WTF)
 		self.gui.field_subdir.textEdited.connect(self.getData_updateView_WTF)
@@ -297,10 +310,11 @@ class ExportMovieWindow(MainWindow):
 		self.gui.field_use_proxy.clicked.connect(self.rescan)
 		self.gui.field_scan_fullres.clicked.connect(self.rescan)
 		self.gui.field_scan_proxy.clicked.connect(self.rescan)
+		self.gui.sequence_refresh.clicked.connect(self.getData_updateView_WTF)
 
-		self.gui.button_slate_overlay.clicked.connect(self.show_overlay_dialog)
+		#self.gui.button_slate_overlay.clicked.connect(self.show_overlay_dialog)
 
-		self.pathWidget.lineEdit.textChanged.connect(self.getData_updateView_WTF)
+		self.custom_pathWidget.lineEdit.textChanged.connect(self.getData_updateView_WTF)
 
 		#self.gui.action_settings_restore.triggered.connect(self.settings_restore)
 		self.toolbar.tb_play_pressed.connect(self.play)
@@ -310,7 +324,6 @@ class ExportMovieWindow(MainWindow):
 		self.toolbar.tb_open_outputdir.connect(lambda: self.startfile('outputdir'))
 		self.toolbar.tb_open_movie.connect(    lambda: self.startfile('movie'))
 
-
 		self.views().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
 		self.views().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
 
@@ -319,8 +332,9 @@ class ExportMovieWindow(MainWindow):
 
 		self.initHotkeys()
 
-		if BUGGY:
-			self.gui.pushButton.clicked.connect(self.show_explanation)
+
+##		if BUGGY:
+##			self.gui.pushButton.clicked.connect(self.show_explanation)
 
 
 	def startfile(self, what):
@@ -408,8 +422,8 @@ class ExportMovieWindow(MainWindow):
 	def scan(self, files):
 		self.__debug('')
 		import qshot.apps.export_movie.imseq as imseq
-		#if CONFIG.reload_scripts:
-		reload(imseq)
+		if RELOAD:
+			reload(imseq)
 
 		filetypes = []
 		if self.getValue('scan_proxy'):
@@ -473,7 +487,7 @@ class ExportMovieWindow(MainWindow):
 
 
 	def on_found_imseq(self, imseq):
-		if isinstance(imseq, basestring):
+		if isinstance(imseq, basestring): # does that happen?
 			# probably movie
 			if imseq in self.imseqs:
 				#print 'Already loaded:',imseq.imseq_path
@@ -505,6 +519,9 @@ class ExportMovieWindow(MainWindow):
 			imseq_info = self.get_image_info(imseq._files[0])
 			imseq['image_info'] = imseq_info[0]
 			imseq['info'] = imseq_info[1]
+			imseq.thumbnail = {'thumbnail': {
+			    'path': imseq['thumbnail'],
+			    'sizes': [(imseq_info[1]['width'], imseq_info[1]['height'])]}}
 
 		self.getData_updateView_WTF()
 
@@ -536,13 +553,13 @@ class ExportMovieWindow(MainWindow):
 ##			if isinstance(value, QtCore.QString):
 ##				value = unicode(value)
 ##			args[k] = value
-##		args['output_custom_path'] = unicode(self.pathWidget.lineEdit.text())
+##		args['output_custom_path'] = unicode(self.custom_pathWidget.lineEdit.text())
 		args = dict(
 		        single_file      = self.getValue('single_file'),
 		        individual_files = self.getValue('individual_files'),
 		        output_default   = self.getValue('output_default'),
 		        output_custom    = self.getValue('output_custom'),
-		        output_custom_path=unicode(self.pathWidget.lineEdit.text()),
+		        output_custom_path=unicode(self.custom_pathWidget.lineEdit.text()),
 		        output_same      = self.getValue('output_same'),
 		        output_parent    = self.getValue('output_parent'),
 		        output_common    = self.getValue('output_common'),
@@ -576,6 +593,8 @@ class ExportMovieWindow(MainWindow):
 
 	def getWidget(self, k):
 		if LOG_ALL: self.__debug('')
+		if k=='sequence_path':
+			return self.sequence_pathWidget
 		return self.gui.__dict__['field_'+k]
 
 	# --------------------------------------------------------------------------
@@ -598,19 +617,11 @@ class ExportMovieWindow(MainWindow):
 				shots[i] = s.__dict__
 
 		return shots
-	# decrepated bunch here
-
-	def exclude_imseq(self):
-		123
 
 	def getData_updateView_WTF(self, *x, **kwargs):
 		self.__debug('')
 		if not self.shots:
 			return
-
-		self.gui.button_exportSelected.setEnabled(
-		    self.getValue('individual_files'))
-
 		args = self.get_args()
 
 		if RELOAD:
@@ -620,8 +631,19 @@ class ExportMovieWindow(MainWindow):
 		kwargs.update({'projectname': self.projectname})
 		#return output_paths.OutputPaths(**kwargs).data
 
-		self.shot_paths = output_paths.OutputPaths(projectname=self.projectname,
-				                              shots=self.shots, **args)
+		self.shot_paths = \
+		    output_paths.OutputPaths(projectname = self.projectname,
+		                             shots = self.shots,
+		                             shots_selected = self.get_shots(selected_only=True),
+		                             **args)
+
+		if self.getValue('single_file'):
+			self.sequence_pathWidget.setText(self.shot_paths.sequence_path)
+			self.gui.field_sequence_filename.setText(self.shot_paths.sequence_filename)
+		else:
+			self.sequence_pathWidget.setText('')
+			self.gui.field_sequence_filename.setText('')
+
 		shots__ = self.shots
 
 		# hacky
@@ -661,6 +683,9 @@ class ExportMovieWindow(MainWindow):
 			if not self.shots:
 				self.view().clear()
 			else:
+				selected_rows = [x.sourcedata['image_sequence']\
+						          for x in self.view().getSelected()\
+						          if not x.item.isGroupingRow]
 				shotdata = []
 				for s in self.shots:
 					if not isinstance(s, dict):
@@ -673,8 +698,28 @@ class ExportMovieWindow(MainWindow):
 					except:
 						shotdata[-1]['seconds'] = ''
 
-
 				self.CONTROLLER.updateView(shotdata)
+
+				def select_rows_by_id(ids):
+					indexes = []
+					view = self.CONTROLLER.viewManager.currentView
+					for index in view.getRows(indexes=True):
+						item = index.internalPointer()
+						if item.isGroupingRow:
+							continue
+						image_sequence = item.get('image_sequence')['value']
+						if image_sequence in ids:
+							indexes.append(index)
+					view.selectRows(indexes)
+
+				if selected_rows:
+					select_rows_by_id(selected_rows)
+
+				# restore selection
+				# todo: move this to qgrid.controller
+
+		# ugly temp hacking
+
 
 	def _fix_name_clashes(self, x):
 		# todo: output_paths.output_name doesnt work properly - N:\solan\asset\element
@@ -682,6 +727,8 @@ class ExportMovieWindow(MainWindow):
 		for s in self.shots:
 			output_names.setdefault(s['output_name'], [])
 			output_names[s['output_name']].append(s)
+			if 'imseq_path' not in s:
+				s['imseq_path'] = s['image_sequence'] # hack blaaahhrggh
 
 		for name, movies in output_names.items():
 			if len(movies) > 1:
@@ -699,9 +746,6 @@ class ExportMovieWindow(MainWindow):
 					name, ext = os.path.splitext(mov['output_name'])
 					mov['output_name'] = '%s(%i)%s' % (name, i+1, ext)
 
-
-		123
-
 	def __run(): pass
 
 	def RUN(self, selected_only):
@@ -715,29 +759,6 @@ class ExportMovieWindow(MainWindow):
 			if not isinstance(s, dict):
 				shots[i] = s.__dict__ #drag drop hack
 
-		reload(export)
-
-		if self.getValue('submit_qube'):
-			pbar = progressbar.ProgressBarDialog(self.gui.centralwidget)
-			pbar.setMinimumWidth(150)
-			pbar.setMinimum(0)
-			pbar.setMaximum(len(shots))
-			pbar.setValue(0)
-
-			progress_value = 0
-
-		# callbacks
-		def on_movie_done(args):
-			print 'movie done', args['name']
-			if self.getValue('submit_qube'):
-				pbar.setText(args['name'])
-				pbar.increaseValue(1)
-				QtGui.QApplication.processEvents()
-
-		def on_batch_done(message):
-			pbar.hide()
-			QtGui.QMessageBox.information(
-			    self.gui.centralwidget, 'Done',  message, QtGui.QMessageBox.Ok)
 
 		max_size = self.getValue('rv_max_size')
 		if max_size:
@@ -748,6 +769,8 @@ class ExportMovieWindow(MainWindow):
 		max_size = 1280, 720
 
 		ARGS = dict( individual_files = self.getValue('individual_files'),
+		             sequence_path = self.getValue('sequence_path'),
+		             sequence_filename = self.getValue('sequence_filename'),
 		             rv_outfps   = self.getValue('rv_outfps'),
 		             rv_quality  = self.getValue('rv_quality'),
 		             rv_outgamma = self.getValue('rv_outgamma'),
@@ -757,16 +780,56 @@ class ExportMovieWindow(MainWindow):
 		             rv_max_height  = max_size[1],
 		             submit_qube= self.getValue('submit_qube'),
 
-		             movie_done_callback = on_movie_done,
-		             batch_done_callback = on_batch_done
+		             movie_done_callback = self.on_movie_done,
+		             batch_done_callback = self.on_batch_done
 		             )
-		self.exporter = export.ExportMovies(self.gui.centralwidget, shots, **ARGS)
 
 		if self.getValue('submit_qube'):
-			pbar.show()
+			self._setup_progressbar()
+
+		reload(export)
+		shotdata = []
+		for s in shots:
+			entry = {} #  'audio_offset_seconds',
+			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
+			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
+				entry[k] = s.get(k)
+			shotdata.append(entry)
+
+		self.exporter = export.ExportMovies_Qt(self.gui.centralwidget, shotdata, **ARGS)
+		if self.getValue('submit_qube'):
+			self.exporter.submit()
+		else:
+			self.exporter.run()
+
+
+	def _setup_progressbar(self):
+		self.progressBar = progressbar.ProgressBarDialog(self.gui.centralwidget)
+		self.progressBar.setText('Starting...')
+		self.progressBar.setMinimumWidth(150)
+		self.progressBar.setMinimum(0)
+		self.progressBar.setMaximum(len(shots))
+		self.progressBar.setValue(0)
+		try:
+			self.progressBar.killThisBitch.connect(self.exporter.cancel)
+		except Exception as err:
+			print err
+		self.progressBar.show()
+		QtGui.QApplication.processEvents()
+
+
+	# callbacks
+	def on_movie_done(self, args):
+		print 'movie done', args['name']
+		if self.getValue('submit_qube'):
+			self.progressBar.setText(args['name'])
+			self.progressBar.increaseValue(1)
 			QtGui.QApplication.processEvents()
 
-		self.exporter.run_thing()
+	def on_batch_done(self, message):
+		self.progressBar.hide()
+		QtGui.QMessageBox.information(
+	        self.gui.centralwidget, 'Done',  message, QtGui.QMessageBox.Ok)
 
 
 	# --------------------------------------------------------------------------
@@ -782,8 +845,12 @@ class ExportMovieWindow(MainWindow):
 			#if name in ('selected_shots',):
 			#	continue
 			#widget = self.getWidget(name)
+			if name.startswith('output') and self.args['output']:
+				continue
 			value = self.get_qsetting(name, default, datatype)
 			self.setValue(name, value)
+		if self.args['output']:
+			self.setValue('output_'+self.args['output'], True)
 
 
 	def closeEvent(self, event):
@@ -894,6 +961,8 @@ class ExportMovieWindow(MainWindow):
 			dark = DARK,
 			acceptDrops = True, # view NOT PASSED!
 		    globalGridConfig = self.globalGridConfig,
+		    thumbnailRatio = 1.77777,
+		    #page_type = 'CutList',
 			classes = {
 				'view': View,
 				'model': Model,
@@ -909,24 +978,24 @@ class ExportMovieWindow(MainWindow):
 		self.__debug('')
 		shotdata = self.get_shots(selected_only)
 		selected_rows = self.views().getSelected()
-
-		if os.getenv("USERDOMAIN") != "QVISTEN":
-			if not selected_rows and selected_only:
-				shotdata = self.get_shots(selected_only=False)
-
-			if hasattr(self, 'playback_subprocess'):
-				os.system("taskkill /im djv_view.exe /f")
-##				try:
-##					self.playback_subprocess.terminate()
-##				except Exception as err:
-##					os.system("taskkill /im djv_view.exe /f")
-
-			import subprocess
-			self.playback_subprocess = subprocess.Popen(
-			    (r'"C:\Program Files (x86)\djv 0.8.3\bin\djv_view.exe" '+\
-			     shotdata[0]['_files'][0]),
-			    shell = True)
-			return
+#djv
+##		if os.getenv("USERDOMAIN") != "QVISTEN":
+##			if not selected_rows and selected_only:
+##				shotdata = self.get_shots(selected_only=False)
+##
+##			if hasattr(self, 'playback_subprocess'):
+##				os.system("taskkill /im djv_view.exe /f")
+####				try:
+####					self.playback_subprocess.terminate()
+####				except Exception as err:
+####					os.system("taskkill /im djv_view.exe /f")
+##
+##			import subprocess
+##			self.playback_subprocess = subprocess.Popen(
+##			    (r'"C:\Program Files (x86)\djv 0.8.3\bin\djv_view.exe" '+\
+##			     shotdata[0]['_files'][0]),
+##			    shell = True)
+##			return
 
 		if selected_only and not selected_rows:
 			self.showError('Nothing selected')
@@ -946,12 +1015,14 @@ class ExportMovieWindow(MainWindow):
 		if rvpush_operation == 'new':
 			playback['rvpush_tag'] = str(randint(1000,9999))
 
-		reload(rv_play)
-		rv_play.play(shotdata,
-		             rvpush_operation = rvpush_operation,
-		             rvpush_tag = playback['rvpush_tag'])
-		#rvc = self.rvController(shotdata)
-		#rvc.play()
+		if CONFIG.reload_rv: reload(rv)
+		reload(rv)
+		RV = rv.Rv(shotdata,
+		           rvpush_operation=rvpush_operation,
+		           rvpush_tag=playback['rvpush_tag'],
+		           outfps=self.getValue('rv_outfps'))
+		RV.play()
+
 
 	def showError(self, message):
 		self.__debug('')
@@ -959,6 +1030,9 @@ class ExportMovieWindow(MainWindow):
 				                   QtGui.QMessageBox.Ok)
 
 	def setWindowTitle(self, *x):
+		QtGui.QMainWindow.setWindowTitle(self, __file__)
+		return
+
 		self.__debug('')
 
 		try:
@@ -996,47 +1070,47 @@ class ExportMovieWindow(MainWindow):
 
 		dialog.show()
 
-	def show_explanation(self):
-		#Recreational vehicle or RV is, in North America, the usual term for a motor vehicle or trailer equipped with living space and amenities found in a home.
-		##		def showSplash():
-			class Dialog(QtGui.QDialog):
-				def __init__(self, parent=None):
-					QtGui.QDialog.__init__(self, parent)
+##	def show_explanation(self):
+##		#Recreational vehicle or RV is, in North America, the usual term for a motor vehicle or trailer equipped with living space and amenities found in a home.
+##		##		def showSplash():
+##			class Dialog(QtGui.QDialog):
+##				def __init__(self, parent=None):
+##					QtGui.QDialog.__init__(self, parent)
+##
+##					self.layout = QtGui.QVBoxLayout(self)
+##					self.layout.setMargin(12)
+##
+##					text_rv = ('Recreational vehicle or <font color=yellow>RV</font> is, in North America, <br>'
+##					           'the usual term for a motor vehicle or trailer equipped <br>'
+##					           'with living space and amenities found in a home.')
+##					label_rv = QtGui.QLabel(text_rv)
+##					icon_rv = QtGui.QLabel()
+##					icon_rv.setPixmap(QtGui.QPixmap(os.path.dirname(__file__) + '/ui/rv-127x111.png'))
+##					layout_rv = QtGui.QHBoxLayout(self)
+##					layout_rv.addWidget(icon_rv)
+##					layout_rv.addWidget(label_rv)
+##					text_buggy = ('A <font color=yellow>buggy</font> is an automobile with wheels that project<br>'
+##					           'beyond the vehicle body, or a light, simple, <br>'
+##					           'two-person carriage of the late 18th, 19th and <br>'
+##					           'early 20th centuries, drawn usually by one or <br>'
+##					           'sometimes by two horses.')
+##					label_buggy = QtGui.QLabel(text_buggy)
+##					icon_buggy = QtGui.QLabel()
+##					icon_buggy.setPixmap(QtGui.QPixmap(os.path.dirname(__file__) + '/ui/Horse_Buggy.png'))
+##					layout_buggy = QtGui.QHBoxLayout(self)
+##					layout_buggy.addWidget(icon_buggy)
+##					layout_buggy.addWidget(label_buggy)
+##
+##					self.layout.addLayout(layout_rv)
+##					self.layout.addWidget(QtGui.QLabel())
+##					self.layout.addLayout(layout_buggy)
+##
+##					self.show()
+##			Dialog(self.gui.centralwidget)
 
-					self.layout = QtGui.QVBoxLayout(self)
-					self.layout.setMargin(12)
-
-					text_rv = ('Recreational vehicle or <font color=yellow>RV</font> is, in North America, <br>'
-					           'the usual term for a motor vehicle or trailer equipped <br>'
-					           'with living space and amenities found in a home.')
-					label_rv = QtGui.QLabel(text_rv)
-					icon_rv = QtGui.QLabel()
-					icon_rv.setPixmap(QtGui.QPixmap(os.path.dirname(__file__) + '/ui/rv-127x111.png'))
-					layout_rv = QtGui.QHBoxLayout(self)
-					layout_rv.addWidget(icon_rv)
-					layout_rv.addWidget(label_rv)
-					text_buggy = ('A <font color=yellow>buggy</font> is an automobile with wheels that project<br>'
-					           'beyond the vehicle body, or a light, simple, <br>'
-					           'two-person carriage of the late 18th, 19th and <br>'
-					           'early 20th centuries, drawn usually by one or <br>'
-					           'sometimes by two horses.')
-					label_buggy = QtGui.QLabel(text_buggy)
-					icon_buggy = QtGui.QLabel()
-					icon_buggy.setPixmap(QtGui.QPixmap(os.path.dirname(__file__) + '/ui/Horse_Buggy.png'))
-					layout_buggy = QtGui.QHBoxLayout(self)
-					layout_buggy.addWidget(icon_buggy)
-					layout_buggy.addWidget(label_buggy)
-
-					self.layout.addLayout(layout_rv)
-					self.layout.addWidget(QtGui.QLabel())
-					self.layout.addLayout(layout_buggy)
-
-					self.show()
-			Dialog(self.gui.centralwidget)
 
 
-
-from qshot.gui.menus2 import PlaybackOptionsMenu
+#from qshot.gui.menus2 import PlaybackOptionsMenu
 class ToolBar(tb2.ToolBar):
 	tb_play_pressed = QtCore.pyqtSignal()
 	tb_play_selected_pressed = QtCore.pyqtSignal()
@@ -1201,7 +1275,6 @@ class ContextMenu(QtGui.QMenu):
 # FOUNDRY_LICENSE_FILE S:\installers\licenser\Nuke\client.lic
 
 class DisplayData(qshot.qgrid.data.DisplayData):
-
 	def setRowData(self, i, rowdata):
 		row = super(self.__class__, self).setRowData(i, rowdata)
 		row['type'] = 'shot'
@@ -1228,13 +1301,57 @@ class DisplayData(qshot.qgrid.data.DisplayData):
 		return row
 
 def main(splashscreen=None):
-	ExportMovieWindow.launch(standalone=True, dark=True, splashscreen=splashscreen)
+	ExportMovieWindow.launch(standalone=True,
+	                         dark=True,
+	                         splashscreen=splashscreen)
+
+
+from qshot.sql.model import Shot
 
 if __name__=='__main__':
-	ExportMovieWindow.launch(projectname='pelle2',
-	                    #seqname='q019.0',
-	                    #shots=SHOTS,
-	                    #step='light',
-	                    standalone=True,
-	                    dark=True)
+	shots = Shot.find(Shot.projectname=='rulletrappen', joinedload=['versions'])
+	cutlist = []
+	for shot in shots:
+		V = shot.versions[0]
+		cut = {
+		    #'shot': {
+		    'audio':        shot.audio,
+		    'audio_offset_frames': shot.audio_offset,
+		    'edit_in':      shot.edit_in,
+		    'edit_out':     shot.edit_out,
+		    'cut_in':       shot.cut_in,
+		    'cut_out':      shot.cut_out,
+		    'duration':     shot.cut_duration,
+		    'thumbnail':    shot.thumbnail,#['thumbnail_path'],
+		    'image_sequence': V.pathXX(),
+		    #'image_sequence_info': shot.data.image_sequence_info,
+		    'seqname':      shot.seqname,
+		    'projectname':  'rulletrappen',
+		    'step':         V.step,
+		    'name':         shot.code,
+		    # 'imseq_age': shot.image_sequence.modified_age,
+		    #'movie': shot.movie,
+		    #'movie_age': shot.movie.modified_age
+		}
+		cutlist.append(cut)
+	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
+	#cache.write(cutlist, pickle=True)
+	#cutlist = cache.read(pickle=True)
 
+	ARGS = dict(projectname='rulletrappen',
+	            #seqname='q019.0',
+	            shots=cutlist,
+	            #step='light',
+	            standalone=False,
+	            output = 'default',
+	            dark=True)
+	ExportMovieWindow.launch(**ARGS)
+
+
+##if __name__=='__main__':
+##	ExportMovieWindow.launch(projectname='pelle2',
+##	                    #seqname='q019.0',
+##	                    #shots=SHOTS,
+##	                    #step='light',
+##	                    standalone=True,
+##	                    dark=True)

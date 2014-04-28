@@ -11,13 +11,14 @@ _debug = register_logger(_LOGNAME).debug
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Project'
-
-	_config_page_specific = {
-	    'auto_load': True,
-	    'has_sidebar': True,
-	    'has_details': True,
-	    'has_subtabs': True,
-	    'viewLayout_card': True
+	_config_overrides = {
+	    'config': {
+	        'auto_load': True,
+	        'has_sidebar': True,
+	        'has_details': True,
+	        'has_subtabs': True,
+	        'viewLayout_card': True
+	    }
 	}
 	__debug = register_logger(_LOGNAME + '.Page').debug
 

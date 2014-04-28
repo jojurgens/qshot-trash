@@ -78,7 +78,7 @@ def CODE(projectname, step, shotname, path):
 			code += '_v'+dirname
 			name = 'v'+dirname
 		return name, code
-					
+
 		tm = time.time()
 	path = path.split('%03')[0].split('%04')[0].split('%05')[0]
 	#print 'time1',round(time.time()-tm, 4)
@@ -173,15 +173,18 @@ class ScanFolders(object):
 
 	def get_renderdir(self):
 		if self.renderdir:
-			renderdir = Path(self.renderdir)
+			return self.renderdir
 		else:
 			if self.shot.path_root:
+				root = self.shot.path_root
+				#if 'shots' not in root and Path(self.shot.path_root, 'shots').exists():
+				#	root = root + '/shots'
 				if self.step=='anim':
-					renderdir = self.shot.path_root + '/output_anim'
+					renderdir = root + '/output_anim'
 				elif self.step=='light':
-					renderdir = self.shot.path_root + '/output_render'
+					renderdir = root + '/output_render'
 				elif self.step=='comp':
-					renderdir = self.shot.path_root + '/output_comp'
+					renderdir = root + '/output_comp'
 				else:
 					raise ValueError('Unknown step: %s'%self.step)
 			else:
@@ -189,7 +192,7 @@ class ScanFolders(object):
 					self.path_template = qversion.get_path_template(self.projectname, self.seqname,
 						                              self.shotname, self.step, projectdir=self.projectdir)
 
-				if self.step=='anim': # hacky schmacky
+				if self.step=='anim' and self.projectname=='pelle2': # hacky schmacky
 					self.path_template = self.path_template.replace('/anim/', '/block/')
 					self.path_template = self.path_template.replace('_anim.', '_block.')
 					renderdir = Path(self.path_template).parent
@@ -198,13 +201,13 @@ class ScanFolders(object):
 	##				return
 				else:
 					renderdir = self.path_template.split('/VERSION/')[0]
-		renderdir = Path(renderdir)
 
+		renderdir = Path(renderdir)
 		if not renderdir.exists():
 			# parent of version dir doesn't exist, abort
 			return None
 		else:
-			return Path(renderdir)
+			return renderdir
 
 
 
@@ -291,8 +294,10 @@ class ScanFolders(object):
 
 
 			if self.step=='anim':
-				version = qversion.FileSystemVersion('TEMP NAME', 'TEMP NAME', self.imseqs,
-				                                     metadata=self.metadata)
+				version = qversion.FileSystemVersion('TEMP NAME', 'TEMP NAME',
+				                                     self.imseqs,
+				                                     metadata = self.metadata,
+				                                     requires_fullres = False)
 			else:
 				version = self.extract_version(self.imseqs, self.metadata)
 
@@ -528,7 +533,7 @@ def save_versions(projectdir, versions_on_disk, db_versions):
 	#shot_ids = [v.metadata['shot']['id'] for v in versions_on_disk]
 	for v in versions_on_disk:
 		if v._placeholder:
-			continue
+			raise Exception('decrepated: Version.placeholder')
 		MEDIAS = []
 
 		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
@@ -667,7 +672,7 @@ def scan_sequence(project, step, seq, db_versions, shotnames, callback):
 		if callable(callback):
 			callback(shot)
 		if shotnames and shot.code not in shotnames:
-				continue			
+				continue
 		scanner = ScanFolders(project, step, seq, shot, projectdir=projectdir)
 		scanner.find_versions_on_disk(shot.cut_in, shot.cut_out,
 		                              minimum_length = 3)

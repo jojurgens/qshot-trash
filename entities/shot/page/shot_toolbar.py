@@ -1,5 +1,7 @@
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.qt.qthelpers as qth
 from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
@@ -89,7 +91,34 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 ##		self.mainLayout.addWidget(self.play_fullscreen)
 		self.add_playback_menu()
 
+		if self.config_page['projectname']=='rulletrappen':
+			self._RULLETRAPPEN_export_qucktime()
+
 		tb3.add_spacer(self.mainLayout, 10, 1, True)
+
+	def _RULLETRAPPEN_export_qucktime(self):
+		tb3.add_spacer(self.mainLayout, 20, 1, False)
+		def export_sequences(*x):
+			import qshot.projects.rulletrappen.rvio_seq_export as ex
+			reload(ex)
+			gui = ex.ExportGui(self)
+			gui.show()
+			1
+		def export_shots(*x):
+			import os
+			os.startfile(qshot.rootdir + '/projects/rulletrappen/export_quicktime.pyw')
+
+		def merge_sequences(*x):
+			import qshot.projects.rulletrappen.merge_sequences as merge
+			merge.merge_sequences()
+
+		butt = QtGui.QPushButton('Export')
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Export Shots...', export_shots)
+		qth.makeAction(menu, 'Export Sequences...', export_sequences)
+		qth.makeAction(menu, 'Merge Sequences', merge_sequences)
+		butt.setMenu(menu)
+		self.mainLayout.addWidget(butt)
 
 	def set_rv_option(self, key, value):
 		print 'set_rv_option', key, value
@@ -116,6 +145,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 		#	self.stepCombo.setMaximumWidth(40)
 		self.__signal('connect StepCombo.currentIndexChanged > ToolBar._emit_step_selected')
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
+		self.stepCombo.setDisabled(True)
 
 
 	def _emit_step_selected(self, *x):

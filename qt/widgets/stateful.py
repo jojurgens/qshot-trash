@@ -63,11 +63,8 @@ class StatefulWidget(object):
 				self.restoreState(settings['state'])
 				return True
 		except Exception as err:
-			print err
 			return False
 
-##from qshot.qt.QtGui import *
-##from qshot.qt.QtCore import *
 
 class SplitterHandle(QtGui.QSplitterHandle):
 	def __init__(self, orientation,  parent):
@@ -84,13 +81,14 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
 
 
-class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+class StatefulSplitter(QtGui.QSplitter , StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
-	             initialSize=None, config_page=None):
+	             initialSize=None, config_page=None, collapse=False):
 		self._strethFactor = stretchFactor
 		self._initialSize = initialSize
+		self._collapse = collapse
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 
@@ -98,28 +96,20 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		return SplitterHandle(self.orientation(), self)
 
 	def showEvent(self, event):
-		super(StatefulSplitter, self).showEvent(event)
-##		if self._initialSize:
-##			widgetSize = self.width() if self.orientation==Qt.Vertical else self.height()
-##			if self._initialSize[0]:
-##				print 'INITIALSIZE',(self._initialSize[0],
-##				                     widgetSize-self._initialSize[0])
-##				self.setFixedSize(QtCore.QSize(self._initialSize[0],
-##				                               widgetSize-self._initialSize[0]))
-##			else:
-##				print 'INITIALSIZE',(widgetSize-self._initialSize[1],
-##				                     self._initialSize[1])
-##				self.setFixedSize(QtCore.QSize(widgetSize-self._initialSize[1],
-##				                               self._initialSize[1]))
 		if self._strethFactor:
 			for factor in self._strethFactor:
 				self.setStretchFactor(*factor)
+		use_saved_settings = self._settings_apply()
+		super(StatefulSplitter, self).showEvent(event)
 
-	def _settings_apply(self):
-		applied = super(StatefulSplitter, self)._settings_apply()
-		if not applied:
-			# hacky schmacky haha
-			self
+##		if self._collapse and not use_saved_settings:
+##			if self.orientation()==QtCore.Qt.Horizontal:
+##				try:
+##					state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
+##					self.restoreState(state_horizontal)
+##				except:
+##					print 'StatefulSplitter: collapse failed'
+
 
 
 class StatefulFrame(QtGui.QFrame, StatefulWidget):

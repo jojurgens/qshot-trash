@@ -15,6 +15,7 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 def get_playlist_from_shotlist(self, entities):
+	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	options = self.globalGridConfig['playback'].copy()
 	playback_shots = []
 	if self.page_type == 'Sequence':
@@ -31,37 +32,54 @@ def get_playlist_from_shotlist(self, entities):
 		# todo: head/tail (from version)
 		if self.page_type in ('Shot', 'Sequence'):
 			source = ''
-			if e['version_latest']:
-				if options['format']=='fullres':
-					source = e['version_latest']['path_fullres']
-				else:
-					source = e['version_latest']['path_proxy']
-				
-				# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
-				# OR Version.source_in/out
-				CUTCOCK = (e['cut_in'], e['cut_out'], 
-				           e['version_latest']['source_in'],e['version_latest']['source_out'])
+			version = e.get('version_latest', {})
+			audio, audio_offset = e['audio'], e['audio_offset']
 			cut_in, cut_out = e['cut_in'], e['cut_out']
+			if version:
+				if options['format']=='fullres':
+					source = version['path_fullres']
+				else:
+					source = version['path_proxy']
+
+				# audio data *may* be stored on Version. Use that if so, otherwise,
+				# use audio on Shot (if available)
+				if version['audio']:
+					audio, audio_offset = e['audio'], e['audio_offset']
+
+				if e['projectname']=='solan':
+					cut_in, cut_out = version['source_in'],version['source_out']
+					#audio, audio_offset = None, None
+
+##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
+##			# OR Version.source_in/out
+##			CUTCOCK = (e['cut_in'], e['cut_out'],
+##		               version['source_in'],version['source_out'])
+
 			if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
 				cut_in, cut_out = None, None
-			
+
+			if audio_offset is None:
+				audio_offset = 0
+
 			playback_shots.append({
 				'code': e['code'],
 				'cut_in': cut_in,
 				'cut_out': cut_out,
 				'source': source,
-				'audio': e['audio'],
-				'audio_offset_frames': e['audio_offset_frames'],
-				'hello-2sd2': 'ddje9ejk'
+				'audio': audio,
+				'audio_offset_frames': audio_offset,
+				'hello-get_playlist_from_shotlist': 'ddje9ejk'
 			})
+
+
 		elif self.page_type == 'Version':
 			playback_shots.append({
 				'code': e['shot']['code'],
 				'cut_in': e['source_in'],
 				'cut_out': e['source_out'],
 				'source': e['path_proxy'],
-				'audio': '',
-				'audio_offset_frames': None,
+				'audio': e['audio'],
+				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
 			})
 		else:
@@ -78,17 +96,17 @@ RVPUSH_TAG = str(randint(1000, 9999))
 import qshot.loggers
 
 """
-"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" 
-"[ "N:/solan/footage/q107.0/shots/q107.0_s004.0/output_comp/v001/q107.0_s004.0_comp_v001.####.jpeg" 1-83  ]" 
+"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"
+"[ "N:/solan/footage/q107.0/shots/q107.0_s004.0/output_comp/v001/q107.0_s004.0_comp_v001.####.jpeg" 1-83  ]"
 -outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  -rthreads 6  -inlog -outsrgb  -resize 1280 0  -v  -o "\\qfiLe01\feature\solan\footage\q107.0\shots\q107.0_s004.0\output_comp\v001\q107.0_s004.0_comp_v001.mov"
 """
 class RvioCommand(unicode):
 	def __new__(self, text, args):
 		# HACK SHITFUCK, FIX LATER
-		print 'rvio command line hack blaaaahhhhrrrgghh'
-		text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
-		for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
-			text = text.replace(ext+'"', ext)
+		#print 'rvio command line hack blaaaahhhhrrrgghh'
+		#text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
+		#for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
+		#	text = text.replace(ext+'"', ext)
 		return unicode.__new__(self, text)
 	def __init__(self, cmd, args):
 		self.__dict__ = args.copy()
@@ -97,6 +115,7 @@ class RvioCommand(unicode):
 	def __setitem__(self, k, v):
 		self.__dict__[k] = v
 
+#class ShotString(RvioCommand)
 
 
 class PlayList(sdict):
@@ -108,6 +127,7 @@ class PlayList(sdict):
 	             #OUTPUT = '', # target movie
 	             AUDIO = '',  # not in use? single audio file for all movies
 	             initial_audio_offset = 0,
+	             audio = True,
 
 	             range = '',
 	             #outfps = RV_DEFAULTS['outfps'],
@@ -146,8 +166,8 @@ class PlayList(sdict):
 		if 'fps' in kwargs:
 			raise Exception("The fps argument is not allowed. Use 'outfps'")
 
-		self._args = locals().copy()
-		del(self._args['self'], self._args['kwargs'])
+		self.args = locals().copy()
+		del(self.args['self'], self.args['kwargs'])
 		self.rv_options = kwargs
 
 		for k,v in RV_DEFAULTS.items():
@@ -178,7 +198,10 @@ class PlayList(sdict):
 		#source = source.replace('[ ','')
 		#source = source.replace(' ] ','')
 		#source = source.split('"')[1]
-		source = source.replace('%04d','####')
+
+		# OH BUT WHAT THE FUCK!
+		# source = source.replace('%04d','####')
+
 		#args['source'] = source.replace('.jpg','.dpx').replace('.jpeg','.dpx')
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 
@@ -187,9 +210,9 @@ class PlayList(sdict):
 		args['outres'] = self.set_maximum_size(args)
 
 		#print args['outres']
-		print source
+		#print source
 
-		cmd = ('"%(executable)s" "%(source)s" '
+		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
 			   ' -codec "%(codec)s" '
 			   ' -quality %(quality)s '
@@ -201,15 +224,14 @@ class PlayList(sdict):
 			   ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-		print cmd
+		#print cmd
 		self.__debug("get_first_frame > '%s'" % cmd)
 		return cmd
-
 
 	def set_maximum_size(self, args):
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
 			widest, tallest = 0, 0
-			INPUT = self._args['INPUT']
+			INPUT = self.args['INPUT']
 			for s in INPUT:
 				if isinstance(s, dict) and 'info' in s:
 					image_width, image_height = s['info']['width'], s['info']['height']
@@ -244,7 +266,7 @@ class PlayList(sdict):
 
 
 	def get_first_frame(self):
-		first_frame = self._args['INPUT']
+		first_frame = self.args['INPUT']
 		if isinstance(first_frame, list):
 			result = Path(first_frame[0]['image_sequence'])
 		else:
@@ -256,23 +278,25 @@ class PlayList(sdict):
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True, unc=False, rvpush=False):
 		self.__debug('')
-		INPUT = self._args['INPUT']# or self._paths['frame']
+		INPUT = self.args['INPUT']# or self._paths['frame']
 		if not isinstance(INPUT, list):
 			INPUT = [INPUT]
 
-		# normalize initial audio offset lala
-		#playlist_start = self.get_playlist_start(INPUT)
-		AUDIO_OFFSETS = []
+##		# normalize initial audio offset lala
+##		#playlist_start = self.get_playlist_start(INPUT)
+##		AUDIO_OFFSETS = []
 
-		shot_strings = []
+		self.shot_strings = []
 		for shot in INPUT:
-			audio_string = self.get_shot_audio(shot)
+			if self.args['audio']:
+				audio_string = self.get_shot_audio(shot)
+			else:
+				audio_string = ''
 			shot_string = self.get_shotstring(shot, audio_string, head, tail, unc, rvpush=rvpush)
-			shot_strings.append(shot_string)
+			self.shot_strings.append(shot_string)
 
-		self.shot_strings = shot_strings
-		print '\n'.join(shot_strings)
-		result = '  '.join(shot_strings)
+		#print '\n'.join(shot_strings)
+		result = '  '.join(self.shot_strings)
 
 		self.__debug("get_input > '%s'" % result)
 		return unicode(result)
@@ -289,9 +313,37 @@ class PlayList(sdict):
 			else:
 				framerange = '%s-%s' % (shot['cut_in']-head, shot['cut_out']+tail)
 		else:
-			framerange = '' # no frame range defined, so don't pass any. rv will default to all files found TEST THIS!
+			#No frame range defined, so don't pass any. Rv will default to all files found
+			framerange = ''
 
-		imseq = shot.get('source', shot.get('image_sequence', shot.get('imseq'))) # qshot 1.0 compatibility
+		imseq = shot.get('source', shot.get('image_sequence'))
+
+		if '#' in imseq:
+			# Whats up with stupid ####
+			padding = imseq.count('#')
+			imseq = imseq.replace('#'*padding, '%%0%id' % padding)
+			if not imseq:
+				print shot['code'], 'no path specified; using grey placeholder'
+				imseq = 'No path specified for '+shot['code']
+
+		# if using placeholder
+		# todo: improve placeholder banana, ONLY when seq
+		if imseq.strip().startswith('solid,') or imseq=='solid':
+			return self.movieproc(imseq, shot)
+
+		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, audio_string )
+
+		if self.args['gaps']: # DECREPATING!?
+			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
+			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
+			                             'audio=sine,freq=500,amp=0.1,'
+			                             'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self.args))
+
+		if shot.get('rvio_overlay'):
+			self.add_overlay(shot)
+
+		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
+		return shot['_command_string']
 
 ##		if not imseq:
 ##			# VERY TEMP HACK
@@ -306,15 +358,6 @@ class PlayList(sdict):
 ##				framerange = '%s-%s' % (shot['version_latest']['source_in']-head,
 ##					                    shot['version_latest']['source_out']+tail)
 
-		if not imseq:
-			print shot['code'], 'no path specified; using grey placeholder'
-			imseq = 'missing shitfucker'
-
-		# if using placeholder
-		# todo: improve placeholder banana, ONLY when seq
-		if imseq.strip().startswith('solid,') or imseq=='solid':
-			return self.movieproc(imseq, shot)
-
 ##		elif IMSEQ_UNC:
 ##			# Quicktime struggles with rendering to network paths with Windows driveletters,
 ##			#   so auto convert to UNC if output is a QuickTime movie
@@ -325,19 +368,6 @@ class PlayList(sdict):
 ##				imseq = Path(imseq).splitnum('#1', join=True)
 ##			imseq = '"%s"' % imseq
 
-		shot['_command_string'] = '[ "%s" %s %s ]' % (imseq, framerange, audio_string )
-
-		if self._args['gaps']: # DECREPATING!
-			# http://www.tweaksoftware.com/static/documentation/rv/current/html/rv_manual.html#toc-Subsection-13.1.6
-			shot['_command_string'] += ((' [ solid,red=.5,green=.5,blue=.5,'
-			                       'audio=sine,freq=500,amp=0.1,'
-			                       'start=1,end=%(gaps)s,fps=25.movieproc ] ' % self._args))
-
-		if shot.get('rvio_overlay'):
-			self.add_overlay(shot)
-
-		self.__debug("get_shotstring > '%s'" % shot['_command_string'])
-		return shot['_command_string']
 
 	def movieproc(self, imseq, shot):
 		# todo: Clean this up a bit - if movie has wav, make placeholder same length?
@@ -397,22 +427,22 @@ class PlayList(sdict):
 		shot['_command_string'] +=  slate#+' '.join(slate)
 
 
-	def get_shot_audio(self, shot):
+	def get_shot_audio(self, cut):
 		self.__debug('')
 		'''
-		Get audio to use for given shot.
+		Get audio to use for given cut.
 
 		There are two different ways of specifying what audio to use:
 
 		 1. Pass single audio file.
 
-		    For single shot playlists, we simply call rv with the image sequence
+		    For single cut playlists, we simply call rv with the image sequence
 			and the audio file. If audio offset is specified (in seconds or frames),
 			that is passed as well. For example:
 
 			  rv [ "footage.#.jpg" 1-100 audio.wav ] -fps 24 -play
 
-			For multiple shots, we calculate the offset for each shot::
+			For multiple shots, we calculate the offset for each cut::
 
 			  rv [ "footage1.#.jpg" 1-24 audio.wav -ao 0.0] [ "footage1.#.jpg" 25-100 audio.wav -ao 1.0] -fps 24 -play
 
@@ -422,48 +452,50 @@ class PlayList(sdict):
 
 		'''
 
-		if shot.get('audio'):# new bug!
-			audio = Path(shot['audio'])
-		elif self._args.get('AUDIO', ''):
-			audio = Path(self._args['AUDIO'])
-		else:
-			self.__debug("get_shot_audio > ''")
-			return ''
+##		if cut.get('audio'):# new bug!
+##			audio = Path(cut['audio'])
+##		elif self.args.get('AUDIO', ''):
+##			audio = Path(self.args['AUDIO'])
+##		else:
+##			self.__debug("get_shot_audio > ''")
+##			return ''
+##
+##		if not audio.exists():
+##			# PELLE SOLAN HACK AAARRRGHHH MOVE UP UP UP^
+##			audio = audio.replace('.0.wav', '_0.wav').replace('.5.wav', '_5.wav')
+##			if not audio.exists():
+##				audio = None
 
-		if not audio.exists():
-			# PELLE SOLAN HACK AAARRRGHHH MOVE UP UP UP^
-			audio = audio.replace('.0.wav', '_0.wav').replace('.5.wav', '_5.wav')
-			if not audio.exists():
-				audio = None
-
-		if audio:
-			if 'audio_offset_frames' in shot:
+		if cut.get('audio'):
+			if cut['audio_offset_frames']:
 				# assertin'
-				if shot.get('audio_offset_seconds') is not None:
+				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
-				        float(shot['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
+				        float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
 
-					if shot['audio_offset_seconds'] != calculate_just_to_be_sure:
+					if cut['audio_offset_seconds'] != calculate_just_to_be_sure:
 						raise ValueError('audio_offset mismatch')
 				else:
-					frames = float(shot['audio_offset_frames'])
+					frames = float(cut['audio_offset_frames'])
 					fps = self.rv_options['outfps']
-					shot['audio_offset_seconds'] = frames / (fps * -1)
+					cut['audio_offset_seconds'] = frames / (fps * -1)
 
-			elif 'audio_offset_seconds' in shot:
-				# assume that passed offset value is in frames, not seconds
-				shot['audio_offset_frames'] = None
+##			elif 'audio_offset_seconds' in cut:
+##				# assume that passed offset value is in frames, not seconds
+##				cut['audio_offset_frames'] = None
 			else:
-				shot['audio_offset_seconds'] = None
-				shot['audio_offset_frames'] = None
+				#cut['audio_offset_seconds'] = None
+				cut['audio_offset_seconds'] = None
 
-
-			shot['audio_string'] = '"%s" -ao %s' % (audio, shot['audio_offset_seconds'])
+			if cut['audio_offset_seconds']:
+				cut['audio_string'] = '"%s" -ao %s' % (cut['audio'], cut['audio_offset_seconds'])
+			else:
+				cut['audio_string'] = '"%s"' % cut['audio']
 		else:
-			shot['audio_string'] = ''
+			cut['audio_string'] = ''
 
-		self.__debug("get_shot_audio > '%s'" % shot['audio_string'])
-		return shot['audio_string']
+		self.__debug("get_shot_audio > '%s'" % cut['audio_string'])
+		return cut['audio_string']
 
 
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
@@ -491,15 +523,15 @@ class PlayList(sdict):
 
 
 	def has_audio(self):
-		return self._args['AUDIO'] not in ('', None)
+		return self.args['AUDIO'] not in ('', None)
 
 
 	def get_outres(self, flag=False):
 		result = ''
-		if not self._args['width']:
+		if not self.args['width']:
 			result = ''
 		else:
-			result = '%s %s' % (self._args['width'], self._args['height'])
+			result = '%s %s' % (self.args['width'], self.args['height'])
 			if flag:
 				result = '-outres ' + result
 		self.__debug("get_outres > '%s'"%result)
@@ -523,6 +555,7 @@ class Rv(object):
 	             rvpush_operation = '',
 	             rvpush_tag = RVPUSH_TAG,
 	             fullscreen = False,
+	             audio = True,
 	             **kwargs):
 		self.__debug('')
 		self.port = port
@@ -768,3 +801,15 @@ def kill(self):
 	'''Kill all running instances of RV Solo.'''
 	os.system("taskkill /im rv.exe /f")
 
+if __name__=='__main__':
+	# solan: cut_in is 47, but footage starts on 1
+	rv = Rv(
+		[{'audio': u'N:/solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
+	      'audio_offset_frames': 0,
+	      'code': u'q002.0_s002.0',
+	      'cut_in': 47,
+	      'cut_out': 96,
+	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
+	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
+	      }])
+	rv.play()

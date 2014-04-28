@@ -10,13 +10,21 @@ if USERNAME == 'joju':
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Task'
 
-	_config_page_specific = {
-	    'auto_load': True,
-	    'has_sidebar': True,
-	    'has_details': False,
-	    'has_subtabs': True,
-	    'has_notes': True
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
+	        'GridContextMenuX_module': qshot.gui.menus
+	    },
+	    'config': {
+	        'auto_load': True,
+	        'has_sidebar': True,
+	        'has_details': False,
+	        'has_subtabs': True,
+	        'has_notes': True,
+	        'config overrides hello': __file__,
+	    }
 	}
+
 	__debug = register_logger(_LOGNAME+'.Page').debug
 	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	__critical = register_logger(_LOGNAME+'.Page').critical

@@ -34,7 +34,7 @@ class CachedQueries(object):
 	def get_projects_with_descriptions(self, refresh=False):
 		if not self._projects_with_descriptions or refresh:
 			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE description IS NOT NULL '
+			    ('SELECT projectname FROM Asset WHERE description IS NOT NULL AND projectname!="knutsen" '
 			     'GROUP BY projectname'''))
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 		return self._projects_with_descriptions
@@ -88,9 +88,10 @@ class ColumnConfig(object):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(),
 			('id',            '',          'id',       False,   {'hidden': not IS_DEV}),
+			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True  , {'wordwrap': 1}),
-			#('status',        '',          'str',      True  , {'hidden': projectname!='knutsen'}),
+			('status',        '',          'str',      True  , {'wordwrap': True, 'hidden': projectname!='knutsen'}),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': CompleterDelegate,
@@ -120,37 +121,38 @@ class ColumnConfig(object):
 		        'hidden': True
 		    }),
 
-			('description',   'Description','str',       True , {'wordwrap': True,
-		        'hidden': projectname not in CachedQueries().get_projects_with_descriptions()}),
-			#('parents',       'Parent Asset','str',      True , {'wordwrap': True}),
-			('tag_str',       'Tags',      'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-		    #('int_ext',       'Int/Ext',    'str',       True , {'hidden': projectname!='knutsen'}),
-		    #('sub_assets',    'SubProps',   'str',       True , {'hidden': projectname!='knutsen'}),
-			('sequences',     '',          'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('scenes',        '',          'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('shots',         '',          'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('path_root',     '',          'str',        True,  {'wordwrap': True, 'hidden': False}),
-			('path_ref',      'Master File','str',       True,  {'wordwrap': True, 'hidden': False}),
-			('path_thumbnail','',          'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV, 'private':not IS_DEV}),
-			('path_thumbnail_source','',   'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('tag_str',       'Tags',        'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+			('sequences',     '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+		    ('scenes',        '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+			('shots',         '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True, 'hidden': False}),
+			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True, 'hidden': False}),
+			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('created_by_str','Created By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('created_at',    'Created Date','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('updated_at',    'Updated Date','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
 		steps = config_tasks.get_steps('Asset', projectname)
+		steps2 = config_tasks.get_steps2('Asset', projectname)
+		steps3 = config_tasks.get_steps3('Asset', projectname)
 
 		# find index of column after which we'll insert the task columns
 		insert = [i for i,x in enumerate(_columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]=='tag_str'][0]
 
-		for y, step in enumerate(steps):
-			headerIcon = config_tasks.get_step_icon(step)
-			if headerIcon:
-				headerIcon = headerIcon.getQPixmap()
-			task_column = TaskSummaryColumn('task:'+step,
-						             step.capitalize(),
-						             editable = False,
-						             width = 66,
-						             step = step,
-						             headerIcon = headerIcon)
+		for y, step in enumerate(steps3):
+			if step.icon:
+				headerIcon = step.icon.getQPixmap()
+			task_column = TaskSummaryColumn('task:'+step.code,
+			                                step.name,
+			                                editable = False,
+			                                width = 70,
+			                                step = step.code,
+			                                headerIcon = headerIcon)
 			_columns_config.insert(insert+y, task_column)
 
 
@@ -164,18 +166,12 @@ class ColumnConfig(object):
 				         'path_root': 165,
 				         'path_thumbnail': 132,
 				         'path_thumbnail_source': 110,
+				         'scenes': 70,
 				         'scenes': 50,
 				         'sequences': 56,
 				         'shots': 50,
 				         'subtype': 50,
 				         'tag_str': 72,
-				         'task:design': 66,
-				         'task:model': 66,
-				         'task:rig': 66,
-				         'task:shading': 66,
-				         'task:skin': 66,
-				         'task:texture': 66,
-				         'task:uv': 66,
 				         'technique': 50,
 				         'thumbnail': 49,
 				         'type': 50}
@@ -195,15 +191,10 @@ class ColumnConfig(object):
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
+				    'width':    config.get('width', columns_width.get(code, 50)),
 					'hidden':   config.get('hidden', False),
 					'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
-				if config:
-					col.update(config)
-
-				if code in columns_width:
-					col['width'] = columns_width[code]
-
 				self.columns.append(col)
 			else:
 				if not isinstance(entry, Column):

@@ -253,9 +253,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			}
 		shots.append(data)
 
-		import qshot.programs.rv.play
-		playlist = qshot.programs.rv.play.PlayList('pelle2', shots)
-		playlist.play()
+		raise Exception('Decrepated')
+##		import qshot.programs.rv.play
+##		playlist = qshot.programs.rv.play.PlayList('pelle2', shots)
+##		playlist.play()
 
 if __name__=='__main__':
 	import qshot.qgrid._dependencies.window2 as w2

@@ -9,10 +9,6 @@ import qshot.loggers as loggers
 import qshot.lib.qpath.imseq as imseq
 
 
-import projectpaths_template as tpl
-import _properties_mixin
-
-
 #PADDING = 4
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')
 LOCAL_MIRROR = os.environ.get('QVISTEN_SYNC', 'c:/qvisten_sync') + '/'
@@ -30,8 +26,6 @@ class CompFile(Path):
 class ProjectPaths(sdict):
 	if LOGGING:
 		__debug = loggers.register_logger('qshot.projectpaths.ProjectPaths').debug
-
-	template_class = tpl.Template
 
 	def __init__(self,
 	             projectname='',
@@ -52,7 +46,7 @@ class ProjectPaths(sdict):
 	             classes = None,
 
 	             cut_in = 0,
-	             
+
 	             # template args - need to clean this up:
 	             shotdir = '',
 	             **kwargs):
@@ -72,8 +66,8 @@ class ProjectPaths(sdict):
 ####			else:
 ##			self.template = template
 ##		else
-		self.template = self.template_class()
-		
+
+
 		self.projectname =  projectname
 		self.seqname =  seqname
 		self.shotname = shotname
@@ -84,24 +78,40 @@ class ProjectPaths(sdict):
 		self.asset_type = ''
 		self.asset_category = ''
 
-		self._projectdir = projectdir
-		if not projectdir:
-			self._projectdir = tpl.get_projectdir(self.projectname, '', unc=unc)
 
 		self.project_type = project_type or ''
 		self.local = False
 
-		if CONFIG.debug['reload_projectpaths']:
-			print 'reload qshot.projectpaths.projectpaths_template'
-			reload(tpl)
-			self.template = tpl.Template(shotdir=shotdir)
-		else:	
-			self.template = self.template_class(shotdir=shotdir)
-			
+		template_module = self._get_template_class(projectname)
+		self.template = template_module.Template(shotdir=shotdir)
+
+		if not projectdir:
+			projectdir = template_module.get_projectdir(self.projectname, '', unc=unc)
+		self._projectdir = projectdir
+
+##
+##		if CONFIG.debug['reload_projectpaths']:
+##			print 'reload qshot.projectpaths.projectpaths_template'
+##			reload(tpl)
+##			self.template = tpl.Template(shotdir=shotdir)
+##		else:
+##			self.template = self.template_class(shotdir=shotdir)
+
 		self.paths = self.template.paths
 
 		self._imseq_class = None
-		
+
+	def _get_template_class(self, projectname):
+		if projectname == 'pelle2':
+			import qshot.projectpaths.projectpaths_template_pelle2
+			return qshot.projectpaths.projectpaths_template_pelle2
+		else:
+			import qshot.projectpaths.projectpaths_template
+			return qshot.projectpaths.projectpaths_template
+
+
+
+
 
 
 	def __getitem__(self, key):

@@ -1,3 +1,16 @@
+"""
+NEW FUCKER:
+
+Get sequences in project
+Get tracks in sequence
+Get media, bins lala
+
+
+Hmmm, each reader reads whole file, only extracts relevant?
+OR read line by line, put things where they belong
+"""
+
+
 import time
 import sys
 from math import floor
@@ -404,19 +417,22 @@ class CutList(object):
 ##				else:
 				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
 				s[key] = edit_paths['image_sequence']
-				s['thumbnail'] = s[key] # move to gui Controller?
+				s['image_sequence'] = edit_paths['image_sequence']
+				s['clip'] = edit_paths['image_sequence']
+				s['clip_orig'] = edit_paths['image_sequence']
+				s['thumbnail'] = edit_paths['image_sequence']
 
-		if self.projectname=='rulletrappen':
-			for s in self.shots:
-				s['imseq'] = r'N:\rulletrappen\edit\sequences\SEQ\animatic\SEQ_%04d.jpg'\
-				    % s['edit_in']
-##				s['audio'] = r'N:\rulletrappen\edit\sequences\SEQ\audio\SEQ_v001.wav'
-##				s['audio'] = s['audio'].replace('SEQ', s['name'].split('_')[0])
-				s['imseq'] = s['imseq'].replace('SEQ', s['name'].split('_')[0])
-				#s['imseq'] = s['imseq'].replace('FRAMENUM', s['edit_in'].split('_')[0])
-				#.replace('SEQ', s['name'].split('_')[0])
-				s['thumbnail'] = s['imseq']
-				#s['clip'] = 2923
+##		if self.projectname=='rulletrappen':
+##			for s in self.shots:
+##				s['imseq'] = r'N:\rulletrappen\edit\sequences\SEQ\animatic\SEQ_%04d.jpg'\
+##				    % s['edit_in']
+####				s['audio'] = r'N:\rulletrappen\edit\sequences\SEQ\audio\SEQ_v001.wav'
+####				s['audio'] = s['audio'].replace('SEQ', s['name'].split('_')[0])
+##				s['imseq'] = s['imseq'].replace('SEQ', s['name'].split('_')[0])
+##				#s['imseq'] = s['imseq'].replace('FRAMENUM', s['edit_in'].split('_')[0])
+##				#.replace('SEQ', s['name'].split('_')[0])
+##				s['thumbnail'] = s['imseq']
+##				#s['clip'] = 2923
 
 
 
@@ -434,24 +450,24 @@ class CutList(object):
 		# get seq name (from seq name in edit, xml/edl name, or whatever's passed in)
 		seqName = seqname or self.get_seqname()
 		num = 1
-		for s in self.shots:
-			try:
-				if '_' in s['name']:
-					seqname, shotname = s['name'].split('_')
-					shotname = '%03d.0' % (int(shotname)+1)
-					s['name'] = '%s_s%s' % (seqname, shotname)
-				else:
-					s['name'] = s['name']+'_s001.0'
-				#movie_fileName = Path(self.args['data_file']).stem.str
-				#newName = '%s_s%s.0' % (seqName, str(num).zfill(3))
-				#s['name_orig'] = s['name']
-				#s['name'] = newName
-				self.overrides[s['id']] = {
-					'name': s['name']
-				}
-				#num += 1
-			except:
-				print 'RENAME FAIL',s['name']
+		for i,s in enumerate(self.shots):
+##			try:
+####				if '_' in s['name']:
+####					seqname, shotname = s['name'].split('_')
+####					shotname = '%03d.0' % (int(shotname)+1)
+####					s['name'] = '%s_s%s' % (seqname, shotname)
+####				else:
+			s['name'] = seqName + '_' + 's%03d.0' % (i+1)
+##				#movie_fileName = Path(self.args['data_file']).stem.str
+##				#newName = '%s_s%s.0' % (seqName, str(num).zfill(3))
+##				#s['name_orig'] = s['name']
+##				#s['name'] = newName
+			self.overrides[s['id']] = {
+			    'name': s['name']
+			}
+##				#num += 1
+##			except:
+##				print 'RENAME FAIL',s['name']
 		self.shots_renamed = True
 		#return [(s['name_orig'], s['name']) for s in self.shots]
 

@@ -1,3 +1,4 @@
+import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
@@ -213,11 +214,15 @@ class ViewButton(QtGui.QPushButton):
 				self.setMaximumSize(QtCore.QSize(25, 25))
 			self.setIconSize(QtCore.QSize(16, 16))
 		else:
-			if flat:
+			if 'grouping' in icon or 'columnVisibility' in icon:
 				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(18, 10))
+			elif flat:
+				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(10, 10))
 			else:
 				self.setMaximumSize(QtCore.QSize(15, 25))
-			self.setIconSize(QtCore.QSize(10, 10))
+				self.setIconSize(QtCore.QSize(10, 10))
 		self.setFlat(flat)
 
 		self.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -311,6 +316,16 @@ class ViewButtonRow(QtGui.QFrame):
 		slider.setOrientation(QtCore.Qt.Horizontal)
 		return slider
 
+	def set_view_state(self, state, blockSignals=True):
+		#self.__debug
+		button = {'gridView': self.buttons['setView_grid'],
+		          'boxView': self.buttons['setviewLayout_box'],
+		          'cardView': self.buttons['setView_cards']}[state]
+		button.blockSignals(blockSignals)
+		button.setChecked(True)
+		button.blockSignals(False)
+
+
 
 def add_view_buttons(slef, layout,config_page):
 	slef.viewLabel = QtGui.QLabel('View:')
@@ -330,8 +345,8 @@ def add_view_buttons(slef, layout,config_page):
         ('setView_grid',       'columns-darkbg.png',         'Show grid view',                     False, buttonLayout, True),
         ('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
         ('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
-        ('setColumnVisibility','columnVisibility-darkbg.png','Set columns visibility',             True, layout, False),
-        ('setGrouping',        'grouping-darkbg.png',        'Set grouping',                       True, layout, False)
+        ('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',             True, layout, False),
+        ('setGrouping',        'grouping-darkbg-arrow.png',        'Set grouping',                       True, layout, False)
         ):
 ##		if not config_page.get('viewLayout_card') and objectName=='setView_cards':
 ##			setattr(slef, 'button_'+objectName, None)
@@ -472,6 +487,21 @@ class PlaybackOptions(QtGui.QMenu):
 
 		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
 		           lambda x: self.set_rv_option('rvpush', 'merge'))
+
+		if self.parent().config_page['projectname']=='rulletrappen':
+			self._RULLETRAPPEN_play_movie()
+
+	def _RULLETRAPPEN_play_movie(self):
+		self.addSeparator()
+		def play_rv_movie():
+			os.startfile('N:/rulletrappen/editorial/rv/rulletrappen_anim.rv')
+		def play_quicktime_movie():
+			from qshot import Path
+			files = sorted(Path('N:/rulletrappen/editorial').files('rulletrappen_*_2013*.mov'))
+			os.startfile(files[-1])
+		qth.makeAction(self, 'Play Whole Movie (Rv)', play_rv_movie, qicons.apps.rv)
+		qth.makeAction(self, 'Play Whole Movie (Quciktime)', play_quicktime_movie, qicons.apps.quicktime)
+
 ##		self.addSeparator()
 ##
 ##		qth.makeAction(self, 'Play Latest Approved')
@@ -486,7 +516,7 @@ class PlaybackOptions(QtGui.QMenu):
 		self.config_global['playback'][what] = value
 		if not blockSignals:
 			self.update()
-		
+
 ##	def update(self):
 ##		import qshot.gui.toolbar_scratch as scratch
 ##		reload(scratch)
@@ -495,7 +525,7 @@ class PlaybackOptions(QtGui.QMenu):
 		options = self.config_global['playback']
 		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
-	
+
 		self.actions['audio'].setChecked(options['audio'])
 		if options['audio']:
 			self.actions['rvpush_new'].setChecked(True)
@@ -508,7 +538,7 @@ class PlaybackOptions(QtGui.QMenu):
 			self.actions['rvpush_new'].setChecked(options['rvpush']=='')
 			self.actions['rvpush_replace'].setChecked(options['rvpush']=='set')
 			self.actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
-			
+
 		self.actions['proxy'].setChecked(options['format']!='fullres')
 		self.actions['fullres'].setChecked(options['format']=='fullres')
 

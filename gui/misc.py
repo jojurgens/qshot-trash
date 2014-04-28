@@ -1,19 +1,19 @@
 # -*- coding: utf-8-*-
-
+import os, time
+import qshot
 from qshot.qt import QtGui, QtCore
 from qshot.qt import icons as qicons
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
 import qshot.entities.project.find as project_find
-import qshot.loggers
-
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+_LOG = register_logger(_LOGNAME).debug
 
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
-	__logname = 'qgui.misc.ProjectButtonMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
 
 
 	_HACK_NAME_OVERRIDES = {
@@ -35,19 +35,26 @@ class ProjectButtonMenu(QtGui.QMenu):
 		main_projects = []
 		more_projects = []
 		for p in projects1:
-			if p['code'] in ('fjordland_alver', 'rulletrappen', 'hydro_seeds',
-			                 'solan', 'pelle2', 'assetlib', 'kongsberg', 'knutsen',
+			if p['code'] in ('fjordland_alver', 'rulletrappen',
+			                 'idun_mindre_sukker',
+			                 'kongsberg', 'knutsen', 'solan2_animatic',
 			                 'knutsen_animatic'):
 				main_projects.append(p)
 			else:
 				more_projects.append(p)
 
-		for i, p in enumerate(projects2):
-			if p['code'] in ('fjordland_alver', 'rulletrappen', 'hydro_seeds',
-			                 'solan', 'pelle2', 'assetlib', 'kongsberg', 'knutsen',
-			                 'knutsen_animatic'):
-				main_projects.append(p)
-				projects2[i] = None
+##		for i, p in enumerate(projects2):
+##			if p['code'] in ( 'rulletrappen',
+##			                  'knutsen',
+##			                 'knutsen_animatic'):
+##				main_projects.append(p)
+##				projects2[i] = None
+
+		self.add_project_actions(self, [{u'status': u'Active',
+		                                u'code': u'All', u'id': -1,
+		                                u'project_type': u'test',
+		                                u'name': u'All'}])
+		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
 		self.addSeparator()
@@ -118,77 +125,147 @@ class ProjectButtonMenu(QtGui.QMenu):
 			self.button.setIcon(icon.getQIcon())
 
 
-def show_updates(parent=None, shitbanana=False):
-	from qshot.qgrid._dependencies.window2 import Dialog
-	from qshot.lib.qpath import Path
-	import qscripts_config as qsconfig
-	reload(qsconfig)
-	changelog = Path(qsconfig.scriptdir_current, 'packages/qshot/changelog.txt')
-	text = changelog.read()
+class LoginMenu(QtGui.QMenu):
+	signal_user_selected = QtCore.Signal(object)
+	user = None
 
-	win = Dialog(parent, title='Updates', text=text, buttons=False,
-	             width=630, height=600, font='courier',
-	             horizontalLayout=False)
-
-	if shitbanana:
-		win.layout.insertWidget(0,
-		        QtGui.QLabel('qShot has been updated to %s' % shitbanana))
-	win.show()
-
-def show_pelle_status(parent):
-	import os
-	os.startfile(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_2\qshot\gui\shot_status.pyw')
-	#Path(Path(__file__).parent, 'shot_status.pyw').startfile()
-
-class CoolShit(QtGui.QFrame):
 	def __init__(self, parent):
-		super(CoolShit, self).__init__(parent)
+		super(LoginMenu, self).__init__(parent)
+		logged_in_user = qshot.LoggedInUser.name.lower()
 
-		self.setMaximumHeight(20)
-		self.setStyleSheet("background-color: rgb(255, 255, 0); color: rgb(0, 0, 0);")
-		self.setFrameShape(QtGui.QFrame.NoFrame)
-		#self.setFrameShadow(QtGui.QFrame.NoFrame)
+		import qshot.entities.user.find as user_find
+		import qshot.qt.qthelpers as qth
+		tm = time.time()
+		users = user_find.CachedQueries()
+		print 'USER QUERY:', round(time.time()-tm, 4)
+		for usr in users.active:
+			ac = qth.makeAction(self, usr['name'],
+			                    lambda x, u=usr: self.signal_user_selected.emit(u),
+			                    qicons.shotgun.HumanUser,
+			                    checkable=False)
+			if usr['shortname'] and usr['shortname'].lower()==logged_in_user:
+				#ac.setChecked(True)
+				self.user = usr
+				self.signal_user_selected.emit(usr)
 
-		self.horizontalLayout = QtGui.QHBoxLayout(self)
-		self.horizontalLayout.setMargin(0)
 
-		self.label = QtGui.QLabel(self)
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.label.setFont(font)
+class ConfigMenu(QtGui.QMenu):
+	#changed = QtCore.pyqtSignal(str)
+	signal_restore_defaults = QtCore.pyqtSignal()
+	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
+	#export_csv = QtCore.pyqtSignal()
+	#set_shotpage_version = QtCore.pyqtSignal(str)
+	show_database_connections = QtCore.pyqtSignal()
 
-		self.horizontalLayout.addWidget(self.label)
-		spacerItem = QtGui.QSpacerItem(50, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem)
-		self.whatsNewButton = QtGui.QPushButton(self)
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		font.setWeight(75)
-		font.setBold(True)
-		self.whatsNewButton.setFont(font)
-		self.whatsNewButton.setStyleSheet("color: rgb(255, 0, 0);")
-		self.whatsNewButton.setFlat(True)
+	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
-		self.horizontalLayout.addWidget(self.whatsNewButton)
+	def __init__(self, parent, owner, app_id):
+		self.__debug('')
+		QtGui.QMenu.__init__(self, parent)
+		self._app_id = app_id
+		self.parent = parent
+		self.owner = owner
 
-		self.closeButton = QtGui.QPushButton(self)
-		self.closeButton.setMaximumSize(QtCore.QSize(16, 16777215))
-		self.closeButton.setText('')
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(r"C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\icons\gray-close-10.png"))
-		self.closeButton.setIcon(icon)
-		self.closeButton.setFlat(True)
-		self.horizontalLayout.addWidget(self.closeButton)
+		self.add_items()
 
-		import qshot
-		self.label.setText("qShot has been updated to " + qshot.__version_string__)
-		self.whatsNewButton.setText("What\'s New")
 
-		self.closeButton.clicked.connect(lambda x: self.hide())
-		self.whatsNewButton.clicked.connect(lambda x: show_updates())
+	def qsettings(self):
+		self.__debug('')
+		settings = QtCore.QSettings(*self._app_id)
 
+
+	def get_settings(self):
+		self.__debug('')
+		qsettings = QtCore.QSettings(*self._app_id)
+
+		settings = {
+			'projectname': qsettings.value('projectname'),
+			'page': qsettings.value('page'),
+		}
+		return settings
+
+
+	def show_logwindow(self, *x):
+		self.__debug('')
+		os.startfile(qicons.ROOT + '/external/logview/logview2.pyw')
+
+
+	def add_items(self):
+		self.__debug('')
+		MainWindow = self.parent
+		settings = self.get_settings()
+
+
+		qth.makeAction(self, 'Export Rulletrappen Shots',
+		           lambda: os.startfile(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py'),
+		           icon=qicons.filetypes.mov)
+		self.addSeparator()
+		apps = QtGui.QMenu(self)
+
+		apps.setTitle('Apps')
+		self.addMenu(apps)
+
+		qth.makeAction(apps, 'MovieDrop',
+		           lambda: os.startfile(qshot.rootdir + '/apps/export_movie/gui.pyw"'),
+		           icon=qicons.icons.monkey128)
+
+		qth.makeAction(apps, 'Import XML',
+		           lambda: os.startfile(qshot.rootdir + '/apps/qcut/cutlist_gui.py'),
+		           icon=qicons.filetypes.xml)
+
+
+
+##		create = QtGui.QMenu(self)
+##		create.setTitle('Create')
+##		self.addMenu(create)
+##
+##		qth.makeAction(export, 'Export Data...', icon=qicons.filetypes.csv)
+
+
+##		for typ in 'Project User Asset Sequence Shot Element Take Task'.split(' '):
+##			qth.makeAction(create, 'Create '+typ, enabled=False)
+		self.addSeparator()
+
+##		export = QtGui.QMenu(self)
+##		export.setTitle('Import/Export Data')
+##		self.addMenu(export)
+##
+##		qth.makeAction(export, 'Export Data...', icon=qicons.filetypes.csv)
+##		qth.makeAction(export, 'Import entities from csv...', icon=qicons.filetypes.csv)
+##		qth.makeAction(export, 'Import Shots from edl/xml...', icon=qicons.filetypes.csv)
+##		self.addSeparator()
+
+		self.add_debug_menu()
+
+		self.addSeparator()
+
+		qth.makeAction(self,
+				    'Restore Defaults',
+				    lambda x: self._emit_restore_defaults(),
+				    qicons.actions.undo_blue_16)
+
+##		qth.makeAction(self,
+##				    'Updates',
+##				    lambda x: show_updates(self.parent),
+##				    qicons.icons.info_12)
+	def _emit_restore_defaults(self):
+		self.__debug('')
+		self.signal_restore_defaults.emit()
+
+
+	def add_debug_menu(self):
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Debug')
+		submenu.setIcon(qicons.firebug.getQIcon())
+		self.addAction(submenu.menuAction())
+
+		qth.makeAction(submenu, 'Show Log Window',
+	                self.show_logwindow,
+	                qicons.ROOT + '/external/logview/atagar.com__section_devLog.png')
+
+		qth.makeAction(submenu, 'Database Connections',
+	                lambda x: self.show_database_connections.emit(),
+	                qicons.icons.database)
 
 
 def setup_restart_button(pyfile):
@@ -232,6 +309,7 @@ def setup_fullscreen_button(self):
 
 
 def show_database_connections(parent):
+	_LOG('show_database_connections')
 	from qshot.sql.helpers import execute
 	processlist = execute('SHOW PROCESSLIST')
 	hosts = {}
@@ -247,6 +325,7 @@ def show_database_connections(parent):
 
 
 def show_stacktrace(parent, err):
+	_LOG('show_stacktrace')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qlib.error_handling import stacktrace
@@ -268,6 +347,7 @@ def show_stacktrace(parent, err):
 
 
 def show_database_error(parent, err):
+	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	from qlib.error_handling import stacktrace
@@ -286,3 +366,103 @@ def show_database_error(parent, err):
 		            QtGui.QLabel(("A database error has ocurred. Please wait a few seconds and try again.\n"
 		                          "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
 	win.show()
+
+
+
+
+
+##def show_updates(parent=None, shitbanana=False):
+##	from qshot.qgrid._dependencies.window2 import Dialog
+##	from qshot.lib.qpath import Path
+##	import qscripts_config as qsconfig
+##	reload(qsconfig)
+##	changelog = Path(qsconfig.scriptdir_current, 'packages/qshot/changelog.txt')
+##	text = changelog.read()
+##
+##	win = Dialog(parent, title='Updates', text=text, buttons=False,
+##	             width=630, height=600, font='courier',
+##	             horizontalLayout=False)
+##
+##	if shitbanana:
+##		win.layout.insertWidget(0,
+##		        QtGui.QLabel('qShot has been updated to %s' % shitbanana))
+##	win.show()
+##
+##def show_pelle_status(parent):
+##	import os
+##	os.startfile(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_2\qshot\gui\shot_status.pyw')
+##	#Path(Path(__file__).parent, 'shot_status.pyw').startfile()
+
+##class CoolShit(QtGui.QFrame):
+##	def __init__(self, parent):
+##		super(CoolShit, self).__init__(parent)
+##
+##		self.setMaximumHeight(20)
+##		self.setStyleSheet("background-color: rgb(255, 255, 0); color: rgb(0, 0, 0);")
+##		self.setFrameShape(QtGui.QFrame.NoFrame)
+##		#self.setFrameShadow(QtGui.QFrame.NoFrame)
+##
+##		self.horizontalLayout = QtGui.QHBoxLayout(self)
+##		self.horizontalLayout.setMargin(0)
+##
+##		self.label = QtGui.QLabel(self)
+##		font = QtGui.QFont()
+##		font.setPointSize(10)
+##		font.setWeight(75)
+##		font.setBold(True)
+##		self.label.setFont(font)
+##
+##		self.horizontalLayout.addWidget(self.label)
+##		spacerItem = QtGui.QSpacerItem(50, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+##		self.horizontalLayout.addItem(spacerItem)
+##		self.whatsNewButton = QtGui.QPushButton(self)
+##		font = QtGui.QFont()
+##		font.setPointSize(10)
+##		font.setWeight(75)
+##		font.setBold(True)
+##		self.whatsNewButton.setFont(font)
+##		self.whatsNewButton.setStyleSheet("color: rgb(255, 0, 0);")
+##		self.whatsNewButton.setFlat(True)
+##
+##		self.horizontalLayout.addWidget(self.whatsNewButton)
+##
+##		self.closeButton = QtGui.QPushButton(self)
+##		self.closeButton.setMaximumSize(QtCore.QSize(16, 16777215))
+##		self.closeButton.setText('')
+##		icon = QtGui.QIcon()
+##		icon.addPixmap(QtGui.QPixmap(r"C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\icons\gray-close-10.png"))
+##		self.closeButton.setIcon(icon)
+##		self.closeButton.setFlat(True)
+##		self.horizontalLayout.addWidget(self.closeButton)
+##
+##		import qshot
+##		self.label.setText("qShot has been updated to " + qshot.__version_string__)
+##		self.whatsNewButton.setText("What\'s New")
+##
+##		self.closeButton.clicked.connect(lambda x: self.hide())
+##		self.whatsNewButton.clicked.connect(lambda x: show_updates())
+
+
+# doesnt work; gui freeze while running
+##class MemoryThread(QtCore.QThread):
+##	refresh = QtCore.pyqtSignal(str)
+##
+##	def run(self):
+##		try:
+##			from wmi import WMI
+##		except:
+##			return
+##		while 1:
+##			try:
+##				tm = time.time()
+##				w = WMI('.')
+##				query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+##				                  "WHERE IDProcess=%d" % os.getpid()))
+##				result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+##				result = str(round(result, 2))
+##				self.refresh.emit(result)
+##				print 'wmi:', round(time.time()-tm, 4)
+##				time.sleep(1)
+##			except Exception as err:
+##				print err
+##				return

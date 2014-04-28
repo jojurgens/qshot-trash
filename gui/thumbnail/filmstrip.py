@@ -8,6 +8,7 @@ import qshot.sql.events as events
 events.NO_EVENTS = True
 import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
+import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
 
 
 
@@ -20,30 +21,32 @@ def _add_error_message(what, entry, err):
 		entry.update({what+'_path':'',
 			          what+'_frames': '',
 			          what+'_error': 'UnicodeDecodeError'})
-		
-						
-						
+
+
+
 #targetdir = r'C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/demos/thumbnails/'
 V = m.Version
 
 
 
-def do_thing(v, RESULT):
-		tmm = time.time()
-		ext = Path(v.pathXX()).ext[1:]
-		path = Path(v.path_root, v.path_base)
-		#gaps = -1
-		gapsize = v.length / 15
-		if v.length <= gapsize:
-			# if total length of shot is LESS THAN 6, use all frames
-			# if less than gapssize (15), use every other
-			gapsize = v.length
-			if v.length < 2:
-				gapsize = -1
-			if v.length<5:
-				gapsize = 1
-			else:
-				gapsize = 2
+def Version__create_thumbnail_and_filmstrip(version):
+	v = version
+	del(version)
+	tmm = time.time()
+	ext = Path(v.pathXX()).ext[1:]
+	path = Path(v.path_root, v.path_base)
+	#gaps = -1
+	gapsize = v.length / 15
+	if v.length <= gapsize:
+		# if total length of shot is LESS THAN 6, use all frames
+		# if less than gapssize (15), use every other
+		gapsize = v.length
+		if v.length < 2:
+			gapsize = -1
+		if v.length<5:
+			gapsize = 1
+		else:
+			gapsize = 2
 
 ####	# how the hell to do proper math
 ##	if gapsize > 20:
@@ -53,129 +56,132 @@ def do_thing(v, RESULT):
 ##			gapsize = v.length / baff
 
 
-		if gapsize > 20:
-			# long shot, use maximum of 20 frames
-			gapsize
+	if gapsize > 20:
+		# long shot, use maximum of 20 frames
+		gapsize
 
-		targetdir = thumb.thumbnail_path2('Version', v.id)
-		targetdir.mkdir()
+	targetdir = thumb.thumbnail_path2('Version', v.id)
+	targetdir.mkdir()
 
-		path_filmstrip = targetdir.str + '/' + v.shot.code + '_filmstrip_%i.jpg'
-		path_thumbnail = targetdir.str + '/' + v.shot.code + '_thumbnail_%i.jpg'
+	path_filmstrip = targetdir.str + '/' + v.shot.code + '_filmstrip_%i.jpg'
+	path_thumbnail = targetdir.str + '/' + v.shot.code + '_thumbnail_%i.jpg'
 
-		if gapsize:
-			# oh lord, that old bug
-			frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+	if gapsize:
+		# oh lord, that old bug
+		frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
+	else:
+		# dont make filmstrip; not enough frames
+		frames = []
+
+	#print v, v.length, len(frames)#, '-', v.length / 15, v.length / 15
+
+	entry = {
+        'source': path,
+        'ext': ext,
+        'source_in': v.source_in,
+        'source_out': v.source_out,
+
+        'thumbnail_path':    path_thumbnail,
+        'thumbnail_sourceframe':  None,
+        'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+        #'thumbnail_source_modified': None,
+
+        'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
+        'filmstrip_frames':  len(frames),
+        'filmstrip_sizes':   '320',
+        'filmstrip_gapsize': gapsize,
+
+        'shot_id': v.shot.id,
+        'version_id': v.shot.id,
+        'step': 'comp',
+        'created_at': datetime.datetime.now()
+    }
+
+	if v._thumbnail is None:
+		# MAKE FILMSTRIP
+		if len(frames) > 1:
+			for w,h in ((320,180),):#(512,288),):#, (720,480)):
+				pth = entry
+				cmd = ('%s/montage -geometry %ix%i>+4+300 -tile x1 -quality 80  %s  %s' \
+			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
+				#print cmd
+				try:
+					os.system(cmd)
+				except Exception as err:
+					_add_error_message('filmstrip', entry, err)
 		else:
-			# dont make filmstrip; not enough frames
-			frames = []
+			entry.update({'filmstrip_path':'',
+		                  'filmstrip_frames': ''})
 
-		#print v, v.length, len(frames)#, '-', v.length / 15, v.length / 15
+		# MAKE THUMBNAILS
+		if frames:
+			for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
+				if len(frames)<3:
+					source = Path(frames[0])
+				else:
+					source = Path(frames[int(len(frames)/2)])
+				try:
+					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w, source_width=1280, source_height=720, target_width=w, target_height=h)
+					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 
-		entry = {
-	        'source': path,
-	        'ext': ext,
-	        'source_in': v.source_in,
-	        'source_out': v.source_out,
+				except Exception as err:
+					# frame probably didnt exist. Strip existing thumbnail
+					# todo: maybe convert the old ones to bw?
+					_add_error_message('filmstrip', entry, err)
+		else:
+			entry.update({'thumbnail_path':'',
+		                  'thumbnail_sizes':''})
 
-	        'thumbnail_path':    path_thumbnail,
-	        'thumbnail_sourceframe':  None,
-	        'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
-	        #'thumbnail_source_modified': None,
+		entry['time_convert'] = round(time.time()-tmm, 4)
 
-	        'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
-	        'filmstrip_frames':  len(frames),
-	        'filmstrip_sizes':   '320',
-	        'filmstrip_gapsize': gapsize,
+	if not entry['thumbnail_path'] and not entry['filmstrip_path']:
+		entry['MISSING'] = 2
+	elif not entry['thumbnail_path'] or not entry['filmstrip_path']:
+		entry['MISSING'] = 1
 
-	        'shot_id': v.shot.id,
-	        'version_id': v.shot.id,
-	        'step': 'comp',
-	        'created_at': datetime.datetime.now()
-	    }
-		if v._thumbnail is None:
-			# MAKE FILMSTRIP
-			if len(frames) > 1:
-				for w,h in ((320,180),(512,288),):#, (720,480)):
-					pth = entry
-					cmd = ('%s/montage -geometry %ix%i>+4+300 -tile x1 -quality 80  %s  %s' \
-				           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
-					#print cmd
-					try:
-						os.system(cmd)
-					except Exception as err:
-						_add_error_message('filmstrip', entry, err)						
-			else:
-				entry.update({'filmstrip_path':'',
-			                  'filmstrip_frames': ''})
-
-			# MAKE THUMBNAILS
-			if frames:
-				for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
-					if len(frames)<3:
-						source = Path(frames[0])
-					else:
-						source = Path(frames[int(len(frames)/2)])
-					try:
-						thumb.convert_thumbnail(None, source, path_thumbnail%w, source_width=1280, source_height=720, target_width=w, target_height=h)
-						entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
-
-					except Exception as err:
-						# frame probably didnt exist. Strip existing thumbnail
-						# todo: maybe convert the old ones to bw?
-						_add_error_message('filmstrip', entry, err)	
-			else:
-				entry.update({'thumbnail_path':'',
-			                  'thumbnail_sizes':''})
-
-			entry['time_convert'] = round(time.time()-tmm, 4)
-
-		if not entry['thumbnail_path'] and not entry['filmstrip_path']:
-			entry['MISSING'] = 2
-		elif not entry['thumbnail_path'] or not entry['filmstrip_path']:
-			entry['MISSING'] = 1
-
-		v._thumbnail = str(entry)
-		if v.master:
-			v.shot._thumbnail = str(entry)
+	v._thumbnail = str(entry)
+	if v.master:
+		v.shot._thumbnail = str(entry)
 ##	else:
-##		versions = sorted(versions, 
+##		versions = sorted(versions,
 ##		v
-		tm = time.time()
-		m.Version.commit()
-		print 'Converted %i of %i in %s seconds (%s - %s)' \
-	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
+	tm = time.time()
+	m.Version.commit()
+##		print 'Converted %i of %i in %s seconds (%s - %s)' \
+##	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
 		#print 'COMMIT:', round(time.time()-tm, 4)
 
-		RESULT.append(entry)
-			
-			
-			
-def do_filmstrip_lalala(projectname):
-	versions = m.Version.find(V.projectname==projectname,
-		                      #v.code.like('q002.0%'),
-		                      #v.projectname != 'solan',
-		                      #v.step!='comp',
-		                      V._thumbnail==None
-		                      )
+		#RESULT.append(entry)
+	return entry
+
+
+
+def do_filmstrip_lalala(projectname, refresh=False):
+	if refresh:
+		versions = m.Version.find(V.projectname==projectname)
+		for v in versions:
+			v._thumbnail = None
+	else:
+		versions = m.Version.find(V.projectname==projectname,V._thumbnail==None)
+
 	RESULT = []
 	TM = time.time()
 	for y, v in enumerate(versions):
 		print '\n', y, datetime.datetime.now(), v.code
-		if v.shot.code=='q079.0_s026.0' and v.step=='comp':
-			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
+##		if v.shot.code=='q079.0_s026.0' and v.step=='comp':
+##			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 		if ' ' in v.path_base:
 			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
-		if v.code=='q027.0_s018.0_render':
-			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
-	
-		try:
-			do_thing(v, RESULT)
-		except Exception as err:
-			print 'ERROR: %s - %s' % (err.__class__.__name__, err)
-	
-							
-							
+##		if v.code=='q027.0_s018.0_render':
+##			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
+
+		#try:
+		RESULT.append(Version__create_thumbnail_and_filmstrip(v))
+		#except Exception as err:
+		#	print 'ERROR: %s - %s' % (err.__class__.__name__, err)
+
+
+
 	TM = time.time()-TM
 	#import pprint
 	#print pprint.pformat(RESULT)

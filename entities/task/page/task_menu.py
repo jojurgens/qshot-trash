@@ -90,7 +90,7 @@ class TaskSummaryMenu(qshot.qgrid.menus.ViewContextMenu):
 		for status in statuses:
 			self.makeAction(status.name + ' (%s)' % status.code,
 		                    lambda x, code=status.code: self.emit_signal('set_task_status', code),
-		                    status.icon.getQIcon())
+		                    status.icon)
 
 	def add_users(self):
 		import qshot.entities.user.find as find

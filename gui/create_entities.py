@@ -54,9 +54,10 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def setupUi(self, parent=None):
 		self.__debug('execute ui file')
+		self.DICT = self.__dict__
 		self.gui = self.ui_file.Ui_MainWindow()
 		self.gui.setupUi(self)
-		self._test_sql_connection()
+		#self._test_sql_connection()
 
 
 	def initSlots(self):
@@ -181,6 +182,7 @@ class CreateEntity(qtwindow.MainWindow):
 
 		if entity:
 			self.after_save.emit([entity])
+			self.gui.db_id.setText('Database id: '+str(entity.id))
 
 		self.setCursor(Qt.ArrowCursor)
 		self.gui.saveButton.setDisabled(False)
@@ -195,22 +197,35 @@ class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 
-	def _create_entity(self, **kwargs):
-		import qshot.sql.create_entities as create
+##	def setupUi(self, parent):
+##		super(CreateUsers, self).setupUi(parent)
+##		self.DICT = self.__dict__
+##		self.gui.field_email
 
-		def on_shotgun_done(*x):
-			self.shotgun_submit_done.emit()
 
+	def _create_entity(self, firstname, lastname, email, email_private, phone, working, **kwargs):
+		import qshot.sql.api as api
 		try:
-			return create.create_user(
-			    callback=on_shotgun_done, **kwargs)
+			create = api.create_user(firstname, lastname, email=email, email_private=email_private,
+			                         phone=phone, working=working)
+		except api.UniqueNameError as err:
+			self.show_error('Duplicate name error', err)
+			return False
+		return create
 
-		except create.UniqueNameError as err:
-			self.show_error('Duplicate name', err)
-
-		except Exception as err:
-			#self.show_traceback(err)
-			self.show_error('Whatever', str(err))
+##		def on_shotgun_done(*x):
+##			self.shotgun_submit_done.emit()
+##
+##		try:
+##			return create.create_user(
+##			    callback=on_shotgun_done, **kwargs)
+##
+##		except create.UniqueNameError as err:
+##			self.show_error('Duplicate name', err)
+##
+##		except Exception as err:
+##			#self.show_traceback(err)
+##			self.show_error('Whatever', str(err))
 
 
 def show_dialog(parent, entity_type):

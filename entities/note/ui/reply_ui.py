@@ -2,7 +2,7 @@
 
 # Form implementation generated from reading ui file 'reply.ui'
 #
-# Created: Thu Oct 17 21:46:24 2013
+# Created: Wed Oct 30 16:20:17 2013
 #      by: PyQt4 UI code generator 4.8.3
 #
 # WARNING! All changes made in this file will be lost!

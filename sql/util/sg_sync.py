@@ -33,8 +33,7 @@ SELECT `type`, COUNT(`type`) AS count_type FROM Asset WHERE projectname='big_buc
 SELECT `subtype`, COUNT(`subtype`) AS count_subtype FROM Asset WHERE projectname='big_buck_bunny' GROUP BY `subtype`
 """
 
-
-
+SYNC_BUNNY_TASKS = True
 
 import os, sys, time
 import datetime as dt
@@ -164,7 +163,7 @@ class Entities(object):
 	              'parents',
 	              ('subcategory', 'subtype'),
 	              'technique',
-	              'path_root','path_ref',#'path_thumbnail','path_thumbnail_source',
+	              #'path_root','path_ref',#'path_thumbnail','path_thumbnail_source',
 	              ('status_list', 'status'),
 	              'created_by', 'created_at', 'updated_at',],
 
@@ -410,12 +409,19 @@ class ShotgunSync(object):
 ##			step = sg_entity['step'].get('name', sg_entity['step'].get('code')).lower()
 
 		# Get the matching entity from database.
+		create_new = False
 		db_entity = self.entities.get_entity(entity_type, sg_entity)
 		if not db_entity:
 			# Entity doesn't exist in database, so create it.
 			db_entity = self.create_entity(entity_type, sg_entity)
+			create_new = True
 
 		fields = self.entities._get_fields(entity_type)
+		if not create_new and SYNC_BUNNY_TASKS and entity_type=='Task':
+			self._sync_field(sg_entity, 'start_date', db_entity, 'start_date', entity_type)#, step)
+			self._sync_field(sg_entity, 'due_date',   db_entity, 'due_date', entity_type)#, step)
+			return
+
 		for sg_field, db_field in fields:
 			self._sync_field(sg_entity, sg_field, db_entity, db_field, entity_type)#, step)
 
@@ -710,6 +716,7 @@ class ShotgunSync(object):
 
 
 	def commit(self, what=''):
+		raw_input('go baby?')
 		dirty = self.session.dirty
 		new = self.session.new
 
@@ -754,6 +761,8 @@ class SyncTasks(ShotgunSync):
 	def _sync_field(self, sg_entity, sg_field, db_entity, db_field, entity_type):
 		# translate Shotgun step name to whatever we're using
 		# todo: Step config or db table or something
+		if sg_field=='task_assignees': # self.is_one_to_many, self.is_many_to_many
+			self.set_entity_link__many2many__task_assignees(sg_entity, db_entity)
 		step = ''
 		if sg_entity['step']:
 			step = sg_entity['step'].get('name', sg_entity['step'].get('code', '')).lower()
@@ -869,6 +878,8 @@ def set_shotlength():
 		#assert s.cut_duration == sg_shots.find(s.sg).cut_duration# = s.cut_duration
 	SESSION.commit()
 	sg_shots.commit()
+
+
 def diff_entities(entity_type, fields=None):
 	entities = Entities()
 	fields = entities._fields.get(entity_type)
@@ -913,7 +924,9 @@ def diff_entities(entity_type, fields=None):
 				#'sg_director', 'sg_art_director', 'sg_project_manager'):
 				continue
 			if entity_type=='Project':
-				_check_crew(sg_entity, db_entity)
+				_check_crew(sg_entity, db_entity, 'director', 'crew_director')
+				_check_crew(sg_entity, db_entity, 'art_director', 'crew_art_director')
+				_check_crew(sg_entity, db_entity, 'project_manager', 'crew_production_manager')
 			continue
 
 			if sg_key=='tag_list':
@@ -991,14 +1004,14 @@ def equal(sg_value, db_value):
 
 
 if __name__=='__main__':
-	#diff_entities('Task')
+	diff_entities('Project')
 	#diff_entities('User')
 	#diff_entities('Asset')
 	#users = [u.extract() for u in m.User.find()]
 	#assets = [u.extract() for u in m.Asset.find(m.Asset.projectname=='big_buck_bunny')]
 
-	sync = ShotgunSync('knutsen')#'big_buck_bunny')#, seqname='q002.0'
-##	sync.SYNC('Asset')
+	sync = ShotgunSync()#'big_buck_bunny')#, seqname='q002.0'
+	sync.SYNC('Project')
 ##	sync = ShotgunSync('knutsen_animatic')#'big_buck_bunny')#, seqname='q002.0'
 	sync.SYNC('Asset')
 

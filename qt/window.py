@@ -3,6 +3,7 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.launch import launch
 import qshot.qt.qthelpers as qth
 
+WINDOW_DRAGBORDER = 15
 class MainWindow(QtGui.QMainWindow):
 	'''A base class for qt windows that handles a number of common issues.
 
@@ -29,6 +30,7 @@ class MainWindow(QtGui.QMainWindow):
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
 		#self.setWindowFlags( Qt.FramelessWindowHint)
 		#self.setAttribute(Qt.WA_TranslucentBackground, True)
+		self._isResizing = False
 
 
 ##		css = """
@@ -253,7 +255,6 @@ class MainWindow(QtGui.QMainWindow):
 		settings.endGroup()
 
 
-
 	def setFrameless(self):
 		self.setWindowFlags(Qt.FramelessWindowHint)
 		self._frameLess = True
@@ -261,74 +262,78 @@ class MainWindow(QtGui.QMainWindow):
 		#self.event = self._frameless_event
 		self.maximize = self._frameless_maximize
 
-		"""
-		self._frameLess = {'frameLess': frameLess,
-								   'resizeWidth': False,
-								   'resizeHeight': False
-								   }
-			def event(self, event):
-				if self._frameLess['frameLess']:
-		##			if event.type() == QtCore.QEvent.MouseButtonPress:
-		##				#rect = self.rect()
-		##				print 'MouseButtonPress'
-		##				width, height = self.width(), self.height()
-		##				x, y = event.x(), event.y()
-		##				self._frameLess['resizeWidth'] = (x > width-15)
-		##				self._frameLess['resizeHeight'] = (y > height-15)
-		##				return False
-		##
-		##			elif event.type() == QtCore.QEvent.MouseButtonRelease:
-		##				print 'MouseButtonRelease'
-		##				self._frameLess['resizeWidth'] = False
-		##				self._frameLess['resizeHeight'] = False
-		##				return False
-		##
-		##			elif event.type() == QtCore.QEvent.MouseMove \
-		##			     and (self._frameLess['resizeWidth'] or self._frameLess['resizeHeight']):
-		"""
-
 
 	def event(self, event):
-		if self._frameLess and  event.type() == QtCore.QEvent.MouseMove:
+		TOOLTIP = False
+		if not self._frameLess:
+			return super(MainWindow, self).event(event)
+
+		def click_is_within_resize_area(event):
+			return event.x() > (self.width() - WINDOW_DRAGBORDER) \
+			       or event.y() > (self.height() - WINDOW_DRAGBORDER)
+
+		if event.type() == QtCore.QEvent.MouseButtonPress:
+			self._isResizing = click_is_within_resize_area(event)
+
+			self.startResize = self.width(), self.height()
+			self.initialNigger = self.width()-event.x(), self.height()-event.y()
+			self.isResizeing = click_is_within_resize_area(event)
+			#event.x(), event.y()
+			print 'press', event.x(), event.y()
+
+		elif event.type() == QtCore.QEvent.MouseButtonRelease:
+			self._isResizing = False
+
+		elif event.type() == QtCore.QEvent.MouseMove:
+			if not self._isResizing:
+				return super(MainWindow, self).event(event)
+			#if self.startResize is None:
+			#	return super(MainWindow, self).event(event)
 			rect = self.rect()
 			width, height = self.width(), self.height()
 			x, y = event.x(), event.y()
-			resizeWidth = (x > width-35)
-			resizeHeight = (y > height-35)
+
+			resizeWidth = True#(x > width-WINDOW_DRAGBORDER)
+			resizeHeight = True# = (y > height-WINDOW_DRAGBORDER)
 			self._previousSize = self.width(), self.height()
 
-			if resizeWidth or resizeHeight:
-				tooltiptext = ('globalX: %04f, globalY: %04f\n'
-					           'X: %i, Y: %i\n'
-					           'width: %i, height: %i\n'
-					           'resizeWidth/Height: %s/%s\n'
-					           'previousSize: %s\n')\
-					           % (event.globalX(), event.globalY(),
-					              x,y,width,height, resizeWidth, resizeHeight, self._previousSize
-					              )
-				newWidth = width
-				newHeight = height
+			if TOOLTIP:
+				tooltiptext = ('global X: %04f, global Y: %04f\n'
+			                   'start X: %i, start Y: %i\n'
+			                   'nigger X: %i, nigger Y: %i\n'
+			                   'current X: %i, current Y: %i\n'
+			                   'width: %i, height: %i\n'
+			                   'resizeWidth/Height: %s/%s\n'
+			                   'previousSize: %s\n')\
+			                   % (event.globalX(), event.globalY(),
+			                      self.startResize[0], self.startResize[1],
+			                      self.initialNigger[0], self.initialNigger[1],
+			                      x,y,width,height, resizeWidth, resizeHeight, self._previousSize
+			                  )
+			newWidth = width
+			newHeight = height
 
-				if resizeWidth:
-					if x < self._previousSize[0]:
-						newWidth = newWidth - (self._previousSize[0]-x)
-					elif x > self._previousSize[0]:
-						newWidth = newWidth + (x-self._previousSize[0])
+			widthChange = x - self.initialNigger[0]
+			#print 'is:',x, 'was:', self.startResize[0], 'change:', widthChange, 'full:',self._previousSize[0]
+			#print widthChange, self.initialNigger
 
-				if resizeHeight:
-					if y < self._previousSize[1]:
-						newHeight = newHeight - (self._previousSize[1]-y)
-					elif y > self._previousSize[1]:
-						newHeight = newHeight + (y-self._previousSize[1])
+			if resizeWidth:
+				if x < self._previousSize[0]:
+					newWidth = newWidth - (self._previousSize[0]-x) + self.initialNigger[0]
+				elif x > self._previousSize[0]:
+					newWidth = newWidth + (x-self._previousSize[0]) + self.initialNigger[0]
 
-				self.resize(newWidth, newHeight)
+			if resizeHeight:
+				if x < self._previousSize[1]:
+					newHeight = newHeight - (self._previousSize[1]-y) + self.initialNigger[1]
+				elif x > self._previousSize[1]:
+					newHeight = newHeight + (y-self._previousSize[1]) + self.initialNigger[1]
+			self.resize(newWidth, newHeight)
 
+			if TOOLTIP:
 				tooltiptext += 'new width/height: %i/%i' % (newWidth, newHeight)
-
-				#Hide the old tooltip, so that it can move
-				QtGui.QToolTip.hideText()
+				QtGui.QToolTip.hideText() #Hide the old tooltip, so that it can move
 				QtGui.QToolTip.showText(event.globalPos(), tooltiptext, self)
-			return False
 		return super(MainWindow, self).event(event)
 
 
@@ -398,7 +403,6 @@ class Dialog(QtGui.QMainWindow):
 
 		if title:
 			try:
-				self.setSizeGripEnabled
 				self.setCaption(title)
 			except:
 				pass
@@ -482,6 +486,24 @@ class FrameLessWindow(MainWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 		self.statusBar.setSizeGripEnabled(True)
+
+	def paintEvent(self, event):
+		painter = QtGui.QPainter()
+		painter.begin(self)
+		painter.save()
+
+		r = self.rect()
+		pen = QtGui.QPen(QtGui.QColor('red'))
+		painter.setPen(pen)
+		painter.drawRect(r.x(), r.y(),
+		                 r.width()-WINDOW_DRAGBORDER, r.height()-WINDOW_DRAGBORDER)
+
+		pen = QtGui.QPen(QtGui.QColor('black'))
+		painter.setPen(pen)
+		painter.drawRect(r.x(), r.y(),
+		                 r.width()-1, r.height()-1)
+		painter.restore()
+
 
 if __name__=='__main__':
 	win = FrameLessWindow.launch(app_id=('x','y'))#, frameLess=True)

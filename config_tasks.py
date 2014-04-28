@@ -1,4 +1,4 @@
-from qshot.lib.dicts import sdict
+from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.qt.icons as _qicons
 _status_icons = _qicons.Shotgun().status
@@ -48,13 +48,12 @@ class Statuses(sdict):
 		('prw',  'Preview'),
 		('prw_apr', 'Preview Approved'),
 		('ip',   'In Progress'),
+		('hld',  'On Hold'),
 		('rev',  'To Approval'),
 		('apr',  'Approved'),
 		('rej',  'Rejected'),
 		('cmpt', 'Complete'),
 		('fin',  'Final'),
-		('finfin','Really Final'),
-		('hld',  'On Hold'),
 		('omt',  'Omit')
 	]
 
@@ -135,14 +134,23 @@ CONFIG = _(
         ),
 
         rulletrappen = _(
-            steps = _(Shot = ('layout','block','anim','light','comp'))),
+            steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig'),
+                      Shot  = ('layout','block','anim','light','comp'))),
 
         knutsen = _(
-            steps = _(Asset = ('design', 'model', 'shading', 'shapes', 'rig',
-                               'skin', 'fur', 'cloth'),
+            steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig',
+                               'skin', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'light', 'render',
                                'vfx', 'comp')
-                      ))
+                      )),
+        knutsen_animatic = _(
+            steps = _(Asset = ('model',),
+                      Shot  = False)),
+        solan2_animatic = _(
+            steps = _(Asset = ('model',),
+                      Shot  = False)),
+
+        idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
     ) # end tasks
 )
 
@@ -204,7 +212,7 @@ class Steps(sdict):
 
 	    # asset
 	    'design', 'model', 'shapes', 'uv', 'shading', 'texture',
-	    'rig', 'skin', 'fur', 'cloth']
+	    'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress']
 
 
 	def __init__(self, steps=None):
@@ -229,7 +237,55 @@ class Steps(sdict):
 		return [v for k,v in self.__dict__.items() if not k.startswith('_')]
 
 
+class Steps2(Steps):
+	__stupidshit__need_to_know_what_entity_step_is_used_on = {
+	    'Shot': [
+	        'layout','block','anim','light','render',CLEAN, VFX,'comp'
+	    ],
+	    'Asset': ['design', 'model', 'shapes', 'uv', 'shading', 'texture',
+	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress']
+	}
+
+	def get(self, entity_type):
+		jaddajadda_fix_this = []
+		for k in self.__stupidshit__need_to_know_what_entity_step_is_used_on[entity_type]:
+			jaddajadda_fix_this.append(self.__dict__[k])
+		return jaddajadda_fix_this
+
+
+class Steps3(Steps):
+	_steps_by_entity_type = {
+	    'Shot': [
+	        'layout','block','anim','light','render',CLEAN, VFX,'comp'
+	    ],
+	    'Asset': ['design', 'model', 'shapes', 'uv', 'shading', 'texture',
+	              'rig', 'skin', 'fur', 'cloth', 'sim', 'setdress']
+	}
+	def __init__(self, steps=None):
+		self['Asset'] = odict()
+		self['Shot'] = odict()
+
+		for typ, steps in self._steps_by_entity_type.items():
+			for i, code in enumerate(steps):
+				step = Step(code)
+				step.used_in = typ
+				step.weight = i
+				self[typ][code] = step
+
+	def __getitem__(self, key):
+		return getattr(self, key)
+
+	def get(self, entity_type, projectcode=-1, playable=False):
+		steps = self[entity_type].values()
+		if playable:
+			return [s for s in steps if s.code in CONFIG.playable_steps]
+		return steps
+
+
+
 STEPS = Steps()
+STEPS2 = Steps2()
+STEPS3 = Steps3()
 
 
 def get_steps(entity_type, projectname, playable=False):
@@ -237,6 +293,8 @@ def get_steps(entity_type, projectname, playable=False):
 		return STEPS.all()
 
 	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+	if steps is False:
+		return []
 	if not steps:
 		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
 	if playable:
@@ -245,7 +303,15 @@ def get_steps(entity_type, projectname, playable=False):
 
 def get_steps2(entity_type, projectname, playable=False):
 	steps = get_steps(entity_type, projectname, playable)
+	if steps is False:
+		return []
 	return [STEPS[st] for st in steps]
+
+def get_steps3(entity_type, projectname, playable=False):
+	steps = STEPS3.get(entity_type, projectname, playable)
+	if steps is False:
+		return []
+	return steps
 ##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
 ##	if not steps:
 ##		steps = CONFIG.tasks['default'].get('steps', {})

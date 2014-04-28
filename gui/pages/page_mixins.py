@@ -172,6 +172,7 @@ class PlaybackMixin(object):
 
 ##
 		import qshot.programs.rv.rv as rv
+		print 'reload(qshot.programs.rv.rv)'
 		reload(rv)
 		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
 

@@ -1,3 +1,4 @@
+
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
@@ -10,6 +11,7 @@ import qshot.sql.helpers as sqh
 from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_columns import _ICONS
+import qshot.entities.note.note_edit_scratch as note_edit_scratch
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -67,6 +69,51 @@ def PANEL_clear(self, clear_grid=True):
 
 
 
+def PANEL_on_hotkey_pressed(self, hotkey):
+	#return
+	#def hotkey_pressed(key):
+	if hotkey=='Ctrl+S':
+		if self.box.is_writing_note():
+			self.box.save_note()
+		elif self.box.is_writing_reply():
+			self.box.save_reply()
+	if hotkey=='Ctrl+N':
+		self.add_note()
+	if hotkey=='Ctrl+R':
+		self.box.add_reply()
+	if hotkey=='Ctrl+E':
+		self.box.gui.f_subject.setFocus(True)
+##	if hotkey=='Ctrl+D':
+##		reply = QtGui.QMessageBox.question(self,
+##		                        'Did  you mean to press Control-S',
+##		                        'Do you want to duplicate the selected note?',
+##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##		                        QtGui.QMessageBox.No)
+
+##	hotkeys = [('Ctrl+S',     lambda: hotkey_pressed('s'), ''),
+##               ('Ctrl+N',     lambda: hotkey_pressed('n'), ''),
+##               ('Ctrl+R',     lambda: hotkey_pressed('n'), ''),
+##               ('Space',     lambda: hotkey_pressed('n'), '')]
+##
+##	# hotkey actions
+##	for hotkey, callback, x in hotkeys:
+##		action = QtGui.QAction(self)
+##		action.setShortcut(hotkey)
+##		action.triggered.connect(callback)
+##		self.addAction(action)
+
+def PANEL_on_grid_selection_changed(self, view, rows):
+	reload(note_edit_scratch)
+	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
+	#, highlight_errors=False, show_error_messages=True, select_note=False)
+	if saved_changes:
+		return
+	if rows:
+		self.box.load_note_in_form(rows[-1]['sourcedata'])
+		self.spacerWidget.hide()
+	else:
+		PANEL_clear(self)
+		self.spacerWidget.show()
 
 
 def reload_all(self, current_note_id=-1):
@@ -115,6 +162,8 @@ def PANEL_set_button_visibility(self, what, creating=False, editing=False):
 def PANEL_load_notes(self, link_type, linked_entity):
 	LOG('')
 	self.show() # where is it hidden?
+	self.box.check_for_unsaved_changes()
+
 	self.linked_entity = linked_entity
 	self.box.linked_entity = linked_entity
 	if not linked_entity:
@@ -187,7 +236,7 @@ def FuckThisShit(self, writing_note=False, writing_reply=False):
 
 
 
-def grid_load(self, notes, filter_hack=True):
+def grid_load(self, notes, filter_hack=True, select_row=True):
 	LOG('')
 ##	if filter_hack:
 ##		self.HACK__UNFILTERED_NOTES = notes
@@ -214,7 +263,8 @@ def grid_load(self, notes, filter_hack=True):
 	view = self.view2()
 	rows = view.getRows(indexes=True)
 	if rows:
-		view.selectRows([rows[0]])
+		if select_row:
+			view.selectRows([rows[0]])
 		self._emit_layoutChanged
 
 

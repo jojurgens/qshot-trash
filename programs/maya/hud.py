@@ -54,7 +54,7 @@ class Huds(object):
 		p.mel.setSelectDetailsVisibility(self.selectDetailsVisibility)
 		p.mel.setObjectDetailsVisibility(self.objectDetailsVisibility)
 		p.mel.setPolyCountVisibility(self.polyCountVisibility)
-		p.mel.setSubdDetailsVisibility(self.subdDetailsVisibility)
+		#p.mel.setSubdDetailsVisibility(self.subdDetailsVisibility)
 		p.mel.setAnimationDetailsVisibility(self.animationDetailsVisibility)
 		p.mel.setHikDetailsVisibility(self.hikDetailsVisibility)
 		p.mel.setFrameRateVisibility(self.frameRateVisibility)
@@ -73,7 +73,7 @@ class Huds(object):
 		p.mel.setSelectDetailsVisibility(0)
 		p.mel.setObjectDetailsVisibility(0)
 		p.mel.setPolyCountVisibility(0)
-		p.mel.setSubdDetailsVisibility(0)
+		#p.mel.setSubdDetailsVisibility(0)
 		p.mel.setAnimationDetailsVisibility(0)
 		p.mel.setHikDetailsVisibility(0)
 		p.mel.setFrameRateVisibility(0)
@@ -126,7 +126,7 @@ class qHuds(Huds):
 		else:
 			args['event'] = 'timeChanged'
 
-		print "p.headsUpDisplay('%s', **%s)" % (name, args)
+		#print "p.headsUpDisplay('%s', **%s)" % (name, args)
 		p.headsUpDisplay(name, **args)
 
 

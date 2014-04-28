@@ -900,7 +900,7 @@ class TreeModel(TreeModelCore):
 
 		#self.thumbnails = {}
 		self.groupable = True
-		self.modelGroupBy = ''
+		self.modelGroupBy = modelGroupByFORFUCKSSAKE
 		#@self.modelSortBy = sortBy# or sortBy_default
 		self.modelSortConfig = sortConfig#self.setSorting(columns=columns,
 		#sortConfig=sortConfig)# or sortBy_default

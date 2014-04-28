@@ -38,6 +38,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 	    'textColor', 'cellContextMenu', 'isGroupingRow')
 	#
 	_required_keys = ('backgroundColor','foregroundColor')
+	pixmaps = {}
 
 	def __init__(self, rowNum, key, rowSourceData, columnConfig, requestRefreshCallback=None):
 		self.requestRefreshCallback = requestRefreshCallback

@@ -420,7 +420,10 @@ class sdict(DictMixin):
 
 	def __deepcopy__(self, memo):
 		from copy import deepcopy
-		return self.__class__(deepcopy(self.__dict__))
+		new = self.__class__()
+		for k, v in self.items():
+			new[deepcopy(k)] = deepcopy(v)
+		return new
 
 	def __getstate__(self):
 		return self.__dict__
@@ -451,6 +454,7 @@ class sdict(DictMixin):
 
 
 	def keys(self):
+		# NO FUCKING CASE INSENSITIVITY BY DEFAULT, BRO
 		'''Returns case insensitive sorted list of keys.'''
 		# TODO: key.lower() wont work with none-string keys
 		# todo: no case sensitivity

@@ -1,3 +1,7 @@
+from qshot import Path
+xml_dir = Path(r'N:\rulletrappen\editorial\publish\xml')
+
+
 import os
 
 class UserError(Exception):

@@ -121,19 +121,17 @@ def getShots():
 		return []
 	return [getShotData(s) for s in shots]
 
-def getShots2():
+def getShotNodes():
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return NodeList()
 	return NodeList(shots)
 
-
 def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
-
 def getShotData(shot):
-	data = {'shot':shot}
+	data = {'shotNode':shot}
 	for k in p.listAttr(shot):
 		if k not in [u'caching',
 				     u'isHistoricallyInteresting',
@@ -460,7 +458,7 @@ def getShotIndex(shot=None, **kwargs): # newStyle
 	#print shot
 	#print shot['shot'], type(shot)
 	#print [(i, s['shot']) for i,s in enumerate(getShots())]
-	index = [i for i,s in enumerate(getShots2()) if s == shot]
+	index = [i for i,s in enumerate(getShotNodes()) if s == shot]
 	#print index
 	#print [(i, s['shot']) for i,s in enumerate(getShots())]
 	return index and index[0] or None
@@ -470,12 +468,12 @@ def getPreviousShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
 	if index > 0:
-		return getShots2()[index-1]
+		return getShotNodes()[index-1]
 
 def getNextShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
-	shots = getShots2()
+	shots = getShotNodes()
 	if index <= len(shots):
 		return shots[index+1]
 

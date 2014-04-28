@@ -5,6 +5,7 @@ from qshot.gui.menus import ViewContextMenu
 import qshot.config_tasks
 from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
+from qshot.qgrid.delegates_base import BaseDelegate
 
 import qshot.qt.icons as qicons
 __icons = qicons.Shotgun().status
@@ -30,7 +31,7 @@ class StatusColumn(Column):
 
 class StatusCell(Cell):
 	_icons = qicons.StatusIcons()
-	pixmaps = {}
+	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
 		super(StatusCell, self).__init__(*args, **kwargs)
@@ -83,7 +84,7 @@ class StatusCell(Cell):
 		return self.pixmaps[img]
 
 
-class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
+class StatusDelegate(BaseDelegate):
 	def paint(self, painter, option, index, data=None, pth=''):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		data = data or index.internalPointer().itemData[index.column()]

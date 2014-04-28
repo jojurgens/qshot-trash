@@ -5,6 +5,8 @@ from qshot.qt.QtCore import Qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
+import qshot.config
+
 
 highlight = (103,141,178)
 text = (200,200,200)
@@ -17,7 +19,7 @@ BASE = 68
 BASE_LIGHT = 60
 VIEW = 60
 VIEW_DARK = 42
-SIDEBAR = 61
+#SIDEBAR = 61
 SIDEBAR_BOX = 59
 SIDEBAR_BOX_CONTENT = 54
 
@@ -33,9 +35,16 @@ BASE        = (68,68,68)
 BASE_LIGHT  = (60,60,60)
 VIEW        = (60,60,60)
 VIEW_DARK   = (42,42,42)
-SIDEBAR     = (61,61,61) #?
-SIDEBAR_BOX = (59,59,59) #?
-SIDEBAR_BOX_CONTENT = (54,54,54) #?
+
+SIDEBAR     = BASE #?
+#SIDEBAR_BOX = (1,159,222) #?
+#SIDEBAR_BOX_CONTENT = (4,154,254) #?
+BOX_BORDER = True
+BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
+HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
+HEADER_BORDER_COLOR = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
+
+
 c67 = 77
 TEXT = text
 GRID_LINES = (51,51,51)
@@ -44,8 +53,10 @@ GRID_ROW_DARK = (65,65,65)
 GRID_ROW_LIGHT = (57,57,57)
 GRID_ROW_HOVER = (36,50,87)
 
+#CONFIG.SIDEBAR_DARK
+#BASE        = (39,43,48)
+#BASE_DARK   = (32,35,40)
 
-import qshot.config
 if qshot.config.SCHEME == 'white':
 	w = 240 # 251
 	BASE        = (w,w,w)
@@ -59,12 +70,6 @@ if qshot.config.SCHEME == 'white':
 	GRID_TEXT = text
 	c67 = 212
 	highlight = (205,212,233) # ps pastel green
-
-# Accordion
-BOX_BORDER = True
-BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
-HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
-HEADER_BORDER_COLOR = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
 
 if qshot.config.SCHEME == 'motif':
 	BASE         = (174, 178, 195)

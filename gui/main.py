@@ -1,4 +1,5 @@
 # -*- coding: utf-8
+# slixa
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -39,7 +40,6 @@ from qshot.lib.qpath import Path
 import qshot.qt.window as qtwindow
 import qshot.qt.icons as qicons
 import qshot.gui.main_pages
-import qshot.gui.menus as menus
 import qshot.gui.misc as misc
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -52,12 +52,15 @@ class GlobalSignals(QtCore.QObject):
 	hk_control_space = QtCore.pyqtSignal()
 	hk_control_s = QtCore.pyqtSignal()
 	hk_control_n = QtCore.pyqtSignal()
+	hk_control_s = QtCore.pyqtSignal()
+
+	#global_hotkey_signal = QtCore.pyqtSignal(str)
 
 
 class QshotWindow(qtwindow.MainWindow):
-	_version_number = qshot.__version_number__
-	_app_id = ('qScripts','qShot_%s%s_b2' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	_app_id = ('qScripts','qShot_%s%s_%ssss' \
+	           % (qshot.__version__, qshot.__version_letter__,
+	              ('', '_maya')['maya' in sys.executable]))
 
 	#windowIcon = qicons.film.iconfinder_1381020712_konqsidebar_mediaplayer2
 	windowIcon = qicons.film.clapper_blue
@@ -102,6 +105,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.no_chrome = False
 		self.project_only = project_only
 		sql_error = None#self._test_sql_connection() # empty if everything okay
+		self._unMaximisedSize = None
 		#self.qsettings = self.get_settings()
 
 		self.popup = None
@@ -128,6 +132,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.statusBar().addPermanentWidget(self.memory_thingy)
 		self.statusBar().addPermanentWidget(QtGui.QLabel('    '))
 		self.statusBar().addPermanentWidget(self.info_thingy)
+		self.statusBar().setSizeGripEnabled(False)
 
 		# window things
 		self.setWindowTitle(qshot.__window_title__)
@@ -158,10 +163,22 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def toggleMaximize(self, *x):
-		if self.isMaximized():
-			self.showNormal()
+		desktop = QtGui.QApplication.desktop()
+		geometry = desktop.screenGeometry(self.gui.widget)
+		availableGeometry = desktop.availableGeometry(self.gui.widget)
+
+		if self._unMaximisedSize:
+			siz = self._unMaximisedSize
+			self.move(siz[2], siz[3])
+			self.resize(siz[0], siz[1])
+			self._unMaximisedSize = None
 		else:
-			self.showMaximized()
+			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
+			#availableGeometry = QtGui.QApplication.desktop().availableGeometry()
+			self.move(geometry.x(), geometry.y())
+			self.resize(availableGeometry.width(), availableGeometry.height())
+
+
 
 	def setupUi(self, parent):
 		self.__debug('')
@@ -211,7 +228,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def setup_pages(self):
 		self.pages = qshot.gui.main_pages.Pages(self.gui.centralwidget,
-	                                            globalGridConfig = self.config_global)
+	                                            globalGridConfig = self.config_global,
+		                                        app_id = self._app_id)
 
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_view_selection_changed.connect(self.on_view_selection_changed)
@@ -371,7 +389,7 @@ class QshotWindow(qtwindow.MainWindow):
 		page_layout = self.current_page().page_layout
 		showhide = not self.SHITSTUFF_HIDDEN
 
-		for name in ('_splitter_center__bottom_frame', 'sidebar_widget', '_widget_right'):
+		for name in ('_splitter_center__bottom_frame', '_widget_right'):
 			widget = page_layout[name]
 			if widget:
 				if self.SHITSTUFF_HIDDEN:
@@ -397,23 +415,24 @@ class QshotWindow(qtwindow.MainWindow):
 			#paths = [e['path_root'] for e in page.grid.get_selected_entities2()]
 			page.cmd_open_dir()
 
-		def hotkey_pressed(key, modifiers=None):
+		def hotkey_pressed(key):
 			# pass on to current page
-			self.current_page()._on_hotkey_pressed(key, modifiers)
+			self.current_page()._on_hotkey_pressed(key)
 
 
 		self.hotkey_actions = (
-		    ('Ctrl+Space', lambda: self.cmd_play(),                 'Play all in Rv'),
-		    ('Space',      lambda: self.cmd_play(True),             'Play selected in Rv'),
+		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
+		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
-		    ('`',      lambda: self.hide_shitstuff(),             'Only show shit'),
-		    ('|',      lambda: self.hide_shitstuff(),             'Only show shit'), # same as ` on Norwegian keyboards
+		    ('`',      lambda: self.hide_shitstuff(),   'Only show shit'),
+		    ('|',      lambda: self.hide_shitstuff(),   'Only show shit'), # same as ` on Norwegian keyboards
 
 		    ('Ctrl+Left',  lambda: self.current_page().set_sequence_prev(), 'Go to previous sequence (left arrow button)'),
 		    ('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
 		    ('-','-','-'),
-		    ('Q',          seqPromp, 'Set focus to Sequence menu. (Type Q, then a sequence number and hit tab or enter)'),
+		    ('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('O',          open_dir, 'Open folder'),
 		    ('-','-','-'),
 
@@ -433,14 +452,14 @@ class QshotWindow(qtwindow.MainWindow):
 		    #('Ctrl-R',     reload_page, 'Reload'),
 		    ('-','-','-'),
 
-		    ('Alt+O',      lambda: self.set_projectname('solan'), 'Show Solan'),
-		    ('Alt+P',      lambda: self.set_projectname('pelle2'),'Show Pelle2'),
-
 		    ('Esc', None, 'Deselect rows'),
 		    ('Backspace',  lambda: self.__debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 
-		    ('Ctrl+S',     lambda: hotkey_pressed('s'), ''),
-		    ('Ctrl+N',     lambda: hotkey_pressed('n'), ''),
+		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), ''),
+		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), ''),
+		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), ''),
+		    ('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
+		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), ''),
 		)
 
 		# hotkey actions
@@ -514,6 +533,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __save_restore_setting(self):
 		pass
+
+	def showEvent(self, event):
+		super(QshotWindow, self).showEvent(event)
+		# silly hack shit
+		width, height = self.width(), self.height()
+		self.resize(width, height-1)
+		print 'WINDOW SIZE',width, height
+		QtGui.QApplication.processEvents()
 
 	def closeEvent(self, event):
 		self.__debug('')
@@ -713,6 +740,9 @@ class Config(DictMixin):
 		self.initial_page = self._parent.current_page().page_type
 		self.initial_project = self._parent.project
 
+		if self._parent._unMaximisedSize:
+			self._parent.hide()
+			self._parent.toggleMaximize()
 		self.main_window['geometry'] = self._parent.saveGeometry()
 		self.main_window['state'] = self._parent.saveState(1)
 
@@ -793,20 +823,29 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._add_test_db_warning()
 
 	def _setup_login_button(self):
-		self.loginMenu = LoginMenu(self.centralwidget)
+		self.loginMenu = misc.LoginMenu(self.centralwidget)
 		self.login_button.setMenu(self.loginMenu)
 		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
-		self.login_button.hide()
+		if 'jj' not in __file__:
+			self.login_button.hide()
+		self._on_user_selected(self.loginMenu.user, True)
 
-	def _on_user_selected(self, user):
-		self.login_button.setStyleSheet('''
-		QPushButton{
-               color:rgb(50,50,50);
-		       text-align:right;
-               background-color: transparent;}
-		QPushButton:hover{color:orange;}''')
-		self.login_button.setText(user['shortname'])
+	def _on_user_selected(self, user, blockSignals=False):
+		if user:
+			qshot.LoggedInUser.set_user(user)
+			self.login_button.setStyleSheet('''
+			QPushButton{
+				   color:rgb(50,50,50);
+				   background-color: transparent;}
+			QPushButton:hover{color:orange;}''')
+			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
+
+			# ask daddy to change page that depend on which user is selected
+			# TODO: Use signal
+			if not blockSignals:
+				if self.parent.current_page().page_type in ('Note', 'Task'):
+					self.parent.current_page().load()
 
 
 	def _setup_buttons_stylesheet(self):
@@ -843,10 +882,17 @@ class Header(qshot_ui.Ui_MainWindow):
 		if self.no_chrome:
 			#self.parent.setFrameless()
 			restartButtn = misc.setup_restart_button(__file__)
+			if 'jj' not in __file__:
+				restartButtn.hide()
 			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
 			self.window_minimizeButton.clicked.connect(self.parent.showMinimized)
 			self.window_maximizeButton.clicked.connect(self.parent.toggleMaximize)
+
+			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
+			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())
+			self.window_maximizeButton.setIcon(qicons.gui.windows7_maximize.getQIcon())
+
 		else:
 			self.window_closeButton.hide()
 			self.window_minimizeButton.hide()
@@ -858,7 +904,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _add_test_db_warning(self):
 		import qscripts_config
-		if qscripts_config.mysql_hostname != 'stasjon70':
+		if qscripts_config.mysql_hostname not in ('stasjon70','localhost'):
 			self.test_db_warning.setText('Using test database')
 ##			warning = QtGui.QPushButton('Using Test Database')
 ##			warning.setFlat(True)
@@ -880,8 +926,11 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_toolMenuButton(self):
-		self.toolMenu = menus.ConfigMenu(self.centralwidget,
-	                                         self.parent, self.parent._app_id)
+		self.toolButton.setText('Tools')
+		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
+
+		self.toolMenu = misc.ConfigMenu(self.centralwidget,
+		                                self.parent, self.parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_restore_defaults.connect(self.parent.restore_settings)
 
@@ -895,11 +944,19 @@ class Header(qshot_ui.Ui_MainWindow):
 		# to allow dragging it in order to move the whole window
 		# TODO: doubleClick to maximize
 		def _mousePressEvent(widget, event):
+			if self.parent._unMaximisedSize:
+				event.ignore()
+				return
 			if event.button() == Qt.LeftButton:
 				widget.moving = True
 				widget.offset = event.pos()
 
 		def _mouseMoveEvent(widget, event, parentWindow):
+			if self.parent._unMaximisedSize:
+				# window is maximized; cancel move for now
+				#self.parent.toggleMaximize()
+				event.ignore()
+				return
 			if widget.moving:
 				parentWindow.move(event.globalPos()-widget.offset)
 
@@ -935,9 +992,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
 		self.pageLink_Pages.hide()
-		#if not \jj;'
-		self.pageLink_Note.hide()
-		self.pageLinkSep_Task_2.hide()
+		if not 'jj' in __file__:
+			self.pageLink_Note.hide()
+			self.pageLinkSep_Task_2.hide()
 
 
 	def _set_stylesheet(self):
@@ -1011,22 +1068,31 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _update_projectbutton(self, project):
 		self.projectMenu.set_project(project, blockSignals=True)
-
+		##self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
 ##		self.logoButton.setMinimumSize(44,36)
 ##		self.logoButton.setMaximumSize(44,36)
 ##		self.logoButton.setIconSize(QtCore.QSize(36, 36))
-##
-##		if 'pelle' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
-##		elif 'solan' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
-##		elif 'rulletrappen' == project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
-##		elif 'big_buck_bunny' in project['code'].lower():
-##			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
-##		else:
-##			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 
+		if 'pelle' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
+		elif 'knutsen' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
+		elif 'solan' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.ludvig.getQIcon())
+		elif 'rulletrappen' == project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.rulletrappen.getQIcon())
+		elif project['code'] == 'big_buck_bunny':
+			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
+		elif project['code'] in ('all','assetlib'):
+			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+##		elif project['status'] == 'Test':
+##			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+		else:
+			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
+
+##		self.logoButton.setMinimumSize(QtCore.QSize(0, 0))
+##		self.logoButton.setMaximumSize(QtCore.QSize(48, 48))
+##		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 
 
 
@@ -1040,55 +1106,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		else:
 ##			self.subTopBar.show()
 
-class LoginMenu(QtGui.QMenu):
-	signal_user_selected = QtCore.Signal(object)
-	LOGGED_IN = False
 
-	def __init__(self, parent):
-		super(LoginMenu, self).__init__(parent)
-		logged_in_user = os.getenv('USER', os.getenv('USERNAME'))
-		if logged_in_user=='joju':
-			logged_in_user = 'jo'
-
-		import qshot.entities.user.find as user_find
-		import qshot.qt.qthelpers as qth
-		tm = time.time()
-		users = user_find.CachedQueries()
-		print 'USER QUERY:', round(time.time()-tm, 4)
-		for usr in users.active:
-			ac = qth.makeAction(self, usr['name'],
-			                    lambda x, u=usr: self.signal_user_selected.emit(u),
-			                    qicons.shotgun.HumanUser,
-			                    checkable=False)
-			if usr['shortname'].lower()==logged_in_user.lower():
-				#ac.setChecked(True)
-				self.LOGGED_IN = True
-				self.signal_user_selected.emit(usr)
-
-
-
-class MemoryThread(QtCore.QThread):
-	refresh = QtCore.pyqtSignal(str)
-
-	def run(self):
-		try:
-			from wmi import WMI
-		except:
-			return
-		while 1:
-			try:
-				tm = time.time()
-				w = WMI('.')
-				query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-				                  "WHERE IDProcess=%d" % os.getpid()))
-				result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-				result = str(round(result, 2))
-				self.refresh.emit(result)
-				print 'wmi:', round(time.time()-tm, 4)
-				time.sleep(1)
-			except Exception as err:
-				print err
-				return
 
 def main():
 	cuts = QshotWindow.launch(dark=True)

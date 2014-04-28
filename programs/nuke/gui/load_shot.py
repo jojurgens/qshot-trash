@@ -796,7 +796,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_submit_all.setEnabled(True)
 				return
 
-		username = os.getenv('USER', os.getenv('USERNAME'))
+		username = qshot.LoggedInUser.name
 		rendertype = 'template' in nukefile.lower() and 'slap' or 'comp'
 		jobname = 'p2: %s %s (nuke, %s)' % (shotname, rendertype, username)
 

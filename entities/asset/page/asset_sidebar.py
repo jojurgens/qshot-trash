@@ -85,6 +85,13 @@ class SideBar(sidebar.SideBar):
 
 		self.boxes['asset_type'].changed.connect(pung)
 
+		self.f_with_thumbnails = QtGui.QCheckBox('Only Assets with Thumbnails')
+		self.f_with_paths = QtGui.QCheckBox('Only Assets with Path')
+		layout = self.accordion_widget.widget().layout()
+		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
+			layout.insertWidget(i+3, cb)
+			cb.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+
 
 
 	def _on_sidebar_filters_changed(self):
@@ -128,6 +135,11 @@ class SideBar(sidebar.SideBar):
 			filters['linked'] = linked
 		if text_search:
 			filters['text_search'] = text_search
+
+		filters.update({
+		    'with_thumbnail': self.f_with_thumbnails.isChecked(),
+		    'with_path': self.f_with_paths.isChecked()}) # HACK HACK HACK
+
 
 		return filters
 

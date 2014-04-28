@@ -2,6 +2,7 @@
 from qshot.qt import QtGui, QtCore
 import qshot.qt.icons as qicons
 import qshot.gui.datatypes.project as dt_project
+import qshot.config_tasks as config_tasks
 
 ##class ProjectTypeIcons(qicons._Icons):
 ##	__shared_state__ = {}
@@ -30,81 +31,50 @@ HTML = {
     'Shot':  u'''
 <table border="0">
   <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
-	          </td>
-	          <!-- ICONS
-	              <td valign=bottom align=right>
-	                  <img src="[icon_url_status]" width="14" height="14" />
-	                  [year]
-	                  <br>
-                    </td>
-            -->
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Title:{/c}</strong> {title}<br />
-	              <strong>{c}Description:{/c}</strong> {description}
-	              <!--<strong>{c}Tags:{/c}</strong> {tag_str}<br />
-	              <strong>{c}Description:{/c}</strong> {description}<br />-->
-
-	              <table border="0" cellspacing="0" cellpadding="0">
-	                  <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
+    <!-- TITLE -->
+	<td valign ="top" colspan=2>
+      <strong><font size="+1">{code}</strong></font>
 	</tr>
+    <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
+    TASK_ROWS
 </table>
 ''',
 
     'Asset':  u'''
 <table border="0">
-  <tr>
-	<td height="252" valign ="top">
-	    <img src="{url}" width="{imageWidth}" />
-	</td>
-	<!--<td height="252" valign ="top">
-	    <img src="{transparent}" width="5" />
-	</td>-->
-	<td valign ="top">
-	    <!== DATA TABLE -->
-	    <table border="0" >
-	        <tr>
-	          <!-- TITLE -->
-	          <td valign ="top">
-	              <!-- <img src="[{icon_url_status}" width="14" height="14" />
-	              {status}-->
-	              <strong><font size="+1">{code}</strong></font>
-	          <br>
-	          <img src="{transparent}" width="{title_width}" height=1>
-	          </td>
-	        </tr>
-	        <tr>
-	          <td colspan=0 valign=top><p>
-	              <strong>{c}Type:{/c}</strong> {type}<br />
-	              <strong>{c}SubType:{/c}</strong> {subtype}
-	              <strong>{c}Description:{/c}</strong> {description}<br />
-	              </table>
-	          </p></td>
-	        </tr>
-	    </table></td>
-	</tr>
+    <tr>
+        <td height="252" valign ="top">
+            <img src="{url}" width="{imageWidth}" />
+        </td>
+        <!--<td height="252" valign ="top">
+            <img src="{transparent}" width="5" />
+            </td>
+        -->
+        <td valign ="top">
+            <!== DATA TABLE -->
+            <table border="0" width=22>
+                <tr>
+                    <!-- TITLE -->
+                    <td valign ="top">
+                        <!-- <img src="[{icon_url_status}" width="14" height="14" />
+                            {status}-->
+                        <strong><font size="+1">{code}</strong></font>
+                        <br>
+                        -------------------------------------------------------
+                        <img src="{black}" width="{title_width}" height=1>
+                    </td>
+                </tr>
+            </table>
+            <table>
+                <tr><td><strong>{c}Type: {/c}</strong></td><td>{type}</td></tr>
+                <tr><td><strong>{c}SubType: {/c}</strong></td><td>{subtype}</td></tr>
+            </table>
+            <br>
+            <table>
+                TASK_ROWS
+            </table>
+        </td>
+    </tr>
 </table>
 ''',
 
@@ -257,17 +227,26 @@ HTML = {
 </table>'''
 }
 
-def paint_info_fucker(self, img, item, doc):
+def paint_info_fucker(self, img, index, doc):
+	item = index.internalPointer()
 	data = item.rowSourceData().copy()
-	data['imageWidth'] = self.imageWidth > 100 and self.imageWidth or 100
+	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
 	data['box_width'] = 290
 	data['title_width'] = data['box_width'] - 80
 	data['text_width'] = data['box_width'] - 100
 
+	if not doc:
+		doc = QtGui.QTextDocument(self)
+
 	if not self._icons['transparent']:
 		self._icons['transparent'] = qicons.gui.transparent
 	data['transparent'] = self._icons['transparent'].url
+	data['grey'] = self._icons['grey'].url
+	data['black'] = self._icons['grey'].url
+	data['c'] = '<font color=grey>'
+	data['/c'] = '</font>'
+	data['tag_str'] = 'tag_str'
 
 	# thumbnail
 	if img:
@@ -283,10 +262,13 @@ def paint_info_fucker(self, img, item, doc):
 	#for k in ('status', 'technique', 'project_type'):
 	add_shitbang_fuck(self, doc, 'status', data)
 
-	data['c'] = '<font color=grey>'
-	data['/c'] = '</font>'
+	# add task status icons
+	tasks_html = []
 
-	data['tag_str'] = 'tag_str'
+	if 'tasks' in data and data['tasks']!='deferred_load':
+		for task in data['tasks']:
+			tasks_html.append(task_row(self, task, doc))
+
 
 	if data['entity_type']=='Project':
 		return paint_info_fucker__project(self, img, data, doc)
@@ -295,7 +277,28 @@ def paint_info_fucker(self, img, item, doc):
 		if data['entity_type']=='Version':
 			data['shotname'] = data['shot']['code']
 		html = HTML[data['entity_type']].format(**data)
-	return html
+	if tasks_html:
+		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
+	return doc, html
+
+def task_row(self, task, doc):
+	task_data = {'c':'<font color=grey>', '/c': '</font>'}
+	task_data['step'], task_data['user'], status\
+	    = task['step'].capitalize(), task['usernames'], task['status']
+
+	cached_icons = self._icons['status']
+	if status and not cached_icons.get(status):
+		#if status in (None, ''):
+		#	cached_icons[status] = task_data['icon'] = \
+		cached_icons[status] = task_data['icon'] = \
+		    config_tasks.STATUSES[status].icon
+	task_data['icon'] = cached_icons[status]
+	doc.addResource(QtGui.QTextDocument.ImageResource,
+	                cached_icons[status].QUrl,
+	                cached_icons[status].QPixmap)
+
+	return  ('<tr><td><b> {c}{step}:{/c} </b></td> '
+	         '<td><img src="file:///{icon}"> {user}</td></tr>').format(**task_data)
 
 
 def add_shitbang_fuck(self, doc, k, data):
@@ -425,7 +428,7 @@ def paint_info_fucker__project(self, img, data, doc):
 '''.format(**data)
 	# <tr><td><b> Harvest Id: </b></td> <td> {timetracker_id}</td></tr>
 
-	return html
+	return doc, html
 ##	else:
 ##		html = '''
 ##	    <table border="0">

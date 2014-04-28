@@ -12,7 +12,7 @@ colors = {
     'gradient2': [(255,255,255), (22,88,111)],
     'text':      [sc.GRID_TEXT, sc.GRID_TEXT],
     'hoverCells': [((_dark+2),(_dark+2),(_dark+2)), (62,76,52)],
-    'rowSelected': [(199,217,255), _rowSelectBlue],
+    'rowSelected': [(199,217,255), _niceGreenSaturated],
     'rowDark':  [sc.GRID_ROW_DARK,  sc.GRID_ROW_DARK],
     'rowLight': [sc.GRID_ROW_LIGHT, sc.GRID_ROW_LIGHT],
     'rowHover': [sc.GRID_ROW_HOVER, sc.GRID_ROW_HOVER]

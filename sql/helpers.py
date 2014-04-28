@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# -*- coding: utf-8-*- 
+# -*- coding: utf-8-*-
 # FAEN
 
 import time
@@ -48,12 +48,18 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 
 # Many to Many: Project/Tag
-def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_table='',
-                       lazy='subquery', lazy_first='', lazy_second='', prnt=False):
+def setup_many_to_many(First, Second,
+                       first_attr='', second_attr='',
+                       secondary_table_name='',
+                       lazy='subquery', lazy_first='', lazy_second='',
+                       prnt=False):
 	from sqlalchemy import Table, Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	from qshot.sql.base import DeclarativeBase
 	import qshot.sql.events as events
+
+	# todo: first_attr/second_attr arguments are confusing. second_att is set on
+	# first table and vice versa
 
 	first_name  = First.__tablename__
 	second_name = Second.__tablename__
@@ -70,20 +76,20 @@ def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_t
 	if second_plural=='medias':
 		second_plural = 'media'
 
-	secondary_table = secondary_table or 'x_%s_%s' % (first_name, second_name)
+	secondary_table_name = secondary_table_name or 'x_%s_%s' % (first_name, second_name)
 
 	if prnt:
 		print '''setattr({First}, {second_attr},
 	relationship({second_name},
 	             back_populates = {first_attr},
-	             secondary = {secondary_table},
+	             secondary = {secondary_table_name},
 	             post_update = True,
 	             lazy = {lazy_first}))'''.format(**locals())
 
 	setattr(First, second_attr,
 		    relationship(second_name,
 		                 back_populates = first_attr,
-		                 secondary = secondary_table,
+		                 secondary = secondary_table_name,
 		                 post_update = True,
 		                 lazy = lazy_first))
 
@@ -93,17 +99,17 @@ def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_t
 	relationship({second_name},
 	             back_populates = {second_attr},
 	             extension = events.AttributeExtension_ManyToMany(),
-	             secondary = {secondary_table},
+	             secondary = {secondary_table_name},
 	             lazy = {lazy_second}))'''.format(**locals())
 
 	setattr(Second, first_attr,
 		    relationship(first_name,
 		                 back_populates = second_attr,
 		                 extension = events.AttributeExtension_ManyToMany(),
-		                 secondary = secondary_table,
+		                 secondary = secondary_table_name,
 		                 lazy = lazy_second))
 
-	return Table(secondary_table, DeclarativeBase.metadata,
+	return Table(secondary_table_name, DeclarativeBase.metadata,
 		         Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
 		         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
 		         )

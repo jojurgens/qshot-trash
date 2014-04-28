@@ -2,7 +2,7 @@
 
 # Form implementation generated from reading ui file 'note2.ui'
 #
-# Created: Thu Oct 17 21:46:23 2013
+# Created: Wed Oct 30 16:20:16 2013
 #      by: PyQt4 UI code generator 4.8.3
 #
 # WARNING! All changes made in this file will be lost!
@@ -20,14 +20,14 @@ utf8 = QtGui.QApplication.UnicodeUTF8
 
 class Ui_ScrollArea(object):
 	def setupUi(self, ScrollArea):
-		ScrollArea.resize(302, 933)
+		ScrollArea.resize(512, 933)
 		ScrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 		ScrollArea.setWidgetResizable(True)
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 325, 916))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 495, 933))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
 
@@ -178,6 +178,19 @@ class Ui_ScrollArea(object):
 		self.step_button.setFlat(True)
 		self.horizontalLayout_2.addWidget(self.step_button)
 
+		self.to_button = QtGui.QPushButton(self.scrollAreaWidgetContents)
+		self.to_button.setMinimumSize(QtCore.QSize(20, 0))
+		self.to_button.setMaximumSize(QtCore.QSize(20, 15))
+		self.to_button.setText(utf(""))
+		self.to_button.setIcon(icon2)
+		self.to_button.setFlat(True)
+		self.horizontalLayout_2.addWidget(self.to_button)
+
+		self.to_label = QtGui.QLabel(self.scrollAreaWidgetContents)
+		self.horizontalLayout_2.addWidget(self.to_label)
+		self.to_combo = EntityCombo(self.scrollAreaWidgetContents)
+		self.horizontalLayout_2.addWidget(self.to_combo)
+
 		self.step_label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		self.horizontalLayout_2.addWidget(self.step_label)
 		self.step_combo = EntityCombo(self.scrollAreaWidgetContents)
@@ -192,7 +205,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setWidgetResizable(True)
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 307, 20))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 477, 20))
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
 		self.horizontalLayout_13.setMargin(0)
@@ -556,7 +569,8 @@ class Ui_ScrollArea(object):
 		ScrollArea.setWindowTitle(tr("ScrollArea", "ScrollArea", None, utf8))
 		self.f_author.setText(tr("ScrollArea", "{author}", None, utf8))
 		self.f_created_at.setText(tr("ScrollArea", "{created_at}", None, utf8))
-		self.step_label.setText(tr("ScrollArea", "Step:  ", None, utf8))
+		self.to_label.setText(tr("ScrollArea", "To :", None, utf8))
+		self.step_label.setText(tr("ScrollArea", " Step:  ", None, utf8))
 		self.type_todo.setText(tr("ScrollArea", "To Do", None, utf8))
 		self.type_sticky.setText(tr("ScrollArea", "Sticky", None, utf8))
 		self.type_info.setText(tr("ScrollArea", "Comment", None, utf8))

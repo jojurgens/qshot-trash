@@ -448,14 +448,48 @@ class Ui_Dialog(object):
 		self.verticalLayout_11.addWidget(self.frame_3)
 		spacerItem8 = QtGui.QSpacerItem(20, 172, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_11.addItem(spacerItem8)
+		self.groupBox_slateOverlay = QtGui.QGroupBox(self.frame_2)
+		self.groupBox_slateOverlay.setEnabled(False)
+		self.groupBox_slateOverlay.setMinimumSize(QtCore.QSize(0, 0))
+		self.groupBox_slateOverlay.setMaximumSize(QtCore.QSize(150, 16777215))
+		self.groupBox_slateOverlay.setCheckable(True)
+		self.groupBox_slateOverlay.setChecked(False)
+		self.groupBox_slateOverlay.setObjectName(_fromUtf8("groupBox_slateOverlay"))
+
+		self.verticalLayout_13 = QtGui.QVBoxLayout(self.groupBox_slateOverlay)
+		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
+
+		self.label_14 = QtGui.QLabel(self.groupBox_slateOverlay)
+		self.label_14.setObjectName(_fromUtf8("label_14"))
+
+		self.verticalLayout_13.addWidget(self.label_14)
+		self.lineEdit_3 = QtGui.QLineEdit(self.groupBox_slateOverlay)
+		self.lineEdit_3.setObjectName(_fromUtf8("lineEdit_3"))
+
+		self.verticalLayout_13.addWidget(self.lineEdit_3)
+		self.label_15 = QtGui.QLabel(self.groupBox_slateOverlay)
+		self.label_15.setObjectName(_fromUtf8("label_15"))
+
+		self.verticalLayout_13.addWidget(self.label_15)
+		self.lineEdit_4 = QtGui.QLineEdit(self.groupBox_slateOverlay)
+		self.lineEdit_4.setObjectName(_fromUtf8("lineEdit_4"))
+
+		self.verticalLayout_13.addWidget(self.lineEdit_4)
+		self.button_slate_overlay = QtGui.QPushButton(self.groupBox_slateOverlay)
+		self.button_slate_overlay.setObjectName(_fromUtf8("button_slate_overlay"))
+
+		self.verticalLayout_13.addWidget(self.button_slate_overlay)
+		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_13.addItem(spacerItem9)
+		self.verticalLayout_11.addWidget(self.groupBox_slateOverlay)
 		self.verticalLayout_9.addWidget(self.frame_2)
 		self.horizontalLayout_10.addWidget(self.groupBox_2)
 		self.verticalLayout_12.addLayout(self.horizontalLayout_10)
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
-		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_8.addItem(spacerItem9)
+		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem10)
 		self.checkBox = QtGui.QCheckBox(Dialog)
 		self.checkBox.setObjectName(_fromUtf8("checkBox"))
 
@@ -525,6 +559,10 @@ class Ui_Dialog(object):
 		self.checkBox_2.setText(QtGui.QApplication.translate("Dialog", "File Name", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_3.setText(QtGui.QApplication.translate("Dialog", "Render Date", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_12.setText(QtGui.QApplication.translate("Dialog", "Comment", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_slateOverlay.setTitle(QtGui.QApplication.translate("Dialog", "Test", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_14.setText(QtGui.QApplication.translate("Dialog", "Project Name", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_15.setText(QtGui.QApplication.translate("Dialog", "Shot Name", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_slate_overlay.setText(QtGui.QApplication.translate("Dialog", "Edit...", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox.setText(QtGui.QApplication.translate("Dialog", "Save as default", None, QtGui.QApplication.UnicodeUTF8))
 		self.pushButton.setText(QtGui.QApplication.translate("Dialog", "Apply", None, QtGui.QApplication.UnicodeUTF8))
 

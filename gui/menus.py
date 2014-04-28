@@ -2,39 +2,55 @@
 # -*- coding: utf-8-*-
 
 # knut
-import os, sys
-import time
+import os, sys, time
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
+import qshot
 import qshot.qt.icons as qicons
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
-import qshot.loggers
 import qshot.config as CONFIG
 import qshot.config_tasks
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 
-
-class ViewContextMenu(qshot.qgrid.menus.BaseMenu):
+class ViewContextMenu(QtGui.QMenu):
 	signal__reload_data = QtCore.pyqtSignal()
 	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
-	
+
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
-	
-	signal_refresh_thumbnails = QtCore.pyqtSignal()
+
+	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
 	signal_set_dirty = QtCore.pyqtSignal(dict)
 
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
+	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
 	def __init__(self, parent, *args, **kwargs):
+		tm = time.time()
+		self.__debug('start showing menu')
 		super(ViewContextMenu, self).__init__(parent)
+
+		# THIS BELONGS TO BASEMENU BUT WE WANT TO RELOAD SO CLASSY HACKSHIT
+		#super(BaseMenu, self).__init__(parent)
+		palette = QtGui.QPalette()
+
+		# get current palette's background color
+		try:
+			bg = self.palette().background().color()
+			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
+			brush.setStyle(Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+			self.setPalette(palette)
+		except Exception as err:
+			print 'pyside error',393931, err
+
 		self.DICT = self.__dict__
 
 		self.selected = parent.getSelected()
@@ -56,10 +72,12 @@ class ViewContextMenu(qshot.qgrid.menus.BaseMenu):
 		self.add_items()
 		self.add_items_last()
 
+		self.__debug('start showing menu')
+
 	def add_items_first(self):
 		if not self.first:
 			return
-		if self.first.columnConfig['datatype']=='image':
+		if self.first.columnConfig['datatype'] == 'filmstrip':
 			self.setup_thumbnail_actions()
 			self.addSeparator()
 
@@ -161,18 +179,49 @@ class ViewContextMenu(qshot.qgrid.menus.BaseMenu):
 
 	def setup_thumbnail_actions(self, refresh=True):
 		self.__debug('')
-		pth = self.first.treeItemx.get('thumbnail').get('value')
+		def open_thumbnail_parent():
+			pth = self.first.sourcedata['thumbnail']#
+			if pth:
+				pth = pth['thumbnail_path']
+				if pth:
+					pth = os.path.dirname(pth)
+			os.startfile(pth)
+		#	self.first.treeItemx.get('thumbnail').get('value')['thumbnail_path']
 
 		#if refresh:
 		if self.entity_type=='Shot':
 			self.makeAction('Use as Sequence Thumbnail',
 				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
-				        qicons.filetypes.jpg,
+				        qicons.gui.jpg,
 				        enabled=self.single)
+			self.addSeparator()
 
-		self.makeAction('Refresh Thumbnails',
-		                lambda x: self.signal_refresh_thumbnails.emit(),
-		                qicons.filetypes.jpg,
+		self.makeAction('Refresh Thumbnail',
+		                lambda x: self.signal_refresh_thumbnails.emit(None),
+				        qicons.gui.thumbnail_refresh,
+		                enabled=True)
+		if 'jj' in __file__:
+			self.makeAction('Open Thumbnail Folder',
+				            open_thumbnail_parent,
+				            qicons.folder_open,
+				            enabled=True)
+
+
+		self.addSeparator()
+
+		self.makeAction('Thumbnail: Fit All',
+		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
+				        qicons.gui.thumbnail_fit_square,
+		                enabled=True)
+
+		self.makeAction('Thumbnail: Fit Width',
+		                lambda x: self.signal_refresh_thumbnails.emit('width'),
+				        qicons.gui.thumbnail_fit_width,
+		                enabled=True)
+
+		self.makeAction('Thumbnail: Fit Height',
+		                lambda x: self.signal_refresh_thumbnails.emit('height'),
+				        qicons.gui.thumbnail_fit_height,
 		                enabled=True)
 		self.addSeparator()
 
@@ -401,122 +450,6 @@ class ViewContextMenu(qshot.qgrid.menus.BaseMenu):
 
 
 
-class ConfigMenu(QtGui.QMenu):
-	#changed = QtCore.pyqtSignal(str)
-	signal_restore_defaults = QtCore.pyqtSignal()
-	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
-	#export_csv = QtCore.pyqtSignal()
-	#set_shotpage_version = QtCore.pyqtSignal(str)
-	show_database_connections = QtCore.pyqtSignal()
-
-	__debug = qshot.loggers.register_logger('qgui.menus.TaskMenu').debug
-
-	def __init__(self, parent, owner, app_id):
-		self.__debug('')
-		QtGui.QMenu.__init__(self, parent)
-		self._app_id = app_id
-		self.parent = parent
-		self.owner = owner
-
-		self.add_items()
-
-
-	def qsettings(self):
-		self.__debug('')
-		settings = QtCore.QSettings(*self._app_id)
-
-
-	def get_settings(self):
-		self.__debug('')
-		qsettings = QtCore.QSettings(*self._app_id)
-
-		settings = {
-			'projectname': qsettings.value('projectname'),
-			'page': qsettings.value('page'),
-		}
-		return settings
-
-
-	def show_logwindow(self, *x):
-		self.__debug('')
-		os.startfile(qicons.ROOT + '/external/logview/logview2.pyw')
-
-
-	def add_items(self):
-		self.__debug('')
-		MainWindow = self.parent
-		settings = self.get_settings()
-
-##		tr = QtGui.QApplication.translate
-##		utf8 = QtGui.QApplication.UnicodeUTF8
-##		try:
-##			utf = QtCore.QString.fromUtf8
-##		except AttributeError:
-##			utf = lambda s: s
-
-
-		apps = QtGui.QMenu(self)
-		apps.setTitle('Apps')
-		self.addMenu(apps)
-
-		makeAction(apps, 'MovieDrop',
-		           lambda: os.startfile(r'"S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\apps\export_movie\gui.pyw"'),
-		           icon=qicons.icons.monkey128)
-
-		makeAction(apps, 'Import XML',
-		           lambda: os.startfile(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\apps\qcut\cutlist_gui.py'),
-		           icon=qicons.filetypes.xml)
-
-
-
-		create = QtGui.QMenu(self)
-		create.setTitle('Create')
-		self.addMenu(create)
-
-		for typ in 'Project User Asset Sequence Shot Element Take Task'.split(' '):
-			makeAction(create, 'Create '+typ, enabled=False)
-		self.addSeparator()
-
-		export = QtGui.QMenu(self)
-		export.setTitle('Import/Export Data')
-		self.addMenu(export)
-
-		makeAction(export, 'Export Data...', icon=qicons.filetypes.csv)
-		makeAction(export, 'Import entities from csv...', icon=qicons.filetypes.csv)
-		makeAction(export, 'Import Shots from edl/xml...', icon=qicons.filetypes.csv)
-		self.addSeparator()
-
-		self.add_debug_menu()
-
-		self.addSeparator()
-
-		makeAction(self,
-				    'Restore Defaults',
-				    lambda x: self._emit_restore_defaults(),
-				    qicons.actions.undo_blue_16)
-
-##		makeAction(self,
-##				    'Updates',
-##				    lambda x: show_updates(self.parent),
-##				    qicons.icons.info_12)
-	def _emit_restore_defaults(self):
-		self.__debug('')
-		self.signal_restore_defaults.emit()
-
-
-	def add_debug_menu(self):
-		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Debug')
-		submenu.setIcon(qicons.firebug.getQIcon())
-		self.addAction(submenu.menuAction())
-
-		makeAction(submenu, 'Show Log Window',
-	                self.show_logwindow,
-	                qicons.ROOT + '/external/logview/atagar.com__section_devLog.png')
-		
-		makeAction(submenu, 'Database Connections',
-	                lambda x: self.show_database_connections.emit(),
-	                qicons.icons.database)
 
 
 ##def show_updates(parent):

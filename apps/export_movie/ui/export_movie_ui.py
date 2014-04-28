@@ -12,7 +12,7 @@ class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
-		MainWindow.resize(1043, 670)
+		MainWindow.resize(1043, 699)
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -201,6 +201,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_6.addWidget(self.field_scan_proxy)
 		self.field_scan_movies = QtGui.QCheckBox(self.groupBox_scan_folders_options)
+		self.field_scan_movies.setChecked(True)
 		self.field_scan_movies.setObjectName(_fromUtf8("field_scan_movies"))
 
 		self.horizontalLayout_6.addWidget(self.field_scan_movies)
@@ -246,7 +247,7 @@ class Ui_MainWindow(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 294, 544))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 294, 573))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_10 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -347,7 +348,7 @@ class Ui_MainWindow(object):
 		self.label_3.setEnabled(True)
 		self.label_3.setMinimumSize(QtCore.QSize(103, 0))
 		self.label_3.setMaximumSize(QtCore.QSize(120, 16777215))
-		self.label_3.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
 		self.verticalLayout_7.addWidget(self.label_3)
@@ -355,7 +356,7 @@ class Ui_MainWindow(object):
 		self.label_4.setEnabled(True)
 		self.label_4.setMinimumSize(QtCore.QSize(103, 0))
 		self.label_4.setMaximumSize(QtCore.QSize(120, 16777215))
-		self.label_4.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_4.setObjectName(_fromUtf8("label_4"))
 
 		self.verticalLayout_7.addWidget(self.label_4)
@@ -391,26 +392,67 @@ class Ui_MainWindow(object):
 		self.verticalLayout_8.addWidget(self.field_subdir)
 		self.horizontalLayout_13.addLayout(self.verticalLayout_8)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_13)
-		self.groupBox_outputDir = QtGui.QGroupBox(self.groupBox_outputWhere)
-		self.groupBox_outputDir.setEnabled(False)
-		self.groupBox_outputDir.setFlat(True)
-		self.groupBox_outputDir.setObjectName(_fromUtf8("groupBox_outputDir"))
+		self.widget_outputDir = QtGui.QWidget(self.groupBox_outputWhere)
+		self.widget_outputDir.setEnabled(False)
+		self.widget_outputDir.setObjectName(_fromUtf8("widget_outputDir"))
 
-		self.verticalLayout_15 = QtGui.QVBoxLayout(self.groupBox_outputDir)
+		self.verticalLayout_15 = QtGui.QVBoxLayout(self.widget_outputDir)
+		self.verticalLayout_15.setContentsMargins(0, 9, 0, -1)
 		self.verticalLayout_15.setObjectName(_fromUtf8("verticalLayout_15"))
 
-		self.verticalLayout_2.addWidget(self.groupBox_outputDir)
+		self.label_12 = QtGui.QLabel(self.widget_outputDir)
+		self.label_12.setObjectName(_fromUtf8("label_12"))
+
+		self.verticalLayout_15.addWidget(self.label_12)
+		self.verticalLayout_2.addWidget(self.widget_outputDir)
+		self.groupBox_sequenceOutput = QtGui.QGroupBox(self.groupBox_outputWhere)
+		self.groupBox_sequenceOutput.setEnabled(False)
+		self.groupBox_sequenceOutput.setMinimumSize(QtCore.QSize(0, 0))
+		self.groupBox_sequenceOutput.setObjectName(_fromUtf8("groupBox_sequenceOutput"))
+
+		self.verticalLayout_13 = QtGui.QVBoxLayout(self.groupBox_sequenceOutput)
+		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
+
+		self.label_2 = QtGui.QLabel(self.groupBox_sequenceOutput)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+
+		self.verticalLayout_13.addWidget(self.label_2)
+		self.sequence_pathWidget_daddy = QtGui.QWidget(self.groupBox_sequenceOutput)
+		self.sequence_pathWidget_daddy.setObjectName(_fromUtf8("sequence_pathWidget_daddy"))
+
+		self.verticalLayout_13.addWidget(self.sequence_pathWidget_daddy)
+		self.label_6 = QtGui.QLabel(self.groupBox_sequenceOutput)
+		self.label_6.setObjectName(_fromUtf8("label_6"))
+
+		self.verticalLayout_13.addWidget(self.label_6)
+		self.horizontalLayout_11 = QtGui.QHBoxLayout()
+		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
+
+		self.field_sequence_filename = QtGui.QLineEdit(self.groupBox_sequenceOutput)
+		self.field_sequence_filename.setEnabled(False)
+		self.field_sequence_filename.setObjectName(_fromUtf8("field_sequence_filename"))
+
+		self.horizontalLayout_11.addWidget(self.field_sequence_filename)
+		self.sequence_refresh = QtGui.QPushButton(self.groupBox_sequenceOutput)
+		self.sequence_refresh.setObjectName(_fromUtf8("sequence_refresh"))
+
+		self.horizontalLayout_11.addWidget(self.sequence_refresh)
+		self.verticalLayout_13.addLayout(self.horizontalLayout_11)
+		self.verticalLayout_2.addWidget(self.groupBox_sequenceOutput)
 		self.verticalLayout_10.addWidget(self.groupBox_outputWhere)
 		self.horizontalLayout_14 = QtGui.QHBoxLayout()
 		self.horizontalLayout_14.setObjectName(_fromUtf8("horizontalLayout_14"))
 
 		self.groupBox_movieSettings = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_movieSettings.setEnabled(True)
-		self.groupBox_movieSettings.setMinimumSize(QtCore.QSize(1, 0))
-		self.groupBox_movieSettings.setMaximumSize(QtCore.QSize(150, 16777215))
+		self.groupBox_movieSettings.setMinimumSize(QtCore.QSize(1, 114))
+		self.groupBox_movieSettings.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.groupBox_movieSettings.setObjectName(_fromUtf8("groupBox_movieSettings"))
 
-		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox_movieSettings)
+		self.horizontalLayout_16 = QtGui.QHBoxLayout(self.groupBox_movieSettings)
+		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
@@ -418,13 +460,14 @@ class Ui_MainWindow(object):
 
 		self.label_9 = QtGui.QLabel(self.groupBox_movieSettings)
 		self.label_9.setEnabled(True)
-		self.label_9.setMinimumSize(QtCore.QSize(60, 0))
+		self.label_9.setMinimumSize(QtCore.QSize(40, 0))
 		self.label_9.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_9.setObjectName(_fromUtf8("label_9"))
 
 		self.horizontalLayout_3.addWidget(self.label_9)
 		self.field_rv_outfps = QtGui.QSpinBox(self.groupBox_movieSettings)
 		self.field_rv_outfps.setEnabled(True)
+		self.field_rv_outfps.setMinimumSize(QtCore.QSize(80, 0))
 		self.field_rv_outfps.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.field_rv_outfps.setMinimum(24)
 		self.field_rv_outfps.setMaximum(30)
@@ -438,7 +481,7 @@ class Ui_MainWindow(object):
 
 		self.label_10 = QtGui.QLabel(self.groupBox_movieSettings)
 		self.label_10.setEnabled(True)
-		self.label_10.setMinimumSize(QtCore.QSize(60, 0))
+		self.label_10.setMinimumSize(QtCore.QSize(40, 0))
 		self.label_10.setWhatsThis(_fromUtf8(""))
 		self.label_10.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_10.setObjectName(_fromUtf8("label_10"))
@@ -446,6 +489,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addWidget(self.label_10)
 		self.field_rv_quality = QtGui.QDoubleSpinBox(self.groupBox_movieSettings)
 		self.field_rv_quality.setEnabled(True)
+		self.field_rv_quality.setMinimumSize(QtCore.QSize(80, 0))
 		self.field_rv_quality.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.field_rv_quality.setDecimals(1)
 		self.field_rv_quality.setMinimum(0.8)
@@ -461,13 +505,14 @@ class Ui_MainWindow(object):
 
 		self.label_7 = QtGui.QLabel(self.groupBox_movieSettings)
 		self.label_7.setEnabled(True)
-		self.label_7.setMinimumSize(QtCore.QSize(60, 0))
+		self.label_7.setMinimumSize(QtCore.QSize(40, 0))
 		self.label_7.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_7.setObjectName(_fromUtf8("label_7"))
 
 		self.horizontalLayout_7.addWidget(self.label_7)
 		self.field_rv_outgamma = QtGui.QDoubleSpinBox(self.groupBox_movieSettings)
 		self.field_rv_outgamma.setEnabled(True)
+		self.field_rv_outgamma.setMinimumSize(QtCore.QSize(80, 0))
 		self.field_rv_outgamma.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.field_rv_outgamma.setDecimals(1)
 		self.field_rv_outgamma.setMinimum(0.1)
@@ -478,6 +523,10 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_7.addWidget(self.field_rv_outgamma)
 		self.verticalLayout.addLayout(self.horizontalLayout_7)
+		self.horizontalLayout_16.addLayout(self.verticalLayout)
+		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -500,13 +549,13 @@ class Ui_MainWindow(object):
 		self.field_rv_max_size.addItem(_fromUtf8(""))
 		self.field_rv_max_size.setItemText(3, _fromUtf8(""))
 		self.horizontalLayout.addWidget(self.field_rv_max_size)
-		self.verticalLayout.addLayout(self.horizontalLayout)
+		self.verticalLayout_3.addLayout(self.horizontalLayout)
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.label_11 = QtGui.QLabel(self.groupBox_movieSettings)
 		self.label_11.setEnabled(True)
-		self.label_11.setMinimumSize(QtCore.QSize(60, 0))
+		self.label_11.setMinimumSize(QtCore.QSize(0, 0))
 		self.label_11.setWhatsThis(_fromUtf8(""))
 		self.label_11.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_11.setObjectName(_fromUtf8("label_11"))
@@ -514,6 +563,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addWidget(self.label_11)
 		self.field_rv_rthreads = QtGui.QSpinBox(self.groupBox_movieSettings)
 		self.field_rv_rthreads.setEnabled(True)
+		self.field_rv_rthreads.setMinimumSize(QtCore.QSize(84, 0))
 		self.field_rv_rthreads.setWhatsThis(_fromUtf8(""))
 		self.field_rv_rthreads.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.field_rv_rthreads.setMinimum(1)
@@ -521,47 +571,14 @@ class Ui_MainWindow(object):
 		self.field_rv_rthreads.setObjectName(_fromUtf8("field_rv_rthreads"))
 
 		self.horizontalLayout_5.addWidget(self.field_rv_rthreads)
-		self.verticalLayout.addLayout(self.horizontalLayout_5)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_5)
 		self.button_restore_rvio_settings = QtGui.QPushButton(self.groupBox_movieSettings)
 		self.button_restore_rvio_settings.setEnabled(True)
 		self.button_restore_rvio_settings.setObjectName(_fromUtf8("button_restore_rvio_settings"))
 
-		self.verticalLayout.addWidget(self.button_restore_rvio_settings)
+		self.verticalLayout_3.addWidget(self.button_restore_rvio_settings)
+		self.horizontalLayout_16.addLayout(self.verticalLayout_3)
 		self.horizontalLayout_14.addWidget(self.groupBox_movieSettings)
-		self.groupBox_slateOverlay = QtGui.QGroupBox(self.scrollAreaWidgetContents)
-		self.groupBox_slateOverlay.setEnabled(True)
-		self.groupBox_slateOverlay.setMinimumSize(QtCore.QSize(0, 0))
-		self.groupBox_slateOverlay.setMaximumSize(QtCore.QSize(150, 16777215))
-		self.groupBox_slateOverlay.setCheckable(True)
-		self.groupBox_slateOverlay.setChecked(False)
-		self.groupBox_slateOverlay.setObjectName(_fromUtf8("groupBox_slateOverlay"))
-
-		self.verticalLayout_3 = QtGui.QVBoxLayout(self.groupBox_slateOverlay)
-		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
-
-		self.label_2 = QtGui.QLabel(self.groupBox_slateOverlay)
-		self.label_2.setObjectName(_fromUtf8("label_2"))
-
-		self.verticalLayout_3.addWidget(self.label_2)
-		self.lineEdit = QtGui.QLineEdit(self.groupBox_slateOverlay)
-		self.lineEdit.setObjectName(_fromUtf8("lineEdit"))
-
-		self.verticalLayout_3.addWidget(self.lineEdit)
-		self.label_6 = QtGui.QLabel(self.groupBox_slateOverlay)
-		self.label_6.setObjectName(_fromUtf8("label_6"))
-
-		self.verticalLayout_3.addWidget(self.label_6)
-		self.lineEdit_2 = QtGui.QLineEdit(self.groupBox_slateOverlay)
-		self.lineEdit_2.setObjectName(_fromUtf8("lineEdit_2"))
-
-		self.verticalLayout_3.addWidget(self.lineEdit_2)
-		self.button_slate_overlay = QtGui.QPushButton(self.groupBox_slateOverlay)
-		self.button_slate_overlay.setObjectName(_fromUtf8("button_slate_overlay"))
-
-		self.verticalLayout_3.addWidget(self.button_slate_overlay)
-		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_3.addItem(spacerItem5)
-		self.horizontalLayout_14.addWidget(self.groupBox_slateOverlay)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_14)
 		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_12.addWidget(self.scrollArea)
@@ -576,8 +593,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_15 = QtGui.QHBoxLayout()
 		self.horizontalLayout_15.setObjectName(_fromUtf8("horizontalLayout_15"))
 
-		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_15.addItem(spacerItem6)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_15.addItem(spacerItem5)
 		self.field_submit_qube = QtGui.QCheckBox(self.groupBox_commands)
 		self.field_submit_qube.setObjectName(_fromUtf8("field_submit_qube"))
 
@@ -621,7 +638,14 @@ class Ui_MainWindow(object):
 
 		self.retranslateUi(MainWindow)
 		self.field_rv_max_size.setCurrentIndex(0)
-		QtCore.QObject.connect(self.field_output_custom, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.groupBox_outputDir.setEnabled)
+		QtCore.QObject.connect(self.field_output_default, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setDisabled)
+		QtCore.QObject.connect(self.field_output_dailies, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setDisabled)
+		QtCore.QObject.connect(self.field_output_custom, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setEnabled)
+		QtCore.QObject.connect(self.field_output_same, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setDisabled)
+		QtCore.QObject.connect(self.field_output_parent, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setDisabled)
+		QtCore.QObject.connect(self.field_output_common, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget_outputDir.setDisabled)
+		QtCore.QObject.connect(self.field_individual_files, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.groupBox_sequenceOutput.setDisabled)
+		QtCore.QObject.connect(self.field_single_file, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.groupBox_sequenceOutput.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.field_rv_outfps, self.field_rv_quality)
 		MainWindow.setTabOrder(self.field_rv_quality, self.field_rv_rthreads)
@@ -650,7 +674,7 @@ class Ui_MainWindow(object):
 		self.field_individual_files.setStatusTip(QtGui.QApplication.translate("MainWindow", "Dance for me, you monkey", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_individual_files.setText(QtGui.QApplication.translate("MainWindow", "Export as Individual Files", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_single_file.setText(QtGui.QApplication.translate("MainWindow", "Export as Single File", None, QtGui.QApplication.UnicodeUTF8))
-		self.groupBox_outputWhere.setTitle(QtGui.QApplication.translate("MainWindow", "Output Folder", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_outputWhere.setTitle(QtGui.QApplication.translate("MainWindow", "Output Paths", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_output_default.setText(QtGui.QApplication.translate("MainWindow", "Project Default", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_output_dailies.setText(QtGui.QApplication.translate("MainWindow", "Dailies Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_output_custom.setText(QtGui.QApplication.translate("MainWindow", "Custom", None, QtGui.QApplication.UnicodeUTF8))
@@ -659,7 +683,11 @@ class Ui_MainWindow(object):
 		self.field_output_same.setText(QtGui.QApplication.translate("MainWindow", "Same Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_output_parent.setText(QtGui.QApplication.translate("MainWindow", "Parent Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_output_common.setText(QtGui.QApplication.translate("MainWindow", "Common Parent", None, QtGui.QApplication.UnicodeUTF8))
-		self.groupBox_outputDir.setTitle(QtGui.QApplication.translate("MainWindow", "Custom Output Folder", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_12.setText(QtGui.QApplication.translate("MainWindow", "Custom Output Folder:", None, QtGui.QApplication.UnicodeUTF8))
+		self.groupBox_sequenceOutput.setTitle(QtGui.QApplication.translate("MainWindow", "Sequence Output", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_2.setText(QtGui.QApplication.translate("MainWindow", "Output Folder:", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_6.setText(QtGui.QApplication.translate("MainWindow", "File Name:", None, QtGui.QApplication.UnicodeUTF8))
+		self.sequence_refresh.setText(QtGui.QApplication.translate("MainWindow", "Refresh", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_movieSettings.setTitle(QtGui.QApplication.translate("MainWindow", "Movie Settings", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_9.setToolTip(QtGui.QApplication.translate("MainWindow", "Movie frame rate", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_9.setStatusTip(QtGui.QApplication.translate("MainWindow", "Movie frame rate", None, QtGui.QApplication.UnicodeUTF8))
@@ -690,10 +718,6 @@ class Ui_MainWindow(object):
 		self.field_rv_rthreads.setToolTip(QtGui.QApplication.translate("MainWindow", "Number of CPU cores to use for rendering. Set to one less than what your computer has.", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_rv_rthreads.setStatusTip(QtGui.QApplication.translate("MainWindow", "Number of CPU cores to use for rendering. Set to one less than what your computer has.", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_restore_rvio_settings.setText(QtGui.QApplication.translate("MainWindow", "Restore Defaults", None, QtGui.QApplication.UnicodeUTF8))
-		self.groupBox_slateOverlay.setTitle(QtGui.QApplication.translate("MainWindow", "Test", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("MainWindow", "Project Name", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_6.setText(QtGui.QApplication.translate("MainWindow", "Shot Name", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_slate_overlay.setText(QtGui.QApplication.translate("MainWindow", "Edit...", None, QtGui.QApplication.UnicodeUTF8))
 		self.field_submit_qube.setText(QtGui.QApplication.translate("MainWindow", "Submit to Qube", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_exportSelected.setText(QtGui.QApplication.translate("MainWindow", " Export Selected ", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_exportAll.setText(QtGui.QApplication.translate("MainWindow", "Export All", None, QtGui.QApplication.UnicodeUTF8))

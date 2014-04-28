@@ -50,6 +50,7 @@ class Grid(object):
 
 
 	def add_view(self):
+		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
 				                                     self.projectname, 'columns')
 		columnconfig = columnconfig_module.ColumnConfig(projectname=self.projectname, **self.config)
@@ -122,7 +123,10 @@ class Grid(object):
 					print 'reload qshot.reader2'
 					reload(read) #r
 
-				versions = read._add_master_version_to_shot(entity_list, 'comp')
+				step = 'comp'
+				if self.DADDY.projectname == 'rulletrappen':
+					step = 'anim'
+				versions = read._add_master_version_to_shot(entity_list, step)
 				self.inject('version_latest', versions)
 				#self._on_data_loaded(entity_list)
 				print 'SHOT TOTAL QUERY',round(time.time()-TM, 4)
@@ -131,13 +135,16 @@ class Grid(object):
 		elif self.page_type in ('Sequence','Asset'):
 			entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 			self._on_data_loaded(entity_list2)
+
+		elif self.page_type == 'Task':
+			entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+			self._on_data_loaded(entity_list2)
 		else:
 			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
 			self._on_data_loaded(entity_list2)
 
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
-		self.__debug('')
 		tm = time.time()
 		filters = filters or {}
 
@@ -147,6 +154,7 @@ class Grid(object):
 				reload(read) #r
 			#if 'conditions' in filters:
 			#	conditions =
+			self.__debug(str(filters))
 			result = read.find_shots(project = self.projectname,
 						             joinedload = joinedload,
 						             step = self.STEPSTEPSTEP,
@@ -157,6 +165,7 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				print 'reload qshot.reader2'
 				reload(read) #r
+			self.__debug(str(filters))
 			result = read.find_versions(project=self.projectname,
 						                **filters)
 
@@ -165,25 +174,52 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				print 'reload qshot.entities.project.find'
 				reload(f) #r
+			self.__debug(str(filters))
 			result = f.find(filters)
 
 		else:
 			import qshot.sql._find.find_shots as find
 			if CONFIG.debug['reload_reader']:
 				print 'reload qshot.sql._find.find_shots'
-			reload(find) #r
+				reload(find) #r
 			if self.page_type=='Task':
 				#filters and filters.keys()!=['conditions']:
 				# temp hack, sep 2013 - gotta clean up passing of conditions
 				#filters['conditions'] = filters.pop('filters')
-				count, result = find.find_tasks(**filters)
+				# SHIT DIRTY 2013
+				filters = {
+				    'conditions': filters['conditions'],
+				    'dates': filters.get('dates')
+				}
+				self.__debug(str(filters))
+				query = find.find_tasks(conditions = filters['conditions'],
+				                        dates = filters.get('dates'),
+				                        exclude_omitted = False)
+				result = query.extract()
 
+##			elif self.page_type=='Asset':
+##				reload(find); print 'reload find (asset)';
+##				result = read.find_assets(project=self.projectname,
+##				                          joinedload = joinedload,
+##				                          **filters)
 			else:
+##				read.find_entities(self.page_type,
+##				                   project = self.projectname,
+##				                   joinedload = joinedload,
+##				                   **filters)
+				self.__debug(str(filters))
+				#reload(find)
 				queryset = find.QuerySet(self.page_type,
 					                     project = self.projectname,
 				                         joinedload = joinedload,
 					                     **filters)
+##				if entity_type == 'Asset':
+##					import qshot.sql.model as m
+##					queryset.query = queryset.query.add_column(m.func.count(m.Note.id))
+
 				db_entities = queryset.query.all()
+
+
 				result = [e.extract() for e in db_entities]
 
 				# temp hack here, haha
@@ -384,6 +420,23 @@ class Grid(object):
 			if cell:
 				cell.inject(value, self.model())
 
+	def inject2(self, changed):
+		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
+		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+
+		for ID, key, value in changed:
+			if not isinstance(ID, (int, long)):
+				ID = ID['id']
+			data = entities_by_id[ID]
+			data[key] = value
+##			if key=='path_thumbnail':
+##				key = 'thumbnail'
+			row  = rows_by_id[int(ID)]
+			cell = row.get(key)
+			if cell:
+				cell.inject(value, self.model())
+
+
 	def inject(self, key, data):
 		#import qshot.reader2 as read
 		#read.INJECT_VERSIONTASKS(self, what, entities)
@@ -403,10 +456,12 @@ class Grid(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
-						taskcell.value = task
+						taskcell.set_data(task)
 						FITTA.append(taskcell)
 
 		self._emit_layoutChanged()
+
+
 
 
 	def INJECT_NEW_PROJECT_LALALA(self, new):

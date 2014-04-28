@@ -58,9 +58,16 @@ class HarvestSync(object):
 	def q_projects(self):
 		if not self._session.get('q_projects'):
 			data = m.Project.query().all()
-			data = dict((p.timetracker_id, p) for p in data)
-			self._session['q_projects'] = data
+			entries = {'_orphans': {}}
+			for p in data:
+				if p.timetracker_id in (None, -1):
+					entries['_orphans'][p.name] = p
+				else:
+					entries[p.timetracker_id] = p
+			#dict((p.timetracker_id, p) for p in data)
+			self._session['q_projects'] = entries
 		return self._session['q_projects']
+	#dict((p['name'],p) for p in self._session['h_projects'].values())
 
 	@property
 	def q_users(self):
@@ -76,57 +83,79 @@ class HarvestSync(object):
 
 		new_from_harvest = {}
 		whatever = {}
+		new_projects = []
+
 		for id, e in self.h_projects.items():
-			if e['notes']=='qshot:ignore':
+			if e['notes'] in ('qshot_ignore', 'qshot:ignore'):
 				continue
 
-			if e['name'] in ('Drift', 'Oveting', 'Skattefunn', 'Fredrik Kiøsterud',
+			if e['name'] in ('Drift', 'Oveting', 'Skattefunn', u'Fredrik Kiøsterud',
 		                     u'FRAVÆR',
 		                     u"(ikke bruk denne) Timene flyttes til 109a"):
 				continue
 			if e['name']==u"Solan & Ludvig - Jul i Flåklypa":
 				e['name'] = 'solan'
-			if e['name']==u"Solan & Ludvig - Jul i Flåklypa":
-				e['name'] = 'solan'
+			if e['name']==u"Herfra til Flåklypa":
+				e['name'] = 'solan2'
 
 			db_entity = self.q_projects.get(id)
 
-			if db_entity:
-				if e['id'] in self.q_projects:
-					db_entity.timetracker_id = e['id']
+			if not db_entity:
+				print e['code'], e['id'], e['name']
 
-					try:
-						if e['code'] in ('109a', '109b'):
-							db_entity.project_id = 109
-						else:
-							db_entity.project_id = int(e['code'])
-					except Exception as err:
-						print err
+			if not db_entity:
+				from qshot.lib.helpers import str_safe
+				db_entity = m.Project(
+				    code = str_safe(e['name']),
+				    name = e['name'],
+				    timetracker_id = e['id'],
+				    project_id = int(e['code'])
 
-					if e['active']:
-						db_entity.status = 'Active'
-					if not db_entity.year:
-						db_entity.year = e['latest_record_at'][:4]
-						print db_entity.year
-		##			elif db_entity.status=='Active':
-		##				print 'DONE', db_entity
-		##				db_entity.status = 'Done'
+				)
+				m.Project.session.add(db_entity)
+				new_projects.append(db_entity)
+
+##				if e['id'] in self.q_projects:
+##					db_entity.timetracker_id = e['id']
+##
+##					try:
+##						if e['code'] in ('109a', '109b'):
+##							db_entity.project_id = 109
+##						else:
+##							db_entity.project_id = int(e['code'])
+##					except Exception as err:
+##						print err
+
+			if e['active']:
+				db_entity.status = 'Active'
+
+			if not db_entity.year:
+				if 'latest_record_at' in e:
+					db_entity.year = e['latest_record_at'][:4]
+				elif 'hint_latest_record_at' in e:
+					db_entity.year = e['hint_latest_record_at'][:4]
+				print db_entity.year
+	##			elif db_entity.status=='Active':
+	##				print 'DONE', db_entity
+	##				db_entity.status = 'Done'
 
 
-					client = self.h_clients.get(e['client_id'])
-					if client:
-						db_entity.client = client['name']
+			client = self.h_clients.get(e['client_id'])
+			if client:
+				db_entity.client = client['name']
 
-			else:
-				if e['id'] in self.q_projects:
-					new_from_harvest[e['name']] = e
-				else:
-					whatever[e['name']] = e
+##			else:
+##				#if e['id'] in self.q_projects:
+##				new_from_harvest[e['name']] = e
+##				#else:
+##				#	whatever[e['name']] = e
+##
+##			if new_from_harvest:
+##				for prj in new_from_harvest:
+##
+##				raise Exception('new stuff')
 
-			if new_from_harvest:
-				raise Exception('new stuff')
-
-		m.Project.session.commit()
+		self.commit()
 
 	def sync_users(self):
 		whatever = {}
@@ -148,11 +177,14 @@ class HarvestSync(object):
 ##			if new_from_harvest:
 ##				raise Exception('new stuff')
 
-		m.User.session.commit()
+		self.commit()
+
+	def commit(self):
+		m.Project.session.commit()
 
 if __name__=='__main__':
 	harvie = HarvestSync(cache=True)
-	#harvie.sync_projects()
+	harvie.sync_projects()
 	harvie.sync_users()
 
 

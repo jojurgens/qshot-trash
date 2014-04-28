@@ -133,6 +133,8 @@ def getValue(widget):
 			return value
 	elif isinstance(widget, (QtGui.QRadioButton, QtGui.QCheckBox)):
 		return widget.isChecked()
+	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
+		return widget.text()
 	raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 

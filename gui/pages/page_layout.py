@@ -9,7 +9,7 @@ from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-SIDEBAR_WIDTH = 280
+SIDEBAR_WIDTH = 250
 _LABELS = False
 _DEBUG = False
 _DEBUG_COLORS = False
@@ -156,7 +156,8 @@ class PageLayout(qWidget):
 				self.splitter_main_vertical = \
 				    _StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
 				                      stretchFactor = [(0,1),(1,0)],
-				                      initialSize = (None, 100))
+				                      initialSize = (None, 100),
+				                      collapse = True)
 				#oh_fuck_this.addWidget(self.splitter_main_vertical)
 				#CONFIG._set_tooltip(self.splitter_main_vertical, 'debug:3835 - splitter_main_vertical')
 				self.splitter_main_vertical.setContentsMargins(0,0,0,0)
@@ -286,8 +287,8 @@ class SidebarWidget(qWidget):
 		super(SidebarWidget, self).__init__(parent)
 		self.config_page = config_page
 
-		self.setMinimumWidth(SIDEBAR_WIDTH)
-		self.setMaximumWidth(SIDEBAR_WIDTH)
+		self.setMinimumWidth(config_page.get('sidebar_width', SIDEBAR_WIDTH))
+		self.setMaximumWidth(config_page.get('sidebar_width', SIDEBAR_WIDTH))
 
 		self.main_layout = qVBoxLayout(self)
 
@@ -391,7 +392,7 @@ class SidebarWidget(qWidget):
 			self.search_lineedit_UGLY.setDelay(0.4)
 			qHbox.addWidget(self.search_lineedit_UGLY)
 			CONFIG._set_tooltip(self.search_lineedit_UGLY, 'debug:9852')
-			
+
 			if not CONFIG.DEMO and self.config_page['page_type']\
 			   not in ('Project','User','Asset'):
 				self.search_lineedit_UGLY.setDisabled(True)

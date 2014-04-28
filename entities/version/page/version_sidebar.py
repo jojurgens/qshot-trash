@@ -29,7 +29,7 @@ class SideBar(shot_sidebar.SideBar):
 		steps = cnf_tasks.get_steps('Shot', '', playable=True)
 		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
 
-		self.boxes['step'] = sidebar.FilterBox(self, steps, 90)
+		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps, 90)
 
 		acc = self.accordion_widget.addItem('Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc
@@ -40,7 +40,7 @@ class SideBar(shot_sidebar.SideBar):
 			#self.boxes['step'].listWidget.clearSelection)
 
 		# status
-		self.boxes['status'] = sidebar.FilterBox(self, STATUSES, 155)
+		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUSES, 155)
 		acc = self.accordion_widget.addItem('Status', self.boxes['status'], False)
 		self.accordions['status'] = acc
 

@@ -62,6 +62,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('count_shot',     'Shot Count', 'int',      False,    {'width': 30}),
 			('count_task',     'Task Count', 'int',      False,    {'width': 30}),
 			('count_user',     'User Count', 'int',      False,    {'width': 30}),
+			('path_thumbnail_source', 'Thumbnail Source', 'str', False, {'hidden': True}), #, 'private':not IS_DEV}),
 
 			('hack2',          '  .',           'str',      False,   {'width':1}),
 		]

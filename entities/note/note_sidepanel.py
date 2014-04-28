@@ -8,7 +8,7 @@ import qshot.entities.note.note_edit as note_edit
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-RELOAD = True
+RELOAD = False#'jj' in __file__
 
 
 class NoteWidget(QtGui.QWidget):
@@ -26,6 +26,41 @@ class NoteWidget(QtGui.QWidget):
 		self.setLayout(self.main_layout)
 		self.main_layout.setContentsMargins(6, 0, 0, 0)# ltrb
 
+		self._build_header()
+
+		#if page_module
+		self._build_grid()
+		self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
+
+		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
+		self.show_closed_notes_checkBox.clicked.connect(self._show_hide_closed_notes)
+		self.main_layout.addWidget(self.show_closed_notes_checkBox)
+
+		self._build_open_close_buttons()
+
+		self.edit_area = self.box = self._build_editbox()
+		self.edit_area.hide()
+
+
+		self.main_layout.addWidget(self.edit_area)
+
+		self.spacerWidget = QtGui.QWidget()
+		layout = QtGui.QVBoxLayout()
+		self.spacerWidget.setLayout(layout)
+		self.spacerItem = QtGui.QSpacerItem(1, 1,
+		                               QtGui.QSizePolicy.Expanding,
+		                               QtGui.QSizePolicy.Expanding)
+		layout.addItem(self.spacerItem)
+		self.main_layout.addWidget(self.spacerWidget)
+		self._add_bottom_shit()
+
+
+
+##		reload(sidepanel_scratch)
+##		sidepanel_scratch.PANEL_setup_hotkeys(self)
+
+
+	def _build_header(self):
 		self.title_label = QtGui.QLabel(self)
 		self.title_label.setText(' ')
 		self.title_label.setFixedHeight(30)
@@ -36,50 +71,8 @@ class NoteWidget(QtGui.QWidget):
 		self.title_label.setFont(font)
 		self.main_layout.addWidget(self.title_label)
 
-		#if page_module
-		self._add_grid()
 
-		title_layout = QtGui.QHBoxLayout(self)
-		spacer = QtGui.QSpacerItem(1, 1,
-		                           QtGui.QSizePolicy.Expanding,
-		                           QtGui.QSizePolicy.Fixed)
-		title_layout.addItem(spacer)
-
-		for label, name, callback in [
-				('Reopen Note', 'reopen_note', self.open_note),
-				('Close Note', 'close_note', self.close_note),
-				('Add Note', 'add_note', self.create_note)]:
-			button = QtGui.QPushButton(label)
-			button.setFixedHeight(26)
-			button.setStyleSheet("""QPushButton {\n     border: 1px solid rgb(54,54,54);\n     border-radius: 6px;\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));\n     min-width: 80px;\n }\n\n QPushButton:pressed {\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));\n }\n/*\n QPushButton:flat {\n     border: none;  no border for a flat push button \n }\n*/\n QPushButton:default {\n     border-color: navy; /* make the default button prominent */\n }""")
-			if callback:
-				button.clicked.connect(callback)
-			button.hide()
-			title_layout.addWidget(button)
-			setattr(self, 'button_'+name, button)
-
-		self.box = self._add_editbox()
-		self.box.hide()
-
-		self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
-		self.show_closed_notes_checkBox = QtGui.QCheckBox('Show Closed Notes')
-		self.show_closed_notes_checkBox.clicked.connect(self._show_hide_closed_notes)
-		self.main_layout.addWidget(self.show_closed_notes_checkBox)
-		self.main_layout.addLayout(title_layout)
-
-		self.main_layout.addWidget(self.box)
-
-		self.spacerWidget = QtGui.QWidget()
-		layout = QtGui.QVBoxLayout()
-		self.spacerWidget.setLayout(layout)
-		self.spacerItem = QtGui.QSpacerItem(1, 1,
-		                               QtGui.QSizePolicy.Expanding,
-		                               QtGui.QSizePolicy.Expanding)
-		layout.addItem(self.spacerItem)
-		self.main_layout.addWidget(self.spacerWidget)
-		self._fisk_i_farta()
-
-	def _add_grid(self):
+	def _build_grid(self):
 		grid_config = self.config_page['config_global'].gridDefaults.copy()
 		grid_config.update({
 	        'showGridLines': False,
@@ -110,10 +103,32 @@ class NoteWidget(QtGui.QWidget):
 	    self._on_grid_selection_changed)
 
 
-	def _add_editbox(self):
+	def _build_open_close_buttons(self):
+		title_layout = QtGui.QHBoxLayout(self)
+		spacer = QtGui.QSpacerItem(1, 1,
+			                           QtGui.QSizePolicy.Expanding,
+			                           QtGui.QSizePolicy.Fixed)
+		title_layout.addItem(spacer)
+
+		for label, name, callback in [
+	            ('Reopen Note', 'reopen_note', self.open_note),
+	            ('Close Note', 'close_note', self.close_note),
+	            ('Add Note', 'add_note', self.add_note)]:
+			button = QtGui.QPushButton(label)
+			button.setFixedHeight(26)
+			button.setStyleSheet("""QPushButton {\n     border: 1px solid rgb(54,54,54);\n     border-radius: 6px;\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));\n     min-width: 80px;\n }\n\n QPushButton:pressed {\n     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n                                       stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));\n }\n/*\n QPushButton:flat {\n     border: none;  no border for a flat push button \n }\n*/\n QPushButton:default {\n     border-color: navy; /* make the default button prominent */\n }""")
+			if callback:
+				button.clicked.connect(callback)
+			button.hide()
+			title_layout.addWidget(button)
+			setattr(self, 'button_'+name, button)
+		self.main_layout.addLayout(title_layout)
+
+
+	def _build_editbox(self):
 		self.__debug('')
-		box = note_edit.NoteEditArea(self, self.config_page)
-		box.DADDY = self
+		box = note_edit.NoteEditArea(self, self.config_page, self)
+		#box.DADDY = self
 		#QtGui.QScrollArea(self)
 		#kukfitte(box, self)
 		self.main_layout.addWidget(box)
@@ -124,33 +139,42 @@ class NoteWidget(QtGui.QWidget):
 	def resizeEvent(self, event):
 		self.__debug('')
 		super(NoteWidget, self).resizeEvent(event)
-		self.box.gui.f_content.fitHeight()
+		self.edit_area.gui.f_content.fitHeight()
 
+	def _on_hotkey_pressed(self, hotkey):
+		if RELOAD: reload(sidepanel_scratch)
+		sidepanel_scratch.PANEL_on_hotkey_pressed(self, hotkey)
 
 	def _on_grid_selection_changed(self, view, rows):
 		self.__debug('')
-		import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
 		if RELOAD: reload(sidepanel_scratch)
-		if rows:
-			note_data = rows[-1]['sourcedata']
-			self.box.load_note_in_form(note_data)
-			#self.displayed_task_id = note_data['task_id2']
-			#self.displayed_note_id = note_data['id']
-			self.spacerWidget.hide()
-		else:
-			sidepanel_scratch.PANEL_clear(self)
-			self.spacerWidget.show()
+		sidepanel_scratch.PANEL_on_grid_selection_changed(self, view, rows)
 
 
-	def create_note(self):
+	def add_note(self):
 		self.__debug('')
-		if RELOAD:
-			reload(sidepanel_scratch)
-		#sidepanel_scratch.create_note(self)
+		#sidepanel_scratch.add_note(self)
+		if not self.linked_entity:
+			typ = self.config_page['page_type'].lower()
+			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
+			QtGui.QMessageBox.critical(self, "Nothing selected",
+			        'Please select %s %s before creating a note' % (a_an, typ),
+			        QtGui.QMessageBox.Ok)
+			return
+
 		self.title_label.setText(
 	    "Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 	                                  self.linked_entity['code']))
-		self.box.add_note()
+
+		if RELOAD: reload(sidepanel_scratch)
+
+		view = self.GRID.view()
+		view.blockSignals(True)
+		view.clearSelection()
+		view.blockSignals(False)
+		QtGui.QApplication.processEvents()
+
+		self.edit_area.add_note()
 
 	def close_note(self):
 		if RELOAD:reload(sidepanel_scratch)
@@ -167,7 +191,7 @@ class NoteWidget(QtGui.QWidget):
 		sidepanel_scratch.reload_all(self, current_note_id)
 
 
-	def _fisk_i_farta(self):
+	def _add_bottom_shit(self):
 		self.__debug('')
 		horizontalLayout = QtGui.QHBoxLayout(self)
 		self.main_layout.addLayout(horizontalLayout)
@@ -179,22 +203,22 @@ class NoteWidget(QtGui.QWidget):
 		label_2.setEnabled(False)
 		horizontalLayout.addWidget(label_2)
 
-		self.box.gui.f_task_id = QtGui.QLabel(self)
-		self.box.gui.f_task_id.setEnabled(False)
-		horizontalLayout.addWidget(self.box.gui.f_task_id)
+		self.edit_area.gui.f_task_id = QtGui.QLabel(self)
+		self.edit_area.gui.f_task_id.setEnabled(False)
+		horizontalLayout.addWidget(self.edit_area.gui.f_task_id)
 
 		label = QtGui.QLabel(self)
 		label.setEnabled(False)
 		horizontalLayout.addWidget(label)
 
-		self.box.gui.f_note_id = QtGui.QLabel(self)
-		self.box.gui.f_note_id.setEnabled(False)
-		horizontalLayout.addWidget(self.box.gui.f_note_id)
+		self.edit_area.gui.f_note_id = QtGui.QLabel(self)
+		self.edit_area.gui.f_note_id.setEnabled(False)
+		horizontalLayout.addWidget(self.edit_area.gui.f_note_id)
 
 		label_2.setText("Task id:")
-		self.box.gui.f_task_id.setText("?")
+		self.edit_area.gui.f_task_id.setText("?")
 		label.setText("   Note id")
-		self.box.gui.f_note_id.setText("?")
+		self.edit_area.gui.f_note_id.setText("?")
 
 
 	def _set_button_visibility(self, what, creating=False, editing=False):
@@ -211,6 +235,6 @@ class NoteWidget(QtGui.QWidget):
 
 class NoteGrid(grid.Grid):
 	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
-	def load(self, notes):
+	def load(self, notes, select_row=True):
 		self.__debug('')
-		sidepanel_scratch.grid_load(self, notes)
+		sidepanel_scratch.grid_load(self, notes, select_row=select_row)

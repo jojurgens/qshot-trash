@@ -1,24 +1,29 @@
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
 #import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
 import qshot.entities.note.note_edit_scratch as scratch
+import qshot.entities.user.find as user_find
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-RELOAD = True
+RELOAD = False#'jj' in __file__
 SET_STATUS = False
+SHOW_RECIPIENTS = False
 
 class NoteEditArea(QtGui.QScrollArea):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 	signal_request_reload = QtCore.Signal(int)
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, config_page, daddy):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
 
 		self.box = box = self
+		self.DADDY = daddy
+
 		self.config_page = config_page
 		#self.creating_note = False
 		self.creating_something = None
@@ -28,6 +33,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.popup = None
+		self.JUST_SHUT_THE_FUCK_UP = False
 
 		import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
 		self.gui = gui = ui.Ui_ScrollArea()
@@ -55,9 +61,17 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.menu_status = MenuButton(self, 'status', gui.button_status, **self.config_page)
 		self.menu_type = MenuButton(self,   'type',   gui.button_type, **self.config_page)
 		self.menu_step = MenuButton(self,   'step',   gui.step_button, **self.config_page)
+		self.menu_to   = MenuButton(self,   'to',     gui.to_button, **self.config_page)
+
+		if not SHOW_RECIPIENTS:
+			for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
+				widget.hide()
+
 		gui.button_status.setMenu(self.menu_status)
 		gui.button_type.setMenu(self.menu_type)
 		gui.step_button.setMenu(self.menu_step)
+		gui.to_button.setMenu(self.menu_to)
+		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
 
 		gui.button_save.clicked.connect(lambda x: self.save_note())
 		gui.button_revert.clicked.connect(lambda x: self.revert_note())
@@ -86,14 +100,27 @@ class NoteEditArea(QtGui.QScrollArea):
 
 		self.gui.note_picture.hide()
 		self.gui.button_status.hide()
-		scratch.NOTEEDIT_setup_step_menus(self)
-
+		self._setup_step_menu()
+		self._setup_user_menu()
 
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
+
+	def _setup_step_menu(self):
+		import qshot.config_tasks as config_tasks
+		steps = config_tasks.get_steps2(self.config_page['page_type'],
+			                     self.config_page['projectname'])
+		self.gui.step_combo.add_items(steps, 'name', True)
+
+
+	def _setup_user_menu(self):
+		users = user_find.CachedQueries()
+		self.gui.to_combo.add_items(users.active, 'shortname', True)
+		self.gui.to_combo.view().setMinimumHeight(100)
+
 
 	def NOTEEDIT_set_mode(self, what, state):
 		if RELOAD:reload(scratch)
@@ -121,9 +148,9 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		scratch.NOTEEDIT_save_reply(self)
 
-	def save_note(self):
+	def save_note(self, **kwargs):
 		if RELOAD:reload(scratch)
-		scratch.NOTEEDIT_save_note(self, creating_new=True)
+		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
 
 	def save_annotated_image(self, scribbleWindow, which):
 		if RELOAD:reload(scratch)
@@ -143,6 +170,8 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def load_note_in_form(self, note):
 		if RELOAD:reload(scratch)
+		## always clear before loading next note, so we can save any changes in time
+		##scratch.NOTEEDIT_clear(self)
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
 	def load_replies(self, replies):
@@ -165,7 +194,6 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		return scratch.DATA_save_dropped_attachment(self, path)
 
-
 	def _add_picturebox(self):
 		self.__debug('')
 		butt = ThumbnailButton(self)
@@ -173,6 +201,18 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 
+	def check_for_unsaved_changes(self, **kwargs):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_check_for_unsaved_changes(self, **kwargs)
+
+	def is_writing_note(self):
+		dirty = self.is_dirty()
+		if not dirty and self.gui.button_save.isVisible():
+			print 'not dirty and self.gui.button_save.isVisible'
+		return dirty
+
+	def is_writing_reply(self):
+		return self.gui.frame_add_reply.isVisible()
 
 
 
@@ -254,6 +294,15 @@ class MenuButton(QtGui.QMenu):
 			for step in steps:
 				callback = lambda x, c=step.code: self.on_changed(c)
 				qth.makeAction(self, step.name, callback, step.icon.getQIcon())
+
+		elif what=='to':
+			def callbackarooni(id):
+				print id
+
+			users = user_find.CachedQueries()
+			for usr in users.active:
+				qth.makeAction(self, usr['shortname'],
+				               lambda u=usr: callbackarooni(u['id']))
 
 		else:
 			self.values =_ICONS2[what]

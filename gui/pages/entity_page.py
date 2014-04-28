@@ -130,6 +130,11 @@ _DEFAULT_PAGE_CONFIG = {
     'has_notes':   False
 }
 
+_DEFAULT_CLASSES = {
+    'ViewContextMenu': qshot.gui.menus.ViewContextMenu,
+    'ViewContextMenu_module': qshot.gui.menus
+}
+
 
 class EntityPage(object):
 	__logname = 'qgui.entity_pages.EntityPage'
@@ -139,11 +144,10 @@ class EntityPage(object):
 	__signal = loggers.register_logger(__logname+'.signals').warn
 	__error = loggers.register_logger(__logname+'.signals').error
 
-	_classes = {}
+	#_classes2 = {}
+	_config_overrides = {}
 	_defaults = {}
 	_column_config = None
-
-	_config_page_specific = {}
 
 	def __init__(self, parent,
 	             project = None,
@@ -171,7 +175,7 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_page = _DEFAULT_PAGE_CONFIG.copy()
-		self.config_page.update(self._config_page_specific)
+		self.config_page.update(self._config_overrides.get('config', {}))
 
 		self.config_page.update({
 		    'page_type':    self.page_type,
@@ -186,13 +190,15 @@ class EntityPage(object):
 		    'hide_sidebar': hide_sidebar,
 		    'hide_details': hide_details,
 		    'hide_subtabs': hide_subtabs,
-		    'grid_enableDrag': grid_enableDrag,
+		    #'grid_enableDrag': grid_enableDrag,
 		    'initialView': initialView
 		})
-		if grid_enableDrag==-1:
-			self.config_page['grid_enableDrag'] = self.config_page.get('has_notes')
-		else:
-			self.config_page['grid_enableDrag'] = grid_enableDrag
+		if grid_enableDrag != -1:
+			self.config_page['grid_enableDrag'] = grid_enableDrag#self.config_page.get('has_notes')
+
+		self.config_page['classes2'] = _DEFAULT_CLASSES.copy()
+		self.config_page['classes2'].update(self._config_overrides.get('classes', {}))
+
 		# ----------------------------------------------------------------------
 
 		self._app_id = app_id
@@ -212,6 +218,7 @@ class EntityPage(object):
 
 		for k, v in self._defaults.items():
 			if self.args.get(k) is None:
+				print 'HEY, its in use after all'
 				self.args[k] = v
 
 		self.widget = EntityPage_mainWidget(parent, self)
@@ -482,7 +489,7 @@ class EntityPage(object):
 		self.__debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
-			return toolbar_module.ToolBar(self.widget,
+			toolbar = toolbar_module.ToolBar(self.widget,
 			                            page_type = self.page_type,
 			                            project = {'code': self.projectname},
 			                            config_global = self.globalGridConfig,
@@ -490,8 +497,15 @@ class EntityPage(object):
 			                            view_controller = self.CONTROLLER) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
-			return tb3.ToolBar(self.widget,
+			toolbar = tb3.ToolBar(self.widget,
 			                   view_controller=self.CONTROLLER)# todo: self.classes
+
+		# set the view buttons state (grid, thumbs, cards)
+		if hasattr(toolbar, 'view_buttons'):
+			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
+			                                    blockSignals=True)
+		return toolbar
+
 
 	def _add_view(self):
 		self.__debug('')
@@ -505,7 +519,7 @@ class EntityPage(object):
 		                       name           = self.config_page['name'],
 		                       app_id         = self.config_page['app_id'],
 		                       parent_widget  = self.widget,
-		                       classes        = self._classes, # self.config_page['classes']
+		                       classes        = self.config_page['classes2'],
 		                       globalGridConfig = self.config_page['config_global'],
 		                       initialView    = self.config_page['initialView'],
 		                       thumbnailRatio = self.config_page['thumbnailRatio'])
@@ -600,14 +614,15 @@ class EntityPage(object):
 		QtCore.QTimer.singleShot(5000, self.enable_toolbar)
 
 	def enable_toolbar(self):
-		self.__debug('')
+		pass
+		#self.__debug('')
 
 ##		if getattr(self, 'toolBar') is not None:
 ##			self.toolBar.setEnabled(True)
 ##		elif hasattr(self, 'gui') and  getattr(self.gui, 'toolBar') is not None:
 ##			self.gui.toolBar.setEnabled(True)
 
-		self.widget.setCursor(Qt.ArrowCursor)
+#		self.widget.setCursor(Qt.ArrowCursor)
 
 	def add_bottombar(self):
 		pass
@@ -865,15 +880,16 @@ class EntityPage(object):
 
 	def _on_grid_selection_changed(self, view, rows):
 		self.__debug('')
+		QtGui.QApplication.processEvents()
 		if self.sub_tabs:
-			if self.page_type=='Shot':
-				self.__debug('call load on subtabs')
-				self.sub_tabs.load([r.sourcedata for r in rows],
-								   self.projectname, '', '')
-			else:
-				self.__debug('call load on subtabs')
-				self.sub_tabs.load([r.sourcedata for r in rows],
-								   '', '', '')
+			# self.page_type=='Shot':
+			self.__debug('call load on subtabs')
+			self.sub_tabs.load([r.sourcedata for r in rows],
+			                   self.projectname, '', '')
+##			else:
+##				self.__debug('call load on subtabs')
+##				self.sub_tabs.load([r.sourcedata for r in rows],
+##								   '', '', '')
 
 		if self.page_type == 'Cut':
 			self.__debug('this is Cut page, do nothing')
@@ -884,15 +900,15 @@ class EntityPage(object):
 			self.details.set_values([r.sourcedata for r in rows])
 
 		elif self.note_widget:
-			# how to know is visisble ASK FOR CURRENT TAB BITCH
+			# how to know is visible ASK FOR CURRENT TAB BITCH
 			#and self.note_widget.isVisible():
 			sourcedata = None
 			if rows:
 				sourcedata = rows[0].sourcedata
 
 			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-			print('reload(note_sidepanel_scratch.PANEL_load_notes)')
-			reload(note_sidepanel_scratch)
+			#print('reload(note_sidepanel_scratch.PANEL_load_notes)')
+			#reload(note_sidepanel_scratch)
 			self.__debug('call load on NotePanel')
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget, self.page_type,
 			                                        sourcedata)
@@ -904,13 +920,42 @@ class EntityPage(object):
 		id = cell._rowSourceData['id']
 		print id, dropped
 		import qshot.gui.thumbnail
+		print 'reload qshot.gui.thumbnail'
+		reload(qshot.gui.thumbnail)
+
+		if dropped[0].startswith('qshot_drag'):
+			dropped[0] = eval(dropped[0].split('|')[-1])
+			dropped[0] = dropped[0][0]['path']
+
 		fit = ('','square')[self.page_type in ('Asset','User')]# move to config
+		if self.page_type=='Project':
+			fit = '16:9'
+
+		if self.page_type=='Asset':
+			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_ref = dropped[0]
+				if not ass.path_root:
+					ass.path_root = Path(dropped[0]).parent
+				Asset.commit()
+				self.GRID.reload(_caller='_on_received_drop')
+				return
+			elif Path(dropped[0]).isdir():
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_root = Path(dropped[0]).parent
+				Asset.commit()
+				self.GRID.reload(_caller='_on_received_drop')
+				return
 
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
-		                                   fit=fit, widget=self)
+		                                   fit=fit, widget=self, fancy_return=True)
 
-	def _on_hotkey_pressed(self, hotkey, modifiers=None):
-		pass
+	def _on_hotkey_pressed(self, hotkey):
+		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
+		   and self.note_widget:
+			self.note_widget._on_hotkey_pressed(hotkey)
 
 
 
@@ -1097,10 +1142,12 @@ class EntityPage(object):
 		SPLASH.showMessage('Loading settings')
 
 
-	def cmd_refresh_thumbnails(self):
+	def cmd_refresh_thumbnails(self, fit=None):
 		entities = self.get_selected_entities()
-		import qshot.gui.thumbnail as thumb
-		thumb.refresh_thumbnails(self, entities)
+		import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+		print 'RELOAD thumbnail_scratch'
+		reload(thumbnail_scratch)
+		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
 
 
 	def cmd_open_dir(self, paths=''):

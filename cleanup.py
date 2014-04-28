@@ -4,7 +4,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS = True
-	
+
 def version_cleanup_seqid():
 	versions = m.Version.find(m.Version.sequence_id==None)
 	for v in versions:
@@ -25,23 +25,23 @@ def __cleanup_name():
 		v.name = name
 		v.code = code
 	m.Version.commit()
-	
+
 
 def version_cleanup_master(projectnames=None):
 
 	def doBANG(s):
-			versions_by_step = {}
-			for v in s.versions:
-				versions_by_step.setdefault(v.step, [])
-				versions_by_step[v.step].append(v)
-			for step, step_versions in versions_by_step.items():
-				step_versions_data = [v.extract() for v in step_versions]
-				master = get_latest_version(step, step_versions_data)
+		versions_by_step = {}
+		for v in s.versions:
+			versions_by_step.setdefault(v.step, [])
+			versions_by_step[v.step].append(v)
+		for step, step_versions in versions_by_step.items():
+			step_versions_data = [v.extract() for v in step_versions]
+			master = get_latest_version(step, step_versions_data)
 
-				if master:
-					for v in versions_by_step[v.step]:
-						v.version_count = len(versions_by_step[v.step])
-						v.master = v.id==master['id']
+			if master:
+				for v in versions_by_step[v.step]:
+					v.version_count = len(versions_by_step[v.step])
+					v.master = v.id==master['id']
 
 	if not projectnames:
 		projects = sqh.execute("SELECT projectname FROM `Version` GROUP BY projectname")
@@ -49,7 +49,7 @@ def version_cleanup_master(projectnames=None):
 		projects = [pr['projectname'] for pr in projects]
 	else:
 		projects = projectnames
-		
+
 	for pr in projects: # pr = 'big_buck_bunny'
 		shots = m.Shot.find(m.Shot.projectname==pr, joinedload=['versions'])
 		y = 0
@@ -66,9 +66,9 @@ def version_cleanup_master(projectnames=None):
 				y = 0
 			y += 1
 	m.Version.commit()
-	
-	
-	
+
+
+
 def shot_set_thumbnail(projectnames=None):
 	from qshot.entities.version.version import get_latest_version
 
@@ -96,7 +96,7 @@ def shot_set_thumbnail(projectnames=None):
 		projects = [pr['projectname'] for pr in projects]
 	else:
 		projects = projectnames
-		
+
 	for pr in projects: # pr = 'big_buck_bunny'
 		shots = m.Shot.find(m.Shot.projectname==pr, joinedload=['versions'])
 		y = 0
@@ -113,7 +113,64 @@ def shot_set_thumbnail(projectnames=None):
 				y = 0
 			y += 1
 	m.Shot.commit()
-	
+
+def task_set_thumbnail__shot():
+##	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+##	FROM Task
+##	INNER JOIN Project ON Task.project_id = Project.id
+##	WHERE Task.status NOT IN ('fin', 'omt')
+##	AND Project.status='Active' OR Project.code IN ('big_buck_bunny','knutsen')
+##	GROUP BY Project.name ORDER BY Project.name''')
+##	# 	AND Task.link_type='Shot'
+	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	GROUP BY Project.name ORDER BY Project.name''')
+	project_ids = [p['id'] for p in projects]
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
+	                    joinedload=['versions', 'tasks'],
+	                    precommit=False)
+	for shot in shots:
+		if not shot.tasks:
+			continue
+		tasks_by_step = dict((t.step, t) for t in shot.tasks)
+		version_by_step = dict((v.step, v) for v in shot.versions if v.master)
+		for step, version in version_by_step.items():
+			if tasks_by_step.get(step):
+				tasks_by_step[step]._thumbnail = version._thumbnail
+				print tasks_by_step[step],  version.path_base
+			elif shot._thumbnail and step in tasks_by_step:
+				tasks_by_step[step]._thumbnail = shot._thumbnail
+				print tasks_by_step[step],  version.path_base
+
+	m.Shot.commit()
+
+
+def task_set_thumbnail__asset():
+##	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+##	FROM Task
+##	INNER JOIN Project ON Task.project_id = Project.id
+##	WHERE Task.status NOT IN ('fin', 'omt')
+##	AND Project.status='Active' OR Project.code IN ('big_buck_bunny','knutsen')
+##	GROUP BY Project.name ORDER BY Project.name''')
+##	# 	AND Task.link_type='Shot'
+	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	GROUP BY Project.name ORDER BY Project.name''')
+	project_ids = [p['id'] for p in projects]
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	                    joinedload=['tasks'],
+	                    precommit=False)
+	for ass in assets:
+		for t in ass.tasks:
+			t._thumbnail = ass._thumbnail
+
+	m.Asset.commit()
+
+
 ##def version_pelle_errors():
 ##	import qshot.sql.model as m
 ##	versions = m.Version.find(m.Version.projectname=='pelle2')
@@ -128,8 +185,9 @@ def note_cleanup():
 	#tasks = m.Task.query_include_retired(joinedload=['notes', 'tasks']).all()
 	notes = m.Note.query_include_retired(joinedload=['tasks'], precommit=False).filter(m.Note.projectname==None).all()
 	shots = m.Shot.query_include_retired(precommit=False).all()
+	assets = m.Asset.query_include_retired(precommit=False).all()
 	shots = dict((s.id,s) for s in shots)
-	
+
 	for i, note in enumerate(notes):
 		print '%i/%i' % (i, len(notes))
 		try:
@@ -144,10 +202,66 @@ def note_cleanup():
 			note.projectname
 		except Exception as err:
 			print err
-	
+
 	notes.commit()
-	
-import pprint	
+
+def notes_cleanup2():
+	import time
+	tm = time.time()
+	notes = m.Note.find(joinedload=['tasks','shots','assets'])
+	print 'GIGA QUERY', time.time()-tm
+
+	no_entity,no_tasks,no_project = [], [], []
+##	no_tasks = m.Note.find(m.Note.id.in_([2934L, 2935L, 2936L, 2937L, 2938L, 2939L,
+##	                                      2940L, 2941L, 2942L, 2943L, 2944L, 2945L,
+##	                                      2946L, 2947L, 3080L, 3084L, 3085L, 3086L,
+##	                                      3087L, 3088L, 3089L, 3090L, 3091L, 3092L]))
+##	no_project = m.Note.find(m.Note.id.in_([2934L, 2935L, 2936L, 2937L, 2938L, 2939L,
+##	                                      2940L, 2941L, 2942L, 2943L, 2944L, 2945L,
+##	                                      2946L, 2947L, 3080L, 3081L, 3082L, 3083L,
+##	                                      3084L, 3085L, 3086L, 3087L, 3088L, 3089L,
+##	                                      3090L, 3091L, 3092L]))
+	no_project = []
+	for n in notes:
+		if not n.project:
+			no_project.append(n)
+		if not n.shots and not n.assets:
+			no_entity.append(n)
+		if not n.tasks:
+			no_tasks.append(n)
+
+##	for n in no_entity:
+##		print n.subject, n.tasks
+	import qshot.entities.note.note_edit_scratch as notescratch
+	for n in no_tasks:
+		link_type = 'KUK'
+		if len(n.shots)>0:
+			link_type = 'Shot'
+		elif len(n.assets)>0:
+			link_type = 'Asset'
+
+		print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+		print
+		if n.step:
+			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+			if n.shots or n.assets:
+				notescratch.link_to_task(link_type, n)
+
+	for n in no_project:
+		#print n.subject, n.shots, n.assets, n.tasks
+		#	notescratch.link_to_task(n)
+		if n.assets:
+			n.project = n.assets[0].project
+		elif n.shots:
+			n.project = n.shots[0].project
+		elif n.tasks:
+			n.project = n.tasks[0].project
+
+	m.Note.commit()
+
+
+import pprint
 def solan_notes_cleanup():
 	shots = m.Shot.query_include_retired(joinedload=['tasks'], precommit=False)\
 	    .filter(m.Shot.projectname=='solan').all()
@@ -175,179 +289,44 @@ def _do_solan_note(f, s, step):
 	            projectname ='solan',
 	            project_id = s.project_id,
 	            tasks = [tasks.get(step)])
-	
+
 	print pprint.pformat(args)
-	
+
 	note = m.Note(**args)
 	m.Note.session.add(note)
-			              
-TIMEOFDAY = '''
-Day/Sunshine	q001.0
-Day/Sunshine	q002.0
-Day/Sunshine	q003.0
-Day/Sunshine	q004.0
-Happy Hour	q005.0
-Day/Sunshine	q006.0
-Day/Sunshine	q008.0
-Day/Sunshine	q010.0
-Day/Sunshine	q011.0
-Day/Sunshine	q012.0
-Day/Sunshine	q013.0
-Day/Sunshine	q016.0
-Day/Sunshine	q018.0
-Day/Sunshine	q019.0
-Day/Sunshine	q021.0
-Day/Sunshine	q022.0
-Sunset	q022.5
-Sunset	q023.0
-Sunset	q024.0
-Sunset	q025.0
-Sunset	q025.5
-Sunset	q026.0
-Sunset	q027.0
-Sunset	q028.0
-Sunset	q029.0
-Sunset	q030.0
-Blue Dawn	q031.0
-TL: Night-Day-Night-Day	q032.0
-Day	q033.0
-Night	q033.0
-TL: Sunset-Grey light-Blue Dawn	q033.0
-Morning, Sun	q034.0
-Day, Cloudy	q035.0
-Blue Dawn	q036.0
-Blue Dawn	q037.0
-Blue Dawn	q038.0
-Morning, Sun	q039.0
-Day/Sunshine	q040.0
-Day/Sunshine	q041.0
-Day/Sunshine	q042.0
-Day/Sunshine	q044.0
-Day/Sunshine	q045.0
-Day/Sunshine	q046.0
-Day/Sunshine	q047.0
-Day/Sunshine	q048.0
-Day/Sunshine	q049.0
-Day/Sunshine	q050.0
-Day/Sunshine	q051.0
-Day/Sunshine	q052.0
-Day/Sunshine	q053.0
-Grey,lightdir	q054.0
-Day, Cloudy	q055.0
-Day, Cloudy	q056.0
-Day, Cloudy	q057.0
-Day, Cloudy	q058.0
-Day, Cloudy	q059.0
-Day, Cloudy	q060.0
-Day, Cloudy	q061.0
-Day, Cloudy	q062.0
-Day, Cloudy	q063.0
-Day, Cloudy	q064.0
-Day, Cloudy	q065.0
-Day, Cloudy	q066.0
-Blue Dawn	q067.0
-Blue Dawn	q068.0
-Blue Dawn	q069.0
-Blue Dawn	q070.0
-Night	q071.0
-Night	q072.0
-Night	q073.0
-Night	q075.0
-Night, Snow falling	q076.0
-Night, Snow falling	q077.0
-Night, Snow falling	q078.0
-Night, Snow falling	q078.5
-Night, Snow falling	q079.0
-Night, Snow falling	q079.5
-Night, Snow falling	q080.0
-Morning/Hazy sun, Snow Level 2	q081.0
-Morning/Hazy sun, Snow Level 2	q082.0
-Morning/Hazy sun, Snow Level 2	q083.0
-Morning/Hazy sun, Snow Level 2	q084.0
-Morning/Hazy sun, Snow Level 1	q085.0
-Morning/Hazy sun, Snow Level 1	q086.0
-Morning/Hazy sun, Snow Level 1	q087.0
-Morning/Hazy sun, Snow Level 1	q088.0
-Day, Cloudy, Snow Level 2	q089.0
-Day, Cloudy, Snow Level 2	q090.0
-Day, Cloudy, Snow Level 2	q091.0
-Day, Cloudy, Snow Level 2	q092.0
-Day, Cloudy, Snow Level 2	q093.0
-Day, Cloudy, Snow Level 2	q094.0
-Day, Cloudy, Snow Level 2	q095.0
-Day, Cloudy, Snow Level 2	q096.0
-Day, Cloudy, Snow Level 1	q097.0
-Day, Cloudy, Snow Level 2	q098.0
-Day, Cloudy, Snow Level 2 | 3	q098.0
-Day, Cloudy, Snow Level 1 | 2	q099.0
-Day, Cloudy, Snow Level 2	q100.0
-Day, Cloudy, Snow Level 2	q101.0
-Day, Cloudy, Snow Level 2 | 3	q101.0
-Day, Cloudy, Snow Level 3	q102.0
-Day, Cloudy, Snow Level 3	q103.0
-Day, Cloudy, Snow Level 3	q104.0
-Day, Cloudy, Snow Level 3	q105.0
-Day, Cloudy, Snow Level 3	q106.0
-Day, Cloudy, Snow Level 3	q107.0
-Day, Cloudy, Snow Level 3	q108.0
-Day, Cloudy, Snow Level 3	q109.0
-Day, Cloudy, Snow Level 3	q110.0
-Day, Cloudy, Snow Level 3	q111.0
-Day, Cloudy, Snow Level 2	q112.0
-Day, Cloudy, Snow Level 3	q113.0
-Day, Cloudy, Snow Level 3	q114.0
-Day, Cloudy, Snow Level 2	q115.0
-Day, Cloudy, Snow Level 3	q116.0
-Day, Cloudy, Snow Level 2	q117.0
-Day, Cloudy, Snow Level 3	q118.0
-Day, Cloudy, Snow Level 3	q119.0
-Day, Cloudy, Snow Level 3	q120.0
-Day, Dark, Snow Level 3	q121.0
-Day, Dark, Snow Level 3	q122.0
-Day, Dark, Snow Level 3	q123.0
-Day, Dark, Snow Level 3	q124.0
-Day, Dark, Snow Level 3	q125.0
-Day, Dark, Snow Level 3	q126.0
-Day, Dark, Snow Level 3	q127.0
-Day, Dark, Snow Level 3 [No snow]	q127.0
-Day, Dark, Snow Level 3	q128.0
-Day, Dark, Snow Level 3 [No snow]	q128.0
-Day, Dark, Snow Level 3	q129.0
-Day, Dark, Snow Level 3	q130.0
-Day, Dark, Snow Level 3	q131.0
-Day, Dark, Snow Level 3	q132.0
-Day, Dark, Snow Level 3	q133.0
-Day, Dark, Snow Level 3	q134.0
-Day, Dark, Snow Level 3	q135.0
-Day, Dark, Snow Level 3	q136.0
-Day, Dark, Snow Level 3	q137.0
-Day, Dark, Snow Level 3	q138.0
-Day, Dark to Sunset, Snow Level 1	q139.0
-Afternoon sun	q140.0
-Sunset/Greylight	q141.0
-Greylight	q142.0
-Greylight	q142.5
-Greylight/Blue dawn	q143.0
-Blue Dawn	q144.0
-Blue Dawn, Snow falling	q145.0
-Blue Dawn, Snow falling to heavy snow falling	q146.0
-Night, Snow level 0 | 1 easy	q147.0
-Night, Snow eases out in beginning of sequence	q148.0
-'''
-TIMEOFDAY = [x.strip().split('\t') for x in TIMEOFDAY.split('\n') if x]
 
-seqs = m.Sequence.find(m.Sequence.projectname=='solan')
-seqs = dict((q.code, q) for q in seqs)
-for d, q in TIMEOFDAY:
-	seq = seqs.get(q)
-	if seq is None:
-		seq
-	else:
-		seq.time_of_day = d
-m.Sequence.commit()
+def knutsen_descr2note():
+	assets = m.Asset.find(m.Asset.projectname=='knutsen', joinedload=['tasks'])
+	step = 'design'
+	for ent in assets:
+		prjcode = ent.project.code
+		if ent.description:
+			tasks = dict((t.step, t) for t in ent.tasks)
+			args = dict(code='%s/%s/%s/screenplayAssets'%(prjcode, ent.code, 'design'),
+				        author = 'Jo',
+				        subject = 'Screenplay Assets',
+				        content = ent.description,
+				        assets = [ent],
+				        link_code = ent.code,
+				        linked_entity_type = 'Asset',
+				        type = 'comment',
+				        step = step,
+				        projectname = prjcode,
+				        project_id = ent.project_id,
+				        tasks = [tasks.get(step)])
+			print args
+			note = m.Note(**args)
+			m.Note.session.add(note)
+	m.Note.commit()
+
+
 
 if __name__=='__main__':
-	solan_notes_cleanup()
+	task_set_note_count()
+	task_set_thumbnail__shot()
+	task_set_thumbnail__asset()
+
+	#knutsen_asset_descr2note()
 	#shot_set_thumbnail(['pelle2'])
 	#version_cleanup_master(['kongsberg'])
 	#version_pelle_errors()

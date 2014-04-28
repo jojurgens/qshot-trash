@@ -78,7 +78,7 @@ def test2():
 	shot1_tasks = [
 		api.create_task(shots[0], 'anim',  'rej', 'bobby'),
 		api.create_task(shots[0], 'light', 'hld', 'billy'),
-		api.create_task(shots[0], 'light', 'wtg', 'bobby')]
+		api.create_task(shots[0], 'comp', 'wtg', 'bobby')]
 	shot2_tasks = [
 		api.create_task(shots[0], 'anim',  'fin', 'bobby'),
 		api.create_task(shots[0], 'light', 'ip',  'bobby'),

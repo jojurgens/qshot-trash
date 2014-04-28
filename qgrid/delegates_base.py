@@ -42,6 +42,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	             **kwargs):
 		QtGui.QStyledItemDelegate.__init__(self, parent)
 		self.DICT = self.__dict__
+		self.CALLS = 0
 
 		if dark is None:
 			dark = dark_scheme()
@@ -304,6 +305,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			self.drawGradient(painter, option, index)
 
 
+	def paintEmptyCell(self, painter, option, index):
+		fontColor, backgroundColor = self.getColors(painter, option, index)
+		painter.fillRect(option.rect, backgroundColor)
+		self.drawGrid(painter, option, index)
+
+
 	def paintText(self, painter, option, index,
 	              fontColor, data, text, margin_left=0, margin_right=0,
 	              horizontal_align=None, vertical_align=Qt.AlignTop):
@@ -392,11 +399,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, data=None,
-	                    alternatingRowColors=-1, drawTopGridLine=False):
+	                    alternatingRowColors=-1, drawTopGridLine=False, hover=True):
 		#painter.save()
 		data = data or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
-		                                            alternatingRowColors)
+		                                            alternatingRowColors, hover)
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
 		if self.gridXConfig['gradiated']:
@@ -404,10 +411,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		#painter.restore()
 
 
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		'''Get background color and text color.
 
-		Returns the appropiate row colors for alternating, selected and hovered rows automatically.
+		Returns the appropiate row colors for alternating, selected and hovered
+		rows automatically.
 
 		Custom colors are specified as instances of ``qgrid.color.Color``. This handles
 		alternating row colors and hover colors automatically. Custom colors can be set in two places:
@@ -422,9 +430,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		TODO: Callables, rules
 		'''
-		if data.get('textColor_YEAH'):
-			# todo: I think this is totally decrepated now
-			raise Exception('textColor_YEAH')
 		fontColor = QtGui.QColor(*self.colors['text'].rgb)
 
 		self.__colorWhere = 0
@@ -457,7 +462,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# hover
 		elif self.GRIDCONFIG['hoverRows']\
-		    and (option.state & QtGui.QStyle.State_MouseOver)\
+			 and hover is not False\
+		     and (option.state & QtGui.QStyle.State_MouseOver)\
 		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value):
 			# show row hover color. Requires TreeView.setMouseTracking(True) to be set
 ##			#HACK

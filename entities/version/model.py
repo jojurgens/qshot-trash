@@ -45,6 +45,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	path_thumbnail = sq.Column(sq.VARCHAR(256))
 	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
+	audio        = sq.Column(sq.String(128), nullable=True)
+	audio_offset = sq.Column(sq.Integer, nullable=True)
+
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
 	days      = sq.Column(sq.Integer)

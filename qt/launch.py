@@ -507,7 +507,6 @@ class Dialog(QtGui.QDialog):
 
 		if title:
 			try:
-				self.setSizeGripEnabled
 				self.setCaption(title)
 			except:
 				pass

@@ -1,4 +1,4 @@
-import sys
+import sys, os
 import logging, logging.handlers
 
 LOGGING = False
@@ -73,22 +73,8 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		# incompatibility with other loggers
 		return
 	self.handle(record)
-	#print '\t\t', record.pathname, record.lineno, record.msg
-
-
-##def Logger__makeRecord(self, name, level, fn, lno, msg, args, exc_info, func=None, extra=None):
-##	"""
-##	A factory method which can be overridden in subclasses to create
-##	specialized LogRecords.
-##	"""
-##	rv = QLogRecord(name, level, fn, lno, msg, args, exc_info, func) #jj
-##	if extra is not None:
-##		for key in extra:
-##			if (key in ["message", "asctime"]) or (key in rv.__dict__):
-##				raise KeyError("Attempt to overwrite %r in LogRecord" % key)
-##			rv.__dict__[key] = extra[key]
-##	return rv
-
+	#if os.getenv('USER', os.getenv('USERNAME'))=='jo':
+	#	print '\t\t', record.pathname, record.lineno, record.msg
 
 class FakeLogger(object):
 	def debug(self, x): pass
@@ -107,12 +93,10 @@ def register_logger(name):
 # ------------------------------------------------------------------------------
 
 logging.Logger._log = Logger__log
-#logging.Logger.makeRecord = Logger__makeRecord
-
-#logging.setLoggerClass(Qlogger)
-#rootLogger = Qlogger(logging.DEBUG)
 rootLogger = logging.getLogger('')
-if ('jj' in __file__ or 'c:' in __file__.lower()) and 'maya' not in sys.executable:
+if ('jj' in __file__ \
+    or os.getenv('USER', os.getenv('USERNAME'))=='jo'\
+    or 'c:' in __file__.lower()):# and 'maya' not in sys.executable:
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
 	if LOG_TO_STDOUT:

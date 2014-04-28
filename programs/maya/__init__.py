@@ -1,6 +1,6 @@
 class MayaConnection(object):
 	_maya_socket = None
-	_maya_port = 56789
+	_maya_port = 56790
 	def __init__(self, port=_maya_port):
 		if not self._maya_socket or self._maya_port != port:
 			import socket
