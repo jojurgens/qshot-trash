@@ -1,5 +1,6 @@
 import time
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -7,12 +8,13 @@ import qshot.sql.helpers as sqh
 import qshot.api.query as query
 import qshot.config_tasks as config_tasks
 
+ENTITY_TYPE = 'Shot'
+TABLE = m.Shot
+
 from qshot.loggers import register_logger, get_logname
 __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
-ENTITY_TYPE = 'Shot'
-TABLE = m.Shot
 
 """
 S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
@@ -131,7 +133,7 @@ def find(conditions = None,  # args to queryset
 	# --------------------------------------------------------------------------
 	if ENTITY_TYPE == 'Task' and ARGS['dates']:
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		reload(query)
+		#reload(query)
 		date_query = query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query
