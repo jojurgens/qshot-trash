@@ -1,0 +1,123 @@
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qgrid.delegates
+import qshot.qgrid.config as QGRID_CONFIG2
+COLORS = QGRID_CONFIG2.colors
+import qshot.icons as qicons
+
+# merge w project.ProjectDelegate
+# decrepate identical class in task_cell
+
+class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+
+		'''Paints an icon on the left of the text'''
+##		if data._rowSourceData.get('entity_type')=='Task'\
+##		   and data._rowSourceData.get('link_type')=='Shot':
+##			font = painter.font()
+##			font.setUnderline(True)
+##			painter.setFont(font)
+
+
+		painter.save()
+
+		data = index.internalPointer().itemData[index.column()]
+
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, data)
+
+		self.paintBackground(painter, option, index)
+
+		if data.get('pixmap'):
+			painter.drawPixmap((option.rect.left() + 2),
+			                   option.rect.y()+2, data['pixmap'])
+
+		if data._rowSourceData.get('entity_type')=='Note'\
+		   and data._rowSourceData.get('closed'):
+			# closed notes textColor hack
+			fontColor = QtGui.QColor(155,155,155)
+		else:
+			fontColor = QtGui.QColor(*COLORS['text'][1])
+
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+		value = data['value_display']
+		if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
+			# cheap hack - dont draw both lines pof text when row height is < 30
+			value = value.split('\n')[0]
+		if r.width() > 50:
+			painter.drawText(r.x() + 22,
+				             r.y() + 2,
+				             r.width() - 6,
+				             r.height() - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             value)
+		elif r.height() > 30 and r.width() > 30:
+			painter.drawText(r.x() + 2,
+				             r.y() + 20,
+				             r.width() - 6,
+				             r.height() - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             value)
+		painter.restore()
+		self.drawGrid(painter, option, index)
+
+
+class EntityCodeDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+		import qshot.entities.qgrid
+		reload(qshot.entities.qgrid)
+		qshot.entities.qgrid.paint(self, painter, option, index)
+
+def paint(self, painter, option, index):
+	painter.save()
+
+	data = index.internalPointer().itemData[index.column()]
+	value = data['value']
+
+	if data['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, data)
+
+	self.paintBackground(painter, option, index)
+
+	font = QtGui.QFont()
+	font.setBold(True)
+	painter.setFont(font)
+
+	fontColor = QtGui.QColor(*COLORS['text'][1])
+	#fontColor = QtGui.QColor(235,235,235)
+	painter.setPen(fontColor.toRgb())
+
+	r = option.rect
+
+	painter.drawText(r.x()+3,
+	                 r.y() + 2,
+	                 r.width() - 6,
+	                 r.height() - 2,
+	                 Qt.AlignLeft | Qt.AlignTop,
+	                 data['value_display'])
+
+
+
+##	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
+##	               'open_comment':0, 'closed':0}
+##	tasks = data._rowSourceData.get('tasks')
+##	if isinstance(tasks, list):
+##		for t in tasks:
+##			if t['note_count']:
+##				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
+##					note_count[k] += t['note_count'][k]
+##	if note_count['open']:
+##		if note_count['open_todo']:
+##			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+##		else:
+##			note_icon = qicons.qshot.note_10.getQPixmap()
+##		painter.drawPixmap((r.x()+5),
+##		                   option.rect.y()+23, note_icon)
+##
+##		note_count
+
+
+
+	painter.restore()
+	self.drawGrid(painter, option, index)

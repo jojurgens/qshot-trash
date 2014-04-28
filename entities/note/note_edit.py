@@ -1,0 +1,270 @@
+from datetime import datetime
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.icons as qicons
+import qshot.qt.qthelpers as qth
+import qshot.config as CONFIG
+import qshot.entities.user.find as user_find
+
+import qshot.entities.note.note_edit_scratch as scratch
+import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.note_widgets_scratch as widget_scratch
+
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+
+RELOAD = CONFIG.debug['reload_notes']
+SET_STATUS = False
+SHOW_RECIPIENTS = False
+
+
+def _hideEvent_(class_, slef, event):
+	# Silly debug hack
+	if class_ is None:
+		class_ = slef.__class__
+	event.ignore()
+	#super(class_, slef).hideEvent(event)
+
+class NoteEditArea(QtGui.QScrollArea):
+	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
+
+	subject_max_length = 40
+
+	signal_request_reload = QtCore.Signal(int)
+##	signal_note_saved = QtCore.Signal(list, str)
+##	signal_note_closed = QtCore.Signal(list, str)
+##	signal_note_opened = QtCore.Signal(list, str)
+	signal_reply_saved = QtCore.Signal(int, int, str)
+
+
+	def __init__(self, parent, config_page, daddy, DEMO=False):
+		super(NoteEditArea, self).__init__(parent)
+		self.__debug('')
+
+		self.box = box = self
+		self.DADDY = daddy
+
+		import qshot.entities.note.note_sidepanel
+		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
+
+		self.DEMO = DEMO
+
+		self.config_page = config_page
+		#self.creating_note = False
+		self.creating_something = None
+		self.editing_something = None
+		self.reply_boxes = []
+		self._note_values = {}
+		self._last_shown_note_values = None
+		self.DICT = self.__dict__
+		self.popups = {'step': None, 'subject_length_warning': None}
+		#self.popup_subject_length = None
+		self.JUST_SHUT_THE_FUCK_UP = False
+		self.linked_entity = None
+
+		import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
+		self.gui = gui = ui.Ui_ScrollArea()
+		gui.setupUi(box)
+		box.gui = gui
+
+		self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
+		self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
+		self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
+		self.gui.pictureBox_verticalLayout.setSpacing(10)
+
+		self.gui.horizontalLayout_3.addLayout(self.gui.pictureBox_verticalLayout)
+		self.picture_boxes = [gui.note_picture]
+
+		for i in range(5):
+			self._add_picturebox()
+
+		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
+		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
+
+		gui.frame_edit_note.hide()
+		gui.frame_add_reply.hide()
+		gui.type_radioButtons.hide()
+		gui.button_save.hide()
+
+		ty, prj = self.config_page['page_type'], self.config_page['projectname']
+		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
+		self.menu_type   = note_widgets.MenuButton(self, 'type',   gui.button_type, ty, prj)
+		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.step_button, ty, prj)
+		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.to_button, ty, prj)
+
+		if not SHOW_RECIPIENTS:
+			for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
+				widget.hide()
+
+		gui.button_status.setMenu(self.menu_status)
+		gui.button_type.setMenu(self.menu_type)
+		gui.step_button.setMenu(self.menu_step)
+		gui.to_button.setMenu(self.menu_to)
+		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
+
+		gui.button_save.clicked[bool].connect(lambda x: self.save_note())
+		gui.button_revert.clicked[bool].connect(lambda x: self.revert_note())
+		gui.button_cancel.clicked[bool].connect(lambda x: self.cancel_create_note())
+		gui.button_reply_save.clicked[bool].connect(self.save_reply)
+		gui.button_reply_add.clicked[bool].connect(self.add_reply)
+		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
+		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
+		#gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
+
+		self.gui.f_content.setAutoSize(True)
+		self.gui.f_content.resized.connect(
+		    lambda x,y: scratch.shitty_height_hack(self))
+
+		self._monkeypatch(self.gui.f_content, self.gui.f_subject)
+
+		import os
+		here = os.path.dirname(__file__)
+		icons = here+'/ui'
+
+		for typ in ('info','sticky','todo'):
+			rb = getattr(gui, 'type_'+typ)
+			icon = QtGui.QIcon()
+			icon.addPixmap(QtGui.QPixmap(icons+'/%s.png'%typ))
+			rb.setIcon(icon)
+
+		self.gui.note_picture.hide()
+		self.gui.button_status.hide()
+		#self._setup_step_menu()
+		self._setup_user_menu()
+
+
+	def _monkeypatch(self, *textedits):
+		self.__debug('')
+		for textedit in textedits:
+			textedit.CREATING_NOTE_HACK = False
+			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
+		def check_subject_text():
+			scratch.NOTEEDIT_check_subject_text(self)
+
+		self.gui.f_subject.textChanged.connect(check_subject_text)
+
+	def _refresh_step_combo(self, entity):
+		import qshot.config_tasks as config_tasks
+		entity_type = entity['entity_type']
+		projectname = entity['project']['code']
+		if entity_type=='Task':
+			entity_type = entity['link_type']
+
+##		if self.config_page['page_type']=='Task':
+##			if not note:
+##				return
+##			entity_type = note['link_entity_type']
+##		else:
+##			entity_type = self.config_page['page_type']
+
+
+		#steps2 = config_tasks.get_steps2(entity_type, projectname)
+		steps3 = config_tasks.get_steps3(entity_type, projectname)
+		#prinxt projectname, [s.code for s in steps2]
+		#prinxt projectname, [s.code for s in steps3]
+
+		current_combo_value = self.gui.step_combo.get_value()
+		self.gui.step_combo.add_items(steps3, 'name', True)
+
+		if current_combo_value \
+		   and current_combo_value['code'] in [st.code for st in steps3]:
+			self.gui.step_combo.set_value(current_combo_value['code'])
+
+		CONFIG._set_tooltip(self.gui.step_combo, '223238')
+
+
+	def _setup_user_menu(self):
+		users = user_find.CachedQueries()
+		self.gui.to_combo.add_items(users.active, 'shortname', True)
+		self.gui.to_combo.view().setMinimumHeight(100)
+
+	def NOTEEDIT_set_mode(self, what, state):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_set_mode(self, what, state)
+
+	def load_note_in_form(self, note):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_load_note_in_form(self, note)
+
+	def add_note(self):
+		#if RELOAD:reload(scratch)
+		#self.set_create_note_mode(True)
+		if RELOAD:reload(scratch)
+		scratch.set_create_note_mode(self, True)
+
+	def add_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.add_reply(self)
+
+	def cancel_add_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_reply_cancel(self)
+
+	def save_reply(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_save_reply(self)
+
+	def save_note(self, **kwargs):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_save_note(self, creating_new=True)#, **kwargs)
+
+	def save_annotated_image(self, scribbleWindow, which):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_save_annotated_image(self, scribbleWindow, which)
+
+	def revert_note(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_revert_note(self)
+
+	def cancel_create_note(self):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_cancel_create_note(self)
+
+	def set_create_note_mode(self, on_off):
+		if RELOAD:reload(scratch)
+		scratch.set_create_note_mode(self, on_off)
+
+	def load_note_in_form(self, note):
+		if RELOAD:reload(scratch)
+		## always clear before loading next note, so we can save any changes in time
+		##scratch.NOTEEDIT_clear(self)
+		scratch.NOTEEDIT_load_note_in_form(self, note)
+
+	def load_replies(self, replies):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_load_replies(self, replies)
+
+	def is_dirty(self):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_is_dirty(self)
+
+	def set_dirty(self):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_set_dirty(self)
+
+	def clear(self, totally=True):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_clear(self, totally)
+
+	def _on_received_drop(self, path):
+		if RELOAD:reload(scratch)
+		return scratch.DATA_save_dropped_attachment(self, path)
+
+	def _add_picturebox(self):
+		self.__debug('')
+		butt = note_widgets.ThumbnailButton(self)
+		self.gui.pictureBox_verticalLayout.addWidget(butt)
+		self.picture_boxes.append(butt)
+		butt.signal_save_annotated_image.connect(self.save_annotated_image)
+
+	def check_for_unsaved_changes(self, **kwargs):
+		if RELOAD:reload(scratch)
+		return scratch.NOTEEDIT_check_for_unsaved_changes(self, **kwargs)
+
+	def is_writing_note(self):
+		dirty = self.is_dirty()
+		if not dirty and self.gui.button_save.isVisible():
+			print 'not dirty and self.gui.button_save.isVisible'
+		return dirty
+
+	def is_writing_reply(self):
+		return self.gui.frame_add_reply.isVisible()
