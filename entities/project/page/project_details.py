@@ -3,6 +3,7 @@ from qshot.gui.pages.details import *
 from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
 import qshot.gui.pages.details as JALLABALLA
+import qshot.entities.project.page.ui.project_details_ui as project_details_ui
 
 import qshot.entities.project.page.project_details_scratch as project_details_scratch
 _LOGNAME = 'qshot.entities.project.page.project_details'
@@ -11,14 +12,12 @@ _LOGNAME = 'qshot.entities.project.page.project_details'
 
 isinstance(JALLABALLA.Details, QtGui.QWidget)
 class Details(JALLABALLA.Details):
-	type = 'Project'
+	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
-	_table = m.Project
 
-
-	def __init__(self, parent, gui):
+	def __init__(self, parent, projectname):
 		self.__debug('')
-		super(Details, self).__init__(parent, gui)
+		super(Details, self).__init__(parent, project_details_ui)
 
 		for k in ('root', 'online', 'movie'):
 			lineEdit     = getattr(self.gui, 'f_path_'+k)
@@ -27,18 +26,27 @@ class Details(JALLABALLA.Details):
 			if lineEdit is None:
 				raise ValueError('f_path_'+k)
 			makeDroppable(lineEdit)
+
 			openButton.clicked.connect(
-			    lambda x, w=lineEdit: self.cmd_startfile(w))
+			    lambda x, w=lineEdit, kk=k: self.cmd_startfile(w, parent=(kk=='movie')))
 			selectButton.clicked.connect(
 			    lambda x, w=lineEdit: self.cmd_select_folder(w))
 
+		self.gui.b_select_root.hide()
+		self.gui.b_select_online.hide()
+		self.gui.b_select_movie.hide()
 
-	def cmd_startfile(self, lineEdit):
+
+	def cmd_startfile(self, lineEdit, parent=False):
 		path = lineEdit.text()
+		if parent:
+			path = os.path.dirname(path)
 		if os.path.exists(path):
+			if path.startswith('//'):
+				path = path.replace('/','\\')
 			os.startfile(path)
 		else:
-			QtGui.QMessageBox.critical(self.gui.tabWidget_2, u'Error',
+			QtGui.QMessageBox.critical(self.gui.details_tabWidget, u'Error',
 		                           ('Could not find file/folder.'),
 			                       QtGui.QMessageBox.Ok)
 
@@ -75,14 +83,53 @@ class Details(JALLABALLA.Details):
 					name = '%s (%s)' % (name, year)
 				self.gui.title_label.setText(name)
 
+def demo():
+	import qshot.entities.project.page.ui.project_details_ui as ui
+	from qshot.qt.window import MainWindow
+
+	class Demo(MainWindow):
+		_app_id = ('x', 'y')
+		def __init__(self, parent=None):
+			super(Demo, self).__init__(parent)
+			self.resize(270, 1000)
+
+		def setupUi(self, parent):
+			widget = QtGui.QWidget()
+			self.setCentralWidget(widget)
+
+			gui = ui.Ui_Form()
+			gui.setupUi(widget)
+
+
+			def on_save(x):
+				import pprint
+				text.setHtml('<pre>%s</pre>'%pprint.pformat(x))
+
+			#gui.button_save.clicked.disconnect(gui.save)
+			gui.button_save.clicked.connect(on_save)
+
+
+	Demo.launch(dark=True)
+
+
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-
-	import qshot.entities.project.page.ui.project_page2_ui as ui
-	hidden_widget = QtGui.QWidget(None)
-	project_gui = ui.Ui_Form()
-	project_gui.setupUi(hidden_widget)
-
-	gui = Details(None, project_gui)
-	hidden_widget.show()
-	app.exec_()
+	demo()
+##	app = QtGui.QApplication([])
+##
+##	import qshot.entities.project.page.ui.project_page2_ui as ui
+##	hidden_widget = QtGui.QWidget(None)
+##	project_gui = ui.Ui_Form()
+##	project_gui.setupUi(hidden_widget)
+##	#project_gui.tabWidget.hide()
+##
+##	gui = Details(hidden_widget, project_gui)
+##
+##	lay = QtGui.QVBoxLayout()
+##	project_gui.view_parent.setLayout(lay)
+##	text = QtGui.QTextBrowser()
+##	lay.addWidget(text)
+##
+##
+##
+##	hidden_widget.show()
+##	app.exec_()

@@ -3,15 +3,16 @@ VERSION = '1.5.3'
 import os
 import pymel.all as p
 import commands as qcm
+import qshot.qt.icons as qicons
 
-import apps.maya.core.refresh_modules as rfr
+import apps.maya.debug.refresh_modules as rfr
 reload(qcm)
 
 
 def refresh():
 	pass
 
-import qshot.qt.icons as qicons
+BALLS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/%s.png'
 
 def qPlayList(junior=True):
 	if not p.mel.exists('qPlaylistWindow'):

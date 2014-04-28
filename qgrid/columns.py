@@ -22,7 +22,6 @@ class Column(DictMixin):
 	    'singleClick': False,
 	    'grouping': True,
 	    'align': 'left',
-	    #'groupText_getter': None,
 	    'html': False,
 	    'wordwrap': False,
 	    'image_ratio': None,
@@ -31,8 +30,11 @@ class Column(DictMixin):
 	    #'headerImage': None, # todo: clean up headerImage, headerIcon
 	    'headerIcon': None,
 	    'isGroupingRow': False,
+	    'showTooltip': False,
+	    'cellContextMenu': None,
 
-	    'cellContextMenu': None
+	    # let's get everything in here at some point
+	    'showMenuOnDoubleClick': False
 	}
 	_defaults = {}
 

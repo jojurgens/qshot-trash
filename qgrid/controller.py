@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
 import qshot.config as qshotConfig
+import qshot.qgrid.config as QGRID_CONFIG2
 import view as _view
 import view_manager
 import model as _model
@@ -15,11 +16,16 @@ import qshot.loggers
 
 HEADER_STATE = False
 
-class Controller(object):
+class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
 	__debug   = qshot.loggers.register_logger(__logname).debug
+	__warn   = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-	__error   = qshot.loggers.register_logger(__logname+'.signals').debug
+	__error   = qshot.loggers.register_logger(__logname).error
+
+	signal_dataLoaded = QtCore.pyqtSignal(list)
+	signal_doubleClick = QtCore.pyqtSignal(object, object)
+	signal_selectionChanged = QtCore.pyqtSignal(object, list)
 
 	def __init__(self,
 	             parent=None,
@@ -27,17 +33,24 @@ class Controller(object):
 	             data = None,
 		         columnConfig = None,
 	             globalGridConfig = None,
-		         sortBy = '',
-		         groupBy = '',
+	             config_page = None,
 	             decoration = 'delegates:grid:colors', # decrepated, i think
 	             name='',
-	             app_id=None,
-	             **kwargs):
+	             app_id = None,
+
+	             # view arguments
+		         sortBy = '',
+		         groupBy = '',
+	             initialView = '',
+	             thumbnailRatio = 1,
+	             junior = False,
+	             acceptDrops = False,
+	             **swallow):
+		super(Controller, self).__init__(parent)
+
 		self.DIE = False
 		tm = time.time()
 		'''Instance the model. Pass data and grouping key(s). Data is stored in ``TreeView._data``.'''
-		if 'window' in kwargs:
-			self.__error('window argument is decrepated')
 		if not app_id:
 			raise ValueError('app_id')
 		if not name:
@@ -46,11 +59,20 @@ class Controller(object):
 		self._app_id = app_id
 		self._name = name
 		self.globalGridConfig = globalGridConfig# or {'showGridLines': True}
+		self.config_page = config_page or {}
 		self.settings = self.getSettings()
+		self.settings.update({
+		    'enableDrag': self.config_page.get('grid_enableDrag',False),
+		    'enableDrop': self.config_page.get('grid_enableDrop',False)
+		})
+
 
 		self.args = {
 		    'sortBy': sortBy,
-		    'groupBy': groupBy
+		    'groupBy': groupBy,
+		    'initialView': initialView,
+		    'thumbnailRatio': thumbnailRatio,
+		    'junior': junior
 		}
 
 		self.__debug('')
@@ -93,28 +115,36 @@ class Controller(object):
 		# set columns
 		if self.DIE:
 			return
-		self._initColumns(columnConfig, kwargs)
+		self._initColumns(columnConfig)
 
 		# set data:
 		if self.DIE:
 			return
-		self.DATA = self.setData(data, **kwargs)
+		self.DATA = self.setData(data)
 
 		# set model
 		if self.DIE:
 			return
-		self.MODEL = self._initModel(**kwargs)
+		self.MODEL = self._initModel()
+
+		#self.signal_dataLoaded.emit(data or [])
+		self.signal_dataLoaded.emit([])
 
 		# ----------------------------------------------------------------------
 		# create views
 
 		if self.DIE:
 			return
-		self._init_views(parent, kwargs)
+		self._init_views(parent)
 
 		self.gridView = self.views.gridView
 		self.boxView = self.views.boxView
 		self.cardView = None
+
+		if QGRID_CONFIG2.fancy_tooltip:
+			import qshot.qgrid._dependencies.areatips as areatips
+			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
+			self.MODEL.VIEW = self.gridView
 
 		#self.gridView.controller = self # view shouldn't know about controller
 		#self.COLUMNS = self.MODEL.COLUMNS
@@ -123,7 +153,7 @@ class Controller(object):
 		# Todo: move to Columns?
 		self.settingsApply()
 
-		print 'Initialized view controller in %s seconds' % round(time.time()-tm, 3)
+		self.__warn('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
 	def VIEWS(self):
 		return self.viewManager
@@ -134,24 +164,8 @@ class Controller(object):
 	def VIEW(self):
 		return self.gridView
 
-##	def model(self):
-##		return self.MODEL
-##	def data(self):
-##		return self.DATA
-##	def columns(self):
-##		return self.COLUMNS
-##
-##	gui.viewController
-##	gui.views = controller
-##	gui.gridView
-##	gui.th
-##
-##	gui.views.gridView
-##	gui.views.boxView
-##	gui.view.
 
-
-	def _initColumns(self, columnConfig, kwargs):
+	def _initColumns(self, columnConfig):
 		if not columnConfig:
 			raise ValueError('columnConfig')
 
@@ -166,7 +180,8 @@ class Controller(object):
 		                                        self.settings.get('columnOrder'))
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
-	def _initModel(self, sortBy='', groupBy='', **kwargs):
+
+	def _initModel(self, sortBy='', groupBy=''):
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
 
@@ -179,40 +194,61 @@ class Controller(object):
 		)
 		return model
 
-	def refreshModel(self, **kwargs):
+
+	def refreshModel(self):
 		groupBy = self.MODEL.modelGroupBy
-		model = self._initModel(
-		    #groupBy = self.MODEL.modelGroupBy,
-		    sortConfig = self.getSort(),
-		    **kwargs)
+		model = self._initModel()
 		self.MODEL = model
+
+		if QGRID_CONFIG2.fancy_tooltip:
+			import qshot.qgrid._dependencies.areatips as areatips
+			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
+			self.MODEL.VIEW = self.gridView
+
 		return model
 
 
-	def _init_views(self, parent, kwargs):
+	def _init_views(self, parent):
 		if not QtCore.PYSIDE:
 			rowHeight = self._qsettings().value('rowHeight',
 			                                    self.config['rowHeight'])#.toInt()[0] PYSIDE
 		else:
 			rowHeight = 50
 
-		self.viewManager = view_manager.ViewManager(
-		                            parent = parent,
-		                            classes = self._classes,
-		                            controller = self,
-		                            model = self.MODEL,
-		                            gridConfig = self.settings,
-		                            globalGridConfig = self.globalGridConfig,
-		                            decoration = self.config['decoration'],
-		                            sortBy = self.getSort(),
-		                            groupBy = self.getGrouping(),
-		                            showAll = False,
-		                            showWhich = self.settings.get('currentView'),
-		                            **kwargs)
+		whichView = self.settings.get('currentView', self.args['initialView'])
+		args = dict(
+		    parent = parent,
+		    classes = self._classes,
+		    controller = self,
+		    model = self.MODEL,
+		    globalGridConfig = self.globalGridConfig,
+		    sortBy = self.getSort(),
+		    groupBy = self.getGrouping(),
+
+		    thumbnailRatio = self.args['thumbnailRatio'],
+		    initialView = self.args['initialView'],
+
+		    gridConfig = self.settings, # merge
+		    decoration = self.config['decoration'], # decr
+		)
+		self.viewManager = view_manager.ViewManager(**args)
+
+		# Set up signals that are emitted by all views, the caught and emitted
+		# once by the controller
+		for view in self.viewManager.views():
+			view.selectionChanged2.connect(
+			    lambda selection: self.signal_selectionChanged.emit(view, selection))
+
 
 		#showWhich = self.settings.get('currentView')
 		self.__signal('connect view.restoreDefaults > Controller.restoreDefaults')
-		self.views.gridView.restoreDefaults.connect(self.settingsRestore)
+
+		vm = self.viewManager
+		vm.gridView.restoreDefaults.connect(self.settingsRestore)
+		vm.gridView.doubleClicked.connect(
+		    lambda x: self.signal_doubleClick.emit(vm.gridView, x))
+		vm.boxView.doubleClicked.connect(
+		    lambda x: self.signal_doubleClick.emit(vm.boxView, x))
 		self.mainLayout = self.views.mainLayout
 
 
@@ -221,11 +257,16 @@ class Controller(object):
 		self.views.onSelectionChanged(which, indexes)
 		self.MODEL.layoutChanged.emit()
 
+##	def _on_double_clicked(self, index):
+##		self.signal_doubleClick.emit(index.internalPointer().rowSourceData())
+
 
 	def setData(self, data, inject=False, **kwargs):
 		self.__debug('')
-		if not data and hasattr(self, 'DATA'):
-			data = self.DATA
+##		if not data and hasattr(self, 'DATA'):
+##			return #
+##		if not data and hasattr(self, 'DATA'):
+##			data = self.DATA
 
 		if inject:
 			new_rows = []
@@ -243,7 +284,9 @@ class Controller(object):
 			if isinstance(data, data_class):
 				raise TypeError('9393: already data instance')
 			#	# init data class
-			self.DATA = data_class(data, columns = self.COLUMNS)
+			#if not data
+			self.DATA = data_class(data, columns = self.COLUMNS,
+			                       requestRefreshCallback=self.onCellRequestRefresh)
 ##			#			           decoration = self.config['decoration'], **kwargs)
 ##		else:
 ##			self.DATA = data
@@ -251,6 +294,8 @@ class Controller(object):
 		#self._dataCurrent = self.DATA
 		return self.DATA
 
+	def onCellRequestRefresh(self, *x):
+		self.MODEL.layoutChanged.emit()
 
 	def updateView(self, data=None, emit_layout_changed=True, inject=False, **kwargs):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
@@ -268,6 +313,8 @@ class Controller(object):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
+		#self.signal_dataLoaded.emit(data or [])
+		self.signal_dataLoaded.emit([])
 
 ##		if modelGroupBy:
 ##			self.__debug(('model previously grouped; call '
@@ -339,18 +386,30 @@ class Controller(object):
 
 
 
+	def setViewLayout(self, x):
+		self.__debug(x)
+		self.views.setLayout(x)
+		self.MODEL.layoutChanged.emit()
+
 
 	def setupViewButtons(self, parent,
 	               button_grid = None,
 	               button_thumbnails = None,
+	               button_cards = None,
 	               button_visibility = None,
 	               button_grouping = None,
-	               thumbSlider = None):
+	               thumbSlider = None,
+	               cardSlider=None):
+		self.__debug('')
 
 		if button_grid:
-			button_grid.clicked.connect(lambda: self.views.setLayout('kuk_gridView'))
+			button_grid.clicked.connect(lambda: self.setViewLayout('gridView'))
+
 		if button_thumbnails:
-			button_thumbnails.clicked.connect(lambda: self.views.setLayout('kuk_boxView'))
+			button_thumbnails.clicked.connect(lambda: self.setViewLayout('boxView'))
+
+		if button_cards:
+			button_cards.clicked.connect(lambda: self.setViewLayout('cardView'))
 
 		if button_visibility:
 			menu = menus.ColumnsMenu(parent, self.COLUMNS)
@@ -372,7 +431,7 @@ class Controller(object):
 			button_grouping.setMenu(menu)
 
 		if thumbSlider:
-			if self.views.currentViewType != 'kuk_boxView':
+			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
 			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
 
@@ -397,7 +456,7 @@ class Controller(object):
 		settings['columnsVisible'] = settings.get('columnsVisible', [])
 		settings['columnsWidth'] = settings.get('columnsWidth', {})
 
-		print 'Read settings in %s seconds' % round(time.time()-tm, 3)
+		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
 
@@ -438,6 +497,7 @@ class Controller(object):
 			qsettings.setValue('columnsVisible', [c['name'] for c in self.COLUMNS.getVisible()])
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
+			qsettings.setValue('group',          self.MODEL.modelGroupBy)
 			#'sortTasks': self.MODEL.modelSortTaskBy,
 			#'group': self.MODEL.modelGroupBy
 			#}
@@ -464,12 +524,12 @@ class Controller(object):
 	def getSort(self):
 		if hasattr(self, 'MODEL'):
 			return self.MODEL.modelSortConfig
-		if self.args['sortBy']:
+		if self.settings.get('sort'):
+			return self.settings['sort']
+		elif self.args['sortBy']:
 			return {'name': self.args['sortBy'],
 			        'num': self.COLUMNS.get(self.args['sortBy']),
 			        'direction':Qt.AscendingOrder}
-		elif self.settings.get('sort'):
-			return self.settings['sort']
 		else:
 			for sortKey in ('code', 'name', 'Name'):
 				if sortKey in self.COLUMNS.getColumnNames():
@@ -484,9 +544,10 @@ class Controller(object):
 
 
 	def getGrouping(self):
-		return ''
-		if self.args['groupBy']:
-			return self.args['groupBy']
-		elif self.settings['group']:
-			return self.settings['group']
+		if hasattr(self, 'MODEL'):
+			return self.MODEL.modelGroupBy
+		return self.settings.get('group', self.args.get('groupBy'))
+
+	def getSourceData(self):
+		return self.DATA.sourceData
 

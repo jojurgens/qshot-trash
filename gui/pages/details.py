@@ -6,10 +6,13 @@ from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.loggers
 import qshot.sql.model as m
-import qshot.gui.datatypes.thumbnail2 as thumbnail2
+import qshot.gui.thumbnail as thumbnail
+
+import qshot.gui.datatypes.thumbnail as thumbnail2
 import qshot.gui.pages.details_scratch as scratch
 _LOGNAME = 'qshot.entities.project.page.project_details'
 
+RELOAD = True
 
 # ------------------------------------------------------------------------------
 
@@ -60,29 +63,30 @@ def _QCombo_showPopup(self, *x):
 	self.setStyleSheet('')
 	QtGui.QComboBox.showPopup(self)
 
-
-
-
-
 # ------------------------------------------------------------------------------
 
 
-class Details(QtCore.QObject):
-	type = 'Project'
+class Details(QtGui.QWidget):
+	page_type = None
 	_scratch = scratch
-	detailpage_saved_new = QtCore.pyqtSignal(list)
-	detailpage_saved_updates = QtCore.pyqtSignal(list)
-	show_info_popup = QtCore.pyqtSignal(list)
+	_thumbnail_format = 'width'
+	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
+	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
+	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
+	_sig_hide_info_popup = QtCore.pyqtSignal()
 
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
 
-	def __init__(self, parent, gui):
+	def __init__(self, parent, ui=None):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 
-		self.gui = gui
+		if ui:
+			self.gui = self.setupGui(ui)
+
+		#self.gui = gui
 		self.dirty = False
 		self.initial_values = {}
 		self.multi_selected = False
@@ -109,38 +113,78 @@ class Details(QtCore.QObject):
 		              if name.startswith('f_'))
 
 		for name, widget in fields.items():
-			if 'thumbnail' not in name:
-				if isinstance(widget, QtGui.QComboBox):
-					widget.currentIndexChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
-				if isinstance(widget, QtGui.QLineEdit):
-					widget.textChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
-				if isinstance(widget, QtGui.QDateEdit):
-					widget.dateChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
-				if isinstance(widget, QtGui.QSpinBox):
-					widget.valueChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
+			if 'thumbnail' in name:
+				continue
+			if isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
+			elif isinstance(widget, QtGui.QLineEdit):
+				widget.textChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
+			elif isinstance(widget, QtGui.QPlainTextEdit):
+				widget.textChanged.connect(lambda w=widget: self.set_dirty(True, w))
+			elif isinstance(widget, QtGui.QDateEdit):
+				widget.dateChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
+			elif isinstance(widget, QtGui.QSpinBox):
+				widget.valueChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
+			elif isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(lambda x, w=widget: self.set_dirty(True, w))
+			else:
+				raise TypeError('unsupported widget type: '+widget)
 
-		self.gui.button_save.clicked.connect(lambda: self.save())
-		self.gui.button_revert.clicked.connect(lambda: self.restore())
-		self.gui.button_new.clicked.connect(lambda: self.clear())
+		self.gui.button_save.clicked.connect(self.save)
+		self.gui.button_revert.clicked.connect(self.restore)
+		self.gui.button_new.clicked.connect(self.clear)
+		self.gui.button_duplicate.clicked.connect(self.duplicate)
 
-		self.gui.thumbnail_placeholder.hide()
-		self.thumbnail = Thumbnail(None, self.type)
+		if hasattr(self.gui, 'thumbnail_placeholder'):
+			self.gui.thumbnail_placeholder.hide()
+		self.thumbnail = Thumbnail(None, self.page_type)
 		self.thumbnail.received_drop.connect(
-	        self._on_received_thumbnail)
-		self.thumbnail.setMaximumSize(290, 166)
+		    self._on_received_thumbnail)
+		#self.thumbnail.setMaximumSize(290, 166)
 
-		self.setup_thumbnail_menu()
+		self._setup_thumbnail_menu()
 
 		self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
 
+		if hasattr(self.gui, 'details_tabWidget'):
+			action = QtGui.QAction(self.gui.details_tabWidget)
+			action.setShortcut('Ctrl+S')
+			action.triggered.connect(self.save)
+			self.gui.details_tabWidget.addAction(action)
 
-		#('Ctrl+S',     self.sidebar.save, 'Save Changes (Solan shots only)'),
-		action = QtGui.QAction(self.gui.tabWidget)
-		action.setShortcut('Ctrl+S')
-		action.triggered.connect(self.save)
-		self.gui.tabWidget.addAction(action)
+		self._connect_slots_to_parents()
 
-	def setup_thumbnail_menu(self):
+
+	def setupGui(self, ui):
+		gui = ui.Ui_Form()
+		gui.setupUi(self)
+		return gui
+
+
+	def _connect_slots_to_parents(self):
+		# walk all the way up to daddy
+		def daddy_signal(widget, name):
+			parent = self.parent()
+			for i in range(10):
+				if hasattr(parent, name):
+					return getattr(parent, name)
+				parent = parent.parent()
+			raise Exception('Still looking for daddy')
+
+		receiver1 = daddy_signal(self.parent(), '_sig_recv_detailpage_save_new')
+		self._sig_detailpage_save_new.connect(lambda x: receiver1.emit(x))
+
+		receiver2 = daddy_signal(self.parent(), '_sig_recv_detailpage_updated')
+		self._sig_detailpage_save_updates.connect(lambda x: receiver2.emit(x))
+
+		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
+		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
+
+		receiver4 = daddy_signal(self.parent(), '_sig_rcv_hide_info_popup')
+		self._sig_hide_info_popup.connect(lambda: receiver4.emit())
+
+
+	def _setup_thumbnail_menu(self):
 		self.thumbnail_menu = QtGui.QMenu()
 
 		def view_image():
@@ -150,8 +194,8 @@ class Details(QtCore.QObject):
 		def fit_image(what):
 			source = self.current_entity['path_thumbnail_source']
 			target = self.current_entity['path_thumbnail'].split('|')[0]
-			reload(scratch)
-			scratch.convert_thumbnail(self, source, target % 320, fit=what)
+			if RELOAD: reload(scratch)
+			thumbnail.convert_thumbnail(self, source, target % 320, fit=what)
 			self.thumbnail.setImage(target % 320)
 
 		def locate_source():
@@ -162,8 +206,8 @@ class Details(QtCore.QObject):
 			data = self.current_entity
 			self.gui.f_path_thumbnail_source.setText('')
 			self.gui.f_path_thumbnail.setText('')
-			scratch.save_thumbnail(self, self.type, self.current_entity['id'], None)
-			self.set_thumbnail(self.initial_values)
+			thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)
+			self._set_thumbnail(self.initial_values)
 
 		qth.makeAction(self.thumbnail_menu, 'View image...', view_image)
 		qth.makeAction(self.thumbnail_menu, 'Locate original', locate_source)
@@ -187,7 +231,7 @@ class Details(QtCore.QObject):
 
 
 	def _on_received_thumbnail(self, path):
-		reload(scratch)
+		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
 			QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
@@ -195,27 +239,82 @@ class Details(QtCore.QObject):
 	                               QtGui.QMessageBox.Ok)
 			return
 
-		thumb = scratch.save_thumbnail(self, self.type, data['id'], path)
+		thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)
 		if not thumb:
 			return
+
+		self.thumbnail.setImage(thumb.split('|')[0]%320)
 		self.gui.f_path_thumbnail_source.setText(path)
 		self.gui.f_path_thumbnail.setText(thumb)
 		self.initial_values[0]['path_thumbnail'] = thumb
 		self.initial_values[0]['path_thumbnail_source'] = path
 
 
+	def duplicate(self):
+		if not self.gui.f_id.text():
+			QtGui.QMessageBox.critical(self.gui.tabWidget,
+			        'No can\'t do',
+			        "Nothing selected, or current %s hasn\'t been saved yet" % self.page_type.lower(),
+			        QtGui.QMessageBox.Yes)
+			return
+		self.gui.button_duplicate.setDisabled(True)
+		self.gui.f_id.setText('')
+		if self.page_type=='Project':
+			self.gui.f_project_id.setValue(-1)
+			self.gui.f_path_movie.setText('')
+			self.gui.f_name.setText(self.gui.f_name.text()+' (copy)')
+		elif self.page_type=='Asset':
+			1
+		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
+		self.gui.f_path_thumbnail.setText('')
+		self.gui.f_path_thumbnail_source.setText('')
+		self.save()
+		self.gui.button_duplicate.setEnabled(True)
+
+
 	def save(self, values=None):
 		self.__debug('')
 		values = values or self.get_values()
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		changes = scratch.save(self, values)
 		if changes:
-			self.detailpage_saved_updates.emit(changes)
+			self._sig_detailpage_save_updates.emit(changes)
 		self.set_dirty(False, 'save')
 
+
+	def _before_save(self, values):
+		return values
+
+
+	def _before_save_new(self, ENTITY):
+		return ENTITY
+
+
+	def _after_save(self, values, changed):
+		return changed
+
+
+	def _after_save_new(self, entities):
+		e = entities[0]
+		e._set_id() # todo: do this in post insert event
+		result_text = [(u'Saved new item: <b>%s</b>' % e)]
+
+		for k, v in e.extract().items():
+			if k == 'ID':
+				continue
+			if v is None:
+				continue
+			result_text.append('<i>%s</i> = %s' % (k,v))
+		self._sig_show_info_popup.emit(result_text, 6000)
+		self._sig_detailpage_save_new.emit([e.extract() for e in entities])
+
+
 	def restore(self):
-		self.set_values(self.initial_values)
+		self.setting_initial_values = True
+		self.set_values(self.initial_values, check_for_unsaved_changes=False)
+		self.setting_initial_values = False
 		self.set_dirty(False, 'restore')
+
 
 	def check_for_unsaved_changes(self):
 		self.__debug('dirty: %s'%self.dirty)
@@ -224,21 +323,22 @@ class Details(QtCore.QObject):
 			message = ('You have made changes to the previously selected item(s).\n'
 				       'Do you want to save them first?')
 			#self.__debug(message)
-			reply = QtGui.QMessageBox.question(self.gui.tabWidget,
+			reply = QtGui.QMessageBox.question(self.parent(),
 				                    'Unsaved changes', message,
 				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 				                    QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.Yes:
 				self.save()
 
+
 	def clear(self):
 		self.check_for_unsaved_changes()
 
 		self.setting_initial_values = True # cancels set_dirty() while setting values
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.clear(self)
 		self.set_dirty(False, 'clear')
-		self.set_thumbnail(None)
+		self._set_thumbnail(None)
 		self.gui.button_revert.setEnabled(False)
 		self.setting_initial_values = False
 
@@ -249,43 +349,60 @@ class Details(QtCore.QObject):
 		self.__debug('set_dirty %s %s' % (dirty, caller))
 		self.dirty = dirty
 		self.gui.button_save.setEnabled(dirty)
+		if dirty:
+			self._sig_hide_info_popup.emit()
 		if self.initial_values:
 			self.gui.button_revert.setEnabled(dirty)
 		else:
 			self.gui.button_revert.setEnabled(False)
 
 
-	def set_values(self, rows):
+	def set_values(self, rows, check_for_unsaved_changes=True):
 		self.__debug('')
-		self.check_for_unsaved_changes()
+		if check_for_unsaved_changes:
+			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'set_values')
+		self._sig_hide_info_popup.emit()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
-		reload(scratch)
+		if RELOAD: reload(scratch)
 
 		scratch.set_values(self, rows)
-		self.set_thumbnail(rows)
+		self._set_thumbnail(rows)
 
 		self.setting_initial_values = False
 
-	def set_thumbnail(self, rows):
-		if not rows or len(rows) != 1:
-			thumb = thumbnail2.thumbnail_path('',None, placeholder='gray')
-		elif rows[0]['path_thumbnail']:
-			path, sizes  = rows[0]['path_thumbnail'].split('|')
-			thumb = path % 320
-		else:
-			thumbdir, image, sizes = thumbnail2.thumbnail_path('',None, placeholder='drop_image')
-			thumb = thumbdir + image % sizes[0]
-		self.thumbnail.setImage(thumb)
+
+	def set_title(self, rows):
+		if hasattr(self.gui,'title_label'):
+			if self.multi_selected:
+				self.gui.title_label.setText('%i %ss selected' % (len(rows), self.page_type))
+			else:
+				self.gui.title_label.setText(rows[0].get('name', rows[0].get('code')))
+
+
+	def _set_thumbnail(self, rows):
+		try:
+			if not rows or len(rows) != 1:
+				thumb = thumbnail2.thumbnail_path('',None, placeholder='gray')
+			elif rows[0]['path_thumbnail']:
+				path, sizes  = rows[0]['path_thumbnail'].split('|')
+				thumb = path % 320
+			else:
+				thumbdir, image, sizes = thumbnail2.thumbnail_path('',None, placeholder='drop_image')
+				thumb = thumbdir + image % sizes[0]
+			self.thumbnail.setImage(thumb)
+		except:
+			print 'Details.set_thumbnail failed'
 
 
 	def get_values(self):
 		self.__debug('')
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		return scratch.get_values(self)
 
-	def set_title(self, rows):
+
+	def _set_title(self, rows):
 		if hasattr(self.gui,'title_label'):
 			if self.multi_selected:
 				self.gui.title_label.setText('%i Items selected'%len(rows))
@@ -296,7 +413,7 @@ class Details(QtCore.QObject):
 
 
 
-class Thumbnail(QtGui.QLabel):
+class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
 	def __init__(self, parent=None, entity_type=''):
 		super(Thumbnail, self).__init__(parent)
@@ -304,12 +421,24 @@ class Thumbnail(QtGui.QLabel):
 		self.id = -666
 		self.source_file = None
 
-		self.setMinimumHeight(163)
-		self.setMinimumWidth(290)
+		self.setMinimumWidth(292)
+		self.setMinimumHeight(165)
+		self.setMaximumHeight(292)
+		self.setMaximumWidth(165)
 		self.setAcceptDrops(True)
+		self.setIconSize(QtCore.QSize(290, 163))
 
 	def setImage(self, path):
-		self.setPixmap(QtGui.QPixmap(path))
+		#image = QtGui.QImage(QtGui.QPixmap(path))
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(path))
+		self.setIcon(icon1)
+		#self.logoButton.setFlat(True)
+
+
+
+		#super(Thumbnail, self).setImage(path)
+		#self.setPixmap(QtGui.QPixmap(path))
 		QtGui.QApplication.processEvents()
 		#self.setIconSize(290, 163)
 

@@ -8,6 +8,10 @@ from qshot.qt import QtCore, QtGui
 from darkscheme import DarkScheme, applyScheme
 
 MOVE_WINDOW = False
+DEFAULT_STYLE = 'Plastique'
+import qshot.config
+if qshot.config.SCHEME=='motif':
+	DEFAULT_STYLE = 'motif'
 
 '''
 todo:
@@ -789,7 +793,7 @@ class DarkScheme():
 		         spread = 1,
 		         highlight_orange = False,
 		         highlight_blue = True,
-	             style = 'Plastique',
+	             style = DEFAULT_STYLE,
 	             **kwargs):
 
 ##		if highlight_orange:
@@ -995,6 +999,23 @@ def _showWidget(widget=None, parent=None):
 		parent.show()
 
 
+def getMayaWindow():
+	# PySide
+	import pymel.all as p
+	import maya.OpenMayaUI as apiUI
+
+	if p.mel.getApplicationVersionAsFloat() >= 2014:
+		# pyside
+		import shiboken
+		ptr = apiUI.MQtUtil.mainWindow()
+		if ptr is not None:
+			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+	else:
+		# pyqt
+		import sip
+		mainWindow = apiUI.MQtUtil.mainWindow()
+		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+
 
 def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
            child=None, sysexit=True,  *args, **kwargs):
@@ -1009,16 +1030,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 
 	if 'maya' in sys.executable.lower():
-		def mayaWindow():
-			import maya.OpenMayaUI as mui
-			import sip
-			#global app
-			#global form
-			#global qApp
-			mainWindow = mui.MQtUtil.mainWindow()
-			return sip.wrapinstance(long(mainWindow), Qc.QObject)
-
-		parent = mayaWindow()
+		parent = getMayaWindow()
 		widget = class_(parent, *args, **kwargs)
 		widget.app = None
 		if show:
@@ -1043,7 +1055,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 		#else:
 
 		if dark or plastique:
-			app.setStyle('Plastique')
+			app.setStyle(DEFAULT_STYLE)
 
 		if dark:
 			widget.colorScheme = applyScheme(widget, dark, style='')

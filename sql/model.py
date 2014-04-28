@@ -1,27 +1,32 @@
-# @sx
-import os
+# -*- coding: utf-8-*-
+
+import os, time
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
+from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
 
 import qshot.sql.config as _config
 import qshot.sql.base as _base
+from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, ProjectLink_mixin
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 
 
 from qshot.entities.version.model import Version
 
-class Project(_base.EntityBase, _base.DeclarativeBase):
-	__tablename__ = 'Project'
+
+class Project(EntityBase, DeclarativeBase):
+	__tablename__ =  whore('Project')
 
 	agency      = sq.Column(sq.Unicode(256), nullable=True)
 	client      = sq.Column(sq.Unicode(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(32), nullable=True)
+	pitch       = sq.Column(sq.Boolean, nullable=True)
 	due         = sq.Column(sq.Date, nullable=True)
 	name        = sq.Column(sq.Unicode(256), nullable=True)
 	resolution  = sq.Column(sq.String(32), nullable=True)
@@ -32,26 +37,35 @@ class Project(_base.EntityBase, _base.DeclarativeBase):
 	year        = sq.Column(sq.Integer,    nullable=True)
 	technique   = sq.Column(sq.String(32), nullable=True)
 	project_type= sq.Column(sq.String(32), nullable=True)
+	pitch       = sq.Column(sq.Boolean, nullable=True)
 
 	crew_director = sq.Column(sq.Unicode(64), nullable=True)
 	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)
-	crew_production_manager = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))
+	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True)
+	#crew_production_manager = sq.deferred(sq.Column(sq.Unicode(64), nullable=True))
 
 	project_id     = sq.Column(sq.Integer)
-	timetracker_id = sq.deferred(sq.Column(sq.Integer))
+	timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
+	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
 
 	path_root      = sq.Column(sq.Unicode(256), nullable=True)
-	path_asset     = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
-	path_design    = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
-	path_footage   = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
 	path_movie     = sq.Column(sq.Unicode(256), nullable=True)
 	path_online    = sq.Column(sq.Unicode(256), nullable=True)
 	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
 	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
-	thumbnail_date = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
+	online_verified=sq.Column(sq.Boolean, nullable=True)
+	#thumbnail_date = sq.deferred(sq.Column(sq.Unicode(256), nullable=True))
 
 	tag_str        = sq.Column(sq.Unicode(512), nullable=True)
 
+##	def _set_id(self):
+##		self.ID = {'type': self.__tablename__, 'id': self.id}
+##		#{u'status': u'Done', u'code': u'solan', u'id': 213L, u'project_type': u'Feature Film', u'name': u'solan'}
+##
+##		if 'code' in self.columns():
+##			self.ID['code'] = self.code
+##		elif 'name' in self.columns():
+##			self.ID['name'] = self.name
 
 	def seconds_worked(self, *filters):
 		WorkEntry.query().filter(WorkEntry.project==self).filter(*filters).all()
@@ -71,13 +85,19 @@ class Project(_base.EntityBase, _base.DeclarativeBase):
 
 
 
-class User(_base.EntityBase, _base.DeclarativeBase):
-	__tablename__ = 'User'
+class User(EntityBase, DeclarativeBase):
+	__tablename__ =  whore('User')
 
-	firstname     = sq.Column(sq.Unicode(256), nullable=True)
-	lastname      = sq.Column(sq.Unicode(256), nullable=True)
+	#_lazy_load = ['tasks']
+
+	created_by_str = sq.Column(sq.String(64), nullable=True)
+	updated_by_str = sq.Column(sq.String(64), nullable=True)
+
+	firstname     = sq.Column(sq.String(64), nullable=True)
+	lastname      = sq.Column(sq.Unicode(64), nullable=True)
+	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
-	name          = sq.Column(sq.Unicode(256), nullable=True)
+	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, nullable=True)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
@@ -87,6 +107,8 @@ class User(_base.EntityBase, _base.DeclarativeBase):
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, nullable=True)
 	timetracker_id = sq.deferred(sq.Column(sq.Integer))
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 
 
 	@sq.orm.validates('firstname')
@@ -108,41 +130,112 @@ class User(_base.EntityBase, _base.DeclarativeBase):
 		return value
 
 
-	def extract(self, projects=True):
-		data = {}
-		for key in self.columns():
-			data[key] = getattr(self, key)
-		data['projects'] = [p.extract() for p in self.projects]
+##	def extract(self, projects=True):
+##		data = {}
+##		for key in self.columns():
+##			data[key] = getattr(self, key)
+##		data['projects'] = [p.extract(caller=self) for p in self.projects]
+##
+##		if data and 'id' not in data:
+##			# Data may be incomplete if in the middle of a save:
+##			# Gotta figure out this - it's completely fucked up
+##			raise Exception('incomplete data %s %s'%(self, id(self)))
+##			return self.extract(projects)
+##		return data
 
-		if data and 'id' not in data:
-			# Data may be incomplete if in the middle of a save:
-			# Gotta figure out this - it's completely fucked up
-			print 'incomplete data', self, id(self)
-			return self.extract(projects)
-		return data
 
-
-class Asset(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Asset'
+class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Asset')
 
 	type        = sq.Column(sq.Unicode(256), nullable=True)
 	subtype     = sq.Column(sq.Unicode(2000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
+	technique   = sq.Column(sq.String(32), nullable=True)
+
 	status      = sq.Column(sq.String(16), nullable=True)
+	tag_str     = sq.Column(sq.Unicode(512), nullable=True)
+	int_ext     = sq.Column(sq.Unicode(16), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+	parents     = sq.Column(sq.Unicode(64), nullable=True)
+	sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
 
-	#shots = sq.orm.relationship('Shot', backref='sequence')
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_ref       = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_master    = sq.Column(sq.Unicode(256), nullable=True) # defer
+	url            = sq.Column(sq.String(256), nullable=True) # defer
 
 
 
-class Sequence(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Sequence'
+
+class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  'Assetfile' # two caps! case sensitive pain
+	name           = sq.Column(sq.Unicode(256), nullable=True)
+	type           = sq.Column(sq.Unicode(256), nullable=True)
+	step           = sq.Column(sq.Unicode(16), nullable=True)
+	status         = sq.Column(sq.Unicode(16), nullable=True)
+	link_type    = sq.Column(sq.Unicode(32), nullable=True)
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True)
+	path           = sq.Column(sq.Unicode(256), nullable=True)
+	path_root      = sq.Column(sq.Unicode(256), nullable=True)
+	path_base      = sq.Column(sq.Unicode(256), nullable=True)
+	file_created   = sq.Column(sq.DateTime, nullable=True)
+	file_modified  = sq.Column(sq.DateTime, nullable=True)
+	file_size      = sq.Column(sq.Integer, nullable=True)
+	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
+
+
+# Version/Shot
+Asset.files = sq.orm.relationship(whore('Assetfile'),
+                                  back_populates = 'asset',
+                                  lazy=True)
+Assetfile.asset = sq.orm.relationship(whore('Asset'),
+                                      back_populates='files',
+                                      primaryjoin='Assetfile.asset_id==Asset.id',
+                                      lazy=False)
+Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+
+
+##Project.files = sq.orm.relationship(whore('Assetfile'),
+##                                  back_populates = 'asset',
+##                                  lazy=True)
+##Assetfile.asset = sq.orm.relationship(whore('Asset'),
+##                                      back_populates='files',
+##                                      primaryjoin='Assetfile.asset_id==Asset.id',
+##                                      lazy=False)
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+
+
+
+class Element(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Element')
+
+	type        = sq.Column(sq.Unicode(256), nullable=True)
+	filename   = sq.Column(sq.Unicode(256), nullable=True)
+	projectname = sq.Column(sq.Unicode(64), nullable=True)
+	status      = sq.Column(sq.String(16), nullable=True)
+	tag_str     = sq.Column(sq.Unicode(512), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+
+	#shots = sq.orm.project.id('Shot', backref='Sequence')
+
+
+
+class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Sequence')
 
 	title       = sq.Column(sq.Unicode(256), nullable=True)
-	description = sq.Column(sq.Unicode(2000), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
 	status      = sq.Column(sq.String(16), nullable=True)
 	location    = sq.Column(sq.String(64), nullable=True)
-	time_of_day = sq.Column(sq.Unicode(64), nullable=True)
+	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
+
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 
 
 ##	@sq.orm.validates('project')
@@ -151,27 +244,28 @@ class Sequence(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin)
 ##		return value
 
 
-class Scene(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Scene'
+class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Scene')
 
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	projectname = sq.Column(sq.String(64), nullable=True)
 	seqname = sq.Column(sq.String(64), nullable=True)
 
-##	@sq.orm.validates('project')
-##	def _validate_project(self, key, value):
-##		self.projectname = value and value.code or None
-##		return value
-##
-	@sq.orm.validates('sequence')
+	@sq.orm.validates('Project')
+	def _validate_sequence(self, key, value):
+		self.seqname = value and value.code or None
+		return value
+
+	@sq.orm.validates('Sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
 
 
+class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Shot')
 
-class Shot(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Shot'
+	#MOVIE_DATE  = sq.Column(sq.DateTime, nullable=True)
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -180,10 +274,10 @@ class Shot(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(8), nullable=True)
-	comments    = sq.Column(sq.Unicode(2000), nullable=True)
-	comments_cleanup = sq.Column(sq.Unicode(2000), nullable=True)
-	comments_editorial = sq.Column(sq.Unicode(2000), nullable=True)
-	time_of_day = sq.Column(sq.String(64), nullable=True)
+	#comments    = sq.Column(sq.Unicode(2000), nullable=True)
+	#comments_cleanup = sq.Column(sq.Unicode(2000), nullable=True)
+	#comments_editorial = sq.Column(sq.Unicode(2000), nullable=True)
+	#time_of_day = sq.Column(sq.String(64), nullable=True)
 
 	cut_duration = sq.Column(sq.Integer, nullable=True)
 	cut_in    = sq.Column(sq.Integer, nullable=True)
@@ -195,6 +289,12 @@ class Shot(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	aspect_ratio = sq.Column(sq.Float, nullable=True)
 	scale        = sq.Column(sq.Float, nullable=True)
 	published    = sq.Column(sq.String(128), nullable=True)
+
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	#rv_strings = sq.Column(sq.PickleType)
+	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
 
 
 	@sq.orm.validates('project')
@@ -233,57 +333,125 @@ class Shot(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		else:
 			self.cut_duration = None
 
-##def get_validators(someobject):
-##	from sqlalchemy.orm import object_mapper
-##	_validators = {}
-##	mapper = object_mapper(someobject)
-##	if mapper in _validators:
-##		return _validators[mapper]
-##	_validators[mapper] = v = []
-##	for prop in mapper.iterate_properties():
-##		if hasattr(prop, "columns"):
-##			col = prop.columns[0]
-##			if not col.nullable:
-##				v.append(notnull(prop.key))
-##			# ... ad nauesum, i.e.
-##			#  if <something else about the column>:
-##			#      v.append(<some other kind of validation function>)
-##	return v
-##
-##get_validators(Shot())
+##	def get_latest_version(self, step):
+##		import qshot.entities.version.version as version
+##		latest = version.latest_version(self.versions)
+##		if latest:
+##			latest.path_full = latest.pathXX()
+##		return latest
+
+##	@property
+##	def version_latest(self):
+##		import qshot.entities.version.version as version
+##		latest = version.latest_version(self.versions)
+##		if latest:
+##			latest.path_full = latest.pathXX()
+##		return latest
+
+	@property
+	def seconds(self):
+		if self.cut_duration not in (None, '') and self.project:
+			fps = self.project.fps
+			import qshot.lib.helpers as h
+			return h.sec2str(float(self.cut_duration) / 24, shortname=True, decimals=1)
+		return ''
+
+	def extract(self):
+		data = super(Shot, self).extract()
+##		if self.__dict__.get('versions'):
+##			data['version_latest'] = self.version_latest
+##			if data['version_latest'] is not None:
+##				data['version_latest'] = data['version_latest'].extract()
+##				data['version_latest']['path_full'] = self.version_latest.pathXX()
+		data['seconds'] = self.seconds
+		return data
 
 
-class Task(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Task'
+
+class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Note')
+
+	author         = sq.Column(sq.String(64), nullable=True)
+	written_by     = sq.Column(sq.String(10), nullable=True)
+	to             = sq.Column(sq.String(64), nullable=True)
+	cc             = sq.Column(sq.String(256), nullable=True)
+	status         = sq.Column(sq.String(16), nullable=True)
+	closed         = sq.Column(sq.Boolean, nullable=True)
+	type           = sq.Column(sq.String(16), nullable=True)
+	linked_entity_type = sq.Column(sq.String(16), nullable=True)
+	link_code      = sq.Column(sq.String(256), nullable=True)
+	step           = sq.Column(sq.String(16), nullable=True)
+	subject        = sq.Column(sq.String(256), nullable=True)
+	content        = sq.Column(sq.String(4444), nullable=True)
+	attachment     = sq.Column(sq.Text)
+
+
+class Reply(EntityBase, DeclarativeBase):
+	__tablename__ =  whore('Reply')
+
+	author         = sq.Column(sq.String(64), nullable=True)
+	written_by     = sq.Column(sq.String(10), nullable=True)
+	status         = sq.Column(sq.String(16), nullable=True)
+	content        = sq.Column(sq.String(4444), nullable=True)
+
+
+
+Note.replies = sq.orm.relationship(whore('Reply'),
+                                   back_populates = 'note',
+                                   lazy=False)
+Reply.note = sq.orm.relationship(whore('Note'),
+                                 back_populates='replies',
+                                 primaryjoin='Reply.note_id==Note.id',
+                                 lazy=False)
+Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
+
+
+
+class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Task')
 
 	step       = sq.Column(sq.String(32), nullable=True)
 	status     = sq.Column(sq.String(10), nullable=True)
 	# todo: is this really unicode
 	usernames  = sq.Column(sq.Unicode(128), nullable=True)
-	comment    = sq.Column(sq.Unicode(256), nullable=True)
+	comment    = sq.Column(sq.Unicode(2560), nullable=True)
 	comment_status = sq.Column(sq.String(16), nullable=True, default='open')
+	comment_metadata = sq.Column(sq.PickleType, nullable=True)
 	start_date = sq.Column(sq.Date, nullable=True)
 	due_date   = sq.Column(sq.Date, nullable=True)
 	duration   = sq.Column(sq.Integer, nullable=True)
 	meta       = sq.Column(sq.PickleType, nullable=True)
 	priority   = sq.Column(sq.Integer, nullable=True)
 	link_type  = sq.Column(sq.String(32))
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
-
-taskable_entity_classes = [Shot]
-
-Shot.tasks = sq.orm.relationship('Task', back_populates='shot', lazy='subquery')
-Task.shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-Task.shot = sq.orm.relationship('Shot', back_populates='tasks', lazy='subquery')
-
-
-class Tag(_base.EntityBase, _base.DeclarativeBase):
-	__tablename__ = 'Tag'
+class Tag(Base, DeclarativeBase):
+	__tablename__ =  whore('Tag')
 	code = sq.Column(sq.Unicode(256), nullable=True)
 
+##class Thumbnail(Base, DeclarativeBase):
+##	__tablename__ =  whore('Thumbnail')
+##
+##	code         = sq.Column(sq.Unicode(256), nullable=True)
+##	source       = sq.Column(sq.Unicode(256), nullable=True)
+##	ext          = sq.Column(sq.String(4), nullable=True)
+##	source_in    = sq.Column(sq.Integer, nullable=True)
+##	source_out   = sq.Column(sq.Integer, nullable=True)
+##
+##	thumbnail_path        = sq.Column(sq.Unicode(256), nullable=True)
+##	thumbnail_sourceframe = sq.Column(sq.Integer, nullable=True)
+##	_thumbnail_sizes      = sq.Column(sq.Integer, nullable=True)
+##
+##	filmstrip_path    = sq.Column(sq.Unicode(256), nullable=True)
+##	filmstrip_frames  = sq.Column(sq.Integer, nullable=True)
+##	_filmstrip_sizes  = sq.Column(sq.Integer, nullable=True)
+##	filmstrip_gapsize = sq.Column(sq.Integer, nullable=True)
+##
+##	step = sq.Column(sq.String(16), nullable=True)
 
-class Media(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = "Media"
+
+class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Media')
 
 	path_root  = sq.Column(sq.String(256))
 	path_base = sq.Column(sq.String(256))
@@ -311,23 +479,42 @@ class Media(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 
 # Shot > MattePaint > Media
-# Shot.tasks = sq.orm.relationship('Task', back_populates='shot', lazy='subquery')
-Shot.media = sq.orm.relationship('Media', back_populates='shot')# not subquery down
-Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-Media.shot = sq.orm.relationship('Shot', back_populates='media', lazy='subquery')# not subquery up???
-
-Version.media = sq.orm.relationship('Media', back_populates='version', cascade='delete')# not subquery down
-Media.version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
-Media.version = sq.orm.relationship('Version', back_populates='media', lazy='subquery')# not subquery up???
-
-Shot.versions = sq.orm.relationship('Version', back_populates='shot', lazy='subquery')
-Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-Version.shot = sq.orm.relationship('Shot', back_populates='versions', lazy='subquery')# not subquery up???
+# Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
 
 
+Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
 
-class Take(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = "Take"
+Version.media = sq.orm.relationship(whore('Media'),
+                                    back_populates='version',
+                                    lazy=_config.lazy_load['Version.media'],
+                                    cascade='delete')
+Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
+
+# Version/Shot
+Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
+Version.shot = sq.orm.relationship(whore('Shot'),
+                                   back_populates='versions',
+                                   lazy=_config.lazy_load['Version.shot'])
+Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+
+# Version/Sequence
+Sequence.versions = sq.orm.relationship(whore('Version'),
+                                        back_populates = 'sequence',
+                                        lazy =_config.lazy_load['Sequence.versions'])
+Version.sequence = sq.orm.relationship(whore('Sequence'),
+                                       back_populates='versions',
+                                        lazy =_config.lazy_load['Version.sequence'])
+Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+
+# ALTER TABLE `qshot3`.`version` ADD COLUMN `sequence_id` INT(11) NULL AFTER `path_thumbnail_source`;
+# ALTER TABLE `qshot3`.`version` ADD CONSTRAINT `fk_sequence` FOREIGN KEY (`sequence_id`) REFERENCES `qshot3`.`sequence`(`id`);
+
+
+class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Take')
 
 	askim_id = sq.Column(sq.Integer)
 	code     = sq.Column(sq.String(64)) # name
@@ -355,9 +542,11 @@ class Take(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	omit     = sq.Column(sq.Integer)
 	notes    = sq.Column(sq.Unicode(2048))
 	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
+	path_thumbnail = sq.Column(sq.String(256))
+	path_thumbnail_source = sq.Column(sq.String(256))
 
 	# one to one: Take - TakeImseq
-	imseq = sq.orm.relationship("TakeImseq", uselist=False, backref="Take", lazy='subquery')
+	#imseq = sq.orm.relationship(whore('TakeImseq'), uselist=False, backref="Take", lazy='subquery')
 
 	@classmethod
 	def find(cls, *args, **kwargs):
@@ -365,158 +554,242 @@ class Take(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		return find.find_takes(*args, **kwargs)
 
 
-class TakeImseq(_base.DeclarativeBase):
-	__tablename__ = "TakeImseq"
-
-	id  = sq.Column(sq.Integer, primary_key = True)
-	code         = sq.Column(sq.String(256))
-	takename     = sq.Column(sq.String(64))
-	status       = sq.Column(sq.String(16))
-	framecount   = sq.Column(sq.Integer)
-	start        = sq.Column(sq.Integer)
-	end          = sq.Column(sq.Integer)
-	location     = sq.Column(sq.String(64))
-	missing_frames = sq.Column(sq.String(2048))
-	missing_frames_count = sq.Column(sq.Integer)
-	modified     = sq.Column(sq.DateTime)
-	updated      = sq.Column(sq.DateTime)
-	path         = sq.Column(sq.String(256))
-	take_num     = sq.Column(sq.Integer)
-	layer        = sq.Column(sq.String(16))
-	version      = sq.Column(sq.String(16))
-	custom       = sq.Column(sq.String(8))
-
-	# one to one: Take - TakeImseq
-	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
-
-	@property
-	def code(self):
-		return self.path
-
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-class WorkDay(_base.EntityBase, _base.DeclarativeBase):
-	__tablename__ = 'WorkDay'
-
-	date     = sq.Column(sq.Date, nullable=False)
-	username = sq.Column(sq.Unicode(64), nullable=True)
-
-	def __init__(self, date=None, user=None, **kwargs):
-		kwargs['code'] = '%s/%s' % (user.code, date)
-		super(WorkDay, self).__init__(date=date, user=user, **kwargs)
-
-
-
-class WorkEntry(_base.EntityBase, _base.DeclarativeBase):
-	__tablename__ = 'WorkEntry'
-
-	date         = sq.Column(sq.Date, nullable=True)
-	projectname  = sq.Column(sq.Unicode(64), nullable=True)
-	client       = sq.Column(sq.Unicode(64), nullable=True)
-	taskname     = sq.Column(sq.Unicode(64), nullable=True)
-	seconds      = sq.Column(sq.Integer)
-	seconds_without_timer = sq.Column(sq.Integer)
-	harvest_id   = sq.Column(sq.Integer)
-	username     = sq.Column(sq.Unicode(64), nullable=True)
-	timetracker_id = sq.Column(sq.Integer)
-
-	def __init__(self, date=None, project=None, user=None, **kwargs):
-		projectname = kwargs.pop('projectname', None) \
-		    or (project and project.code or '')
-		username = kwargs.pop('username', None) \
-		    or (user and user.code or '')
-		code = '%s/%s/%s' % (projectname, username, date)
-		super(WorkEntry, self).__init__(code=code,
-		                               date=date,
-		                               project=project,
-		                               projectname=projectname,
-		                               user=user,
-		                               username=username,
-		                               **kwargs)
-
-
-WorkDay.work = sq.orm.relationship('WorkEntry', back_populates='day', lazy='subquery')
-WorkEntry.day_id = sq.Column(sq.Integer, sq.ForeignKey('WorkDay.id'))
-WorkEntry.day    = sq.orm.relationship('WorkDay',
-                                  #primaryjoin='WorkEntry.user_id==User.id',
-                                  back_populates='work',
-                                  lazy='subquery')
-
-# ------------------------------------
-
-# WorkEntry < > Project
-# Note: Project only relates to WorkEntry, not WorkDay, since you may work on
-# several projects in one day
-
-
-Project.work = sq.orm.relationship('WorkEntry',
-                                  primaryjoin='WorkEntry.project_id==Project.id',
-                                  back_populates='project')
-
-WorkEntry.project_id = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
-WorkEntry.project    = sq.orm.relationship('Project',
-                                  primaryjoin='WorkEntry.project_id==Project.id',
-                                  back_populates='work',
-                                  lazy='subquery')
-
-# ------------------------------------# user relations
-
-# WorkEntry < > User
-User.work = sq.orm.relationship('WorkEntry',
-                                primaryjoin='WorkEntry.user_id==User.id',
-                                back_populates='user')
-
-WorkEntry.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
-WorkEntry.user    = sq.orm.relationship('User',
-                                        primaryjoin='WorkEntry.user_id==User.id',
-                                        back_populates='work',
-                                        lazy='subquery')
-
-# WorkDay < > User
-User.workdays = sq.orm.relationship('WorkDay',
-                                    primaryjoin='WorkDay.user_id==User.id',
-                                    back_populates='user')
-WorkDay.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
-WorkDay.user    = sq.orm.relationship('User',
-                                      primaryjoin='WorkDay.user_id==User.id',
-                                      back_populates='workdays',
-                                      lazy='subquery')
+##class TakeImseq(_base.DeclarativeBase):
+##	__tablename__ =  whore('TakeImseq')
+##
+##	id  = sq.Column(sq.Integer, primary_key = True)
+##	code         = sq.Column(sq.String(256))
+##	takename     = sq.Column(sq.String(64))
+##	status       = sq.Column(sq.String(16))
+##	framecount   = sq.Column(sq.Integer)
+##	start        = sq.Column(sq.Integer)
+##	end          = sq.Column(sq.Integer)
+##	location     = sq.Column(sq.String(64))
+##	missing_frames = sq.Column(sq.String(2048))
+##	missing_frames_count = sq.Column(sq.Integer)
+##	modified     = sq.Column(sq.DateTime)
+##	updated      = sq.Column(sq.DateTime)
+##	path         = sq.Column(sq.String(256))
+##	take_num     = sq.Column(sq.Integer)
+##	layer        = sq.Column(sq.String(16))
+##	version      = sq.Column(sq.String(16))
+##	custom       = sq.Column(sq.String(8))
+##
+##	# one to one: Take - TakeImseq
+##	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
+##
+##	@property
+##	def code(self):
+##		return self.path
 
 
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-sqh.setup_one_to_many(Sequence, Shot)
+##class WorkDay(EntityBase, DeclarativeBase):
+##	__tablename__ =  whore('WorkDay')
+##
+##	date     = sq.Column(sq.Date, nullable=False)
+##	username = sq.Column(sq.Unicode(64), nullable=True)
+##
+##	def __init__(self, date=None, user=None, **kwargs):
+##		kwargs['code'] = '%s/%s' % (user.code, date)
+##		super(WorkDay, self).__init__(date=date, user=user, **kwargs)
+##
+##
+##
+##class WorkEntry(EntityBase, DeclarativeBase):
+##	__tablename__ =  whore('WorkEntry')
+##
+##	date         = sq.Column(sq.Date, nullable=True)
+##	projectname  = sq.Column(sq.Unicode(64), nullable=True)
+##	client       = sq.Column(sq.Unicode(64), nullable=True)
+##	taskname     = sq.Column(sq.Unicode(64), nullable=True)
+##	seconds      = sq.Column(sq.Integer)
+##	seconds_without_timer = sq.Column(sq.Integer)
+##	harvest_id   = sq.Column(sq.Integer)
+##	username     = sq.Column(sq.Unicode(64), nullable=True)
+##	timetracker_id = sq.Column(sq.Integer)
+##
+##	def __init__(self, date=None, project=None, user=None, **kwargs):
+##		projectname = kwargs.pop('projectname', None) \
+##		    or (project and project.code or '')
+##		username = kwargs.pop('username', None) \
+##		    or (user and user.code or '')
+##		code = '%s/%s/%s' % (projectname, username, date)
+##		super(WorkEntry, self).__init__(code=code,
+##		                               date=date,
+##		                               project=project,
+##		                               projectname=projectname,
+##		                               user=user,
+##		                               username=username,
+##		                               **kwargs)
+##
+##"""
+##WorkDay.work = sq.orm.relationship('WorkEntry', back_populates='day', lazy='subquery')
+##WorkEntry.day_id = sq.Column(sq.Integer, sq.ForeignKey('WorkDay.id'))
+##WorkEntry.day    = sq.orm.relationship('WorkDay',
+##                                  #primaryjoin='WorkEntry.user_id==User.id',
+##                                  back_populates='work',
+##                                  lazy='subquery')
+##
+### ------------------------------------
+##
+### WorkEntry < > Project
+### Note: Project only relates to WorkEntry, not WorkDay, since you may work on
+### several projects in one day
+##
+##
+##Project.work = sq.orm.relationship('WorkEntry',
+##                                  primaryjoin='WorkEntry.project_id==project.id',
+##                                  back_populates='Project')
+##
+##WorkEntry.project_id = sq.Column(sq.Integer, sq.ForeignKey('project.id'))
+##WorkEntry.project    = sq.orm.relationship('Project',
+##                                  primaryjoin='WorkEntry.project_id==project.id',
+##                                  back_populates='work',
+##                                  lazy='subquery')
+##
+### ------------------------------------# user relations
+##
+### WorkEntry < > User
+##User.work = sq.orm.relationship('WorkEntry',
+##                                primaryjoin='WorkEntry.user_id==User.id',
+##                                back_populates='User')
+##
+##WorkEntry.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
+##WorkEntry.user    = sq.orm.relationship('User',
+##                                        primaryjoin='WorkEntry.user_id==User.id',
+##                                        back_populates='work',
+##                                        lazy='subquery')
+##
+### WorkDay < > User
+##User.WorkDays = sq.orm.relationship('WorkDay',
+##                                    primaryjoin='WorkDay.user_id==User.id',
+##                                    back_populates='User')
+##WorkDay.user_id = sq.Column(sq.Integer, sq.ForeignKey('User.id'))
+##WorkDay.user    = sq.orm.relationship('User',
+##                                      primaryjoin='WorkDay.user_id==User.id',
+##                                      back_populates='WorkDays',
+##                                      lazy='subquery')
+##"""
 
-### many to many
-x_Project_User = sqh.setup_many_to_many(Project, User,  lazy=None)
-#x_Project_Crew = sqh.setup_many_to_many(Project, Crew,  lazy=None)
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+def __many_to_many():pass
+
+# whore whore whore
+x_Sequence_Shot  = sqh.setup_one_to_many(Sequence,  Shot)
+x_Scene_Shot     = sqh.setup_one_to_many(Scene,     Shot)
+x_Sequence_Asset = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
+x_Scene_Asset    = sqh.setup_many_to_many(Scene,    Asset,    lazy='select')
+x_Shot_Asset     = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
+x_Asset_Element  = sqh.setup_many_to_many(Asset,    Element,  lazy='select') # todo: not lazy on Element side
+x_Sequence_Element=sqh.setup_many_to_many(Sequence, Element,  lazy='select') # todo: not lazy on Element side
+x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # todo: not lazy on Element side
+x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # todo: not lazy on Element side
+x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
+x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
+x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
+
+##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
+#x_Note_User       = sqh.setup_many_to_many(Note,      User,     lazy='select')
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
+x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
+x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+
+x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
+x_Tag_User       = sqh.setup_many_to_many(Tag,      User,     lazy='select')
+x_Tag_Asset      = sqh.setup_many_to_many(Tag,      Asset,    lazy='select')
+x_Tag_Assetfile  = sqh.setup_many_to_many(Tag,      Assetfile,lazy='select')
+x_Tag_Sequence   = sqh.setup_many_to_many(Tag,      Sequence, lazy='select')
+x_Tag_Scene      = sqh.setup_many_to_many(Tag,      Scene,    lazy='select')
+x_Tag_Shot       = sqh.setup_many_to_many(Tag,      Shot,     lazy='select')
+x_Tag_Take       = sqh.setup_many_to_many(Tag,      Take,     lazy='select')
+x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
+#x_Tag_Version    = sqh.setup_many_to_many(Tag,      Version,  lazy='select')
+
+#x_Project_Crew = sqh.setup_many_to_many(Project, Crew,  lazy='select')
 
 ##x_Project_Director = sqh.setup_many_to_many(Project, User,
 ##                                    'director', 'projects_director',
-##                                    'x_Project_Director', lazy=None)
+##                                    'x_Project_Director', lazy='select')
 ##x_Project_ArtDirector = sqh.setup_many_to_many(Project, User,
 ##                                    'art_director', 'projects_art_director',
-##                                    'x_Project_ArtDirector', lazy=None)
+##                                    'x_Project_ArtDirector', lazy='select')
 ##x_Project_ProductionManager = sqh.setup_many_to_many(Project, User,
 ##                                            'project_manager', 'projects_project_manager',
-##                                            'x_Project_ProductionManager', lazy=None)
-x_Shot_Take    = sqh.setup_many_to_many(Shot, Take,     lazy=None)
+##                                            'x_Project_ProductionManager', lazy='select')
+
+# ------------------------------------------------------------------------------
+
+TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+# Project,
+for table in TASKABLE_ENTITIES:
+	#sqh.setup_one_to_many(Task, table)
+	Name = whore(table.__tablename__)
+	name = table.__tablename__.lower()
+	#lazy = ('select','subquery')[name in ('shot', 'asset')]
+	lazy = 'select'
+	table.tasks = sq.orm.relationship(whore('Task'), back_populates=name, lazy=lazy)
+	setattr(Task, name+'_id', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
+	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy=lazy))
+
+### one to many
+##NOTABLE_ENTITIES = [Scene, Shot, Task]
+### Project,
+##for table in NOTABLE_ENTITIES:
+##	Name = whore(table.__tablename__)
+##	name = table.__tablename__.lower()
+##	lazy = 'select'
+##	#if table==Task:
+##	#	lazy = 'subquery'
+##	table.notes2 = sq.orm.relationship(whore('Note'), back_populates=name+'2', lazy=lazy)
+##	setattr(Note, name+'_id2', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
+##	setattr(Note, name+'2',   sq.orm.relationship(Name, back_populates='notes2', lazy=lazy))
 
 
-x_Tag_Project = sqh.setup_many_to_many(Tag, Project,  lazy=None)
-x_Tag_User    = sqh.setup_many_to_many(Tag, User,     lazy=None)
-x_Tag_Asset   = sqh.setup_many_to_many(Tag, Asset,    lazy=None)
-x_Tag_Sequence= sqh.setup_many_to_many(Tag, Sequence, lazy=None)
-x_Tag_Scene   = sqh.setup_many_to_many(Tag, Scene,    lazy=None)
-x_Tag_Shot    = sqh.setup_many_to_many(Tag, Shot,     lazy=None)
-x_Tag_Take    = sqh.setup_many_to_many(Tag, Take,     lazy=None)
-x_Tag_Task    = sqh.setup_many_to_many(Tag, Task,     lazy=None)
-x_Tag_Version = sqh.setup_many_to_many(Tag, Version,  lazy=None)
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+
+TABLES = {
+    'Project': Project,
+    'User': User,
+    #'WorkDay': WorkDay,
+    #'WorkEntry': WorkEntry,
+    'Asset': Asset,
+    'Assetfile': Assetfile,
+    'Element': Element,
+    'Note': Note,
+    'Reply': Reply,
+    'Sequence': Sequence,
+    'Scene': Scene,
+    'Shot': Shot,
+    'Task': Task,
+    'Tag': Tag,
+    'Media': Media,
+    'Version': Version,
+    'Take': Take
+}
+
+# ------------------------------------------------------------------------------
+
+# install events
+for cls in (TABLES.values()):
+	for k in cls.__table__._columns._data.keys():
+		sqlalchemy.event.listen(getattr(cls, k), 'set', _events.set,
+	                            retval=True, active_history=False, propagate=True)
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 
 def set_sqlite_session(database = 'sqlite',
@@ -546,36 +819,113 @@ def set_sqlite_session(database = 'sqlite',
 	return SESSION
 
 
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
+def unicode_hell():
+	X = Project
+
+	entities = X.query()
+	x = X(u'æøåÆØÅü', name=u'æøåÆØÅü')
+	x.session.add(x)
+	x.session.commit()
+
+	uuuu = X.find_fields([X.id, X.name, X.code], None, X.id)[-1]
+
+	import time
+	tm = time.time()
+	entities = X.query().all()
+	entities = dict((x['id'], x.extract()) for x in entities)
+	print 'entities full query', round(time.time()-tm, 5)
+
+	tm
+
+def basj():
+
+	#Task.find(Task.projectname==u'solan', Task.step=='comp')
+
+	lazyload = sq.orm.lazyload
+	joinedload = sq.orm.joinedload
+##	tm = time.time()
+##	projects = Project.query().all()
+##	projects = dict((e.code, e) for e in projects)
+##	print '%04d PROJECTS'%len(projects), time.time()-tm
+
+##	tm = time.time()
+##	shots1 = Shot.find(Shot.project==projects['big_buck_bunny'])
+##	print '%04d SHOTS bunny'%len(shots1), time.time()-tm
+
+	tm = time.time()
+	shots2 = Shot.find(Shot.projectname=='solan')
+	print '%04d SHOTS solan'%len(shots2), time.time()-tm
+	shots2x = [s.extract() for s in shots2]
+
+	tm = time.time()
+	shots3 = Shot.find(Shot.project==projects['pelle2'])
+	print '%04d SHOTs pelle'%len(shots3), time.time()-tm
+
+	tm = time.time()
+	shots4 = Shot.find(Shot.project==projects['solan'],
+	                   joinedload=['tasks','versions'])
+	print '%04d SHOTS solan +v'%len(shots4), time.time()-tm
 
 
-TABLES = {
-    'Project': Project,
-    'User': User,
-    'WorkDay': WorkDay,
-    'WorkEntry': WorkEntry,
-    'Asset': Asset,
-    'Sequence': Sequence,
-    'Scene': Scene,
-    'Shot': Shot,
-    'Task': Task,
-    'Tag': Tag,
-    'Media': Media,
-    'Version': Version,
-    'Take': Take
-}
+
+	tm = time.time()
+	users_default = dict((u.name, u)  for u in User.query().all())
+	print '%04d USERS'%len(users_default), time.time()-tm
+	#users_default['Are Austnes'].tasks
+
+	tm = time.time()
+	tasks1 = Task.query().filter(Task.projectname==u'solan', Task.step=='comp').all()
+	print '%04d TASKS'%len(tasks1), time.time()-tm
 
 
-# install events
-for cls in (TABLES.values()):
-	for k in cls.__table__._columns._data.keys():
-		sqlalchemy.event.listen(getattr(cls, k), 'set', _events.set,
-	                            retval=True, active_history=False, propagate=True)
+##	tm = time.time()
+##	tasks2 = Task.query().filter(Task.projectname==u'solan', Task.step=='comp')\
+##	    .options(joinedload('users')).options(joinedload('Shot')).all()
+##	print '%04d TASKS'%len(tasks1), time.time()-tm
+##	tm
 
+
+##	tasks2 = Task.query().filter(Task.projectname=='solan', Task.step=='comp')\
+##	    .options(joinedload('users')).all()
+##
+##	tasks = Task.find(Task.projectname=='solan', Task.step=='comp')
+##	userss = dict((u.name, u) for u in users)
+##	tasks = dict((u.name, u) for u in users)
+##	users
 
 if __name__=='__main__':
-	seq = Sequence('sq1')
-	scn = Scene('sc1')
-	scn.sequence = seq
-	seq
+	basj()
+	#users = User.find()
+##	Task.find(Task.projectname=='big_buck_bunny')
+##	prj = Project.find_one(Project.code=='pelle2')
+##	prjx = prj.extract()
+##	projects = Project.query().all()
+##	users = User.query().all()
+##
+##	U = User
+##	uuuu = User.find_fields([U.id, U.name, U.code], None, U.id)
+##
+##	projects = [x.extract() for x in projects]
+##	users = [x.extract() for x in users]
+##
+##	#from qshot.lib
+##	#filter(User.id==12)
+##
+##	u = User(u'æøåÆØÅü', firstname=u'sdsdsdd')
+##	u.session.add(u)
+##	u.session.commit()
+##
+##	uuuu = User.find_fields([U.id, U.name, U.code], None, U.id)
+##	uuuuuuuu = uuuu[-1]
+##
+##	import time
+##	tm = time.time()
+##	users = User.query().all()
+##	users = dict((u['id'], u.extract()) for u in users)
+##	print 'users full query', round(time.time()-tm, 5)
+##
+##	usr
+####	seq = Sequence('sq1')
+####	scn = Scene('sc1')
+####	scn.sequence = seq
+####	seq

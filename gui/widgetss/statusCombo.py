@@ -7,12 +7,12 @@ import qshot.config_tasks
 ##statuses = qshot.config_tasks.get_statuses('Shot', 'solan', 'comp')
 
 import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(
-	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconLineEdit').debug
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.IconLineEdit').debug
 
 	def __init__(self, parent, statuses, separator):
 		self.__debug('')
@@ -93,7 +93,6 @@ class IconLineEdit(QtGui.QLineEdit):
 ##		return super(IconLineEdit, self).event(event)
 
 	def mouseReleaseEvent(self,event):
-		print 'mouseReleaseEvent'
 		self.__debug('')
 		event.ignore()
 		super(IconLineEdit, self).mouseReleaseEvent(event)
@@ -114,6 +113,14 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		self.__debug('')
 		event.ignore()
 		super(IconCheckBoxCombo, self).mouseReleaseEvent(event)
+		
+		
+	def wheelEvent(self, event):
+		'''Swallow scroll events'''
+		self.__debug('Swallow scroll')
+		print 'Swallow scroll'
+		print self.view().isVisible()
+		event.ignore()
 
 
 	def __init__(self, parent, values):

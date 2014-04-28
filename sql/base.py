@@ -1,11 +1,16 @@
-# @sx
-import datetime as dt
+# -*- coding: utf-8-*-
 
+import time
+import datetime as dt
+from qshot.sql import whore
+from qshot.config import ArgumentError
 import qshot.lib.helpers as h
 import qshot.sql._sqlalchemy_imports as sq
 from sqlalchemy.orm.collections import InstrumentedList
 import qshot.sql.config as config
 import qshot.sql.helpers as sqh
+import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
 
 version = float(sq.__version__[2:])
 if version < 7.5:
@@ -31,16 +36,16 @@ class RequiredFieldMissing(BaseException):
 ### ------------------------------------------------------------------------------
 
 
-class EntityBase(object):
-	_SESSION = None
-	_auto_set_code = True
-	_force_project = False
+_LOG = qshot.loggers.register_logger(_LOGNAME)
+class Base(object):
+	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
+	_SESSION = []
 
-	# COLUMN PROPERTIES
 	id = sq.Column(sq.Integer, primary_key=True)
-	sg = sq.Column(sq.Integer, unique=True)
 	code = sq.Column(sq.String(256))
 
+	created_by_str = sq.Column(sq.String(64), nullable=True)
+	updated_by_str = sq.Column(sq.String(64), nullable=True)
 	created_at = sq.Column(sq.DateTime, nullable=True)
 	updated_at = sq.Column(sq.DateTime, nullable=True)
 
@@ -50,121 +55,112 @@ class EntityBase(object):
 
 	@sq.declared_attr
 	def created_by_id(cls):
-		return cls._one_to_many__remote_id('created_by', 'User')
+		return cls._one_to_many__remote_id('created_by', whore('User'))
 
 	@sq.declared_attr
 	def created_by(cls):
-		return cls._one_to_many__relationship('created_by', 'User')
+		return sq.relationship(whore('User'),
+		            primaryjoin = '%s.created_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
+		            post_update = True,
+		            uselist=False)
 
 	@sq.declared_attr
 	def updated_by_id(cls):
-		return cls._one_to_many__remote_id('updated_by', 'User')
+		return cls._one_to_many__remote_id('updated_by', whore('User'))
 
 	@sq.declared_attr
 	def updated_by(cls):
-		return cls._one_to_many__relationship('updated_by', 'User')
+		return sq.relationship(whore('User'),
+		            primaryjoin = '%s.updated_by_id==%s.id' % (whore(cls.__tablename__), whore('User')),
+		            post_update = True, uselist=False)
+
+		#return cls._one_to_many__relationship('updated_by', 'user')
 
 
-	# TODO: EntityBase.__init__ not touched
-	def __init__(self, code='', project=None, **kwargs):
+	@classmethod
+	def _one_to_many__remote_id(cls, code, other_side):
+		this_side = whore(cls.__tablename__)
+		return sq.Column(code+'_id', sq.Integer,
+				      sq.ForeignKey(other_side+'.id', use_alter=True,
+		                         name='%(this_side)s.%(code)s_id'%locals() ))
+
+##	@classmethod
+##	def _one_to_many__relationship(cls, code, other_side):
+##		this_side = cls.__tablename__
+##		return sq.relationship(other_side,
+##		            primaryjoin = '%(this_side)s.%(code)s_id==%(other_side)s.id' % locals(),
+##		            post_update = True,
+##
+##		            uselist=False)
+
+
+
+	def __init__(self, **kwargs):
+		_LOG.debug('')
 		columns = self.__table__.columns._data
-		if code:
-			if 'code' in columns:
-				self.code = code
-			else:
-				raise ValueError('NO NO NO this table doesnt have code')
-		if project:
-			if 'project_id' in columns:
-				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
-					raise TypeError("'project' must be instance of Project")
-				self.project = project
-			else:
-				raise ValueError('FUCK YOU WHORE this table doesnt have project fucker')
-# too much magic, man
-##		if not _dont_set_project and self._force_project:
-##			if hasattr(self, 'project_id') and 'project' not in kwargs:
-##				# Entity class contains project_id, so user must pass project it must be linked to
-##				raise SchemaError('Missing required property: project')
-
-#		if not _dont_set_code and self._auto_set_code:
-##			if not code and not name:
-##				self.code = '%s_%s' % (self.__class__.__name__, dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'))
-##				self.name = self.code
-##			if not code:
-##				self.code, self.name = name, name
-##			elif not name:
-##				self.code, self.name = code, code
-##			else:
-##				self.code, self.name = code, name
-
-#		columns = self.__table__.columns
-#		self._none_db_attributes = []
 
 		for k, v in kwargs.items():
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included
 			column = columns.get(k)
 			if column is not None and column.info.get('join'):
-				if isinstance(v, (list, tuple)):
-					join_str = columns[k].info['join']
-					join_list = []
-					for i, x in enumerate(v):
-						if not isinstance(x, basestring):
-							join_list.append(str(x))
-						else:
-							join_list.append(x)
-
-						self.__dict__[k] = join_str.join(join_list)
-				else:
-					#elif isinstance(v, dict):
-					#if v:
-					#	print 'DICT', k, v
-					self.__dict__[k] = v
-					#else:
-					#	self.__dict__[k] = None
+				self._set_joined_attr(k, v)
+##				if isinstance(v, (list, tuple)):
+##					join_str = columns[k].info['join']
+##					join_list = []
+##					for i, linked_entity in enumerate(v):
+##						if not isinstance(linked_entity, basestring):
+##							join_list.append(str(linked_entity))
+##						else:
+##							join_list.append(linked_entity)
+##
+##						self.__dict__[k] = join_str.join(join_list)
+##				else:
+##					self.__dict__[k] = v
 			else:
 				setattr(self, k, v)
 
 		if 'created_at' not in kwargs:
 			self.created_at = dt.datetime.now()
-		if 'updated_at' not in kwargs:
-			self.created_at = dt.datetime.now()
 
 		if self.retired is None:
 			# sq.Column 'retired' cannot be null
 			self.retired = 0
-##		if 'created_by' not in kwargs:
-##			self.created_by = os.getenv('USERNAME', os.getenv('USER'))
+		#if 'created_by' not in kwargs:
+		if 'created_by_str' in columns and 'created_by_str' not in kwargs:
+			import os
+			self.created_by_str = os.getenv('USERNAME', os.getenv('USER'))
 
-	@sq.orm.reconstructor
-	def init_on_load(self):
-		self.DATA = self.__dict__
-		self._set_id()
+	def _set_joined_attr(self, key, value):
+		columns = self.__table__.columns._data
+		column = columns.get(key)
+		if isinstance(value, (list, tuple)):
+			join_str = columns[key].info['join']
+			join_list = []
+			for i, linked_entity in enumerate(value):
+				if not isinstance(linked_entity, basestring):
+					join_list.append(str(linked_entity))
+				else:
+					join_list.append(linked_entity)
 
-##		for name, column in self.__table__._columns._data.items():
-##			if column.info.get('join'):
-##				value = self.__dict__[name]
-##				if value:
-##					setattr(self, name, value.split(column.info['join']))
+				self.__dict__[key] = join_str.join(join_list)
+		else:
+			self.__dict__[key] = value
 
-	def __repr__(self):
-		if self.code is None:
-			return "%s(code=None, id=%s)" % (self.__class__.__name__, self.id)
-		return "%s(code='%s', id=%s)"\
-			   % (self.__class__.__name__, self.code, self.id)
-
-	def _set_id(self):
-		self.ID = {'type': self.__tablename__, 'id': self.id}
-		if 'code' in self.columns():
-			self.ID['code'] = self.code
-		elif 'name' in self.columns():
-			self.ID['name'] = self.name
 
 	def __getitem__(self, key):
+		#try:
 		return getattr(self, key)
+		#except Exception as err:
+		#	print 'edje93jh', err
 
 	def __setitem__(self, key, value):
-		setattr(self, key, value)
+		columns = self.__table__.columns._data
+		column = self.__table__.columns._data.get(key)
+		if column is not None and column.info.get('join'):
+			self._set_joined_attr(key, value)
+		else:
+			setattr(self, key, value)
 
 	def get(self, key, default=-666666666):
 		if default==-666666666:
@@ -173,7 +169,14 @@ class EntityBase(object):
 
 	@classmethod
 	def columns(class_):
+		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		return class_.__table__._columns._data
+
+	@sq.orm.reconstructor
+	def init_on_load(self):
+		self.DATA = self.__dict__
+		#self._cached_data = {}
+
 
 ##	def keys(self, none_schema=False):
 ##		if none_schema:
@@ -191,27 +194,79 @@ class EntityBase(object):
 ##		return self.__table__._columns.keys() # todo: self.__dict__?
 
 	def extract(self):
-		data = {}
-		#for k in self.columns():
-		for k in self.__dict__.keys():
+##		if not self.__tablename__=='Shot':
+##			# goddamn, why exactly did we do this cached data thing?
+##			# something to do with project/users, wasnt it?
+##			# i seriously dont remember
+##		if getattr(self, '_cached_data', None):
+##			return self._cached_data
+		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
+		#self._cached_data = data
+
+		keys = sorted(self.__dict__.keys())
+		for k in keys:
+			if k=='notes' and self.notes:
+				data['notes'] = [n.extract() for n in notes]
 			if isinstance(self.__dict__[k], InstrumentedList):
-				k
-				data[k] = [x.extract() for x in self.__dict__[k]]
-			elif k not in ('DATA', '_sa_instance_state'):
-				data[k] = self.__dict__[k]
+				#print 'A', k
+				data[k] = []
+				for linked_entity in self.__dict__[k]:
+##					if linked_entity._cached_data:
+##						data[k].append(linked_entity._cached_data)
+					#print '  linked', k
+					# Hmmm - SHot.tasks firesd Project query
+					data[k].append(linked_entity.extract())
+				k # breakpoint
+##					if caller_data \
+##					   and linked_entity.id==caller_data['id'] \
+##					   and linked_entity.__tablename__ == caller_data['entity_type']:
+##						data[k].append(caller_data)
+##					else: #"X1 linked_entity.id/caller_data['id']", linked_entity.id, caller_data['id']
+##						data[k].append(linked_entity.extract(caller_data=data))
+
+			elif k not in ('DATA', '_sa_instance_state', '_cached_data'):
+				if k=='year':
+					k
+				#try:
+				#	print 'B', self.__repr__(), k
+				#except:
+				#	print 'B', self.id, k
+
+				if isinstance(self.__dict__[k], long):
+					data[k] = int(self.__dict__[k])
+				else:
+					data[k] = self.__dict__[k]
+		del(keys, k)
+
+		if data.get('project_id') and self.__tablename__!='Project':
+			data['project'] = self.project.extract()
+			return data
+
+##		has_projects = hasattr(self.__class__,'projects')
+##		if hasattr(self, 'projects'):#User HACKY
+##			print 'D', self, 'projects'
+##			data['projects'] = [x.extract() for x in self.projects]
+####			for linked_entity in self.projects:
+####				if caller_data and linked_entity.id==caller_data['id']:
+####					data['projects'].append(caller_data)
+####				else: #"X2 linked_entity.id/caller_data['id']", linked_entity.id, caller_data['id']
+####					data['projects'].append(linked_entity.extract(caller_data=data))
+
 		return data
 
 	# ---------------------------------------------
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
+			_LOG.critical('init session')
 			import qshot.sql.session
-			cls._SESSION = qshot.sql.session.SESSION
+			cls._SESSION.append(qshot.sql.session.SESSION)
+			#cls._SHITBANG.append((cls, id(cls._SESSION)))
 
 		if config.PRINT_SESSION_ID:
 			print 'get', str(cls._SESSION).split(' ')[-1][:-1]
 
-		return cls._SESSION
+		return cls._SESSION[0]
 
 	_get_session = classmethod(_get_session)
 
@@ -229,25 +284,67 @@ class EntityBase(object):
 		'''Shortcut to session.commit'''
 		cls.session.commit()
 
+
 	@classmethod
-	def _query_include_retired(cls, *args):
+	def query_include_retired(cls, *args, **kwargs):
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query. Use x.query().filter()")
+			raise TypeError("Can't pass filter arguments to query. Use linked_entity.query().filter()")
 		if args:
-			query = cls.session.query(*args)
+			query = cls.session.query(*args, **kwargs)
 		else:
 			query = cls.session.query(cls)
 		return query
+	_query_include_retired = query_include_retired
 
+	
 	@classmethod
-	def query(cls, *args):
+	def query(cls, *args, **kwargs):
+		if cls._SESSION and kwargs.get('precommit') is not False:
+			"""
+			By default, SqlAlchemy keeps previously fetched records in memory 
+			and reuses them whenever they're accessed later. Unfortunately, this 
+			means that we may not get the latest data from the database, if other 
+			users have made changes to those records. Use session.commit() - 
+			OR IS IT flush()? - before fetching data where you must be certain 
+			that you have the latest version of each record.
+			
+			This isn't on by default, as there are a lot of situation where auto
+			commiotting will result in hundreds or thousands of database queries 
+			being issued when looping through a previously fetched result set.
+			
+			MAYBE THIS ISNT TRUE?
+			"""
+			tm = time.time()
+			cls._SESSION[0].commit()
+			if time.time()-tm > 1:
+				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+
 		query = cls._query_include_retired(*args)
 		query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
+		
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			if wrong in kwargs:
+				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
+			
+
+		for what, function in (('joinedload', sq.orm.joinedload),
+		                       ('lazyload', sq.orm.lazyload)):
+			if kwargs.get(what):
+				load_options = kwargs[what]
+				if isinstance(load_options, basestring):
+					load_options = [load_options]
+
+				if load_options != -1:
+					for name in load_options:
+						query = query.options(function(name))
+
 		return query
+
 
 	@classmethod
 	def exclude_omit(cls):
 		return sq.or_(cls.status != 'omt', cls.status == None)
+
 
 	@classmethod
 	def _query_default_order_by(cls, query):
@@ -255,16 +352,30 @@ class EntityBase(object):
 			return query.order_by(cls.code)
 		return query
 
+##	def create(self, *args, **kwargs):
+##		new = cls(*args, **kwargs)
+##		return new
+
+
 	@classmethod
-	def find(cls, *filters):
-		query = cls.query().filter(*filters)
+	def find(cls, *filters, **kwargs):
+		tm = time.time()
+
+		query = cls.query(**kwargs).filter(*filters)
 		query = cls._query_default_order_by(query)
-		#sqh.print_query(query)
-		return query.all()
+		result = query.all()
+
+		_LOG.critical('SQL Query: found %i %s%s in %s seconds'
+		              % (len(result), cls.__tablename__, ('','s')[len(result)>1],
+		                 round(time.time()-tm, 4)))
+
+		return result
+
 
 	@classmethod
 	def find_one(cls, *filters):
 		return cls.query().filter(*filters).one()
+
 
 	@classmethod
 	def find_fields(cls, fields, filters, order_by=None):
@@ -278,6 +389,7 @@ class EntityBase(object):
 		  q3 = model.Sequence.find_fields([Q.code, Q.title],
 										  [Q.projectname=='pelle2', Q.code.startswith('q1')])
 		"""
+		tm = time.time()
 		if not isinstance(fields, (list, tuple)):
 			fields = fields,
 		if not isinstance(filters, (list, tuple)):
@@ -291,44 +403,18 @@ class EntityBase(object):
 		else:
 			query = query.order_by(cls.code)
 
-		sqh.print_query(query)
-
 		if len(fields)==1:
-			return [x[0] for x in query]
+			result = [linked_entity[0] for linked_entity in query]
 		else:
 			result = []
-			for x in query:
-				row = dict((k,v) for k,v in x.__dict__.items() if k != '_labels')
+			for linked_entity in query:
+				row = dict((k,v) for k,v in linked_entity.__dict__.items() if k != '_labels')
 				result.append(row)
 
-			return result
+		_LOG.warn('SQL Query: found %i records in %s seconds'
+		             % (len(result), round(time.time()-tm, 4)))
 
-	@classmethod
-	def _one_to_many__remote_id(cls, code, other_side):
-		this_side = cls.__tablename__
-		return sq.Column(code+'_id', sq.Integer,
-				      sq.ForeignKey(other_side+'.id', use_alter=True,
-		                         name='%(this_side)s.%(code)s_id'%locals() ))
-
-	@classmethod
-	def _one_to_many__relationship(cls, code, other_side):
-		this_side = cls.__tablename__
-		return sq.relationship(other_side,
-		            primaryjoin = '%(this_side)s.%(code)s_id==%(other_side)s.id' % locals(),
-		            post_update = True,
-		            uselist=False)
-	# if uselist=False: TypeError: Incompatible collection type: User is not list-like
-	"""
-		return sq.relationship('Project',
-				            primaryjoin = tablename + '.project_id==Project.id',
-				            post_update = True, # for project itself
-				            uselist = False,
-		                    extension = events.ChildrenAttributeExtension(),
-				            backref = h.str_plural(tablename.lower()))
-	"""
-
-
-
+		return result
 
 
 ##	def _do_query(self, query):
@@ -363,7 +449,7 @@ class EntityBase(object):
 
 ##	@classmethod
 ##	def print_query(class_, query):
-##		if 'joju' in os.getenv('USERNAME'):
+##		if 'jo' in os.getenv('USERNAME'):
 ##			try:
 ##				print_query(query)
 ##				return True
@@ -372,6 +458,66 @@ class EntityBase(object):
 ##				return False
 ##		return None
 
+
+class EntityBase(Base):
+	_auto_set_code = True
+	_force_project = False
+
+	# COLUMN PROPERTIES
+	sg = sq.Column(sq.Integer, unique=True)
+
+
+	# TODO: EntityBase.__init__ not touched
+	def __init__(self, code='', project=None, **kwargs):
+		super(EntityBase, self).__init__(**kwargs)
+
+		columns = self.__table__.columns._data
+		if code:
+			if 'code' in columns:
+				self.code = code
+			else:
+				raise ValueError('NO NO NO this table doesnt have code')
+		if project:
+			if 'project_id' in columns:
+				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
+					raise TypeError("'project' must be instance of Project")
+				self.project = project
+			else:
+				raise ValueError('FUCK YOU WHORE this table doesnt have project fucker')
+
+		#self._vissvass = {'columns':{}, 'unknown':{}, 'related': {}}
+
+
+	@sq.orm.reconstructor
+	def init_on_load(self):
+		super(EntityBase, self).init_on_load()
+		self._set_id()
+
+##		for name, column in self.__table__._columns._data.items():
+##			if column.info.get('join'):
+##				value = self.__dict__[name]
+##				if value:
+##					setattr(self, name, value.split(column.info['join']))
+
+	def __repr__(self):
+		if hasattr(self, 'name') and self.name:
+			return "%s(code='%s', id=%s, sg=%s)" \
+			       % (self.__class__.__name__, self.name, self.id, self.sg)
+		elif self.code:
+			return u"%s(code='%s', id=%s, sg=%s)"\
+				   % (self.__class__.__name__, self.code, self.id, self.sg)
+		else:
+			return "%s(code=None, id=%s, sg=%s)" \
+			       % (self.__class__.__name__, self.id, self.sg)
+
+	__str__ = __repr__
+
+	def _set_id(self):
+		self.ID = {'type': self.__tablename__, 'id': self.id}
+		if 'code' in self.columns():
+			self.ID['code'] = self.code
+		elif 'name' in self.columns():
+			self.ID['name'] = self.name
 
 
 class ProjectLink_mixin(object):
@@ -395,30 +541,33 @@ class ProjectLink_mixin(object):
 	'''
 	_force_project = True
 
+	projectname = sq.Column(sq.Unicode(64), nullable=True)
+
 	# todo: maybe we should use have corresponding column on project - ie Project.shots <> Shot.project
 	# lazy though
 	@sq.declared_attr
 	def project_id(cls):
 		return sq.Column('project_id', sq.Integer,
-				      sq.ForeignKey('Project.id', use_alter=True,
+				      sq.ForeignKey(whore('Project.id'), use_alter=True,
 				                 name='fk_'+cls.__tablename__+'_project_id'))
 
 	@sq.declared_attr
 	def project(cls):
-		tablename = cls.__tablename__
-		return sq.relationship('Project',
-				            primaryjoin = tablename + '.project_id==Project.id',
+		tablename = whore(cls.__tablename__)
+		return sq.relationship(whore('Project'),
+				            primaryjoin = tablename + '.project_id=='+whore('Project.id'),
 				            post_update = True, # for project itself
 				            uselist = False,
 		                    #extension = events.ChildrenAttributeExtension(),
 		                    backref = h.str_plural(tablename.lower()))
+
 
 	@sq.orm.validates('project')
 	def _validate_project(self, key, project):
 		'''sq.validates the given project value'''
 		if project in (None, ''):
 			return None
-		if not isinstance(project, EntityBase) or project.__tablename__ != 'Project':
+		if not isinstance(project, EntityBase) or project.__tablename__ != whore('Project'):
 			raise TypeError('project must be an instance of the Project class')
 		if hasattr(self, 'projectname'):
 			self.projectname = project.code

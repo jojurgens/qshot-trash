@@ -23,6 +23,16 @@ Nah, less work to search, and readable directly in databse.
 Deal with it later when we have a million events
 """
 
+"""
+DELETE FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
+DELETE FROM eventlog WHERE description LIKE "%'updated_by_str'%";
+DELETE FROM eventlog WHERE description LIKE "%'updated_at'%";
+DELETE FROM eventlog WHERE description LIKE "%'created_at'%";
+DELETE FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
+DELETE FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
+DELETE FROM eventlog WHERE description LIKE "%on Media%";
+"""
+
 import os
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
@@ -90,6 +100,16 @@ def get_user():
 	else:
 		username = user = os.getenv('USERNAME', os.getenv('USER'))
 	return username, user
+
+
+def before_update(mapper, connection, instance):
+	""" set the updated_at  """
+
+	if hasattr(instance, 'created_by_str'):
+		import os
+		instance.updated_by_str = os.getenv('USERNAME', os.getenv('USER'))
+
+	instance.updated_at = dt.datetime.now()
 
 
 def before_insert(mapper, connection, target):
@@ -538,4 +558,5 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):
 	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
-	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)
+	#sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_insert', before_insert)
+	sqlalchemy.event.listen(sqlalchemy.orm.mapper, 'before_update', before_update)

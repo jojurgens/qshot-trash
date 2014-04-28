@@ -3,8 +3,10 @@ import os, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QSettings, QObject, SIGNAL
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView, QItemSelectionModel
+import qshot.qgrid.view
 import qshot.loggers
 import qshot.config as qsconfig
+import qshot.qgrid.config as qgrid_config
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 SYNC_SELECTION = False
@@ -16,7 +18,7 @@ class ViewManager(object):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
-	doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
+	#doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
 
 	def __init__(self,
 	             parent = None,
@@ -30,15 +32,33 @@ class ViewManager(object):
 	             gridConfig = None,
 	             globalGridConfig = None,
 	             setupLayout = True,
-	             showAll = False,
-	             showWhich = 'kuk_gridView',
+	             initialView = 'gridView',
 	             **kwargs):
 		self.__debug('')
-		self.parent = parent
+		if kwargs:
+			self.__debug('ViewManager kwargs:' + unicode(kwargs))
+		self._parent = parent
 		self.classes = classes
 		self.controller = controller
-		self.gridConfig = gridConfig
-		self.globalGridConfig = globalGridConfig
+
+		self.gridConfig = gridConfig # columns visibility, etc
+
+		if 'Config' in str(type(globalGridConfig)):
+			# HACK - fix this! Somethimes Config is passed, sometimes Config.gridConfig
+			self.globalGridConfig = globalGridConfig.gridDefaults
+		else:
+			self.globalGridConfig = globalGridConfig
+
+		# make sure that all expected values are present in gridConfig
+		for k, v in qgrid_config.grid_defaults.items():
+			if k not in self.globalGridConfig:
+				self.globalGridConfig[k] = v
+
+
+##		elif 'initial_project' in :
+##			# HACK - fix this! Somethimes Config ios passed, sometimes Config.gridConfig
+##			self.globalGridConfig = self.globalGridConfig.gridDefaults
+
 		#self.rowHeight = rowHeight
 		self.decoration = decoration
 		self.args = {
@@ -50,15 +70,11 @@ class ViewManager(object):
 		self.GROUPINGCOCK = None
 		self.currentView = None
 
-		self.showAll = showAll
-
-		if kwargs:
-			print 'ViewManager kwargs:', kwargs
 		self.setupTreeViews(**kwargs)
 
 		if setupLayout:
 			self.setupLayout(parent)
-		self.setLayout(showWhich)
+		self.setLayout(initialView)
 
 	def views(self):
 		self.__debug('')
@@ -76,46 +92,48 @@ class ViewManager(object):
 	def setupTreeViews(self, **kwargs):
 		self.__debug('')
 		self.gridView = self.classes['View'](
-			parent = self.parent,
+			parent = self._parent,
 			controller = self.controller,
 			classes = self.classes,
-			#viewManager = self,
 			model = self.model,
 		    gridConfig = self.gridConfig,
 		    globalGridConfig = self.globalGridConfig,
-			#rowHeight = self.rowHeight,
 			decoration = self.decoration,
-		    #globalGridConfig = {'showGridLines':
-			**kwargs)
+		    thumbnailRatio = kwargs['thumbnailRatio'])
 		#self.gridView.setFrameShape(QtGui.QFrame.NoFrame)
 
 		self.model.initialLoad = False
-		self.gridView.goFuckAduck()
+		self.gridView._updateThumbnailSize()
 
 		#self.model().setHeaderData(1, Qt.Vertical, "Summe", Qt.DisplayRole)
 		#self.gridView.header().setModel(self.model) # not in use, i think
 		#self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		import view
-		self.boxView = view.ListView(parent=self.parent,
-		                              controller = self.controller,
-		                              imageRatio = kwargs.get('imageRatio'))
+		self.boxView = qshot.qgrid.view.ListView(parent=self._parent,
+		                                         controller = self.controller,
+		                                         classes = self.classes,
+		                                         gridConfig = self.gridConfig,
+		                                         globalGridConfig = self.globalGridConfig,
+		                                         thumbnailRatio = kwargs.get('thumbnailRatio'))
 		self.boxView.setModel(self.model)
-		#self.boxView.setFrameShape(QtGui.QFrame.NoFrame)
-		#self.model.DATA_SORTED.connect(self.gridView._onDataSorted)
-		#self.model.DATA_SORTED.connect(self.boxView._onDataSorted)
+##		#self.boxView.setFrameShape(QtGui.QFrame.NoFrame)
+##		#self.model.DATA_SORTED.connect(self.gridView._onDataSorted)
+##		#self.model.DATA_SORTED.connect(self.boxView._onDataSorted)
+##
+##		if SYNC_SELECTION:
+##			self.boxView.selectionChanged_indexes.connect(
+##			    lambda indexes: self.onSelectionChanged('listView', indexes))
+##
+##			self.gridView.selectionChanged_indexes.connect(
+##				lambda indexes: self.onSelectionChanged('treeView', indexes))
+##
+##
+##			#self.gridView.selectionChangedSignal.connect(
+##			#	lambda indexes: self.onSelectionChanged('treeView', indexes))
 
-		if SYNC_SELECTION:
-			self.boxView.selectionChanged_indexes.connect(
-			    lambda indexes: self.onSelectionChanged('listView', indexes))
 
-			self.gridView.selectionChanged_indexes.connect(
-				lambda indexes: self.onSelectionChanged('treeView', indexes))
-
-
-			#self.gridView.selectionChangedSignal.connect(
-			#	lambda indexes: self.onSelectionChanged('treeView', indexes))
-
+	def parent(self):
+		return self._parent
 
 	def updateViews(self, model, groupBy='', sortBy='', sort=True, **kwargs):
 		self.__debug('')
@@ -153,8 +171,6 @@ class ViewManager(object):
 ##			# todo: don't sort if default; data is already sorted
 ##			model.sort(sortBy,0)# HAAHAHAH!
 
-		self.gridView.setToolTip('view:%s<br>model:%s' % (self.gridView, model))
-
 
 	if qsconfig.PERSIST_MODEL:
 		def clear(self, clear_model=False):
@@ -183,7 +199,10 @@ class ViewManager(object):
 	def setupLayout(self, parent):
 		self.__debug('')
 
-		self.mainLayout = QtGui.QVBoxLayout(parent)
+		# goddamn: QLayout: Attempting to add QLayout "" to EntityPage_mainWidget "", which already has a layout
+		#self.mainLayout = parent.layout()
+
+		self.mainLayout = QtGui.QVBoxLayout()
 		self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
 		self.mainLayout.setSpacing(6)
 
@@ -194,34 +213,20 @@ class ViewManager(object):
 		self.verticalLayout.addWidget(self.boxView)
 		self.mainLayout.addLayout(self.verticalLayout)
 
-##		if not self.showAll:
-##			if self.which=='treeView':
-##				self.boxView.hide()
-##				self.currentView = self.gridView
-##			else:
-##				self.gridView.hide()
-##				self.currentView = self.boxView
-
-##		self.toolbar = self.setupToolbar(self.centralwidget)
-##		#self.toolbar.horizontalSlider.valueChanged.connect(self.setThumbSize)
-##		self.toolbar.setLayout.connect(self.setLayout)
-##		self.mainLayout.addWidget(self.toolbar)
-
 		return self.mainLayout
 
 
 	def setLayout(self, which):
 		self.__debug('')
-		if self.showAll:
-			self.currentViewType = 'all'
-			return
+		which = which or 'gridView'
+
 		if which==self.which:
 			return
-		which = which or 'kuk_gridView'
+
 		self.which = which
 		self.currentViewType = which
 
-		if which=='kuk_gridView':
+		if which=='gridView':
 			self.model.groupable = True
 			self.gridView.show()
 			self.boxView.hide()
@@ -236,17 +241,14 @@ class ViewManager(object):
 				#self.model.setupModelData()
 				self.gridView.setGrouping(self.model.modelGroupBy)
 
-		elif which=='kuk_boxView':
+		elif which in ('boxView', 'cardView'):
 			self.model.groupable = False
-##			if self.controller.MODEL.groupBy:
-##				self.GROUPINGCOCK = self.controller.MODEL.groupBy
-##				self.controller.refreshModel(self.controller.DATA, '', '')
-##			else:
-##				self.GROUPINGCOCK = None
 
 			self.gridView.hide()
 			self.boxView.show()
 			self.currentView = self.boxView
+
+			self.boxView.delegate.FISKEFEST = which=='cardView'
 
 			if hasattr(self, 'toolbar'):
 				self.toolbar.columnVisButton.setEnabled(False)
@@ -258,7 +260,7 @@ class ViewManager(object):
 					self.model.clear(emitLayoutChanged=False)
 					self.model.setupModelData()
 		else:
-			raise ValueError("Must be 'kuk_gridView' or 'kuk_boxView'")
+			raise ValueError("Must be 'gridView' or 'boxView'")
 
 		#if self.model.modelGroupBy:
 		#	self.model.layoutChanged.emit()

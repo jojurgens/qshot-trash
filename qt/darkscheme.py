@@ -29,17 +29,70 @@ SIDEBAR_BOX_CONTENT = 54
 ##SIDEBAR_BOX = 150
 #text = (20,20,20)
 
-BASE        = (BASE,BASE,BASE)
-BASE_LIGHT  = (BASE_LIGHT,BASE_LIGHT,BASE_LIGHT)
-VIEW        = (VIEW,VIEW,VIEW)
-VIEW_DARK   = (VIEW_DARK,VIEW_DARK,VIEW_DARK)
-SIDEBAR     = (SIDEBAR, SIDEBAR, SIDEBAR)
-SIDEBAR_BOX = (SIDEBAR_BOX, SIDEBAR_BOX, SIDEBAR_BOX)
-SIDEBAR_BOX_CONTENT = (SIDEBAR_BOX_CONTENT, SIDEBAR_BOX_CONTENT, SIDEBAR_BOX_CONTENT)
-
-
-
+BASE        = (68,68,68)
+BASE_LIGHT  = (60,60,60)
+VIEW        = (60,60,60)
+VIEW_DARK   = (42,42,42)
+SIDEBAR     = (61,61,61) #?
+SIDEBAR_BOX = (59,59,59) #?
+SIDEBAR_BOX_CONTENT = (54,54,54) #?
 c67 = 77
+TEXT = text
+GRID_LINES = (51,51,51)
+GRID_TEXT = TEXT
+GRID_ROW_DARK = (65,65,65)
+GRID_ROW_LIGHT = (57,57,57)
+GRID_ROW_HOVER = (36,50,87)
+
+
+import qshot.config
+if qshot.config.SCHEME == 'white':
+	w = 240 # 251
+	BASE        = (w,w,w)
+	BASE_LIGHT  = (251,251,251)
+	VIEW        = (243,243,243)
+	VIEW_DARK   = (1,251,251)
+	SIDEBAR     = (251,251,251)
+	SIDEBAR_BOX = (251,251,251)
+	SIDEBAR_BOX_CONTENT = (251,251,251)
+	text = (22,22,22)
+	GRID_TEXT = text
+	c67 = 212
+	highlight = (205,212,233) # ps pastel green
+
+# Accordion
+BOX_BORDER = True
+BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
+HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
+HEADER_BORDER_COLOR = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
+
+if qshot.config.SCHEME == 'motif':
+	BASE         = (174, 178, 195)
+	VIEW         = (96, 129, 137)
+	HEADER_COLOR = (153,153,153)
+	text         = (1,1,1)
+	GRID_TEXT = text
+	GRID_ROW_DARK  = ( 96,129,137) # hsb 192 0 52
+	GRID_ROW_LIGHT = (107,144,153) # hsb 192 0 60
+	GRID_ROW_HOVER = (0,27,23)
+
+### crazy colors, in order to know what is what
+##BASE        = (249,173,129) # ps pastel red
+##BASE_LIGHT  = (222,1,1)
+##VIEW        = (196, 223, 155) # ps pastel pea green
+##VIEW_DARK   = (122, 204, 200) # ps pastel green cyan
+##SIDEBAR     = (109, 207, 246) # ps pastel cyan
+##SIDEBAR_BOX = (131, 147, 202)   # psd.pastel blue
+##SIDEBAR_BOX_CONTENT = (251,251,251)
+##BOX_BORDER_COLOR = (254, 1, 1)
+##HEADER_COLOR = (1, 254, 1)
+##HEADER_BORDER_COLOR = (1, 1, 254)
+##text = (22,22,22)
+##c67 = 1
+##highlight = (161,134,190) # pastel violet
+##disabled_text = (244, 154, 193) # pastel violet
+##disabled_background = (242, 108, 79) # light red
+
 
 class DarkScheme(object):
 	"""Applies a dark color scheme to widget. The scheme is fairy similar to that used in Autodesk Maya.
@@ -61,8 +114,8 @@ class DarkScheme(object):
 	             baseColor_light=Qg.QColor(*BASE_LIGHT),
 	             highlightColor=None,
 	             spread=1,
-	             highlight_orange=False,
-	             highlight_blue=True,
+	             #highlight_orange=False,
+	             #highlight_blue=True,
 	             style='',
 	             **kwargs):
 
@@ -111,11 +164,17 @@ class DarkScheme(object):
 		else:
 			SPREAD = 100 * BRIGHTNESS_SPREAD
 
-		if self.lightness(HIGHLIGHT_COLOR) > 0.6:
-			HIGHLIGHTEDTEXT_COLOR = BASE_COLOR.darker(SPREAD * 2)
-		else:
-			HIGHLIGHTEDTEXT_COLOR = BASE_COLOR.lighter(SPREAD * 2)
-		SPREAD = 255
+##		if self.lightness(HIGHLIGHT_COLOR) > 0.6:
+##			HIGHLIGHTEDTEXT_COLOR = BASE_COLOR.darker(SPREAD * 2)
+##		else:
+##			HIGHLIGHTEDTEXT_COLOR = BASE_COLOR.lighter(SPREAD * 2)
+##		SPREAD = 255
+
+##		if self.lightness(HIGHLIGHT_COLOR) > 0.6:
+##			HIGHLIGHTEDTEXT_COLOR = (1,1,240)
+##		else:
+##			HIGHLIGHTEDTEXT_COLOR = (240,1, 1)
+
 
 		self.palette.setBrush(QPalette.Window, QBrush(BASE_COLOR))
 
@@ -140,7 +199,7 @@ class DarkScheme(object):
 		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.BrightText, QBrush(QColor(240, 240, 240)))
-		self.palette.setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
+		self.palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
 
 		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
 		#self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
@@ -166,7 +225,6 @@ class DarkScheme(object):
 			brush.setStyle(Qt.SolidPattern)
 			for what in whats:
 				self.palette.setBrush(QPalette.Disabled, what, brush)
-
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
 		         disabled_text)
@@ -204,9 +262,10 @@ class DarkScheme(object):
 ##		brush = Qg.QBrush(Qg.QColor(color, color, color))
 ##		brush.setStyle(Qt.SolidPattern)
 ##		palette.setBrush(QPalette.Highlight, brush)
+		palette.setBrush(QPalette.Highlight, QBrush(QColor(55,69,104)))
+		#palette.setBrush(QPalette.HighlightedText, QBrush(QColor(254, 1, 1)))
 
 		widget.setPalette(palette)
-
 
 		def setBrush(whats, values):
 			brush = Qg.QBrush(Qg.QColor(*values))
@@ -216,7 +275,7 @@ class DarkScheme(object):
 
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-		         (1, 205, 255))
+		         (1, 1, 255))
 
 
 	def applyStyle(self, target=QApplication):

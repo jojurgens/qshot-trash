@@ -4,7 +4,11 @@ try:
     import wingdbstub
 except:
     sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1')
-    import wingdbstub
+    try:
+	import wingdbstub
+    except:
+	sys.path.append(r'C:\Program Files (x86)\Wing IDE 4.1.9-1')
+	import wingdbstub
 
 try:
     wingdbstub.Ensure()

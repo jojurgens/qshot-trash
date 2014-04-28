@@ -1,7 +1,4 @@
-try:
-	from qshot.qt import QtCore, QtGui
-except:
-	from PySide import QtCore, QtGui
+from qshot.qt import QtCore, QtGui
 
 class Separator(QtGui.QFrame):
 	def __init__(self, parent=None, dark=None):

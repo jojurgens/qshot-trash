@@ -48,6 +48,6 @@ def _run_test(cls):
 
 if __name__=='__main__':
 	_run_test(Test_Api)
-	_run_test(Test_Events)
 	_run_test(Test_Find)
 	_run_test(Test_Version)
+	_run_test(Test_Events)

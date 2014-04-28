@@ -103,7 +103,7 @@ def create_task(entity, step, status='wtg', assignees=None, project=None, **kwar
 	else:
 		raise b.SchemaError('%s does not have tasks'%cls.__tablename__)
 
-##	for cls in m.taskable_entity_classes:
+##	for cls in m.TASKABLE_ENTITIES:
 ##		if isinstance(entity, cls):
 ##			#print (m.Task, cls.__tablename__.lower(), entity)
 ##			getattr(m.Task, cls.__tablename__.lower()) = entity

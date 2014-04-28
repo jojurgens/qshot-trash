@@ -65,7 +65,7 @@ def _handleException(exc, mode, warningObject):
 
 
 class PathStr(_base):
-	"""Base class for constructing paths as unicode or string objects. Uses
+	"""	Base class for constructing paths as unicode or string objects. Uses
 	``unicode`` for Windows; ``str`` for Posix.
 
 	Incorporates code from ``AbstractPath`` by Mike Orr, ``path`` by Jason
@@ -77,16 +77,25 @@ class PathStr(_base):
 	that requires accessing the file system is kept outside this class. (There
 	are actually a few questionable cases, like abspath and cwd, but who cares.)
 
-	This uses forward slashes even for Windows paths, EXCEPT UNC, because bakcslashes
-	are a pain and forward slashes work fine Windows most of the time.
+	On Windows, the default behaviour is to use forward slashes, except with unc paths (eg ``\\server\myFolder`).
 
-	TODO: Implement global switch
+	**todo: make forward/backward slash settable **.
 	"""
 	os = os
 	_auto_norm = True
 	_backslash = False
+	_CALLS = 0
+	_TIME = 0
+	_tm = 0
+
+	def COUNT(self):
+		print 'calls: %s, time: %s' % (self._CALLS, round(self._TIME, 2))
 
 	def __new__(class_, *args, **kwargs):
+		class_._CALLS += 1
+		class_._tm = time.time()
+
+		#print 'PATH', class_._CALLS, round(class_._TIME, 2), args
 		norm = kwargs.pop("norm", None)
 		backslash = kwargs.pop("backslash", None)
 
@@ -160,6 +169,8 @@ class PathStr(_base):
 		#_base.__init__(self, newpath)
 		if kwargs:
 			self.__dict__.update(kwargs) # why not vars().update(kwargs)?
+		cls = self.__class__
+		cls._TIME += time.time()-cls._tm
 
 
 
@@ -345,7 +356,7 @@ class PathStr(_base):
 	def up(self, levels):
 		what = self
 		for i in range(levels):
-			what = self.parent
+			what = what.parent
 		return what
 
 	def _os_environ_getvar(cls):
@@ -1007,7 +1018,9 @@ class orendorff_path(PathStr):
 		TODO: Save renamed file where it already is.
 
 		TODO: Compare to renames
-		TODO: working dir'''
+		TODO: working dir
+		TODO: Ty to detect error if use is only passing name?
+		'''
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
 		self.mkdir(os_path.dirname(new))
@@ -1212,6 +1225,7 @@ class FileOperations(object):
 				os.mkdir(newdir)
 				folderCreated=2
 		return self
+
 
 	def mkfile(self, name='', overwrite=False, errors='warn', mkdir=True, ignore_exists=False):
 		'''Creates ``self`` as a file.
@@ -2231,7 +2245,8 @@ class WalkList(object):
 			matched = []
 			for pat in pattern:
 				matched.extend(fnmatch.filter(names, pat))
-			names = sorted(_list_unique(matched))
+			#try:
+			names = sorted(_list_unique(matched), key=lambda x: x.lower())
 
 		if not names:
 			return []
@@ -2354,6 +2369,8 @@ class WalkList(object):
 		#if ext in ('png jpg tif jpeg tiff exr dpx tga mov avi mpg mpeg'):
 		#else '''
 
+		# todo: if pattern matching files, also yields dirs
+
 		args = locals().copy()
 		del(args['self'])
 		del(pattern, fast, guess, errors, regex, dir_pattern,
@@ -2394,8 +2411,8 @@ class WalkList(object):
 		for child in children:
 			ext = _splitext(child)[1][1:]
 			if args['guess'] and ext in ('png jpg tif jpeg tiff exr dpx tga '
-		                         'mov avi mpg mpeg ma mb obj ztl dat bin'
-		                         'xml py pyc htm html csv txt doc').split(' '):
+			                             'mov avi mpg mpeg ma mb obj ztl dat bin'
+			                             'xml py pyc htm html csv txt doc').split(' '):
 				isdir = False
 			else:
 				isdir = _isdir(child)
@@ -2422,6 +2439,7 @@ class WalkList(object):
 					if args['ignore']:
 						if any([fnmatch(childname, ptrn) for ptrn in ignore]):
 							continue
+
 
 ##					if args['FILES_RIGHT_AWAY']:
 ##						parentdir = child
@@ -2652,7 +2670,7 @@ class Path(orendorff_path,
 		if key=='__name__': # pydoc thingy (i think)
 			return self.__class__.__name__
 
-		raise KeyError, key
+		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
 
 ##	def add(self, *children):
@@ -2687,7 +2705,8 @@ class Path(orendorff_path,
 		pass
 
 	def set_time(self, offset=0, now=True,
-	              cr=False, md=True, ac=False,  d=False, h=False, m=False, s=False):
+	              cr=False, md=True, ac=False,
+	              d=False, h=False, m=False, s=False):
 		'''
 		Sets file's creation, modified and/or accessed dates.
 
@@ -2698,7 +2717,7 @@ class Path(orendorff_path,
 		  Offset relative to the current time. If False, offsets
 		  relative to original file creation date.
 		:param bool cr: Change creation date (default False).
-		:param bool md: Change modified date (default True).
+		:param bool md: Change modified date (default ``True``).
 		:param bool ac: Change accessed date (default False).
 		:param bool d: Value of ``offset`` should be applied in days.
 		:param bool h: Value of ``offset`` should be applied in hours (default True).

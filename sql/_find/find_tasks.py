@@ -10,6 +10,7 @@ del(imp, startup)
 
 import time
 from sqlalchemy import or_, and_
+import qshot.lib.helpers as h
 import qshot.sql.model as m
 import qshot.sql.api as api
 import qshot.sql.config as config
@@ -17,10 +18,14 @@ import qshot.sql.helpers as sqh
 #import qshot.sql._find.helpers as fh
 import qshot.sql._find.fancy_find as ff
 
+import qshot.loggers
+_LOG = qshot.loggers.register_logger(qshot.loggers.get_logname(__file__))
+
 
 def find_tasks(entity_type, project, task_filters,
                comments='',  # assignee=None, status='', start_date, due_date
                fields=None, return_query=False):
+	_LOG.debug(h.unicode_hack(filters))
 
 	if not any([(t.get('status') or t.get('assignee')) for t in task_filters]):
 		return []
@@ -103,7 +108,8 @@ def cleanup_task_filters(task_filters):
 ##	return clean
 
 
-def _find_shots_by_task__aw_yeah(shot_query, task_filters):
+def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
+	_LOG.debug(h.unicode_hack(task_filters))
 ##	import qshot.sql._find.find_tasks as f
 ##	#print 'reload qshot.sql._find.find_tasks'
 ##	#reload(f)
@@ -125,18 +131,46 @@ def _find_shots_by_task__aw_yeah(shot_query, task_filters):
 ##	task_query2 = task_query.subquery()
 
 ##	if query is None:
-##		query = m.Shot.query()
+##		query = m.Shot.query
 
-	reload(ff)
-	task_query = ff.fancy_find(m.Task, task_filters)
-	print '*'*80
-	print 'ff.fancy_find: ', sqh.print_query(task_query)
+	# if just one comdition, shouldnt need to do this as loop,
+	# but hafta deal w user conditions. handle later
+	# if len(task_filters['conditions'])==1:
+	#ffilters = ff.do_condition(m.Task, task_filters)
+	#task_query = m.Task.query().filter(ffilters)
+	#shot_query = shot_query.join(task_query.subquery())
+	#else:
+	table = m.TABLES[entity_type]
+
+	from sqlalchemy.orm import aliased
+	for group_of_clauses in task_filters['conditions']:
+		user_clause = None
+		group_of_clauses_except_user = {'operator': group_of_clauses['operator'],
+	                                    'conditions': []}
+		for clause in group_of_clauses['conditions']:
+			if clause[0] == 'task_assignees':
+				user_clause = clause
+			else:
+				group_of_clauses_except_user['conditions'].append(clause)
+		alias = aliased(m.Task)
+		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
+		shot_query = shot_query.join(alias, table.tasks).filter(ffilters)
+		if user_clause:
+			user_alias = aliased(m.User)
+			user_id = user_clause[2][0]['id']
+			shot_query = shot_query.join(user_alias, alias.users)\
+		        .filter(user_alias.id==user_id)
+	#	raise Exception, 'KUKEN'
+
+	#task_query = ff.fancy_find(m.Task, task_filters)
+	#print '*'*80
+	#print 'ff.fancy_find: ', sqh.print_query(task_query)
 
 ##	for fil in task_filters:
 ##		task_query = find_tasks('Shot', project, [fil], return_query=True)
-	shot_query = shot_query.join(task_query.subquery())
-	print '='*80
-	print 'ff.fancy_find2: ', sqh.print_query(shot_query)
+	#shot_query = shot_query.join(task_query.subquery())
+	#print '='*80
+	#print 'ff.fancy_find2: ', sqh.print_query(shot_query)
 
 	#if return_query:
 	#	return task_query
@@ -145,6 +179,8 @@ def _find_shots_by_task__aw_yeah(shot_query, task_filters):
 	return shot_query
 
 def find_shots_by_task(project, task_filters, query=None, return_query=False):
+	_LOG.debug(h.unicode_hack(task_filters))
+
 	task_filters = cleanup_task_filters(task_filters)
 	if not task_filters:
 		return return_query and query or []
@@ -161,15 +197,14 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 
 	if query is None:
 		query = m.Shot.query()
-
-	reload(ff)
+		
 	task_query = ff.fancy_find(m.Task, task_filters)
-	print 'ff.fancy_find: ', sqh.print_query(task_query)
+#	print 'ff.fancy_find: ', sqh.print_query(task_query)
 
 ##	for fil in task_filters:
 ##		task_query = find_tasks('Shot', project, [fil], return_query=True)
 	query = query.join(task_query.subquery())
-	print 'ff.fancy_find2: ', sqh.print_query(query)
+#	print 'ff.fancy_find2: ', sqh.print_query(query)
 
 ##	if return_query:
 ##		return task_query
@@ -209,6 +244,7 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 	return sqa_clauses
 
 def dilldall(attrs):
+	_LOG.debug(h.unicode_hack(attrs))
 	KLAUS_KNEGG = None
 	#print '   b', condition
 	for	field, fucktwad, value in attrs:
@@ -242,6 +278,7 @@ def dilldall(attrs):
 
 
 def do_condition(E, condition):
+	_LOG.debug(h.unicode_hack(condition))
 	sqa_clauses = []
 
 	if isinstance(condition, dict):

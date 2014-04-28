@@ -1,9 +1,9 @@
 # -*- coding: utf-8-*-
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.sql.model import Project
 from qshot.lib.qpath import Path
-import qshot.gui.datatypes.thumbnail2 as thumbnail2
+import qshot.gui.datatypes.thumbnail as thumbnail2
 #from copy import deepcopy
 import pprint
 
@@ -39,10 +39,6 @@ def set_values(self, rows):
 	for name, widget in fields.items():
 		if name=='id':
 			continue
-		#if name=='year':
-		#	qth.setValue(widget, str()
-		if 'path' in name:
-			name
 		if name in rows[0]:
 			if widget.whatsThis()=='single_entity_save' and self.multi_selected:
 				if is_spinBox(widget):
@@ -66,133 +62,179 @@ def set_values(self, rows):
 
 	self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
 
-def clear_thumkbnail(self, entity_type, id):
-	ENTITY = Project.query().filter(Project.id==id).one()
-	if ENTITY is not None:
-		ENTITY.path_thumbnail_source = None
-		ENTITY.path_thumbnail = None
-		ENTITY.session.commit()
-		self.detailpage_saved_updates.emit([
-	        (ENTITY.ID, 'path_thumbnail_source', None),
-	        (ENTITY.ID, 'path_thumbnail', None)])
 
-def save_thumbnail(self, entity_type, id, source, fit='width'):
-	"""
-	C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/convert.exe
-	-define jpeg:size=640x480
-	"C:\Users\joju\SkyDrive\pix\Giorgio_Vasari_-_The_battle_of_Marciano_in_Val_di_Chiana_-_Google_Art_Project.jpg"     -auto-orient     -thumbnail 300x  -gravity center -extent 300^x180   S:/pipeline/qshot_storage/thumbnails/Project/357/thumbnail_320.jpg
-	"""
-	if not source: # clear thumbnail
-		raise Exception('path not set')
-	#clear_thumkbnail(self, entity_type, id)
-	#return True
 
-	thumbdir, thumbfile, sizes = thumbnail2.thumbnail_path('Project', id, [320])
-	target = thumbdir + thumbfile % 320
+##def clear_thumbnail(self, entity_type, id):
+##	ENTITY = Project.query().filter(Project.id==id).one()
+##	if ENTITY is not None:
+##		ENTITY.path_thumbnail_source = None
+##		ENTITY.path_thumbnail = None
+##		ENTITY.session.commit()
+##		self._sig_detailpage_save_updates.emit([
+##	        (ENTITY.ID, 'path_thumbnail_source', None),
+##	        (ENTITY.ID, 'path_thumbnail', None)])
 
-	try:
-		str(source)
-	except:
-		QtGui.QMessageBox.critical(self.gui.centralwidget, u'ÆØÅ',
-		        (u'The selected image or a parent folder contains silly characters,\n'
-		         u'such as æ, ø, å. Please rename it first.'),
-		        QtGui.QMessageBox.Ok)
-		return False
-
-	convert = convert_thumbnail(self, source, target, fit=fit)
-	if not convert:
-		return
-
-	self.thumbnail.setImage(target)
-
-##	# save original path to db
-##	if refresh:
-##		# only updating existing thumbnail, so dont save to db
+##def save_thumbnail(self, entity_type, id, source, fit='width'):
+##	"""
+##	C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/convert.exe
+##	-define jpeg:size=640x480
+##	"C:\Users\joju\SkyDrive\pix\Giorgio_Vasari_-_The_battle_of_Marciano_in_Val_di_Chiana_-_Google_Art_Project.jpg"     -auto-orient     -thumbnail 300x  -gravity center -extent 300^x180   S:/pipeline/qshot_storage/thumbnails/Project/357/thumbnail_320.jpg
+##	"""
+##	if not source: # clear thumbnail
+##		raise Exception('path not set')
+##	#clear_thumbnail(self, entity_type, id)
+##	#return True
+##
+##	thumbdir, thumbfile, sizes = thumbnail2.thumbnail_path('Project', id, [320])
+##	target = thumbdir + thumbfile % 320
+##
+##	try:
+##		str(source)
+##	except:
+##		QtGui.QMessageBox.critical(self.gui.centralwidget, u'ÆØÅ',
+##		        (u'The selected image or a parent folder contains silly characters,\n'
+##		         u'such as æ, ø, å. Please rename it first.'),
+##		        QtGui.QMessageBox.Ok)
+##		return False
+##
+##	convert = convert_thumbnail(self, source, target, fit=fit)
+##	if not convert:
 ##		return
+##
+##	self.thumbnail.setImage(target)
+##
+####	# save original path to db
+####	if refresh:
+####		# only updating existing thumbnail, so dont save to db
+####		return
+##
+##	thumb_tpl = '%s%s|%s' % (thumbdir, thumbfile, ','.join(map(str, sizes)))
+##	ENTITY = Project.query().filter(Project.id==id).one()
+##	if ENTITY is not None:
+##		ENTITY.path_thumbnail_source = source
+##		ENTITY.path_thumbnail = thumb_tpl
+##		ENTITY.session.commit()
+##
+##	self._sig_show_info_popup.emit([
+##	    'Saved '+source,
+##	    'to '+target
+##	], 1000)
+##	self._sig_detailpage_save_updates.emit([
+##	    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
+##	    (ENTITY.ID, 'path_thumbnail', thumb_tpl)])
+##
+##	return thumb_tpl
 
-	thumb_tpl = '%s%s|%s' % (thumbdir, thumbfile, ','.join(map(str, sizes)))
-	ENTITY = Project.query().filter(Project.id==id).one()
-	if ENTITY is not None:
-		ENTITY.path_thumbnail_source = source
-		ENTITY.path_thumbnail = thumb_tpl
-		ENTITY.session.commit()
 
-	self.show_info_popup.emit([
-	    'Saved '+source,
-	    'to '+target
-	])
-	self.detailpage_saved_updates.emit([
-	    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-	    (ENTITY.ID, 'path_thumbnail', thumb_tpl)])
-
-	return thumb_tpl
-
-
-def convert_thumbnail(self, source, target, fit='width'):
-	import qshot.lib.image as image
-	try:
-		#image.convert(path, target, resize='320x320', crop='320x180+0+0', gravity='center', overwrite=True)
-		#flagstring='-thumbnail 320^x180 -gravity center -extent 320x180',
-		size = '320x'
-		extent = '320^x180'
-		if fit=='height':
-			size = 'x180'
-			extent = '320x180^'
-		extent = '300^x180' # huh?
-		extent = '300x180'
-		image.convert(source, target,
-		              define = 'jpeg:size=640x480',
-		              flagstring = ('-auto-orient  -thumbnail {size}  '
-		                            '-gravity center -extent {extent}').format(**locals()),
-		              #thumbnail = '300x',
-		              #gravity = 'center',
-		              #extent = '320^x180',
-		              overwrite = True)
-		return True
-	except Exception as err:
-		print err
-		# dont do gui stuff here, silly. move to caller
-		QtGui.QMessageBox.information(self.gui.tabWidget_2, 'Error',
-		                              ('Could not convert image.\n'
-		                               'Try saving it as png from Photoshop first.'),
-		                              QtGui.QMessageBox.Ok)
-		return False
+##def convert_thumbnail(self, source, target, fit='width'):
+##	import qshot.lib.image as image
+##	try:
+##		#image.convert(path, target, resize='320x320', crop='320x180+0+0', gravity='center', overwrite=True)
+##		#flagstring='-thumbnail 320^x180 -gravity center -extent 320x180',
+##		size = '320x'
+##		extent = '320^x180'
+##		if fit=='height':
+##			size = 'x180'
+##			extent = '320x180^'
+####		extent = '300^x180' # huh?
+####		size   = '300x180'
+####		extent = '300x180'
+##		image.convert(source, target,
+##		              define = 'jpeg:size=640x480',
+##		              flagstring = ('-auto-orient  -thumbnail {size}  '
+##		                            '-gravity center -extent {extent}').format(**locals()),
+##		              #thumbnail = '300x',
+##		              #gravity = 'center',
+##		              #extent = '320^x180',
+##		              overwrite = True)
+##		return True
+##	except Exception as err:
+##		print err
+##		# dont do gui stuff here, silly. move to caller
+##		QtGui.QMessageBox.information(self.gui.details_tabWidget, 'Error',
+##		                              ('Could not convert image.\n'
+##		                               'Try saving it as png from Photoshop first.'),
+##		                              QtGui.QMessageBox.Ok)
+##		return False
 
 
 def set_widget_value(self, name, widget, rows):
+	value = rows[0][name]
+	multiple_values = False
 	if self.multi_selected:
 		values = [row[name] for row in rows]
 		multiple_values = not all([v==values[0] for v in values[1:]])
+		multiple_values = not all([v in (False, None) for v in values])
+
 		if multiple_values:
+			#if name=='year':
+			#	widget.setEnabled(False)
+
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setText('multiple values')
+
+			elif isinstance(widget, QtGui.QCheckBox):
+				widget.setTristate(True)
+				widget.setCheckState(Qt.PartiallyChecked)
+				text = (widget.text()+' (multiple values)')\
+				    .replace(' (multiple values) (multiple values)',' (multiple values)')
+				widget.setText(text)
+				#widget.setStyleSheet('color: rgb(166,166,166)')
+				widget.setEnabled(False)
 
 			elif isinstance(widget, QtGui.QComboBox):
 				widget._QCombo_setMultiCock(widget, True)
 
 			else:
 				print 'multiple_values', name, widget
-		else:
-			if isinstance(widget, QtGui.QComboBox):
-				widget._QCombo_setMultiCock(widget, False)
-			elif isinstance(widget, QtGui.QDateEdit):
-				# and rows[0][name] is None:
-				return
-			qth.setValue(widget, rows[0][name])
+##		else:
+##			if isinstance(widget, QtGui.QComboBox):
+##				widget._QCombo_setMultiCock(widget, False)
+##
+##			if isinstance(widget, QtGui.QCheckBox):
+##				widget.setTristate(False)
+##				widget.setText(widget.text().split(' (multiple values)')[0])
+##				#widget.setStyleSheet('')
+##				widget.setChecked(value or False)
+##				widget.setEnabled(True)
+##
+##			elif isinstance(widget, QtGui.QDateEdit):
+##				# and rows[0][name] is None:
+##				return
+##			qth.setValue(widget, rows[0][name])
 
-	else:
-		value = rows[0][name]
+	if not multiple_values:
+		# single value
+		widget.setStyleSheet('')
+
+		if name=='year': # project hack
+			value = str(value)
 
 		if isinstance(widget, QtGui.QComboBox):
-			widget._QCombo_setMultiCock(widget, False)
 			if value is None:
 				value = '' # set to empty (first) combo item
+			qth.setValue(widget, value)#._QCombo_setMultiCock(widget, False)
 
-		if is_spinBox(widget) and value is None:
+			# remove 'multiple values' entry frtom combo if it has been set
+			# THIS DOESNT WORK!
+			items = [widget.itemText(i) for i in range(widget.count())]
+			if 'multiple values' in items:
+				widget.removeItem(widget.count()-1)
+
+		elif is_spinBox(widget) and value is None:
 			qth.setValue(widget, -1)
+
 		elif isinstance(widget, QtGui.QDateEdit)\
 		     and value is None:
 			widget.setDate(QtCore.QDate.currentDate())
+
+		elif isinstance(widget, QtGui.QCheckBox):
+			widget.setTristate(False)
+			widget.setText(widget.text().split(' (multiple values)')[0])
+			#widget.setStyleSheet('')
+			widget.setChecked(value or False)
+			widget.setEnabled(True)
+
 		else:
 			# JAJAJAJAJ
 			if name == 'tags' and isinstance(value, list):
@@ -233,21 +275,28 @@ def get_values(self):
 	values = {}
 	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
                   if name.startswith('f_'))
+
 	for name, widget in fields.items():
 		if is_enabled(widget):
 			values[name] = qth.getValue(widget)
 
-	if not self.gui.start_date_enable.checkState() and 'start_date' in values:
-		del(values['start_date'])
-	if not self.gui.due_date_enable.checkState() and 'due_date' in values:
-		del(values['due_date'])
+	if self.page_type=='Project':
+		if not self.gui.start_date_enable.checkState() and 'start_date' in values:
+			del(values['start_date'])
 
-	if values['year']:
-		values['year'] = int(values['year'])
+		if not self.gui.due_date_enable.checkState() and 'due_date' in values:
+			del(values['due_date'])
+
+		if values['year'] not in (None, '', 'multiple values'):
+			values['year'] = int(values['year'])
 
 	cleaned = {}
 	for k, v in values.items():
 		if v=='multiple values':
+			continue
+
+		if isinstance(fields[k], QtGui.QCheckBox)\
+			and 'multiple values' in fields[k].text():
 			continue
 
 		if self.initial_values and self.initial_values[0].get(k) == v:
@@ -260,7 +309,7 @@ def get_values(self):
 
 		cleaned[k] = v
 
-	if 'fps' in cleaned:
+	if self.page_type=='Project' and 'fps' in cleaned:
 		cleaned['fps'] = int(cleaned['fps'])
 
 	cleaned['id'] = values['id']
@@ -268,31 +317,43 @@ def get_values(self):
 
 def create(self, values):
 	if not values['code'] and not values['name']:
-		QtGui.QMessageBox.information(self.gui.tabWidget_2,
+		QtGui.QMessageBox.information(self.gui.details_tabWidget,
 	                    'Error', 'Name and/or Code not set',
 	                    QtGui.QMessageBox.Ok)
 		return
-	if not values['name']:
-		import qshot.lib.helpers as h
-		values['name'] = values['code']#h.str_safe(values['name'])
-		qth.setValue(self.gui.f_name, values['name'])
-	if not values['code']:
-		import qshot.lib.helpers as h
-		values['code'] = h.str_safe(values['name']) + ' (temp)'
-		qth.setValue(self.gui.f_code, values['code'])
+
+	if self.page_type=='Project':
+		if not values['name']:
+			import qshot.lib.helpers as h
+			values['name'] = values['code']#h.str_safe(values['name'])
+			qth.setValue(self.gui.f_name, values['name'])
+		if not values['code']:
+			import qshot.lib.helpers as h
+			values['code'] = h.str_safe(values['name']).lower()
+			qth.setValue(self.gui.f_code, values['code'])
 
 	DIE = False # debug
 	if DIE: # DIE = True
 		return
 
+	values = dict((k,v) for k,v in values.items() if v not in (None,''))
+	import qshot.sql.model as m
+	self._table = m.Project # FIX THIS, IS SO STUPID
+
 	ENTITY = self._table(**values)
+
+	for key, value in values.items():
+		if getattr(ENTITY, key, None) != value:
+			print 'Possibly not saved: %s (%s)' % (key,value)
 
 	self._table.session.add(ENTITY)
 	self._table.session.commit()
-	#self.created_new_fucker.
+
 	self.gui.f_id.setText(str(ENTITY.id))
 
-	return [ENTITY.extract()]
+	self.dirty = False
+	self.initial_values = [ENTITY.extract()]
+	return self.initial_values
 
 
 def save(self, values):
@@ -302,10 +363,15 @@ def save(self, values):
 		if not new_projects:
 			return
 		assert isinstance(new_projects, list)
-		self.detailpage_saved_new.emit(new_projects)
+		self._sig_detailpage_save_new.emit(new_projects)
 		return None
 	else:
 		db_ids = map(int, db_ids.split(','))
+
+	if not hasattr(self, '_table'):
+		print "self._table.query() ERROR"
+		import qshot.sql.model as m
+		self._table = m.Project
 
 	entities = self._table.query().filter(self._table.id.in_(db_ids)).all()
 
@@ -313,7 +379,6 @@ def save(self, values):
 	result_text = []
 
 	for ENTITY in entities:
-		#changed.setdefault(ENTITY.id, {})
 		for k, v in values.items():
 			if not hasattr(ENTITY, k):
 				print 'no attr on project:',k
@@ -354,7 +419,7 @@ def save(self, values):
 			result_text = result_text[:10]
 		result_text.append('%i more...'%(result_text_length-10))
 		result_text.insert(0, 'Saved %i values'%result_text_length)
-	self.show_info_popup.emit(result_text)
+	self._sig_show_info_popup.emit(result_text, 2000)
 
 	self.set_dirty(False, 'save done')
 

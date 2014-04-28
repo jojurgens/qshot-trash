@@ -1,5 +1,24 @@
 
 
+##def get_validators(someobject):
+##	from sqlalchemy.orm import object_mapper
+##	_validators = {}
+##	mapper = object_mapper(someobject)
+##	if mapper in _validators:
+##		return _validators[mapper]
+##	_validators[mapper] = v = []
+##	for prop in mapper.iterate_properties():
+##		if hasattr(prop, "columns"):
+##			col = prop.columns[0]
+##			if not col.nullable:
+##				v.append(notnull(prop.key))
+##			# ... ad nauesum, i.e.
+##			#  if <something else about the column>:
+##			#      v.append(<some other kind of validation function>)
+##	return v
+##
+##get_validators(Shot())
+
 
 ##	@orm.validates('project_id')
 ##	def _validate_project_id(self, key, value):

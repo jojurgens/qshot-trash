@@ -26,12 +26,12 @@ def _get_architecture(errors='ignore'):
 tm = time.time()
 try:
 	# Try import from current sys.path (presumably local site-packages) first
-	from PyQt4 import QtCore, QtGui, Qt
+	from qshot.qt import QtCore, QtGui, Qt
 	_log('Importing local PyQt failed')
 except:
 	# Hm, probably not installed. Fall back to global version
 	sys.path.append(r'S:\pipeline\external\python\site-packages')
-	from PyQt4 import QtCore, QtGui, Qt
+	from qshot.qt import QtCore, QtGui, Qt
 _log('import PyQt: %s' % (round(time.time()-tm, 3)))
 _log(str(QtCore).split("'")[3])
 

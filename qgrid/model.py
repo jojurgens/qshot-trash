@@ -12,6 +12,7 @@ import qshot.loggers
 
 
 
+
 class TreeItem(object):
 	def __init__(self, data, parent=None, root=False):
 		#self.log2(loc=locals())
@@ -43,13 +44,27 @@ class TreeItem(object):
 	def getValue(self, key):
 		return self.get(key)['value']
 
-	def getDisplayValue(self, key):
+	def getDisplayValue(self, key, default=-666):
+		if key not in self.named():
+			if default != -666:
+				return default
+			else:
+				raise KeyError(key)
 		return self.get(key)['value_display']
+		#return self.get(key)['value_display']
 
-	def cell(self, index): # not touched
-		pointer = index.internalPointer()
-		that = pointer.itemData[index.column()]
+	def cell(self, modelIndex):
+		pointer = modelIndex.internalPointer()
+		that = pointer.itemData[modelIndex.column()]
 		return that
+
+	def columnConfig(self, modelIndex):
+		if self.isGroupingRow:
+			return None
+		return self.cell(modelIndex)._columnConfig
+
+	def value(self, modelIndex):
+		return self.itemData[modelIndex.column()].value
 
 	def named(self): # not touched
 		'''Returns dict of cells keyed by column name'''
@@ -146,6 +161,9 @@ class TreeItem(object):
 
 		return True
 
+
+
+
 class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
@@ -154,16 +172,16 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
-	DATA_EDITED = QtCore.pyqtSignal(list, dict, dict, int) # first argument is [mixed] - column dict or ColumnConfig instance
+	DATA_EDITED = QtCore.pyqtSignal(object, dict, object, int)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str)
 
 	def data(self, index, role):
 		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
-		'cell' referred to by the ``index`` (*QModelIndex*).
+		``Cell`` referred to by the ``index`` (*QModelIndex*).
 
 		:param QModelIndex index:
 		  The model's reference to the data and position of a 'cell'
-		  (for example row 0, column 1) that we want to get some data for.
+		  (for example row 0, column 1) that we want to get data for.
 		:param Qt.DisplayRole role:
 		  What kind of data to return. For example text to display, tooltip,
 		  text and background color, etc
@@ -174,11 +192,11 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		text color, background color, font formatting, text alignment, tooltips and
 		icons.
 
-		Model.data is called automatically whenever Qt needs to draw or redraw a cell.
+		``Model.data()``` is called automatically whenever Qt needs to draw or redraw a cell.
 
-		For more advanced text display (such as html and word wrapped text), we use
-		delegates defined in ``delegates.py``. Thesed provide more control over the
-		appearance of items than ``Model.data`` can provide.
+		For more advanced text display (such as html, thumbnails and word wrapped
+		text), we use delegates defined in ``delegates.py``. These provide more
+		control over the appearance of items than ``Model.data`` can provide.
 
 		Roles: http://doc.qt.nokia.com/4.8/qt.html#ItemDataRole-enum.
 		Using Roles: http://doc.qt.nokia.com/stable/modelview.html#2-2-extending-the-read-only-example-with-roles
@@ -289,25 +307,37 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# tooltip
 		if role == Qt.ToolTipRole:
-			if callable(data['tooltip']):
-				# For time consuming operations, Data may simply set a fields's
-				# config to a function, so that we delay it until it is actually
-				# requested. This speeds up the initial load.
-				value = data['tooltip'](data['value'])
-				# The result of the function call is used from this point on,
-				# until Data is refreshed.
-				data['tooltip'] = value
-			return data['tooltip']
+			#self.underCursor
+
+			if QGRID_CONFIG2.fancy_tooltip:
+				self.areaTip.showItemTip(self.VIEW, index)
+			elif QGRID_CONFIG2.fancy_tooltip2:
+				if data['_columnConfig']['showTooltip']:
+					return data['tooltip']
+			else:
+				return data['tooltip']
+##			if callable(data['tooltip']):
+##				# For time consuming operations, Data may simply set a fields's
+##				# config to a function, so that we delay it until it is actually
+##				# requested. This speeds up the initial load.
+##				value = data['tooltip'](data['value'])
+##				# The result of the function call is used from this point on,
+##				# until Data is refreshed.
+##				data['tooltip'] = value
+##			return data['tooltip']
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
-			return data['value_display']
-
+			try:
+				return data['value_display']
+			except:
+				#import qshot.entities.version.column as vcol
+				return 'ERROR 93092'
 
 		if role == Qt.EditRole:
 			# The data to show when editing the field
 			#return QtCore.QVariant(data['value_edit'])
-			return data['value_edit']
+			return data.get('value_edit')
 
 
 		return None
@@ -355,15 +385,15 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if cellData['value_edit'] == newValue:
 			return False
 
-		# qshot specific - extract Emit the data changed signal, which will be
-		# picked up by EntityPage._on_data_changed. Note that we wrap the new value
-		# inside a dict, so we don't have to worry about datatype. I'm sure there's
-		# a way to improve that
+		# qshot specific - extract
+
+		# Emit the data changed signal, which will be picked up by
+		# EntityPage._on_data_changed.
 		print('emit DATA_EDITED')
 		self.__signal('emit DATA_EDITED')
 		print 'MODEL 2', self
-		self.DATA_EDITED.emit([cellData._columnConfig],  cellData._rowSourceData,
-		                      {'VALUE': newValue}, int(time.time()))
+		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
+		                      newValue, int(time.time()))
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
 
@@ -410,6 +440,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self._call_counter['flags'] += 1
 
 		if not index.isValid():
+			#print '0 - invalid index'
 			return 0
 
 		data = index.internalPointer().itemData[0]
@@ -429,8 +460,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##			return Qt.ItemIsUserCheckable | Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ToolTip
 
 		#return Qt.ItemIsUserCheckable
-		return Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
+		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 			   Qt.ItemIsSelectable | Qt.ToolTip
+		#print value
+		return value
 
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
@@ -824,6 +857,7 @@ class TreeModel(TreeModelCore):
 	__nag     = qshot.loggers.register_logger(__logname).warn
 
 	counter_getItem = 0
+	#show_tooltip = QtCore.
 
 	def __init__(self,
 	             controller,
@@ -837,6 +871,7 @@ class TreeModel(TreeModelCore):
 
 		#self.modelSortTaskBy = sortTasks
 		self._initial_sort_done = False
+		#self.VIEW = controller.VIEW
 
 ##		if not sortBy:
 ##			sortColumn = columns.get('name', columns.get('code', columns.get(0)))
@@ -864,13 +899,13 @@ class TreeModel(TreeModelCore):
 		}
 
 		#self.thumbnails = {}
-
 		self.groupable = True
 		self.modelGroupBy = ''
 		#@self.modelSortBy = sortBy# or sortBy_default
 		self.modelSortConfig = sortConfig#self.setSorting(columns=columns,
 		#sortConfig=sortConfig)# or sortBy_default
 		self.dark = darkScheme
+		self.underCursor = None
 
 		self._initModel(columns, data)
 
@@ -905,7 +940,7 @@ class TreeModel(TreeModelCore):
 
 
 	def setGrouping(self, colname):
-		self.clear(False)
+		self.clear(emitLayoutChanged=False)
 		self.modelGroupBy = colname
 		self.setupModelData()
 
@@ -917,171 +952,29 @@ class TreeModel(TreeModelCore):
 		'''Takes the original data in self.DATA and sets it up with the grouping it
 		will be shown with.'''
 		self.__debug('')
-
-		if not self.DATA:
-			return
-
-		parent = self.rootItem # rootItem = header
-		parents = [self.rootItem]
-		columnNames = self.COLUMNS.getColumnNames()
-		assert columnNames == parent.itemData
+		import qshot.qgrid.model_sort as model_sort
+		reload(model_sort)
+		model_sort.setupModelData(self)
 
 
-		sortedRows = sdict()
-		if self.modelGroupBy and self.groupable:
-			for row in self.DATA:
-				if 'task:' in self.modelGroupBy:
-					step, what = self.modelGroupBy.split(':')[1].split('/')
-					if what=='artist':
-						groupValue = row['tasks'][step]['assignees']
-						if groupValue:
-							groupValue = groupValue[0]['name']
-						#else:
-						#	groupValue = 'none'
-					else:
-						groupValue = row['tasks'][step]['status']
 
-				else:
-					colConfig = self.COLUMNS[self.modelGroupBy]
-
-					if colConfig['datatype'] == 'entitylist':
-						groupValue = sorted([e['name'] \
-						                     for e in row[self.modelGroupBy]['value']])
-						groupValue = ', '.join(groupValue)
-
-					elif colConfig['datatype'] == 'entity':
-						groupValue = ', '.join([e['name'] for e in groupValue])
-
-					else:
-						groupValue = row[self.modelGroupBy].get('value_grouping', row[self.modelGroupBy]['value_display'])
-
-				if not groupValue:
-					groupValue = 'none'
-
-				sortedRows.setdefault(groupValue, [])
-				sortedRows[groupValue].append(row)
-
-			for key, rows in sortedRows.items():
-				parent = self.setupModelData_addGroupRow(key, len(rows),
-				                                         columnNames, parents)
-				for row in rows:
-					self.setupModelData_addRow(
-							    rowData = row,
-							    parent = parent,
-							    columnNames = columnNames,
-							    isGroupingRow=False)
-		else:
-			for row in self.DATA:
-				# Add a standard row. If grouping is on, this will be child of the last added groupRow
-				self.setupModelData_addRow(
-			                rowData = row,
-			                parent = parent,
-			                columnNames = columnNames,
-			                isGroupingRow=False)
 
 ##		self.beginInsertRows(self.index(0, 0), 0, 0)
 ##		self.endInsertRows()
 
 
 	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
-		#self.log2()
-		#groupValue = entry[self.modelGroupBy].get('value_grouping',
-		#                                          entry[self.modelGroupBy].get('value_display'))
-		self.__nag('')
-		#colConfig = self.COLUMNS[self.modelGroupBy]
-		itemType = str_plural(self.DATA.data[0].get('type', 'item'))
-		if groupValue not in self.rows:
-			# create top level node (ie project, when showing project/seq/shot
-			if 'task:' in self.modelGroupBy:
-				step, what = self.modelGroupBy.split(':')[1].split('/')
-				icon = self.COLUMNS['task:'+step]['headerIcon'].path
+		import qshot.qgrid.model_sort as model_sort
+		reload(model_sort)
+		return model_sort.setupModelData_addGroupRow(self, groupValue, count, columnNames, parents)
 
-				status_icon = ''
-				if what=='status':
-					import qshot.config_tasks
-					st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
-					if st_icon_path:
-						status_icon = '<img src="%s"> ' % st_icon_path
-
-				groupText = icon and ('<img src="%s"> '%icon) or ''
-				groupText += '%(step)s %(what)s: %(status_icon)s<b>%(value)s</b> (%(count)s %(type)s)' \
-				    % {
-				        'status_icon': status_icon,
-				        'step': step.capitalize(),
-				        'what': what.capitalize(),
-				        'value': groupValue,
-				        'count': count,
-				        'type': itemType}
-			else:
-				groupText = '%s: <b>%s</b> (%s items)' % (self.modelGroupBy, groupValue, count)
-
-			# add the row
-			groupCellData = {
-		            'isGroupingRow': True,
-		            'name': groupText,
-			        # mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
-			        # todo: implement ALL data thats found on normal rows
-			        '_column': {'datatype': None, 'singleClick':False},
-		            TEXTKEY: groupText,
-		            'value_display': groupText,
-		            'value_edit': groupText,
-		            'editable': False,
-		            'font': {'bold': True},
-		            #'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
-		            'tooltip': groupText,
-		            'backgroundColor': [(QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray'])),
-		                                (QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray']))],
-		            'textColor': None,
-		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
-		    }
-			rowData = {}
-
-			for col in columnNames:
-				rowData[col] = groupCellData
-
-			row = self.setupModelData_addRow(
-		                        rowData = rowData,
-		                        parent = parents[-1],
-		                        columnNames = columnNames,
-		                        isGroupingRow=True)
-
-			self.rows[groupValue] = row
-
-			del(groupText, groupCellData, rowData, row, col)
-
-		# Make subsequent rows children of the group row
-		parent = self.rows[groupValue]
-		return parent
 
 
 	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
-		'''Called by setupModelData. Called with data dict for row and parent
-		TreeNode. Data may be string (if grouping row) or dict.'''
+		import qshot.qgrid.model_sort as model_sort
+		reload(model_sort)
+		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow)
 
-		if qshot.loggers.annoying_logging['Model.setupModelData_addRow']:
-			self.__nag(self._call_counter['setupModelData_addRow'])
-			self._call_counter['setupModelData_addRow'] += 1
-
-		len_rowData     = rowData and len(rowData) or 0
-		len_columnNames = columnNames and len(columnNames) or 0
-		#self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
-
-		colConfig = None
-		#if key:
-		#	colConfig = self.COLUMNS[key]
-		parent.insertChildren(position = parent.childCount(),
-				              count = 1,
-				              columnCount = self.rootItem.columnCount())
-		child = parent.lastChild()
-
-		for num, key in enumerate(columnNames):# include hidden
-			# Set data on the child that was just added
-			# ie self.rootItems[0].childData = [Data, Data]
-			data = rowData.get(key)
-			child.setData(num, data)
-
-		child.isGroupingRow = isGroupingRow
-		return child
 
 
 ##	def setSorting(self, colname=None,

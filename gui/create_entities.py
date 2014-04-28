@@ -28,7 +28,6 @@ import qshot.qt.icons as qicons
 import qshot.gui.ui.create_user_ui as create_user_ui
 import qshot.config as CONFIG
 
-reload(qtwindow)
 
 class CreateEntity(qtwindow.MainWindow):
 	entity_type = None

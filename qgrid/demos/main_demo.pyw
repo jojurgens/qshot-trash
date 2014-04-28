@@ -2,6 +2,7 @@
 import sys, os
 from qscripts_config import icondir
 from qshot.qt import QtCore, QtGui
+import qshot.qt.icons as qicons
 
 dirname = os.path.dirname
 here = dirname(dirname(dirname(dirname(__file__))))
@@ -15,7 +16,6 @@ if not any(['qshot' in x for x in sys.path]):
 
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
-from qshot.qgrid._dependencies import qt_icons as qicons
 from qshot.qt.color import Color2
 import gui as gui
 
@@ -33,36 +33,26 @@ def image_groupText_getter(data):
 	return Path(data['value']).name
 
 COLUMNS = [{
-        'name': 'row',
-        'delegate': 'rownumber',
-        'singleClick': True,
-        'width': 40
-    },{
-        'name': 'image',
+        'code': 'image',
+        'nicename': 'kuk',
         'datatype': 'image',
         'editable': False,
         'width': 100,
-        'image_getter': image_getter,
-        'groupText_getter': image_groupText_getter,
         'thumbnail_sizes': [(64,36),(128,72),(320,180)],
         'image_ratio': 1.7777 #16:9
     },{
-        'name': 'icon',
+        'code': 'icon',
         'datatype': 'icon',
-        'groupText_getter': image_groupText_getter,
         'hoverImage': qicons.balls.yellow,
         'editable': True
     },{
-        'name': 'checkbox',
+        'code': 'checkbox',
         'datatype': 'bool',
-        'groupText_getter': image_groupText_getter,
-        #'valign': 'top',
         'iconOn':    r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_on.png',
         'iconOff':   r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_off.png',
-        #'hoverImage': iconpath + '/yellow.png',
         'editable': True
     },{
-        'name': 'num',
+        'code': 'num',
         'datatype': 'int',
         'editable': False,
         'min': 10,
@@ -71,7 +61,7 @@ COLUMNS = [{
         'backgroundColor': ([(242, 227, 225), (36,50,38)],
                             [(237, 219, 216), (33,45,32)])
     },{
-        'name': 'int',
+        'code': 'int',
         'datatype': 'int',
         'editable': True,
         'min': 10,
@@ -80,13 +70,13 @@ COLUMNS = [{
         'backgroundColor': ([(228, 228, 240), (36,42,51)],
                             [(222, 222, 240), (31,37,44)])
     },{
-        'name': 'unicode',
+        'code': 'unicode',
         'datatype': 'text',
         'editable': True,
         'backgroundColor': ([(228,242,225), (50,36,48)],
 	                         [(219,237,216), (44,32,45)])
     },{
-        'name': 'html',
+        'code': 'html',
         'datatype': 'str',
         'editable': True,
         'wordwrap': True,
@@ -94,12 +84,22 @@ COLUMNS = [{
         'width': 60,
     },
     {
-        'name': 'misc',
+        'code': 'misc',
         'datatype': 'str',
         'editable': False,
         'backgroundColor': ([(242, 227, 225), (36,50,38)],
                             [(237, 219, 216), (33,45,32)]) # dark row > windows theme / dark theme
-    }]
+    },
+    {
+        'code': 'progressBar',
+        'name': 'ProgressBar',
+        'datatype': 'int',
+        'delegate': 'ProgressBar',
+        'editable': True,
+        'backgroundColor': ([(242, 227, 225), (36,50,38)],
+                            [(237, 219, 216), (33,45,32)]) # dark row > windows theme / dark theme
+    }
+]
 
 
 DATA = [{
@@ -153,15 +153,11 @@ DATA = [{
 #balls = ['%s/%s.png' % (iconpath, x) for x in 'blue green yellow'.split(' ')]
 from random import randint
 for i,d in enumerate(DATA):
-	d['link'] = '<a href="x">s001</a><br><a href="x">s002</a><br><a href="x">s003</a><br>'
-	d['shotname'] = 'q001.0_s%03d.0' % i
-	d['create'] = True#(False,True)[randint(0,1)]
+	#d['link'] = '<a href="x">s001</a><br><a href="x">s002</a><br><a href="x">s003</a><br>'
 	d['checkbox'] = (False,True)[randint(0,1)]
-	d['bool_2'] = (False,True)[randint(0,1)]
-	d['rating'] = range(5)[randint(0,4)]
 	d['misc'] = ('a','b','c','d','e')[randint(0,4)]
-	#d['icon']   = d.get('icon', qicons.balls.green)
-	d['image']  = icondir + 'BigBuckBunny_640.png'
+	d['progressBar'] = range(1,101)[randint(0,99)]
+	d['image']  = qicons.ICONS + 'BigBuckBunny_640.png'
 	if not d.get('icon'):
 		d['icon'] = qicons.balls.green
 	d['html']   = d.get('html', '''<b>Bold</b>,
@@ -176,18 +172,19 @@ plain,
 <del>struckthrough</del>,
 <code>Computer Code</code>''')
 
-DATA[5]['image'] = None
+#DATA[5]['image'] = ''
 
 
 for i, row in enumerate(DATA):
 	row.update({
 	    'num': i,
 	})
-	for k in [c['name'] for c in COLUMNS]:
+	for k in [c['code'] for c in COLUMNS]:
 		if k not in row:
 			row[k] = None
 
-
+##from qshot.sql.util.write_csv import write_csv
+##write_csv(DATA[0].keys(), [d.values() for d in
 
 # ------------------------------------------------------------------------------
 

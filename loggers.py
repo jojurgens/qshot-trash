@@ -3,11 +3,12 @@ import logging, logging.handlers
 
 LOGGING = False
 LOCALS = False
+LOG_TO_STDOUT = False
 
-DEFAULT = False
-THREADS = False
+DEFAULT = True
+THREADS = True
 annoying_logging = {
-    'qgrid': True,
+    'qgrid': False,
     'view_mouseMoveEvent': DEFAULT,
     'Model.data': DEFAULT,
     'Model.flags': DEFAULT,
@@ -19,13 +20,15 @@ annoying_logging = {
     'Model.getItem': DEFAULT,
     'Model.columnCount': DEFAULT,
     'Model.setupModelData_addRow': DEFAULT,
+    'Model.sort': True,
+    'Model.group': True,
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
-    'qshot.threads.ImseqThread': THREADS,
-    'qshot.threads.ThumbnailThread': THREADS,
-    'qshot.threads.Imseq_SolanTakes_Thread': THREADS
+    'Version.column': DEFAULT
+##    'qshot.threads.ImseqThread': THREADS,
+##    'qshot.threads.ThumbnailThread': THREADS,
+##    'qshot.threads.Imseq_SolanTakes_Thread': THREADS
 }
-
 
 def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	"""
@@ -70,7 +73,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		# incompatibility with other loggers
 		return
 	self.handle(record)
-	#print record.pathname, record.lineno, record.msg
+	#print '\t\t', record.pathname, record.lineno, record.msg
 
 
 ##def Logger__makeRecord(self, name, level, fn, lno, msg, args, exc_info, func=None, extra=None):
@@ -109,17 +112,25 @@ logging.Logger._log = Logger__log
 #logging.setLoggerClass(Qlogger)
 #rootLogger = Qlogger(logging.DEBUG)
 rootLogger = logging.getLogger('')
-
 if ('jj' in __file__ or 'c:' in __file__.lower()) and 'maya' not in sys.executable:
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
+	if LOG_TO_STDOUT:
+		ch = logging.StreamHandler(sys.stdout)
+		ch.setLevel(logging.DEBUG)
+		formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+		ch.setFormatter(formatter)
+		rootLogger.addHandler(ch)
+
 	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 	rootLogger.addHandler(socketHandler)
+
 	LOGGING = True
 elif 'maya' in sys.executable:
 	rootLogger.setLevel(logging.ERROR)
 else:
 	rootLogger.setLevel(logging.INFO)
+
 
 
 def loc(locals_):
@@ -154,6 +165,10 @@ def loc(locals_):
 		return str(err)
 
 
+def get_logname(path):
+	path = path.replace('\\','/').split('/qshot/')[-1]
+	path = path.split('.py')[0]
+	return 'qshot.'+path.replace('/','.')
 
 ##def info(obj, locals_=None):
 ##	code_object = sys._getframe(1).f_code

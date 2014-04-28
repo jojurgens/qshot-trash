@@ -1,13 +1,15 @@
-# @sx
+# -*- coding: utf-8-*-
+
 import os
 import sqlalchemy
 from sqlalchemy import not_, or_, and_
+from qshot.sql import whore
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 import qshot.loggers
 
-import qconfig.environment.environment as qenv
+import qconfig as qenv
 _ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
@@ -21,7 +23,7 @@ TRUNCATE TABLE `qshot3`.`media`;
 """
 
 class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
-	__tablename__ = 'Version'
+	__tablename__ = whore('Version')
 	_auto_set_code = False
 	_force_project = False
 
@@ -30,6 +32,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
 	step      = sq.Column(sq.String(8))
+	master    = sq.Column(sq.Boolean)
 	status    = sq.Column(sq.String(16))
 	current   = sq.Column(sq.Boolean)
 	source_in = sq.Column(sq.Integer)
@@ -38,6 +41,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
+	path_thumbnail = sq.Column(sq.VARCHAR(256))
+	path_thumbnail_source = sq.Column(sq.VARCHAR(256))
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
@@ -53,7 +59,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 
-
 	#_path           = sq.Column(sq.VARCHAR(256))
 	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
 	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
@@ -66,7 +71,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
 		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
-		self.__debug(str(loc))
+		try:
+			self.__debug(unicode(loc)) # unicode!
+		except:
+			self.__debug('%s.__init__(?)' % self.__class__.__name__)
+
 		super(Version, self).__init__(**loc)
 
 		column_names = self.columns().keys()
@@ -155,15 +164,28 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	#@property
 	def pathXX(self, fullres=False):
-		_ROOT_FEATURE = self._ROOT_FEATURE
-		import os # wtf. i did, i did
-		if self.path_base:
-			path = os.path.normpath(os.path.join(_ROOT_FEATURE, self.path_base))
-			if fullres:
-				path = path[:-2]+'dpx' # solan confom hack
-			else:
-				path = path[:-2]+'jpeg' # solan confom hack
-			return path
+		# todo: misc overriding project root location though env vars
+		project_root = self.project.path_root
+		if not self.path_base:
+			return ''
+
+		path = os.path.normpath(os.path.join(project_root, self.path_base))
+		if fullres:
+			if 'dpx' in self._filetypes:
+				return path[:-2]+'dpx'
+			if 'exr' in self._filetypes:
+				return path[:-2]+'exr'
+
+		elif 'jpg' in self._filetypes:
+			return path[:-2]+'jpg'
+		elif 'jpeg' in self._filetypes:
+			return path[:-2]+'jpeg'
+		elif 'png' in self._filetypes:
+			return path[:-2]+'png'
+		elif self._filetypes:
+			# couldnt find any proxy image format; just use whatever is there
+			# todo: what if there are several fullres formats - exr AND dpx
+			return path[:-2]+self.filetypes[0]
 
 		return ''
 
@@ -189,7 +211,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	def id_passes(self):
 		return self._id_passes and self._id_passes.split(',') or []
 	@property
-	def passes(self):
+	def passes(self): #  todo: call it passes or render_passes or renderpasses
 		return self._render_passes and self._render_passes.split(',') or []
 ##	@property
 ##	def versions(self):
@@ -200,3 +222,21 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		path = self.pathXX()
 		if path:
 			return _qpath.Path(path).parent or ''
+
+	def extract(self):
+		data = super(Version, self).extract()
+		data.update({
+		    'path_fullres': self.pathXX(True), # hmm
+		    'path_proxy':   self.pathXX(False),
+		    'parent':       self.parent,
+		    'filetypes':    self.filetypes,
+		    'errors':       self.errors,
+		    'id_passes':    self.id_passes,
+		    '__i3oi230j':   '2jseikwj',
+		    'render_passes':self.passes})
+		return data
+
+##		data['filetypes'] = data.pop('filetypes')
+##		data['errors'] = data.pop('_errors')
+##		data['id_passes'] = data.pop('_id_passes')
+##		data['render_passes'] = data.pop('_id_passes')

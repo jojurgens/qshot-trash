@@ -517,12 +517,12 @@
             </widget>
            </item>
            <item>
-            <widget class="QRadioButton" name="radioButton">
-             <property name="enabled">
-              <bool>false</bool>
-             </property>
+            <widget class="QCheckBox" name="field_scan_movies">
              <property name="text">
               <string>Movies</string>
+             </property>
+             <property name="checked">
+              <bool>true</bool>
              </property>
             </widget>
            </item>

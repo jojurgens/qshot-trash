@@ -1,6 +1,7 @@
 import api
 import util
 import mel
+from qshot.lib.dicts import DictMixin
 
 def about(**kwargs):
 	if 'version' in kwargs or 'v' in kwargs:
@@ -21,9 +22,10 @@ def svnInit(x):
 	return True
 
 
-class _optionVar(object):
-	def get(self, key, default):
-		return default
+class _optionVar(DictMixin):
+	pass
+##	def get(self, key, default):
+##		return default
 optionVar = _optionVar()
 
 PyNode = unicode

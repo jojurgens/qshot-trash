@@ -1,0 +1,112 @@
+import sys
+edit = True#'jj' in __file__
+_MAYA = False#'maya' in sys.executable
+import qshot.config_tasks as config_tasks
+from qshot.qgrid.columns import Column
+from qshot.entities.task.page.task_cell import TaskSummaryColumn
+from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+
+import qshot.qt.icons as qicons
+IS_DEV = False
+class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+
+	def __init__(self, projectname='', **swallow):
+		_columns_config = [
+			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
+			ThumbnailColumn(),
+			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
+
+			('code',          'Name',      'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
+			('title',         '',          'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
+			('description',   '',          'str',  edit,   {'wordwrap': True}),
+			('comment',       '',          'str',  edit,   {'wordwrap': True}),
+			('tag_str',       'Tags',      'str',  edit,   {'wordwrap': True}),
+			('time_of_day',   '',          'str',  edit, {}),
+			('shots',         '',          'int',  False, {}),
+			('frames',        '',          'int',  False, {}),
+			('seconds',       '',          'str',  False, {}),
+			('path_root',     '',          'str',  False, {'wordwrap': True, 'hidden': False}),
+			('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
+			('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
+		]
+		steps = config_tasks.get_steps('Sequence', projectname)
+		#i = len(_columns_config)
+		# insert after, INDCEX
+		# find index of column after which we'll insert the task columns
+		[i for i,x in enumerate(_columns_config) \
+			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
+
+		for y, step in enumerate(steps):
+			headerIcon = config_tasks.get_step_icon(step)
+			if headerIcon:
+				headerIcon = headerIcon.getQPixmap()
+			task_column = TaskSummaryColumn('task:'+step,
+			                         step.capitalize(),
+			                         editable = False,
+			                         width = 66,
+			                         step = step,
+			                         headerIcon = headerIcon)
+			_columns_config.insert(i+y, task_column)
+
+
+		tooltips = {}
+		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
+		columns_width = {'code': 68,
+		                 'comment': 50,
+		                 'description': 206,
+		                 'frames': 47,
+		                 'hack': 0,
+		                 'id': 31,
+		                 'path_root': 165,
+		                 'path_thumbnail': 50,
+		                 'path_thumbnail_source': 50,
+		                 'seconds': 50,
+		                 'shots': 50,
+		                 'tag_str': 96,
+		                 'task:anim': 66,
+		                 'task:comp': 27,
+		                 'task:light': 66,
+		                 'thumbnail': 90,
+		                 'time_of_day': 36,
+		                 'title': 112}
+		columns_hide = {}
+
+		self.columns = []
+		columnconfig = []
+		for entry in _columns_config:
+			if isinstance(entry, (list,tuple)):
+				code, name, datatype, editable, config = entry
+				config = config or {}
+
+				col = {
+					'code':     code,
+					'name':     code,
+					'grouping': code not in  no_grouping,
+					'nicename': name or self.get_nicename(code),
+					'datatype': datatype,
+					'editable': editable,
+					'hidden':   config.get('hidden', False),
+					'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+				}
+				if config:
+					col.update(config)
+
+				if code in columns_width:
+					col['width'] = columns_width[code]
+
+				self.columns.append(col)
+			else:
+				if not isinstance(entry, Column):
+					raise TypeError(str(entry))
+				self.columns.append(entry)
+
+		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		#self.set_colors()
+		#self.set_tool_tip()
+		1
+
+	def get_nicename(self, name): # not touched
+		return ' '.join([x.capitalize() for x in name.split('_')])
+
+	#def set_colors(self, *x, **xx):
+	#	pass

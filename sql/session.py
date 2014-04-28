@@ -10,6 +10,7 @@ while os.path.basename(x) != 'qshot':
 startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
+
 # ------------------------------------------------------------------------------
 
 '''
@@ -24,6 +25,8 @@ invalid transaction is rolled back) 'SELECT `Shot`.id AS `Shot_id`, `Shot`.sg...
 
 sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout
 exceeded; try restarting transaction') 'INSERT INTO `Shot` (id, sg, code,
+
+sqlalchemy.exc.InvalidRequestError: This transaction is inactive
 '''
 
 import sqlalchemy
@@ -31,9 +34,10 @@ import sqlalchemy.orm
 import qshot.sql.config as config
 import qscripts_config as qsconfig
 
-DB_NUM = 3
+DB_NUM = '3'
 TEST_DB = False
 ECHO = False
+CHARSET = '?charset=utf8'
 
 USE_DEBUG_SESSION = True
 
@@ -71,7 +75,6 @@ def init(database = config.DATABASE,
          test_db = False,
          event_logging = True):
 
-
 	engine = None
 	if database == 'sqlite':
 		url_sqlite = 'sqlite:///'+dbpath
@@ -89,9 +92,10 @@ def init(database = config.DATABASE,
 		mysql_url = qsconfig.mysql_url
 		if test_db:
 			mysql_url = mysql_url.replace('qshot', 'testdb')
-		elif 'qshot%i'%DB_NUM not in mysql_url:
-			mysql_url = mysql_url.replace('qshot', 'qshot%i'%DB_NUM)
-		engine = sqlalchemy.create_engine(mysql_url, echo=echo, convert_unicode=True)
+		elif 'qshot%s'%DB_NUM not in mysql_url:
+			mysql_url = mysql_url.replace('qshot', 'qshot%s'%DB_NUM)
+		# +'?charset=utf8'
+		engine = sqlalchemy.create_engine(mysql_url+CHARSET, echo=echo, convert_unicode=True)
 
 	if create:
 		# todo: check if table exists
@@ -133,18 +137,30 @@ def fetch_all(query):
 # the main session
 SESSION = init()
 
-# the eventlog session. This is in a separate session so that main session commits
-# are faster - and we need to commit events after the new entities have been
-# inserted in any case. Acyually, we could just store the evnts somewhere and only
-# add them after entities have been committed, but don't bother
+'''
+The eventlog session. This is in a separate session so that main session commits
+are faster.
+
+This should be changed to adding the events to the main session *after*
+the main commit has finished. Having a separate session and confusing, and
+difficultier to uinuit test.
+'''
 EVENTLOG_SESSION = init(event_logging=False)
 
-# Separate session used for executing random sql statements here and there, without
-# running the risk of rollback'y errors sneaking into the main session. Probably decrepate.
-SILLY_SESSION = init(event_logging=False)
+##"""
+##Separate session used for executing random sql statements here and there,
+##without running the risk of rollback'y errors sneaking into the main session.
+##Probably decrepate.
+##"""
+##SILLY_SESSION = init(event_logging=False)
 
 if __name__=='__main__':
 	setup_database()
-	import qshot.sql._unittests.test_timetracking as test_timetracking
-	test_timetracking.test1()
+	#import qshot.sql._unittests.test_timetracking as test_timetracking
+	#test_timetracking.test1()
 	#test_main.test2()
+	import qshot.sql.model as m
+	query = m.Project.query().filter(m.Project.id==324)
+	query = query.options(m.sq.orm.joinedload('users'))
+	entity = query.one()
+	entity

@@ -1,10 +1,11 @@
 import os, time
 from UserList import UserList
 from qshot.lib.qpath import Path
+from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
 import config as CONFIG
 
-FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff') # make thsi a global config
+FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
 
 class ImSeq(sdict):
@@ -91,9 +92,12 @@ def get_thumbnail(files):
 class GetImSeqs(UserList):
 
 	def __init__(self, folders, imseq_class=ImSeq, filetypes=FILETYPES,
-	             use_proxy=False, find_proxy=True, minimum_length=24):
+	             use_proxy=False, find_proxy=True, minimum_length=24, movies=False):
 
 		self.filetypes = filetypes or FILETYPES
+		self.movies = movies
+		if self.movies:
+			self.filetypes = self.filetypes[:] + ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']
 		self.use_proxy = use_proxy
 		self.find_proxy = find_proxy
 		self.minimum_length = minimum_length
@@ -154,47 +158,77 @@ class GetImSeqs(UserList):
 ##		return imseq
 
 
+	def extract_seqs_from_list(self, files):
+		seqs = {}
+		for f in files:
+			name = splitnum(f)[0]
+			name = os.path.basename(name)
+			seqs.setdefault(name, [])
+			seqs[name].append(f)
+		return seqs.values()
+
+
 	def scan(self):
 		image_sequences = []
 		for rootfolder in self.folders:
+			if rootfolder.isfile():
+				rootfolder = rootfolder.parent
 			files = rootfolder.files(types=self.filetypes, fast=True)
-			imseq = self._do_imseq(rootfolder, files)
-			proxy = None
-			if imseq:
-				if self.use_proxy:
-					proxy = self._find_proxy(rootfolder, imseq)
-				if proxy:
-					print 'a1:',rootfolder
-					yield proxy
-				else:
-					print 'a2:',rootfolder
-					yield imseq
+			self.movies = True
+			if self.movies:
+				for f in files:
+					if any([f.lower().endswith(x) 
+					        for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
+						yield f
 
-				if self.find_proxy:
-					proxy = self._find_proxy(rootfolder, imseq)
-					if proxy:
-						print 'a3:',rootfolder
-						yield proxy
-
-			# and again (filthy code)
-			for subdir, files in self.walkdirs([rootfolder]):
-				imseq = self._do_imseq(subdir, files)
+			seqs_in_same_dir = self.extract_seqs_from_list(files)
+			for seqfiles in seqs_in_same_dir:
+				imseq = self._do_imseq(rootfolder, seqfiles)
 				proxy = None
 				if imseq:
 					if self.use_proxy:
-						proxy = self._find_proxy(subdir, imseq)
+						proxy = self._find_proxy(rootfolder, imseq)
 					if proxy:
-						print 'b1:',subdir
+						print 'a1:',rootfolder
 						yield proxy
 					else:
-						print 'b2:',subdir
+						print 'a2:',rootfolder
 						yield imseq
 
 					if self.find_proxy:
-						proxy = self._find_proxy(subdir, imseq)
+						proxy = self._find_proxy(rootfolder, imseq)
 						if proxy:
-							print 'b3:',subdir
+							print 'a3:',rootfolder
 							yield proxy
+
+			# and again (filthy code)
+			for subdir, files in self.walkdirs([rootfolder]):
+				
+				if self.movies:
+					for f in files:
+						if any([f.lower().endswith(x) 
+							    for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
+							yield f			
+	
+				seqs_in_same_dir = self.extract_seqs_from_list(files)
+				for seqfiles in seqs_in_same_dir:
+					imseq = self._do_imseq(subdir, seqfiles)
+					proxy = None
+					if imseq:
+						if self.use_proxy:
+							proxy = self._find_proxy(subdir, imseq)
+						if proxy:
+							print 'b1:',subdir
+							yield proxy
+						else:
+							print 'b2:',subdir
+							yield imseq
+
+						if self.find_proxy:
+							proxy = self._find_proxy(subdir, imseq)
+							if proxy:
+								print 'b3:',subdir
+								yield proxy
 
 
 	def scan_folder(self, rootfolder, files):
@@ -223,10 +257,23 @@ class GetImSeqs(UserList):
 			files = None
 			current_dir = folder
 			for subfolder in Path(folder).walk(guess=True, fast=False, files=False):
+				#print subfolder
 				files = subfolder.files(types=self.filetypes, fast=True)
+				#print subfolder.files(fast=True)
 
 				if len(files)>=self.minimum_length:
 					yield subfolder, files
+				elif self.movies:
+					movies = []
+					for f in files:
+						if any([f.lower().endswith(x) 
+						        for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
+							movies.append(f)
+					if movies:
+						yield subfolder, movies
+						
+					
+					#filetypes = set([os.path.splitext(f)[1] for f in files])
 
 
 if __name__=='__main__':

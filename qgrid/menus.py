@@ -1,4 +1,5 @@
 import os
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
 import qshot.loggers
@@ -8,7 +9,7 @@ import qshot.qgrid._dependencies.darkscheme as darkscheme
 #import _import_modules as fitte
 
 	#def _view_IcOnS(self):
-icondir = Path(__file__).parent.parent / 'qgrid/ui/icons/view_settings/'
+icondir = qshot.rootdir + '/qgrid/icons/10/'
 _view_IcOnS = {
     'sidebar': icondir+'sidebar.png',
     'columns': icondir+'columns-darkbg.png',
@@ -16,22 +17,23 @@ _view_IcOnS = {
     'columnVisibility': icondir+'columnVisibility-darkbg.png',
     'columnVisibilityOff': icondir+'columnVisibility-darkbg-disabled.png',
     'grouping': icondir+'grouping-darkbg.png',
-    'groupingOff': icondir+'grouping-darkbg-disabled.png'
+    'groupingOff': icondir+'grouping-darkbg-disabled.png',
+    'cards': icondir+'cards_darkbg.png'
 }
 for k,v in _view_IcOnS.items():
 	_view_IcOnS[k] = qicons.Icon(v)
 
-def sig_restoreDefaultsAction(menu, callback):
-	action = menu.action_sig_restoreDefaultsAction = QtGui.QAction(menu)
-	action.setText("Restore Defaults")
-	action.triggered.connect(lambda c: callback.emit())
-	menu.addAction(action)
-
-	icon = QtGui.QIcon()
-	icon.addPixmap(QtGui.QPixmap(
-        "S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png"),
-        QtGui.QIcon.Normal, QtGui.QIcon.Off)
-	action.setIcon(icon)
+##def sig_restoreDefaultsAction(menu, callback):
+##	action = menu.action_sig_restoreDefaultsAction = QtGui.QAction(menu)
+##	action.setText("Restore Defaults")
+##	action.triggered.connect(lambda c: callback.emit())
+##	menu.addAction(action)
+##
+##	icon = QtGui.QIcon()
+##	icon.addPixmap(QtGui.QPixmap(
+##        "S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png"),
+##        QtGui.QIcon.Normal, QtGui.QIcon.Off)
+##	action.setIcon(icon)
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
@@ -54,12 +56,19 @@ class BaseMenu(QtGui.QMenu):
 		except Exception as err:
 			print 'pyside error',393931, err
 
+
+
 class ViewMenu(BaseMenu):
 	'''Menu with commands for hiding and showing columns, turning grouping on
 	and off, and restoring defaults.
 
 	By default, shows up when right clicking the view header.
 	'''
+
+	sig_setViewLayout_grid = QtCore.pyqtSignal()
+	sig_setViewLayout_box = QtCore.pyqtSignal()
+	sig_setViewLayout_card = QtCore.pyqtSignal()
+
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
 	sig_setGrouping = QtCore.pyqtSignal(str)
@@ -74,8 +83,9 @@ class ViewMenu(BaseMenu):
 	__logname = 'qshot.qgrid.menus.ViewMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, parent, view, columns, globalGridConfig, tearOff=True):
+	def __init__(self, parent, view, columns, globalGridConfig, config_page=None, tearOff=True):
 		self.__debug('')
+		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
 		self.setTearOffEnabled(tearOff)
@@ -84,12 +94,19 @@ class ViewMenu(BaseMenu):
 		self.VIEW = view
 		self.COLUMNS = columns
 		self.globalGridConfig = globalGridConfig
+		self.config_page = config_page
 
 
 
 	def emit_signal(self, what, *args):
 		self.__debug('emit %s%s' % (what, args))
-		if what=='showHideColumn':
+		if what=='setViewLayout_grid':
+			self.sig_setViewLayout_grid.emit(*args)
+		elif what=='setViewLayout_box':
+			self.sig_setViewLayout_box.emit(*args)
+		elif what=='setViewLayout_card':
+			self.sig_setViewLayout_card.emit(*args)
+		elif what=='showHideColumn':
 			self.sig_showHideColumn.emit(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
@@ -114,18 +131,24 @@ class ViewMenu(BaseMenu):
 
 		is_grouped = self.VIEW.groupBy not in ('', None)
 
-		if columnConfig.get('datatype') in ('task','task2'):
-				makeAction(self, 'Sort by Artist',
-				           lambda x: self.emit_signal('sortTaskColumn',
-				                                      step, 'artist'),
-				           icon = qicons.actions.sort_az)
-				makeAction(self, 'Sort by Status',
-				           lambda x: self.emit_signal('sortTaskColumn',
-				                                      step, 'status'),
-				           icon = qicons.actions.sort_az)
-				self.addSeparator()
+		# add grid view subMenu
+		action = makeAction(self, 'Grid View',
+				           lambda x: self.emit_signal('setViewLayout_grid'),
+		                   icon = _view_IcOnS['columns'])
+		action = makeAction(self, 'Box View',
+				           lambda x: self.emit_signal('setViewLayout_box'),
+		                   icon = _view_IcOnS['thumbnails'])
 
-		# add colummn visibility subMenu
+		# fix config_page passing
+		if self.VIEW.CONTROLLER.config_page.get('viewLayout_card'):
+			action = makeAction(self, 'Card View',
+				           lambda x: self.emit_signal('setViewLayout_card'),
+		                   icon = _view_IcOnS['cards'])
+
+		self.addSeparator()
+
+
+		# Colummn visibility subMenu
 		action = self.columnsMenu()
 		action.sig_showHideColumn.connect(
 		        lambda code: self.emit_signal('showHideColumn', code))
@@ -138,7 +161,19 @@ class ViewMenu(BaseMenu):
 
 		self.addSeparator()
 
-		# add grouping subMenu
+		# Task sorting
+		if columnConfig.get('datatype') in ('task','task2'):
+			makeAction(self, 'Sort by Artist',
+		               lambda x: self.emit_signal('sortTaskColumn',
+		                                          step, 'artist'),
+		               icon = qicons.actions.sort_az)
+			makeAction(self, 'Sort by Status',
+		               lambda x: self.emit_signal('sortTaskColumn',
+		                                          step, 'status'),
+		               icon = qicons.actions.sort_az)
+			self.addSeparator()
+
+		# Grouping
 		action = self.groupingMenu()
 		action.setIcon(icons['grouping'].getQIcon())
 		action.sig_setGrouping.connect(
@@ -182,23 +217,25 @@ class ViewMenu(BaseMenu):
 ##		                                            lambda x: self.sig_restoreDefaults.emit(),
 ##		                                            "S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png")
 
+
 		self.addSeparator()
 
-		menu = QtGui.QMenu(self)
-		self.addAction(menu.menuAction())
-		menu.setTitle("Grid Display")
-		menu.setIcon(icons['columns'].getQIcon())
-
-		self.actions['showGridLines'] =\
-		    makeAction(menu, 'Show Grid Lines',
-		               lambda x: self.sig_showGridLines.emit(),
-		               checkable = True,
-		               checked = self.globalGridConfig['showGridLines'])
-		self.actions['hoverCells'] =\
-		    makeAction(menu, 'Highlight Cells',
-		               lambda x: self.sig_hoverCells.emit(),
-		               checkable = True,
-		               checked = self.globalGridConfig['hoverCells'])
+##		if 'jj' in __file__:
+##			menu = QtGui.QMenu(self)
+##			self.addAction(menu.menuAction())
+##			menu.setTitle("Grid Display")
+##			menu.setIcon(icons['columns'].getQIcon())
+##
+##			self.actions['showGridLines'] =\
+##				makeAction(menu, 'Show Grid Lines',
+##				           lambda x: self.sig_showGridLines.emit(),
+##				           checkable = True,
+##				           checked = self.globalGridConfig['showGridLines'])
+##			self.actions['hoverCells'] =\
+##				makeAction(menu, 'Highlight Cells',
+##				           lambda x: self.sig_hoverCells.emit(),
+##				           checkable = True,
+##				           checked = self.globalGridConfig['hoverCells'])
 
 
 	def columnsMenu(self):
@@ -425,11 +462,12 @@ class ViewContextMenu(QtGui.QMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-	reload_data = QtCore.pyqtSignal()
+	signal__reload_data = QtCore.pyqtSignal()
 
-	def __init__(self, parent, position):
+	def __init__(self, parent, position_DECREPATED):
 		super(ViewContextMenu, self).__init__(parent)
 		self.__debug('')
+		self.DICT = self.__dict__
 		#self.type = entity_type
 
 		self.selected = parent.getSelected()
@@ -442,15 +480,26 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 		self.setup_menu()
 
+	def photoshop_jalla_balla(self):
+		import qshot.gui.thumbnail as thumbnail
+		reload(thumbnail)
+		entities = [x['sourcedata'] for x in self.selected]
+		thumbnail.photoshop_jalla_balla(entities)
+		self.signal__reload_data.emit()
+
 
 	def setup_menu(self):
 		self.__debug('')
 
 		self.makeAction('Reload Data',
-		                lambda: self.reload_data.emit(),
+		                lambda: self.signal__reload_data.emit(),
 		                qicons.actions.refresh)
 
 
 	def makeAction(self, *args, **kwargs):
 		self.__debug('')
 		return makeAction(self, *args, **kwargs)
+
+	def makeAction2(self, parent, *args, **kwargs):
+		self.__debug('')
+		return makeAction(parent, *args, **kwargs)

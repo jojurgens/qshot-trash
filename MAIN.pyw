@@ -33,7 +33,7 @@ class SwallowStdOut:
 	def flush(self):
 		pass
 
-def main(no_chrome=False):
+def main(no_chrome=True):
 	import qshot
 	logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
 	if not os.path.exists(logdir):

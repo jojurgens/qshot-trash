@@ -1,0 +1,93 @@
+import qshot.qt.icons as qicons
+import qshot.gui.pages.sidebar as sidebar
+import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+import qshot.entities.project.page.project_sidebar as project_sidebar
+import qshot.config_tasks as cnf_tasks
+
+STATUSES = [('Rendering',  qicons.shotgun.ip),
+            ('Error',      qicons.shotgun.error),
+            ('To Approval',qicons.shotgun.apr),
+            ('Approved',   qicons.shotgun.rev),
+            ('Test',       qicons.shotgun.firebug_16),
+            ('Obsolete',   qicons.shotgun.na),
+            ('Purged',     qicons.shotgun.purged),
+            ('Deleted',    qicons.shotgun.deleted),]
+
+
+class SideBar(shot_sidebar.SideBar):
+
+	def add_items(self):
+		add = self.accordion_widget.addItem
+		boxes, accordions = self.boxes, self.accordions
+
+		# Sequences
+		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
+		                                            self._projectname, height=250)
+		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
+
+		# Step
+		steps = cnf_tasks.get_steps('Shot', '', playable=True)
+		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
+
+		self.boxes['step'] = sidebar.FilterBox(self, steps, 90)
+
+		acc = self.accordion_widget.addItem('Pipeline Step', self.boxes['step'], False)
+		self.accordions['step'] = acc
+
+		#self.boxes['step'].listWidget.signal_selection_changed.connect(
+			#self._emit_filters_changed)
+		#self.accordions['step'].clear_selection.connect(
+			#self.boxes['step'].listWidget.clearSelection)
+
+		# status
+		self.boxes['status'] = sidebar.FilterBox(self, STATUSES, 155)
+		acc = self.accordion_widget.addItem('Status', self.boxes['status'], False)
+		self.accordions['status'] = acc
+
+		# Render
+		self.boxes['render_status'] = shot_sidebar.Box_VersionFilters(self, self.page_type, self._projectname)
+		self.accordions['render_status'] = \
+			self.accordion_widget.addItem('Render', self.boxes['render_status'], True)
+		self.boxes['render_status'].setDisabled(True)
+
+		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
+
+
+		for name in ('step', 'status'):
+			self.boxes[name].listWidget.signal_selection_changed.connect(
+				self._emit_filters_changed)
+			self.accordions[name].clear_selection.connect(
+				self.boxes[name].listWidget.clearSelection)
+		self.accordions['status'].setDisabled(True)
+
+
+		for name in ('seqlist', 'tasks'):
+			accordions[name].clear_selection.connect(
+		            lambda: boxes[name].content.clear_selection())
+		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
+		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+
+		#super(SideBar, self).add_items(seqlist_height=200)
+
+		#self.box_seqlist_accordionItem.setTitle('kuk')
+		#self.boxes['seqlist'].setMaximumHeight(200)
+		#self.boxes['seqlist'].content.setMaximumHeight(100)
+		self.accordions['tasks'].setTitle('Shot Tasks')
+##		self.accordions['step'].clear_selection.connect(
+##	        lambda: self.box_seqlist.content.clear_selection())
+##
+##		self.box_taskfilters_accordionItem.clear_selection.connect(
+##	        lambda: self.box_taskfilters.content.clear_selection())
+##
+##		self.box_seqlist.content.entitylist_selection_changed.connect(
+##		    lambda x: self.sidebar_filters_changed.emit())
+##
+##		self.box_taskfilters.content.taskfilters_changed.connect(
+##		    lambda: self._emit_signal(self.sidebar_filters_changed))
+
+	def get_filters(self):
+		filters = super(SideBar, self).get_filters()
+		selected = self.boxes['step'].listWidget.selectedItems()
+		filters['step'] = [x.text().lower() for x in selected]
+		return filters

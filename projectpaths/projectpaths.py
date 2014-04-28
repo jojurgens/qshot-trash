@@ -12,7 +12,6 @@ import qshot.lib.qpath.imseq as imseq
 import projectpaths_template as tpl
 import _properties_mixin
 
-if CONFIG.reload_scripts: reload(tpl)
 
 #PADDING = 4
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png')
@@ -26,11 +25,8 @@ def is_version(pth):
 
 class CompFile(Path):
 	pass
-##	def __init__(self, *args, **kwargs):
-##		Path.__init__(self, *args)
-##		vars(self).update(kwargs)
 
-#class ProjectPaths(sdict, _properties_mixin.ProjectPaths_Properties_mixin):
+
 class ProjectPaths(sdict):
 	if LOGGING:
 		__debug = loggers.register_logger('qshot.projectpaths.ProjectPaths').debug
@@ -56,6 +52,9 @@ class ProjectPaths(sdict):
 	             classes = None,
 
 	             cut_in = 0,
+	             
+	             # template args - need to clean this up:
+	             shotdir = '',
 	             **kwargs):
 		#self.__debug('')
 		self._time_get = 0
@@ -72,9 +71,9 @@ class ProjectPaths(sdict):
 ####				self.template = self.template_class(template)
 ####			else:
 ##			self.template = template
-##		else:
+##		else
 		self.template = self.template_class()
-
+		
 		self.projectname =  projectname
 		self.seqname =  seqname
 		self.shotname = shotname
@@ -92,21 +91,25 @@ class ProjectPaths(sdict):
 		self.project_type = project_type or ''
 		self.local = False
 
-		#self.template = self.get_template(template)
+		if CONFIG.debug['reload_projectpaths']:
+			print 'reload qshot.projectpaths.projectpaths_template'
+			reload(tpl)
+			self.template = tpl.Template(shotdir=shotdir)
+		else:	
+			self.template = self.template_class(shotdir=shotdir)
+			
 		self.paths = self.template.paths
 
 		self._imseq_class = None
+		
+
 
 	def __getitem__(self, key):
 		return getattr(self, key)
 
+
 	def __setitem__(self, key, value):
 		setattr(self, key, value)
-
-# WHAT THE FUCK IS THE POINT!
-##	def get_template(self, template):
-##		template = template or tpl.Template()
-##		return template
 
 
 	def get_all(self, seqname='', shotname='', assetname='', step=''):
@@ -159,22 +162,6 @@ class ProjectPaths(sdict):
 		raise AttributeError(key)
 
 
-##	def get_local_path(self, path, check_exists=False):
-##		'''linux shit
-##		Path(LOCAL_MIRROR, '////'+str(path).split(':')[0] + str(path).split(':')[1])
-##		Path(u'\\\\\\\\N\\pelle2\\footage\\q002.0\\shots\\q002.0_s001.0\\output_anim\\block\\q002.0_s001.0_block.1001.jpg')
-##		Path(LOCAL_MIRROR, '//'+str(path).split(':')[0] + str(path).split(':')[1])
-##		Path(u'\\\\N\\pelle2\\footage\\q002.0\\shots\\q002.0_s001.0\\output_anim\\block\\q002.0_s001.0_block.1001.jpg')
-##		Path(LOCAL_MIRROR, '/'+str(path).split(':')[0] + str(path).split(':')[1])
-##		Path(u'/N/pelle2/footage/q002.0/shots/q002.0_s001.0/output_anim/block/q002.0_s001.0_block.1001.jpg')
-##		'''
-##		try:
-##			local_file = Path(LOCAL_MIRROR, str(path).split(':')[0] + str(path).split(':')[1])
-##			if check_exists and not local_file.exists():
-##				return Path(path)
-##			return local_file
-##		except:
-##			return Path(path)
 
 	def get_projectdir(self):
 		if self.projectname:
@@ -209,6 +196,7 @@ class ProjectPaths(sdict):
 		return self._get(**kwargs)
 	GET = get
 
+
 	def get_dailies(self, today=False, day=None, projectname=''):
 		from datetime import datetime
 		projectname = projectname or self.projectname
@@ -225,12 +213,9 @@ class ProjectPaths(sdict):
 				raise TypeError("'day' must be string or datetime instance")
 		return dailies_dir
 
+
 	def _get_image_sequence_template(self, **kwargs):
-		#what = kwargs.pop('what', 'image_sequence_%s' % kwargs['step'])
-		#try:
 		pth = self._get(**kwargs)
-		#except:
-		#	return ''
 
 		if 'format' in kwargs: # is this in use?
 			if kwargs['format'].startswith('.'):
@@ -240,6 +225,7 @@ class ProjectPaths(sdict):
 		if 'framenum' in kwargs:
 			pth = pth % kwargs['framenum']
 		return pth
+
 
 	def _get(self, what, seqname='', shotname='', assetname='', step='',
 	         version='', local=None, **discard):
@@ -315,45 +301,10 @@ class ProjectPaths(sdict):
 		    size      = size       or self.size,
 		    #local = (local is not None) and local or self.local)
 		)
-##		if not any([x for x in [values['seqname'], values['shotname'],
-##		                        values['shotname']] if not x.endswith('MISSING')]):
-##			raise ValueError('Not enough data. Need seqname, shotname or assetname to be defined')
-
 		return values
 
 
-##	def get_framenums(self, step, cut_in, cut_out, edit_in, edit_out, padded=False):
-##		if step=='animatic':
-##			#if edit_in and edit_out
-##			start, end = edit_in, edit_out
-##		else:
-##			start, end = cut_in, cut_out
-##		if padded:
-##			return str(start).zfill(PADDING), str(end).zfill(PADDING)
-##		else:
-##			return start, end
-##
-##	def get_audio_shot(self, seqname='', shotname='', head=0, tail=0, local=False, **swallow): # make this private?
-##		self.__debug2('')
-##		pth = self.paths['audio_shot']
-##		pth = self._get('audio_shot', seqname, shotname)
-##		if local:
-##			pth = self.get_local_path(pth)
-##		return Path(pth % (head, tail))
-##
-##	def get_movie(self, seqshot, seqname='', shotname='', step='',
-##	              get_info=True, **discard):
-##		self.__debug('')
-##		args = {'seqname':seqname, 'shotname':shotname, 'step':step}
-##		movie = self._get('movie_shot', **args)
-##		return Movie(movie, metadata=args)
-
-
 	def get_compfile(self, seqname='', shotname='', version='VERSION', check_disk=True):
-##		if not version and check_disk:
-##			version = 'VERSION'
-##		else:
-##			ve
 		template = self._get('compfile', seqname, shotname, version=version)
 		template = Path(template)
 
@@ -424,6 +375,7 @@ class ProjectPaths(sdict):
 	@property
 	def comp_template(self):
 		return self.get_comp_template()
+
 
 	def get_layer(self, seqname='', shotname='',
 	              layer='master',
@@ -530,23 +482,7 @@ class GetImageSequence(ProjectPaths):
 		if versions:
 			return versions[-1] # first or last?
 		return []
-##		if get_template_if_missing:
-##			return self.get_placeholder(seqname, shotname, step)
 
-##		elif get_template_if_missing:
-##			path_template = self.get_path_template(seqname, shotname, step,
-##		                                        cut_in, cut_out)
-##
-##			metadata = {'seqname': seqname  or self.seqname,
-##		                'shotname':shotname or self.shotname,
-##		                'step':    step     or self.step,
-##		                'cut_in': cut_in, 'cut_out':cut_out}
-##			files = [path_template % f for f in range(cut_in, cut_out+1)]
-##
-##			return imseq.ImseqPlaceholder(files,
-##			                              path_template = path_template,
-##			                              metadata = metadata)
-##		return None
 
 	def get_placeholder(self, seqname='', shotname='', step='', **discard):
 		path_template = self.get_path_template(seqname, shotname, step)
@@ -557,16 +493,6 @@ class GetImageSequence(ProjectPaths):
 	def get_image_sequence(self, seqname='', shotname='', step='',
 	                       cut_in=None, cut_out=None,
 	                       latest_only=False, **discard):
-##		if 'latest_only' in discard:
-##			raise Exception('decrepated latest_only')
-##		if 'middle_frame' in discard:
-##			raise Exception('decrepated middle_frame')
-##		if 'local' in discard:
-##			raise Exception('decrepated local')
-##		if 'get_info' in discard:
-##			raise Exception('decrepated get_info')
-		if not discard.get('suck'):
-			123
 
 		imseq_template = self.get_path_template(seqname, shotname, step)
 
@@ -584,23 +510,11 @@ class GetImageSequence(ProjectPaths):
 
 		if step=='block': # pelle hack
 			versions = []
-##			[imseq.Imseq(imseq_template % cut_in,
-##			                        template=imseq_template,
-##			                        metadata=metadata)]
 		else:
 			versions = self.get_versions(imseq_template, latest_only, metadata)
 
 		return versions
-##			if isinstance(version, list):
-##				raise TypeError('oh come on')
-##			if version:
-##				return version
-##			else: # do we ever get here? get_versions just returns empty version I think if nothing found
-##				return imseq.Imseq(imseq_template, missing=True)
 
-##		else:
-##			imseq_path = (imseq_template, (imseq_template % cut_in))[cut_in is not None]
-##			return [imseq.Imseq(path=imseq_path)]
 
 	def get_path_template(self, seqname, shotname, step):
 		seqname  = seqname  or self.seqname
@@ -611,9 +525,6 @@ class GetImageSequence(ProjectPaths):
 		if step.lower() == 'take':
 			#return '', {'missing':True}
 			raise ValueError('take')
-
-		#cut_in =  [cut_in, self.cut_in][cut_in is None]
-		#cut_out = [cut_out, self.cut_out][cut_out is None]
 
 		imseq_template = self.get_step_specific(
 		    seqname, shotname, step, version='VERSION')
@@ -652,7 +563,6 @@ class GetImageSequence(ProjectPaths):
 
 			import qshot.lib.qpath.imseq as qpath_imseq
 			import qshot.projectpaths.projectpaths_scratch as scratch
-			#reload(scratch)
 
 			imseqs = qpath_imseq.find_sequences(files)
 
@@ -672,47 +582,10 @@ class GetImageSequence(ProjectPaths):
 
 		return versions
 
-##
-##			for f in files:
-##				# for rendered files, we can't be sure if the lowres version
-##				# is png or jpg. Just guess based on the first encountered
-##				# png or jpg file
-##				# todo: What about other formats?
-##
-##
-##
-##				if f.split('.')[-1].lower() in FILETYPES: # oh fuck me then
-##					# Qvisten hack to deal with id pass names from Arnold
-##					# ensure that last character before extension is a frame number
-##					chunks = f.split('.')
-##
-##					# pelle/arnold only:
-##					if all([x.isdigit() for x in chunks[-2]]):
-##						# this is the newest version we've found, so just return that
-##						# unless we wanna get all
-##						versions.append(imseq.Imseq(f,
-##						                             template = imseq_tpl,
-##						                             missing = False,
-##						                             files = files,
-##						                             _where = 'get_versions 2',
-##						                             metadata = metadata,
-##						                             version_name = str(subdir.name),
-##						                             #version_names = version_names,
-##						                             #latest=True
-##						                             ))
-##						if latest_only:
-##							break
-##					del(f,x,chunks)
-##
-##		#if latest_only:
-##		#if versions:
-##		return versions
-
-
-
 
 	def is_version(self, pth):
 		return is_version(pth)
+
 
 	def get_thumbnail(self, seqname='', shotname='', step='',
 	                  cut_in=None, cut_out=None, edit_in=None, edit_out=None,
@@ -724,40 +597,14 @@ class GetImageSequence(ProjectPaths):
 
 
 	def get_step_specific(self, seqname, shotname, step, version):
-		'''Get the image sequence for a specific pipeline step;
-		eg *preview/seq/shot/block, preview/seq/shot/anim/.
-		'''
-
-		"""
-		By default, all pipeline steps will follow the same folder structure,
-		so we just use one standard path template and insert the 'anim', 'light',
-		'render' etc
-
-		For example, parsed template may be: ::
-
-		  edit_paths['image_sequence'] = project/footage/seq1/shot2/preview/STEP
-
-		Which is used as ::
-
-		  project/footage/seq1/shot2/preview/block
-		  project/footage/seq1/shot2/preview/anim
-		  project/footage/seq1/shot2/preview/comp
-
-		But we can use completely different paths for certain steps if we want to,
-		by using separate edit_paths for those steps:
-
-		  >>> edit_paths['image_sequence_animatic']
-		  'project/animatic/seq1/shot2/playblast'
-		"""
 		if 'image_sequence_' + step in self.paths: # ie 'image_sequence_animatic'
 			pth = self.get(('image_sequence_' + step),
 			                seqname=seqname, shotname=shotname, step=step, version=version)
-			#pth = self.paths['image_sequence_' + step]
 		else:
-			#pth = self.paths['image_sequence'].replace('STEP', step)
 			pth = self.get(('image_sequence'),
 			                seqname=seqname, shotname=shotname, step=step, version=version)
 		return pth
+
 
 	def set(self, projectname='', seqname='', shotname='', step=''):
 		self.projectname = projectname or self.projectname
@@ -769,6 +616,7 @@ class GetImageSequence(ProjectPaths):
 def find_versions(shot, step, projectpaths=None, db_versions=None):
 	def find_db_versions(self):
 		from qshot.sql.model import Version
+		raise Exception("s.data['_sql']")
 		db_versions = Version.find(
 		    shotdata = [s.data['_sql'] for s in self.shotdata],
 		    step = step
@@ -796,89 +644,54 @@ def find_versions(shot, step, projectpaths=None, db_versions=None):
 
 	return version
 
-
-
-def test():
-	prp = ProjectPaths('pelle2', 'q002.0', 'q002.0_s001.0', step='comp')
-
-	print prp.get('image_sequence_comp')
-	prp.get('image_sequence_comp')
-	print prp.get('image_sequence_comp', format='exr')
-	prp.get('image_sequence_comp', format='exr')
-	print prp.get('image_sequence_comp', format='exr', framenum=12)
-	print prp.get('image_sequence_comp', format='exr', framenum=12)
-
-	#assert prp.get('image_sequence_comp') == prp.get_image_sequence()
-
-	assert prp.get('image_sequence_comp') ==\
-	       'N:/pelle2/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.%04d.jpeg'
-
-	assert prp.get('image_sequence_comp', format='exr') ==\
-	       'N:/pelle2/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.%04d.exr'
-
-	assert prp.get('image_sequence_comp', framenum=12) ==\
-	       'N:/pelle2/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.0012.jpeg'
+def projectdir(entity):
+	if entity['project_type'] in ('commercial', 'pitch', 'promotion'):
+		return Path('P:/', entity['client'], entity['code'])
+	else:
+		return Path('N:/', entity['code'])
 
 
 
-	import qshot.shotlist
-	cachefiles = sdict([(f.stem, f) \
-	                    for f in qshot.shotlist.get_sequence_cachefiles('pelle2')])
-	help(f)
-	for seq in cachefiles.keys():
-		shotlist = qshot.shotlist.ShotList(
-		                         projectname='pelle2',
-		                         datafile=cachefiles[seq],
-		                         seqname = seq, # lame'o
-		                         datasource = 'maya' # lame'o
-		)
-		for shit in shotlist:
-			shit.latest_only('light')
 
+def assetdir(ass, check_exists=False):
+	project = ass['project']
+	type    = ass['type']
+	subtype = ass['subtype']
+	code    = ass['code']
+	projectdir_ = projectdir(project)
+	loc = locals()
+
+	def PATH(x):
+		return Path(x.format(**loc))
+
+	path = '{projectdir_}/asset/'
+
+	if check_exists and not PATH(path).exists():
+		path = '{projectdir_}/assets/'
+		if not PATH(path).exists():
+			return ''
+	pathx = path + '{type}/{subtype}/'
+	if check_exists and not PATH(pathx).exists():
+		pathx = path + '{type}/'
+	path = pathx
+
+	path += '{code}/'
+	return path.format(**locals()) # unicode errors
 
 if __name__=='__main__':
+	from qshot.sql.model import Project, Asset
+	project = Project.find_one(Project.code=='pelle2')
+	asses = Asset.query().filter(Asset.project==project).all()
+	for ass in asses:
+		print ass, assetdir(ass.extract(), True)
+	print assetdir({'type':'char','subtype':'main','code':'pelle',
+	          'project': {'code':'pelle2',
+	                      'project_type': 'feature'}})
+
 	tm = time.time()
 	prp = ProjectPaths('pelle2', 'q002.0', 's002.0_s001.0')
+	prp = ProjectPaths('pelle2')
 	print prp.get('seqdir')
 	print prp.get('shotdir')
 	print time.time() - tm
-##	prp.get_comp_template()
-##
-##	prp = ProjectPaths('pelle2', 'q002.0')
-####	print 'comp_template_project', prp.comp_template_project
-####	print 'comp_template_seq    ', prp.comp_template_seq
-####
-####	print 'comp_template_project', prp.comp_template_project
-####	print 'comp_template_seq    ', prp.comp_template_seq
-##
-##	print 'comp_template_project', prp.get_comp_template(what='comp_template_project')
-##	print 'comp_template_seq    ', prp.get_comp_template(what='comp_template_seq')
-##	print 'comp_template        ', prp.get_comp_template()
-##
-##	print 'comp_template_project', prp.get_comp_template(what='comp_template_project')
-##	print 'comp_template_seq    ', prp.get_comp_template(what='comp_template_seq')
-##	print 'comp_template        ', prp.get_comp_template()
-##
-##	import qshot.shotlist as shotlist
-##	#seqnames = shotlist.get_sequences('pelle2')
-##	shotl = shotlist.ShotList('pelle2', seqname='q034.0')
-##	for shot in shotl.shots:
-##		compfile = shot.projectpaths.get_compfile()
-##		print shot.name, shot.paths.get_compfile()
-##
-##	prp = ProjectPaths('pelle2')
-##	prp.get_compfile(shotname='q034.0_s001.0')
-##
-##	seqs = {}
-##	for seqname in seqnames:
-##		seq = shotlist.ShotList(projectname='pelle2', seqname=seqname,
-##		                        datasource='maya',
-##		                        step = 'light',
-##		                        get_image_sequence=True)
-##		seqs[seqname] = [s.image_sequence_info for s in seq]
-##
-##	seqs
-##
-
-
-
+	test()

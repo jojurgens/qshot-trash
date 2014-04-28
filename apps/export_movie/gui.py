@@ -19,7 +19,7 @@ del(imp, startup)
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
-import qconfig.environment.environment_setup as qenv
+
 
 import qshot
 import qshot.config as CONFIG
@@ -195,9 +195,6 @@ class ExportMovieWindow(MainWindow):
 ##		for k, v in (self._defaults):
 ##			if k in
 
-
-
-
 		#super(ExportMovieWindow, self).__init__(self, parent, **kwargs) # parent=parent,
 
 	def setupUi(self, x):
@@ -208,7 +205,7 @@ class ExportMovieWindow(MainWindow):
 		if self.splashscreen:
 			self.splashscreen.hide()
 		super(ExportMovieWindow, self).show()
-		qenv.qt_checkout_required_programs(self.gui.centralwidget)
+		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 
 	def setupUi_after(self):
@@ -275,8 +272,8 @@ class ExportMovieWindow(MainWindow):
 
 		#self.signals = SignalsHolder(self)
 
-		self.gui.button_exportSelected.clicked.connect(lambda x: self.run(True))
-		self.gui.button_exportAll.clicked.connect(lambda x: self.run(False))
+		self.gui.button_exportSelected.clicked.connect(lambda x: self.RUN(True))
+		self.gui.button_exportAll.clicked.connect(lambda x: self.RUN(False))
 
 		for field in ('single_file', 'individual_files',
 				      'output_common', 'output_default', 'output_custom',
@@ -380,7 +377,7 @@ class ExportMovieWindow(MainWindow):
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			self.run()
+			self.RUN()
 		#if event.type() == keyPress and event.key() == Qt.Key_Space:
 		#	self.play()
 		super(self.__class__, self).keyPressEvent(event)
@@ -404,7 +401,7 @@ class ExportMovieWindow(MainWindow):
 
 	def __drag_drop():pass
 
-	def onReceivedDrop(self, files):
+	def onReceivedDrop(self, view, underCursor, files):
 		self.dropped.extend(files)
 		self.scan(files)
 
@@ -419,9 +416,12 @@ class ExportMovieWindow(MainWindow):
 			filetypes = ['jpg','jpeg','png']
 		elif self.getValue('scan_fullres'):
 			filetypes = ['exr','dpx']
+		#if self.getValue('scan_movies'):
+		#	filetypes.extend(['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg'])
 
 		self.imseq_parser = imseq.GetImSeqs(files,
 		                        filetypes = filetypes,
+		                        movies = self.getValue('scan_movies'),
 		                        use_proxy = self.getValue('use_proxy'),
 		                        find_proxy = self.getValue('scan_all'),
 		                        minimum_length=self.getValue('minimum_length'))
@@ -433,9 +433,11 @@ class ExportMovieWindow(MainWindow):
 
 		self.setCursor(Qt.ArrowCursor)
 
+
 	def rescan(self):
 		self.clear(clear_dropped=False)
 		self.scan(self.dropped)
+
 
 	def clear(self, clear_dropped=True):
 		#self.gui.buttonBox.setEnabled(True)
@@ -447,7 +449,8 @@ class ExportMovieWindow(MainWindow):
 		self.shots = []
 		self.on_selectionChanged2()
 
-	def get_info(self, img):
+
+	def get_image_info(self, img):
 		print img
 		try:
 			info = image.identify(img, errors='return')
@@ -463,25 +466,52 @@ class ExportMovieWindow(MainWindow):
 
 		return ('%(dimensions)s (%(aspect_str)s) %(filesize)s' % info, info)
 
+	def get_movie_info(self, movie):
+		import qshot.lib.video as video
+		info = video.MediaInfo(movie)
+		return '{width}x{height}, {frame_rate} fps, {codec_name}'.format(**info.__dict__)
+
 
 	def on_found_imseq(self, imseq):
-		if imseq.imseq_path in self.imseqs:
-			print 'Already loaded:',imseq.imseq_path
-			return
+		if isinstance(imseq, basestring):
+			# probably movie
+			if imseq in self.imseqs:
+				#print 'Already loaded:',imseq.imseq_path
+				return
 
-		self.imseqs[imseq.imseq_path] = imseq
-		self.shots.append(imseq)
+			imseq_data = {'imseq_path': imseq,
+			              'name': Path(imseq).stem,
+			              'movie': True}
+			for k in ('_files', 'cut_duration', 'cut_in', 'image_info', 'thumbnail'):
+				imseq_data[k] = None
 
-		imseq_info = self.get_info(imseq._files[0])
-		imseq['image_info'] = imseq_info[0]
-		imseq['info'] = imseq_info[1]
+			try:
+				info = self.get_movie_info(imseq)
+			except:
+				info = 'error'
+			imseq_data['image_info'] = info
+			imseq_data['info'] = info
+
+			self.imseqs[imseq] = imseq_data
+			self.shots.append(imseq_data)
+		else:
+			if imseq.imseq_path in self.imseqs:
+				#print 'Already loaded:',imseq.imseq_path
+				return
+
+			self.imseqs[imseq.imseq_path] = imseq
+			self.shots.append(imseq)
+
+			imseq_info = self.get_image_info(imseq._files[0])
+			imseq['image_info'] = imseq_info[0]
+			imseq['info'] = imseq_info[1]
 
 		self.getData_updateView_WTF()
 
 		self.model().layoutChanged.emit()
 
 		# cheap hack to ensure that boxView refreshes
-		if self.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'all'):
+		if self.CONTROLLER.viewManager.currentViewType in ('kuk_boxView', 'boxView', 'all'):
 			self.CONTROLLER.boxView.hide()
 			self.CONTROLLER.boxView.show()
 
@@ -600,7 +630,7 @@ class ExportMovieWindow(MainWindow):
 
 			# replace frame numbers in imseq path with hash
 			#if '#' not in s['image_sequence'] and
-			if '%' not in s['image_sequence']:
+			if '%' not in s['image_sequence'] and not s.get('movie'):
 				raise ValueError('imags_sequence paths must use % format')
 				#s['image_sequence'] = Path(s['image_sequence']).splitnum('#', join=True)
 
@@ -672,9 +702,9 @@ class ExportMovieWindow(MainWindow):
 
 		123
 
+	def __run(): pass
 
-
-	def run(self, selected_only):
+	def RUN(self, selected_only):
 		shots = self.get_shots(selected_only)
 
 		if not shots:
@@ -1044,10 +1074,10 @@ class ToolBar(tb2.ToolBar):
 			if callback:
 				butt.clicked.connect(callback)
 
-		self.playback_options = PlaybackOptionsMenu(self,
-		                                    self.globalGridConfig,
-		                                    exclude=['play_audio','play_format'])
-		self.play_options_button.setMenu(self.playback_options)
+##		self.playback_options = PlaybackOptionsMenu(self,
+##		                                    self.globalGridConfig,
+##		                                    exclude=['play_audio','play_format'])
+##		self.play_options_button.setMenu(self.playback_options)
 
 
 		# calling super also adds the view butons

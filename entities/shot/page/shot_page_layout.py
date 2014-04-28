@@ -1,13 +1,15 @@
 from qshot.qt import QtCore, QtGui
-import qshot.gui.settings
+import qshot.qt.widgets.stateful
 from qshot.lib.qpath import Path
 
 import qshot.gui.pages.page_layout as page_layout
 
-class ShotPageLayout(page_layout.PageLayout):
+class PageLayout(page_layout.PageLayout):
+	page_type = 'Shot'
 	pass
 
-class DetailsPane(qshot.gui.settings.StatefulTabWidget):
+class DetailsPane(qshot.qt.widgets.stateful.StatefulTabWidget):
+	page_type = 'Shot'
 	_name_ = 'ShotDetailsPane'
 	_WIDGET_NAME = 'ShotDetailsPane'
 
@@ -63,7 +65,7 @@ class DetailsPane(qshot.gui.settings.StatefulTabWidget):
 
 
 
-##class ShotPageLayout(object):
+##class PageLayout(object):
 ##	def __init__(self, parent, view_controller):
 ##		self.parent = parent
 ##		self.view_controller = view_controller

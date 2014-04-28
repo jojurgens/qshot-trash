@@ -103,7 +103,7 @@ class Imseq(object):
 		    'frameranges':    extract_frameranges(files, start, end),
 			#'filecount':      len(files),
 			#'_modified':      None,
-			'filetype':       ext.lower().replace('.',''),
+			'filetype':       ext.lower()[1:],
 			'path':           path,
 			'padding':        padding(files, errors='warn')
 ##		    yeah, we need missing, BUT WE SHOULDN'T FOR FUCKS SAKE
@@ -124,7 +124,10 @@ class Imseq(object):
 		    extract_path_root_base(self.files[0]))
 
 	def __repr__(self):
-		return "ImSeq('{path}', {start}, {end})".format(**self.__dict__)
+		try:
+			return "ImSeq('{path}', {start}, {end})".format(**self.__dict__)
+		except UnicodeEncodeError:
+			print 'ImSeq.__repr__ UnicodeEncodeError'
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
@@ -236,6 +239,7 @@ def epoch_to_datetime(epoch):
 	struct = time.localtime(epoch)
 	return dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
 
+
 def get_dates(files=None, epochs=None):
 	# epochs = list of file's epochs, as returned by os.path.getmtime
 	if not files and not epochs:
@@ -342,6 +346,7 @@ def group_ranges(numbers):
 	as_range, ranges = _group(numbers)
 	return [as_range(g) for _,g in ranges]
 
+
 def range_str(ranges):
 	'''Given a list containing lists of numbers, returns a formatted string.::
 
@@ -434,9 +439,6 @@ def extract_frameranges(files, start=None, end=None):
 	}
 	return result
 
-# write list of files to disk
-# robocopy c:\qvisten_pipeline "x" /S /L /LOG:"%USERPROFILE%/files.txt"
-# robocopy "HERMAN PROJECT PATH" "x" /S /L /LOG:"%USERPROFILE%/files.txt"
 
 def extract_sequences(files, minimum_length=MINIMUM_LENGTH, return_split=False,
                       get_size=False, get_date=False,
@@ -496,8 +498,11 @@ def extract_sequences(files, minimum_length=MINIMUM_LENGTH, return_split=False,
 def extract_path_root_base(filepath):
 	# todo: site specific
 	# get_project_roots() - all possible roots (backup drives etc)
+	# QVISTEN HACK
 	PROJECT_ROOTS = [qenv.getenv('FEATURE'),
-                     qenv.getenv('COMMERCIAL')]
+                     qenv.getenv('COMMERCIAL'),
+	                 'S:/pipeline/qshot_test_projects',
+	                 'R']
 
 	# qfile01 hack. merge this with project_template
 
@@ -527,6 +532,47 @@ def extract_path_root_base(filepath):
 	    'path_base': path_base,
 	    'path_full': path_full
 	}
+
+def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
+	filepath = Path(filepath)
+	code = filepath.splitnum()[0].stem
+
+	# arnold render
+	# todfo: only beauty ha png, right? so make sure we're always using that
+	code = code.replace('-beauty','')
+
+	version_name = filepath.parent.stem
+	if shotname not in code:
+		code = shotname+'_'+code
+	if shotname in version_name:
+		version_name = version_name.replace(shotname, '')
+	if step not in code:
+		code += '_'+step
+	if step+'_' in version_name:
+		version_name = version_name.replace(step+'_', '')
+	if '_'+step in version_name:
+		version_name = version_name.replace('_'+step, '')
+	if version_name not in code:
+		code += '_'+version_name
+
+	code = code.replace('__','_')
+	print code, filepath
+
+	return code
+
+##print get_code_from_filepath('pelle2', 'render', 'q002.0_s004.0',
+##                             'N:/render/2012-05-14/q002.0_s004.0-beauty.1707.png')
+##print get_code_from_filepath('', '', '',
+##            'N:/solan/dailies/2013-02-12/fx/snow_turbulence_v004_dof-beauty.0692.png')
+##print get_code_from_filepath('', '', '',
+##            'J:/N/ftp/solan/dailies/2013-02-22/preview/slede_snow_comptest_v1.0043.png')
+##get_code_from_filepath
+
+
+
+#pelle2 code hack
+# code = metadata['shotname'] + '_render-' + Path(imseqs[0].files[0]).parent.name
+
 
 ##class Walk(UserList):
 ##

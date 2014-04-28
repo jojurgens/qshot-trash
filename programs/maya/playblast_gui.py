@@ -1,4 +1,9 @@
-import pymel.all as p
+import sys
+if 'maya' in sys.executable:
+	import pymel.all as p
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+
 import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
@@ -19,7 +24,10 @@ class PlayblastGui():
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
 				self.cb_smoothing = p.checkBox(l='Smoothing', v=1)
-				self.cb_textures  = p.checkBox(l='Textures', v=0, cc=self.onSetTextures)
+				def _setTextures(*x):
+					self.onSetTextures(p.checkBox(self.cb_textures, q=1, v=1))
+				self.cb_textures  = p.checkBox(l='Textures', v=0,
+				                               cc=_setTextures)
 				#self.cb_light     = p.checkBox(l='Light', v=0, en=0)
 				self.cb_hud       = p.checkBox(l='Heads Up Display', v=1)
 				#self.cb_rvio      = p.checkBox(l='Convert to Quicktime', v=1)
@@ -27,10 +35,12 @@ class PlayblastGui():
 				p.separator(st='none', h=5)
 
 				self.opmn_quality = wdg.Field2('optionMenu',
-										('Default Quality', 'High Quality           '),
-											          default = 'Default Quality',
-											          cc = self.onSetQuality,
-											          ann = 'Select Playblast Quality')
+										('Default Quality',
+				                         'High Quality           ',
+				                         'ViewPort 2.0'),
+				                        default = 'ViewPort 2.0',
+				                        cc = self.onSetQuality,
+				                        ann = 'Select Playblast Quality')
 
 				p.separator(st='none', h=5)
 				p.separator(w=w, h=5)
@@ -69,27 +79,28 @@ class PlayblastGui():
 			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
 
 
-	def onSetTextures(self, *x):
+	def onSetTextures(self, displayTextures=True):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
-			p.modelEditor(panel, e=1, displayTextures=p.checkBox(self.cb_textures, q=1, v=1))
+			p.modelEditor(panel, e=1, displayTextures=displayTextures)
 
 	def onSetQuality(self, *x):
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
 			p.mel.setRendererInModelPanel(self.getQuality()+'_OpenGL_Renderer', panel)
 
+
 	def getQuality(self):
 		quality = {
-			'Default Quality': 'base',
-			'High Quality':    'hwRender'}
+			'Default Quality': 'base_OpenGL_Renderer',
+			'High Quality':    'hwRender_OpenGL_Renderer',
+			'ViewPort 2.0':    'ogsRenderer'}
 		return quality[self.opmn_quality.getValue().strip()]
 
 	#def getShots(self)"
 
 
 	def go(self, selectedOnly=False):
-
 		shots = getBlastShots(selectedOnly=selectedOnly)
 		if selectedOnly and not shots:
 			message = 'No shots selected in Camera Sequencer'
@@ -119,7 +130,13 @@ class PlayblastGui():
 
 
 def getBlastShots(shots=None, selectedOnly=False): # getShots() # merge this with something
+	'''Return list of shots to blast; selected shots
+	if any are selected in the sequencer - otherwsie, returns all shots
 
+	TODO: qShsot selection
+
+	TODO: Enabled shots only
+	'''
 	if selectedOnly:
 		return [qcm.getShotData(s) for s in qcm.getSelectedShots()]
 	else:

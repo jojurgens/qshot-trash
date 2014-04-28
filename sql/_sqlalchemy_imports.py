@@ -3,6 +3,7 @@ from sqlalchemy import Date, DateTime, PickleType, ForeignKey
 from sqlalchemy import and_, or_, __version__, func
 from sqlalchemy.dialects.mysql import VARCHAR
 import sqlalchemy.orm as orm
+import sqlalchemy.sql as sql
 import sqlalchemy.sql.expression as expression
 from sqlalchemy.orm import validates, relationship, backref, deferred #, reconstructor#, synonym  backref,
 

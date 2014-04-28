@@ -1,10 +1,12 @@
-import os
+import os, sys
 import pprint
-try:
+
+if 'maya' in sys.executable:
 	import pymel.all as p
 	import maya.cmds as m
-except:
-	pass
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
 from qshot.lib.dicts import odict
 

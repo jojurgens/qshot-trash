@@ -121,7 +121,7 @@ RAISE_ON = { # to defaults
              'missing_column': True
 }
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
-_is_dev = False#_username in ('jo','joju')
+_is_dev = False#_username in ('jo','jo')
 _reload_menus = (False, False)[_is_dev]
 
 def dark_scheme():

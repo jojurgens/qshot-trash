@@ -1,45 +1,46 @@
-# -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'rvio_overlay.ui'
-#
-# Created: Wed Mar 27 14:18:39 2013
-#      by: PyQt4 UI code generator 4.8.3
-#
-# WARNING! All changes made in this file will be lost!
+# -*- coding: utf-8-*-
 
-from PyQt4 import QtCore, QtGui
-
-try:
-	utf = QtCore.QString.fromUtf8
-except AttributeError:
-	utf = lambda s: s
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
 
 class Ui_Dialog(object):
 	def setupUi(self, Dialog):
+		Dialog.setObjectName(_fromUtf8("Dialog"))
 
 		Dialog.resize(1084, 680)
 		Dialog.setMinimumSize(QtCore.QSize(0, 0))
 		Dialog.setMaximumSize(QtCore.QSize(6666, 6666))
 		self.verticalLayout_12 = QtGui.QVBoxLayout(Dialog)
+		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
 		self.label_10 = QtGui.QLabel(Dialog)
 		font = QtGui.QFont()
 		font.setWeight(75)
 		font.setBold(True)
 		self.label_10.setFont(font)
-		self.label_10.setStyleSheet(utf("color: rgb(255, 0, 0);"))
+		self.label_10.setStyleSheet(_fromUtf8("color: rgb(255, 0, 0);"))
+		self.label_10.setObjectName(_fromUtf8("label_10"))
 
 		self.verticalLayout_12.addWidget(self.label_10)
 		spacerItem = QtGui.QSpacerItem(5, 5, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
 		self.verticalLayout_12.addItem(spacerItem)
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
+		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
 		self.groupBox = QtGui.QGroupBox(Dialog)
 		self.groupBox.setCheckable(True)
+		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
 		self.verticalLayout_8 = QtGui.QVBoxLayout(self.groupBox)
+		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
 		self.label = QtGui.QLabel(self.groupBox)
+		self.label.setObjectName(_fromUtf8("label"))
 
 		self.verticalLayout_8.addWidget(self.label)
 		self.line_6 = QtGui.QFrame(self.groupBox)
@@ -92,140 +93,162 @@ class Ui_Dialog(object):
 		self.line_6.setPalette(palette)
 		self.line_6.setFrameShape(QtGui.QFrame.HLine)
 		self.line_6.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_6.setObjectName(_fromUtf8("line_6"))
 
 		self.verticalLayout_8.addWidget(self.line_6)
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.label_2 = QtGui.QLabel(self.groupBox)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
 
 		self.verticalLayout.addWidget(self.label_2)
 		self.field_top_left = QtGui.QComboBox(self.groupBox)
 		self.field_top_left.setMinimumSize(QtCore.QSize(150, 0))
 		self.field_top_left.setEditable(True)
+		self.field_top_left.setObjectName(_fromUtf8("field_top_left"))
 
-		self.field_top_left.addItem(utf(""))
-		self.field_top_left.setItemText(0, utf(""))
-		self.field_top_left.addItem(utf(""))
-		self.field_top_left.addItem(utf(""))
-		self.field_top_left.addItem(utf(""))
-		self.field_top_left.addItem(utf(""))
-		self.field_top_left.addItem(utf(""))
+		self.field_top_left.addItem(_fromUtf8(""))
+		self.field_top_left.setItemText(0, _fromUtf8(""))
+		self.field_top_left.addItem(_fromUtf8(""))
+		self.field_top_left.addItem(_fromUtf8(""))
+		self.field_top_left.addItem(_fromUtf8(""))
+		self.field_top_left.addItem(_fromUtf8(""))
+		self.field_top_left.addItem(_fromUtf8(""))
 		self.verticalLayout.addWidget(self.field_top_left)
 		self.horizontalLayout_3.addLayout(self.verticalLayout)
 		spacerItem1 = QtGui.QSpacerItem(100, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_3.addItem(spacerItem1)
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.label_3 = QtGui.QLabel(self.groupBox)
+		self.label_3.setObjectName(_fromUtf8("label_3"))
 
 		self.verticalLayout_2.addWidget(self.label_3)
 		self.field_top_middle = QtGui.QComboBox(self.groupBox)
 		self.field_top_middle.setMinimumSize(QtCore.QSize(150, 0))
 		self.field_top_middle.setEditable(True)
+		self.field_top_middle.setObjectName(_fromUtf8("field_top_middle"))
 
-		self.field_top_middle.addItem(utf(""))
-		self.field_top_middle.setItemText(0, utf(""))
-		self.field_top_middle.addItem(utf(""))
-		self.field_top_middle.addItem(utf(""))
-		self.field_top_middle.addItem(utf(""))
-		self.field_top_middle.addItem(utf(""))
-		self.field_top_middle.addItem(utf(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
+		self.field_top_middle.setItemText(0, _fromUtf8(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
+		self.field_top_middle.addItem(_fromUtf8(""))
 		self.verticalLayout_2.addWidget(self.field_top_middle)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 		spacerItem2 = QtGui.QSpacerItem(100, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_3.addItem(spacerItem2)
 		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.label_4 = QtGui.QLabel(self.groupBox)
+		self.label_4.setObjectName(_fromUtf8("label_4"))
 
 		self.verticalLayout_3.addWidget(self.label_4)
 		self.comboBox_5 = QtGui.QComboBox(self.groupBox)
 		self.comboBox_5.setMinimumSize(QtCore.QSize(150, 0))
 		self.comboBox_5.setEditable(True)
+		self.comboBox_5.setObjectName(_fromUtf8("comboBox_5"))
 
-		self.comboBox_5.addItem(utf(""))
-		self.comboBox_5.setItemText(0, utf(""))
-		self.comboBox_5.addItem(utf(""))
-		self.comboBox_5.addItem(utf(""))
-		self.comboBox_5.addItem(utf(""))
-		self.comboBox_5.addItem(utf(""))
-		self.comboBox_5.addItem(utf(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
+		self.comboBox_5.setItemText(0, _fromUtf8(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
+		self.comboBox_5.addItem(_fromUtf8(""))
 		self.verticalLayout_3.addWidget(self.comboBox_5)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_3)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_3)
 		self.example_overlay = QtGui.QPushButton(self.groupBox)
 		self.example_overlay.setMinimumSize(QtCore.QSize(700, 387))
 		self.example_overlay.setMaximumSize(QtCore.QSize(700, 387))
-		self.example_overlay.setText(utf(""))
+		self.example_overlay.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(utf("example_overlay.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("example_overlay.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.example_overlay.setIcon(icon)
 		self.example_overlay.setIconSize(QtCore.QSize(700, 387))
 		self.example_overlay.setFlat(True)
+		self.example_overlay.setObjectName(_fromUtf8("example_overlay"))
 
 		self.verticalLayout_8.addWidget(self.example_overlay)
 		spacerItem3 = QtGui.QSpacerItem(673, 62, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_8.addItem(spacerItem3)
 		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
 		self.label_5 = QtGui.QLabel(self.groupBox)
+		self.label_5.setObjectName(_fromUtf8("label_5"))
 
 		self.verticalLayout_4.addWidget(self.label_5)
 		self.field_bottom_left = QtGui.QComboBox(self.groupBox)
 		self.field_bottom_left.setMinimumSize(QtCore.QSize(150, 0))
 		self.field_bottom_left.setEditable(True)
+		self.field_bottom_left.setObjectName(_fromUtf8("field_bottom_left"))
 
-		self.field_bottom_left.addItem(utf(""))
-		self.field_bottom_left.setItemText(0, utf(""))
-		self.field_bottom_left.addItem(utf(""))
-		self.field_bottom_left.addItem(utf(""))
-		self.field_bottom_left.addItem(utf(""))
-		self.field_bottom_left.addItem(utf(""))
-		self.field_bottom_left.addItem(utf(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
+		self.field_bottom_left.setItemText(0, _fromUtf8(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
+		self.field_bottom_left.addItem(_fromUtf8(""))
 		self.verticalLayout_4.addWidget(self.field_bottom_left)
 		self.horizontalLayout.addLayout(self.verticalLayout_4)
 		spacerItem4 = QtGui.QSpacerItem(100, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem4)
 		self.verticalLayout_5 = QtGui.QVBoxLayout()
+		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
 		self.label_6 = QtGui.QLabel(self.groupBox)
+		self.label_6.setObjectName(_fromUtf8("label_6"))
 
 		self.verticalLayout_5.addWidget(self.label_6)
 		self.fied_bottom_middle = QtGui.QComboBox(self.groupBox)
 		self.fied_bottom_middle.setMinimumSize(QtCore.QSize(150, 0))
 		self.fied_bottom_middle.setEditable(True)
+		self.fied_bottom_middle.setObjectName(_fromUtf8("fied_bottom_middle"))
 
-		self.fied_bottom_middle.addItem(utf(""))
-		self.fied_bottom_middle.setItemText(0, utf(""))
-		self.fied_bottom_middle.addItem(utf(""))
-		self.fied_bottom_middle.addItem(utf(""))
-		self.fied_bottom_middle.addItem(utf(""))
-		self.fied_bottom_middle.addItem(utf(""))
-		self.fied_bottom_middle.addItem(utf(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
+		self.fied_bottom_middle.setItemText(0, _fromUtf8(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
+		self.fied_bottom_middle.addItem(_fromUtf8(""))
 		self.verticalLayout_5.addWidget(self.fied_bottom_middle)
 		self.horizontalLayout.addLayout(self.verticalLayout_5)
 		spacerItem5 = QtGui.QSpacerItem(100, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem5)
 		self.verticalLayout_6 = QtGui.QVBoxLayout()
+		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
 
 		self.label_7 = QtGui.QLabel(self.groupBox)
+		self.label_7.setObjectName(_fromUtf8("label_7"))
 
 		self.verticalLayout_6.addWidget(self.label_7)
 		self.field_bottom_right = QtGui.QComboBox(self.groupBox)
 		self.field_bottom_right.setMinimumSize(QtCore.QSize(150, 0))
 		self.field_bottom_right.setEditable(True)
+		self.field_bottom_right.setObjectName(_fromUtf8("field_bottom_right"))
 
-		self.field_bottom_right.addItem(utf(""))
-		self.field_bottom_right.setItemText(0, utf(""))
-		self.field_bottom_right.addItem(utf(""))
-		self.field_bottom_right.addItem(utf(""))
-		self.field_bottom_right.addItem(utf(""))
-		self.field_bottom_right.addItem(utf(""))
-		self.field_bottom_right.addItem(utf(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
+		self.field_bottom_right.setItemText(0, _fromUtf8(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
+		self.field_bottom_right.addItem(_fromUtf8(""))
 		self.verticalLayout_6.addWidget(self.field_bottom_right)
 		self.horizontalLayout.addLayout(self.verticalLayout_6)
 		self.verticalLayout_8.addLayout(self.horizontalLayout)
@@ -279,34 +302,41 @@ class Ui_Dialog(object):
 		self.line_7.setPalette(palette)
 		self.line_7.setFrameShape(QtGui.QFrame.HLine)
 		self.line_7.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_7.setObjectName(_fromUtf8("line_7"))
 
 		self.verticalLayout_8.addWidget(self.line_7)
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.frame = QtGui.QFrame(self.groupBox)
 		self.frame.setMinimumSize(QtCore.QSize(30, 30))
 		self.frame.setMaximumSize(QtCore.QSize(100, 100))
-		self.frame.setStyleSheet(utf("background-color: rgb(255, 255, 0);"))
+		self.frame.setStyleSheet(_fromUtf8("background-color: rgb(255, 255, 0);"))
 		self.frame.setFrameShape(QtGui.QFrame.StyledPanel)
 		self.frame.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame.setObjectName(_fromUtf8("frame"))
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.frame)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.label_8 = QtGui.QLabel(self.frame)
+		self.label_8.setObjectName(_fromUtf8("label_8"))
 
 		self.horizontalLayout_2.addWidget(self.label_8)
 		self.horizontalLayout_5.addWidget(self.frame)
 		self.label_9 = QtGui.QLabel(self.groupBox)
+		self.label_9.setObjectName(_fromUtf8("label_9"))
 
 		self.horizontalLayout_5.addWidget(self.label_9)
 		self.comboBox = QtGui.QComboBox(self.groupBox)
+		self.comboBox.setObjectName(_fromUtf8("comboBox"))
 
-		self.comboBox.addItem(utf(""))
-		self.comboBox.addItem(utf(""))
-		self.comboBox.addItem(utf(""))
-		self.comboBox.addItem(utf(""))
-		self.comboBox.addItem(utf(""))
-		self.comboBox.addItem(utf(""))
+		self.comboBox.addItem(_fromUtf8(""))
+		self.comboBox.addItem(_fromUtf8(""))
+		self.comboBox.addItem(_fromUtf8(""))
+		self.comboBox.addItem(_fromUtf8(""))
+		self.comboBox.addItem(_fromUtf8(""))
+		self.comboBox.addItem(_fromUtf8(""))
 		self.horizontalLayout_5.addWidget(self.comboBox)
 		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem6)
@@ -315,60 +345,75 @@ class Ui_Dialog(object):
 		self.groupBox_2 = QtGui.QGroupBox(Dialog)
 		self.groupBox_2.setCheckable(True)
 		self.groupBox_2.setChecked(False)
+		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
 		self.verticalLayout_9 = QtGui.QVBoxLayout(self.groupBox_2)
+		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
 
 		self.frame_2 = QtGui.QFrame(self.groupBox_2)
 		self.frame_2.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_2.setObjectName(_fromUtf8("frame_2"))
 
 		self.verticalLayout_11 = QtGui.QVBoxLayout(self.frame_2)
+		self.verticalLayout_11.setObjectName(_fromUtf8("verticalLayout_11"))
 
 		self.example_slate = QtGui.QPushButton(self.frame_2)
 		self.example_slate.setMinimumSize(QtCore.QSize(300, 168))
 		self.example_slate.setMaximumSize(QtCore.QSize(300, 168))
-		self.example_slate.setText(utf(""))
+		self.example_slate.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(utf("example_slate.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("example_slate.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.example_slate.setIcon(icon1)
 		self.example_slate.setIconSize(QtCore.QSize(300, 168))
 		self.example_slate.setFlat(True)
+		self.example_slate.setObjectName(_fromUtf8("example_slate"))
 
 		self.verticalLayout_11.addWidget(self.example_slate)
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
 		self.label_11 = QtGui.QLabel(self.frame_2)
 		self.label_11.setMinimumSize(QtCore.QSize(80, 0))
 		self.label_11.setMaximumSize(QtCore.QSize(80, 16777215))
 		self.label_11.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_11.setObjectName(_fromUtf8("label_11"))
 
 		self.horizontalLayout_7.addWidget(self.label_11)
 		self.lineEdit = QtGui.QLineEdit(self.frame_2)
+		self.lineEdit.setObjectName(_fromUtf8("lineEdit"))
 
 		self.horizontalLayout_7.addWidget(self.lineEdit)
 		self.verticalLayout_11.addLayout(self.horizontalLayout_7)
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		self.label_13 = QtGui.QLabel(self.frame_2)
 		self.label_13.setMinimumSize(QtCore.QSize(80, 0))
 		self.label_13.setMaximumSize(QtCore.QSize(80, 16777215))
 		self.label_13.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_13.setObjectName(_fromUtf8("label_13"))
 
 		self.horizontalLayout_6.addWidget(self.label_13)
 		self.lineEdit_2 = QtGui.QLineEdit(self.frame_2)
-		self.lineEdit_2.setText(utf(""))
+		self.lineEdit_2.setText(_fromUtf8(""))
+		self.lineEdit_2.setObjectName(_fromUtf8("lineEdit_2"))
 
 		self.horizontalLayout_6.addWidget(self.lineEdit_2)
 		self.verticalLayout_11.addLayout(self.horizontalLayout_6)
 		self.checkBox_2 = QtGui.QCheckBox(self.frame_2)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 
 		self.verticalLayout_11.addWidget(self.checkBox_2)
 		self.checkBox_3 = QtGui.QCheckBox(self.frame_2)
+		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
 
 		self.verticalLayout_11.addWidget(self.checkBox_3)
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
+		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
 
 		self.horizontalLayout_4.addLayout(self.verticalLayout_7)
 		self.verticalLayout_11.addLayout(self.horizontalLayout_4)
@@ -376,16 +421,20 @@ class Ui_Dialog(object):
 		self.frame_3.setMaximumSize(QtCore.QSize(16777215, 100))
 		self.frame_3.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_3.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_3.setObjectName(_fromUtf8("frame_3"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.frame_3)
 		self.horizontalLayout_9.setMargin(0)
+		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
 		self.verticalLayout_10 = QtGui.QVBoxLayout()
+		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
 		self.label_12 = QtGui.QLabel(self.frame_3)
 		self.label_12.setMinimumSize(QtCore.QSize(80, 0))
 		self.label_12.setMaximumSize(QtCore.QSize(80, 16777215))
 		self.label_12.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_12.setObjectName(_fromUtf8("label_12"))
 
 		self.verticalLayout_10.addWidget(self.label_12)
 		spacerItem7 = QtGui.QSpacerItem(77, 76, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
@@ -393,6 +442,7 @@ class Ui_Dialog(object):
 		self.horizontalLayout_9.addLayout(self.verticalLayout_10)
 		self.plainTextEdit = QtGui.QPlainTextEdit(self.frame_3)
 		self.plainTextEdit.setMaximumSize(QtCore.QSize(16777215, 100))
+		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
 
 		self.horizontalLayout_9.addWidget(self.plainTextEdit)
 		self.verticalLayout_11.addWidget(self.frame_3)
@@ -402,13 +452,16 @@ class Ui_Dialog(object):
 		self.horizontalLayout_10.addWidget(self.groupBox_2)
 		self.verticalLayout_12.addLayout(self.horizontalLayout_10)
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
 		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_8.addItem(spacerItem9)
 		self.checkBox = QtGui.QCheckBox(Dialog)
+		self.checkBox.setObjectName(_fromUtf8("checkBox"))
 
 		self.horizontalLayout_8.addWidget(self.checkBox)
 		self.pushButton = QtGui.QPushButton(Dialog)
+		self.pushButton.setObjectName(_fromUtf8("pushButton"))
 
 		self.horizontalLayout_8.addWidget(self.pushButton)
 		self.verticalLayout_12.addLayout(self.horizontalLayout_8)

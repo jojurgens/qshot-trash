@@ -7,7 +7,7 @@ from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
 
 import qshot.qt.icons as qicons
-_status_icons = qicons.Shotgun().status
+__icons = qicons.Shotgun().status
 
 
 class StatusColumn(Column):
@@ -29,11 +29,11 @@ class StatusColumn(Column):
 
 
 class StatusCell(Cell):
-	status_icons = qicons.StatusIcons()
+	_icons = qicons.StatusIcons()
 	pixmaps = {}
 
-##	def __init__(self, *args, **kwargs):
-##		super(StatusCell, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(StatusCell, self).__init__(*args, **kwargs)
 ##		self.pixmap = ''
 ##		if cell:
 ##			self.__dict__.update(cell)
@@ -46,18 +46,18 @@ class StatusCell(Cell):
 		else:
 			status = data.get('status', data.get('status_list', data.get('sg_status_list')))
 
-		status_icon, status_text = self.get_status_icon(status)
+		status_icon, status_text = self.get_icon(status)
 		self.value = data
 		self.value_display = status_icon and status_icon or status_text
 
 
-	def get_status_icon(self, status):
+	def get_icon(self, status):
 		if not status:
 			self.url = ''
 			return '',''
 
 		status_icon = ''
-		img = self.status_icons.get(status)
+		img = self._icons.get(status)
 		if img:
 			status_icon = '<img src="file:///%s">' % img
 			self.pixmap = self.PIXMAP(img)

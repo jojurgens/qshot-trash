@@ -22,6 +22,8 @@ class MainWindow(QtGui.QMainWindow):
 		         delayWindow=False,
 		         width=None,
 		         height=None,
+	             app_id = None,
+	             frameLess = False,
 		         **swallow):
 		super(MainWindow, self).__init__(parent)
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
@@ -58,23 +60,19 @@ class MainWindow(QtGui.QMainWindow):
 ##"""
 ##		self.setStyleSheet(css)
 
-		if not hasattr(self, '_app_id'):
-			raise Exception('missing app_id')
+		if not app_id and not hasattr(self, '_app_id'):
+			print Exception('missing app_id')
 
 		if 'maya' in sys.executable:
 			splashScreen = None
 
-		self.hideWindowOnClose = hideWindowOnClose
-		#self.shown = False
-
-##		if not hasattr(self, 'window'):
-##			if not isinstance(self, QtGui.QMainWindow):
-##				self = QtGui.QMainWindow(parent=parent)
-##			else:
-##				self = self
 
 		if width and height:
 			self.resize(width, height)
+
+		self._previousSize = self.width(), self.height()
+		self._frameLess = self.width(), self.height()
+		self._hideWindowOnClose = hideWindowOnClose
 
 		if not splashScreen and showWindow and not delayWindow:
 			# show window as quickly as possible; continue loading afterwards
@@ -96,6 +94,9 @@ class MainWindow(QtGui.QMainWindow):
 
 		# Set up signals/slots
 		self.initSlots()
+
+		if frameLess:
+			self.setFrameless()
 
 		if showWindow:
 			self.show()
@@ -130,7 +131,7 @@ class MainWindow(QtGui.QMainWindow):
 	def closeEvent(self, event):
 		'''Triggered when main window is closed. If running as child of another
 		window or systray, only hides window and ignores close request.'''
-		if self.hideWindowOnClose:
+		if self._hideWindowOnClose:
 			event.ignore()
 			self.hide()
 
@@ -169,7 +170,8 @@ class MainWindow(QtGui.QMainWindow):
 		have a setupUi method (ie it isn't based on a QT Designer .ui file).
 
 		This is just a placeholder; the method must be implemented on the child class.'''
-		raise Exception('Must have setupUi in parent method')
+		#raise Exception('Must have setupUi in parent method')
+		pass
 ##	try:
 ##			# attempt to call setupUi method in auto genrerated ui file
 ##			# really don't know how this will turn out
@@ -250,10 +252,90 @@ class MainWindow(QtGui.QMainWindow):
 			self.restoreState(settings.value('state', 1))#.toByteArray())
 		settings.endGroup()
 
-	def _no_chrome_resizeEvent(self, event):
+
+
+	def setFrameless(self):
+		self.setWindowFlags(Qt.FramelessWindowHint)
+		self._frameLess = True
+		self.resizeEvent = self._frameless_resizeEvent
+		#self.event = self._frameless_event
+		self.maximize = self._frameless_maximize
+
+		"""
+		self._frameLess = {'frameLess': frameLess,
+								   'resizeWidth': False,
+								   'resizeHeight': False
+								   }
+			def event(self, event):
+				if self._frameLess['frameLess']:
+		##			if event.type() == QtCore.QEvent.MouseButtonPress:
+		##				#rect = self.rect()
+		##				print 'MouseButtonPress'
+		##				width, height = self.width(), self.height()
+		##				x, y = event.x(), event.y()
+		##				self._frameLess['resizeWidth'] = (x > width-15)
+		##				self._frameLess['resizeHeight'] = (y > height-15)
+		##				return False
+		##
+		##			elif event.type() == QtCore.QEvent.MouseButtonRelease:
+		##				print 'MouseButtonRelease'
+		##				self._frameLess['resizeWidth'] = False
+		##				self._frameLess['resizeHeight'] = False
+		##				return False
+		##
+		##			elif event.type() == QtCore.QEvent.MouseMove \
+		##			     and (self._frameLess['resizeWidth'] or self._frameLess['resizeHeight']):
+		"""
+
+
+	def event(self, event):
+		if self._frameLess and  event.type() == QtCore.QEvent.MouseMove:
+			rect = self.rect()
+			width, height = self.width(), self.height()
+			x, y = event.x(), event.y()
+			resizeWidth = (x > width-35)
+			resizeHeight = (y > height-35)
+			self._previousSize = self.width(), self.height()
+
+			if resizeWidth or resizeHeight:
+				tooltiptext = ('globalX: %04f, globalY: %04f\n'
+					           'X: %i, Y: %i\n'
+					           'width: %i, height: %i\n'
+					           'resizeWidth/Height: %s/%s\n'
+					           'previousSize: %s\n')\
+					           % (event.globalX(), event.globalY(),
+					              x,y,width,height, resizeWidth, resizeHeight, self._previousSize
+					              )
+				newWidth = width
+				newHeight = height
+
+				if resizeWidth:
+					if x < self._previousSize[0]:
+						newWidth = newWidth - (self._previousSize[0]-x)
+					elif x > self._previousSize[0]:
+						newWidth = newWidth + (x-self._previousSize[0])
+
+				if resizeHeight:
+					if y < self._previousSize[1]:
+						newHeight = newHeight - (self._previousSize[1]-y)
+					elif y > self._previousSize[1]:
+						newHeight = newHeight + (y-self._previousSize[1])
+
+				self.resize(newWidth, newHeight)
+
+				tooltiptext += 'new width/height: %i/%i' % (newWidth, newHeight)
+
+				#Hide the old tooltip, so that it can move
+				QtGui.QToolTip.hideText()
+				QtGui.QToolTip.showText(event.globalPos(), tooltiptext, self)
+			return False
+		return super(MainWindow, self).event(event)
+
+
+	def _frameless_resizeEvent(self, event):
 		'''Crazy-ass code to draw rounded corners on window when no titlebar.
 		http://stackoverflow.com/a/3127035'''
-		#super(MainWindow, self).resizeEvent(event)
+		super(MainWindow, self).resizeEvent(event)
 
 		image = QtGui.QImage(self.size(), QtGui.QImage.Format_Mono);
 		image.fill(0);
@@ -281,7 +363,15 @@ class MainWindow(QtGui.QMainWindow):
 		image.setPixel(width() - 2, height() - 2, 1); image.setPixel(width() - 1, height() - 2, 1);
 		image.setPixel(width() - 4, height() - 1, 1); image.setPixel(width() - 3, height() - 1, 1); image.setPixel(width() - 2, height() - 1, 1); image.setPixel(width() - 1, height() - 1, 1);
 
-		self.setMask(QtGui.QBitmap(image))
+		try:
+			self.setMask(QtGui.QBitmap(image))
+		except Exception as err:
+			print 'PySide ERROR: ', str(err)
+
+	def _frameless_maximize(self):
+		# http://stackoverflow.com/questions/7269008/qt-win-showmaximized-overlapping-taskbar-on-a-frameless-window
+		super(MainWindow, self).maximize()
+
 
 
 class Dialog(QtGui.QMainWindow):
@@ -386,9 +476,18 @@ class WaitButton(QtGui.QPushButton):
 			self.setText('%s (%i)' % (self.text, self.wait-self.waited))
 			super(WaitButton, self).timerEvent(event)
 
+class FrameLessWindow(MainWindow):
+	def __init__(self, *args, **kwargs):
+		super(FrameLessWindow, self).__init__(frameLess=True, *args, **kwargs)
+		self.statusBar = QtGui.QStatusBar(self)
+		self.setStatusBar(self.statusBar)
+		self.statusBar.setSizeGripEnabled(True)
+
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	#butt = WaitButton(None, 'Close')
-	#butt.show()
-	dlg = Dialog(text='sdlsdklskdlksldkslkdlskd', wait=10)
-	app.exec_()
+	win = FrameLessWindow.launch(app_id=('x','y'))#, frameLess=True)
+##	app = QtGui.QApplication([])
+##	butt = WaitButton(None, 'Close')
+##	butt.show()
+####	dlg = Dialog(text='sdlsdklskdlksldkslkdlskd', wait=10)
+####	dlg.show()
+####	app.exec_()

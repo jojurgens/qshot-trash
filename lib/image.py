@@ -175,19 +175,22 @@ def pil_resize(source, dest, width, load=False):
 
 
 def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, overwrite=False,
-            overwrite_older=True, errors='strict', **flags):
+            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, **flags):
 	'''
 	ImageMagick front end
 
 	* **resize** \n
 	  Resize image. Pass width and height or just one value.  If just one value
 	  is passed, the image's longest side is fitted to given value.
+	  
+	* **all_layers**\n
+	  Photoshop only - convert *all* layers rather than just the first flattened one.
 
 	Note that resizing with ImageMagick is significantky faster than using PIL,
 	at least on Linux.
 
 	'''
-	# todo: How to handle overwrit/existing file_
+	# todo: How to handle overwrite/existing file_
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
@@ -223,16 +226,36 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	#tm = time.time()
 	dest.parent.mkdir()
 
-	# getting random crashes on windows when converting with subprocess, so use os.system for the time being
-	cmd = IMAGEMAGICK+u'convert {define} "{source}" {flagString} "{dest}"'.format(**locals())
-	print cmd
-	go = os.system(cmd)
-	if go == 1:
-		stdout, stderr = '', 'Unknown error'
-	else:
-		stdout, stderr = '', ''
-	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
+##	# getting random crashes on windows when converting with subprocess,
+##	# so use os.startfile(bat) for the time being
 
+##	print cmd
+##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
+##	go = os.startfile(bat)
+##
+####	if go == 1:
+####		stdout, stderr = '', 'Unknown error'
+####	else:
+####		stdout, stderr = '', ''
+####	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
+
+	exe = 'convert'
+	psd_layer = ''
+	if not all_layers:
+		psd_layer = ('','[0]')[source.lower().endswith('psd')]
+		
+	if mogrify:
+		exe = 'mogrify'
+	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+	import subprocess
+	process = subprocess.Popen(cmd.strip(), shell=True,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT,
+	                           creationflags=0x08000000)
+	stdout, stderr = process.communicate()
+
+	if prnt:
+		print stdout
 	if stderr:
 		print stderr
 		if errors=='strict':

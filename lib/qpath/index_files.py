@@ -1,3 +1,6 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 import os, time
 import datetime as dt
 import MySQLdb
@@ -9,14 +12,14 @@ import qscripts_config as qsconfig
 '''
 Examples: ::
 
-	/* select all items where complete path contains pombar or pomb‰r*/
-	SELECT * FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%'
+	/* select all items where complete path contains pombar or pomb√§r*/
+	SELECT * FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%'
 
-	/* select all items where complete path contains pombar or pomb‰r AND file is maya*/
-	SELECT * FROM files WHERE (fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%') AND (ext='ma' OR ext='mb') ORDER BY fullpath
+	/* select all items where complete path contains pombar or pomb√§r AND file is maya*/
+	SELECT * FROM files WHERE (fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%') AND (ext='ma' OR ext='mb') ORDER BY fullpath
 
 	/* count number of results*/
-	SELECT COUNT(filename) FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb‰r%'
+	SELECT COUNT(filename) FROM files WHERE fullpath LIKE '%pombar%' OR fullpath LIKE '%pomb√§r%'
 
 	/* select all maya files, group by root folder (ie shows all project folders that contain maya files and the first maya file found)*/
 	SELECT * FROM files WHERE (ext='ma' OR ext='mb') GROUP BY root ORDER BY root
@@ -205,7 +208,7 @@ def sql(table, files, cursor):
 					except:
 						print '#',
 				print
-				
+
 	#cursor.commit()
 
 		#MySQL.query('INSERT INTO files (%s) VALUES (%s)' % (keys, values))

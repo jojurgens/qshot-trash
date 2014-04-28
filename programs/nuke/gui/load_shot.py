@@ -42,7 +42,7 @@ if IS_NUKE:
 	QtCore.pyqtProperty = QtCore.Property
 	QtCore.PYSIDE = True
 else:
-	from PyQt4 import QtCore, QtGui
+	from qshot.qt import QtCore, QtGui
 	QtCore.PYSIDE = False
 
 try:

@@ -1,0 +1,468 @@
+# -*- coding: utf-8-*-
+import time
+import pprint
+import datetime as dt
+
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.icons as qicons
+import qshot.lib.timedate as timedate
+import qshot.lib.helpers as h
+import qshot.lib.timedate as timedate
+import qshot.qgrid.delegates
+import qshot.qgrid.columns
+import qshot.qgrid.delegates
+import qshot.gui.datatypes.status
+import qshot.gui.datatypes.thumbnail
+import qshot.entities.task.page.task_menu as task_menu
+import qshot.qt.icons as qicons
+import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config as QCONFIG
+import qshot.config_tasks as config_tasks
+COLORS = QGRID_CONFIG2.colors
+
+import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
+
+
+class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+	_lazy = True
+
+	if qshot.loggers.annoying_logging['Model.sort']:
+		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
+	else:
+		__debug = unicode
+
+	def __init__(self, *args, **kwargs):
+		super(TaskSummaryCell, self).__init__(*args, **kwargs)
+		tasks = self._rowSourceData.get('tasks')
+
+		"""Tasks are usually loaded separately, after the main entities.
+		If entity.tasks is set to 'deferred_load', that means we're still waiting
+		for the task data to arrive."""
+		if tasks != 'deferred_load':
+			step = self._columnConfig.step
+			tasks_by_step = dict((t['step'], t) for t in tasks)
+			task = tasks_by_step.get(step)
+			self.value = task
+			#self.value_ = task
+
+	def set_data(self):
+		tasks = self._rowSourceData.get('tasks')
+		if tasks=='deferred_load':
+			# task data not loaded yet
+			return ''
+
+		if not tasks:
+			self.value, self.value_display, self.value_sort = None,'',''
+			return
+
+		(info, text, status, status_nicename, artist, comment, comment_status,
+		 status_icon_or_text, img) =  [], u'',u'',u'',u'',u'',1, '', ''
+
+		step = self._columnConfig.step
+		tasks_by_step = dict((t['step'], t) for t in tasks)
+		task = tasks_by_step.get(step)
+
+		if not task:
+			self.value = ''
+			self.value_edit = ''
+			self.value_display = ''
+			return
+
+		meta = task.get('meta') or {}
+		tooltip = ''
+
+		# task status icon
+		if task['status']:
+			try:
+				status_icon_or_text, status_nicename = self.get_icon(task['status'])
+			except:
+				self.get_icon(task['status'])
+
+		# artist name
+		if task.get('usernames'):
+			artist = '<b>%s</b>' % task['usernames']
+
+		if status_icon_or_text and artist:
+			text = '%s %s' % (status_icon_or_text, artist)
+			tooltip += '<b>%s</b> - %s' % (status_nicename, artist)
+		elif status_icon_or_text:
+			text = status_icon_or_text
+			tooltip += '<b>%s</b>' % status_nicename
+		elif artist:
+			text = artist
+			tooltip + artist
+
+		comment = task['comment']# and unicode(task['comment'], 'latin1') or ''
+
+		for k in ('status', 'artist', 'comment'):
+			if meta.get(k):
+				info.append(gaggaga(k))
+
+		if info:
+			tooltip += '<br><br><font color=brown>' + '<br>'.join(info) + '</font>'
+
+		self.value = task
+		self.value_edit = comment
+
+		self.tooltip = tooltip
+		self.value_display = text
+
+
+	def get_sort_value(self, what, default=''):
+		if not self.value:
+			return default
+		if what=='assignees':
+			what = 'usernames'
+			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
+			if self.value['usernames']:
+				return self.value['usernames']#[0]['name']
+			return default
+
+		elif what=='status':
+			return '%02d' % config_tasks.STATUSES[self.value['status']].weight
+
+		else:
+			raise KeyError(what)
+
+	"""
+	def __task_comment_decrepated(self):
+
+		if task.get('comment'):
+			comment_text = '<br>%s'
+			# comment color
+##			if task['comment_status']=='closed':
+##				comment_text = '<br><font color=grey>%s</font>'
+
+			try:
+				text += comment_text % comment
+			except Exception as err:
+				text += unicode(err)
+
+			# comment tooltip
+			if tooltip:
+				tooltip += '<br>' + comment_text % comment
+			else:
+				tooltip = comment_text % comment
+
+			# comment meta
+			if meta.get('comment'):
+				author_color = 'darkgrey'
+				if task['comment_status']=='closed':
+					author_color = 'grey'
+
+				edit_date = meta['comment']['date'].strftime("%a, %b %d")
+				edit_date = h.time_ago(meta['comment']['date'])
+				#edit_date = meta['comment']['date'].strftime("%a, %b %d")
+
+				signature = '<br><font color=%s><b>%s</b>, %s</font>'\
+					        % (author_color,
+					           meta['comment']['author'],
+					           edit_date)
+				text += signature
+				tooltip += signature
+			#text += '<font size=-6><br></font>' + signature
+			#tooltip += 'font size=-5><br></font>' + signature
+		else:
+			tooltip += '         '
+
+		def gaggaga(what):
+			return  '<b>%s</b> edited by <b>%s</b>, %s'\
+				    % (what.capitalize(),
+				       meta[what]['author'],
+				       #meta[what]['date'].strftime("%a, %b %d"),
+				       h.time_ago(meta[what]['date']))
+
+		if meta.get('comment_status') not in (None, ''):
+			comment_status = gaggaga('comment_status')\
+			    .replace('<b>Comment_status</b>', 'Comment')
+			if task['comment_status']=='closed':
+				comment_status = comment_status.replace('edited by', 'closed by')
+			else:
+				comment_status.replace('edited by', 'reopened by')
+			info.append(comment_status)
+	"""
+
+
+
+class TaskDelegate(qshot.qgrid.delegates.BaseDelegate):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskDelegate').debug
+
+	def createEditor(self, parent, option, index):
+		self.__debug('')
+		if not self.editable:
+			# where is this set? Shouldnt be False
+			pass
+
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			return
+		self._editor = QtGui.QPlainTextEdit(parent)
+		self._editor.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+		self._editor.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self._editor.setCenterOnScroll(True)
+		self._editorType = 'QPlainTextEdit'
+		return self._editor
+
+	def setEditorData(self, editor, index):
+		self.__debug('')
+		if not self.editable:
+			return
+		raise Exception('cleanup here')
+		itemData = index.internalPointer().itemData[0]
+		rowdata = item.itemData[0]._rowdata
+		columnconfig = item.itemData[index.column()]._columnConfig
+		step = itemData._columnconfig['step']
+		task = itemData._rowdata['tasks'][step]
+		if task['comment']:
+			self._editor.setPlainText(task['comment'])
+##			cursor = self._editor.textCursor()
+##			cursor.setPosition(len(task['comment']))
+##			self._editor.setTextCursor(cursor)
+
+	def paint(self, painter, option, index):
+		model = index.model()
+		item = index.internalPointer()
+		data = item.itemData[index.column()]
+
+		self.paintBackground(painter, option, index)
+
+		rect = option.rect
+		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
+
+		if not data.value_display:
+			return # temp hack, tasks not loaded yet
+
+		doc = QtGui.QTextDocument(self)
+
+		doc.setHtml(data['value_display'])
+		doc.setTextWidth(option.rect.width())
+
+		if data.get('pixmap'):
+			doc.addResource(QtGui.QTextDocument.ImageResource,
+			                QtCore.QUrl(data['url']), data['pixmap'])
+
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+
+		painter.save()
+		painter.translate(option.rect.topLeft());
+		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+		dl = doc.documentLayout()
+		dl.draw(painter, ctx)
+		painter.restore()
+
+
+
+class StatusCell(qshot.qgrid.data.Cell):
+	_listOfShit = dict((st.code, st) \
+	                 for st in qshot.config_tasks.get_statuses('', '',  ''))
+	_pixmaps = {}
+
+	def set_data(self):
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = data and data or ''
+		self.value_sort = self.value
+		self.value_display = self.value
+
+		img = self._listOfShit.get(self.value)
+		entity = self._listOfShit.get(self.value)
+		if entity:
+			self.pixmap = self.PIXMAP(entity['icon'])
+		else:
+			self.pixmap = ''
+
+	def PIXMAP(self, icon):
+		if str(icon) not in self._pixmaps:
+			self._pixmaps[str(icon)] = icon.getQPixmap()
+		return self._pixmaps[str(icon)]
+
+
+
+class StepCell(StatusCell):
+	_listOfShit = dict((st.code, st) \
+	                 for st in qshot.config_tasks.get_steps('', '',  ''))
+	_pixmaps = {}
+
+
+
+class TaskCodeCell(StatusCell):
+	_pixmaps = {}
+	_icons = {
+        'Asset': qicons.shotgun.Asset,
+        'Shot': qicons.shotgun.Shot,
+        'Sequence': qicons.shotgun.Sequence
+    }
+
+	def set_data(self):
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = data and data or ''
+		self.value_sort = self.value
+		self.value_display = self.value
+
+		img = self._icons.get(self._rowSourceData['link_type'])
+		if img:
+			self.pixmap = self.PIXMAP(img)
+		else:
+			self.pixmap = ''
+
+
+class TaskDateCell(qshot.qgrid.data.Cell):
+	lazy = True
+##	def set_data(self):
+##		import qshot.entities.task.page.scratch as scratch
+##		reload(scratch)
+##		return scratch.set_date(self)
+##import datetime as dt
+##import qshot.lib.timedate as timedate
+##import qshot.qt.icons as qicons
+
+	def set_data(self):
+		#reload(timedate)
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = data and data or ''
+		self.value_sort = self.value
+		if self.value:
+			self.value_display = '%s\n%s' %\
+				(self.value.strftime('%B %d'), timedate.pretty_day(self.value))
+			if self.value == dt.date.today():
+				self.pixmap = qicons.icons.calendar12.getQPixmap()
+			elif self.value < dt.date.today():
+				self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
+			else:
+				self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
+
+		else:
+			self.value_display = ''
+
+		return self.value_display
+
+
+
+# merge w project.ProjectDelegate
+class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+
+		'''Paints an icon on the left of the text'''
+
+		painter.save()
+
+		data = index.internalPointer().itemData[index.column()]
+
+		if data['isGroupingRow']:
+			return self.paintGroupRow(painter, option, index, data)
+
+		self.paintBackground(painter, option, index)
+
+		if data.get('pixmap'):
+			painter.drawPixmap((option.rect.left() + 2),
+			                   option.rect.y()+2, data['pixmap'])
+
+		fontColor = QtGui.QColor(*COLORS['text'][1])
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+		if r.width() > 50:
+			painter.drawText(r.x() + 22,
+				             r.y() + 2,
+				             r.width() - 6,
+				             r.height() - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             data['value_display'])
+		elif r.height() > 30 and r.width() > 30:
+			painter.drawText(r.x() + 2,
+				             r.y() + 20,
+				             r.width() - 6,
+				             r.height() - 2,
+				             Qt.AlignLeft | Qt.AlignTop,
+				             data['value_display'])
+		painter.restore()
+		self.drawGrid(painter, option, index)
+
+class TaskCodeColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'str',
+	    'name': 'code',
+	    'editable': False,
+	    'nicename': 'Name',
+	    'cellClass': TaskCodeCell,
+	    'cellDelegateClass': IconTextDelegate,
+	    'cellContextMenu': None
+	}
+
+
+class TaskSummaryColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'task',
+	    'name': 'task',
+	    'editable': False,
+	    'nicename': 'task',
+	    'cellClass': TaskSummaryCell,
+	    'cellDelegateClass': TaskDelegate,
+	    'cellContextMenu': task_menu.TaskSummaryMenu,
+	    'showMenuOnDoubleClick': True
+	}
+
+class TaskThumbnailColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'filmstrip',
+	    'name': 'thumbnail',
+	    'code': 'thumbnail',
+	    'editable': False,
+	    'nicename': 'Thumbnail',
+	    'cellClass': qshot.gui.datatypes.thumbnail.FilmStripCell,
+	    'cellDelegateClass': qshot.qgrid.delegates.FilmStripDelegate,
+	    'cellContextMenu': None,
+	    'showMenuOnDoubleClick': False
+	}
+
+
+# merge this w ProjectStatus and shit
+class TaskStepColumn(qshot.qgrid.columns.Column):
+	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_defaults = {
+	    'datatype': 'str',
+	    'code': 'step',
+	    'width': 69,
+	    'name': 'step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
+	    #'listValues': [st.name for st in _statuses],
+	    'cellClass': StepCell,
+	    'cellDelegateClass': IconTextDelegate,
+	    'cellContextMenu': None,
+	    'tooltip': 'Pipeline Step'
+	}
+	def __init__(self, *args, **kwargs):
+		super(TaskStepColumn, self).__init__(*args, **kwargs)
+
+
+# merge this w ProjectStatus and shit
+class TaskStatusColumn(qshot.qgrid.columns.Column):
+	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_defaults = {
+	    'datatype': 'str',
+	    'code': 'status',
+	    'width': 69,
+	    'name': 'status',
+	    'nicename': 'Status',
+	    'listValues': [st.name for st in _statuses],
+	    'cellClass': StatusCell,
+	    'cellDelegateClass': IconTextDelegate,
+	    'cellContextMenu': task_menu.TaskStatusMenu,
+	    'showMenuOnDoubleClick': True
+	    #'cellContextMenu': TaskStatusMenu
+	}
+
+# merge this w ProjectStatus and shit
+class TaskUserColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'str',
+	    'code': 'usernames',
+	    'width': 69,
+	    'name': 'usernames',
+	    'nicename': 'Assigned To',
+	    #'listValues': [st.name for st in _statuses],
+	    #'cellClass': StatusCell,
+	    #'cellDelegateClass': IconTextDelegate,
+	    'cellContextMenu': task_menu.TaskUserMenu,
+	    'showMenuOnDoubleClick': True
+	    #'cellContextMenu': TaskStatusMenu
+	}

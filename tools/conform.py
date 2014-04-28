@@ -25,7 +25,7 @@ class ShotList(object):
 		tm = time.time()
 		#seqnames = [('q%03d.0' % seqnum) for seqnum in REELS[reel]]
 		#query = Shot.query().join(Version.shots).filter(Shot.id.in_(shot_ids))
-		shots = Shot.find(Shot.projectname=='solan')#, Shot.seqname.in_(seqnames))
+		shots = Shot.find(Shot.projectname=='solan', joinedload=['tasks','versions'])#, Shot.seqname.in_(seqnames))
 		print 'Query Shots:', round(time.time()-tm, 3)
 		return shots
 
@@ -38,8 +38,11 @@ def get_edlfiles(projectname):
 		edl_dir = r'N:/solan/editorial/reels/edl'
 
 	if not os.path.exists(edl_dir):
-		edl_dir = "C:/Users/joju/Google Drive/qScripts_jj2/qscripts/packages/qshot/resources/edl/pelle2"
-	return Path(edl_dir).files('*.edl')# + '/reel_0%i.edl'%reel)
+		edl_dir = "C:/Users/joju/SkyDrive/pipeline/qshot_storage/edl/%s_reels"%projectname
+	edl_dir = Path(edl_dir)
+	if not edl_dir.exists():
+		return []
+	return edl_dir.files('*.edl')# + '/reel_0%i.edl'%reel)
 
 
 def get_edl(edlfile, shots=None, start_numbering=0):
@@ -84,14 +87,16 @@ def extract(editlist):
 	extracted = []
 	NO_VERSIONS = []
 	for cut in editlist:
-		try:
-			data = _extract_cut(cut)
-		except:
-			data = False
-			print 'ERROR', cut
+		#try:
+		data = _extract_cut(cut)
+##		except:
+##			data = False
+##			print 'ERROR', cut
 		if data:
 			extracted.append(data)
 	return extracted
+
+
 
 def _extract_cut(cut):
 	data = {
@@ -128,87 +133,89 @@ def _extract_cut(cut):
 	        'type': 'slate'
 	    })
 
-	if cut.SHOT:
-		shot = cut.SHOT
-
-		#shotdata = shot.extract()
-		data['tasks'] = cut.SHOT.tasks
-		if shot.versions:
-			current_version = qshot_version.latest_version(shot.versions)
-			if current_version is None:
-				print cut.SHOT
-				return False
-			current_version_path = current_version.pathXX()
-
-			data.update({
-		        'media':       current_version_path,
-		        'version':     current_version,
-		        'version_in':  current_version.source_in,
-		        'version_out': current_version.source_out,
-		        'type':        'shot',
-		        'render':       shot.conform,
-
-		        # solan
-		        'shot_cut_in':    current_version.source_in,
-		        'shot_cut_out':   current_version.source_out,
-		        'length_shot':    shot.cut_duration,
-
-		        'length_version': current_version.length,
-		        'errors': ', '.join(current_version.errors),
-		        'rendered':    h.time_pretty(dt.datetime.now() - current_version.newest,
-		                                 False, h=False, m=False, s=False) + ' ago',
-		    })
-		else:
-			NO_VERSIONS.append(shot.code)
-
-		data.update({
-	        'seqname':        shot.seqname,
-	        'shotname':       shot.code,
-	        #'shot_cut_in':    shot.cut_in,
-	        #'shot_cut_out':   shot.cut_out,
-	        'snip_head':      int(cut.source_in) - 1, # SOLAN!
-	        'snip_tail':      shot.cut_duration - (int(cut.source_in) + cut.edit_length) - 1,
-	        #'length_shot':    shot.cut_duration,
-	        'comments':       shot.comments_editorial
-	    })
-		data['footage_in'] = shot.cut_in  + data['snip_head']
-		data['footage_out']= shot.cut_out - data['snip_tail']
-
-		#if 'M2' in cut.__dict__
+	#if cut.SHOT:
+	data.update(_extract_shot(cut))
 
 	if cut.M2 is not None:
 		data['m2'] = cut.M2.fps
 	else:
 		data['m2'] = None
 
+	data['status'] = 'n/a'
 
-	# add any missing keys
-	for k in ['seqname', 'shotname', 'rendered', 'version', 'version_in', 'errors', 'length_shot',
-              'media', 'version_out', 'shot_cut_out', 'shot_cut_in', 'length_version',
-              'snip_head', 'snip_tail', 'comments']:
-		if k not in data:
-			data[k] = None
+	_expect_string = ['comments',  'path_thumbnail', 'seqname', 'shotname', 'media']
+	for k in _expect_string:
+		if data[k] is None:
+			data[k] = ''
 
-	data['status'] = ''
+	return data
 
-	if not data['media']:
-		data['status'] = 'missing'
+##	if not data['media']:
+##		data['status'] = 'missing'
+##
+##	elif data['errors']:
+##		data['status'] = 'errors'
+##
+##	elif data['tasks']:
+##		tasks_by_step = dict((t.step, t) for t in data['tasks'])
+##		comp_task = tasks_by_step['comp']
+##		if not comp_task:
+##			data['status'] = 'task unknown'
+##
+##		if comp_task.status not in ('apr','omt'):
+##			data['status'] = 'unfin'
+##
+####			elif data['snip_head']>7 or data['snip_tail']<data['edit_source_out']-7:
+####				data['status'] = 'trim'
 
-	elif data['errors']:
-		data['status'] = 'errors'
 
-	elif data['tasks']:
-		tasks_by_step = dict((t.step, t) for t in data['tasks'])
-		comp_task = tasks_by_step['comp']
-		if not comp_task:
-			data['status'] = 'task unknown'
 
-		if comp_task.status not in ('apr','omt'):
-			data['status'] = 'unfin'
+def _extract_shot(cut):
+	shot = cut.SHOT
 
-##			elif data['snip_head']>7 or data['snip_tail']<data['edit_source_out']-7:
-##				data['status'] = 'trim'
+	_shot_keys = ['comments', 'footage_in', 'footage_out', 'length_shot',
+		          'path_thumbnail', 'seqname', 'shotname',
+		          'snip_head', 'snip_tail', 'tasks', 'versions']
+	_version_keys = ['version_latest', 'media', 'version_in', 'version_out', 'length_version']
 
+	if shot in(None,''):
+		return dict((k,None) for k in _shot_keys + _version_keys)
+
+	shotdata = shot.extract()
+	data = {
+        'seqname':        shot.seqname,
+        'shotname':       shot.code,
+        'snip_head':      int(cut.source_in) - 1, # SOLAN!
+        'snip_tail':      shot.cut_duration - (int(cut.source_in) + cut.edit_length) - 1,
+        'comments':       shot.comments_editorial,
+	    'tasks':          shotdata['tasks'],
+	    'versions':       shotdata['versions'],
+	    'length_shot':    shot.cut_duration,
+	    'path_thumbnail': shot.path_thumbnail
+	}
+	shotdata.update({
+	    'footage_in':     shot.cut_in  + data['snip_head'],
+	    'footage_out':    shot.cut_out - data['snip_tail']
+    })
+
+	if shot.versions:
+		versions = [v for v in shot['versions'] if v['step']=='comp']
+		version_latest = sorted(versions, key=lambda v: v['newest'])
+		v = version_latest[-1]
+		versiondata = {
+		    'version_latest':v,
+		    'media':       v['path_base'].replace('\\','/'),
+	        'version_in':  v['source_in'],
+	        'version_out': v['source_out'],
+	        'length_version': v['length'],
+	        #'errors':         ', '.join(v['errors']),
+		    #'rendered':       h.time_pretty(dt.datetime.now() - v['newest'],
+		    #                                False, h=False, m=False, s=False) + ' ago',
+	    }
+	else:
+		versiondata = dict((k,None) for k in _version_keys)
+
+	data.update(versiondata)
 	return data
 
 

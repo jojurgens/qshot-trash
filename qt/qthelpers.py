@@ -3,6 +3,12 @@ try:
 except:
 	from PySide import QtCore, QtGui
 
+
+##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
+##                checkable=False, checked=False, visible=True):
+
+
+
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                 checkable=False, checked=False, visible=True):
 	action = QtGui.QAction(parent)
@@ -35,6 +41,18 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	parent.addAction(action)
 	return action
 
+def createSpacer(parent, width, height, expanding):
+	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
+	if isinstance(parent, QtGui.QToolBar):
+		spacer = QtGui.QWidget()
+		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
+		if parent:
+			parent.addWidget(spacer)
+	else:
+		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
+		if parent:
+			parent.addItem(spacer)
+	return spacer
 
 def setTextColor(widget, color):# helpers
 	'''Set text color (QPalette) on widget.
@@ -103,6 +121,9 @@ def getValue(widget):
 	elif isinstance(widget, QtGui.QDateTimeEdit):
 		return widget.date()
 
+	elif isinstance(widget, QtGui.QCalendarWidget):
+		return widget.selectedDate().toPyDate()
+
 	elif isinstance(widget, QtGui.QComboBox):
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
@@ -121,20 +142,22 @@ def setValue(widget, value, blockSignals=False):
 	if blockSignals:
 		widget.blockSignals(True)
 
-	if isinstance(widget, QtGui.QLineEdit):
+	def to_str(value):
 		if isinstance(value, (int, float)):
-			value = str(value)
-		widget.setText(value)
+			value = unicode(value)
+		if value is None:
+			value = ''
+		return value
+
+	if isinstance(widget, (QtGui.QLineEdit,
+	                       QtGui.QLabel)):
+		widget.setText(to_str(value))
 
 	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 		widget.setValue(value)
 
 	elif isinstance(widget, QtGui.QPlainTextEdit):
-		if value is not None:
-			widget.setPlainText(value)
-
-	elif isinstance(widget, QtGui.QLabel):
-		widget.setText(value)
+		widget.setPlainText(to_str(value))
 
 	elif isinstance(widget, QtGui.QComboBox):
 		if isinstance(value, int):
@@ -151,7 +174,6 @@ def setValue(widget, value, blockSignals=False):
 		widget.setChecked(value)
 
 	elif isinstance(widget, QtGui.QDateEdit):
-		#from datetime import
 		import datetime as dt
 		#if value is None:
 		#	widget.setDate(None)
@@ -177,3 +199,19 @@ def setValue(widget, value, blockSignals=False):
 
 	if blockSignals:
 		widget.blockSignals(False)
+
+
+def findTopParent(widget):
+	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''
+	papa = widget.parent()
+	for i in range(100):
+		try:
+			granpa = papa.parent()
+		except:
+			print 'parent() method error', papa
+			granpa = papa.parent
+
+		if isinstance(granpa, QtGui.QWidget) and not isinstance(granpa, QtGui.QMainWindow):
+			papa = granpa
+		else:
+			return papa

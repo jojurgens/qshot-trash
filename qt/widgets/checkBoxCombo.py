@@ -2,10 +2,10 @@
 # -*- coding: utf-8-*-
 
 import sys, random
-from qt.QtGui import *
-from qt.QtCore import *
-from qt import QtCore, QtGui
-from qlib.dicts import odict
+from qshot.qt.QtGui import *
+from qshot.qt.QtCore import *
+from qshot.qt import QtCore, QtGui
+from qshot.lib.dicts import odict
 
 ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
@@ -219,7 +219,7 @@ class CheckBoxCombo(QComboBox):
 
 	def onClicked(self, index, caller=''):
 		checkBox = self.view().CLICKED_CHECKBOX
-		print ['clicked (single line)', 'clicked (checkBox)'][checkBox]
+		#print ['clicked (single line)', 'clicked (checkBox)'][checkBox]
 		#print('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
 		self.__critical('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
 
@@ -306,15 +306,11 @@ class CheckBoxCombo(QComboBox):
 ##			self.changed.emit([v.DATA for v in values])
 
 
-	def setValues(self, items, singleLine):
+	def setValues(self, items, singleLine=-1, blockSignals=False):
 		values = items and [it.DATA for it in items] or []
 
 		#print '   setValues', values, singleLine
-		#rows  = [self.DATA[i] for i in rowNumbers]
-		#items = [self.DATA[i] for i in rowNumbers]
 
-		#          d in self.DATA
-		#self.setEditText(str(values))
 		if not items or singleLine:
 			if items:
 				self.lineEdit().setText(items[0].DATA.code)
@@ -322,8 +318,6 @@ class CheckBoxCombo(QComboBox):
 				self.lineEdit().setText('')
 
 			self.setCheckState(items)
-			#self.checkStateChanged.emit(values)
-			#self.finishedEditing.emit(values)
 			self.hidePopup()
 
 ##		elif singleLine:
@@ -340,7 +334,8 @@ class CheckBoxCombo(QComboBox):
 			text = sep.join([v.code.strip() for v in values])
 			self.lineEdit().setText(text)
 
-		self.checkStateChanged.emit(values)
+		if not blockSignals:
+			self.checkStateChanged.emit(values)
 
 ##		for i, value in enumerate(values):
 ##			self.setCheckState(values)
@@ -349,8 +344,6 @@ class CheckBoxCombo(QComboBox):
 
 
 	def onViewHide(self):
-		print 'HIDE EVENT'
-		#super(CheckBoxCombo, self).hideEvent(event)
 		self.finishedEditing.emit(self.getCheckedData())
 
 
@@ -399,12 +392,8 @@ class CheckBoxCombo(QComboBox):
 	def setCheckState(self, checkedItems):
 		self.__debug('')
 		self.blockSignals(True)
+		checkedItems = checkedItems or []
 
-##		if not checkedItems:
-##			for item in self.children[1:]:
-##				item.setData(Qt.Unchecked, Qt.CheckStateRole)
-##			return
-##		else:
 		for item in self.children[1:]:
 			if item in checkedItems:
 				item.setData(Qt.Checked, Qt.CheckStateRole)

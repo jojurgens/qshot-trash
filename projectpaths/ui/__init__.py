@@ -6,7 +6,7 @@ if __name__=='__main__':
 
 	import os
 	import sys
-	from PyQt4 import QtCore, QtGui, uic
+	from qshot.qt import QtCore, QtGui, uic
 
 	def doIt(ui, py):
 		os.system('%s "%s" --execute --debug --indent 0 --output "%s"' % (pyuic, ui, py))

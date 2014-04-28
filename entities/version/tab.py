@@ -1,43 +1,56 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.gui.settings
+import qshot.qt.widgets.stateful
+import qshot.entities.version.page.version_page as version_page
+SHOW_SUBPANEL = False
 
-class VersionTab(qshot.gui.settings.StatefulSplitter):
-	name = 'Version'
-	def __init__(self, parent, projectname, app_id, globalGridConfig):
-		#QtGui.QSplitter.__init__(self, parent)
-		#qshot.gui.settings.StatefulWidget.__init__(self, None, widgetname)
+class VersionTab(qshot.qt.widgets.stateful.StatefulSplitter):
+	_widget_namex = 'Version'
+
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/VersionTab'
+		self.config_page = config_page
+
 		super(VersionTab, self).__init__(parent)
+		self.content = version_page.Page(self,
+		                                 project = config_page['project'],
+		                                 projectname = config_page['projectname'],
+		                                 app_id = config_page['app_id'],
+		                                 globalGridConfig = config_page['config_global'],
+		                                 initialView = 'boxView',
+		                                 widget_name = self._WIDGETNAMEX + '/page',
+		                                 hide_toolbar = False,
+		                                 hide_sidebar = True,
+		                                 hide_details = True,
+		                                 hide_subtabs = True)
 
-		self.setOrientation(QtCore.Qt.Horizontal)
-
-		kwargs = {'projectname': projectname,
-		          'app_id': app_id,
-		          'globalGridConfig': globalGridConfig}
-
-		from qshot.entities.version.page import VersionPage
-
-		self.content = VersionPage(self, **kwargs)
 		self.content.build()
-		self.content.main_layout.setContentsMargins(5,5,5,5)
+		self.setContentsMargins(0,0,0,0)
+		self.content.widget.setContentsMargins(0,0,0,0)
 
-		self.sub_panel = VersionSubPanel(self,
-		                        parent._WIDGET_NAME+'/VersionSubPanel', **kwargs)
-		#self.sub_panel.setContentsMargins(35,35,35,35)
+		if SHOW_SUBPANEL:
+			self.sub_panel = VersionSubPanel(self, config_page)
+			#self.sub_panel.setContentsMargins(35,35,35,35)
 
-		self.addWidget(self.content.widget)
-		self.addWidget(self.sub_panel)
+			self.addWidget(self.content.widget)
+			self.addWidget(self.sub_panel)
 
-		self.content.widget.load_media_from_versionpage.connect(
-		    self.sub_panel.load)
+			self.content.widget.load_media_from_versionpage.connect(
+				self.sub_panel.load)
+
+	def clear(self):
+		self.content.views().clear()
+		QtGui.QApplication.processEvents()
 
 
 class VersionSubPanel(QtGui.QFrame):
-	def __init__(self, parent, widget_name,
-	             projectname, app_id, globalGridConfig):
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/VersionSubPanel'
 		super(VersionSubPanel, self).__init__(parent)
 		#self._WIDGET_NAME = parent._WIDGET_NAME
 		#self.setContentsMargins(5,5,5,5) # ltrb
 		layout = QtGui.QVBoxLayout(self)
+		#self.setContentsMargins(0,110,0,0)
+		layout.setContentsMargins(0,10,0,0)
 		#self._WIDGET_NAME = parent._WIDGET_NAME + '/subPanel'
 ##		buttons_layout = QtGui.QHBoxLayout(self)
 ##		buttons_layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding))
@@ -61,8 +74,9 @@ class VersionSubPanel(QtGui.QFrame):
 
 		#layout.addItem(QtGui.QSpacerItem(1, 50, QtGui.QSizePolicy.Fixed))
 
-		self.tabwidget = qshot.gui.settings.StatefulTabWidget(self,
+		self.tabwidget = qshot.qt.widgets.stateful.StatefulTabWidget(self,
 		                            _WIDGET_NAME=parent._WIDGET_NAME+'/version_tabs')
+		self.tabwidget.setContentsMargins(20,30,40,50)
 		#globalGridConfig['widget_save']['VersionSubPanel.tabwidget'] = self.tabwidget
 
 		self.tabs = {}
@@ -93,10 +107,10 @@ class MediaTab(QtGui.QFrame):
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)
 
-		from qshot.entities.version.page import MediaPage
+		import qshot.entities.media.page.media_page as media_page
 
-		self.page = MediaPage(self, projectname=projectname, app_id=app_id,
-		                      globalGridConfig=globalGridConfig)
+		self.page = media_page.Page(self, projectname=projectname, app_id=app_id,
+		                            globalGridConfig=globalGridConfig)
 		self.page.build()
 		layout.addWidget(self.page.widget)
 
@@ -113,7 +127,7 @@ class MediaTab(QtGui.QFrame):
 		medias = Media.query().filter(Media.version_id.in_(version_ids)).all()
 
 ##		# This also works but is more complex
-##		# if this had been m2m, we would HAVE touse this
+##		# if this had been m2m, we would HAVE to use this
 ##		# o2m m2m m2o o2o
 ##		medias = Media.query().join(Media.version)\
 ##		    .filter(Version.id.in_(version_ids)).all()
@@ -206,5 +220,4 @@ class VersionInfoTab(QtGui.QTextBrowser):
 
 	def load(self, version_dict):
 		import qshot.entities.version.tab as tab
-		reload(tab)
 		tab.infoSummaryBALOOBA(self, version_dict)

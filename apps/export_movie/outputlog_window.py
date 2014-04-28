@@ -12,9 +12,10 @@ class LogWindow(window3.MainWindow):
 	kill = QtCore.pyqtSignal()
 	_default_app_id = ('qscripts', 'LogWindow')
 
-	def __init__(self, parent, num_shots, app_id=None):
+	def __init__(self, parent, num_shots=1, app_id=None, showProgressBar=False):
 		self.num_shots = num_shots
 		self._app_id = app_id or self._default_app_id
+		self.showProgressBar = showProgressBar
 		super(LogWindow, self).__init__(parent)
 
 
@@ -49,6 +50,7 @@ class LogWindow(window3.MainWindow):
 			self.progressBar.setMaximum(100)
 		else:
 			self.progressBar.setMaximum(self.num_shots+1)
+			
 
 		self.horizontalLayout.addWidget(self.progressBar)
 		self.label = QtGui.QLabel(self.centralwidget)
@@ -56,7 +58,11 @@ class LogWindow(window3.MainWindow):
 		self.horizontalLayout.addWidget(self.label)
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
-		#self.checkBox_2 = QtGui.QCheckBox(self.centralwidget)
+				
+		if not self.showProgressBar:
+			# just hide existing progressbar if we're not supposed to show it
+			self.progressBar.hide()
+			self.label.hide()
 
 		#self.horizontalLayout.addWidget(self.checkBox_2)
 		self.checkBox = QtGui.QCheckBox(self.centralwidget)
@@ -219,6 +225,7 @@ class DemoThread(QtCore.QThread):
 
 			if stdout:
 				self.stdoutUpdate.emit(stdout)
+				print stdout
 ##				if len(self.commands)==1 and 'writing frame' in stdout:
 ##					# emit progress status here when only converting ine movie
 ##					try:
@@ -229,6 +236,7 @@ class DemoThread(QtCore.QThread):
 
 				no_response = 0
 			else:
+				print 'no nada', stdout
 				if no_response==10:
 					return
 					tm=time.time()

@@ -57,7 +57,7 @@ class PlayblastGui(object):
 	def makeQualityFields(self, w):
 		#for label, name in (('Smooting', 'smoothing')
 		self.cb_smoothing = wdg.Field2('checkBox',
-		                               label='Smoothing',
+		                               l='Smoothing',
 		                               name='smoothing',
 		                               value=1)
 		self.cb_textures = p.checkBox(l='Textures', v=1, cc=self.onSetTextures)

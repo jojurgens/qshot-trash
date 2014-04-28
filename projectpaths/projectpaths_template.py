@@ -6,7 +6,6 @@ import qconfig.environment as qenv
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
 from qshot.lib.qpath import Path
-#from _dependencies.qpath._dependencies.dicts import odict, sdict
 
 TEMPLATE = odict()
 tpl = TEMPLATE
@@ -110,30 +109,17 @@ tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_com
 tpl['comp_template_seq']     = Entry('self.shoot_root/templates/SEQ_comp_template.nk', 'comp')
 
 # ------------------------------------------------------------------------------
-"""
-imseq = ('N:/solan_askim_backup/grExports/vfx/solan/footage/'
-	             '%(seqname)s/shots/%(shotname)s/plate/%(take_shortname)s/'
-	             'jpegNoCrop/%(take)s.0001.jpeg')\
-	        % {'seqname': take['sequence'],
-	           'shotname': take['shot'],
-	           'take_shortname': take['name'].replace('%s_' % take['shot'], ''),
-	           'take': take['name']}
-"""
-
-# ------------------------------------------------------------------------------
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
 
 # editorial
-##edit_project_reel = 'self.editorial / projects / SEQ / SEQ. + edit_app_ext'
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
-
 
 # audio
 tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequence', 'editorial'))
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-tpl['output_anim']             = Entry('self.shotdir / output_anim/block', 'render')
+tpl['output_anim']             = Entry('self.shotdir / output_anim', 'render')
 tpl['output_render']           = Entry('self.shotdir / output_render', 'render')
 tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
 
@@ -155,20 +141,20 @@ tpl['movie_shot']     = Entry('self.movie_shotdir / SHOT_STEP.[movie_format]', (
 # ------------------------------------------------------------------------------
 # publish, thumbnails, etc
 
-# thumbnails
-# Some pipeline steps may have differently named thumbnails.
-# Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
-tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
-tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
-
-# publish
-tpl['xmldir']         = Entry('self.publish / xml', 'publish')
-tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
-tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
-tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
-tpl['history']        = Entry('self.publish / history', 'publish')
-tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
-tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
+### thumbnails
+### Some pipeline steps may have differently named thumbnails.
+### Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
+##tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
+##tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
+##
+### publish
+##tpl['xmldir']         = Entry('self.publish / xml', 'publish')
+##tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
+##tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
+##tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
+##tpl['history']        = Entry('self.publish / history', 'publish')
+##tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
+##tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
 
 class Template(object):
 	types = (
@@ -181,7 +167,7 @@ class Template(object):
 	    'asset',
 	    'publish')
 
-	def __init__(self, template=None):
+	def __init__(self, template=None, **overrides):
 		self.template = template or TEMPLATE.copy()
 
 		entries = odict()
@@ -191,7 +177,10 @@ class Template(object):
 		i = 0
 		while any([pt.startswith('self.') for pt in entries.values()]):
 			for k, pt in entries.items():
-				if pt.startswith('self.'):
+				if k in overrides and overrides[k]:
+					pt = overrides[k]
+					entries[k] = overrides[k]
+				elif pt.startswith('self.'):
 					path_chunks = pt.replace('self.','').split('/')
 					var, path = path_chunks[0], '/'.join(path_chunks[1:])
 					if var in entries and not entries[var].startswith('self'):
@@ -216,9 +205,6 @@ class Template(object):
 			if k=='compdir':
 				self.paths[k].set_requires()
 			self.paths[k].set_requires()
-		1
-
-	#def copy(self):
 
 
 	def fix_slash(self, values):

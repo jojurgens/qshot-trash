@@ -1,5 +1,7 @@
 import os
 from qshot import loggers
+from qshot import Path
+from qshot.qt import QtGui
 import qshot.programs.rv.play as rv_play
 import qshot.config as CONFIG
 import qshot.apps.export_movie.rvio_qthread as rvio_qthread
@@ -73,17 +75,42 @@ class ExportMovies(object):
 
 
 	def run_thing(self, commands=None):
-		self.__debug('')
+		self.__debug('submit to Qube or run locally')
 
 		if CONFIG.reload_rv:
 			reload(rv_play)
 
 		commands = commands or self.commands
+		commands = self._create_parentdirs(commands)
+		if not commands:
+			return
 
 		if self.args['submit_qube']:
 			self.submit(self.commands)
 		else:
 			self.run_process(self.commands)
+
+
+	def _create_parentdirs(self, commands):
+		commands_ok = []
+		fail = []
+		for cmd in commands:
+			parentdir = Path(cmd['output']).parent
+			if parentdir in fail:
+				continue
+			try:
+				parentdir.mkdir()
+				commands_ok.append(cmd)
+			except Exception as err:
+				fail.append(parentdir)
+				message = (u'Failed to create folder:\n%s.\nMovie will not be exported.\n\n'
+				           u'Original error message:\n' + unicode(err))%parentdir
+				QtGui.QMessageBox.critical(self.thread_parent_widget,
+				                           err.__class__.__name__,
+			                               message,
+			                               QtGui.QMessageBox.Ok)
+				continue
+		return commands_ok
 
 
 	def get_commands(self):

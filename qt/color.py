@@ -184,7 +184,7 @@ class Color2(object):
 		return self.__class__((h,s,v), dark=self.dark, hsv=True, **_internal)
 
 # Named colors from VisTrail
-
+#from qshot.lib.dicts import
 #  Whites
 antique_white = (0.9804, 0.9216, 0.8431)
 azure = (0.9412, 1.0000, 1.0000)

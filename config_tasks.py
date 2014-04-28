@@ -3,8 +3,8 @@ _ = sdict
 import qshot.qt.icons as _qicons
 _status_icons = _qicons.Shotgun().status
 
-CLEAN = 'clean'
-VFX = 'fx'
+CLEAN = 'cleanup'
+VFX = 'vfx'
 
 STATUS_IDS = 0
 
@@ -19,7 +19,7 @@ class Status(sdict):
 		self.weight = weight
 
 		self.id = self.__class__.STATUS_IDS
-		self.__class__.STATUS_IDS = self.STATUS_IDS+1
+		self.__class__.STATUS_IDS += 1
 
 	def __repr__(self):
 		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
@@ -30,16 +30,16 @@ class Status(sdict):
 
 
 
-class NoneStatus(object):
-	code = None
-	icon = None
-	name = None
-	steps = None
-	weight = 666
-
-
 class Statuses(sdict):
+	class NoneStatus(object):
+		code = None
+		icon = None
+		name = None
+		steps = None
+		weight = 666
+
 	_none = NoneStatus()
+
 	_statuses = [
 		('wtg',  'Waiting to Start'),
 		('rdy',  'Ready to Start'),
@@ -104,6 +104,9 @@ del(_t)
 
 
 CONFIG = _(
+    # pipeline steps that have footage which can be played in rv
+    playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
+                      'layout','block','anim','light','render',CLEAN, VFX,'comp'],
     page = _(
         default = 'Shot',
     ),
@@ -112,62 +115,35 @@ CONFIG = _(
         ),
     tasks = _(
         default = _(
-            status = _status_defaults
+            status = _status_defaults,
+            steps = _(
+                Asset    = ('design', 'model', 'shading', 'rig'),
+                Sequence = ('anim', 'light','comp'),
+                Shot     = ('anim', 'light', VFX, 'comp')
+            )
         ),
         solan = _(
             steps = _(
-                Shot = ('layout','block','anim','light', CLEAN, VFX, 'comp')),
-
-            status = _solan_task_statuses_2,
-
-            assignees = _(
-                # SOLAN TASK ASSIGNEES
-                clean  =['Maldito Chroma'],
-                fx     = ['Martin Skarbo',
-                          'Markus Bruland',
-                          'Morten Overlie',
-                          'Raymond Kreppene',
-                          'Frode Mohrsen'],
-                comp   = ['Even Holte',
-                          'Heidi Dahle',
-                          'Steven Elvesaeter',
-                          'Johan Leuf',
-                          'Daan Spruijt',
-                          'Fredrik Fottland']
-            )
+                Shot = ('anim', CLEAN, 'comp')),
+            status = _solan_task_statuses_2
         ),
 
         pelle2 = _(
             steps = _(
-                Shot = ('layout','block','anim','light','vfx','render','comp')),
+                Shot = ('anim','light','comp')),
+            status = _pelle2_task_statuses_2
+        ),
 
-            status = _pelle2_task_statuses_2,
+        rulletrappen = _(
+            steps = _(Shot = ('layout','block','anim','light','comp'))),
 
-            assignees = _(
-                # PELLE TASK ASSIGNEES
-                layout = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
-                block  = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
-                anim   = ['Dani Sappa', 'Hilde Digernes', 'Will Asshurt', 'Yaprak Moreli', 'Morten Overlie'],
-                vfx    = ['Daan Spruijt', 'Martin Skarbo', 'Markus Bruland'],
-                light  = ['Raymond Kreppene', 'Frode Mohrsen', 'Thomas Smestad','Rune Spaans','Fredrik Fottland'],
-                render = [],
-                comp  = ['Andreas Berg',
-                         'Are Austnes',
-                         'Daan Spruijt',
-                         'Even Holte',
-                         'Heidi Dahle',
-                         'Mehmet Ozdemir',
-                         'Knut Svanes',
-                         'Steven Elvesaeter',
-                         'Raymond Kreppene',
-                         'Rune Spaans',
-                         'Thomas Smestad',
-                         'Fredrik Fotland']
-
-
-            )
-        )
-    )
+        knutsen = _(
+            steps = _(Asset = ('design', 'model', 'shading', 'shapes', 'rig',
+                               'skin', 'fur', 'cloth'),
+                      Shot  = ('layout', 'block', 'anim', 'light', 'render',
+                               'vfx', 'comp')
+                      ))
+    ) # end tasks
 )
 
 del(_solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
@@ -175,12 +151,7 @@ del(_solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
 
 # ------------------------------------------------------------------------------
 
-def get_steps(entity_type, projectname):
-	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
-	if steps:
-		return steps
-
-def get_step_icon(step):
+def get_step_icon(step): # decrepate this
 	import qshot.qt.icons as qicons
 	icons = {
 	    'layout': qicons.tasks.layout_12,
@@ -192,16 +163,128 @@ def get_step_icon(step):
 	    'vfx':    qicons.tasks.fx_12,
 	    'comp':   qicons.tasks.comp_12,
 	    'cleanup':qicons.tasks.cleanup_12,
-	    'clean':  qicons.tasks.cleanup_12
+	    'clean':  qicons.tasks.cleanup_12,
+
+	    # asset
+	    'design':   qicons.qshot.design,
+	    'model':    qicons.qshot.model,
+	    'shading':  qicons.qshot.shading,
+	    'shapes':   qicons.qshot.shapes,
+	    'rig':      qicons.qshot.rig,
+	    'skin':     qicons.qshot.skin,
+	    'fur':      qicons.qshot.fur,
+	    'cloth':    qicons.qshot.cloth,
 	}
-	return icons[step]
+	return icons.get(step, qicons.shotgun.Task)
+
+
+class Step(Status):
+	entity_type = 'Step'
+	STEP_IDS = 0
+	def __init__(self, code):
+		self.code = code
+		self.name = code.capitalize()
+		self.icon =  get_step_icon(code)
+
+		self.id = self.__class__.STEP_IDS
+		self.__class__.STEP_IDS += 1
+
+
+class Steps(sdict):
+	class NoneStep(object):
+		code = None
+		icon = None
+		name = None
+	_none = NoneStep()
+
+	__things = [
+	    # Seq/scene/shot
+	    'animatic', 'animatic1', 'animatic2', 'animatic3',
+	    'layout','block','anim','light','render',CLEAN, VFX,'comp',
+
+	    # asset
+	    'design', 'model', 'shapes', 'uv', 'shading', 'texture',
+	    'rig', 'skin', 'fur', 'cloth']
+
+
+	def __init__(self, steps=None):
+		steps =  steps or self.__things
+		self._step_by_code, self._step_by_name, self._step_by_weight = {}, {}, []
+
+		for i, s in enumerate(steps):
+			kwargs = len(s)==3 and s[2] or {}
+			s = Step(s)
+			self._step_by_code[s.code] = s
+			self._step_by_name[s.name] = s
+
+		self.__dict__.update(self._step_by_code)
+		self.__dict__.update(self._step_by_name)
+
+	def get(self, key, default=None):
+		if default is None:
+			default = self._none
+		return self.__dict__.get(key, default)
+
+	def all(self):
+		return [v for k,v in self.__dict__.items() if not k.startswith('_')]
+
+
+STEPS = Steps()
+
+
+def get_steps(entity_type, projectname, playable=False):
+	if not entity_type and not projectname:
+		return STEPS.all()
+
+	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+	if not steps:
+		steps = CONFIG.tasks['default'].get('steps', {}).get(entity_type, [])
+	if playable:
+		steps = [s for s in steps if s in CONFIG.playable_steps]
+	return steps
+
+def get_steps2(entity_type, projectname, playable=False):
+	steps = get_steps(entity_type, projectname, playable)
+	return [STEPS[st] for st in steps]
+##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+##	if not steps:
+##		steps = CONFIG.tasks['default'].get('steps', {})
+##		if entity_type:
+##			steps = steps.get(entity_type, [])
+##		else:
+##			all_steps = [x for x in steps.values()]
+##			for k
+##	if playable:
+##		steps = [s for s in steps if s in CONFIG.playable_steps]
+##	return steps
+
+
+##def get_steps2(entity_type, projectname, playable=False):
+##	steps = CONFIG.tasks.get(projectname,{}).get('steps', {}).get(entity_type)
+##	if not steps:
+##		steps = CONFIG.tasks['default'].get('steps', {})
+##		if entity_type:
+##			steps = steps.get(entity_type, [])
+##		else:
+##			all_steps = [x for x in steps.values()]
+##			for k
+##	if playable:
+##		steps = [s for s in steps if s in CONFIG.playable_steps]
+##	return steps
+
+
+
+
+
+
 
 def get_artists(entity_type, projectname, step):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
 def get_statuses(entity_type, projectname, step):
 	if projectname not in ('pelle2','solan'):
-		return CONFIG.tasks.default.status
+		codes = CONFIG.tasks.default.status
+		return STATUSES.get_statuses(codes)
 
 	status = CONFIG.tasks.get(projectname, {}).get('status', {})
 	codes = status.get(step)
@@ -213,13 +296,16 @@ def get_statuses(entity_type, projectname, step):
 	return STATUSES.get_statuses(default)
 
 if __name__=='__main__':
-	solan_clean = get_statuses('Shot', 'solan',  CLEAN)
-	solan_comp = get_statuses('Shot',  'solan',  'comp')
-	pelle_anim = get_statuses('Shot',  'pelle2', 'anim')
-	pelle_render = get_statuses('Shot','pelle2', 'render')
-	pelle_comp = get_statuses('Shot',  'pelle2', 'comp')
+	all_statuses  = get_statuses('', '',  '')
+	all_steps  = get_steps('', '',  '')
+	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
+	solan_comp   = get_statuses('Shot', 'solan',  'comp')
+	pelle_anim   = get_statuses('Shot', 'pelle2', 'anim')
+	pelle_render = get_statuses('Shot', 'pelle2', 'render')
+	pelle_comp   = get_statuses('Shot', 'pelle2', 'comp')
 
-	bbb_comp = get_statuses('Shot',  'bigbuckbunny', 'comp')
+	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'design')
+	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'comp')
 	1
 
 

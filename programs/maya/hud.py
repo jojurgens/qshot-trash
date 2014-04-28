@@ -1,10 +1,15 @@
-import os
-import time
+import os, sys, time
 import math
 from datetime import datetime
 import socket
-import pymel.all as p
-import maya.cmds as m
+
+if 'maya' in sys.executable:
+	import pymel.all as p
+	import maya.cmds as m
+else:
+	import qshot.programs.maya._fake_pymel.pymel.all as p
+	import qshot.programs.maya._fake_pymel.maya.cmds as m
+
 
 import commands as qcm
 reload(qcm)

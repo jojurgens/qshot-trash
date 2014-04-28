@@ -33,7 +33,6 @@ class ShotListMixin(object):
 
 		if execute:
 			import thumbnails
-			reload(thumbnails)
 			for source, dest in thumbs:
 				thumbnails.convert(source, dest, sizes)
 
@@ -61,7 +60,6 @@ class ShotListMixin(object):
 
 	def rv(self, shots=None):
 		import qshot.cutlist_rv2
-		reload(qshot.cutlist_rv2)
 		shots = shots or self.data
 		args = dict(
 		    projectname = self.projectname,

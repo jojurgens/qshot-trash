@@ -194,6 +194,20 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 ##assert str_safe(u'Elkjøp').lower() == 'elkjop'
 ##assert str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
 
+def unicode_hack(text, replace='#'):
+	try:
+		#text = str(text)
+		return unicode(text)
+	except:
+		textx = []
+		for x in text:
+			try:
+				textx.append(str(x))
+			except:
+				textx.append(replace)
+		text = u''.join(textx)
+	return text
+
 
 def plural(value, word, plural=None):
 	'''Prints number of something. Singular if just 1, plural if more.
@@ -240,18 +254,18 @@ def str_plural(word):
 	return '%ss' % word
 
 
-def __make_kwargs(argDict, ignore=None):# decrepated
-	kwargs = {}
-	ignore = ignore and ignore or []
-	for k, v in argDict.copy().iteritems():
-		if k=='self' or k=='tm' or k in ignore:
-			continue
-		elif k=='kw' or k=='kwargs':
-			for kk, ww in v.iteritems():
-				kwargs[kk] = ww
-		else:
-			kwargs[k]=v
-	return kwargs
+##def __make_kwargs(argDict, ignore=None):# decrepated
+##	kwargs = {}
+##	ignore = ignore and ignore or []
+##	for k, v in argDict.copy().iteritems():
+##		if k=='self' or k=='tm' or k in ignore:
+##			continue
+##		elif k=='kw' or k=='kwargs':
+##			for kk, ww in v.iteritems():
+##				kwargs[kk] = ww
+##		else:
+##			kwargs[k]=v
+##	return kwargs
 
 
 class TimeFloat(float):
@@ -520,6 +534,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		text = "%02d:%02d:%02d" % (h,m,s)
 
 	return text
+
 
 ##print sec2str(1324.0 / 24, shortname=True, decimals=1)
 ##print sec2str(11324.0 / 24, shortname=True, decimals=1)

@@ -1,24 +1,55 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*- 
+# FAEN
+
 import time
-def execute(query_str, as_dict=True, close=True):
+from qshot.sql import whore
+
+def execute(query_str, as_dict=True, scoped_session=False,
+            print_query=False, print_timing=False):
 	tm = time.time()
-	from qshot.sql.session import SILLY_SESSION
-	result = SILLY_SESSION.execute(query_str)
-	if close:
-		SILLY_SESSION.close()
+	from qshot.sql.session import SESSION, init
+
+	if scoped_session:
+		tm = time.time()
+		session = init(event_logging=False)
+		print 'INIT SESSION:', round(time.time()-tm, 4)
+	else:
+		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
+		# know about changes made in the database to already loaded records
+		session = SESSION
+		SESSION.commit()
+
+	result = session.execute(query_str)
+
+	query_start = query_str.lower().strip().split(' ')[0]
+	if query_start in ('update','insert'):
+		return result
+
+	#print 'session:', id(session),
+
+	if scoped_session:
+		session.close()
 
 	if as_dict:
 		data = []
 		for row in result.fetchall():
 			data.append(dict(zip(row.keys(), row.values())))
-		#print 'EXECUTE', time.time()-tm
+		result = data
 
-		return data
-	#print 'EXECUTE', time.time()-tm
+	if print_query:
+		print query_str
+	if print_timing:
+		print 'executed query in %s seconds; found %i records' \
+		      % (round(time.time()-tm, 3), len(result))
+
 	return result
 
 
+
 # Many to Many: Project/Tag
-def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_table='', lazy='subquery'):
+def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_table='',
+                       lazy='subquery', lazy_first='', lazy_second='', prnt=False):
 	from sqlalchemy import Table, Column, Integer, ForeignKey
 	from sqlalchemy.orm import relationship, backref
 	from qshot.sql.base import DeclarativeBase
@@ -32,29 +63,50 @@ def setup_many_to_many(First, Second, first_attr='', second_attr='', secondary_t
 	first_attr  = first_attr  or first_plural
 	second_attr = second_attr or second_plural
 
+	# lazy_first/lazy_second not tested yet!
+	lazy_first = lazy_first or lazy
+	lazy_second = lazy_second or lazy
+
 	if second_plural=='medias':
 		second_plural = 'media'
 
 	secondary_table = secondary_table or 'x_%s_%s' % (first_name, second_name)
 
+	if prnt:
+		print '''setattr({First}, {second_attr},
+	relationship({second_name},
+	             back_populates = {first_attr},
+	             secondary = {secondary_table},
+	             post_update = True,
+	             lazy = {lazy_first}))'''.format(**locals())
+
 	setattr(First, second_attr,
-	        relationship(second_name,
-	                     back_populates = first_attr,
-	                     secondary = secondary_table,
-	                     post_update = True,
-	                     lazy = lazy))
+		    relationship(second_name,
+		                 back_populates = first_attr,
+		                 secondary = secondary_table,
+		                 post_update = True,
+		                 lazy = lazy_first))
+
+
+	if prnt:
+		print '''setattr({Second}, {first_attr},
+	relationship({second_name},
+	             back_populates = {second_attr},
+	             extension = events.AttributeExtension_ManyToMany(),
+	             secondary = {secondary_table},
+	             lazy = {lazy_second}))'''.format(**locals())
 
 	setattr(Second, first_attr,
-	        relationship(first_name,
-	                     back_populates = second_attr,
-	                     extension = events.AttributeExtension_ManyToMany(),
-	                     secondary = secondary_table,
-	                     lazy = lazy))
+		    relationship(first_name,
+		                 back_populates = second_attr,
+		                 extension = events.AttributeExtension_ManyToMany(),
+		                 secondary = secondary_table,
+		                 lazy = lazy_second))
 
 	return Table(secondary_table, DeclarativeBase.metadata,
-	             Column(first_name+"_id", Integer, ForeignKey(first_name+".id")),
-	             Column(second_name+"_id", Integer, ForeignKey(second_name+".id"))
-	)
+		         Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
+		         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
+		         )
 
 
 
@@ -71,14 +123,14 @@ def setup_one_to_many(Sequence, Shot):
 	many_plural = '%ss' % many_name.lower()
 
 	setattr(Shot, one_lower+'_id',
-	        Column(one_lower+'_id', Integer,
-	               ForeignKey(one_name+'.id', use_alter=True,
-	                          name='%s_%s_ik'%(many_name, one_name))))
+		    Column(one_lower+'_id', Integer,
+		           ForeignKey(one_name+'.id', use_alter=True,
+		                      name='%s_%s_ik'%(many_name, one_name))))
 	setattr(Shot, one_lower,
-	        relationship(one_name,
-	            primaryjoin='{many_name}.{one_lower}_id=={one_name}.id'.format(**locals()),
-	            extension = _events.ChildrenAttributeExtension(),
-	            post_update=True, uselist=False , backref = many_plural))
+		    relationship(one_name,
+		                 primaryjoin='{many_name}.{one_lower}_id=={one_name}.id'.format(**locals()),
+		                 extension = _events.ChildrenAttributeExtension(),
+		                 post_update=True, uselist=False , backref = many_plural))
 	Sequence
 
 
@@ -190,3 +242,27 @@ def format_query(statement, bind=None):
 
 def print_query(statement, bind=None):
 	print format_query(statement, bind=bind)
+
+
+
+
+if __name__=='__main__':
+	# execute once to open first connection to db.
+	# This is slower, so we don't want it to affect the numbers
+	# Same session is 6 times faster on local machine
+	USERS = execute('SELECT id, `code`, `name` FROM `User` ORDER BY active DESC, firstname', scoped_session=True)
+	USERS = dict((u['id'], u) for u in USERS)
+	name = USERS[12]['name'].decode('utf8').encode('iso-8859-1')
+	name = killgremlins(USERS[12]['name'])#.encode('utf8')
+	print name
+
+	print '\n'.join([unicode(u) for u in USERS])
+	print
+	# test speed of 100 queries with individual sessions per query, and same session
+	for scoped in(True, False):
+		TM = time.time()
+		for i in range(100):
+			tm = time.time()
+			execute('SELECT id, code, name FROM Project', scoped_session=scoped)
+			#print i, round(time.time()-tm, 5)
+		print ('Same Session:', 'Individual Sessions:')[scoped], time.time()-TM
