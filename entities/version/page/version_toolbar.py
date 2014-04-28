@@ -94,7 +94,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 	def add_step_buttons(self):
 		self.__debug('')
-		steps = ('anim','light','vfx','comp','other')
+		steps = ('anim','light','render','vfx','comp','other')
 		step_buttons = {}
 		#layout = QtGui.QHBoxLayout(self)
 		for step in steps:

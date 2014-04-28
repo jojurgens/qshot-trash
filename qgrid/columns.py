@@ -3,6 +3,49 @@ import qshot.loggers
 
 from qshot.lib.dicts import DictMixin
 
+class ColumnConfig(object):
+	def do_that_thing(self):
+		self.columns = []
+		defaultWidths = self.args['defaultColumnWidths']
+		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
+
+		for entry in self._columns_config:
+			if isinstance(entry, (list,tuple)):
+				code, name, datatype, editable, config = entry
+				config = config or {}
+
+				col = {
+					'code':     code,
+					'name':     code,
+					'grouping': code not in self.args['no_grouping'],
+					'nicename': name or self.get_nicename(code),
+					'datatype': datatype,
+					'editable': editable,
+					'hidden':   config.get('hidden', False),
+				    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
+					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+				}
+				if config:
+					col.update(config)
+
+				self.columns.append(col)
+			else:
+				if not isinstance(entry, Column):
+					raise TypeError(str(entry))
+				self.columns.append(entry)
+				if entry.code in widthOverrides:
+					entry.width = widthOverrides[entry.code]
+				else:
+					entry.width = defaultWidths.get(code, 50)
+
+		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+
+	def get_nicename(self, name): # not touched
+		return ' '.join([x.capitalize() for x in name.split('_')])
+
+
+
+
 class Column(DictMixin):
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
@@ -48,7 +91,10 @@ class Column(DictMixin):
 
 		self.__dict__ = self._global_defaults.copy()
 		self.__dict__.update(self._defaults.copy())
-		self.__dict__.update(kwargs)
+		for k, v in kwargs.items():
+			# cant do self.__dict__.update(kwargs), cause passed callables
+			# aren't included for some reason
+			setattr(self, k, v)
 
 		if not self.code:
 			self.code = self.name
@@ -69,8 +115,11 @@ class ColumnList(DictMixin):
 
 	def __init__(self, columns=None, data=None, columnOrder=None):
 		self.__debug('')
+		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
 		columns = columns or []
-		self.DATA = data or []
+		if data:
+			print 'ColumnList.data?'
+			self.DATA = data or []
 
 		self._columns_ = []#columns
 		for i, c in enumerate(columns):

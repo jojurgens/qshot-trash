@@ -10,19 +10,19 @@ for i, p in enumerate(sys.path):
 
 import qshot.gui.main
 
-class ErrorHandler(object):
-	def __init__(self):
-		pth = r'S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qcut_1_3/qshot'
-		self.fname = '%s/_errorlog_%s_%s_%s.txt' %\
-		             (pth, gethostname(), os.environ.get('USER', os.environ.get('USERNAME')),
-		              time.strftime("%Y-%m-%d %I-%M%p"))
-
-
-	def write(self, string):
-		string = string or ''
-		handler = open(self.fname, "w")
-		handler.write(string)
-		handler.close()
+##class ErrorHandler(object):
+##	def __init__(self):
+##		pth = r'S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/qcut_1_3/qshot'
+##		self.fname = '%s/_errorlog_%s_%s_%s.txt' %\
+##		             (pth, gethostname(), os.environ.get('USER', os.environ.get('USERNAME')),
+##		              time.strftime("%Y-%m-%d %I-%M%p"))
+##
+##
+##	def write(self, string):
+##		string = string or ''
+##		handler = open(self.fname, "w")
+##		handler.write(string)
+##		handler.close()
 
 
 class SwallowStdOut:

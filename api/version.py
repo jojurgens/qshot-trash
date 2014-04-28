@@ -1,0 +1,122 @@
+from sqlalchemy.sql.expression import _BinaryExpression
+from qshot.api._base import m, sqh
+import qshot.api.query as api_query
+
+def find(conditions = None,
+         project = None,
+         sequences = None,
+         linked = None,
+         text_search = '',
+         step = None,
+         joinedload = -1,
+         execute = False,
+         extract = False,
+         **binary_expressions):
+	binary_expressions = list(binary_expressions)
+
+	ARGS = locals().copy()
+	for k, v in ARGS.items():
+		if isinstance(v, _BinaryExpression):
+			binary_expressions.append(v)
+			ARGS[k] = -1
+
+	#sequences = sequences or kwargs.pop('seqnames', [])
+	reload(api_query)
+	queryset = api_query.QuerySet('Version',
+	                           project     = ARGS['project'],
+	                           conditions  = ARGS['conditions'],
+	                           text_search = ARGS['text_search'],
+	                           joinedload  = ARGS['joinedload'])
+	q = queryset.query
+
+
+	if linked:
+		#['shot.Shot.status', 'is', 'ip']
+		#join(Shot).filter( not if m2m
+
+		# This is just way too hacky and makes quries much slower, so we'll fix it
+		# soon enough. Get ALL matching shots when filtering by shot tasks
+		# versions by that
+		shots = api_query.QuerySet('Shot',
+		                            project=project,
+		                            sequences=sequences,
+		                            linked=linked)
+		#prinxt '\nSHOT QUERY',round(time.time()-tm, 4)
+		shot_ids = [s.id for s in shots]
+
+		q = q.filter(m.Version.shot_id.in_(shot_ids))
+
+	elif sequences:
+		sequences = [seq['id'] for seq in sequences]
+		if len(sequences)==1:
+			q = q.filter(m.Version.sequence_id == sequences[0])
+		else:
+			q = q.filter(m.Version.sequence_id.in_(sequences))
+
+	if step:
+		# just add to query for now, gotta do proper way
+		if len(step) == 1:
+			q = q.filter(m.Version.step==step[0])
+		else:
+			q = q.filter(m.Version.step.in_(step))
+
+##	if binary_expressions:
+##		q = q.filter(*binary_expressions)
+
+	queryset.query = q
+	queryset.print_()
+
+	if ARGS['extract']:
+		return [t.extract() for t in queryset.all()]
+	elif ARGS['execute']:
+		return queryset.all()
+	else:
+		return queryset
+
+
+##	#sqh.print_query(versions)
+##	versions = [v.extract() for v in query.all()]
+##	prinxt 'VERSION QUERY',round(time.time()-tm, 4)
+##	tm = time.time()
+##
+##	for v in versions:
+##		_add_version_data(v)
+##	prinxt 'DO SHITBANG',round(time.time()-tm, 4),'\n'
+##
+##	if FLUSH:
+##		SESSION.close()
+##	return versions
+
+def _add_version_data(v):
+	def table_row(k, v):
+		return ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
+		        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
+
+	if v['size']:
+		v['size'] = pathstr.size_pretty('', v['size'])
+
+
+	summary_frames = [
+	            table_row('Size',       v['size']),
+	            table_row('Length',     v['length']),
+	            table_row('Missing',    v['missing_frameranges'] or 0),
+	            #table_row('Equal Length',      ('no','yes')[v.equal_length]),
+	            #table_row('Overshoot',         ('no','yes')[v.overshoot is True])
+	    ]
+	v['summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
+
+	summary_dates = [
+	            table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
+	            table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
+	            table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y')),
+
+	##	        table_row('Oldest frame', '%s (%s)'\
+	##	                  % (v.oldest.strftime('%b %d, %y'), h.time_ago(v.oldest))),
+	##	        table_row('Newest frame', '%s (%s)'\
+	##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
+	            #table_row('Days',  v.days),
+	            table_row('Range', '%s days' % v['age_difference']),
+	            ]
+	v['summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
+	return v
+

@@ -16,8 +16,8 @@ from qshot.sql.session import init, SESSION
 
 shots = Shot.find()
 #S = shots[0].__dict__
-####print shots[0].takes[0].imseq.path
-####print shots[1].takes[0].imseq.path
+####prinxt shots[0].takes[0].imseq.path
+####prinxt shots[1].takes[0].imseq.path
 ##takes = SESSION.query(Take).all()
 ##T = takes[0].__dict__
 print 123
@@ -78,7 +78,7 @@ SESSION.commit()
 ##VERSIONS.update(_versions_s3)
 ##del(_versions_s1, _versions_s2, _versions_s3)
 ##
-##print '\n\n\n'
+##prinxt '\n\n\n'
 ##
 ##VERSIONS_1_2_all_all = Version.find([s1, s2])
 ##VERSIONS_1_2_all_current    = Version.find([s1, s2], '',       'current', key='code')

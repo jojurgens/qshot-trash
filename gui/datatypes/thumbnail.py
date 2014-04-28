@@ -75,7 +75,7 @@ import os
 ####				elif thumbdata=='150':
 ####					thumb = thumb % 150
 ####				#else:
-####				#	print ('temp thunbnail hack broke')
+####				#	prinxt ('temp thunbnail hack broke')
 ####			else:
 ####				if self._row_sourcedata['entity_type']=='Shot':
 ####					thumb, sizes, steps = split

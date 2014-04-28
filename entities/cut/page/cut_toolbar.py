@@ -33,7 +33,7 @@ class ToolBar(tb3.OldEntityToolBar):
 
 		self.group_by_seq_button = QtGui.QPushButton('Group by Seq')
 		self.layout.addWidget(self.group_by_seq_button)
-		self.group_by_seq_button.clicked.connect(lambda x: self.group_by_seq.emit())
+		self.group_by_seq_button.clicked[bool].connect(lambda x: self.group_by_seq.emit())
 
 		icondir = Path(__file__).parent.parent / 'treeview/ui/icons/view_settings/'
 		self.group_by_seq_button.setIcon(
@@ -44,7 +44,7 @@ class ToolBar(tb3.OldEntityToolBar):
 		self.play_button = QtGui.QPushButton('Play Selected')
 		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
 		self.layout.addWidget(self.play_button)
-		self.play_button.clicked.connect(lambda x: self.play.emit())
+		self.play_button.clicked[bool].connect(lambda x: self.play.emit())
 
 		self.add_spacer(self.layout, 20,1,False)
 		self.layout.addWidget(QtGui.QLabel('Show:  '))
@@ -60,13 +60,13 @@ class ToolBar(tb3.OldEntityToolBar):
 
 		for cb in (self.cb_all, self.cb_errors, self.cb_not_fin, self.cb_head_tail, self.cb_m2):
 			self.layout.addWidget(cb)
-			cb.clicked.connect(lambda *x:
+			cb.clicked[bool].connect(lambda *x:
 			        self.filters_changed.emit(self.get_selected_edl()))
 
 		self.add_spacer(self.layout, 1,1,True)
 		helpbutt = QtGui.QPushButton('Help')
 		self.layout.addWidget(helpbutt)
-		helpbutt.clicked.connect(self.showHelp)
+		helpbutt.clicked[bool].connect(self.showHelp)
 
 	def _setup_reel_combo(self):
 		self.reel_combo = QtGui.QComboBox()

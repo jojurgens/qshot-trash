@@ -3,60 +3,15 @@ edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
+import qshot.qgrid.delegates
+import qshot.qgrid.data
 from qshot.qgrid.columns import Column
+import qshot.api.asset as api_asset
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.qgrid.delegates import CompleterDelegate
 
 import qshot.qt.icons as qicons
 IS_DEV = False#'jj' in __file__
-
-
-class CachedQueries(object):
-	__shared_state__ = {'_subtypes': None,
-	                    '_techniques': None,
-	                    '_projects_with_subtypes': None,
-	                    '_projects_with_descriptions': None}
-	def __init__(self):
-		self.__dict__ = self.__shared_state__
-		#if not self.__shared_state__:
-		#	self._subtypes = None
-
-	def get_projects_with_subtypes(self, refresh=False):
-		if not self._projects_with_subtypes or refresh:
-			import qshot.sql.helpers as sqh
-			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE subtype IS NOT NULL '
-			     'GROUP BY projectname'''))
-			self._projects_with_subtypes = [x['projectname'] for x in result]
-		return self._projects_with_subtypes
-
-	def get_projects_with_descriptions(self, refresh=False):
-		if not self._projects_with_descriptions or refresh:
-			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE description IS NOT NULL AND projectname!="knutsen" '
-			     'GROUP BY projectname'''))
-			self._projects_with_descriptions = [x['projectname'] for x in result]
-		return self._projects_with_descriptions
-
-	def get_subtypes(self, refresh=False):
-		if not self._subtypes or refresh:
-			import qshot.sql.helpers as sqh
-			result = sqh.execute('''SELECT subtype FROM Asset
-			        WHERE subtype NOT IN ('Background Characters', 'LAUSUNGER',
-			           'Object Characters', 'Old School Characters', 'Character', 'Stationary')
-			        GROUP BY subtype ORDER BY subtype''')
-			self.subtypes = [x['subtype'] for x in result]
-		return self.subtypes
-
-	def get_techniques(self, refresh=False):
-		if not self._techniques or refresh:
-			import qshot.sql.helpers as sqh
-			result = sqh.execute(('SELECT technique FROM asset '
-			                      'WHERE technique IS NOT NULL AND technique!="" '
-			                      'GROUP BY technique ORDER BY technique'))
-			self._techniques = [x['technique'] for x in result]
-		return self._techniques
 
 
 
@@ -64,20 +19,77 @@ def get_types(parent, option, index):
 	return ['char','prop','set','setdress']
 
 def get_subtypes(parent, option, index):
-	return CachedQueries().get_subtypes()
+	return api_asset.AssetCache().get_subtypes()
 
 def get_techniques(parent, option, index):
-	return CachedQueries().get_techniques()
+	return api_asset.AssetCache().get_techniques()
 
-def after_subtypes_add_new(value):
-	cc = CachedQueries()
+def invalidate_asset_subtypes_cache(value):
+	cc = api_asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
-		CachedQueries()._subtypes = None
+		api_asset.AssetCache()._subtypes = None
 
-def after_technique_add_new(value):
-	cc = CachedQueries()
+def invalidate_asset_techniques_cache(value):
+	cc = api_asset.AssetCache()
 	if cc._techniques and value not in cc._techniques:
-		CachedQueries()._techniques = None
+		api_asset.AssetCache()._techniques = None
+
+def fitteflesk(self):
+	code = self._columnConfig.code
+	meta = self._rowSourceData['path_meta']
+	color = ''
+	if code=='path_root':
+		if meta['root_exists'] is False:
+			color = 'red'
+		elif meta['root_exists'] is None:
+			color = 'grey'
+
+	elif code=='path_ref':
+		if meta['ref_exists'] is False:
+			color = 'red'
+		elif meta['ref_exists'] is None:
+			color = 'grey'
+	if color:
+		self.value_display = '<font color=grey>%s</font>' % self.value_display
+
+from qshot.qt.color import Color2
+class PathCell(qshot.qgrid.data.Cell):
+##	_pixmaps = {}
+##	_icons = {
+##        'Asset': qicons.shotgun.Asset,
+##        'Shot': qicons.shotgun.Shot,
+##        'Sequence': qicons.shotgun.Sequence
+##    }
+
+	def set_data(self):
+		import qshot.entities.asset.page.asset_columns as ass
+		super(PathCell, self).set_data()
+		#reload(ass)
+		ass.fitteflesk(self)
+
+
+##		data = self._rowSourceData.get(self._columnConfig.code)
+##		self.value = data and data or ''
+##		self.value_sort = self.value
+##		self.value_display = self.value
+##
+##		img = self._icons.get(self._rowSourceData['link_type'])
+##		if img:
+##			self.pixmap = self.PIXMAP(img)
+##		else:
+##			self.pixmap = ''
+
+##class PathDelegate(BaseDelegate):
+##	#__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
+##
+##
+##	def paint(self, painter, option, index):
+##		'''Paints an icon on the left of the text'''
+##		import qshot.entities.task.page.scratch as scratch
+##		if QCONFIG.debug['reload_paint_task']:
+##			reload(scratch)
+##		scratch.paint_path(self, painter, option, index)
+
 
 
 class ColumnConfig(object):
@@ -91,44 +103,54 @@ class ColumnConfig(object):
 			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True  , {'wordwrap': 1}),
-			('status',        '',          'str',      True  , {'wordwrap': True, 'hidden': projectname!='knutsen'}),
+			('status',        '',          'str',      True  , {'hidden': projectname!='knutsen'}),
 
 		    ('type', 'Type', 'str',  True, {
-		        'cellDelegateClass': CompleterDelegate,
-		        'listGetter': get_types,
-		        'allow_custom': False,
-		        'whatsThisThing': 'Asset Type',
-		        'after_delegate_setvalue': after_subtypes_add_new,
-		        'listWidth': 80
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateArgs': {
+		            'listGetter': get_types,
+		            'allow_custom': False,
+		            'whatsThisThing': 'Asset Type',
+		            'after_delegate_setvalue': invalidate_asset_subtypes_cache,
+		            'listWidth': 80
+		        }
 		    }),
 
 		    ('subtype', 'SubType', 'str',  True, {
-		        'cellDelegateClass': CompleterDelegate,
-		        'listGetter': get_subtypes,
-		        'allow_custom': True,
-		        'whatsThisThing': 'Asset SubType',
-		        'listWidth': 200,
-		        'hidden': projectname not in CachedQueries().get_projects_with_subtypes()
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateArgs': {
+		            'listGetter': get_subtypes,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Asset SubType',
+		            'listWidth': 200
+		        },
+		        'hidden': projectname not in api_asset.AssetCache().get_projects_with_subtypes()
 		    }),
 
 		    ('technique', 'Technique', 'str',  True, {
-		        'cellDelegateClass': CompleterDelegate,
-		        'listGetter': get_techniques,
-		        'allow_custom': True,
-		        'whatsThisThing': 'Asset Technique',
-		        'after_delegate_setvalue': after_technique_add_new,
-		        'listWidth': 300,
+		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateArgs': {
+		            'listGetter': get_techniques,
+		            'allow_custom': True,
+		            'whatsThisThing': 'Asset Technique',
+		            'after_delegate_setvalue': invalidate_asset_techniques_cache,
+		            'listWidth': 300
+		        },
 		        'hidden': True
 		    }),
 
-			('tag_str',       'Tags',        'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('sequences',     '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-		    ('scenes',        '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('shots',         '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True, 'hidden': False}),
-			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True, 'hidden': False}),
-			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('tag_str',       'Tags',        'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sequences',     '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+##		    ('scenes',        '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('shots',         '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+
+			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True, 'html':True,
+		                                                           'cellClass': PathCell}),
+			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True, 'html':True,
+		                                                           'cellClass': PathCell}),
+			('url',           'Web Page',    'str',        True,  {'wordwrap': True, 'html':True, 'hidden':True}),
+		    ##			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
 			('created_by_str','Created By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
 			('created_at',    'Created Date','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
 			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
@@ -136,13 +158,11 @@ class ColumnConfig(object):
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
-		steps = config_tasks.get_steps('Asset', projectname)
-		steps2 = config_tasks.get_steps2('Asset', projectname)
 		steps3 = config_tasks.get_steps3('Asset', projectname)
 
 		# find index of column after which we'll insert the task columns
 		insert = [i for i,x in enumerate(_columns_config) \
-		     if isinstance(x, (list, tuple)) and x[0]=='tag_str'][0]
+		          if isinstance(x, (list, tuple)) and x[0]=='path_root'][0]
 
 		for y, step in enumerate(steps3):
 			if step.icon:
@@ -156,7 +176,30 @@ class ColumnConfig(object):
 			_columns_config.insert(insert+y, task_column)
 
 
-		tooltips = {}
+		tooltips = {
+		    'path_root': ("""The Asset's root folder. <br><br>If the path is shown in
+		    grey, that means the asset folder couldn't be found on disk, and the path
+		    shown is simply the default one. <br><br>
+
+		    If the path is red, that means the folder is supposed to exist, but is
+		    missing. <br><br>
+
+		    To refresh the list of which folders that exist, shake your fist in the
+		    air"""),
+
+		    'path_ref': ("""The main Asset file that is used for referencing
+		    into animation scenes.
+
+		    <br><br>If the path is shown in grey, that means the file couldn't be
+		    found on disk, and the path shown is simply the default one. <br><br>
+
+		    If the path is red, that means the file is supposed to exist, but is
+		    missing. <br><br>
+
+		    To refresh the list of which files that exist, shake your fist in the
+		    air""") }
+		self._clean_tooltips(tooltips)
+
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
 		columns_width = {'code': 126,
 				         'description': 196,
@@ -172,6 +215,7 @@ class ColumnConfig(object):
 				         'shots': 50,
 				         'subtype': 50,
 				         'tag_str': 72,
+				         'url': 72,
 				         'technique': 50,
 				         'thumbnail': 49,
 				         'type': 50}
@@ -182,7 +226,6 @@ class ColumnConfig(object):
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
-				config = config or {}
 
 				col = {
 					'code':     code,
@@ -191,10 +234,12 @@ class ColumnConfig(object):
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
-				    'width':    config.get('width', columns_width.get(code, 50)),
-					'hidden':   config.get('hidden', False),
-					'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+				    'width':    columns_width.get(code, 50),
+					#'hidden':   config.get('hidden', False),
+					'tooltip':  tooltips.get(code, '')
 				}
+				if config:
+					col.update(config)
 				self.columns.append(col)
 			else:
 				if not isinstance(entry, Column):
@@ -205,3 +250,12 @@ class ColumnConfig(object):
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+
+	def _clean_tooltips(self, tooltips):
+		for k, v in tooltips.items():
+			v = v.replace('\n',' ').replace('\t', ' ')
+			while '  ' in v:
+				v = v.replace('  ', ' ')
+			tooltips[k] = v
+		return tooltips

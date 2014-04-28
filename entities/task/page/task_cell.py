@@ -22,6 +22,14 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
 class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+	'''Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
+	This provides a summary of the task, with status, user name, duration and deadline.
+
+	Summary cells are rendered by ``TaskSummaryDelegate``.
+
+	By default summary cells will only show deadlines if the start and/or due date
+	is in the current week or the next, *or* the task is overdue.
+	'''
 	_lazy = False
 	pixmaps = {}
 
@@ -43,6 +51,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			task = tasks_by_step.get(step)
 			self.value = task
 			self.set_data(task)
+
 			#self.value_ = task
 
 
@@ -60,8 +69,12 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			self.pixmap = None
 
-		from random import randint
-		notes = [False, True][randint(0,1)]
+		self.set_tooltip(task)
+
+		#self.tooltip = str(task)
+
+##		from random import randint
+##		notes = [False, True][randint(0,1)]
 ##		if notes and 'jj' in __file__:
 ##			task['note_count'] = randint(1,10)
 ##		else:
@@ -128,6 +141,12 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 ##		self.tooltip = tooltip
 ##		self.value_display = text
 
+
+	def set_tooltip(self, task):
+		import qshot.qgrid.delegates_scratch as delegates_scratch
+		if 'jj' in __file__:
+			reload(delegates_scratch)
+		self.tooltip = delegates_scratch.task_tooltip(task)
 
 	def get_sort_value(self, what, default=''):
 		if not self.value:
@@ -206,6 +225,12 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	"""
 
 
+SHOW_ASSIGNED_WAITING = False
+SHOW_UNASSIGNED_WAITING = False
+SHOW_ASSIGNED_OMIT = False
+SHOW_UNASSIGNED_OMIT = False
+SHOW_TIME_RANGE = True
+
 
 class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
@@ -278,7 +303,16 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 		import qshot.entities.task.page.scratch as scratch
 		if QCONFIG.debug['reload_paint_task']:
 			reload(scratch)
-		scratch.paint(self, painter, option, index)
+		task_display_options_HACK_HACK_HACK = {
+		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
+		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
+	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
+		    'show_unassigned_omit': SHOW_UNASSIGNED_OMIT,
+	        'show_time_range': SHOW_TIME_RANGE}
+		scratch.paint(self, painter, option, index, task_display_options_HACK_HACK_HACK)
+
+	def helpEvent(self, event):
+		event
 #import os; print '\n'.join([k+' '+v for k, v in os.environ.data.items()])
 
 ##import os
@@ -430,15 +464,25 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 def pretty_date(date, date_format='%B %d'):
 	if not date:
 		return '', None
-
-	date_display = '%s\n%s' %\
-	        (date.strftime(date_format), timedate.pretty_day(date))
-	if date == dt.date.today():
-		icon = qicons.icons.calendar12
-	elif date < dt.date.today():
-		icon = qicons.arrow.thin_left_8
-	elif date:
-		icon = qicons.arrow.thin_right_8
+	# TASK DATETIME SCHEMA
+	try:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.date.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.date.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+	except:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.datetime.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.datetime.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
 
 	return date_display, icon
 
@@ -466,20 +510,24 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
+		value = data['value_display']
+		if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
+			# cheap hack - dont draw both lines pof text when row height is < 30
+			value = value.split('\n')[0]
 		if r.width() > 50:
 			painter.drawText(r.x() + 22,
 				             r.y() + 2,
 				             r.width() - 6,
 				             r.height() - 2,
 				             Qt.AlignLeft | Qt.AlignTop,
-				             data['value_display'])
+				             value)
 		elif r.height() > 30 and r.width() > 30:
 			painter.drawText(r.x() + 2,
 				             r.y() + 20,
 				             r.width() - 6,
 				             r.height() - 2,
 				             Qt.AlignLeft | Qt.AlignTop,
-				             data['value_display'])
+				             value)
 		painter.restore()
 		self.drawGrid(painter, option, index)
 

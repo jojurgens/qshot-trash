@@ -196,10 +196,10 @@ class Test_Qread(object):
 	##		    }.items():
 	##			current_value = read.readnodes['beauty'][knob_name].value()
 	##			if expect_value != current_value:
-	##				print "ERROR: knob '%(knob_name)s': Expected '%(expect_value)s'; got '%(current_value)s'" % locals()
+	##				prinxt "ERROR: knob '%(knob_name)s': Expected '%(expect_value)s'; got '%(current_value)s'" % locals()
 	##				1
 	##			else:
-	##				print "YEAH!: knob '%(knob_name)s' = '%(expect_value)s'" % locals()
+	##				prinxt "YEAH!: knob '%(knob_name)s' = '%(expect_value)s'" % locals()
 	##
 	##			1
 	####		if TEST_FILES_ON_DISK:
@@ -269,7 +269,7 @@ if __name__=='__main__':
 	##	assert qr.Qread(version=VERSION).highres_format == 'xyz'
 	##	assert qr.Qread(highres_format='abc', version=VERSION).highres_format == 'abc'
 	##
-	##	print_knobs(read.readnodes['beauty'])
+	##	prinxt_knobs(read.readnodes['beauty'])
 	1
 
 # test everything

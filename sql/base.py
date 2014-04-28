@@ -100,6 +100,7 @@ class Base(object):
 	def __init__(self, **kwargs):
 		_LOG.debug('')
 		columns = self.__table__.columns._data
+		self.DATA = self.__dict__
 
 		for k, v in kwargs.items():
 			# sq.Column config for each entry passed as named argument
@@ -166,14 +167,12 @@ class Base(object):
 			##			#self.__dict__[key] = value
 			##			super(Base, self).__setattr__(key, value)
 			##		else:
-			##			print "Unknown attribute '%s' on %s" % (key, self.__tablename__)
+			##			prinxt "Unknown attribute '%s' on %s" % (key, self.__tablename__)
 			##			#self.__dict__[key] = value
 
 	def __getitem__(self, key):
-		#try:
 		return getattr(self, key)
-		#except Exception as err:
-		#	print 'edje93jh', err
+
 
 	def __setitem__(self, key, value):
 		columns = self.__table__.columns._data
@@ -183,19 +182,32 @@ class Base(object):
 		else:
 			setattr(self, key, value)
 
-	def get(self, key, default=-666666666):
-		if default==-666666666:
-			return self.__dict__[key]
+	def get(self, key, default=None):
+		'''Safely get relatives WITHOUT firing any requests'''
 		return self.__dict__.get(key, default)
+
+##	def get(self, key, default=-666666666):
+##		if default==-666666666:
+##			return self.__dict__[key]
+##		return self.__dict__.get(key, default)
 
 	@classmethod
 	def columns(class_):
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
-		return class_.__table__._columns._data
+		from sqlalchemy.orm import class_mapper
+		columns1 = class_.__table__._columns._data
+		columns2 = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
+		#prinxt [k for k in columns2 if k not in columns1]
+
+		return columns2
 
 	@sq.orm.reconstructor
 	def init_on_load(self):
 		self.DATA = self.__dict__
+
+	@property
+	def entity_type(self):
+		return self.__tablename__
 		#self._cached_data = {}
 
 
@@ -229,12 +241,12 @@ class Base(object):
 			if k=='notes' and self.notes:
 				data['notes'] = [n.extract() for n in notes]
 			if isinstance(self.__dict__[k], InstrumentedList):
-				#print 'A', k
+				#prinxt 'A', k
 				data[k] = []
 				for linked_entity in self.__dict__[k]:
 ##					if linked_entity._cached_data:
 ##						data[k].append(linked_entity._cached_data)
-					#print '  linked', k
+					#prinxt '  linked', k
 					# Hmmm - SHot.tasks firesd Project query
 					data[k].append(linked_entity.extract())
 				k # breakpoint
@@ -249,9 +261,9 @@ class Base(object):
 				if k=='year':
 					k
 				#try:
-				#	print 'B', self.__repr__(), k
+				#	prinxt 'B', self.__repr__(), k
 				#except:
-				#	print 'B', self.id, k
+				#	prinxt 'B', self.id, k
 
 				if isinstance(self.__dict__[k], long):
 					data[k] = int(self.__dict__[k])
@@ -276,7 +288,7 @@ class Base(object):
 
 ##		has_projects = hasattr(self.__class__,'projects')
 ##		if hasattr(self, 'projects'):#User HACKY
-##			print 'D', self, 'projects'
+##			prinxt 'D', self, 'projects'
 ##			data['projects'] = [x.extract() for x in self.projects]
 ####			for linked_entity in self.projects:
 ####				if caller_data and linked_entity.id==caller_data['id']:
@@ -357,6 +369,12 @@ class Base(object):
 			"""
 			tm = time.time()
 			cls._SESSION[0].commit()
+##			try:
+##				cls._SESSION[0].commit()
+##			except Exception as err:f001
+##				#sqlalchemy.exc.OperationalError: (OperationalError) (2006, 'MySQL server has gone away') None None
+##				if 'MySQL server has gone away' in str(err):
+
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
 
@@ -365,7 +383,10 @@ class Base(object):
 			raise TypeError("Can't pass filter arguments to query.")
 
 		# create the query
-		query = cls.session.query(cls, *args)
+		if args: # passing columns or whatever
+			query = cls.session.query(*args)
+		else:
+			query = cls.session.query(cls)
 
 		if not kwargs.get('retired') is True:
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
@@ -373,6 +394,9 @@ class Base(object):
 		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
 			if wrong in kwargs:
 				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
+
+		if kwargs.get('order_by'):
+			query = query.order_by(*kwargs['order_by'])
 
 		for what, function in (('joinedload', sq.orm.joinedload),
 		                       ('lazyload', sq.orm.lazyload)):
@@ -497,10 +521,10 @@ class Base(object):
 ##	@classmethod
 ##	def print_query(class_, query):
 ##			try:
-##				print_query(query)
+##				prinxt_query(query)
 ##				return True
 ##			except Exception as err:
-##				print 'print_query error: ', err
+##				prinxt 'print_query error: ', err
 ##				return False
 ##		return None
 

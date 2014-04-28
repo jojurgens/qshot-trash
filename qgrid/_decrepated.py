@@ -582,7 +582,7 @@ class DragDropMixin(QtCore.QObject):
 ##		self.__signal('')
 ##		if not self.acceptDrops():
 ##			raise RuntimeError('This view does not accept drops')
-####		print 'onDroppedFiles received', droppedFiles
+####		prinxt 'onDroppedFiles received', droppedFiles
 ####		data = []
 ####		for url in droppedFiles:
 ####			entry = self.handleDropped(url)
@@ -595,7 +595,7 @@ class DragDropMixin(QtCore.QObject):
 ##		self.__signal('')
 ##		if not self.acceptDrops():
 ##			raise RuntimeError('This view does not accept drops')
-##		print 'DragDropListWidget.onDroppedFolders', droppedFolders
+##		prinxt 'DragDropListWidget.onDroppedFolders', droppedFolders
 ##		#return
 ##		#self._dropped.append(droppedFolders)
 ##		#self.setCursor(QtCore.Qt.BusyCursor)
@@ -626,11 +626,11 @@ class DragDropMixin(QtCore.QObject):
 ####			if self._stop:
 ####				self._stop = False
 ####				self.setCursor(QtCore.Qt.ArrowCursor)
-####				print 'DragDropListWidget.onDroppedFolders stop searching'
+####				prinxt 'DragDropListWidget.onDroppedFolders stop searching'
 ####				break
 ####			if seq[0].ext in self._fileTypes:
 ####				self.add(seq[0], data={'url':seq[0], 'files':seq})
-####			print('Finished scanning')
+####			prinxt('Finished scanning')
 
 # spyder:
 ##	def _process_mime_path(path, extlist):
@@ -693,14 +693,14 @@ class ResizeImage_mixin(object):
 	'rowHeight': rowHeight,
 	'thumbSize': thumbSize
 	})
-##		print '*'*80
-##		print self.columns().getColumnNames()
-##		print {
+##		prinxt '*'*80
+##		prinxt self.columns().getColumnNames()
+##		prinxt {
 ##			'thumbnailWidth': display_width,
 ##			'rowHeight': rowHeight,
 ##			'thumbSize': thumbSize
 ##		}
-##		print '*'*80
+##		prinxt '*'*80
 
 class ViewBase(object):
 
@@ -708,7 +708,7 @@ class ViewBase(object):
 		#self.log()
 		#self.connect(self, QtCore.SIGNAL("columResized(int, int, int)"), self.onColumnResized)
 		#self.connect(self, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-		#self.clicked.connect(self.onClicked)
+		#self.clicked[bool].connect(self.onClicked)
 		self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 
@@ -724,7 +724,7 @@ class tReeView:
 ##			#header.logicalIndexAt(pos.x())
 ##			num = header.logicalIndexAt(pos)
 ##			col = self.columns()._columns[num]#.internalPointer().itemData[index.column()]
-##			print col['name']
+##			prinxt col['name']
 ####			index = header.currentIndex()
 ####			index = self.header().indexAt(globalPos)
 
@@ -748,7 +748,7 @@ class tReeView:
 		self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 		#self.connect(self, QtCore.SIGNAL("clicked(QModelIndex)"), self.onClicked)
-		#self.clicked.connect(self.onClicked)
+		#self.clicked[bool].connect(self.onClicked)
 		#self.connect(self, QtCore.SIGNAL("doubleClicked (QModelIndex)"), self.onDoubleClicked)
 
 
@@ -789,7 +789,7 @@ class tReeView:
 ##		current_delegate = self.delegates.get(colname)
 ##		if current_delegate:
 ##			# activate the editor
-##			print current_delegate, 'createEditor'
+##			prinxt current_delegate, 'createEditor'
 ##			current_delegate.createEditor(self, rownum, index.column())
 ##		else:
 ##			self.delegate_main.createEditor(self, rownum, index.column())
@@ -803,7 +803,7 @@ class tReeView:
 ####			if not row.childItems:
 ####				# If row has children, it's a groupRow, which we don't allow editing of
 ####				# If column is groupColumn... naaah blahhrgh
-####				#print 'TreeView.onRowDoubleClicked > expand: %s %s' % (index.row(), index.column())
+####				#prinxt 'TreeView.onRowDoubleClicked > expand: %s %s' % (index.row(), index.column())
 ####				self.edit(index)
 ##		#self.log(message='%s/%s' % (rownum, colnum))
 
@@ -819,7 +819,7 @@ class Controller(object):
 ##			if datatype=='int':
 ##				return value.toInt()[0]
 ##		except Exception as err:
-##			print 'Controller.getSetting error:', err
+##			prinxt 'Controller.getSetting error:', err
 ##			return default
 
 	def settingsApply(self, *x):

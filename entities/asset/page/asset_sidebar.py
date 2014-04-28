@@ -22,17 +22,19 @@ import qshot.qt.icons as qicons
 import qshot.config2 as config2
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
+import qshot.api.asset as api_asset
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.asset.page.asset_columns as asset_columns
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 # Asset
 class SideBar(sidebar.SideBar):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = register_logger(_LOGNAME+'SideBar').debug
+	__critical = register_logger(_LOGNAME+'SideBar').critical
+	__signal = register_logger(_LOGNAME+'SideBar.signals').warn
 
 
 	def add_items(self):
@@ -59,7 +61,7 @@ class SideBar(sidebar.SideBar):
 
 
 		# hide if not using subtype with this project
-		prj_w_subtypes = asset_columns.CachedQueries().get_projects_with_subtypes()
+		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()
 		if self._projectname and self._projectname not in prj_w_subtypes:
 			acc['asset_subtype'].hide()
 
@@ -90,7 +92,7 @@ class SideBar(sidebar.SideBar):
 		layout = self.accordion_widget.widget().layout()
 		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
 			layout.insertWidget(i+3, cb)
-			cb.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+			cb.clicked[bool].connect(lambda: self.sidebar_filters_changed.emit())
 
 
 
@@ -151,8 +153,6 @@ class SideBar(sidebar.SideBar):
 #class Box_FilterColumn(sidebar.Box):
 
 class Box_FilterColumn(sidebar.Box):
-	sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	#sig_filterbox_filters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent, entity_type, projectname, column):
 		self._column = column
@@ -208,7 +208,7 @@ class Box_FilterColumn(sidebar.Box):
 			self.all_shit.append((lay, cb, spacer, label))
 
 			cb.setText(entry['value'])
-			cb.clicked.connect(self.changed)
+			cb.clicked[bool].connect(self.changed)
 
 			self.checkboxes[entry['value']] = cb
 

@@ -5,7 +5,11 @@ class Separator(QtGui.QFrame):
 		super(Separator, self).__init__(parent)
 
 		if dark is None:
-			dark = getattr(QtGui.QApplication.instance(), 'DARK_SCHEME', False)
+			instance = QtGui.QApplication.instance()
+			if hasattr(instance, 'DARK_SCHEME'):
+				dark = instance.DARK_SCHEME
+			else:
+				dark = True
 
 		if dark:
 			self.setPalette(self.getPalette())

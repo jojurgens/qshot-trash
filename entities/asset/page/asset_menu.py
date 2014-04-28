@@ -17,7 +17,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		refs = [d['path_ref'] for d in data if d['path_ref']]
 ####		for d in data:
 ####			if d['path_ref']:
-####				print d['path_ref']
+####				prinxt d['path_ref']
 ##		maya.send('reference', path=refs)
 
 	def doOpenaba(self, *x):

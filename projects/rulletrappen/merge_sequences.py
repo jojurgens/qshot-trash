@@ -1,8 +1,10 @@
+import time
 from qshot import Path
+from socket import gethostname
 ROOT = 'N:/rulletrappen/editorial'
 SEQUENCES = 'N:/rulletrappen/editorial/sequences'
 CONVERT = 'N:/rulletrappen/editorial/sequences/convert'
-OUTPUT = Path('N:/rulletrappen/editorial/rulletrappen_anim.mov').append_date(now=True, format='%Y-%m-%d')
+OUTPUT = Path('N:/rulletrappen/editorial/rulletrappen_anim_%s.mov' % gethostname()).append_date(now=True, format='%Y-%m-%d__%H.%M')
 
 def merge_sequences():
 	tempfiles = Path(CONVERT).files(['*.mov','*.wav','*.mp4'])
@@ -32,3 +34,5 @@ def merge_sequences():
 
 	bat = Path().tempfile(suffix='.bat').write(COMMAND)
 	bat.startfile()
+	time.sleep(2)
+	OUTPUT.parent.startfile()

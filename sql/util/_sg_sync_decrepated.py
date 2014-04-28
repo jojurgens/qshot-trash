@@ -264,7 +264,7 @@ class ShotgunSync(object):
 ##		sg_entities = self.sg_entities['Sequence'] = \
 ##			self._get_shotgun_entities(qb.Sequence, projectname=projectname,
 ##		                      fields=['project', 'title', 'description', 'project', 'status_list'])
-##		print '\n'.join(sorted(['%s (%s)' % (q.code, q.status_list) \
+##		prinxt '\n'.join(sorted(['%s (%s)' % (q.code, q.status_list) \
 ##		                        for q in sg_entities.values()]))
 ##
 ##

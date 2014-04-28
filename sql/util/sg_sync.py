@@ -945,7 +945,7 @@ def diff_entities(entity_type, fields=None):
 					if isinstance(sg_value, (int,float)):
 						sg_value = str(sg_value)
 						db_value = str(db_value)
-					#print u'%s\t%s' % (db_entity.sg, db_value)
+					#prinxt u'%s\t%s' % (db_entity.sg, db_value)
 					print unicode(db_entity).ljust(50), db_key.ljust(12), u'sg: {0} / db:{1}'\
 					      .format(unicode(sg_value).ljust(50), db_value)
 				except UnicodeEncodeError:

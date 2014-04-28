@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import sys
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
@@ -7,13 +8,17 @@ import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.qt.widgets.stateful as stateful
+import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.loggers
+
+PRINT = 0
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 	__debug = lambda *x: x
+
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -23,17 +28,23 @@ class SideBar(stateful.StatefulScrollArea):
 		self._projectname = config_page['projectname']
 		self.boxes = {}
 		self.accordions = {}
+		self._debug_printing = False
 
 		self.build()
+
+
+	def leaveEvent(self, event):
+		self.__debug('')
+		self._set_box_height()
 
 	def build(self):
 		self.__debug('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
-		#self.gui = SidebarUi(parent)
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
+
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
@@ -67,35 +78,19 @@ class SideBar(stateful.StatefulScrollArea):
 		self.add_items()
 
 	def has_filters(self):
-		self.__debug2('')
-		fltr = self.get_filters()
-		return fltr is not {}
-
-##	def _emit_signal(self, signal, *args):
-##		self.__signal('Sidebar emit %s(%s)' % (signal, args))
-##		signal.emit()
+		return self.get_filters('SideBar.has_filters') != {}
 
 	def _emit_filters_changed(self):
+		self.__debug2('')
 		self.sidebar_filters_changed.emit()
 
-
-
-##class SidebarUi(QtGui.QScrollArea):
-##	def __init__(self, parent):
-##		super(SidebarUi, self).__init__(parent)
-##		self.setupUi(self)
-##		self.setFixedWidth(190)
-##		#self.initSlots()
-##
-##	def setupUi(self, parent):
-##		super(SidebarUi, self).setupUi(parent)
-##
-##		self.field_qube_status_blocked.setIcon(qicons.balls.yellow.getQIcon())
-##		self.field_qube_status_pending.setIcon(qicons.balls.grey.getQIcon())
-##		self.field_qube_status_failed.setIcon(qicons.balls.red.getQIcon())
-##		self.field_qube_status_killed.setIcon(qicons.balls.red.getQIcon())
-##		self.field_qube_status_running.setIcon(qicons.balls.green.getQIcon())
-##		self.field_qube_status_complete.setIcon(qicons.balls.blue.getQIcon())
+	def _set_box_height(self, caller=None):
+		self.__debug('_set_box_height start - called from %s'%caller)
+		for box in self.boxes.values():
+			self.__debug(str(box))
+			if isinstance(box, FilterBox2):
+				box.set_height()
+		self.__debug('_set_box_height end')
 
 
 class Box(QtGui.QFrame):
@@ -116,31 +111,7 @@ class Box(QtGui.QFrame):
 
 	def build(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
-		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
-
-
-##		buttonLayout = QtGui.QHBoxLayout()
-##		buttonLayout.setSpacing(0)
-##		buttonLayout.setMargin(0)
-##		self.mainLayout.addLayout(buttonLayout)
-##
-##		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-##		buttonLayout.addItem(spacerItem)
-##
-##		self.menuButton = QtGui.QPushButton(self)
-##		self.menuButton.setMaximumSize(QtCore.QSize(15, 15))
-##		self.menuButton.setFlat(True)
-##		self.menuButton.setText(u'▼')
-##		buttonLayout.addWidget(self.menuButton)
-##
-##
-##		self.clearButton = QtGui.QPushButton(self)
-##		self.clearButton.setMaximumSize(QtCore.QSize(15, 15))
-##		self.clearButton.setFlat(True)
-##		self.clearButton.setText('x')
-##		buttonLayout.addWidget(self.clearButton)
-
 
 
 class Box_TaskFilters(Box):
@@ -165,13 +136,9 @@ class EntityListWidget(QtGui.QListWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
 		self.setMouseTracking(True)
-		#self.setAlternatingRowColors(True)
 
 	def fill(self, items):
 		pass
-
-##	def select_items(self, names):
-##		pass
 
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())
@@ -180,11 +147,11 @@ class EntityListWidget(QtGui.QListWidget):
 ##		mouse_state = QtGui.QApplication.instance().mouseButtons()
 ##
 ##		if mouse_state==Qt.NoButton:
-##			print 'Qt.NoButton', Qt.NoButton
+##			prinxt 'Qt.NoButton', Qt.NoButton
 ##		if mouse_state==Qt.LeftButton:
-##			print 'Qt.LeftButton', Qt.LeftButton
+##			prinxt 'Qt.LeftButton', Qt.LeftButton
 ##		if mouse_state==Qt.RightButton:
-##			print 'Qt.RightButton', Qt.RightButton
+##			prinxt 'Qt.RightButton', Qt.RightButton
 ##
 ##		super(EntityListWidget, self).selectionChanged(*x)
 ##		self.entitylist_selection_changed.emit(self.selectedNames())
@@ -253,8 +220,8 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 
 
 class FilterBox(Box):
-	sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	sig_filterbox_filters_changed = QtCore.pyqtSignal()
+	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
+	signal_boxfilters_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent, what, values=None, height=None, show_count=False):
 		#self._column = column
@@ -287,7 +254,7 @@ class FilterBox(Box):
 		#self.grid = FAEN_I_HELVETE(self.values)
 		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
 		self.listWidget.signal_selection_changed.connect(
-		    lambda: self.sig_filterbox_filters_changed.emit())
+		    lambda: self.signal_boxfilters_changed.emit())
 
 		self.mainLayout.addWidget(self.listWidget)
 		self.mainLayout.setContentsMargins(5,15,5,5)
@@ -297,113 +264,182 @@ class FilterBox(Box):
 
 
 
-class FilterBox2(FilterBox):
-	sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	sig_filterbox_filters_changed = QtCore.pyqtSignal()
-
-##	def __init__(self, parent, what, values=None, height=None, show_count=False):
-##		#self._column = column
-##		assert isinstance(what, basestring)
-##		self.DATA = self.__dict__
-##		self.values = values
-##		self.dirty = False
-##		self.what = what
-##		self.show_count = show_count
-##		#self.content = self
-##		#self.checkboxes = {}
-##		#self.all_shit = []
-##		super(FilterBox, self).__init__(parent, '', '')
-##		if height:
-##			self.setMinimumHeight(height)
-##			self.setMaximumHeight(height)
-##
-##		self.listWidget.signal_selection_changed.connect(self._set_dirty)
-
-	def _set_dirty(self):
-		self.dirty = len(self.listWidget.selectedItems())>0
-
-
-	def build(self):
-
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		#self.mainLayout.setSpacing(0)
-		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
-
-		#super(FilterBox, self).build()
-		#_fromUtf8 = str
-		#self.grid = FAEN_I_HELVETE(self.values)
-
-		from qshot.qgrid.controller import Controller
-##		ICON = r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\entities\project\page\project_type\commercial.png"
-##		DATA = [{'icon': ICON, 'code':'layout','name':'Layout', 'count':7},
-##		        {'icon': ICON, 'code':'block', 'name':'Block', 'count':12},
-##		        {'icon': ICON, 'code':'anim', 'name':'Anim', 'count':23},
-##		        {'icon': ICON, 'code':'light', 'name':'Light', 'count':232},
-##		        {'icon': ICON, 'code':'render', 'name':'Render', 'count':23},
-##		        {'icon': ICON, 'code':'vfx', 'name':'Vfx', 'count':18},
-##		        {'icon': ICON, 'code':'comp', 'name':'Comp', 'count':21}]
-
-		COLUMNS = [{
+class FilterBox2(QtGui.QFrame):
+	__debug = lambda *x: x
+	_columns = [{
+		        'code': 'id',
+		        'name': 'id',
+		        'datatype': 'int',
+		        'hidden': True
+		    },{
 		        'code': 'icon',
-		        'name': 'icon',
-		        'niceName': 'Icon',
 		        'datatype': 'icon',
-		        'editable': False,
 		        'width': 20
 		    },{
 		        'code': 'code',
-		        'name': 'code',
-		        'niceName': 'Step',
-		        'datatype': 'str',
-		        'editable': False,
-		        'width': 80,
+		        'width': 180,
 		        'hidden': True
 		    },{
 		        'code': 'name',
-		        'name': 'name',
-		        'niceName': 'Name',
-		        'datatype': 'str',
-		        'editable': False,
-		        'width': 100
+		        'width': 120
 		    },{
 		        'code': 'weight',
-		        'name': 'weight',
-		        'niceName': 'weight',
 		        'datatype': 'int',
-		        'editable': False,
 		        'width': 22,
 		        'hidden': True
 		    },{
 		        'code': 'count',
-		        'name': 'count',
-		        'niceName': 'Count',
 		        'datatype': 'int',
-		        'editable': False,
 		        'width': 22
 		    }]
+	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
+	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
-		self.grid = Controller(
-		    name = 'asdfasf',
-		    app_id = ['asdfasd', 'asdfasdf'],
-		    #data = DATA,
-		    #sortBy = 'weight',
-		    globalGridConfig = {
-		        'showGridLines': False,
-		        'hoverCells': True
-		        },
-		    columnConfig = COLUMNS)
-		#self.grid.updateView(DATA)
+	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False):
+		#self._column = column
+		assert isinstance(parent, QtGui.QWidget)
+		assert isinstance(what, basestring)
+		self.DICT = self.__dict__
+		self.what = what
+		self._debug_printing = _debug_printing
+
+		super(FilterBox2, self).__init__(parent)
+
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+
+		if not lazy:
+			self.build()
+
+	def build(self):
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		#self.mainLayout.setSpacing(0)
+		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
+
+		from qshot.qgrid.controller import Controller
+		self.grid = Controller(self,
+		                       name = 'asdfasf',
+		                       app_id = ['asdas', 'asd'],
+		                       columnConfig = self._columns,
+		                       showGridLines = False,
+		                       #minimumRowHeight = 18,
+		                       #maximumRowHeight = 18,
+		                       alternatingRowColors = False)
+
 		self.grid.VIEW.header().hide()
+		self.grid.signal_afterSelectionChanged.connect(
+		    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 
-##		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
-##		self.listWidget.signal_selection_changed.connect(
-##		    lambda: self.sig_filterbox_filters_changed.emit())
+		self.grid.signal_afterSelectionChanged_INDEXES.connect(self._set_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
-	def load(self, values):
-		self.listWidget.load(values)
+		CONFIG._set_tooltip(self, '1736a - sidebar.FilterBox2')
+		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.FilterBox2.grid')
+
+
+	def load(self, gui_values):
+		"""If any rows are currently selected, make sure that theyre still shown
+		after applying filters, even if no matches"""
+		current_selection = self.get_selected()
+		if len(current_selection)>2:
+			self.get_selected_text()
+
+		if CONFIG.debug['reload_task_sidebar_queries']:
+			reload(task_sidebar_scratch)
+
+		self.querybuilder = task_sidebar_scratch.BuildBoxQuery(self.what,
+		                                          parent_sidebar = self.parent(),
+		                                          parent_box = self,
+		                                          _debug_printing = self._debug_printing)
+		self.records = self.querybuilder.FIND(gui_values)
+
+		records_by_id = dict((x['id'], x) for x in self.records)
+		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
+		                                     for x in current_selection)
+
+		for x in self.previous_selection_by_id:
+			if x not in records_by_id:
+				x = self.previous_selection_by_id[x]
+				if self.what=='status2':
+					x['code'] = x['code'].split('-')[1]
+				x['count'] = 0
+				self.records.append(x)
+
+		self._load_data_in_grid()
+
+
+	def _load_data_in_grid(self):
+		#self.set_height()
+		self.grid.updateView(self.records)
+		if self.previous_selection_by_id:
+			self.select_rows(self.previous_selection_by_id)
+
+
+	def get_selected(self): # move to daddy
+		return self.grid.VIEW.getSelected()
+
+
+	def get_selected_text(self): # move to daddy
+		text = []
+		#if not hasattr(
+		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
+			data = row.sourcedata
+			#assert all([x.isalpha() for x in data['id']])# temp sort by code hack
+			text.append(data['code'])
+		return text
+
+
+	def clear_selection(self):
+		self.grid.VIEW.clearSelection()
+		self._set_dirty(None, None, [])
+
+
+	def select_rows(self, ids):
+		self.__debug('maintain selection: %s' % ids)
+
+		indexes = []
+		view = self.grid.VIEW
+		indexes = view.getIndexes()
+		codes = [x.internalPointer().get('id')['value'] for x in indexes]
+		select_indexes = []
+		for index in indexes:
+			item = index.internalPointer()
+			id = item.get('id')['value']
+			if id in ids:
+				select_indexes.append(index)
+		view.selectRows(select_indexes)
+
+
+	def _set_dirty(self, x=None, y=None, selection=None):
+		if selection is not None:
+			self.dirty = len(selection)>0
+		else:
+			self.dirty = len(self.grid.VIEW.selectedIndexes())>0
+		self.__debug('%s dirty = %s' % (self.__class__.__name__, self.dirty))
+		self.signal_box_is_dirty.emit(self.dirty)
+
+
+	def set_height(self):
+		self.__debug('')
+		row_height = 20
+		box_chrome = 25
+		if self.what=='status2':
+			box_chrome = 45
+		grid_height = (len(self.records)*row_height)
+		if grid_height < 20:
+			grid_height = 20
+		if grid_height > 220:
+			grid_height = 220
+
+		self.hide()
+		self.setMinimumHeight(grid_height+box_chrome)
+		self.setMaximumHeight(grid_height+box_chrome)
+		self.show()
+
 
 
 class ListWidget(QtGui.QListWidget):
@@ -434,11 +470,6 @@ class ListWidget(QtGui.QListWidget):
 
 		self.load(values)
 
-
-##		self.itemClicked.connect(self.fuckYOU)
-##		self.clicked.connect(self.fuckYOU)
-
-
 	def load(self, values):
 		self.clear()
 		self.values = values
@@ -462,8 +493,6 @@ class ListWidget(QtGui.QListWidget):
 		(which may be empty), is specified by deselected, and the new selection by
 		selected.
 		"""
-
-
 		modifiers = QtGui.QApplication.keyboardModifiers()
 		if modifiers == QtCore.Qt.ShiftModifier:
 			if QtCore.PYSIDE:
@@ -491,14 +520,14 @@ class ListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 		self.BLOCK_YOU_FUCKER = False
 
-##		print self.previous_selection
-##		print current_selection
+##		prinxt self.previous_selection
+##		prinxt current_selection
 ##		if current_selection == self.previous_selection:
-##			print 'Selection not changed'
+##			prinxt 'Selection not changed'
 ##			return
 ##		selected_indexes   = selected.indexes()
 ##		deselected_indexes = deselected.indexes()
-		#print 'selectionChanged', len(selected_indexes), len(deselected_indexes)
+		#prinxt 'selectionChanged', len(selected_indexes), len(deselected_indexes)
 
 		self.previous_selection = sorted([x.text() for x in self.selectedItems()])
 ##
@@ -515,7 +544,7 @@ class ListWidget(QtGui.QListWidget):
 		for rownum in range(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
-				#print rownum, index, index.data()
+				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
 		qshot.qgrid.methods.selectRows(self, indexes)
@@ -540,11 +569,10 @@ def _demo(sidebar_class, **kwargs):
 			                                     'test', 'name':'kkdkdk',
 			                                     'page_type':'dkdkdkd'})
 			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton('lalalal'))
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton('boller og brus'))
+			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton(''))
 
 		def sequence_selected(self, selected):
-			print map(str, selected)
+			print 'sequence_selected', map(str, selected)
 
 
 	Demo.launch(dark=True)

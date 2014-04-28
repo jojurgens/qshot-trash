@@ -93,7 +93,13 @@ def blastSetup(panel=None,
 
 	# set OpenGl quality
 	if quality in ('base', 'hwRender'):
-		p.mel.setRendererInModelPanel(quality+'_OpenGL_Renderer', panel)
+		p.setFocus(panel)
+		try:
+			p.mel.ActivateViewport20() # sources everything needed, so Maya doesnt crash
+		except Exception as err:
+			print 'ERROR: Failed to set ViewPort 2.0'
+			print err
+			# can cause crashing: p.mel.setRendererInModelPanel(quality+'_OpenGL_Renderer', panel)
 	elif quality in ('base_OpenGL_Renderer', 'hwRender_OpenGL_Renderer'):
 		p.mel.setRendererInModelPanel(quality, panel)
 	else:
@@ -382,7 +388,7 @@ class PlayBlast(object):
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
 		#if test:
-		#	print cmd
+		#	prinxt cmd
 		#else:
 		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
 		p.setFocus(self.panel)

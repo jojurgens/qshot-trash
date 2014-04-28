@@ -7,12 +7,12 @@ from qshot.qt.QtGui import QColor, QBrush
 ##tm = time.time()
 ##for i in range(10000000):
 ##	c = QColor()
-##print 'a', round(time.time()-tm, 3)
+##prinxt 'a', round(time.time()-tm, 3)
 ##
 ##tm = time.time()
 ##for i in range(10000000):
 ##	c = QtGui.QColor()
-##print 'b', round(time.time()-tm, 3)
+##prinxt 'b', round(time.time()-tm, 3)
 
 def _getRgbArgument(*args):
 	if len(args)==1:

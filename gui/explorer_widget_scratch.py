@@ -1,8 +1,14 @@
 import qshot.config as CONFIG
 import qshot.projectpaths
 
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+DEBUG = register_logger(_LOGNAME).debug
+
 if 1:
-	def set_shitfucker(self, entity_type, what, data, **kwargs):
+	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
+		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
+		DEBUG (str([entity_type, what]))
 		if entity_type=='Asset':
 			if what in ('',None,'root'):
 				what = self.toolbar.buttonGroup.checkedAction()
@@ -11,12 +17,12 @@ if 1:
 				else:
 					what = 'asset'
 			dev = self.toolbar.dev_checkBox.isChecked()
-			print 'FOKK', what
 			if what=='assetdir':
 				what = 'asset'
 
 		if data:
-			# CLEAN UP THIS: toolbar cant know what data is loaded, but needs to call set_shitfucker
+			# CLEAN UP THIS: toolbar cant know what data is loaded,
+			# but needs to call set_shitfucker
 			self.entities = data
 		else:
 			data = self.entities
@@ -38,9 +44,9 @@ if 1:
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
-			set_thing = set_asset(self, what, dev, data)
+			set_thing = set_asset(self, what, dev, data, step=step)
 		elif entity_type=='Shot':
-			set_thing = set_shot(self, what, data, **kwargs)
+			set_thing = set_shot(self, what, data, step=step, **kwargs)
 
 		if set_thing:
 			self.treewidget.show()
@@ -61,18 +67,24 @@ if 1:
 		return (False, True)[set_dir]
 
 
-	def set_asset(self, what, dev, data):
+	def set_asset(self, what, dev, data, step=''):
 		d = data[0]
-		if d['project']['code']!='knutsen':
+		if d['project']['code'] not in ('rulletrappen', 'knutsen'):
 			return self.chdir(d['path_root'])
-		root = '%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
+		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
 
 		dev = ['','/dev'][dev]
 
-		if d['project']['code']!='knutsen' or what in ('asset', 'design','outpuit'):
+		if what in ('design','output'):
 			dev = ''
 
 		if what in ('asset','root'):
+			if step:
+				if step in ('fur','hair','cloth','sim','shading'):
+					step = 'look'
+				if step=='proxy':
+					step = 'model'
+				return self.chdir(root+'/'+step+dev)
 			return self.chdir(root)
 		else:
 			return self.chdir(root+'/'+what+dev)
@@ -86,7 +98,7 @@ if 1:
 ##			return
 ##
 ##		if CONFIG.debug['reload_projectpaths']:
-##			print 'reload(qshot.gui.explorer_widget_scratch)'
+##			prinxt 'reload(qshot.gui.explorer_widget_scratch)'
 ##			reload(qshot.projectpaths)
 ##
 ##		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
@@ -95,7 +107,17 @@ if 1:
 
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
-	             projectpaths=None, change_shot=True, step=''):
+	             projectpaths=None, change_shot=True, step='', called_from=''):
+		len_data = len(data)
+		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
+		debug_message = (
+		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
+		    "         shotname='{shotname}', change_shot={change_shot}, step='{step}', called_from='{called_from}')\n").format(**locals())
+		debug_message += "self.what/projectname/seqname/shotname = '{what}'/'{projectname}'/'{seqname}'/'{shotname}'".format(**self.__dict__)
+
+		#if projectname=='
+		del(len_data)
+		self.load_debug_tab(debug_message)
 
 		import time
 		TM = tm = time.time()
@@ -110,10 +132,19 @@ if 1:
 		self.projectname = projectname or self.projectname
 		self.seqname     = seqname     or self.seqname
 		self.shotname    = shotname    or self.shotname
+
+		if step:# and not self.what:
+			if step in ('layout','block','anim','vfx','light'):
+				self.what = 'animdir'
+			elif step == 'comp':
+				self.what = 'compdir'
+			else:
+				self.what = 'shotdir'
+		#if step in ('layout', 'block', 'anim'):
+		#		what = 'animdir'
+
 		wwhat = what
-		if self.toolbar.SUBTAB_ARGS['page_type']=='Task':
-			what = 'animdir'
-		elif change_shot:
+		if change_shot:
 			if not shotname:
 				if seqname:
 					# too much trouble for now: maintain anim as selection when selecting new seq
@@ -235,12 +266,8 @@ if 1:
 
 
 def set_button_visibility(self, entity_type, what):
-	if entity_type=='Shot' and self.SUBTAB_ARGS['page_type']=='Task':
-		for k, thing in self.buttons.items():
-			thing.setVisible(False)
-	else:
-		for k, thing in self.buttons.items():
-			thing.setVisible(thing.entity_type==entity_type)
+	for k, thing in self.buttons.items():
+		thing.setVisible(thing.entity_type==entity_type)
 
 	if entity_type == 'Asset':
 		self.dev_checkBox.setEnabled(True)
@@ -255,17 +282,6 @@ def set_button_visibility(self, entity_type, what):
 
 	select = self.selected_buttons[entity_type]
 	setCheckState(self, self.buttons2[entity_type][select], True)
-
-##	checked_button = self.buttons2[entity_type][select]
-##	checked_button
-##
-##
-##	#button_checked = any([x.isChecked() for x in self.buttons2[entity_type].values()])
-##	#if not checked_button.isChecked():
-##
-##
-##
-##	print entity_type, self.dev_checkBox, self.dev_checkBox.isVisible()
 
 
 def setCheckState(self, checked_button, True):

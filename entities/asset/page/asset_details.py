@@ -2,10 +2,12 @@ import os
 from qshot.gui.pages.details import *
 from qshot.lib.qpath import Path
 from qshot.qt.widgets.lineEdit import makeDroppable
+import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.details as JALLABALLA
+import qshot.config as CONFIG
+TIP = CONFIG._set_tooltip
 import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
 
-import qshot.entities.project.page.project_details_scratch as project_details_scratch
 _LOGNAME = 'qshot.entities.project.page.project_details'
 
 # ------------------------------------------------------------------------------
@@ -15,9 +17,69 @@ class Details(JALLABALLA.Details):
 	page_type = 'Asset'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent, projectname):
+	def __init__(self, parent, projectname, sidebar=True, **swallow):
 		self.__debug('')
-		super(Details, self).__init__(parent, asset_details_ui)
+		self.projectname = projectname
+		self.temp_html_file = ''
+		self.current_quicktime = ''
+		self.__CURRENT_ENTITY = None
+
+		if sidebar:
+			import qshot.entities.asset.page.ui.asset_details_ui as asset_details_ui
+		else:
+			import qshot.entities.asset.page.ui.asset_details_tab_ui as asset_details_ui
+
+		super(Details, self).__init__(parent, asset_details_ui, sidebar)
+		TIP(self, 'AssetDetails 30312')
+
+	def setupGui(self, ui):
+		self.gui = super(Details, self).setupGui(ui)
+
+		if not self.sidebar:
+			self.task_box = taskfilters.TaskFilters(self, self.page_type, None, self.projectname,
+		                                        useBoringCombo=True)
+			self.gui.verticalLayout_2.addWidget(self.task_box)
+		return self.gui
+
+
+	def set_values(self, rows):
+		if not rows:
+			self.clear()
+			return
+		if not self.sidebar:
+			rows = [rows[0]]
+			if rows[0]['id']==self.__CURRENT_ENTITY:
+				return
+			self.__CURRENT_ENTITY = rows[0]['id']
+
+		self.hide()
+		super(Details, self).set_values(rows)
+
+		import qshot.entities.asset.page.scratch as scratch
+		reload(scratch)
+		scratch.set_values(self, rows)
+		self.show()
+##		if not self.sidebar:
+##			rows = [rows[0]]
+##		super(Details, self).set_values(rows)
+##
+##		if not self.sidebar:
+##			if rows[0]['thumbnail'] and rows[0]['thumbnail']['movie']:
+##				movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
+####				if not self.tempfile:
+####					self.tempfile = Path(tempfile.gettempdir(),
+####					                     '/qshot_%s_%s.htm' % (self.projectname, self.page_type))
+##				self.gui.webView.setHtml("""
+##				    <body bgcolor="#494949" padding:0;border:0" padding=0 border=0>
+##				    <embed src="file:///%s"
+##				           width="600" height="386"
+##				           scale=tofit
+##				           controller=true
+##				           loop=true
+##				           autoplay=true></embed>
+##				    </body></html>""")
+##				#self.gui.webView.setUrl(QtCore.QUrl(html.url))
+
 
 ##		for k in ('root', 'ref'):
 ##			lineEdit     = getattr(self.gui, 'f_path_'+k)
@@ -27,9 +89,9 @@ class Details(JALLABALLA.Details):
 ##				raise ValueError('f_path_'+k)
 ##			makeDroppable(lineEdit)
 ##
-##			openButton.clicked.connect(
+##			openButton.clicked[bool].connect(
 ##			    lambda x, w=lineEdit, kk=k: self.cmd_startfile(w, parent=(kk=='movie')))
-##			selectButton.clicked.connect(
+##			selectButton.clicked[bool].connect(
 ##			    lambda x, w=lineEdit: self.cmd_select_folder(w))
 
 ##		self.gui.b_select_root.hide()
@@ -62,7 +124,8 @@ class Details(JALLABALLA.Details):
 			directory = QtGui.QFileDialog.getExistingDirectory()
 		else:
 			fd = QtGui.QFileDialog(None, 'Select Folder', "")
-			#my computer - '::{20D04FE0-3AEA-1069-A2D8-08002B30309D}'
+			#if defaulting to windows My Computer:
+			# '::{20D04FE0-3AEA-1069-A2D8-08002B30309D}'
 			fd.setFileMode(QtGui.QFileDialog.DirectoryOnly)
 			#fd.setOption(QtGui.QFileDialog.DontUseNativeDialog, False)
 			if fd.exec_() == 1:
@@ -110,7 +173,7 @@ def demo():
 				text.setHtml('<pre>%s</pre>'%pprint.pformat(x))
 
 			#gui.button_save.clicked.disconnect(gui.save)
-			gui.button_save.clicked.connect(on_save)
+			gui.button_save.clicked[bool].connect(on_save)
 
 
 	Demo.launch(dark=True)

@@ -384,7 +384,7 @@ def extract_frameranges(files, start=None, end=None):
 	  'overshoot_frames': [3, 4]}
 
 	'''
-	# print '\n'.join(['%s %s' % (f.splitnum()[1], f) for f in self.files])
+	# prinxt '\n'.join(['%s %s' % (f.splitnum()[1], f) for f in self.files])
 	# framenums = map(int, [f, f.splitnum()[1] for f in self.files])
 	#files = files[:]
 	framenums = []
@@ -560,11 +560,11 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 
 	return code
 
-##print get_code_from_filepath('pelle2', 'render', 'q002.0_s004.0',
+##prinxt get_code_from_filepath('pelle2', 'render', 'q002.0_s004.0',
 ##                             'N:/render/2012-05-14/q002.0_s004.0-beauty.1707.png')
-##print get_code_from_filepath('', '', '',
+##prinxt get_code_from_filepath('', '', '',
 ##            'N:/solan/dailies/2013-02-12/fx/snow_turbulence_v004_dof-beauty.0692.png')
-##print get_code_from_filepath('', '', '',
+##prinxt get_code_from_filepath('', '', '',
 ##            'J:/N/ftp/solan/dailies/2013-02-22/preview/slede_snow_comptest_v1.0043.png')
 ##get_code_from_filepath
 
@@ -643,9 +643,9 @@ if __name__=='__main__':
 ##	import doctest
 ##	try:
 ##		doctest.testmod(verbose=False, raise_on_error=True)
-##		print 'doctests passed'
+##		prinxt 'doctests passed'
 ##	except:
-##		print 'doctests failed'
+##		prinxt 'doctests failed'
 
 
 
@@ -683,7 +683,7 @@ if __name__=='__main__':
 ####tm = time.time()
 ####for i in range(100000):
 ####	Path('dkkd/kddk')
-####print round(time.time()-tm, 3)
+####prinxt round(time.time()-tm, 3)
 ####
 ####
 ######	with Path().tempdir() as tempdir:

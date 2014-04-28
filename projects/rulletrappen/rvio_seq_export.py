@@ -9,7 +9,7 @@ class ExportGui(QtGui.QMainWindow):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 
-		self.gui.pushButton.clicked.connect(self.run)
+		self.gui.pushButton.clicked[bool].connect(self.run)
 
 	def run(self):
 		items = [it.text() for it in self.gui.listWidget.selectedItems()]

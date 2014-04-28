@@ -83,15 +83,15 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 
 
 
-class VersionCell(qshot.qgrid.data.Cell):
+class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCell').debug
+	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
 	def __init__(self, *args, **kwargs):
 		if LOGGING:
 			self.__debug('')
-		super(VersionCell, self).__init__(*args, **kwargs)
+		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
 		VERSION = self._rowSourceData['version_latest']
@@ -119,8 +119,8 @@ class VersionCell(qshot.qgrid.data.Cell):
 
 	def get_version_summary(self):
 		all_versions = self._rowSourceData['versions']
-		#print 'reload summary'
-		#reload(summary)
+		#prinxt 'reload summary'
+		reload(summary)
 		text = summary.get_version_summary(self.value, all_versions)
 		if LOGGING:
 			self.__debug('Summary length: %i' % len(text))
@@ -134,18 +134,21 @@ class VersionCell(qshot.qgrid.data.Cell):
 
 
 	def get_tooltip(self):
-		self.__debug('')
-		try:
-			pth = Path(self.value['path_full'])
-			parentdir = pth.parent
-			filename = pth.name
-			summary = self.value_display
-			return '{parentdir}<br>{filename}<br>{summary}'\
-		           .format(parentdir=pth.parent,
-		                   filename=pth.name,
-		                   summary=self.value_display)
-		except Exception as err:
-			return 'tooltip error:' + str(err)
+		reload(summary)
+		#import qshot.qgrid.delegates_scratch as delegates_scratch
+		return summary.get_tooltip(self.value)
+##		self.__debug('')
+##		try:
+##			pth = Path(self.value['path_full'])
+##			parentdir = pth.parent
+##			filename = pth.name
+##			summary = self.value_display
+##			return '{parentdir}<br>{filename}<br>{summary}'\
+##		           .format(parentdir=pth.parent,
+##		                   filename=pth.name,
+##		                   summary=self.value_display)
+##		except Exception as err:
+##			return 'tooltip error:' + str(err)
 
 
 	def inject(self, value):
@@ -161,7 +164,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCell').debug
+	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
 	def __init__(self, *args, **kwargs):
 		if LOGGING:
 			self.__debug('')
@@ -277,6 +280,6 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
 		                                          data, self._icons[step] )
 
-VersionColumn._defaults['cellClass'] = VersionCell
+VersionColumn._defaults['cellClass'] = VersionSummaryCell
 VersionErrorsColumn._defaults['cellClass'] = VersionErrorsCell
 VersionCountColumn._defaults['cellClass'] = VersionCountCell

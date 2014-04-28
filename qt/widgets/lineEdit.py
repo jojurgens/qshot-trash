@@ -79,7 +79,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 				            max(msz.height(), self.clearButton.sizeHint().height() + frameWidth * 2 + 0))
 
 		#if initSlots:
-		self.clearButton.clicked.connect(self.reset)
+		self.clearButton.clicked[bool].connect(self.reset)
 
 		return self.clearButton
 ##			(self.clearButton, QtCore.SIGNAL("clicked()"),
@@ -91,10 +91,17 @@ class ClearableLineEdit(QtGui.QLineEdit):
 
 
 
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			self.clear()
+		return super(ClearableLineEdit, self).keyPressEvent(event)
+
 	def event(self, event):
 		# The Tab and Shift+Tab keys are only passed to the widget if they are
 		# not used by the focus-change mechanisms.
+		print event.type()
 		if event.type() == QtCore.QEvent.KeyPress:
+			print  event.key() == Qt.Key_Escape, event.key()
 			if event.key() in (Qt.Key_Return, Qt.Key_Enter):
 				self.pressedEnter.emit(self.text())
 				self.clearFocus()
@@ -110,7 +117,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 ##				if self.text() != self._textChangedCallbackoHacko:
 ##					self._textChangedCallbacko()
 ##					self._textChangedCallbackoHacko = self.text()
-##				print 'self._textChangedCallbackoHacko', self.text(), self._textChangedCallbackoHacko
+##				prinxt 'self._textChangedCallbackoHacko', self.text(), self._textChangedCallbackoHacko
 
 		return super(ClearableLineEdit, self).event(event)
 

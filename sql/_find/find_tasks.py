@@ -111,7 +111,7 @@ def cleanup_task_filters(task_filters):
 def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 	_LOG.debug(h.unicode_hack(task_filters))
 ##	import qshot.sql._find.find_tasks as f
-##	#print 'reload qshot.sql._find.find_tasks'
+##	#prinxt 'reload qshot.sql._find.find_tasks'
 ##	#reload(f)
 ##	#return f.find_shots_by_task(*args, **kwargs)
 ##	def find_shots_by_task(project, task_filters, shot_query=None, return_query=False):
@@ -163,19 +163,19 @@ def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 	#	raise Exception, 'KUKEN'
 
 	#task_query = ff.fancy_find(m.Task, task_filters)
-	#print '*'*80
-	#print 'ff.fancy_find: ', sqh.print_query(task_query)
+	#prinxt '*'*80
+	#prinxt 'ff.fancy_find: ', sqh.print_query(task_query)
 
 ##	for fil in task_filters:
 ##		task_query = find_tasks('Shot', project, [fil], return_query=True)
 	#shot_query = shot_query.join(task_query.subquery())
-	#print '='*80
-	#print 'ff.fancy_find2: ', sqh.print_query(shot_query)
+	#prinxt '='*80
+	#prinxt 'ff.fancy_find2: ', sqh.print_query(shot_query)
 
 	#if return_query:
 	#	return task_query
 	#result = task_query.all()
-	#print 'find_shots_by_task', time.time()-tm
+	#prinxt 'find_shots_by_task', time.time()-tm
 	return shot_query
 
 def find_shots_by_task(project, task_filters, query=None, return_query=False):
@@ -199,17 +199,17 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 		query = m.Shot.query()
 		
 	task_query = ff.fancy_find(m.Task, task_filters)
-#	print 'ff.fancy_find: ', sqh.print_query(task_query)
+#	prinxt 'ff.fancy_find: ', sqh.print_query(task_query)
 
 ##	for fil in task_filters:
 ##		task_query = find_tasks('Shot', project, [fil], return_query=True)
 	query = query.join(task_query.subquery())
-#	print 'ff.fancy_find2: ', sqh.print_query(query)
+#	prinxt 'ff.fancy_find2: ', sqh.print_query(query)
 
 ##	if return_query:
 ##		return task_query
 ##	result = task_query.all()
-##	print 'find_shots_by_task', time.time()-tm
+##	prinxt 'find_shots_by_task', time.time()-tm
 ##	return result
 
 
@@ -246,7 +246,7 @@ def find_shots_by_task(project, task_filters, query=None, return_query=False):
 def dilldall(attrs):
 	_LOG.debug(h.unicode_hack(attrs))
 	KLAUS_KNEGG = None
-	#print '   b', condition
+	#prinxt '   b', condition
 	for	field, fucktwad, value in attrs:
 		#for clause in condition['conditions']:
 		if field=='status':
@@ -303,20 +303,20 @@ def do_condition(E, condition):
 		print text
 		#thing.TEXT = text
 		return thing
-		#print text
+		#prinxt text
 ##		thing.TEXT =  text
 ##		thing.CONDITION = condition
 ##		else:
 ##			or_thing = or_(yet_anothers)
 ##			text = sqh.format_query(E._query_include_retired().filter(*or_thing)).split('WHERE')[1].replace('\n',' ').replace('\t',' ')
-##			print 'a3', text
+##			prinxt 'a3', text
 ##			if final_query:
 ##				return or_thing
 ##			return {'text':text, 'condition': condition, 'clause': or_thing}
 
 	else:
 		KLAUS_KNEGG = None
-		#print '   b', condition
+		#prinxt '   b', condition
 		field, fucktwad, value = condition
 		field = getattr(E, field)
 		#for clause in condition['conditions']:

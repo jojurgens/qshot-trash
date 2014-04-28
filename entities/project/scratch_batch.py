@@ -41,7 +41,7 @@ def add_thumbnails_asset(projectname, thumbdir):
 		if '.jpg' in f.lower():
 			name = f.stem
 			if name in assets:
-				#print name, assets[name], f
+				#prinxt name, assets[name], f
 				#scratch.save_thumbnail(None, 'Asset', assets[name].id, f, fit='square')
 				pass
 			else:
@@ -117,7 +117,7 @@ def add_thumbnails_pelle2():
 			thumbdir, thumbfile, sizes = thumbnail2.thumbnail_path('Shot', id=s['id'], sizes=sizes)
 			thumbfile = thumbfile.replace('thumbnail', '%s')
 
-			#print 'COPY', (sourcefile%siz), '>', thumbdir+thumbfile % (STEP, siz)
+			#prinxt 'COPY', (sourcefile%siz), '>', thumbdir+thumbfile % (STEP, siz)
 
 			for siz in sizes:
 				if Path(thumbdir+thumbfile % (STEP, siz)).exists():
@@ -131,7 +131,7 @@ def add_thumbnails_pelle2():
 
 		size_str = ','.join(map(str,sizes))
 		step_str = ','.join(steps)
-		#print ('%s%s|%s|%s' %  (thumbdir, thumbfile, size_str, step_str)).replace('//','/')
+		#prinxt ('%s%s|%s|%s' %  (thumbdir, thumbfile, size_str, step_str)).replace('//','/')
 
 		#s.path_thumbnail = ('%s%s|%s|%s' %  (thumbdir, thumbfile, size_str, step_str)).replace('//','/')
 
@@ -143,10 +143,10 @@ def add_thumbnails_pelle2():
 ##		if '.jpg' in f.lower():
 ##			name = f.stem.replace('_comp','')
 ##			if name in shots:
-##				#print name, assets[name], f
+##				#prinxt name, assets[name], f
 ##				save_thumbnail(None, 'Shot', shots[name].id, f, fit='width')
 ##			else:
-##				print 'ORPHAN', name
+##				prinxt 'ORPHAN', name
 
 PROJECTS = {
     'pelle': {'type':'Project','id':744},
@@ -313,17 +313,17 @@ if __name__=='__main__':
 ##	for f in Path(r'N:\pelle2\asset\thumbnails\pelle1_cropped').walk():
 ##		if '.png' in f:
 ##			name = f.stem.split('_preview')[0]
-##			#print name, f
+##			#prinxt name, f
 ##			if name in assets:
-##				print name, assets[name], f
+##				prinxt name, assets[name], f
 ##				save_thumbnail(None, 'Asset', assets[name].id, f, fit='square')
 ##
 ##			else:
-##				print 'ORPHAN', name
+##				prinxt 'ORPHAN', name
 
 ##	ASSETS = {}
 ##	from qshot.lib.qpath import Path
-##	print 'Type\tAsset Name\tPath ref\tPath Root'
+##	prinxt 'Type\tAsset Name\tPath ref\tPath Root'
 ##	for f in Path('N:/pelle2/asset').walk():
 ##		if 'assetdev' in f.lower():# and '.ma' in f:
 ##			continue
@@ -331,11 +331,11 @@ if __name__=='__main__':
 ##			if f.stem.endswith('_cache') or f.stem.endswith('_model') or 'animatic' in f.stem:
 ##				continue
 ##			x = f.parent.split('/')
-##			print '%s\t%s\t%s\t%s' % (x[-2], x[-1], f, f.parent)
+##			prinxt '%s\t%s\t%s\t%s' % (x[-2], x[-1], f, f.parent)
 
 ##	ASSETS = {}
 ##	from qshot.lib.qpath import Path
-##	print 'Type\tSubType\tAsset Name\tPath ref\tPath Root'
+##	prinxt 'Type\tSubType\tAsset Name\tPath ref\tPath Root'
 ##	for f in Path('N:/pelle2/asset').walk():
 ##		if 'assetdev' in f.lower():# and '.ma' in f:
 ##			continue
@@ -343,6 +343,6 @@ if __name__=='__main__':
 ##			if f.stem.endswith('_cache') or f.stem.endswith('_model') or 'animatic' in f.stem:
 ##				continue
 ##			x = f.parent.split('/')
-##			print '%s\t%s\t%s\t%s\t%s' % (x[-3], x[-2], x[-1], f, f.parent)
+##			prinxt '%s\t%s\t%s\t%s\t%s' % (x[-3], x[-2], x[-1], f, f.parent)
 
 """

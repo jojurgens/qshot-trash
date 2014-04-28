@@ -1,6 +1,7 @@
-import time
+import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
+from qshot.config2 import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
@@ -9,7 +10,7 @@ class StatefulWidget(object):
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
-		#print('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
+		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
 		if not hasattr(self, 'config_page'):
 			# already setting this on subclasses. refactor schmaxctor
@@ -38,7 +39,7 @@ class StatefulWidget(object):
 ##		settings = QtCore.QSettings(*qshot.__id__)
 ##		settings = settings.value('widgets')/'+self._WIDGETNAMEX)
 ##		read = dict((k, settings.value(k)) for k in settings.allKeys())
-##		#print 'READ', time.time()-tm
+##		#prinxt 'READ', time.time()-tm
 ##		return read#[self._WIDGETNAMEX]
 
 
@@ -54,6 +55,9 @@ class StatefulWidget(object):
 
 	def _settings_apply(self):
 		self.__debug('')
+		if 'rv' in sys.executable.lower():
+			self.__debug('RV - cancel')
+			return True
 		try:
 			settings = QtCore.QSettings(*qshot.__id__).value('widgets').get(self._WIDGETNAMEX)
 			if not settings:
@@ -108,7 +112,7 @@ class StatefulSplitter(QtGui.QSplitter , StatefulWidget):
 ##					state_horizontal = QtCore.QByteArray('\x00\x00\x00\xff\x00\x00\x00\x00\x00\x00\x00\x02\x00\x00\x00\xe6\x00\x00\x01\x14\x01\x00\x00\x00\x06\x01\x00\x00\x00\x02')
 ##					self.restoreState(state_horizontal)
 ##				except:
-##					print 'StatefulSplitter: collapse failed'
+##					prinxt 'StatefulSplitter: collapse failed'
 
 
 
@@ -144,6 +148,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
+		self.setDocumentMode(look['documentMode'])
 
 	def _settings_apply(self):
 		settings = StatefulWidget._settings_apply(self)

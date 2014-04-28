@@ -171,7 +171,7 @@ class ExportMovies(object):
 ##			while 1:
 ##				stdout = process.stdout.readline().strip()
 ##				if stdout:
-##					print stdout
+##					prinxt stdout
 ##					if '(100% done)' in stdout:
 ##						continue
 
@@ -395,7 +395,7 @@ multi submit pelle reeel things
 ##		end = start + increment - 1
 ##		if end > range_end:
 ##			end = range_end
-##		print start, end
+##		prinxt start, end
 ##		start  = start  + increment
 ##		offset = offset + increment
 if __name__=='__main__':

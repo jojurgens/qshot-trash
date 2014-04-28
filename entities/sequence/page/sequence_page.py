@@ -1,10 +1,19 @@
-from qshot.gui.pages.entity_page import EntityPage
-import qshot.gui.pages.page_mixins
+import qshot.entities.shot.page.shot_page as shot_page
 
-class Page(qshot.gui.pages.entity_page.EntityPage,
-           qshot.gui.pages.page_mixins.PlaybackMixin):
+class Page(shot_page.Page):
 	page_type = 'Sequence'
-	_config_page_specific = {
-	    'auto_load': True,
-	    'has_subtabs': True
+
+	_config_overrides = {
+	    'config': {
+	        'auto_load': True,
+	        'has_sidebar': False,
+	        'has_subtabs': False,
+	        'main_area_tabs': True,
+	    },
+	    'gridConfig': {
+	        'thumbnailRatio': 1.77777777
+	    }
 	}
+
+	def _auto0000_lo00000ad(self):
+		self.load(_caller='_auto_load')

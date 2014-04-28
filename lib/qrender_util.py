@@ -106,7 +106,7 @@ def splitrange(value):
 def refresh(*modules):
 	'''Reloads ``modules`` and calls the ``refresh`` function on each one.'''
 	for md in modules:
-		# Print if set in global config
+		# prinxt if set in global config
 		import __main__
 		if __main__.__dict__.get('STARTUP', {}).get('print_reloads'):
 			print 'reload', md
@@ -117,7 +117,7 @@ def refresh(*modules):
 			md.refresh()
 		except:
 			pass
-			#print 'No refresh function in', str(md).split("'")[1].split("'")[0]
+			#prinxt 'No refresh function in', str(md).split("'")[1].split("'")[0]
 
 
 def extract_sys_argv(lst, dct):

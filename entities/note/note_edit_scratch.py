@@ -14,14 +14,20 @@ Note, Reply = m.Note, m.Reply
 
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_columns import _ICONS
+import qshot.config_tasks as config_tasks
+
+import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.note_widgets_scratch as widget_scratch
+
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
 WARN = _logger.warn
+
 STYLESHEET_BORDER = 1
-SET_STATUS = False
+SET_STATUS = 'jj' in __file__
 SHOW_RECIPIENTS = False
 
 
@@ -41,8 +47,8 @@ def DATA_save_dropped_attachment(self, path):
 			attachment = eval(attachment)
 
 	for i, attach in enumerate(attachment):
-		if Path(attach[0]['thumbnail_source_origin']).exists():
-			if Path(path).same(attach[0]['thumbnail_source_origin']):
+		if Path(attach[0]['thumbnail_origin']).exists():
+			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 				#self.setCursor(Qt.ArrowCursor)
 				#return
@@ -68,13 +74,13 @@ def save_thumbnail(note_id, self, path):
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
 	source_copy = thumbnail.copy_source_image('Note', note_id,
-	                                          thumb['thumbnail_source_origin'])
-	thumb['thumbnail_source_path'] = str(source_copy).replace('//','/')
+	                                          thumb['thumbnail_origin'])
+	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
 
 	# hacky rename thumbnail - fix in thumbnail function
 	#if 'thumbnail_path' in thumb:
 	thumbfile = Path(thumb['thumbnail_path'])
-	sourcename = Path(thumb['thumbnail_source_path']).stem
+	sourcename = Path(thumb['thumbnail_source']).stem
 	#else:
 	#	thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
 
@@ -176,15 +182,14 @@ def NOTEEDIT_load_note_in_form(self, note):
 		else:
 			self.gui.button_status.setIcon(QtGui.QIcon())
 
-	if icon_step:
-		self.gui.step_button.setIcon(icon_step.getQIcon())
-	else:
-		self.gui.step_button.setIcon(QtGui.QIcon())
-
-	# only todo notes have status for now
-	if SET_STATUS:
+		# only todo notes have status for now
 		self.gui.button_status.setVisible(note['type'] == 'todo')
 
+##	if icon_step:
+##		self.gui.step_button.setIcon(icon_step.getQIcon())
+##	else:
+##		self.gui.step_button.setIcon(QtGui.QIcon())
+	widget_scratch.STEP_MENU_refresh(self, note)
 
 	if note.get('replies'):
 		self.load_replies(note['replies'])
@@ -201,6 +206,9 @@ def NOTEEDIT_load_note_in_form(self, note):
 	self.NOTEEDIT_set_mode('view', True)
 
 	NOTEEDIT_load_images(note, self)
+	#self._setup_user_menu(note)
+
+
 
 def NOTEEDIT_load_images(note, self):
 	LOG('')
@@ -231,6 +239,7 @@ def set_create_note_mode(self, on_off):
 	gui = self.gui
 
 	self.creating_note = on_off
+	self.state = ('read','create_note')[on_off]
 	self.gui.f_subject.CREATING_NOTE_HACK = on_off
 	self.gui.f_content.CREATING_NOTE_HACK = on_off
 
@@ -248,12 +257,21 @@ def set_create_note_mode(self, on_off):
 		self.DADDY.button_close_note.setVisible(False)
 
 		document = self.gui.f_content.document()
-		document.contentsChanged.connect(lambda: TEXTEDIT_on_textedit_sizechange(gui.f_content))
+		document.contentsChanged.connect(lambda: widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content))
 
 		for pix in self.picture_boxes:
 			pix.hide()
 		shitty_height_hack(self)
 		hide_reply_visibility(self)
+
+		self._refresh_step_combo(self.linked_entity)
+		if self.linked_entity['entity_type']=='Task':
+			self.gui.step_combo.set_value(self.linked_entity['step'])
+			self.gui.step_combo.setDisabled(True)
+			self.gui.step_label.setDisabled(True)
+		else:
+			self.gui.step_combo.setDisabled(False)
+			self.gui.step_label.setDisabled(False)
 
 	else:
 		self.creating_something = ''
@@ -318,59 +336,65 @@ def NOTEEDIT_save_note(self,
 		# update existing note
 		note = Note.find_one(Note.id==self._note_values.get('id'))
 
+		if type != -1:
+			note.type = type
+		elif status != -1:
+			note.status = status
+		elif step != -1:
+			note.step = step
+		else:
+			note.subject = gui.f_subject.toPlainText()
+			note.content = gui.f_content.toPlainText()
+
 	else:
+
 		creating_new = True
 		if not creating_new:
 			creating_new # akk og ve
-		note = Note(code = 'whatever',
-		            author = qshot.LoggedInUser.name.capitalize())
-		Note.session.add(note)
+		subject = gui.f_subject.toPlainText()
+		content = gui.f_content.toPlainText()
 
-		if self.config_page['page_type']=='Task':
-			linked_entity = m.Task.find_one(m.Task.id==self.linked_entity['id'])
-			note.tasks.append(linked_entity)
+		if not subject and not content:
+			QtGui.QMessageBox.critical(self, "Nothing to save",
+			                           "Please enter some text", QtGui.QMessageBox.Ok)
+			return
 
-		elif self.config_page['page_type']=='Asset':
-			linked_entity = m.Asset.find_one(m.Asset.id==self.linked_entity['id'])
-			note.assets.append(linked_entity)
 
-		else:
-			self.linked_entity = None
-		#note.status = 'unread'
+		ARGS = {'subject': subject,
+		        'content': content,
+		        'author': qshot.LoggedInUser.name.capitalize(),
+		        #'linked_entity': self.linked_entity['id'],
+		        'auto_create_tasks': True,
+		        'commit': False}
 
-		note.project = linked_entity.project
-
-	if type != -1:
-		note.type = type
-	elif status != -1:
-		note.status = status
-	elif step != -1:
-		note.step = step
-	else:
-		note.subject = gui.f_subject.toPlainText()
-		note.content = gui.f_content.toPlainText()
-
-	if creating_new:
 		# Get status, type, step from gui combo/radioButtons
 		# These widgets are only visible when creating new notes
 		if gui.type_sticky.isChecked():
-			note.type = 'sticky'
+			ARGS['type'] = 'sticky'
 		elif gui.type_info.isChecked():
-			note.type = 'comment'
+			ARGS['type'] = 'comment'
 		else:
-			note.type = 'todo'
+			ARGS['type'] = 'todo'
+
+		# Set ARGS['assets/shots/tasks']
+		ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+##		if self.linked_entity['entity_type'] == 'Asset':
+##			ARGS['assets'] = [self.linked_entity]
+##		elif self.linked_entity['entity_type'] == 'Shot':
+##			ARGS['shots'] = [self.linked_entity]
+##		elif self.linked_entity['entity_type'] == 'Task':
+##			ARGS['tasks'] = [self.linked_entity]
 
 		step = gui.step_combo.get_value()
 		if step:
-			note.step = gui.step_combo.get_value()['code']
-		else:# note.step is not None:
-			note.step = None
+			ARGS['step'] = step['code']
 
-	# auto link note to tasks if necessary
-	link_to_task(self.config_page['page_type'], note)
+		import qshot.api.note as note_api
+		reload(note_api)#reload!
+		note = note_api.create(**ARGS)
 
-	# commit to database
-	Note.commit()
+	if not self.DEMO:
+		Note.commit()
 
 	# Usually we always load the saved note, but if user is leaving...
 ##	if inject:
@@ -386,68 +410,77 @@ def NOTEEDIT_save_note(self,
 ##	if not refresh:
 ##		return
 
-	# add the note that was created to those displayed
-	# Should use standardised inject method
-	current_notes = self.DADDY.GRID.ENTITY_LIST2
-	if creating_new:
-		# add new note to grid
-		if current_notes:
-			current_notes.append(note.extract())
+	NOTEEDIT_reload_grid_after_save(self, creating_new, note, step)
+	set_create_note_mode(self, False)
+
+
+def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
+		"""Add the note that was created to those displayed
+TODO: Should use standardised inject method"""
+		current_notes = self.DADDY.GRID.ENTITY_LIST2
+		if creating_new:
+			# add new note to grid
+			if current_notes:
+				current_notes.append(note.extract())
+			else:
+				current_notes = [note.extract()]
+			self._note_values = current_notes[-1]
 		else:
-			current_notes = [note.extract()]
-		self._note_values = current_notes[-1]
-	else:
-		for i, note_data in enumerate(current_notes):
-			if note_data['id'] == note.id:
-				current_notes[i] = note.extract()
-				self._note_values = current_notes[i]
+			for i, note_data in enumerate(current_notes):
+				if note_data['id'] == note.id:
+					current_notes[i] = note.extract()
+					self._note_values = current_notes[i]
 
-
-	self.DADDY.GRID.load(current_notes, select_row=False)
-	if not self.JUST_SHUT_THE_FUCK_UP:
-		self.DADDY.GRID.select_rows_by_id([note.id])
-
-	if creating_new and not note.step:
-		#if show_error_messages:
-		show_popup_message(self, 'Warning: Pipeline step (task) not set')
-		#if not self.JUST_SHUT_THE_FUCK_UP:
-		self.gui.step_button.setStyleSheet('border: 1px solid red')
-
-		# highlight new rows
-		rows = self.DADDY.GRID.view().getRows()
-		for row in self.DADDY.GRID.view().getRows():
-			if row.internalPointer().get('id')['value']==note.id:
-				self.DADDY.GRID.data().highlightRows([row])
-
-	if step not in (None, -1):
-		# hide step warning if it happens to be showing
-		if self.popup and self.popup.text()=='Warning: Pipeline step (task) not set':
-			self.popup.hide()
-			self.popup.deleteLater()
-			self.popup = None
-
-def link_to_task(linked_type, note):
-	if linked_type=='Task':
-		return
-	elif linked_type=='Shot':
-		linked_entitities = [x.id for x in note.shots]
-	elif linked_type=='Asset':
-		linked_entitities = [x.id for x in note.assets]
-
-
-	if not note.step and linked_type != 'Task':
-		note.tasks = []
-	else:
-		link_attr = getattr(m.Task, '%s_id'%linked_type.lower())
-		tasks = m.Task.find(m.Task.link_type==linked_type,
-	                        link_attr.in_(linked_entitities),
-	                        m.Task.step==note.step)
-		if not tasks:
-			print 'WARNING: No tasks exist for parent entity'
+		if self.is_note_page:
+			# reload notes in main grid
+			self.DADDY.GRID.reload()
 		else:
-			note.tasks = tasks
-	print note.tasks
-	return note.tasks
+			# reload notes sin Note Panel's grid
+			self.DADDY.GRID.load(current_notes, select_row=False)
+			if not self.JUST_SHUT_THE_FUCK_UP:
+				self.DADDY.GRID.select_rows_by_id([note.id])
+
+		if creating_new and not note.step:
+			#if show_error_messages:
+			show_popup_message(self, 'Warning: Pipeline step (task) not set')
+			#if not self.JUST_SHUT_THE_FUCK_UP:
+			self.gui.step_button.setStyleSheet('border: 1px solid red')
+
+			# highlight new rows
+			rows = self.DADDY.GRID.view().getRows()
+			for row in self.DADDY.GRID.view().getRows():
+				if row.internalPointer().get('id')['value']==note.id:
+					self.DADDY.GRID.data().highlightRows([row])
+
+		if step not in (None, -1):
+			# hide step warning if it happens to be showing
+			if self.popup and self.popup.text()=='Warning: Pipeline step (task) not set':
+				self.popup.hide()
+				self.popup.deleteLater()
+				self.popup = None
+
+##def link_to_task(linked_type, note):
+##	if linked_type=='Task':
+##		return
+##	elif linked_type=='Shot':
+##		linked_entitities = [x.id for x in note.shots]
+##	elif linked_type=='Asset':
+##		linked_entitities = [x.id for x in note.assets]
+##
+##
+##	if not note.step and linked_type != 'Task':
+##		note.tasks = []
+##	else:
+##		link_attr = getattr(m.Task, '%s_id'%linked_type.lower())
+##		tasks = m.Task.find(m.Task.link_type==linked_type,
+##	                        link_attr.in_(linked_entitities),
+##	                        m.Task.step==note.step)
+##		if not tasks:
+##			prinxt 'WARNING: No tasks exist for parent entity'
+##		else:
+##			note.tasks = tasks
+##	prinxt note.tasks
+##	return note.tasks
 
 
 
@@ -531,7 +564,7 @@ def NOTEEDIT_load_replies(self, replies):
 		gui.f_content.setPlainText(reply['content'])
 		gui.f_note_id.setText(str(reply['note_id']))
 		gui.f_id.setText(str(reply['id']))
-		TEXTEDIT_on_textedit_sizechange(gui.f_content)
+		widget_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
 
 
 def _add_replybox(self):
@@ -667,7 +700,6 @@ def hide_reply_visibility(self, on_off=False):
 
 def NOTEEDIT_clear(self, totally=True):
 	LOG('')
-	print 'CLEAR'
 	#if not self.JUST_SHUT_THE_FUCK_UP:
 	#	self.check_for_unsaved_changes()
 
@@ -697,158 +729,22 @@ def shitty_height_hack(self):
 	self.box.gui.frame_edit_note.setFixedHeight(
 	                                  textedit_height + image_heights + margin)
 
-
-def dropEvent(self, e):
-	LOG('')
-	print 'DROPEVENT',
-	mime = e.mimeData()
-	if mime.hasUrls():
-		urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
-		print 'DROPEVENT', map(unicode, urls)
-		for url in urls:
-			self.receivedDrop.emit(url)
-	elif mime.hasFormat('application/qgrid_dragdrop'):
-		import cPickle
-		sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
-		import pprint
-		print pprint.pformat(sourcedata)
-
-		e.ignore()
-	super(self.__class__, self).dropEvent(e)
-
-
-def THUMBNAIL_onClicked(self):
-	#if not self.imageViewer:
-	LOG('')
-	def dialog_closed():
-		self.imageViewer = None
-	if not self.imageViewer:
-		images, startAt = [], 0
-		for i, img in enumerate(self.THUMBNAILSSSS):
-			if img == self.THUMBNAIL:
-				startAt = i
-			images.append(img[-1]['thumbnail_source_path'])
-
-		import qshot.qt.imageviewer as imageviewer
-
-		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-		                                          closeOnEscapePressed=True)
-		self.imageViewer.show()
-		self.imageViewer.closed.connect(dialog_closed)
-	else:
-		# todo: set image in list
-		self.imageViewer.switchImage(self.THUMBNAIL[-1]['path'])
-
-
 def ASSETFILE_onClicked(self, parent, view, index):
 	#if not self.imageViewer:
 	LOG('')
-	curentselection = index.internalPointer().get('path')['value']
+	current_selection = index.internalPointer().get('path')['value']
+	if current_selection.lower().endswith('.pdf'):
+		os.startfile(current_selection)
+		return
 	images, startAt = [], 0
 	for i, row in enumerate(self.GRID.ENTITY_LIST2):
 		img = row['path']
-		if img==curentselection:
+		if img==current_selection:
 			startAt = i
 		images.append(img)
 
-	IMAGEVIEWER_do_load_shitbang(self, startAt, images)
+	widget_scratch.IMAGEVIEWER_do_load_shitbang(self, startAt, images)
 
-
-def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
-	LOG('')
-	def dialog_closed():
-		self.imageViewer = None
-	if not self.imageViewer:
-		import qshot.qt.imageviewer as imageviewer
-
-		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-		                                          closeOnEscapePressed=True)
-		self.imageViewer.show()
-		self.imageViewer.closed.connect(dialog_closed)
-	else:
-		# todo: set image in list
-		self.imageViewer.raise_()
-		self.imageViewer.show()
-		self.imageViewer.jumpTo(startAt)
-
-
-def THUMBNAIL_resizeThumbnail(self):
-	LOG('')
-	if not hasattr(self, 'PIXMAP'):
-		return
-	pixmap = self.PIXMAP
-	w, h = pixmap.width(), pixmap.height()
-	if (w,h) == (0,0):
-		print 'Image has no size'
-		return
-	aspect = w/h
-	frame_width = self.parent().width()
-	max_width = frame_width - 20
-	scale_factor = float(w) / float(max_width)
-	max_height = float(h) / scale_factor
-	max_width, max_height = map(int, (max_width, max_height))
-	#print max_width, max_height, '-', scale_factor
-	#if w < 300:
-	if max_width > 320:
-		max_width = 320
-	if max_height > 200:
-		max_height = 200
-	self.setFixedWidth(max_width)
-	self.setFixedHeight(max_height)
-	self.setIconSize(QtCore.QSize(max_width, max_height))
-	#print max_height, max_height, os.path.basename(self.THUMBNAIL[-1]['path'])
-
-
-def THUMBNAIL_mousePressEvent(self, event):
-	LOG('')
-	pos = event.pos()
-	x, y = pos.x(), pos.y()
-	rect = self.rect()
-	w,y = rect.width(), rect.y()
-##	print (pos.x(),  rect.width()-20, pos.x() >= rect.width()-20),\
-##	      (pos.y(), rect.height()-20,  pos.y() >= rect.height()-20)
-
-	if pos.x() >= rect.width()-20 and pos.y() <= rect.height()+20:
-		self.scribble()
-	else:
-		THUMBNAIL_onClicked(self)
-
-
-def THUMBNAIL_scribble(self):
-	LOG('')
-	import qshot.qt.scribble as scribble
-	#reload(scribble)
-	sourcefile = self.THUMBNAIL[-1]['thumbnail_source_path']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
-	self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
-	self.scribbleWindow.show()
-	self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
-
-
-_textedit_grow = 15
-def TEXTEDIT_on_textedit_sizechange(textedit):
-	LOG('')
-	doc_height = textedit.document().size().height()
-	grow = 18
-##		if doc_height==1:
-##			doc_height = 2
-##		elif doc_height < 4:
-##			grow = 17
-##		if doc_height > 10:
-##			grow = 14
-##		if doc_height > 30:
-##			grow = 13
-	if doc_height==1:
-		doc_height = 2
-	elif doc_height < 4:
-		grow = 20
-	if doc_height > 10:
-		grow = 15
-	if doc_height > 30:
-		grow = 14
-	new_height = doc_height * grow
-	#if self.heightMin <= docHeight <= self.heightMax:
-	#self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-	textedit.setFixedHeight(new_height + textedit.contentsMargins().top()*2)
 
 
 
@@ -860,9 +756,10 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	attachments = eval(note.attachment)
 	attachment = None
 	for attached in attachments: # hacky crap
-		if which[0]['thumbnail_source_path']==attached[0]['thumbnail_source_path']:
+		if which[0]['thumbnail_source']==attached[0]['thumbnail_source']:
 			attachment = attached
 	if not attachment:
+		self.setCursor(Qt.ArrowCursor)
 		raise Exception('dkslkdlsdlk')
 
 

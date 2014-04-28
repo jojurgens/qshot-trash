@@ -314,8 +314,8 @@ class MainWindow(QtGui.QMainWindow):
 			newHeight = height
 
 			widthChange = x - self.initialNigger[0]
-			#print 'is:',x, 'was:', self.startResize[0], 'change:', widthChange, 'full:',self._previousSize[0]
-			#print widthChange, self.initialNigger
+			#prinxt 'is:',x, 'was:', self.startResize[0], 'change:', widthChange, 'full:',self._previousSize[0]
+			#prinxt widthChange, self.initialNigger
 
 			if resizeWidth:
 				if x < self._previousSize[0]:
@@ -395,7 +395,7 @@ class Dialog(QtGui.QMainWindow):
 			self.layout = QtGui.QHBoxLayout(self)
 		else:
 			self.layout = QtGui.QVBoxLayout(self)
-
+		self.setLayout(self.layout)
 		self.textBox = QtGui.QTextBrowser()
 
 		self.textBox.setOpenLinks(False)
@@ -441,7 +441,7 @@ class Dialog(QtGui.QMainWindow):
 			self.show()
 
 	def linkClicked(self, url):
-		#print str(url.toString()) #PYSIDE
+		#prinxt str(url.toString()) #PYSIDE
 		print url
 
 	def addResource(self, url, pixmap):

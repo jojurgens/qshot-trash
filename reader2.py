@@ -39,8 +39,22 @@ def find_seqs(*args, **kwargs):
 ##	result = queryset.extract()
 ##	return result
 
+def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
+	# quick and ugly and hacky. used by Sequence>Rv
+	seq_ids = [e['id'] for e in sequences]
+	seqnames = [e['code'] for e in sequences]
 
-def _add_master_version_to_shot(shots, step):
+	shots = qshot.reader2.find_shots(
+	    project = sequences[0]['projectname'],
+	    step = 'anim',
+	    seqnames = [e['code'] for e in sequences],
+	    joinedload=['versions']
+	)
+	return shots
+
+
+
+def _add_master_version_to_shot(shots, step, inject=False):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
@@ -49,16 +63,21 @@ def _add_master_version_to_shot(shots, step):
 	                          m.Version.step==step,
 	                          m.Version.master==True)
 	print 'VERSION QUERY',round(time.time()-tm, 4)
+	versions = [v.extract() for v in versions]
+	versions = map(_add_version_data, versions)
+#	for v in version:
 	#versions = [v.extract() for v in versions]
 ##	if not versions:
 ##		for s in shots:
 ##			s['version_latest'] = None
 ##			s['versions'] = []
 ##	else:
-	versions_by_shot_id = dict((v['shot_id'],v.extract()) for v in versions)
+	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
 	for s in shots:
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
+		if inject:
+			s['version_latest'] = versions[s['id']]
 ##		version =  versions_by_shot_id.get(s['id'])
 ##		if not version:
 ##			s['version_latest'] = None
@@ -70,6 +89,7 @@ def _add_master_version_to_shot(shots, step):
 ##			s['versions'] = []
 	if FLUSH:
 		SESSION.close()
+
 	return versions
 
 
@@ -85,7 +105,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 
 	tm = time.time()
 	tasks = sqh.execute(
-	    ('SELECT id, step, status, usernames, shot_id, comment, _note_count FROM `Task` '
+	    ('SELECT id, code, projectname, step, status, usernames, shot_id, '
+	     'start_date, due_date, duration_str, _note_count FROM `Task` '
 	     'WHERE (retired != 1 OR retired IS NULL) '
 	     'AND shot_id IN (%s) ORDER BY code' % ','.join(map(str, ids))))
 	print 'TASK QUERY 2',round(time.time()-tm, 4), '-', len(tasks)
@@ -94,6 +115,9 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	for t in tasks:
 		if t['_note_count']:
 			t['note_count'] = eval(t['_note_count'])
+		else:
+			t['note_count'] = None
+
 		#del(t['_note_count'])
 		tasks_by_id.setdefault(t['shot_id'], [])
 		tasks_by_id[t['shot_id']].append(t)
@@ -106,7 +130,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 		SESSION.close()
 	return tasks
 
-def count_notes(task_ids):
+def count_notes(task_ids): # not in use
 	sqh.execute('''SELECT Note.id, Note.type, Note.closed
 	FROM Note
 	INNER JOIN x_note_task
@@ -114,64 +138,70 @@ def count_notes(task_ids):
 	WHERE x_note_task.Task_id IN (%s)
 		AND (Note.closed = 0 OR Note.closed IS NULL)''')
 
-def find_versions(project=None, sequences=None, linked=None, joinedload=-1, conditions=None, **kwargs):
-	import qshot.sql._find.find_shots as find_shots
-	from qshot.lib.qpath import pathstr
 
+def find_versions(project=None, sequences=None, linked=None, text_search='',
+                  joinedload=-1, conditions=None, step=''):
+	import qshot.api.version as version
+	reload(version)
+	versions = version.find(extract=True, **locals())
+##	import qshot.sql._find.find_shots as find_shots
+##	from qshot.lib.qpath import pathstr
+##
 	tm = time.time()
-	if FLUSH:
-		SESSION.flush()
-
-	sequences = sequences or kwargs.pop('seqnames', [])
-
-	query = find_shots.QuerySet('Version',
-	                            project = project,
-	                            conditions = conditions,
-	                            joinedload = joinedload)
-	query = query.query
-
-
-	if linked:
-		# This is just way too hacky and makes quries much slower, so we'll fix it
-		# soon enough. Get ALL matching shots when filtering by shot tasks
-		# versions by that
-		shots = find_shots.QuerySet('Shot',
-		                            project=project,
-		                            sequences=sequences,
-		                            linked=linked)
-		print '\nSHOT QUERY',round(time.time()-tm, 4)
-		shot_ids = [s.id for s in shots]
-
-		query = query.filter(m.Version.shot_id.in_(shot_ids))
-
-	elif sequences:
-		sequences = [q['id'] for q in sequences]
-		if len(sequences)==1:
-			query = query.filter(m.Version.sequence_id == sequences[0])
-		else:
-			query = query.filter(m.Version.sequence_id.in_(sequences))
-
-	if kwargs.get('step'):
-		# just add to query for now, gotta do proper way
-		if len(kwargs['step']) == 1:
-			query = query.filter(m.Version.step==kwargs['step'][0])
-		else:
-			query = query.filter(m.Version.step.in_(kwargs['step']))
-
-	#sqh.print_query(versions)
-	versions = [v.extract() for v in query.all()]
+##	if FLUSH:
+##		SESSION.flush()
+##
+##	sequences = sequences or kwargs.pop('seqnames', [])
+##
+##	query = find_shots.QuerySet('Version',
+##	                            project = project,
+##	                            conditions = conditions,
+##	                            text_search = text_search,
+##	                            joinedload = joinedload)
+##	query = query.query
+##
+##
+##	if linked:
+##		# This is just way too hacky and makes quries much slower, so we'll fix it
+##		# soon enough. Get ALL matching shots when filtering by shot tasks
+##		# versions by that
+##		shots = find_shots.QuerySet('Shot',
+##		                            project=project,
+##		                            sequences=sequences,
+##		                            linked=linked)
+##		prinxt '\nSHOT QUERY',round(time.time()-tm, 4)
+##		shot_ids = [s.id for s in shots]
+##
+##		query = query.filter(m.Version.shot_id.in_(shot_ids))
+##
+##	elif sequences:
+##		sequences = [q['id'] for q in sequences]
+##		if len(sequences)==1:
+##			query = query.filter(m.Version.sequence_id == sequences[0])
+##		else:
+##			query = query.filter(m.Version.sequence_id.in_(sequences))
+##
+##	if kwargs.get('step'):
+##		# just add to query for now, gotta do proper way
+##		if len(kwargs['step']) == 1:
+##			query = query.filter(m.Version.step==kwargs['step'][0])
+##		else:
+##			query = query.filter(m.Version.step.in_(kwargs['step']))
+##
+##	#sqh.print_query(versions)
+##	versions = [v.extract() for v in query.all()]
 	print 'VERSION QUERY',round(time.time()-tm, 4)
 	tm = time.time()
 
 	for v in versions:
 		_add_version_data(v)
-	print 'DO SHITBANG',round(time.time()-tm, 4),'\n'
+	print '_add_version_data',round(time.time()-tm, 4),'\n'
 
-	if FLUSH:
-		SESSION.close()
 	return versions
 
 def _add_version_data(v):
+	'''Add misc qShot specific display data. This makes no sense standalone, so
+	it is not part of the api'''
 	def table_row(k, v):
 		return ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
 		        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
@@ -187,7 +217,7 @@ def _add_version_data(v):
 	            #table_row('Equal Length',      ('no','yes')[v.equal_length]),
 	            #table_row('Overshoot',         ('no','yes')[v.overshoot is True])
 	    ]
-	v['summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
+	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
 	summary_dates = [
 	            table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
@@ -201,16 +231,17 @@ def _add_version_data(v):
 	            #table_row('Days',  v.days),
 	            table_row('Range', '%s days' % v['age_difference']),
 	            ]
-	v['summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
+	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 	return v
 
 
-def find_shots(conditions=None, project=None, sequences=None, linked=None, joinedload=-1, **kwargs):
+def find_shots(conditions=None, project=None, sequences=None, linked=None,
+               text_search='', joinedload=-1, **kwargs):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
 	import qshot.sql._find.find_shots as find_shots
-	if not joinedload:
+	if not joinedload or joinedload==-1:
 		joinedload = []
 ##	if joinedload is None:
 ##		joinedload = []
@@ -223,10 +254,11 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 	                            project = project,
 	                            sequences = sequences,
 	                            linked = linked,
+	                            text_search = text_search,
 	                            joinedload = joinedload)
 	shots = query.all()
 	print 'SHOT QUERY',round(time.time()-tm, 4), '-', joinedload
-	#print '\n\n', ('*'*80),'\n\n'
+	#prinxt '\n\n', ('*'*80),'\n\n'
 
 	tm = time.time()
 	entities = []
@@ -241,7 +273,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load'
 		})
-		data['audio_offset_frames'] = data['audio_offset']
+		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
 		if data['cut_duration'] in (None, ''):
 			data['seconds'] = ''
@@ -265,9 +297,12 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 ##		else:
 		entities.append(data)
 
+	if 'versions' in joinedload:
+		versions = _add_master_version_to_shot(entities, kwargs.get('step', 'anim'), inject=True)
 
-	#print '\n\n', ('*'*80),'\n\n'
-	#print 'SHOT EXTRACT',round(time.time()-tm, 4)
+
+	#prinxt '\n\n', ('*'*80),'\n\n'
+	#prinxt 'SHOT EXTRACT',round(time.time()-tm, 4)
 	projectname = project
 	if isinstance(project, dict):
 		projectname = project['code']
@@ -278,7 +313,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 ##		projectpaths = prp.ProjectPaths(projectname, projectdir='N:/'+projectname)
 ##		for shot in entities:
 ##			find_shots__get_audio(shot, projectpaths)
-##		#print 'SHOT AUDIO',round(time.time()-tm, 4)
+##		#prinxt 'SHOT AUDIO',round(time.time()-tm, 4)
 
 	if FLUSH:
 		SESSION.close()
@@ -324,7 +359,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 ##		#if setvalue:
 ##		shot.audio = audio_file
 ##		shot.audio_offset = shot['edit_in']
-##		#print shot['audio'], shot['audio_offset']
+##		#prinxt shot['audio'], shot['audio_offset']
 ##		for v in shot.versions:
 ##			v.audio = audio_file
 ##			v.audio_offset = shot['edit_in']
@@ -348,7 +383,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 ##if __name__=='__main__':
 ##	tm = time.time()
 ##	shots = find_shots(project='solan', sequences=['q012.0'])
-##	print time.time()-tm
+##	prinxt time.time()-tm
 ##
 ##	versions = find_versions(project = 'pelle2',
 ##	                         step = 'comp',
@@ -374,13 +409,13 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None, joine
 ##	for s in SHOTS:
 ##		audio = Path(r"N:\solan\editorial\sequences\%s\audio\%s_h06_t06.wav" % (s.seqname, s.code))
 ##		if not audio.exists():
-##			print 'missing', audio
+##			prinxt 'missing', audio
 ##			continue
 ##		#s.audio = audio
 ##		for v in s.versions:
 ##			v.audio = audio
 ##		m.Shot.commit()
-##		print s, audio
+##		prinxt s, audio
 
 if __name__=='__main__':
 	p2_shots = find_shots(project='pelle2',

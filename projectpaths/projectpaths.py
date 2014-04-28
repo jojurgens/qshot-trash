@@ -91,7 +91,7 @@ class ProjectPaths(sdict):
 
 ##
 ##		if CONFIG.debug['reload_projectpaths']:
-##			print 'reload qshot.projectpaths.projectpaths_template'
+##			prinxt 'reload qshot.projectpaths.projectpaths_template'
 ##			reload(tpl)
 ##			self.template = tpl.Template(shotdir=shotdir)
 ##		else:
@@ -108,10 +108,6 @@ class ProjectPaths(sdict):
 		else:
 			import qshot.projectpaths.projectpaths_template
 			return qshot.projectpaths.projectpaths_template
-
-
-
-
 
 
 	def __getitem__(self, key):
@@ -429,7 +425,7 @@ class ProjectPaths(sdict):
 
 ##		for k, p in paths.items():
 ##			if not k[-1].isdigit():
-##				print k.ljust(20), str(p.exists()).ljust(8), p
+##				prinxt k.ljust(20), str(p.exists()).ljust(8), p
 		return paths
 
 
@@ -654,54 +650,268 @@ def find_versions(shot, step, projectpaths=None, db_versions=None):
 
 	return version
 
-def projectdir(entity):
-	if entity['project_type'] in ('commercial', 'pitch', 'promotion'):
-		return Path('P:/', entity['client'], entity['code'])
+def projectdir(project=None, project_type='', projectname='', client=''):
+
+	if project:
+		if project['root_dir']:
+			return project['root_dir']
+		if not project['entity_type']=='Project':
+			raise ArithmeticError('entity must be Project')
+		project_type = project_type or entity['project_type']
+		projectname  = projectname  or entity['code']
+		client  = client or entity['prokect']['client']
+	else:
+		if not project_type or not projectname or not client:
+			raise ArithmeticError('Must pass entity or project_type, projectname and client')
+
+	if project_type in ('commercial', 'pitch', 'promotion'):
+		return Path('P:/', client, projectname)
 	else:
 		return Path('N:/', entity['code'])
+_get_projectdir = projectdir
+
+
+class AssetPath(Path):
+	"""
+	There are three ways of getting the path to an asset.
+
+	1. Provide an Asset database record as the argument. That is enough for
+	   ``AssetPath`` to figure out the path.
+	2. Provide the full path to the asset root folder. That is enough for AssetPath
+	   to figure out the path to all the step files and folders.
+	3. Provide the required project data (rootfolder, or client and project type
+	   and project name), and asset type and name.
+
+	For example: ::
+
+	    >>> from qshot.api.asset import find
+		>>> asset = find(project='rulletrappen', code='ivan')
+		>>> path = AssetPath(asset)
+		>>> path.model
+		AssetModelDir('N:/rulletrappen/asset/char/ivan/model')
+		>>> path.model.master
+		AssetModelFile('N:/rulletrappen/asset/char/ivan/model/dev/ivan_model.ma')
+
+	Or, by passing the project root folder, then the required asset data: ::
+
+		>>> path = AssetPath(project_rootdir='N:/rulletrappen', type='char', code='ivan')
+
+	Or just the asset root dir. AssetPath will assume tha the last folder's name
+	is the same as the asset's name: ::
+
+		>>> path = AssetPath(rootdir='N:/rulletrappen/asset/char/ivan)
+		>>> path.type
+		'char'
+		>>> path.code
+		'ivan'
+
+	Finally, we can also pass the required project data
+
+	   >>> path = AssetPath(projectname='rulletrappen', project_type='short_film',
+	                        type='char', code='ivan')
+	"""
+	def __new__(class_, **kwargs):
+		path, loc = class_._init(**kwargs)
+		return unicode.__new__(class_, unicode(path))
+
+	def __init__(self,
+	             rootdir = '',
+	             asset = None,
+	             project_rootdir='',
+	             projectname='',
+	             type='',
+	             subtype='',
+	             code='',
+	             step='',
+	             dev=False,
+	             projectdir='',
+	             project_type='',
+	             client='',
+	             DICT = None):
+		loc = locals().copy()
+		del(loc['self'])
+		path, loc = self._init(**loc)
+		self.__dict__ = loc
+		self.DICT = loc
+
+	@classmethod
+	def _init(class_, **kwargs):
+		data = {}
+		asset = kwargs.get('asset')
+		if asset:
+			kwargs['project'] = kwargs.get('projectname', asset['project'])
+			kwargs['type']    = kwargs.get('type', asset['type'])
+			kwargs['subtype'] = kwargs.get('subtype', asset['subtype'])
+			kwargs['code']    = kwargs.get('code', asset['code'])
+			kwargs['projectdir'] = kwargs.get('projectdir', _get_projectdir(asset['project']))
+		else:
+			kwargs['projectdir'] = kwargs.get('projectdir')\
+			    or _get_projectdir(project_type = kwargs.get('project_type'),
+			                       projectname = kwargs['projectname'],
+			                       client = kwargs['client'])
+
+		path = '{projectdir_}/asset/'
+
+		if kwargs.get('dev'):
+			if kwargs.get('step') in ('design','output'):
+				dev_dir = ''
+			else:
+				dev_dir = '/dev'
+		else:
+			dev_dir = ''
+
+		step = kwargs.get('step')
+		if step:
+			if step in ('fur','hair','cloth','sim','shading'):
+				step = 'look'
+			elif step=='proxy':
+				step = 'model'
+			elif step=='skin':
+				step = 'rig'
+			step = '/'+step
+		else:
+			step = ''
+
+		path = '{projectdir}/assets/{code}{step}{dev_dir}'\
+		    .format(projectdir = kwargs['projectdir'],
+		            code = kwargs['code'],
+		            step = step, dev_dir = dev_dir)
+
+		return path, kwargs
+
+	def __repr__(self):
+		return "%s(%s, code='%s', type='%s')" % (self.__class__.__name__, self,
+		                                         self.code, self.type)
+
+	def _get_data(self, step, dev=False):
+		kwargs = self.__dict__.copy()
+		kwargs.update({'step': 'design', 'dev': dev})
+		return kwargs
+
+	def design(self):
+		return AssetDesign(**self._get_data('design'))
+
+	def sculpt(self):
+		return AssetSculpt(**self._get_data('sculpt'))
+
+	def model(self):
+		return AssetModel(**self._get_data('model'))
+
+	def shapes(self):
+		return AssetShapes(**self._get_data('shapes'))
+
+	def texture(self):
+		return AssetTexture(**self._get_data('texture'))
+
+	def fur(self):
+		return AssetLook(**self._get_data('fur'))
+
+	def hair(self):
+		return AssetLook(**self._get_data('hair'))
+
+	def cloth(self):
+		return AssetLook(**self._get_data('cloth'))
+
+	def shading(self):
+		return AssetLook(**self._get_data('shading'))
+
+	def sim(self):
+		return AssetRig(**self._get_data('sim'))
+
+	def rig(self):
+		return AssetRig(**self._get_data('rig'))
+
+	def skin(self):
+		return AssetRig(**self._get_data('skin'))
+	# ('fur','hair','cloth','sim','shading')
+
+	def texture(self):
+		return AssetTexture('texture')
 
 
 
+class AssetDesign(AssetPath): pass
+class AssetModel(AssetPath): pass
+class AssetSculpt(AssetPath): pass
+class AssetShapes(AssetPath): pass
+class AssetShapes(AssetPath): pass
+class AssetTexture(AssetPath): pass
+class AssetRig(AssetPath): pass
 
-def assetdir(ass, check_exists=False):
-	project = ass['project']
-	type    = ass['type']
-	subtype = ass['subtype']
-	code    = ass['code']
-	projectdir_ = projectdir(project)
-	loc = locals()
-
-	def PATH(x):
-		return Path(x.format(**loc))
-
+def assetdir(ass=None, projectname='', type='', subtype='', code='', step='',
+             dev=False, projectdir='', project_type='', client='', check_exists=False):
+	if ass:
+		project = projectname or ass['project']
+		type    = type or ass['type']
+		subtype = subtype or ass['subtype']
+		code    = ass['code']
+		projectdir_ = projectdir or _get_projectdir(ass['project'])
+	else:
+		projectdir_ = projectdir or _get_projectdir(project_type=project_type,
+		                                            projectname=projectname,
+		                                            client=client)
 	path = '{projectdir_}/asset/'
 
-	if check_exists and not PATH(path).exists():
-		path = '{projectdir_}/assets/'
-		if not PATH(path).exists():
-			return ''
-	pathx = path + '{type}/{subtype}/'
-	if check_exists and not PATH(pathx).exists():
-		pathx = path + '{type}/'
-	path = pathx
+	if dev:
+		if step in ('design','output'):
+			dev = ''
+		else:
+			dev = '/dev'
+	else:
+		dev = ''
 
-	path += '{code}/'
-	return path.format(**locals()) # unicode errors
+
+	if step:
+		if step in ('fur','hair','cloth','sim','shading'):
+			step = 'look'
+		elif step=='proxy':
+			step = 'model'
+		elif step=='skin':
+			step = 'rig'
+		step = '/'+step
+	else:
+		step = ''
+
+	path = '{projectdir_}/assets/{code}{step}{dev}'.format(**locals())
+
+	return Path(path)
 
 if __name__=='__main__':
-	from qshot.sql.model import Project, Asset
-	project = Project.find_one(Project.code=='pelle2')
-	asses = Asset.query().filter(Asset.project==project).all()
-	for ass in asses:
-		print ass, assetdir(ass.extract(), True)
-	print assetdir({'type':'char','subtype':'main','code':'pelle',
-	          'project': {'code':'pelle2',
-	                      'project_type': 'feature'}})
+	ass = AssetPath(projectname='myProject', project_type='commercial',
+	                client='elkjop', type='char', code='myAsset', step='model')
+	print repr(ass)
+	print repr(ass.design())
+	print repr(ass.model())
 
-	tm = time.time()
-	prp = ProjectPaths('pelle2', 'q002.0', 's002.0_s001.0')
-	prp = ProjectPaths('pelle2')
-	print prp.get('seqdir')
-	print prp.get('shotdir')
-	print time.time() - tm
-	test()
+	print assetdir(projectname='myProject', project_type='commercial',
+	               client='elkjop', type='char', code='myAsset', step='model')
+	assetdir
+##	if check_exists and not PATH(path).exists():
+##		path = '{projectdir_}/assets/'
+##		if not PATH(path).exists():
+##			return ''
+##	pathx = path + '{type}/{subtype}/'
+##	if check_exists and not PATH(pathx).exists():
+##		pathx = path + '{type}/'
+##	path = pathx
+##
+##	path += '{code}/'
+##	return path.format(**locals()) # unicode errors
+
+##if __name__=='__main__':
+##	from qshot.sql.model import Project, Asset
+##	project = Project.find_one(Project.code=='pelle2')
+##	asses = Asset.query().filter(Asset.project==project).all()
+##	for ass in asses:
+##		prinxt ass, assetdir(ass.extract(), True)
+##	prinxt assetdir({'type':'char','subtype':'main','code':'pelle',
+##	          'project': {'code':'pelle2',
+##	                      'project_type': 'feature'}})
+##
+##	tm = time.time()
+##	prp = ProjectPaths('pelle2', 'q002.0', 's002.0_s001.0')
+##	prp = ProjectPaths('pelle2')
+##	prinxt prp.get('seqdir')
+##	prinxt prp.get('shotdir')
+##	prinxt time.time() - tm
+##	test()

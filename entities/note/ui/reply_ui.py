@@ -7,7 +7,7 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from qshot.qt import QtCore, QtGui
 
 try:
 	utf = QtCore.QString.fromUtf8
@@ -20,7 +20,7 @@ utf8 = QtGui.QApplication.UnicodeUTF8
 
 class Ui_Form(object):
 	def setupUi(self, Form):
-		Form.resize(399, 60)
+		#Form.resize(399, 60)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setSpacing(0)
@@ -122,7 +122,7 @@ class Ui_Form(object):
 "b\n"
 "c", None, utf8))
 
-from qshot.entities.note.note_edit import PlainTextEdit
+from qshot.entities.note.note_widgets import PlainTextEdit
 
 if __name__ == "__main__":
 	import sys

@@ -20,10 +20,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_sidebar': True,
 	        'has_details': False,
 	        'has_subtabs': True,
-	        'has_notes': False,
 	        'sidebar_width': 200,
-	        'thumbnailRatio': 1.77777777
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
 	        }
+	    }
 	}
 
 	__debug = register_logger(_LOGNAME+'.Page').debug
@@ -71,7 +72,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
-		reload(scratch)
+		if 'current' not in __file__:
+			reload(scratch)
 		scratch.load(self)
 
 	def _on_grid_selection_changed(self, view, rows):

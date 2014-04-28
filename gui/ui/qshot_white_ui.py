@@ -49,7 +49,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1179, 51))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1179, 60))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -1054,6 +1054,10 @@ class Ui_MainWindow(object):
 		self.login_button.setObjectName(_fromUtf8("login_button"))
 
 		self.verticalLayout_5.addWidget(self.login_button)
+		self.test_db_warning_2 = QtGui.QLabel(self.top_navBar_scrollAreaWidgetContents)
+		self.test_db_warning_2.setObjectName(_fromUtf8("test_db_warning_2"))
+
+		self.verticalLayout_5.addWidget(self.test_db_warning_2)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_5)
 		self.top_navBar_scrollArea.setWidget(self.top_navBar_scrollAreaWidgetContents)
 		self.verticalLayout_3.addWidget(self.top_navBar_scrollArea)
@@ -2568,7 +2572,7 @@ class Ui_MainWindow(object):
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon6)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -2586,7 +2590,7 @@ class Ui_MainWindow(object):
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon8)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
@@ -2667,6 +2671,7 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Task_2.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Note.setText(QtGui.QApplication.translate("MainWindow", "Notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.login_button.setText(QtGui.QApplication.translate("MainWindow", "Not Logged in", None, QtGui.QApplication.UnicodeUTF8))
+		self.test_db_warning_2.setText(QtGui.QApplication.translate("MainWindow", "test_db_warning", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Overview.setText(QtGui.QApplication.translate("MainWindow", "Overview", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Overview.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Asset.setText(QtGui.QApplication.translate("MainWindow", "Assets", None, QtGui.QApplication.UnicodeUTF8))

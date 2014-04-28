@@ -2,27 +2,43 @@ from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
-#import qshot.entities.note.note_sidepanel_scratch as sidepanel_scratch
-import qshot.entities.note.note_edit_scratch as scratch
+import qshot.config as CONFIG
 import qshot.entities.user.find as user_find
+
+import qshot.entities.note.note_edit_scratch as scratch
+import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.note_widgets_scratch as widget_scratch
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-RELOAD = False#'jj' in __file__
+RELOAD = CONFIG.debug['reload_notes']
 SET_STATUS = False
 SHOW_RECIPIENTS = False
+
+
+def _hideEvent_(class_, slef, event):
+	# Silly debug hack
+	if class_ is None:
+		class_ = slef.__class__
+	event.ignore()
+	#super(class_, slef).hideEvent(event)
 
 class NoteEditArea(QtGui.QScrollArea):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 	signal_request_reload = QtCore.Signal(int)
 
-	def __init__(self, parent, config_page, daddy):
+	def __init__(self, parent, config_page, daddy, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
 
 		self.box = box = self
 		self.DADDY = daddy
+
+		import qshot.entities.note.note_sidepanel
+		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
+
+		self.DEMO = DEMO
 
 		self.config_page = config_page
 		#self.creating_note = False
@@ -34,6 +50,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.DICT = self.__dict__
 		self.popup = None
 		self.JUST_SHUT_THE_FUCK_UP = False
+		self.linked_entity = None
 
 		import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
 		self.gui = gui = ui.Ui_ScrollArea()
@@ -52,16 +69,18 @@ class NoteEditArea(QtGui.QScrollArea):
 			self._add_picturebox()
 
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
+		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
 
 		gui.frame_edit_note.hide()
 		gui.frame_add_reply.hide()
 		gui.type_radioButtons.hide()
 		gui.button_save.hide()
 
-		self.menu_status = MenuButton(self, 'status', gui.button_status, **self.config_page)
-		self.menu_type = MenuButton(self,   'type',   gui.button_type, **self.config_page)
-		self.menu_step = MenuButton(self,   'step',   gui.step_button, **self.config_page)
-		self.menu_to   = MenuButton(self,   'to',     gui.to_button, **self.config_page)
+		ty, prj = self.config_page['page_type'], self.config_page['projectname']
+		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
+		self.menu_type   = note_widgets.MenuButton(self, 'type',   gui.button_type, ty, prj)
+		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.step_button, ty, prj)
+		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.to_button, ty, prj)
 
 		if not SHOW_RECIPIENTS:
 			for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
@@ -73,14 +92,14 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.to_button.setMenu(self.menu_to)
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
 
-		gui.button_save.clicked.connect(lambda x: self.save_note())
-		gui.button_revert.clicked.connect(lambda x: self.revert_note())
-		gui.button_cancel.clicked.connect(lambda x: self.cancel_create_note())
-		gui.button_reply_save.clicked.connect(self.save_reply)
-		gui.button_reply_add.clicked.connect(self.add_reply)
-		gui.button_reply_cancel.clicked.connect(self.cancel_add_reply)
+		gui.button_save.clicked[bool].connect(lambda x: self.save_note())
+		gui.button_revert.clicked[bool].connect(lambda x: self.revert_note())
+		gui.button_cancel.clicked[bool].connect(lambda x: self.cancel_create_note())
+		gui.button_reply_save.clicked[bool].connect(self.save_reply)
+		gui.button_reply_add.clicked[bool].connect(self.add_reply)
+		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
-		#gui.note_picture.clicked.connect(self._on_picture_clicked)
+		#gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
 		self.gui.f_content.setAutoSize(True)
 		self.gui.f_content.resized.connect(
@@ -100,7 +119,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 		self.gui.note_picture.hide()
 		self.gui.button_status.hide()
-		self._setup_step_menu()
+		#self._setup_step_menu()
 		self._setup_user_menu()
 
 	def _monkeypatch(self, *textedits):
@@ -109,11 +128,34 @@ class NoteEditArea(QtGui.QScrollArea):
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda: scratch.NOTEEDIT_set_dirty(self))
 
-	def _setup_step_menu(self):
+	def _refresh_step_combo(self, entity):
 		import qshot.config_tasks as config_tasks
-		steps = config_tasks.get_steps2(self.config_page['page_type'],
-			                     self.config_page['projectname'])
-		self.gui.step_combo.add_items(steps, 'name', True)
+		entity_type = entity['entity_type']
+		projectname = entity['project']['code']
+		if entity_type=='Task':
+			entity_type = entity['link_type']
+
+##		if self.config_page['page_type']=='Task':
+##			if not note:
+##				return
+##			entity_type = note['link_entity_type']
+##		else:
+##			entity_type = self.config_page['page_type']
+
+
+		#steps2 = config_tasks.get_steps2(entity_type, projectname)
+		steps3 = config_tasks.get_steps3(entity_type, projectname)
+		#prinxt projectname, [s.code for s in steps2]
+		#prinxt projectname, [s.code for s in steps3]
+
+		current_combo_value = self.gui.step_combo.get_value()
+		self.gui.step_combo.add_items(steps3, 'name', True)
+
+		if current_combo_value \
+		   and current_combo_value['code'] in [st.code for st in steps3]:
+			self.gui.step_combo.set_value(current_combo_value['code'])
+
+		CONFIG._set_tooltip(self.gui.step_combo, '223238')
 
 
 	def _setup_user_menu(self):
@@ -196,7 +238,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def _add_picturebox(self):
 		self.__debug('')
-		butt = ThumbnailButton(self)
+		butt = note_widgets.ThumbnailButton(self)
 		self.gui.pictureBox_verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
@@ -213,196 +255,3 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def is_writing_reply(self):
 		return self.gui.frame_add_reply.isVisible()
-
-
-
-class PlainTextEdit(QtGui.QPlainTextEdit):
-	resized = QtCore.pyqtSignal(int, int)
-
-	def __init__(self, parent):
-		super(PlainTextEdit, self).__init__(parent)
-		self._autoFitHeight = False
-		self.document().contentsChanged.connect(self.fitHeight)
-		self.shitty_height_hack = None
-		self.setAcceptDrops(True)
-
-	def setAutoSize(self, onoff):
-		self._autoFitHeight = onoff
-		if onoff:
-			self.fitHeight()
-
-	def fitHeight(self):
-		if not self._autoFitHeight:
-			return
-
-		doc_height = self.document().size().height()
-		grow = 18
-	##		if doc_height==1:
-	##			doc_height = 2
-	##		elif doc_height < 4:
-	##			grow = 17
-	##		if doc_height > 10:
-	##			grow = 14
-	##		if doc_height > 30:
-	##			grow = 13
-		if doc_height==1:
-			doc_height = 2
-		elif doc_height < 4:
-			grow = 20
-		if doc_height > 10:
-			grow = 15
-		if doc_height > 30:
-			grow = 14
-		new_height = doc_height * grow
-		#if self.heightMin <= docHeight <= self.heightMax:
-		#self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-		#if self.height() == (new_height + self.contentsMargins().top()*2)
-		# 'setFixedHeight', (new_height + self.contentsMargins().top()*2)
-		self.setFixedHeight(new_height + self.contentsMargins().top()*2)
-
-	def resizeEvent(self, event):
-		super(PlainTextEdit, self).resizeEvent(event)
-		self.resized.emit(self.width(), self.height())
-
-	def focusInEvent(self, event):
-		self.setStyleSheet('border: 1px solid grey')
-		super(PlainTextEdit, self).focusInEvent(event)
-
-	def focusOutEvent(self, event):
-		if not self.__dict__.get('CREATING_NOTE_HACK'):
-			self.setStyleSheet('border: 1px solid transparent')
-		super(PlainTextEdit, self).focusInEvent(event)
-
-
-from qshot.entities.note.page.note_columns import _ICONS2
-class MenuButton(QtGui.QMenu):
-	#__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
-
-	def __init__(self, parent, what, button, page_type, projectname, **swallow):
-		QtGui.QMenu.__init__(self, parent)
-		self.what = what
-		self.button = button
-		self.DICT = self.__dict__
-
-		# gonna clean up how this gets the status/type values
-		if what=='step':
-			# this so ugly - almost same as NOTEEDIT_setup_step_menus
-			# clean up later
-			import qshot.config_tasks
-			steps = qshot.config_tasks.get_steps2(page_type, projectname)
-			self.values = steps
-			for step in steps:
-				callback = lambda x, c=step.code: self.on_changed(c)
-				qth.makeAction(self, step.name, callback, step.icon.getQIcon())
-
-		elif what=='to':
-			def callbackarooni(id):
-				print id
-
-			users = user_find.CachedQueries()
-			for usr in users.active:
-				qth.makeAction(self, usr['shortname'],
-				               lambda u=usr: callbackarooni(u['id']))
-
-		else:
-			self.values =_ICONS2[what]
-			for code, name, icon in _ICONS2[what]:
-				callback = lambda x, c=code: self.on_changed(c)
-				qth.makeAction(self, name, callback, icon.getQIcon())
-
-	def on_changed(self, code):
-		if RELOAD:reload(scratch)
-		kwargs = {self.what: code} # step, type, status
-		#if self.what=='status':
-		scratch.NOTEEDIT_save_note(self.parent(), **kwargs)
-
-		if self.what=='step':
-			values_by_code = dict((s.code,s) for s in self.values)
-			self.button.setIcon(values_by_code[code].icon.getQIcon())
-		else:
-			values_by_code = dict((i[0],i) for i in _ICONS2[self.what])
-			self.button.setIcon(values_by_code[code][2].getQIcon())
-
-
-
-
-class DroppableFrame(QtGui.QFrame):
-	receivedDrop = QtCore.pyqtSignal(str)
-	#def __init__(self, parent):
-	#	super(DropTargetFrame, self).__init__(parent)
-	def dragEnterEvent(slef, e):
-		if e.mimeData().hasFormat('application/qgrid_dragdrop'):
-			e.accept()
-		if e.mimeData().hasUrls():
-			url = e.mimeData().urls()[0].toLocalFile().lower()
-			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
-				e.accept()
-		super(slef.__class__, slef).dragEnterEvent(e)
-
-	def dragLeaveEvent(slef, e):
-		e.accept()
-		super(slef.__class__, slef).dragLeaveEvent(e)
-
-	def dropEvent(self, e):
-		if RELOAD:reload(scratch)
-		scratch.dropEvent(self, e)
-
-	def resizeEvent(self, event):
-		super(DroppableFrame, self).resizeEvent(event)
-		note_widget = self.parent().parent().parent()
-		note_widget.gui.note_picture.resizeThumbnail()
-
-
-class ThumbnailButton(QtGui.QPushButton):
-	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
-
-	def __init__(self, parent):
-		super(ThumbnailButton, self).__init__(parent)
-		#self.clicked.connect(self.onClicked)
-		self.imageViewer = None
-		self.THUMBNAIL = None
-		self.mouseIsOver = False
-		import os
-		here = os.path.dirname(__file__)
-		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
-
-	def setIcon(self, pixmap):
-		super(ThumbnailButton, self).setIcon(pixmap)
-		if self.imageViewer:
-			self.imageViewer.setImage(self.THUMBNAIL[-1]['path'])
-
-	def resizeThumbnail(self):
-		if RELOAD:reload(scratch)
-		# TODO: DelayedSignalProxy
-		scratch.THUMBNAIL_resizeThumbnail(self)
-
-	def enterEvent(self, event):
-		self.mouseIsOver = True
-		return super(ThumbnailButton, self).enterEvent(event)
-
-	def leaveEvent(self, event):
-		self.mouseIsOver = False
-		return super(ThumbnailButton, self).enterEvent(event)
-
-	def mousePressEvent(self, event):
-		if RELOAD:reload(scratch)
-		scratch.THUMBNAIL_mousePressEvent(self, event)
-		return super(ThumbnailButton, self).mousePressEvent(event)
-
-	def paintEvent(self, event):
-		super(ThumbnailButton, self).paintEvent(event)
-		if self.mouseIsOver:
-			rect = self.rect()
-			w,y = rect.width(), rect.y()
-			painter = QtGui.QPainter()
-			painter.begin(self)
-			painter.drawPixmap(w-20, y+5, self.pixmap)
-			painter.end()
-
-	def scribble(self):
-		if RELOAD:reload(scratch)
-		scratch.THUMBNAIL_scribble(self)
-
-	def save_annotated_image(self):
-		self.scribbleWindow.hide()
-		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)

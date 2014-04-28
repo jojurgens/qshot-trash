@@ -329,21 +329,24 @@ def get_latest_version(step, versions):
 	versions_all = versions[:]# debug
 	if not versions:
 		return None
-	import qshot.entities.version.version as COCK
 	if versions[0]['projectname'] in ('solan', 'pelle2'):
+		import qshot.entities.version.version as COCK
 		if step in ('render', 'light', 'comp'):
 			versions = [v for v in versions if COCK.is_versionname(v['code'])]
 	#else:
 	#	versions = [v for v in versions if v.get('is_proper', True)]
 
 	if step:
-		versions  = [v for v in versions if v['step']==step]
+		versions_w_step  = [v for v in versions if v['step']==step]
+		if not versions_w_step and step in ('layout','block'):
+			# rulletrappen hack 2014-01-07
+			versions_w_step = [v for v in versions if v['step']=='anim']
 
-	versions = sorted(versions, key=lambda v: v['newest'])
+	versions_w_step = sorted(versions_w_step, key=lambda v: v['newest'])
 
-	if versions:
-		print versions[-1]['code']
-		return versions[-1]
+	if versions_w_step:
+		#prinxt versions[-1]['code']
+		return versions_w_step[-1]
 
 
 def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_test=True):
@@ -355,7 +358,7 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 ##	shots = []
 ##	for v in versions:
 ##		if 'shots' not in v.__dict__:
-##			print 'SQL lazy query: %s.shots' % v
+##			prinxt 'SQL lazy query: %s.shots' % v
 ##		shots.extend(v.shots)
 ##
 ##	if not len(set(shots))==1:
@@ -373,6 +376,7 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 	#for v in versions
 	versions_sorted = sorted(versions_proper, key=lambda v: v['newest'])
 	return versions_sorted and versions_sorted[-1] or None
+
 
 def other_versions(versions, latest=None):
 	_debug('')

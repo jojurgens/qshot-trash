@@ -367,7 +367,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.cancelled = False
 
 		self.setupUi(self)
-		self.pushButton.clicked.connect(self.cancel)
+		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
 		#self.app.processEvents()

@@ -114,61 +114,8 @@ def shot_set_thumbnail(projectnames=None):
 			y += 1
 	m.Shot.commit()
 
-def task_set_thumbnail__shot():
-##	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-##	FROM Task
-##	INNER JOIN Project ON Task.project_id = Project.id
-##	WHERE Task.status NOT IN ('fin', 'omt')
-##	AND Project.status='Active' OR Project.code IN ('big_buck_bunny','knutsen')
-##	GROUP BY Project.name ORDER BY Project.name''')
-##	# 	AND Task.link_type='Shot'
-	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-	FROM Task
-	INNER JOIN Project ON Task.project_id = Project.id
-	GROUP BY Project.name ORDER BY Project.name''')
-	project_ids = [p['id'] for p in projects]
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
-	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
-	                    joinedload=['versions', 'tasks'],
-	                    precommit=False)
-	for shot in shots:
-		if not shot.tasks:
-			continue
-		tasks_by_step = dict((t.step, t) for t in shot.tasks)
-		version_by_step = dict((v.step, v) for v in shot.versions if v.master)
-		for step, version in version_by_step.items():
-			if tasks_by_step.get(step):
-				tasks_by_step[step]._thumbnail = version._thumbnail
-				print tasks_by_step[step],  version.path_base
-			elif shot._thumbnail and step in tasks_by_step:
-				tasks_by_step[step]._thumbnail = shot._thumbnail
-				print tasks_by_step[step],  version.path_base
-
-	m.Shot.commit()
 
 
-def task_set_thumbnail__asset():
-##	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-##	FROM Task
-##	INNER JOIN Project ON Task.project_id = Project.id
-##	WHERE Task.status NOT IN ('fin', 'omt')
-##	AND Project.status='Active' OR Project.code IN ('big_buck_bunny','knutsen')
-##	GROUP BY Project.name ORDER BY Project.name''')
-##	# 	AND Task.link_type='Shot'
-	projects = sqh.execute('''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-	FROM Task
-	INNER JOIN Project ON Task.project_id = Project.id
-	GROUP BY Project.name ORDER BY Project.name''')
-	project_ids = [p['id'] for p in projects]
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
-	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
-	                    joinedload=['tasks'],
-	                    precommit=False)
-	for ass in assets:
-		for t in ass.tasks:
-			t._thumbnail = ass._thumbnail
-
-	m.Asset.commit()
 
 
 ##def version_pelle_errors():
@@ -231,7 +178,7 @@ def notes_cleanup2():
 			no_tasks.append(n)
 
 ##	for n in no_entity:
-##		print n.subject, n.tasks
+##		prinxt n.subject, n.tasks
 	import qshot.entities.note.note_edit_scratch as notescratch
 	for n in no_tasks:
 		link_type = 'KUK'
@@ -249,7 +196,7 @@ def notes_cleanup2():
 				notescratch.link_to_task(link_type, n)
 
 	for n in no_project:
-		#print n.subject, n.shots, n.assets, n.tasks
+		#prinxt n.subject, n.shots, n.assets, n.tasks
 		#	notescratch.link_to_task(n)
 		if n.assets:
 			n.project = n.assets[0].project
@@ -322,9 +269,8 @@ def knutsen_descr2note():
 
 
 if __name__=='__main__':
-	task_set_note_count()
 	task_set_thumbnail__shot()
-	task_set_thumbnail__asset()
+	#task_set_thumbnail__asset()
 
 	#knutsen_asset_descr2note()
 	#shot_set_thumbnail(['pelle2'])

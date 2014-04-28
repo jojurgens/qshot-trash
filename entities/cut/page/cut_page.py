@@ -141,7 +141,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	_classes = {
 	    'Data': CutPage_Data,
-	    'ViewContextMenu': cut_menu.CutMenu,
+	    'ViewContextMenu PISS I DRAMMEN': cut_menu.Cut2Menu,
 	}
 
 	def __init__(self, *args, **kwargs):

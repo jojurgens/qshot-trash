@@ -99,7 +99,7 @@ def qshotDrop(mimedata):
 						                 '-options "{options}"'
 						                 '"{path}"').format(**entry))
 						#"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/lib/_kube.ma";
-						#print "p.createReference('{path}', namespace={namespace}')".format(**entry)
+						#prinxt "p.createReference('{path}', namespace={namespace}')".format(**entry)
 						#p.createReference(entry['path'], namespace=entry['namespace'])
 
 					elif operation == 'open':
@@ -138,7 +138,7 @@ def qshotDrop(mimedata):
 
 ##p.mel.eval("""
 ##global proc int performFileDropAction (string $theFile){
-##	print ("ReceivedDrop: "+$theFile);
+##	prinxt ("ReceivedDrop: "+$theFile);
 ##	python "import qshot.programs.maya.maya_overrides
 ##	int $dropHack = python("qshotDrop('"+$theFile+"')"); // $theFile = "jkjkjkjkjkjk"
 ##	if ($dropHack){

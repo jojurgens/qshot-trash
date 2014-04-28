@@ -28,9 +28,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        }),
 		    ('shotname',      'Shot',        'str',      False,    {'hidden': False, 'wordwrap': True, 'cellClass':EntityCell}),
 
-			('step',          '',            'str',      False,    {'hidden': False, 'wordwrap': True}),
-			('code',          'Code',        'str',      False,    {'hidden': True,  'wordwrap': True}),
-			('name',          'Name',        'str',      False,    {'wordwrap': True}),
+			('step',          '',            'str',      1,    {'hidden': False, 'wordwrap': True}),
+			('code',          'Code',        'str',      1,    {'hidden': True,  'wordwrap': True}),
+			('name',          'Name',        'str',      1,    {'wordwrap': True}),
 			('status',        'Status',      'str',      False,    {'hidden': True}),
 		    #VersionMasterDelegate('master', 'Master')
 
@@ -48,12 +48,15 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('days',        'render Days',    'int',     False,    {'hidden': True}),
 
 			('size',          'Size',         'int',     False,    {'hidden': True}),
-			('missing_frameranges', 'Missing','str',     False,    {}),
+			('missing_frameranges', 'Missing','str',     False,    {'hidden': True}),
 			('equal_length',  'Equal Length', 'str',     False,    {'hidden': True}),
 			('overshoot',     'Overshoot',    'str',     False,    {'hidden': True}),
 
-			('audio_offset',     '',    'int',     False,    {'hidden': True}),
-			('audio',  '', 'str',     False,    {'hidden': True}),
+			('path_root',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
+			('path_base',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
+			('audio_offset',   '',            'int',     False,    {'wordwrap': True, 'hidden': True}),
+			('audio',          '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
+			('comment',        '',            'str',     False,    {'wordwrap': True}),
 		]
 		columns_width = {'_thumbnail': 134,
 		                 'age_difference': 54,
@@ -95,14 +98,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
+				    'width':    columns_width.get(code, 50),
 					'hidden':   config.get('hidden', False),
 					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
 				if config:
 					col.update(config)
-
-				if code in columns_width:
-					col['width'] = columns_width[code]
 
 				self.columns.append(col)
 			else:

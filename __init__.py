@@ -1,19 +1,32 @@
 import os
 __packagename__ = 'qShot'
-__version__ = '2.0'
-__version_letter__ = 20106
-__version_number__ = 'beta_1.6'
-__version_string__ = '%s %s' % (__version__, __version_letter__)
+__version__ = '2.0.5'
+#    main        # beta    # mini release
+##v = {'main': 2,
+##     'main.dot': 0,
+##     'beta': 2,
+##     'beta.dot': 0,
+##     'version': 1
+##}
+##
+##v = ('2','0',    '2','0',  '1')
+##v = '%i%i%02d%02d%02d' % map(int,v)
+#_versionx = '
+__version_code__ = '2005'
+__version_letter__ = '2.0.5'
+__version_string__ = '%s' % __version__
+
 
 # id is used when saving qt settings
-__id__ = ('qshot', __version__+'#2')
+__id__ = ('qshot', __version__)
 
 __window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
-__status__ = 'beta_1'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
-if 'jj' in __file__:
+if 'c:' in __file__.lower():
+	__qscripts_version__ = 'local'
+elif 'jj' in __file__:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in __file__:
 	__qscripts_version__ = 'beta'
@@ -66,6 +79,8 @@ MODULES = {}
 def _get_page_module(page_type, projectname, what):
 	import imp
 	page_type = page_type.lower()
+	if page_type=='mytasks':
+		page_type = 'task'
 ##	project_override_dir = (qshot.rootdir + '/projects/%s/gui/pages/%s'\
 ##	                        % (page_type, projectname))
 ##	default_module_name = None
@@ -86,7 +101,7 @@ def _get_page_module(page_type, projectname, what):
 	elif os.path.exists(module_path):
 		module = imp.load_module(module_name,
 		                         *imp.find_module(page_type+'_'+what, [parentdir]))
-		#MODULES[module_name] = module
+		MODULES[module_name] = module
 	return module
 
 
@@ -128,7 +143,7 @@ class LoggedInUser(object):
 			cls._USERNAME = None
 			cls._USER = None
 		elif isinstance(user, basestring):
-			cls._USERNAME = name
+			cls._USERNAME = user
 			cls._USER = None
 		elif isinstance(user, dict)and user.get('shortname'):
 				cls._USERNAME = user['shortname']

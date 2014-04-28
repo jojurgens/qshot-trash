@@ -22,7 +22,7 @@ class ToolBar(QtGui.QWidget):
 		
 		for name, color, border in self.colors:
 			butt = self.gui.__dict__[name]
-			butt.clicked.connect(lambda x, n=name: self.onChecked(n))
+			butt.clicked[bool].connect(lambda x, n=name: self.onChecked(n))
 		self.onChecked('blue')
 			
 	def onChecked(self, which):

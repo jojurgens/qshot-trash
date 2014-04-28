@@ -241,7 +241,7 @@ class MayaScene(Path):
 ##				if i==1000:
 ##					return cameras
 ##			elif found_camera:
-##				print renderable, camera, line.strip()
+##				prinxt renderable, camera, line.strip()
 ##				if 'setAttr ".rnd" no;' in line:
 ##					renderable = False
 ##		return cameras
@@ -424,7 +424,7 @@ class FileInfo(object):
 		name = self.name
 		project = {'type': 'Project', 'id': self.project_id}
 		from qbrain import Shotgun
-		#print [['code', 'is', self.name],
+		#prinxt [['code', 'is', self.name],
 		#       ['project', 'is', project]]
 		shot = Shotgun().find_one('Shot', [['code', 'is', self.name],
 		                                   ['project', 'is', project]])

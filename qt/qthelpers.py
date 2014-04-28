@@ -6,8 +6,38 @@ except:
 
 ##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
 ##                checkable=False, checked=False, visible=True):
-
-
+'''
+# from spyder
+def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
+                  toggled=None, triggered=None, data=None, menurole=None,
+                  context=Qt.WindowShortcut, enabled=True):
+	"""Create a QAction"""
+	action = QAction(text, parent)
+	if triggered is not None:
+		parent.connect(action, SIGNAL("triggered()"), triggered)
+	if toggled is not None:
+		parent.connect(action, SIGNAL("toggled(bool)"), toggled)
+		action.setCheckable(True)
+	if icon is not None:
+		if isinstance(icon, (str, unicode)):
+			icon = get_icon(icon)
+		action.setIcon(icon)
+	if shortcut is not None:
+		action.setShortcut(shortcut)
+	if tip is not None:
+		action.setToolTip(tip)
+		action.setStatusTip(tip)
+	if data is not None:
+		action.setData(to_qvariant(data))
+	if menurole is not None:
+		action.setMenuRole(menurole)
+	#TODO: Hard-code all shortcuts and choose context=Qt.WidgetShortcut
+	# (this will avoid calling shortcuts from another dockwidget
+	#  since the context thing doesn't work quite well with these widgets)
+	action.setShortcutContext(context)
+	action.setEnabled(enabled)
+	return action
+'''
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                 checkable=False, checked=False, visible=True):

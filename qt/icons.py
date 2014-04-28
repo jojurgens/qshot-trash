@@ -124,14 +124,14 @@ shotgun.Sequence_dark = ICONS + 'shotgun/entities_dark/icon_Sequence.png'
 
 class Qshot(_Icons):
 	def __init__(self, rootpath=ICONS + 'qshot/'):
-		for subdir in ('entities', 'status', 'step'):
+		for subdir in ('entities', 'status', 'step', 'solan'):
 			path = rootpath+subdir
 			for ic in [ic for ic in os.listdir(path) if ic.endswith('.png')]:
 				key = ic.split('.')[0]
 				value = os.path.join(path, ic)
 				setattr(self, key, Icon(value))
 		self.logo = ICONS + 'icons/film/clapper.png'
-		
+
 qshot = Qshot()
 
 class StatusIcons(_Icons):
@@ -202,4 +202,17 @@ def icon(pth):
 		icon.addPixmap(QPixmap(pth), QIcon.Normal, QIcon.Off)
 	return icon
 
-#print 'INIT QICONS: %s' % round(time.time()-tm, 3)
+
+def get_qvisten_icon():
+	if 'c:' in __file__.lower():
+		systray_icon = qvistenIcons.qvistenBlue
+	elif 'beta' in __file__:
+		systray_icon = qvistenIcons.qvistenYellow
+	elif 'jj' in __file__:
+		systray_icon = qvistenIcons.qvistenRed
+	else:
+		systray_icon = qvistenIcons.qvistenGreen
+	return systray_icon
+
+
+#prinxt 'INIT QICONS: %s' % round(time.time()-tm, 3)

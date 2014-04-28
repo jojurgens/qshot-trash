@@ -425,7 +425,7 @@ class MayaMenu(QtGui.QMenu, qPlayerMenu):
 			else:
 				action.setText("Set Shot Range with Handles...")
 
-##			print ("p.optionVar.get('qPlayer_timelineHandles', 0) #",
+##			prinxt ("p.optionVar.get('qPlayer_timelineHandles', 0) #",
 ##			       'qPlayer_timelineHandles:', p.optionVar.get('qPlayer_timelineHandles', 0),
 ##			       '- qPlayer_timelineHandleSize:', p.optionVar.get('qPlayer_timelineHandleSize', 0))
 

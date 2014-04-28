@@ -144,7 +144,7 @@ class CheckBoxCombo(QComboBox):
 			self.view().clicked.connect(
 			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 ####			def fisk(mid):
-####				print 'currentIndexChanged',mid
+####				prinxt 'currentIndexChanged',mid
 ####			self.currentIndexChanged.connect(fisk)
 ##			self.view().clicked.connect(
 ##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
@@ -219,8 +219,8 @@ class CheckBoxCombo(QComboBox):
 
 	def onClicked(self, index, caller=''):
 		checkBox = self.view().CLICKED_CHECKBOX
-		#print ['clicked (single line)', 'clicked (checkBox)'][checkBox]
-		#print('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
+		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
+		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
 		self.__critical('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
 
 		rowNum = index.row()
@@ -264,7 +264,7 @@ class CheckBoxCombo(QComboBox):
 
 			self.setValues(checked, False)
 
-##			#print 'onClicked - %s: %s (%s), checked: %s' \
+##			#prinxt 'onClicked - %s: %s (%s), checked: %s' \
 ##			#% (row, key, [False,'hngh',True][checkState], checked)
 ##
 ##			#if not self.completion:
@@ -287,7 +287,7 @@ class CheckBoxCombo(QComboBox):
 
 
 ##	def setValues(self, items, singleLine):
-##		print '   setValues', values, singleLine
+##		prinxt '   setValues', values, singleLine
 ##		#self.setEditText(str(values))
 ##		if singleLine:
 ##			# if lineEdit_showCode
@@ -309,7 +309,7 @@ class CheckBoxCombo(QComboBox):
 	def setValues(self, items, singleLine=-1, blockSignals=False):
 		values = items and [it.DATA for it in items] or []
 
-		#print '   setValues', values, singleLine
+		#prinxt '   setValues', values, singleLine
 
 		if not items or singleLine:
 			if items:
@@ -372,7 +372,7 @@ class CheckBoxCombo(QComboBox):
 
 ##	def setEditText(self, text):
 ##		#'''Sets editText and updates the checkState of combo items'''
-##		print 'setEditText', text
+##		prinxt 'setEditText', text
 ##		self.__debug(text)
 ##		sep = self.separator
 ##		text = text.replace(sep+sep, sep) # avoid double
@@ -439,7 +439,7 @@ class CheckBoxCombo(QComboBox):
 		self.setValues([], True)
 ####		self.changed.
 ####		return
-####		print 'CheckBoxCombo.onEnterKey', args, self.lineEdit().text(), '***', self.texts[-1]
+####		prinxt 'CheckBoxCombo.onEnterKey', args, self.lineEdit().text(), '***', self.texts[-1]
 ####		# Cheap hack to avoid having enter key make the active list the ONLY selected one
 ####		previousValue = map(unicode, self.texts[-1].split(self.separator))
 ####		currentValue = unicode(self.lineEdit().text())
@@ -480,7 +480,7 @@ class CheckBoxCombo(QComboBox):
 ####
 ####		#self.setEditText(text)
 ####		self.blockSignals(False)
-####		print text
+####		prinxt text
 
 
 

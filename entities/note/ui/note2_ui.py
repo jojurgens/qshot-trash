@@ -7,7 +7,7 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from qshot.qt import QtGui, QtCore
 
 try:
 	utf = QtCore.QString.fromUtf8
@@ -589,7 +589,7 @@ class Ui_ScrollArea(object):
 		self.button_reply_save.setText(tr("ScrollArea", "Save", None, utf8))
 
 from qshot.gui.widgets import EntityCombo
-from qshot.entities.note.note_edit import PlainTextEdit, DroppableFrame, ThumbnailButton
+from qshot.entities.note.note_widgets import PlainTextEdit, DroppableFrame, ThumbnailButton
 
 if __name__ == "__main__":
 	import sys

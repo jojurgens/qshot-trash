@@ -15,28 +15,33 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 	##			query = query.filter(m.or_(m.User.active==True, m.User.long_gone==True))
 
 
-		if filters['search_text']:# and len(filters['search_text'])>2:
-			clauses, text = [], filters['search_text'].replace('*', '%')
-			if len(text)<3:
-				for k in ('firstname', 'lastname'):
-					clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
-			else:
-				clauses.append(m.User.name.like('%{0}%'.format(text)))
-			query = query.filter(m.or_(*clauses))
+		if filters.get('conditions'):
+			# HACKY SCHMACKY
+			query = query.filter(m.User.id.in_(filters['conditions']['conditions'][0][2]))
 
-		if filters['active']:
-			query = query.filter(m.User.active==True)
-		if not filters['long_gone']:
-			query = query.filter(m.User.long_gone==False)
+		else:
+			if filters['search_text']:# and len(filters['search_text'])>2:
+				clauses, text = [], filters['search_text'].replace('*', '%')
+				if len(text)<3:
+					for k in ('firstname', 'lastname'):
+						clauses.append(getattr(m.User, k).like('{0}%'.format(text)))
+				else:
+					clauses.append(m.User.name.like('%{0}%'.format(text)))
+				query = query.filter(m.or_(*clauses))
+
+			if filters['active']:
+				query = query.filter(m.User.active==True)
+			if not filters['long_gone']:
+				query = query.filter(m.User.long_gone==False)
 
 		#sqh.print_query(query)
 		tm = time.time()
 		entities = query.all()
 
-		sqh.print_query(query)
-		print 'USER QUERY', time.time()-tm
+		#sqh.print_query(query)
+		#prinxt 'USER QUERY', time.time()-tm
 
 		tm = time.time()
 		entities = [e.extract() for e in entities]
-		print 'USER EXTRACT', time.time()-tm
+		#prinxt 'USER EXTRACT', time.time()-tm
 		return entities

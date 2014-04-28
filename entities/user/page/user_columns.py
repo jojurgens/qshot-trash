@@ -15,25 +15,25 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		self.__debug('')
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
-			('hack',          '.',           'str',   False,   {'width':15, 'hidden':True, 'private':True}),
+			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(),
-			('id',            'Database id',  'id',   False,   {'hidden': not IS_DEV}),
-			('sg',            'Shotgun id',   'int',  False,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
-			('timetracker_id','Harvest id',   'int',  False,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('id',            'Database id',  'id',   False,    {'hidden': not IS_DEV}),
+			('sg',            'Shotgun id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('timetracker_id','Harvest id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 
 			('firstname',     'First Name',   'str',  False,    {'hidden': True}),
 			('lastname',      'Last Name',    'str',  False,    {'hidden': True}),
 			('name',          '',             'str',  False,    None),
 			('code',          '',             'str',  False,    {'hidden': not IS_DEV}),
-			('login',         'Windows Login','str',  False,    None),
-			('email',         '',            'str',  False,    None),
-			('email_private', 'Email Private','str',  False,    None),
-			('phone',         '',             'str',  False,    None),
-			('shotgun_status','',             'str',  False,    {'hidden': not IS_DEV}),
-			('tag_str',       'Tags',         'str',  False,    {'wordwrap':True}),
+			('login',         'Windows Login','str',  True,     None),
+			('email',         '',            'str',   True,     None),
+			('email_private', 'Email Private','str',  True,     None),
+			('phone',         '',             'str',  True,     None),
+			('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
+			('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
 			('active',        '',            'bool',  False,    None),
 		    ('long_gone',     '',            'bool',  False,    {}),
-		    ('info',          '',             'str',  False,    {'wordwrap':True})
+		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 
 		columns_width = {'active': 44,

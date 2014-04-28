@@ -47,7 +47,7 @@ class AdressBar(QtGui.QToolBar):
 		def open_dir():
 			os.startfile(self.adress_field.text())
 		self.open_folder_action = ex.create_action(self, '',
-                                 icon=ex.get_icon('nounproject_folder_open.png'),
+                                 icon=qicons.actions.nounproject_folder_open.getQIcon(),
                                  triggered=open_dir)
 		self.addAction(self.open_folder_action)
 		#self.open_folder_action.setEnabled(False)
@@ -129,7 +129,6 @@ class ExplorerWidget(QtGui.QWidget):
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
 		self.entities = None
-		#self.show_shortcut_buttons = show_shortcut_buttons
 
 
 		#name_filters=['*.py', '*.pyw']
@@ -199,7 +198,10 @@ class ExplorerWidget(QtGui.QWidget):
 
 		self.sub_panel = QtGui.QTabWidget(self)
 		self.tab_fileinfo = FileInfoTab(self.sub_panel)
+		self.tab_debug = DebugTab(self.sub_panel)
+		self.tab_debug.hide()
 		self.sub_panel.addTab(self.tab_fileinfo, 'File Info')
+		self.sub_panel.addTab(self.tab_debug, 'Debug')
 		#self.sub_panel.addTab(QtGui.QWidget(), 'Maya Info')
 		#self.sub_panel.addTab(QtGui.QWidget(), 'Subversion')
 		#self.sub_panel.setContentsMargins(35,35,35,35)
@@ -219,13 +221,16 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar.adress_field.textChanged.connect(self.chdir)
 
 	def on_selection_changed(self, paths):
-		#print paths[0]
+		#prinxt paths[0]
 		if paths:
 			self.tab_fileinfo.load(paths[0])
 
 	def set_url_field(self, path):
 		self.__debug('')
 		self.toolbar.adress_field.setText(path)
+
+	def load_debug_tab(self, text):
+		self.tab_debug.load(text)
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
@@ -260,7 +265,7 @@ class ExplorerWidget(QtGui.QWidget):
 					self.what = 'shotdir'
 
 		if CONFIG.debug['reload_exploretab']:
-			print 'reload(qshot.gui.explorer_widget_scratch)'
+			#prinxt 'reload(qshot.gui.explorer_widget_scratch)'
 			reload(scratch)
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
@@ -330,7 +335,6 @@ class ToolBar(QtGui.QToolBar):
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
 		self.SUBTAB_ARGS = SUBTAB_ARGS
-		self.show_shortcut_buttons = SUBTAB_ARGS['page_type'] != 'Task'
 
 		self.setIconSize(QtCore.QSize(16, 16))
 		self.setFixedHeight(30)
@@ -347,7 +351,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir():
 				os.startfile(self.adress_field.text())
 			self.open_folder_action = ex.create_action(self, '',
-				                     icon=ex.get_icon('nounproject_folder_open.png'),
+				                     icon=qicons.actions.nounproject_folder_open.getQIcon(),
 				                     triggered=open_dir)
 			self.addAction(self.open_folder_action)
 
@@ -433,7 +437,8 @@ class ToolBar(QtGui.QToolBar):
 
 		def switch_dir(entity_type, what):
 			self.selected_buttons[entity_type] = what
-			self.parent().set_shitfucker(entity_type, what, data=None, change_shot=False)
+			self.parent().set_shitfucker(entity_type, what, data=None,
+			                             change_shot=False, called_from='ToolBar')
 
 		X = False
 		self.buttonGroup= QtGui.QActionGroup(self)
@@ -445,7 +450,7 @@ class ToolBar(QtGui.QToolBar):
 			if not X:
 				self.dev_checkBox = QtGui.QCheckBox('dev')
 				self.dev_checkBox.entity_type = 'Asset'
-				self.dev_checkBox.clicked.connect(
+				self.dev_checkBox.clicked[bool].connect(
 				    lambda: switch_dir('Asset', self.selected_buttons['Asset']))
 				#self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
@@ -469,7 +474,7 @@ class ToolBar(QtGui.QToolBar):
 				self.buttons2[entity_type][code] = action
 				self.buttonGroup.addAction(action)
 				action.setVisible(False)
-		self.set_shot_enabled(1)
+		#self.set_shot_enabled(1)
 
 ##	def _setup_buttons__project(self):
 ##		switch_dir = self.parent().set_project
@@ -736,6 +741,7 @@ class FileInfoTab(QtGui.QWidget):
 
 		self.image = imageviewer.MainWindow(self, images)
 		self.image.setContentsMargins(0,0,0,0)
+		self.image.toolbar.hide()
 		self.image.layout().setContentsMargins(0,0,0,0)
 		#self.image.setFixedSize(320, 240)
 
@@ -764,6 +770,7 @@ class FileInfoTab(QtGui.QWidget):
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
+		self#debug
 		if any ([path.lower().endswith(x) for x in TEXTFILES]):
 			self.text.setText(Path(path).read())
 			self.showWidget('text')
@@ -806,8 +813,6 @@ class FileInfoTab(QtGui.QWidget):
 				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
-
-
 
 		elif path.split('/')[-2] == 'output_comp':
 			files = Path(path).files(fast=True, guess=True)
@@ -897,6 +902,18 @@ class FileInfoTab(QtGui.QWidget):
 			self.movie.show()
 			self.movie.setMovie(path)
 			self.movie.player.play()
+
+
+class DebugTab(QtGui.QWidget):
+	def __init__(self, parent):
+		super(DebugTab, self).__init__(parent)
+		layout = QtGui.QVBoxLayout(self)
+		self.label = QtGui.QPlainTextEdit('NAZI')
+		self.label.setReadOnly(True)
+		layout.addWidget(self.label)
+
+	def load(self, text):
+		self.label.setPlainText(text)
 
 
 ROTFYLLING = 0

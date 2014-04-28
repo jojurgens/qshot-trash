@@ -105,10 +105,10 @@ class qHuds(Huds):
 		Huds.refresh(self)
 
 	def doFuck(self, section, block, command, align, size, attachToRefresh=False):
-		#print 'doFuck', locals()
+		#prinxt 'doFuck', locals()
 		name=("qHud_" + str(section) + "_" + str(block))
 		p.headsUpDisplay(rp=(section, block))
-		#print name, section, block, command, align
+		#prinxt name, section, block, command, align
 		attachToRefresh = True
 		args = dict(command=command,
 		            label="",
@@ -126,12 +126,12 @@ class qHuds(Huds):
 		else:
 			args['event'] = 'timeChanged'
 
-		#print "p.headsUpDisplay('%s', **%s)" % (name, args)
+		#prinxt "p.headsUpDisplay('%s', **%s)" % (name, args)
 		p.headsUpDisplay(name, **args)
 
 
 	def create(self, main_only=True, size='small', **kwargs):
-		#print 'create', locals()
+		#prinxt 'create', locals()
 		#self.refresh()
 		if kwargs:
 			if kwargs.get('userDate'):
@@ -261,14 +261,14 @@ class qHuds(Huds):
 
 
 def showHideHuds(create_main, create_all):
-	#print 'showHideHuds(%s, %s)' % (create_main, create_all)
+	#prinxt 'showHideHuds(%s, %s)' % (create_main, create_all)
 ##	class Huds(object):
 ##		__shared_state__ = {}
 ##		def __init__(self):
 ##			#self.__dict__ = self.__shared_state__
 ##			if 'hud' not in self.__dict__:
 ##				self.huds = qHuds()
-##				print self.huds
+##				prinxt self.huds
 ##
 ##		#def refresh(self):
 ##

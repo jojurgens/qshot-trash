@@ -75,9 +75,9 @@ class Shotgun(object):
 	def find(self, entity_type, filters, fields=None, order=None,
             filter_operator=None, limit=0, retired_only=False, page=0):
 ##		if isinstance(filters, Query):
-##			print '-'*80,'\n',entity_type,fields
+##			prinxt '-'*80,'\n',entity_type,fields
 ##			filters.pprint()
-##			print '-'*80
+##			prinxt '-'*80
 ##			1
 		if entity_type=='Shot' and fields == ['code']:
 			print 'Shotgun.find - code only'
@@ -150,7 +150,7 @@ class Shotgun_EntityCore(object):
 		_query_results_ = {}
 
 	def __init__(self, *args, **kwargs):
-		#print 'Shotgun_EntityCore.__init___'
+		#prinxt 'Shotgun_EntityCore.__init___'
 		#assert isinstance(self, entity_core.Entity)
 		cls = self.__class__
 		shotgun = cls._shotgun()
@@ -290,7 +290,7 @@ class Shotgun_EntityCore(object):
 
 ##			except Exception as err:
 ##				#if 'jj' in __file__:
-##				#	print 'find omit filters error', err
+##				#	prinxt 'find omit filters error', err
 ##				from apps.shotgun.query import And
 ##				filters2 = And
 ##				pass
@@ -451,7 +451,7 @@ class Shotgun_EntityCore(object):
 
 		# ----------------------------------------------------------------------
 
-		# print misc info - for example:
+		# prinxt misc info - for example:
 		# Project.find Shot: 2.3 seconds, 268 entities - [['project', 'is', {'type': 'Project', 'id': 324}], ['sg_status_list', 'is_not', 'omt']]
 		filters_str = str(filters)
 		fields_str = str(fields)
@@ -523,7 +523,7 @@ class Shotgun_EntityCore(object):
 	@classmethod
 	def get_schema(cls):
 		# todo: Make this ClassProperty
-		#print 'get_schema is decrepated'
+		#prinxt 'get_schema is decrepated'
 		return cls.__schemas__[cls.type]
 
 	@classmethod

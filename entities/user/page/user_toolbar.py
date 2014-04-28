@@ -10,6 +10,8 @@ class ToolBar(tb3.ToolBar):
 	__debug  = register_logger(_LOGNAME+'.ToolBar').debug
 
 	def add_items(self):
+		self._add_create_button(True)
+
 		self.label = QtGui.QLabel(self)
 		self.label.setToolTip('debug:23212')
 		self.label.setPixmap(QtGui.QPixmap(str("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/search.png")))

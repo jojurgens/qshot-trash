@@ -88,7 +88,7 @@ class ShotListMixin(object):
 
 class ShotMixin(object):
 	def get_latest_version(self, step, setvalue=False, middle_frame=False):
-		#print 'get_latest_version', shot['name'],
+		#prinxt 'get_latest_version', shot['name'],
 		prp = self.projectpaths_imq
 		args = dict(
 		    seqname = self.seqname,
@@ -111,7 +111,7 @@ class ShotMixin(object):
 
 
 ##	def get_all_versions(self, step, middle_frame=False):
-##		#print 'get_latest_version', shot['name'],
+##		#prinxt 'get_latest_version', shot['name'],
 ##		prp = self.projectpaths_imq
 ##		args = dict(seqname = self.seqname, shotname = self.name, step = step,
 ##		    cut_in = self.cut_in, cut_out = self.cut_out, edit_in = self.edit_in, edit_out = self.edit_out,

@@ -4,12 +4,84 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers
 import qshot.config_tasks
 import qshot.config as qshconfig
+import qshot.config_tasks as config_tasks
 _LOGNAME = 'qgui.widgets'
 
-class EntityCombo(QtGui.QComboBox):
-	changed = QtCore.pyqtSignal(object)
+class EntityMenu(QtGui.QMenu):
+	signal_entitymenu_changed = QtCore.pyqtSignal(object)
 
-	def add_items(self, data, display_key, first_empty):
+##	def __init__(self, parent):
+##		super(EntityMenu, self).__init__(parent)
+##		self.setStyleSheet('''QMenu::icon:checked { /* appearance of a 'checked' icon */
+##     background: gray;
+##     border: 1px inset gray;
+##     position: absolute;
+##     top: 1px;
+##     right: 1px;
+##     bottom: 1px;
+##     left: 1px;
+##	 font-size:32px;
+## }''')
+
+	def add_items(self, data, display_key, first_empty, checked=None):
+		#self.removeAction
+
+		self.data = data
+		self.display_key = display_key
+		self.first_empty = first_empty
+
+		self.blockSignals(True)
+		if first_empty:
+			action = qth.makeAction(self, '',
+			                        lambda *x: self._on_changed.emit(None))
+			action.ENTITY = None
+
+		for entity in data:
+			icon = (None, qicons.Icon(entity['icon']).getQIcon())['icon' in entity]
+			action = qth.makeAction(self, entity[display_key],
+			                        lambda x, e=entity: self._on_changed(e),
+			                        icon,
+			                        checkable=True)
+			action.ENTITY = entity
+		self.blockSignals(False)
+		self._refresh_check_state(checked)
+
+	def _refresh_check_state(self, entity):
+		if not entity:
+			for ac in self.actions():
+				ac.setChecked(False)
+			return
+
+		for ac in self.actions():
+			if ac.ENTITY is None:
+				continue
+##				raise Exception('NOT IMPLEMENTED')
+##				if ac.ENTITY is None:
+##					ac.setChecked(True)
+##				else:
+##					ac.setChecked(False)
+##				continue
+			else:
+				ac.setChecked(ac.ENTITY['id'] == entity['id'])
+
+
+	def _on_changed(self, entity):
+		self._refresh_check_state(entity)
+		self.signal_entitymenu_changed.emit(entity)
+
+
+class EntityCombo(QtGui.QComboBox):
+	changed = QtCore.pyqtSignal(object) # DECREPATE!
+	signal_combo_changed = QtCore.pyqtSignal(object)
+
+	def __init__(self, parent):
+		super(EntityCombo, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.data = None
+		self.first_empty = None
+
+	def add_items(self, data, display_key='name', first_empty=False):
+		self.clear()
 		self.data = data
 		self.display_key = display_key
 		self.first_empty = first_empty
@@ -29,7 +101,8 @@ class EntityCombo(QtGui.QComboBox):
 		if not self.data:
 			return
 		if self.first_empty and idx == 0:
-			self.changed.emit('')#hack
+			self.changed.emit('')
+			self.signal_combo_changed.emit('')
 			self.setToolTip('')
 			self.setStatusTip('')
 			return
@@ -37,6 +110,8 @@ class EntityCombo(QtGui.QComboBox):
 			idx -= 1
 
 		self.changed.emit(self.data[idx])
+		self.signal_combo_changed.emit(self.data[idx])
+
 		self.setToolTip(self.data[idx]['name'])
 		self.setStatusTip(self.data[idx]['name'])
 
@@ -53,7 +128,17 @@ class EntityCombo(QtGui.QComboBox):
 		return data#
 
 	def set_value(self, value, blockSignals=True):
-		qth.setValue(self, value, blockSignals)
+		data_by_code = dict((d['code'], d) for d in self.data)
+		if value in data_by_code:
+			qth.setValue(self, data_by_code[value]['name'], blockSignals)
+			return
+		elif 'name' in self.data[0].keys():
+			data_by_name = dict((d['name'], d) for d in self.data)
+			if value in data_by_name:
+				qth.setValue(self, data_by_name[value], blockSignals)
+				return
+		print ValueError(value)
+
 
 class EntityCombo2(EntityCombo):
 
@@ -67,7 +152,9 @@ class EntityCombo2(EntityCombo):
 		#self.data = data
 
 		self.currentIndexChanged.connect(self.on_changed)
-		self.add_items(data, display_key, first_empty)
+		if data:
+			self.add_items(data, display_key, first_empty)
+
 
 
 class ArtistCombo(EntityCombo2):
@@ -302,25 +389,27 @@ class StepCombo(QtGui.QComboBox):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-	_steps = qshconfig.Steps()
+	_steps = config_tasks.Steps3()
 
-	def __init__(self, owner, layout=None, steps=None):
+	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
 		self.__debug('')
+		self.page_type = page_type
 
-		self.steps = steps
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.view().setMinimumWidth(63)
 
-		for step in steps:
-			step = self._steps[step]
-			self.addItem(step.qicon, step.name)
-
 		if layout:
 			layout.addWidget(self)
 
-	#def fill(self, steps):
+		self.fill(steps)
+
+	def fill(self, steps):
+		self.steps = steps
+		for step in steps:
+			step = self._steps[self.page_type][step]
+			self.addItem(step.qicon, step.name)
 
 
 	def setValue(self, step, blockSignals=True):
@@ -361,8 +450,8 @@ class SequenceComboLayout(QtGui.QFrame):
 
 	def initSlots(self):
 		self.__debug('')
-		self.butt_prev.clicked.connect(self.selectPrevSeq)
-		self.butt_next.clicked.connect(self.selectNextSeq)
+		self.butt_prev.clicked[bool].connect(self.selectPrevSeq)
+		self.butt_next.clicked[bool].connect(self.selectNextSeq)
 
 		self.butt_prev.setStyleSheet('{outline: 0}')
 		self.butt_next.setStyleSheet('{outline: 0}')
@@ -579,7 +668,7 @@ class SequenceComboLayout(QtGui.QFrame):
 ##		self.__debug('')
 ##		#self.pbar.setValue(progress)
 ##		self.pbar.setLabelText(text)
-##		print progress, text
+##		prinxt progress, text
 ##		self.app.processEvents()
 
 

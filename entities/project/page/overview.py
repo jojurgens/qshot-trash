@@ -41,20 +41,21 @@ class Page(EntityPage):
 		                         project     = config_page['project'],
 		                         projectname = config_page['projectname'],
 		                         app_id      = config_page['app_id'],
-		                         globalGridConfig = config_page['config_global'],
 		                         initialView = 'boxView',
 		                         widget_name = config_page['name']+'/assetfileHACKSCHMACK',
-		                         grid_enableDrag = False,
-		                         hide_toolbar = False,
-		                         hide_sidebar = True,
-		                         hide_details = True,
-		                         hide_subtabs = True)
+		                         #hide_toolbar = False,
+		                         config_page = {
+		                             'has_sidebar': False,
+		                             'has_details': False,
+		                             'has_subtabs': False
+		                         })
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 
 		self.content.load([{'entity_type': 'Project',
+		                    'projectname': self.project['code'],
 		                    'id': self.project['id']}])
 
 

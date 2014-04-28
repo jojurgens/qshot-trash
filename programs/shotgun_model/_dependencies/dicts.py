@@ -512,16 +512,16 @@ if __name__=='__main__':
 
 
 ##	for k in dd:
-##		print k
-##	print
+##		prinxt k
+##	prinxt
 ##	for k in DD:
-##		print k
+##		prinxt k
 ##
 ##	import time
 ##	tm = time.time()
 ##	for i in range(0,100000):
 ##		e = sdict(a=1,b=2,c=3, d="a", e='ø')
-##	print '* ``sdict()``    : ', round(time.time()-tm, 5), 'seconds'
+##	prinxt '* ``sdict()``    : ', round(time.time()-tm, 5), 'seconds'
 ##	tm = time.time()
 ##
 ##	import time
@@ -529,25 +529,25 @@ if __name__=='__main__':
 ##	_dict = sdict
 ##	for i in range(0,100000):
 ##		e = _dict(a=1,b=2,c=3, d="a", e='ø')
-##	print '* ``_dict()``    : ', round(time.time()-tm, 5), 'seconds'
+##	prinxt '* ``_dict()``    : ', round(time.time()-tm, 5), 'seconds'
 ##	tm = time.time()
 ##
 ##	from UserDict import UserDict
 ##	for i in range(0,100000):
 ##		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
-##	print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
+##	prinxt '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
 ##	tm = time.time()
 ##
 ##	for i in range(0,100000):
 ##		e = dict(a=1,b=2,c=3, d="a", e='ø')
-##	print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
+##	prinxt '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
 ##	tm = time.time()
 ##
 ##	for i in range(0,100000):
 ##		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
-##	print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
+##	prinxt '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
 ##
-##	print sdict(a=1,b=2,c=3, d="a", e='ø').str()
+##	prinxt sdict(a=1,b=2,c=3, d="a", e='ø').str()
 ##	import doctest
 ##	doctest.testmod(verbose=True)
-##	print 'tests passed'
+##	prinxt 'tests passed'

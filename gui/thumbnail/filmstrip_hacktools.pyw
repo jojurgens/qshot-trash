@@ -19,7 +19,7 @@ from qshot.sql.model import Shot, Version
 ##
 ####tm = time.time()
 ####version_thumbs2 = Version.query(Version._thumbnail).filter(Version._thumbnail!=None).all()
-####print round(time.time()-tm, 4)
+####prinxt round(time.time()-tm, 4)
 ##
 ##
 ##for version, thumb in no_nothing:

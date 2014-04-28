@@ -23,31 +23,88 @@ import datetime as dt
 ##
 
 from random import randint
-from qshot.qt import QtGui, Qt
+from qshot.qt import QtGui, Qt, QtCore
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
 from qshot.entities.task.page.task_cell import pretty_date
 import qshot.lib.timedate as timedate
-WEEK = timedate.get_days_in_week()
+THIS_WEEK = timedate.get_days_in_week()
+NEXT_WEEK = timedate.get_days_in_week(offset=1)
+
+DURATION_STR = True
 
 def is_this_week(date):
 	if not date:
 		return False
-	return date >= WEEK[0] and date <= WEEK[1]
+	try:
+		return date >= THIS_WEEK[0] and date <= THIS_WEEK[1]
+	except:
+		# TASK DATETIME SCHEMA
+		return (date >= dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time())\
+		       and date <= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()))
+
+def show_dates(status, start_date, due_date):
+	'''Returns True task is in progress OR given start and/or due dates are
+	no later than the week after the current one.'''
+	if status in ('ip','rev','apr'):
+		return True
+	elif status=='fin':
+		return False
+	else:
+		if (start_date, due_date) == (None, None):
+			return False
+		elif start_date is None:
+			return due_date <= NEXT_WEEK[1]
+		elif due_date is None:
+			start_date <= NEXT_WEEK[1]
+		else:
+			return start_date <= NEXT_WEEK[1] or due_date <= NEXT_WEEK[1]
+
+
+
 
 if 1:
-	def paint(self, painter, option, index):
+	def paint(self, painter, option, index, task_display_options):
 		data = index.internalPointer().itemData[index.column()]
 		if not data.value:
 			self.paintEmptyCell(painter, option, index)
 			return
 
-		painter.save()
-
 		if data['isGroupingRow']:
 			return self.paintGroupRow(painter, option, index, data)
 
 		self.paintBackground(painter, option, index)
+
+		#painter.save()
+
+		due = data.value.get('due_date')
+		status = data.value.get('status')
+		if DURATION_STR:
+			duration = data.value.get('duration_str')
+		else:
+			duration = data.value.get('duration')
+
+		if not task_display_options['show_time_range']:
+			show_time_range = True
+		else:
+			show_time_range = show_dates(status, data.value.get('start_date'), due)
+
+
+		if not show_time_range and status == 'wtg':
+			if not (task_display_options['show_assigned_waiting']\
+			        and data['value']['usernames'])\
+			   or (not task_display_options['show_unassigned_waiting']\
+			       and not data['value']['usernames']):
+				self.drawGrid(painter, option, index)
+				return
+		elif not show_time_range and status == 'omt':
+			if not (task_display_options['show_assigned_omit']\
+			        and data['value']['usernames'])\
+			   or (not task_display_options['show_unassigned_omit']\
+			       and not data['value']['usernames']):
+				self.drawGrid(painter, option, index)
+				return
+
 
 		if data.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
@@ -61,19 +118,24 @@ if 1:
 		notes_new_line = 1230
 		bold = False
 
-		due = data.value.get('due_date')
-		duration = data.value.get('duration')
-
 		if r.width() > 27:
-			if data.value['status'] in ('fin','omt'):
+			if status in ('fin','omt'):
 				fontColor = QtGui.QColor(120,120,120)
 				painter.setPen(fontColor.toRgb())
 			else:
 				GREY_WTG = False
-				if due and data.value['status'] =='wtg' \
-				   and due >= WEEK[1]:
-					fontColor = QtGui.QColor(160,160,160)
-					GREY_WTG = True
+				try:
+					if due and status =='wtg' \
+					   and due >= THIS_WEEK[1]:
+						fontColor = QtGui.QColor(160,160,160)
+						GREY_WTG = True
+				except:
+					# TASK DATETIME SCHEMA
+					if due and status =='wtg' \
+				       and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
+						fontColor = QtGui.QColor(160,160,160)
+						GREY_WTG = True
+
 				if not GREY_WTG:
 					font = QtGui.QFont()
 					font.setBold(True)
@@ -102,67 +164,11 @@ if 1:
 			painter.setFont(font)
 
 		# draw the date, man
-		if (due or duration) and data.value['status'] not in ('fin','omt'):
-			#text = ''
-			if duration:
-				if duration < 1:
-					duration_str = '%ih' % (duration * 8.0)
-				else:
-					duration_str = str(round(duration, 1)) + 'd'
-					if duration_str.endswith('.0d'):
-						duration_str = str(int(duration))+'d'
-			else:
-				duration_str = ''
-##			if '.' in duration_str:
-##				duration_str = str(round(duration,
+		#if (due or duration) and status not in ('fin','omt'):
+		if show_time_range or not task_display_options['show_time_range']:
+			_paint_dates(self, painter, option, index, r, duration, status, due)
 
-			datestr, icon = pretty_date(due, '%b %d')
-			if due:
-				date, date_pretty = datestr.split('\n')
-			else:
-				date, date_pretty = '', ''
-
-			if duration:
-				#text = '%sd' % round(data.value['duration'], 1)
-				if date:
-					date = '%s - %s' % (duration_str, date)
-				else:
-					date = '%s' % duration_str
-
-			#else:
-			#	text = ''
-
-			#date = text + ' - ' + date
-			line_height = 18
-
-			date_color = None
-			if due and data.value['status'] not in ('',None,'omt','fin','cmpt'):
-				if due < WEEK[0]:
-					# due before this week
-					date_color = (255,76,76) # desaturated red
-				elif is_this_week(due):
-					date_color = (249,227,107)
-			if not date_color:
-				date_color = (160,160,160)
-
-
-##			if due < dt.date.today()\
-##			   and data.value['status'] not in ('',None,'omt','fin','cmpt','wtg'):
-##				fontColor = QtGui.QColor(255,76,76)
-##				painter.setPen(fontColor.toRgb())
-##			else:
-			fontColor = QtGui.QColor(*date_color)
-			painter.setPen(fontColor.toRgb())
-
-##			painter.drawPixmap((r.x()+5),
-##				               option.rect.y()+line_height+2, icon.getQPixmap())
-
-			painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop, date)
-			painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop, date_pretty)
-
-		painter.restore()
+		#painter.restore()
 		self.drawGrid(painter, option, index)
 		#return True
 
@@ -197,3 +203,92 @@ if 1:
 					             r.height() - 2,
 					             Qt.AlignLeft | Qt.AlignTop,
 					             '2/'+str(data.value['note_count'])+' notes')
+
+
+
+def _paint_dates(self, painter, option, index, r, duration, status, due):
+	#text = ''
+##	if not DURATION_STR:
+##		if duration:
+##			if duration < 1:
+##				duration = '%ih' % (duration * 8.0)
+##			else:
+##				duration = str(round(duration, 1)) + 'd'
+##				if duration.endswith('.0d'):
+##					duration = str(int(duration))+'d'
+##		else:
+##			duration = ''
+##			##			if '.' in duration:
+##			##				duration = str(round(duration,
+
+	datestr, icon = pretty_date(due, '%b %d')
+	if due:
+		date, date_pretty = datestr.split('\n')
+	else:
+		date, date_pretty = '', ''
+
+##	if DURATION_STR:
+##		if duration:
+##			#text = '%sd' % round(data.value['duration'], 1)
+##			if date:
+##				date = '%s - %s' % (date, duration)
+##			else:
+##				date = '%s' % duration
+##
+##	else:
+##		if duration:
+##			#text = '%sd' % round(data.value['duration'], 1)
+##			if date:
+##				date = '%s - %s' % (duration, date)
+##			else:
+##				date = '%s' % duration
+
+	#else:
+	#	text = ''
+
+	#date = text + ' - ' + date
+	line_height = 18
+
+	date_color = None
+	if due and status not in ('',None,'omt','fin','cmpt'):
+		try:
+			if due < THIS_WEEK[0]:
+				# due before this week
+				date_color = (255,76,76) # desaturated red
+			elif is_this_week(due):
+				date_color = (249,227,107)
+		except:
+			# TASK DATETIME SCHEMA
+			if due < dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time()):
+				# due before this week
+				date_color = (255,76,76) # desaturated red
+			elif is_this_week(due):
+				date_color = (249,227,107)
+
+	if not date_color:
+		date_color = (160,160,160)
+
+
+##			if due < dt.date.today()\
+##			   and data.value['status'] not in ('',None,'omt','fin','cmpt','wtg'):
+##				fontColor = QtGui.QColor(255,76,76)
+##				painter.setPen(fontColor.toRgb())
+##			else:
+	fontColor = QtGui.QColor(*date_color)
+	painter.setPen(fontColor.toRgb())
+
+##			painter.drawPixmap((r.x()+5),
+##				               option.rect.y()+line_height+2, icon.getQPixmap())
+
+	painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
+                     Qt.AlignLeft | Qt.AlignTop, date)
+	painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
+                     Qt.AlignLeft | Qt.AlignTop, date_pretty)
+
+##def paintTooltip(self, option, index, task):
+##	try:
+##		r = option.widget.rect
+##		pos = option.widget.mapToGlobal(QtCore.QPoint(r.x(), r.y()))
+##		QtGui.QToolTip.showText(pos, task, self.parent())
+##	except Exception as err:
+##		prinxt err

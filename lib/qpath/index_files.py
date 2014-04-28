@@ -59,7 +59,7 @@ def scan(pth):
 		if values is False:
 			continue
 		#except:
-		#	print 'FAIL', f
+		#	prinxt 'FAIL', f
 		yield values
 
 def _do_file(f):
@@ -96,8 +96,8 @@ def _do_file(f):
 	        'ext': ext,
 	        'logged': str(dt.datetime.now())
 	      }
-	#print _root, dirs, file
-	#print f
+	#prinxt _root, dirs, file
+	#prinxt f
 	info = True
 
 	if info:
@@ -215,7 +215,7 @@ def sql(table, files, cursor):
 ##		##queries.append('INSERT INTO files (%s) VALUES (%s)' % (keys, values))
 ##		i += 1
 ##		if i==2000:
-##			print str('%s\n'+\
+##			prinxt str('%s\n'+\
 ##			          '      Submit batch %s of %s (%s of %s files)\n'+\
 ##			          '      %s (total: %s/%s)')\
 ##			      % (dump.split('/')[-1].split(".")[0], y, totalBatches, u, len(files),

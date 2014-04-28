@@ -1,7 +1,5 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
 
-# knut
 import os, sys, time
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
@@ -20,7 +18,12 @@ _LOGNAME = get_logname(__file__)
 
 
 class ViewContextMenu(QtGui.QMenu):
+	signal_play = QtCore.pyqtSignal()
+	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()
+
+	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
+	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
 	show_error = QtCore.pyqtSignal(unicode, unicode) #$  decrepating; replace with signal_show_message
 
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
@@ -36,6 +39,23 @@ class ViewContextMenu(QtGui.QMenu):
 		tm = time.time()
 		self.__debug('start showing menu')
 		super(ViewContextMenu, self).__init__(parent)
+
+##		widget = QtGui.QWidget(self)
+##		lay = QtGui.QVBoxLayout(widget)
+##		lay1 = QtGui.
+
+##		qle=QtGui.QLineEdit()
+##		wac=QtGui.QWidgetAction(self)
+##		wac.setDefaultWidget(qle)
+##		self.addAction(wac)
+
+##		qle2=QtGui.QPushButton('analKjelke')
+##		qle2.setMinimumWidth(222)
+##		qle2.setMinimumHeight(222)
+##		wac2=QtGui.QWidgetAction(self)
+##		wac2.setDefaultWidget(qle2)
+##		self.addAction(wac2)
+
 
 		# THIS BELONGS TO BASEMENU BUT WE WANT TO RELOAD SO CLASSY HACKSHIT
 		#super(BaseMenu, self).__init__(parent)
@@ -81,99 +101,67 @@ class ViewContextMenu(QtGui.QMenu):
 			self.setup_thumbnail_actions()
 			self.addSeparator()
 
+		if self.first.sourcedata['entity_type'] in ('Shot', 'Version', 'Task'):
+			self.setup_rv_actions()
+			self.addSeparator()
+
 
 	def add_items(self):
 		pass
 
 
 	def add_items_last(self):
+		if isinstance(self.parent(), QtGui.QListView):
+			if self.entity_type=='Task':
+				import qshot.entities.task.page.task_menu as task_menu
+				reload(task_menu)
+				class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
+					def __init__(self, DADDY):
+						self.IN_BOX = True
+						self.selected = DADDY.selected
+						self.first = DADDY.first
+						self.link_type = DADDY.data['link_type']
+						self.step = DADDY.data['step']
+						self.projectname = DADDY.data['projectname']
+
+						self.setup_menu(parent_menu=DADDY)
+
+				TASK_MENU = TaskMenuInAnotherMenu_boom_boom(self)
+				self.addSeparator()
+			elif self.entity_type in ('Asset', 'Shot'):
+				self.makeAction('HAS TASK SHITFUCK')
+				self.addSeparator()
+
 		url = self.first.sourcedata.get('url')
 
 		if url:
 			self.makeAction('Load Web Page',
 			                lambda x, url=url: self.load_url(url),
 			                qicons.icons.publish)
-
-			self
-		self.makeAction('Reload Data',
-		                lambda: self.signal__reload_data.emit(),
-		                qicons.actions.refresh)
+		self.makeAction('Show History',
+		                self.SHOW_HISTORY_FUCK_YEAH)
 
 	def load_url(self, url):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
-
-##class ViewContextMenu(EntityMenu):
-
-##	def __init__(self, parent, position):
-##		super(ViewContextMenu, self).__init__(parent)
-##		self.__debug('')
-##
-##		self.selected = parent.getSelected()
-##		self.single = len(self.selected)==1
-##		self.first = self.selected and self.selected[0] or {}
-##
-##		if self.first: # hack
-##			self.data = self.first.sourcedata
-##			self.type = self.data['entity_type']
-##		else:
-##			self.data = {}
-##			self.type = 'unknown type'
-##		self.setup_menu()
-
-
-##	def setup_menu(self):
-##		self.__debug('')
-##		if self.entity_type == 'Render':
-##			return
-##
-##		self.something_selected = len(self.selected)>0
-##		if self.first and self.first.columnConfig['datatype']=='image':
-##			self.setup_thumbnail_actions()
-##			self.addSeparator()
-##
-####		if self.entity_type in ('Shot','Take'):
-####			self.setup_rv_actions() # only if shot!
-##
-####		if self.something_selected:
-####			self.addSeparator()
-######			if self.entity_type in ('Sequence', 'Shot','Take'):
-######				self.setup_mail_action()
-####			self.setup_path_actions()
-##
-####		self.addSeparator()
-####		self.makeAction('Reload Data', lambda: self.signal__reload_data.emit(), qicons.actions.refresh)
-##
-##
-####	def setup_mail_action(self):
-####		self.__debug('')
-####
-####		def emit_sendmail(*x):
-####			try:
-####				names = ', '.join([item.row.get('name')['value'] \
-####								   for item in self.selected])
-####			except:
-####				names = ', '.join([item.row.get('Seq')['value'] \
-####								   for item in self.selected])
-####
-####			# signal is received by SeqwShotBase.cmd_send_mail
-####			# passed on to qshot.gui.misc.MailWindow
-####			self.send_mail.emit(names)
-####
-####		self.makeAction('Send Message', emit_sendmail,
-####				    qicons.actions.mail)
+	def SHOW_HISTORY_FUCK_YEAH(self):
+		import qshot.gui.misc as misc
+		reload(misc)
+		misc.SHOW_HISTORY_FUCK_YEAH(
+			    self.first.sourcedata['entity_type'],
+			    self.first.sourcedata['id'])
 
 
 	def setup_rv_actions(self):
 		self.makeAction('Play All in Rv',
-				    lambda x: self._emit_signal('play'),
+				    lambda x: self._emit_signal('signal_play', self.signal_play),
 				    qicons.film.play_darktheme)
 
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.columnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
-						lambda x: self._emit_signal('play_selected'),
+						lambda x: self._emit_signal('signal_play_selected', self.signal_play_selected),
 						qicons.film.play_smallArrow_darktheme)
 
 
@@ -230,11 +218,15 @@ class ViewContextMenu(QtGui.QMenu):
 		# MOVE THIS DAMN SHIT SOMEWEHERE!
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
-		seq_id, thumb = data['sequence_id'], data['path_thumbnail']
+		#seq_id, thumb = data['sequence_id'], data['thumbnail'].copy()
+		#del(thumb['
+
 
 		import qshot.sql.model as m
+		shot = m.Shot.find_one(m.Shot.id==data['id'])
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
-		seq.path_thumbnail = data['path_thumbnail']
+		seq._thumbnail = shot._thumbnail
+		#seq.path_thumbnail = data['path_thumbnail']
 		seq.session.commit()
 ##		import qshot.sql.helpers as sqh
 ##		query = ('UPDATE sequence SET path_thumbnail="{path_thumbnail}" '
@@ -243,6 +235,123 @@ class ViewContextMenu(QtGui.QMenu):
 		self.signal_set_dirty.emit({'page_type': 'Sequence',
 		                            'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)
+
+	def make_folder_action2(self, parent, name, key,
+	                        path = '',
+		                    open_parent = False,
+		                    suffix = ' Folder',
+		                    single_selection_only = True,
+	                        missing = False,
+		                    icon = qicons.filetype_folder_open):
+		self.__debug('')
+		if name == '':
+			return parent.addSeparator()
+
+		elif single_selection_only and not self.single:
+			path = ''
+			enabled = False
+
+		elif not missing:
+			path = path or self.projectpaths.get(key)
+			enabled = path.exists()
+		else:
+			enabled = True
+
+		return makeAction(parent, '%s Folder' % name,
+		                  callback = lambda: self.open_dir(path),
+		                  icon = icon,
+		                  enabled = enabled)
+
+
+	def make_folder_action3(self, parent, label, path,
+		                    single_selection_only = True,
+		                    icon = qicons.filetype_folder_open,
+	                        enabled=True):
+		self.__debug('')
+		if label == '':
+			return parent.addSeparator()
+
+		if single_selection_only and not self.single:
+			enabled = False
+
+		action = makeAction(parent, label,
+		                  callback = lambda: self.open_dir(path),
+		                  icon = icon,
+		                  enabled = enabled)
+		action.setStatusTip(unicode(path))
+		return action
+
+
+	def makeAction(self, *args, **kwargs):
+		self.__debug('')
+		return makeAction(self, *args, **kwargs)
+
+
+	def open_dir(self, pth):
+		self.__debug('')
+		self.__signal('open_dir: '+pth)
+		print 'open_dir', pth
+		#if open_parent:
+		#	pth = os.path.dirname(unicode(pth))
+
+		while not os.path.exists(pth):
+			self.__debug('dir not found; trying parent - '+pth)
+			if pth == os.path.dirname(unicode(pth)):
+				break
+			pth = os.path.dirname(unicode(pth))
+
+		if os.path.exists(pth):
+			os.startfile(unicode(pth))
+		else:
+##			# todo: qvisten specific
+##			if '192.168' in pth:
+##				self.show_error.emit('Oh darn',
+##				        ("Couldn't find any footage.\nYou may need permission to "
+##				         "access the qBackup server"))
+##			elif '10.0.0' in pth:
+##				self.show_error.emit('Oh darn',
+##				        ("Couldn't find any footage.\nYou may need to connect to the Askim VPN"))
+##			else:
+			self.show_error.emit('Oh darn', 'File/folder not found')
+
+	def _emit_signal(self, what, signal, *args):
+		self.__signal('GridContextMenu emit '+what)
+		signal.emit(*args)
+
+
+##	def open_maya_scene(self, scenefile, this_maya):
+##		self.__debug('')
+##		if this_maya:
+##			import pymel.all as p
+##			try:
+##				p.mel.svnSave()
+##			except:
+##				p.mel.eval('file -save')
+##			p.openFile(unicode(scenefile), f=True)
+##		else:
+##			cmd = r'"C:\Program Files\Autodesk\Maya2012\bin\maya.exe" "%s"' % scenefile
+##			prinxt scenefile
+##			from qshot.lib.qpath import Path
+##			import subprocess
+####			prinxt 'start subprocess'
+####			#process = subprocess.Popen(cmd)
+####			prinxt 'leave subprocess'
+####			prinxt process.communicate()
+####			prinxt 'subprocess done'
+##			Path().tempfile(suffix='.bat').write(cmd).startfile()
+##
+##	def _emit_signal(self, what, *args):
+##		self.__signal('viewContextMenu emit '+what)
+##
+##		if what=='refresh_thumbnails':
+##			self.refresh_thumbnails.emit(*args)
+##		elif what=='play':
+##			self.play.emit()
+##		elif what=='play_selected':
+##			self.play_selected.emit()
+
+
+
 
 
 ##	def setup_path_actions(self):
@@ -339,117 +448,67 @@ class ViewContextMenu(QtGui.QMenu):
 #"""
 
 
-	def make_folder_action2(self, parent, name, key,
-	                        path = '',
-		                    open_parent = False,
-		                    suffix = ' Folder',
-		                    single_selection_only = True,
-	                        missing = False,
-		                    icon = qicons.filetype_folder_open):
-		self.__debug('')
-		if name == '':
-			return parent.addSeparator()
-
-		elif single_selection_only and not self.single:
-			path = ''
-			enabled = False
-
-		elif not missing:
-			path = path or self.projectpaths.get(key)
-			enabled = path.exists()
-		else:
-			enabled = True
-
-		return makeAction(parent, '%s Folder' % name,
-		                  callback = lambda: self.open_dir(path),
-		                  icon = icon,
-		                  enabled = enabled)
 
 
-	def make_folder_action3(self, parent, label, path,
-		                    single_selection_only = True,
-		                    icon = qicons.filetype_folder_open,
-	                        enabled=True):
-		self.__debug('')
-		if label == '':
-			return parent.addSeparator()
+##class ViewContextMenu(EntityMenu):
 
-		if single_selection_only and not self.single:
-			enabled = False
-
-		action = makeAction(parent, label,
-		                  callback = lambda: self.open_dir(path),
-		                  icon = icon,
-		                  enabled = enabled)
-		action.setStatusTip(unicode(path))
-		return action
-
-
-	def makeAction(self, *args, **kwargs):
-		self.__debug('')
-		return makeAction(self, *args, **kwargs)
-
-	def open_dir(self, pth):
-		self.__debug('')
-		self.__signal('open_dir: '+pth)
-		print 'open_dir', pth
-		#if open_parent:
-		#	pth = os.path.dirname(unicode(pth))
-
-		while not os.path.exists(pth):
-			self.__debug('dir not found; trying parent - '+pth)
-			if pth == os.path.dirname(unicode(pth)):
-				break
-			pth = os.path.dirname(unicode(pth))
-
-		if os.path.exists(pth):
-			os.startfile(unicode(pth))
-		else:
-##			# todo: qvisten specific
-##			if '192.168' in pth:
-##				self.show_error.emit('Oh darn',
-##				        ("Couldn't find any footage.\nYou may need permission to "
-##				         "access the qBackup server"))
-##			elif '10.0.0' in pth:
-##				self.show_error.emit('Oh darn',
-##				        ("Couldn't find any footage.\nYou may need to connect to the Askim VPN"))
-##			else:
-			self.show_error.emit('Oh darn', 'File/folder not found')
-
-
-##	def open_maya_scene(self, scenefile, this_maya):
+##	def __init__(self, parent, position):
+##		super(ViewContextMenu, self).__init__(parent)
 ##		self.__debug('')
-##		if this_maya:
-##			import pymel.all as p
-##			try:
-##				p.mel.svnSave()
-##			except:
-##				p.mel.eval('file -save')
-##			p.openFile(unicode(scenefile), f=True)
+##
+##		self.selected = parent.getSelected()
+##		self.single = len(self.selected)==1
+##		self.first = self.selected and self.selected[0] or {}
+##
+##		if self.first: # hack
+##			self.data = self.first.sourcedata
+##			self.type = self.data['entity_type']
 ##		else:
-##			cmd = r'"C:\Program Files\Autodesk\Maya2012\bin\maya.exe" "%s"' % scenefile
-##			print scenefile
-##			from qshot.lib.qpath import Path
-##			import subprocess
-####			print 'start subprocess'
-####			#process = subprocess.Popen(cmd)
-####			print 'leave subprocess'
-####			print process.communicate()
-####			print 'subprocess done'
-##			Path().tempfile(suffix='.bat').write(cmd).startfile()
+##			self.data = {}
+##			self.type = 'unknown type'
+##		self.setup_menu()
+
+
+##	def setup_menu(self):
+##		self.__debug('')
+##		if self.entity_type == 'Render':
+##			return
 ##
-##	def _emit_signal(self, what, *args):
-##		self.__signal('viewContextMenu emit '+what)
+##		self.something_selected = len(self.selected)>0
+##		if self.first and self.first.columnConfig['datatype']=='image':
+##			self.setup_thumbnail_actions()
+##			self.addSeparator()
 ##
-##		if what=='refresh_thumbnails':
-##			self.refresh_thumbnails.emit(*args)
-##		elif what=='play':
-##			self.play.emit()
-##		elif what=='play_selected':
-##			self.play_selected.emit()
-
-
-
+####		if self.entity_type in ('Shot','Take'):
+####			self.setup_rv_actions() # only if shot!
+##
+####		if self.something_selected:
+####			self.addSeparator()
+######			if self.entity_type in ('Sequence', 'Shot','Take'):
+######				self.setup_mail_action()
+####			self.setup_path_actions()
+##
+####		self.addSeparator()
+####		self.makeAction('Reload Data', lambda: self.signal__reload_data.emit(), qicons.actions.refresh)
+##
+##
+####	def setup_mail_action(self):
+####		self.__debug('')
+####
+####		def emit_sendmail(*x):
+####			try:
+####				names = ', '.join([item.row.get('name')['value'] \
+####								   for item in self.selected])
+####			except:
+####				names = ', '.join([item.row.get('Seq')['value'] \
+####								   for item in self.selected])
+####
+####			# signal is received by SeqwShotBase.cmd_send_mail
+####			# passed on to qshot.gui.misc.MailWindow
+####			self.send_mail.emit(names)
+####
+####		self.makeAction('Send Message', emit_sendmail,
+####				    qicons.actions.mail)
 
 
 ##def show_updates(parent):
@@ -459,3 +518,7 @@ class ViewContextMenu(QtGui.QMenu):
 ##def show_pelle_status(parent):
 ##	from qshot.gui.misc import show_pelle_status
 ##	show_pelle_status(parent)
+
+
+
+

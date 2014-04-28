@@ -22,7 +22,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('tag_str',       'Tags',      'str',      False  , {'wordwrap': 1}),
 		    ('file_modified', 'Modified',  'str',      False  , {}),
 		    ('file_size_pretty', 'Size',   'str',      False  , {}),
-		    ('path',          'Path',      'str',      False  , {'wordwrap': 1})
+		    ('path_origin',    'Path',      'str',      False  , {'wordwrap': 1}),
+		    ('path',           'Path Copy',      'str',      False  , {'wordwrap': 1})
 		]
 		_widths = {'code': 293,
 		           'file_modified': 65,
@@ -70,3 +71,14 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+
+
+if __name__=='__main__':
+	from qshot.sql.model import Assetfile
+	files = Assetfile.find(Assetfile.projectname==None)
+	for f in files:
+		if f.project:
+			f.projectname = f.project.code
+			print f.projectname
+	Assetfile.commit()

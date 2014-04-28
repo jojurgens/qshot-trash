@@ -9,7 +9,8 @@ from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-SIDEBAR_WIDTH = 250
+TIP = CONFIG._set_tooltip
+
 _LABELS = False
 _DEBUG = False
 _DEBUG_COLORS = False
@@ -21,7 +22,8 @@ _COLORS = {
 	'color_index': 0
 }
 _MAIN_AREA_TABS = False
-_MAINTAB_DOCUMENTMODE = False
+_MAINTAB_DOCUMENTMODE = True
+SPACE_ABOVE = 10
 if _LABELS:
 	from qshot.gui.widgets import RotatedLabel
 
@@ -74,7 +76,7 @@ def WITH(x):
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, page_type,  config_page, classes=None):
+	def __init__(self, parent, config_page, classes=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
 		#_COLORS['color_index'] = 0
@@ -85,7 +87,7 @@ class PageLayout(qWidget):
 			_COLORS['color_index'] = 1
 
 		self.DICT = self.__dict__
-		self.page_type = page_type# or self.__class__.__page_type
+		self.main_area_tabs = config_page.get('main_area_tabs')
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):
@@ -115,6 +117,7 @@ class PageLayout(qWidget):
 				self.main_layoutX.addWidget(RotatedLabel('main_layoutX'))
 
 			self.sidebar_widget = SidebarWidget(self, self.config_page)
+			TIP(self.sidebar_widget, 'sidebar_widget 23123')
 
 			# refactor hacks
 			self.search_lineedit_UGLY = self.sidebar_widget.search_lineedit_UGLY
@@ -134,20 +137,23 @@ class PageLayout(qWidget):
 		                     'vertical')
 		self.kakkakak_widget = silly[0]
 		self.kakkakak = silly[1]
+		TIP(self.kakkakak_widget, 'kakkakak_widget 92898')
 
 
 		#self.kakkakak = qVBoxLayout()
 		if WITH(self.kakkakak):
 			#self.main_layoutX.addLayout(self.kakkakak)
 			if _MAIN_AREA_TABS:
-				self.main_tabWidget = TabWidgetWithMenu(self)
+				self.main_tabWidget = QtGui.QTabWidget(self)
+				TIP(self.main_tabWidget, 'main_tabWidget 34343')
 			else:
 				self.main_tabWidget = qWidget(self)
+				TIP(self.main_tabWidget, 'main_tabWidget 23323')
 			self.kakkakak.addWidget(self.main_tabWidget)
+			# space above grid and notes; not sidebar
 			self.kakkakak.setContentsMargins(10, 0, 0, 0)# ltrb
 
 			if WITH(self.main_tabWidget):
-				CONFIG._set_tooltip(self.main_tabWidget, 'debug:9852 - main_tabWidget')
 				#self.kakkakak.addWidget(self.main_tabWidget)
 				if _MAIN_AREA_TABS:
 					self.main_tabWidget.setDocumentMode(_MAINTAB_DOCUMENTMODE)
@@ -158,8 +164,10 @@ class PageLayout(qWidget):
 				                      stretchFactor = [(0,1),(1,0)],
 				                      initialSize = (None, 100),
 				                      collapse = True)
+				TIP(self.splitter_main_vertical, 'splitter_main_vertical 39232')
+
 				#oh_fuck_this.addWidget(self.splitter_main_vertical)
-				#CONFIG._set_tooltip(self.splitter_main_vertical, 'debug:3835 - splitter_main_vertical')
+				#TIP(self.splitter_main_vertical, 'debug:3835 - splitter_main_vertical')
 				self.splitter_main_vertical.setContentsMargins(0,0,0,0)
 
 				if WITH(self.splitter_main_vertical):
@@ -170,15 +178,19 @@ class PageLayout(qWidget):
 					self._widget_left = silly[0]
 					self._layout_left = silly[1]
 
+
 					silly = _silly_frame(self, u'_layout_right',
 					                     self.splitter_main_vertical,
 					                     'horizontal')
 					self._widget_right = silly[0]
 					self._layout_right = silly[1]
 
+					TIP(self._widget_left, 'splitter_main_vertical > _widget_left 2342')
+					TIP(self._widget_right, 'splitter_main_vertical > _widget_right 23433')
+
 					#def _add_main_tabwidget_tabs(self):
 					if _MAIN_AREA_TABS:
-						self.main_tabWidget.addTab(self.splitter_main_vertical, self.page_type+'s')
+						self.main_tabWidget.addTab(self.splitter_main_vertical, "Stuff")
 					else:
 						lay = QtGui.QHBoxLayout()
 						self.main_tabWidget.setLayout(lay)
@@ -194,6 +206,7 @@ class PageLayout(qWidget):
 							            self.config_page['name']+'/splitter_center',
 										initialSize = (None, 100),
 							            stretchFactor = [(0,1),(1,0)])
+							TIP(self._widget_right, '_layout_left > _splitter_center 2341')
 
 							if WITH(self._splitter_center):
 								self._splitter_center.setOrientation(Qt.Vertical)
@@ -209,6 +222,9 @@ class PageLayout(qWidget):
 								self._splitter_center__bottom_frame = silly[0]
 								self._splitter_center__bottom_layout = silly[1]
 
+								TIP(self._splitter_center__top_frame, '_splitter_center > _splitter_center__top_frame 2341')
+								TIP(self._splitter_center__bottom_frame, '_splitter_center > _splitter_center__bottom_frame 2341')
+
 								self.spacer(self._layout_left, 1, 10)
 
 
@@ -220,6 +236,7 @@ class PageLayout(qWidget):
 		if cls is not None:
 			self._subtabs_widget = cls(self)
 			self._add_subtabs(self._subtabs_widget)
+			TIP(self._subtabs_widget, '_splitter_center__bottom_layout > %s 13412' % cls)
 
 	def _add_subtabs(self, widget_instance):
 		# adds the subtabs widget to the layout
@@ -227,22 +244,77 @@ class PageLayout(qWidget):
 		self._splitter_center__bottom_layout.addWidget(widget_instance)
 
 
-	def set_main_layout(self):
-		self.__debug('')
-		suppe = QtGui.QVBoxLayout(self.parent())
-		suppe.addWidget(QtGui.QPushButton('ahahaha'))
-		self._view_mainLayout = suppe
+##	def set_main_layout(self):
+##		self.__debug('')
+##		suppe = QtGui.QVBoxLayout(self.parent())
+##		suppe.addWidget(QtGui.QPushButton('ahahaha'))
+##		self._view_mainLayout = suppe
 
-	def __add_views(self, parent):
-		self.__debug('')
-		frame = QtGui.QFrame(parent)
-		frame.setStyleSheet('background-color=blue')
+	def insert_grid(self, grid):
+		self.grid_mainLayout = grid.views.setupLayout(self)
+		if self.main_area_tabs:
+			self.shitTab = QtGui.QTabWidget(self)
+			#self.shitTab.setContentsMargins(22,111,11,11)
+			TIP(self.shitTab, 'shitTab 0303-2')
+			self.shitTab.setDocumentMode(True)
+			self._splitter_center__top_layout.addWidget(self.shitTab)
 
-		#self.parent._add_view()
-		self.view_mainLayout = self.view_controller.views.setupLayout(frame)
+			gridWidget = QtGui.QWidget(self)
+			gridWidget.setLayout(self.grid_mainLayout)
+			self.shitTab.addTab(gridWidget, self.config_page['page_type']+' List')
 
-		if _LABELS:
-			self.view_mainLayout.insertWidget(0, QtGui.QLabel('controller.views.mainLayout'))
+##			if self.config_page['page_type']=='Asset':
+##				self.entity_details = AssetDetails(self)
+##				self.shitTab.addTab(self.entity_details.widget,
+##			                    self.config_page['page_type']+' Details')
+##				self.shitTab.setTabIcon(1, qicons.shotgun.Asset.getQIcon())
+##			else:
+##				import qshot.gui.ui.shot_page_ui as shot_page_ui
+##				self.entity_details = QtGui.QWidget()
+##				form = shot_page_ui.Ui_Form()
+##				form.setupUi(self.entity_details)
+##
+##				self.shitTab.addTab(self.entity_details,
+##					                self.config_page['page_type']+' Details')
+##
+##			#self.shitTab.setTabsClosable(True)
+##			#self.shitTab.tabBar().tabButton(0, QtGui.QTabBar.RightSide).resize(0, 0)
+			self.shitTab.setTabIcon(0, qicons.gui.form.getQIcon())
+			#self.shitTab.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
+			# space below tabBar
+			gridWidget.setContentsMargins(5,10,5,0)
+		else:
+			self._splitter_center__top_layout.addLayout(self.grid_mainLayout)
+
+	def insert_details_tab(self, page_type, widget):
+		#if page_type=='Asset':
+		#self.entity_details = AssetDetails(self)
+		self.shitTab.addTab(widget, page_type+' Details Beta')
+			#self.shitTab.setTabIcon(1, qicons.shotgun.Asset.getQIcon())
+##			else:
+##				import qshot.gui.ui.shot_page_ui as shot_page_ui
+##				self.entity_details = QtGui.QWidget()
+##				form = shot_page_ui.Ui_Form()
+##				form.setupUi(self.entity_details)
+##
+##				self.shitTab.addTab(self.entity_details,
+##					                self.config_page['page_type']+' Details')
+
+			#self.shitTab.setTabsClosable(True)
+			#self.shitTab.tabBar().tabButt
+
+
+##	def __add_views(self, parent):
+##		self.__debug('')
+##		self.views_parent_frame = QtGui.QFrame(parent)
+##		self.views_parent_frame.setStyleSheet('background-color=blue')
+##		TIP(self._subtabs_widget, '_splitter_center__bottom_layout > %s 13412' % cls)
+##
+##		#self.parent._add_view()
+##		self.view_mainLayout = self.view_controller.views.setupLayout(frame)
+##
+##		if _LABELS:
+##			self.view_mainLayout.insertWidget(0, QtGui.QLabel('controller.views.mainLayout'))
 
 	def set_sidebar_width(self, width):
 		self.__debug('')
@@ -280,6 +352,20 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 	return widget, layout
 
 
+class AssetDetails(object):
+	def __init__(self, parent):
+		self.widget = QtGui.QScrollArea(parent)
+
+		import qshot.gui.ui.asset_page_ui as asset_page_ui
+		self.gui = asset_page_ui.Ui_ScrollArea()
+		self.gui.setupUi(self.widget)
+
+	def load(self, data):
+		import qshot.gui.scratch as scratch
+		reload(scratch)
+		scratch.AssetDetails__load(self, data)
+
+
 class SidebarWidget(qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 	def __init__(self, parent, config_page):
@@ -287,8 +373,8 @@ class SidebarWidget(qWidget):
 		super(SidebarWidget, self).__init__(parent)
 		self.config_page = config_page
 
-		self.setMinimumWidth(config_page.get('sidebar_width', SIDEBAR_WIDTH))
-		self.setMaximumWidth(config_page.get('sidebar_width', SIDEBAR_WIDTH))
+		self.setMinimumWidth(config_page['sidebar_width'])
+		self.setMaximumWidth(config_page['sidebar_width'])
 
 		self.main_layout = qVBoxLayout(self)
 
@@ -301,15 +387,11 @@ class SidebarWidget(qWidget):
 
 		if WITH(self.main_layout):
 			self.setLayout(self.main_layout)
-			self.main_layout.setContentsMargins(10, 10, 0, 10) # ltrb
+##			if main_area_tabs:
+##				self.main_layout.setContentsMargins(10, 3, 0, 10) # ltrb
+##			else:
+##				self.main_layout.setContentsMargins(10, 10, 0, 10) # ltrb
 
-##			#self.spacer(self.main_layout, 1, 20)
-##			if _LABELS:
-##				self.main_layout.addWidget(QtGui.QLabel('self'))
-
-
-##					from qshot.qt.widgets.separator import Separator
-##					sep = self.main_layout.addItem(Separator())
 
 # sidebar tab
 ##					sidebar_groupbox = qTabWidget()
@@ -363,7 +445,7 @@ class SidebarWidget(qWidget):
 			qHbox.setContentsMargins(0, 0, 0, 0) # ltrb
 
 			save_search = QtGui.QPushButton('')
-			CONFIG._set_tooltip(save_search, 'debug:2092')
+			TIP(save_search, 'debug:2092')
 
 			save_search.setMaximumWidth(16)
 			save_search.setMaximumHeight(16)
@@ -391,10 +473,9 @@ class SidebarWidget(qWidget):
 			self.search_lineedit_UGLY = ClearableLineEdit(self)
 			self.search_lineedit_UGLY.setDelay(0.4)
 			qHbox.addWidget(self.search_lineedit_UGLY)
-			CONFIG._set_tooltip(self.search_lineedit_UGLY, 'debug:9852')
+			TIP(self.search_lineedit_UGLY, 'debug:928132')
 
-			if not CONFIG.DEMO and self.config_page['page_type']\
-			   not in ('Project','User','Asset'):
+			if not self.config_page['has_text_search']:
 				self.search_lineedit_UGLY.setDisabled(True)
 
 

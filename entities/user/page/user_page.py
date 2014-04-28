@@ -70,7 +70,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_sidebar': True,
 	        'has_subtabs': False,
-	        'thumbnailRatio': 1
 	    }
 	}
 ##	_USER_IN_PROJECT_PAGE_HACK___auto_load = True
@@ -93,10 +92,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_search_text.textChangedDelayed.connect(
 		    lambda x: self.load(_caller='toolBar.flt_search_text'))
 
-		self.toolBar.flt_active_only.clicked.connect(
+		self.toolBar.flt_active_only.clicked[bool].connect(
 		    lambda x: self.load(_caller='toolBar.flt_active_only'))
 
-		self.toolBar.flt_long_gone.clicked.connect(
+		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: self.load(_caller='toolBar.flt_long_gone'))
 
 

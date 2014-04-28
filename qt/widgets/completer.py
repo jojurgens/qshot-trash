@@ -10,18 +10,19 @@ __version__ = (1, 5)
 import os
 import sys
 QSHOT = True
+from qshot.qt import QtGui, QtCore, Qt
 
-try:
-	from PySide import QtCore, QtGui
-	from PySide.QtCore import Qt
-except ImportError:
-	import sip
-	for mod in ("QDate", "QDateTime", "QString", "QTextStream", "QTime", "QUrl", "QVariant"):
-		sip.setapi(mod, 2)
-
-	from PyQt4 import QtCore, QtGui
-	from PyQt4.QtCore import Qt
-	QtCore.Signal = QtCore.pyqtSignal
+##try:
+##	from PySide import QtCore, QtGui
+##	from PySide.QtCore import Qt
+##except ImportError:
+##	import sip
+##	for mod in ("QDate", "QDateTime", "QString", "QTextStream", "QTime", "QUrl", "QVariant"):
+##		sip.setapi(mod, 2)
+##
+##	from PyQt4 import QtCore, QtGui
+##	from PyQt4.QtCore import Qt
+##	QtCore.Signal = QtCore.pyqtSignal
 
 
 ##def find_menu_items(menu, _path = None):
@@ -115,75 +116,75 @@ def nonconsec_find(needle, haystack, anchored = False):
 			del haystack[:needle_pos + 1]
 	return True
 
+"""
+class NodeWeights(object):
+    def __init__(self, fname = None):
+        self.fname = fname
+        self._weights = {}
 
-##class NodeWeights(object):
-##    def __init__(self, fname = None):
-##        self.fname = fname
-##        self._weights = {}
-##
-##    def load(self):
-##        if self.fname is None:
-##            return
-##
-##        def _load_internal():
-##            import json
-##            if not os.path.isfile(self.fname):
-##                print "Weight file does not exist"
-##                return
-##            f = open(self.fname)
-##            self._weights = json.load(f)
-##            f.close()
-##
-##        # Catch any errors, print traceback and continue
-##        try:
-##            _load_internal()
-##        except Exception:
-##            print "Error loading node weights"
-##            import traceback
-##            traceback.print_exc()
-##
-##    def save(self):
-##        if self.fname is None:
-##            print "Not saving node weights, no file specified"
-##            return
-##
-##        def _save_internal():
-##            import json
-##            ndir = os.path.dirname(self.fname)
-##            if not os.path.isdir(ndir):
-##                try:
-##                    os.mkdir(ndir)
-##                except OSError, e:
-##                    if e.errno != 17: # errno 17 is "already exists"
-##                        raise
-##
-##            f = open(self.fname, "w")
-##            # TODO: Limit number of saved items to some sane number
-##            json.dump(self._weights, fp = f)
-##            f.close()
-##
-##        # Catch any errors, print traceback and continue
-##        try:
-##            _save_internal()
-##        except Exception:
-##            print "Error saving node weights"
-##            import traceback
-##            traceback.print_exc()
-##
-##    def get(self, k, default = 0):
-##        if len(self._weights.values()) == 0:
-##            maxval = 1.0
-##        else:
-##            maxval = max(self._weights.values())
-##            maxval = max(1, maxval)
-##            maxval = float(maxval)
-##
-##        return self._weights.get(k, default) / maxval
-##
-##    def increment(self, key):
-##        self._weights.setdefault(key, 0)
-##        self._weights[key] += 1
+    def load(self):
+        if self.fname is None:
+            return
 
+        def _load_internal():
+            import json
+            if not os.path.isfile(self.fname):
+                print "Weight file does not exist"
+                return
+            f = open(self.fname)
+            self._weights = json.load(f)
+            f.close()
+
+        # Catch any errors, print traceback and continue
+        try:
+            _load_internal()
+        except Exception:
+            print "Error loading node weights"
+            import traceback
+            traceback.print_exc()
+
+    def save(self):
+        if self.fname is None:
+            print "Not saving node weights, no file specified"
+            return
+
+        def _save_internal():
+            import json
+            ndir = os.path.dirname(self.fname)
+            if not os.path.isdir(ndir):
+                try:
+                    os.mkdir(ndir)
+                except OSError, e:
+                    if e.errno != 17: # errno 17 is "already exists"
+                        raise
+
+            f = open(self.fname, "w")
+            # TODO: Limit number of saved items to some sane number
+            json.dump(self._weights, fp = f)
+            f.close()
+
+        # Catch any errors, print traceback and continue
+        try:
+            _save_internal()
+        except Exception:
+            print "Error saving node weights"
+            import traceback
+            traceback.print_exc()
+
+    def get(self, k, default = 0):
+        if len(self._weights.values()) == 0:
+            maxval = 1.0
+        else:
+            maxval = max(self._weights.values())
+            maxval = max(1, maxval)
+            maxval = float(maxval)
+
+        return self._weights.get(k, default) / maxval
+
+    def increment(self, key):
+        self._weights.setdefault(key, 0)
+        self._weights[key] += 1
+"""
 
 class NodeModel(QtCore.QAbstractListModel):
 	def __init__(self, mlist, weights, num_items = 15, filtertext = ""):
@@ -241,24 +242,25 @@ class NodeModel(QtCore.QAbstractListModel):
 			# Return text to display
 			raw = self._items[index.row()]['text']
 			return raw
+			"""
+			elif role == Qt.DecorationRole:
+				weight = self._items[index.row()]['score']
 
-##		elif role == Qt.DecorationRole:
-##			weight = self._items[index.row()]['score']
-##
-##			hue = 0.4
-##			if not QSHOT:
-##				sat = weight
-##			else:
-##				sat = 0.4
-##
-##			if index.row() % 2 == 0:
-##				col = QtGui.QColor.fromHsvF(hue, sat, 0.9)
-##			else:
-##				col = QtGui.QColor.fromHsvF(hue, sat, 0.8)
-##
-##			pix = QtGui.QPixmap(6, 12)
-##			pix.fill(col)
-##			return pix
+				hue = 0.4
+				if not QSHOT:
+					sat = weight
+				else:
+					sat = 0.4
+
+				if index.row() % 2 == 0:
+					col = QtGui.QColor.fromHsvF(hue, sat, 0.9)
+				else:
+					col = QtGui.QColor.fromHsvF(hue, sat, 0.8)
+
+				pix = QtGui.QPixmap(6, 12)
+				pix.fill(col)
+				return pix
+			"""
 
 		elif role == Qt.BackgroundRole:
 			return
@@ -345,30 +347,36 @@ class CompleterWidget(QtGui.QWidget):
 	# match in list
 	unknownEntered = QtCore.pyqtSignal(str)
 
+	_minimumHeight = 150
 
-	def __init__(self, parent, option, index, nodes=None, default_value=''):
+
+	def __init__(self, parent, option=None, index=None, nodes=None,
+	             default_value='', auto_resize=False):
 		super(CompleterWidget, self).__init__(parent = parent)
+		self.auto_resize = auto_resize
 		# Input box
 		self.input = TabyLineEdit()
 		self.input.setText(default_value)
 
-##		# Node weighting
-##		#self.weights = NodeWeights(os.path.expanduser("~/.nuke/tabtabtab_weights.json"))
-##		# jj
-##		if not nodes:
-##			if not QSHOT:
-##				self.weights = NodeWeights("C:/qvisten_pipeline/qshot/tabtabtab_weights.json")
-##				self.weights.load() # weights.save() called in close method
-##			else:
-##				self.weights = {}
-##
-##				try:
-##					import nuke
-##					nodes = find_menu_items(nuke.menu("Nodes"))
-##				except ImportError:
-##					# FIXME: For testing outside Nuke, should be refactored
-##					from qshot.qt.widgets.data_test import menu_items
-##					nodes = menu_items
+		"""
+		# Node weighting
+		#self.weights = NodeWeights(os.path.expanduser("~/.nuke/tabtabtab_weights.json"))
+		# jj
+		if not nodes:
+			if not QSHOT:
+				self.weights = NodeWeights("C:/qvisten_pipeline/qshot/tabtabtab_weights.json")
+				self.weights.load() # weights.save() called in close method
+			else:
+				self.weights = {}
+
+				try:
+					import nuke
+					nodes = find_menu_items(nuke.menu("Nodes"))
+				except ImportError:
+					# FIXME: For testing outside Nuke, should be refactored
+					from qshot.qt.widgets.data_test import menu_items
+					nodes = menu_items
+		"""
 
 		# List of stuff, and associated model
 		self.things_model = NodeModel(nodes, weights = {})
@@ -384,10 +392,15 @@ class CompleterWidget(QtGui.QWidget):
 		layout.setContentsMargins(0, 0, 0, 0)
 		self.setLayout(layout)
 
-		self.input.setMaximumWidth(option.rect.width())
-		self.input.setMaximumHeight(option.rect.height())
-		self.input.setMinimumWidth(option.rect.width())
-		self.input.setMinimumHeight(option.rect.height())
+		if option:
+			self.input.setMaximumWidth(option.rect.width())
+			self.input.setMaximumHeight(option.rect.height())
+			self.input.setMinimumWidth(option.rect.width())
+			self.input.setMinimumHeight(option.rect.height())
+		else:
+			self.input.setMinimumHeight(20)
+			self.things.setMinimumHeight(self._minimumHeight-40)
+			self.setMinimumHeight(self._minimumHeight)
 
 		# Update on text change
 		self.input.textChanged.connect(self.update)
@@ -407,22 +420,6 @@ class CompleterWidget(QtGui.QWidget):
 
 		# Up and down arrow handling
 		self.input.pressed_arrow.connect(self.move_selection)
-
-
-##		class ShitBang(QtGui.QDialog):
-##			def __init__(self, parent, things):
-##				super(ShitBang, self).__init__(parent)
-##				layout = QtGui.QVBoxLayout()
-##				layout.addWidget(things)
-##				layout.setContentsMargins(0, 0, 0, 0)
-##				self.setLayout(layout)
-##				self.setWindowFlags(Qt.FramelessWindowHint)
-##				self.resize(200, 300)
-##
-##		import qshot.qt.qthelpers as qth
-##		daddy = qth.findTopParent(parent)
-##		listwidgetdialog = ShitBang(daddy, self.things)
-##		listwidgetdialog.show()
 
 	def under_cursor(self):
 		return
@@ -495,8 +492,9 @@ class CompleterWidget(QtGui.QWidget):
 			self.things.hide()
 		else:
 			self.things.show()
-		self.things.setFixedHeight(rowCount*16)
-		self.setFixedHeight(self.input.height()+self.things.height())
+		if self.auto_resize:
+			self.things.setFixedHeight(rowCount*18)
+			self.setFixedHeight(self.input.height()+self.things.height())
 
 
 	def show(self):
@@ -526,6 +524,7 @@ class CompleterWidget(QtGui.QWidget):
 			self.weights.save()
 		super(CompleterWidget, self).close()
 
+
 	def complete(self):
 		# Get selected item
 		selected = self.things.selectedIndexes()
@@ -553,6 +552,29 @@ class CompleterWidget(QtGui.QWidget):
 
 _tabtabtab_instance = None
 def main():
+##	import qshot.sql.helpers as sqh
+##	assets = sqh.execute("SELECT code from Asset where projectname='knutsen'")
+##	prinxt [x['code'] for x in assets]
+	ASSSETS = [u'knutsen', u'pizzatrynet', u'roret', u'castle_ext',
+	           u'ludvigsen', u'alfred', u'amanda', u'baby', u'bergenser', u'felle',
+	           u'grevling', u'gris', u'helga', u'jendor', u'rasputin', u'rotte',
+	           u'skjelettet', u'spokelse', u'castle_int', u'draisine', u'outerspace',
+	           u'scenery', u'sewage', u'tunnel_entrance', u'hvaltivoli_ext', u'jellyfish',
+	           u'octopus', u'fish', u'shark', u'torture_device', u'serum_canon', u'sack',
+	           u'rowboat', u'motorboat', u'tunnell_generic', u'side_track',
+	           u'hvaltivoli_kanal', u'hvaltivoli_kjeften', u'castle_lab', u'castle_stairs',
+	           u'castle_rat_prison', u'sewage_rat_colony', u'hill', u'city_street',
+	           u'knutsen_props', u'ludvigsen_props', u'grevling_props',
+	           u'pizzatrynet_props', u'roret_props', u'felle_props', u'alfred_props',
+	           u'helga_props', u'jendor_props', u'rotte_props', u'bergenser_props',
+	           u'sealizard', u'chain', u'draisine_props', u'spaceship_ext', u'train_ext',
+	           u'pimped_draisine', u'pimped_draisine_props', u'tunnel_home',
+	           u'tunnel_home_props', u'hvaltivoli_kanal_props', u'castle_lab_props',
+	           u'castle_stairs_props', u'sewage_rat_colony_props', u'city_street_props',
+	           u'set_dress', u'spaceship_int', u'train_compartment', u'mountains_pointy',
+	           u'mountains_round', u'trees', u'rocks']
+
+
 	global _tabtabtab_instance
 
 	if _tabtabtab_instance is not None:
@@ -575,14 +597,16 @@ def main():
 		except ImportError:
 			print "creating %s" % menupath
 
-	t = CompleterWidget(on_create = on_create, winflags = Qt.FramelessWindowHint)
+	t = CompleterWidget(None, nodes=ASSSETS)#: = on_create, winflags = Qt.FramelessWindowHint)
+	return t
 
-	# Make dialog appear under cursor, as Nuke's builtin one does
-	t.under_cursor()
-
-	# Show, and make front-most window (mostly for OS X)
-	t.show()
-	t.raise_()
+""" NUKE
+##	# Make dialog appear under cursor, as Nuke's builtin one does
+##	t.under_cursor()
+##
+##	# Show, and make front-most window (mostly for OS X)
+##	t.show()
+##	t.raise_()
 
 	# Keep the CompleterWidget alive, but don't keep an extra
 	# reference to it, otherwise Nuke segfaults on exit. Hacky.
@@ -591,13 +615,55 @@ def main():
 	_tabtabtab_instance = weakref.proxy(t)
 
 
-if __name__ == '__main__':
-	try:
-		import nuke
-		m_edit = nuke.menu("Nuke").findItem("Edit")
-		m_edit.addCommand("Tabtabtab", main, "Tab")
-	except ImportError:
-		# For testing outside Nuke
-		app = QtGui.QApplication(sys.argv)
-		main()
-		app.exec_()
+##if __name__ == '__main__':
+##	try:
+##		import nuke
+##		m_edit = nuke.menu("Nuke").findItem("Edit")
+##		m_edit.addCommand("Tabtabtab", main, "Tab")
+##	except ImportError:
+##		# For testing outside Nuke
+##		app = QtGui.QApplication(sys.argv)
+##		main()
+##		app.exec_()
+"""
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication(sys.argv)
+	widget = QtGui.QWidget()
+	lay = QtGui.QVBoxLayout(widget)
+	cmpl = main()
+	cmpl.setContentsMargins(0,0,0,0)
+	cmpl.layout().setMargin(0)
+	cmpl.layout().setSpacing(0)
+	#cmpl.hide()
+
+	class LineEditWithCompleter(QtGui.QLineEdit):
+
+		def mousePressEvent(self, event):
+			QtGui.QLineEdit.mousePressEvent(self, event)
+			rect = self.rect()
+			pos = QtCore.QPoint(rect.x()-2, rect.y()-2)
+			globalPos = self.mapToGlobal(pos)
+
+			print pos, globalPos
+
+			menu = QtGui.QMenu(self)
+			widgetAction = QtGui.QWidgetAction(menu)
+			widgetAction.setDefaultWidget(cmpl)
+			menu.addAction(widgetAction)
+			cmpl.input.setFocus()
+			cmpl.show()
+			menu.move(globalPos)
+			menu.setMaximumWidth(cmpl.input.width())
+			menu.exec_(globalPos)
+
+	text = LineEditWithCompleter(widget)
+
+	lay.addWidget(QtGui.QPushButton('aaa'))
+	lay.addWidget(text)
+	#lay.addWidget(cmpl)
+	lay.addWidget(QtGui.QPushButton('bbb'))
+
+	widget.show()
+	app.exec_()

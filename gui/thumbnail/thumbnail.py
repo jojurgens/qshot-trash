@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import time
 from qshot.qt import QtCore, QtGui
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
@@ -32,11 +32,31 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 	return []
 
 
-def ASSETFILE_DROP(self, dropped):
+def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
-	from qshot.sql.model import Assetfile
-	files = []
+	from qshot.sql.model import Assetfile as AF
+	#files = []
 	records = []
+	dropped = map(Path, dropped)
+	entity_type = entity['entity_type']
+
+	BETTER_CHECK = True
+
+	# get list of all existing asset files that belong to given entity.
+	# Exclude those that already exist
+	relation_column = getattr(AF, entity_type.lower()+'_id')
+	assetfiles = AF.find(relation_column==entity['id'],
+	                     AF.link_type==entity_type,
+	                     retired = True)
+
+	# comparing by size/date may not work; only compare path
+	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
+	if BETTER_CHECK:
+		assetfiles = [(af.name, str(af.file_modified)) for af in assetfiles]
+	else:
+		assetfiles         = [af.path for af in assetfiles if not af.retired]
+
+	existing = []
 
 	for f in dropped:
 		try:
@@ -44,77 +64,162 @@ def ASSETFILE_DROP(self, dropped):
 		except:
 			print 'UNICODE ERROR'
 			continue
-
 		f = Path(f)
+
+		from math import ceil
+		file_modified = f.created().datetime
+		file_size     = int(ceil(f.size()))
+
+		if f in assetfiles_retired:
+			assetfiles_retired[f].retired = False
+			records.append(assetfiles_retired[f])
+			continue
+
+		if BETTER_CHECK:
+			if (f.stem, str(file_modified).split('.')[0]) in assetfiles:
+				print 'ALREADY EXISTS 1', f
+				existing.append(f)
+				continue
+		else:
+			if f in assetfiles:
+				print 'ALREADY EXISTS 2', f
+				existing.append(f)
+				continue
+
+		if f.size()==0:
+			continue
+
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
+		code = f.stem
+		name = f.stem
+
+		if entity['entity_type']=='Project':
+			project_id = entity['id']
+			projectname = entity['code']
+		else:
+			project_id = entity['project_id']
+			projectname = entity['projectname']
+
+		format = 'image'
+		if f.ext.lower() == '.pdf':
+			format = 'document'
+
 		args = dict(
-			code          = f.stem,
+			code          = code,
+			name          = name,
 		    path          = f.str.replace('\\','/'),
-		    #asset_id      = self.ENTITY['id'],
-		    #project_id    = self.ENTITY['project_id'],
-		    link_type     = self.ENTITY['entity_type'],
+		    type          = type,
+		    format        = format,
+		    project_id    = project_id,
+		    projectname   = projectname,
+		    link_type     = entity['entity_type'],
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
 		    file_size     = f.size(),
 		    file_size_pretty = f.size_pretty(),
 		)
+		args.update(kwargs)
 
-		if self.ENTITY['entity_type']=='Asset':
-			args['asset_id'] = self.ENTITY['id']
-		elif self.ENTITY['entity_type']=='Project':
-			args['project_id'] = self.ENTITY['id']
+		#if 'approved' in f.lower():
+		#	args['status'] = 'apr'
 
-		record = Assetfile(**args)
-		Assetfile.session.add(record)
+		if entity['entity_type']=='Asset':
+			# we won't get proper eEventLog entries this way. but it's faster
+			# todo: generate events properly when just setting project_id, asset_id
+			args['asset_id'] = entity['id']
+		#elif entity['entity_type']=='Project':
+		#	args['project_id'] = entity['id']
+
+		record = AF(**args)
+		AF.session.add(record)
 		records.append(record)
 
-	Assetfile.commit()
-	#self.load([self.ENTITY], force=True, clear=False)
+	if records:
+		AF.commit()
+		#self.load([entity], force=True, clear=False)
 
-	# create thumbnails and add to database records
-	for record in records:
-		f = Path(record.path)
-		# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
-		thumb = save_thumbnail(None, 'Assetfile', record.id,
-		                       source = record['path'],
-		                       fit='square',
-		                       save_to_database = False)
-		thumb.pop('thumbnail', None)
-		thumb.pop('filmstrip', None)
-##		print thumb['thumbnail']
-##		thumbnail = {
-##		    'thumbnail_path': thumb['thumbnail_path'],
-##		    'thumbnail_date': Path(thumb['thumbnail_path']).modified().str,
-##		    'thumbnail_sizes': [thumb['thumbnail_sizes']],
-##		    'thumbnail_source_origin': str(f).replace('//','/'),
-##		    'thumbnail_source_path': str(f).replace('//','/'),
-##		    'thumbnail_source_dimensions': thumb['thumbnail_source_dimensions'],
-##		    'thumbnail_source_filesize': f.size_kb(),
-##		    'thumbnail_source_date': f.modified().str
-##		}
-		record._thumbnail = str(thumb)
-	record.commit()
-	self.load([self.ENTITY], force=True, clear=False)
+		# create thumbnails and add to database records
+		ERRORS = []
+		for record in records:
+			f = Path(record.path)
+			# todo: most of the save_thumbnail() stuff isnt needed here, should use convert_thumbnail()
+			try:
+				if record['path'].lower().endswith('pdf'):
+					source = r"S:\pipeline\qshot_storage\misc\filetypes\pdf.png"
+				else:
+					source = record['path']
+
+				thumb = save_thumbnail(None, 'AF', record.id,
+				                       source = source,
+				                       fit = 'square',
+				                       save_to_database = False)
+				thumb.pop('thumbnail', None)
+				thumb.pop('filmstrip', None)
+
+				source_copy = copy_source_image('Assetfile', record.id, source)
+				thumb['thumbnail_source'] = source_copy
+
+				# YES, and this needs to be cleaned up and refactored
+				record.path_origin = source
+				record.path = source_copy
+			except:
+				ERRORS.append(record)
+				record.retired = True
+				continue
+	##		prinxt thumb['thumbnail']
+	##		thumbnail = {
+	##		    'thumbnail_path': thumb['thumbnail_path'],
+	##		    'thumbnail_date': Path(thumb['thumbnail_path']).modified().str,
+	##		    'thumbnail_sizes': [thumb['thumbnail_sizes']],
+	##		    'thumbnail_origin': str(f).replace('//','/'),
+	##		    'thumbnail_source': str(f).replace('//','/'),
+	##		    'thumbnail_source_dimensions': thumb['thumbnail_source_dimensions'],
+	##		    'thumbnail_source_filesize': f.size_kb(),
+	##		    'thumbnail_source_date': f.modified().str
+	##		}
+
+			record._thumbnail = str(thumb)
+
+		record.commit()
+
+	added_files   = ['file','files'][len(records)>1]
+	skipped_files = ['file','files'][len(existing)>1]
+	skipped_files_have_has = ['has','have'][len(existing)>1]
+
+	if records and existing:
+		message = ('Added %i %s.\nSkipped %i %s that %s been added previously'
+		           % (len(records), added_files, len(existing), skipped_files, skipped_files_have_has))
+	elif records:
+		message = ('Added %i %s.' % (len(records), added_files))
+	elif existing:
+		message = ('File already added', 'Files already added')[len(existing)>1]
+	else:
+		message = 'Whatev'
+
+	self.show_info_popup([message])
+
+	return records, existing
+
 	#QtGui.QApplication.processEvents()
 
-##		    'thumbnail_source_origin': str(f).replace('//','/'),
-##		    'thumbnail_source_path': str(source_backup).replace('//','/'),
+##		    'thumbnail_origin': str(f).replace('//','/'),
+##		    'thumbnail_source': str(source_backup).replace('//','/'),
 
 
 
-##		print args
-##		assetfile = Assetfile(**args)
-##		Assetfile.session.add(assetfile)
+##		prinxt args
+##		assetfile = AF(**args)
+##		AF.session.add(assetfile)
 ##		files.append(assetfile)
 ##
-##	Assetfile.commit()
-##	self.load([self.ENTITY], force=True, clear=False)
+##	AF.commit()
+##	self.load([entity], force=True, clear=False)
 ##
 ##	for f in files:
-##		save_thumbnail(None, 'Assetfile', f.id, f.path,
+##		save_thumbnail(None, 'AF', f.id, f.path,
 ##		               fit='square', widget=None)
-##		self.load([self.ENTITY], force=True, clear=False)
+##		self.load([entity], force=True, clear=False)
 ##		QtGui.QApplication.processEvents()
 
 
@@ -159,6 +264,111 @@ class Thumbnail(QtGui.QPushButton):
 		#self.setImage(l[0])
 
 
+def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
+	table = m.TABLES[entity_type]
+	if isinstance(entity, (int,long)):
+		m.Shot.commit()
+		entity = table.find_one(table.id==entity) # precommit=True
+	thumbnail = entity.thumbnail
+	if not thumbnail:
+		thumbnail = entity.thumbnail # debug
+	# Cannot change original thumnail dict; it will remain the same in SQL Record class
+	# need setter and getter
+	thumbnail = thumbnail.copy()
+	thumbnail.pop('thumbnail',None)
+	thumbnail.pop('filmstrip',None)
+
+	if entity['projectname']=='rulletrappen':
+		thumbnail['movie'] = {
+		    'path': movie,
+		    'width': 1280,
+		    'height': 720}
+	else:
+		import qshot.lib.video as video
+		info = video.MediaInfo(movie)
+
+		thumbnail['movie'] = {
+			'path': movie,
+			'width': info['width'],
+			'height': info['height'],
+			'frames': info['frames'],
+			'frame_rate': info['frame_rate'],
+	}
+
+	if (entity_type=='Sequence' or entity.projectname=='solan2'):
+		entity.cut_duration = info['frames']
+		entity.fps = info['frame_rate']
+
+	entity.movie_date = Path(movie).modified()
+	entity._thumbnail = str(thumbnail) # todo: thumbnail setter
+	entity._thumbnail_decoded = None
+	if commit:
+		entity.commit()
+	return thumbnail
+
+
+	#except:
+	#	thumbnail['movie'] = {'path': thumbail, 'width': None, 'height': None}
+"""
+
+
+
+	SHOTS = m.Shot.find(m.Shot.projectname=='rulletrappen')
+	for s in SHOTS:
+		path = 'N:/rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
+		    % (s.seqname, s.code)
+			print SAVE_MOVIE('Shot', s, path, commit=False, set_frame_length=False)
+	m.Shot.commit()
+
+
+if __name__=='__main__':
+
+	import qshot.sql.events
+	qshot.sql.events.NO_EVENTS = True
+
+##	SOLAN_SHOTS = m.Shot.find(m.Shot.projectname=='solan2',
+##	                          m.Shot._thumbnail!=None)
+##	for s in SOLAN_SHOTS:
+##		import datetime
+##		thumb = eval(s._thumbnail)
+##		if 'movie' not in thumb:
+##			print s
+##		else:
+##			movie = Path(thumb['movie']['path'])
+##			print movie
+####		date = movie.modified()
+####		thumb['movie']['date'] = str(date)
+####		s.movie_date = str(date)
+####		s._thumbnail = str(thumb)
+####		prinxt s, s.movie_date
+####		movie
+####	m.Shot.commit()
+
+##	SHOTS = m.Shot.find(m.Shot.projectname=='pelle2')
+##	for s in SHOTS:
+##		print s.code, s.cut_in, s.cut_out
+##		if 'movie' in s.thumbnail:
+##			continue
+##		path = "N:/pelle2/edit/sequences/%s/shots/comp/%s_comp.mov"\
+##		    % (s.seqname, s.code)
+##		if Path(path).exists():
+##			print SAVE_MOVIE('Shot', s, path, commit=False, set_frame_length=False)
+##	m.Shot.commit()
+
+	SHOTS = m.Shot.find(m.Shot.projectname=='solan')
+	for s in SHOTS:
+		if not s._thumbnail:
+			continue
+		if 'movie' in s.thumbnail:
+			continue
+		path = "N:/solan/editorial/reels/assets/%s_comp.mov"\
+		    % (s.code)
+		if Path(path).exists():
+			print SAVE_MOVIE('Shot', s.id, path, False)
+		else:
+			print 'MISSING', path
+	m.Shot.commit()
+"""
 
 def save_thumbnail(self, entity_type, id=None, source='', fit='width',
                    widget=None, target_width=320, target_height=320,
@@ -209,7 +419,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 			target    = target.format('jpg')
 
 ##	if Path(target).parent.exists():
-##		print 'Photoshop temp hack'
+##		prinxt 'Photoshop temp hack'
 ##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
 
@@ -236,8 +446,8 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
         'thumbnail_fit': fit,
         'thumbnail_date': Path(convert).modified().str,
         'thumbnail_sizes': [size],
-        'thumbnail_source_origin': str(source).replace('//','/'),
-        'thumbnail_source_path': str(source).replace('//','/'),
+        'thumbnail_origin': str(source).replace('//','/'),
+        'thumbnail_source': str(source).replace('//','/'),
         'thumbnail_source_dimensions': (width, height),
         'thumbnail_source_filesize': source.size_kb(),
         'thumbnail_source_date': source.modified().str
@@ -249,18 +459,18 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 			table = m.TABLES[entity_type]
 			ENTITY = table.query().filter(table.id==id).one()
 
-			#source_copy = copy_source_image(entity_type, ENTITY.id, source)
-			#thumbnail_data['thumbnail_source_path'] = str(source_copy).replace('//','/')
+			source_copy = copy_source_image(entity_type, ENTITY.id, source)
+			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		if ENTITY is not None:
 			ENTITY._thumbnail = str(thumbnail_data)
 			ENTITY.session.commit()
 
-	# do in caller
-	try:
-		self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-	except:
-		pass
+		# do in caller
+		try:
+			self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
+		except:
+			pass
 
 	# ugly, need for compatibility with delegates
 	# todo: original source data reader class
@@ -289,10 +499,8 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 ##	thumbnail_data['thumb_template'] = thumb_tpl
 
 	import pprint
-	#print pprint.pformat(thumbnail_data)
+	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
-
-
 
 
 def get_dimensions(imagepath):
@@ -301,10 +509,18 @@ def get_dimensions(imagepath):
 	height = pixmap.height()
 	return width, height
 
+
 def copy_source_image(entity_type, entity_id, source):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
-	source_backup = Path(r'S:\pipeline\qshot_storage\thumbnail_source', entity_type, entity_id, source.name)
+
+	if entity_type == 'Assetfile':
+		source_backup = Path('S:/pipeline/qshot_storage/attachments',
+		                     entity_type, entity_id, source.name)
+	else:
+		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
+		                     entity_type, entity_id, source.name)
+
 	source_exists = source!= '.' and source.exists()
 
 	if source_exists and not source_backup.exists():
@@ -421,44 +637,44 @@ def __fix_photoshop_thumbnails():
 ##		               source = ent['path_thumbnail_source'],
 ##		               fit = 'square')
 ##		except OSError as err:
-##			print err
+##			prinxt err
 ##		if die:
 ##			break
 ##
 
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	__fix_photoshop_thumbnails()
-##	import sys
+##if __name__=='__main__':
 ##	app = QtGui.QApplication([])
-##	#version_thumbnails()
-##	##	source = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\q012.0_s008.0_comp_v001.0001.jpeg"
-##	##	target = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\thumbnail.jpeg"
-##	##	width, height = get_dimensions(source)
-##	files = Path(r'C:\Users\joju\Desktop\psd').files('*.psd')
-##	files = sorted(files, key=lambda x: x.lower())
-##	for f in files:
-##		try:
-##			str(f)
-##		except:
-##			continue
-##		#psdlayer = ''
-##		#if f.ext.lower() == '.psd':
-##		#	psdlayer = '[0]'
-##		c = convert_thumbnail(None, f, 'C:/Users/joju/Desktop/psd/'+f.stem+'.png',
+##	__fix_photoshop_thumbnails()
+####	import sys
+####	app = QtGui.QApplication([])
+####	#version_thumbnails()
+####	##	source = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\q012.0_s008.0_comp_v001.0001.jpeg"
+####	##	target = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\thumbnail.jpeg"
+####	##	width, height = get_dimensions(source)
+####	files = Path(r'C:\Users\joju\Desktop\psd').files('*.psd')
+####	files = sorted(files, key=lambda x: x.lower())
+####	for f in files:
+####		try:
+####			str(f)
+####		except:
+####			continue
+####		#psdlayer = ''
+####		#if f.ext.lower() == '.psd':
+####		#	psdlayer = '[0]'
+####		c = convert_thumbnail(None, f, 'C:/Users/joju/Desktop/psd/'+f.stem+'.png',
+####		                      fit='square', fill=True,
+####		                      target_width=320, target_height=320)
+####		c
+##
+##
+##
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	f = r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.psd"
+##	width, height = get_dimensions(f)
+##	convert_thumbnail(None, f, r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.png",
 ##		                      fit='square', fill=True,
-##		                      target_width=320, target_height=320)
-##		c
-
-
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	f = r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.psd"
-	width, height = get_dimensions(f)
-	convert_thumbnail(None, f, r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.png",
-		                      fit='square', fill=True,
-		                      source_width=width, source_height=height,
-		                      target_width=320, target_height=200,
-		                      )
-	123
+##		                      source_width=width, source_height=height,
+##		                      target_width=320, target_height=200,
+##		                      )
+##	123

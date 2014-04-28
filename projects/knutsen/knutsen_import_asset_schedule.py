@@ -116,7 +116,7 @@ def read_csv(projectcode='knutsen'):
 
 	for row in lines:
 		if row['Model*'] and row['Type'].lower().startswith('char'):
-			#print row
+			#prinxt row
 			shapes = (row['Model*'] / 100) * 20
 			model = (row['Model*'] / 100) * 80
 			row.update({'Model*': model, 'shapes': shapes})
@@ -166,7 +166,7 @@ def create_assets(rows):
 			print 'CREATE', entity
 	if new_entities:
 		Asset.commit()
-	#print '\n'.join(map(str, new_entities))
+	#prinxt '\n'.join(map(str, new_entities))
 	__debug('Created %i new assets' % len(new_entities))
 	return new_entities
 
@@ -185,6 +185,7 @@ def sync_tasks(rows):
 
 	new_tasks = []
 	updated_tasks = []
+	changed = []
 
 	for row in rows:
 		db_asset = assets[row['Code']]
@@ -213,7 +214,7 @@ def sync_tasks(rows):
 					                    _metadata = metadata,
 					                    commit = False)
 					new_tasks.append(tasks[0])
-					#print tasks[0].code, tasks[0].step, tasks[0].asset, tasks[0].duration
+					#prinxt tasks[0].code, tasks[0].step, tasks[0].asset, tasks[0].duration
 				else: # skip
 					__debug('Skip %s task on %s' % (step, db_asset))
 			else:
@@ -222,13 +223,16 @@ def sync_tasks(rows):
 				status = [-1,'wtg'][db_task.status in (None,'')]
 				if db_task.status in (None,''):
 					db_task
+				if row[k1] != db_task.duration\
+				   or status != status:
+					changed.append(db_task)
 				tasks = update_tasks([db_task],
 				                     duration=row[k1],
 				                     status=status,
 				                     commit=False)
 				for t in tasks:
 					t._metadata = metadata
-					#print t, t._metadata
+					#prinxt t, t._metadata
 				updated_tasks.append(tasks[0])
 
 	print 'Created %i tasks/Updated %i tasks in %i seconds' % (len(new_tasks), len(updated_tasks), time.time()-tm)

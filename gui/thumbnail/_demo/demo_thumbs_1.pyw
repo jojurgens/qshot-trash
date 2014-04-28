@@ -236,7 +236,7 @@ class ReceiveDropButton(QtGui.QPushButton):
 
 ##
 ##	def dropEvent(self, event):
-##		print 'dropEvent'
+##		prinxt 'dropEvent'
 ##		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
 ##			itemData = event.mimeData().data('application/qgrid_dragdrop')
 ##			dataStream = QtCore.QDataStream(itemData, QtCore.QIODevice.ReadOnly)
@@ -265,7 +265,7 @@ class ReceiveDropButton(QtGui.QPushButton):
 ##		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
 ##			l.append(url.toLocalFile()) # url.toEncoded()
 ##
-##		print l
+##		prinxt l
 
 	def dragLeaveEvent(self, event):
 		event.accept()
@@ -288,9 +288,7 @@ class DemoWindow(QtGui.QMainWindow):
 			app_id = ['demo', '1'],
 		    # initialView = 'boxView',
 			data = DATA,
-			columnConfig = COLUMNS,
-		    thumbnailRatio = 1.7777,
-		    globalGridConfig = {'showGridLines': True, 'hoverCells': True}
+			columnConfig = COLUMNS
 		)
 
 		self.verticalLayout.addWidget(self.grid.views.views()[0])

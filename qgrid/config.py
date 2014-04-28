@@ -37,10 +37,21 @@ if qshot.config.SCHEME == 'white':
 fancy_tooltip = False
 fancy_tooltip2 = False
 
-grid_defaults = {'alternatingRowColors': True,
-                 'highlightSelectedRow': True,
-                 'hoverCells': False,
-                 'hoverRows': True,
-                 'showGridLines': True,
-                 'showHorizontalLines': True,
-                 'showVerticalLines': True}
+delegate_defaults = {'alternatingRowColors': True,
+                     'highlightSelectedRow': True,
+                     'hoverCells': False,
+                     'hoverRows': True,
+                     'showGridLines': True,
+                     'showHorizontalLines': True,
+                     'showVerticalLines': True,
+                     'minimumColumnWidth': 30,
+                     'minimumRowHeight': 20,
+                     'cardWidth': 200}
+
+##delegateLines = {
+##	showHorizontalLines  = QGRID_CONFIG2.delegate_defaults['showHorizontalLines'],
+##	             showVerticalLines    = QGRID_CONFIG2.delegate_defaults['showVerticalLines'],
+##	             showGridLines        = QGRID_CONFIG2.delegate_defaults['showGridLines'],
+##	             showColumnBorders    = True,
+##	             showTree             = True,
+##	             showBottomBorder     = True,

@@ -5,7 +5,8 @@ import pprint
 from qshot import Path
 from qshot.lib.dicts import sdict
 
-MEDIAINFO = r"S:\pipeline\programfiles\video\mediainfo_0.7.64\MediaInfo.exe"
+MEDIAINFO = r"S:\pipeline\programfiles\video\MediaInfo_CLI_0.7.67\MediaInfo.exe"
+# Failed to convert time to seconds/frames: 750ms
 
 class MediaInfo(sdict):
 	'''Returns dict of info about video file.
@@ -51,7 +52,7 @@ class MediaInfo(sdict):
 			splat = line.strip().split(':')
 			if splat[0]:
 				info[splat[0].strip()] = ':'.join([r.strip() for r in splat[1:]])
-		#print '\n'.join([k.lower().replace(' ', '_').ljust(25)+info[k] for k in sorted(info.keys())])#" = info['%s'],"%k
+		#prinxt '\n'.join([k.lower().replace(' ', '_').ljust(25)+info[k] for k in sorted(info.keys())])#" = info['%s'],"%k
 
 		for k in (#('bit_rate', 'bitrate'),
 		          #('duration', 'duration_ms'),
@@ -85,7 +86,7 @@ class MediaInfo(sdict):
 		except:
 			rekeyed['bit_rate_value'] = 'error'
 
-		# print 'Converting bit_rate failed', rekeyed['bit_rate']
+		# prinxt 'Converting bit_rate failed', rekeyed['bit_rate']
 		# 22.9.Mbps
 		if 'bit_rate_overall' in rekeyed:
 			rekeyed['bit_rate_overall_value'] = bitrate_to_float(rekeyed, 'bit_rate_overall')
@@ -97,7 +98,7 @@ class MediaInfo(sdict):
 			rekeyed['frame_rate'] = ''
 
 		#if 'codec_id' in rekeyed:
-		rekeyed['codec_name'] = rekeyed['codec_id']
+		rekeyed['codec_name'] = rekeyed.get('codec_id')
 		if rekeyed['codec_name']=='avc1':
 			rekeyed['codec_name'] = 'h264'
 		elif info['Format']=='MPEG-4':
@@ -106,15 +107,22 @@ class MediaInfo(sdict):
 
 		for k in ('height', 'width'):
 			if k in rekeyed:
-				rekeyed[k] = int(rekeyed[k].split(' ')[0])
+				rekeyed[k] = int(rekeyed[k].replace(' pixels','').replace(' ',''))
 			else:
 				rekeyed[k] = '?'
 
 		if 'duration' in rekeyed:
 			try:
-				rekeyed['duration'] = int(rekeyed['duration'][:-2]) # '4s 583ms'
-				rekeyed['duration_sec'] = float(rekeyed['duration'])/100
-				rekeyed['frames'] = int(round(rekeyed['duration_sec'] * rekeyed['frame_rate']))
+				minutes, seconds = 0, 0
+				if 'mn' in rekeyed['duration']:
+					splat = rekeyed['duration'].split('mn')
+					minutes = int(splat[0])
+					if 's' in splat[1]:
+						seconds = int(splat[1].strip().split('s')[0])
+				elif 's' in rekeyed['duration']:
+					seconds = int(rekeyed['duration'].split('s')[0])
+
+				rekeyed['frames'] = (minutes*60*24) + (seconds*24)
 			except:
 				print 'Failed to convert time to seconds/frames:', rekeyed['duration']
 				rekeyed['duration_sec'] = 'error'
@@ -136,6 +144,8 @@ class MediaInfo(sdict):
 		self.__dict__ = rekeyed
 		self._info = info
 
+
+	#def _set_value(self, key,
 	def __iter__(self):
 		keys = [f for f in sorted(self.__dict__.keys()) if f!='_info']# if f[0] != '_'
 		for k in keys:
@@ -148,7 +158,7 @@ class MediaInfo(sdict):
 
 	def pprint(self):
 		#keys = [f for f in sorted(self.__dict__.keys()) if f!='_info']
-		#print pprint.pformat(self)
+		#prinxt pprint.pformat(self)
 		for k, v in self.iteritems():
 			print '%s%s' % (k.ljust(20, '.'), v)
 
@@ -184,7 +194,7 @@ vals = {
 ##
 ##	for line in lines:
 ##		chunks = [x.strip() for x in line.strip().replace(',','').split(' ')]
-##		#print '\n'.join(['%s: %s'%(i,c) for i,c in enumerate(chunks)])
+##		#prinxt '\n'.join(['%s: %s'%(i,c) for i,c in enumerate(chunks)])
 ##
 ##		if 'Input' in line and 'from' in line:
 ##			data.update({
@@ -295,7 +305,7 @@ def __video_thumbnail(video, imagePath=None, imageFileName=None,
 		if overwrite:
 			image.remove()
 		else:
-			#print 'skip', video
+			#prinxt 'skip', video
 			return {
 				'image': image,
 				'created': None,
@@ -334,8 +344,10 @@ assert bitrate_to_float(vals, 'b') == float(22.9)
 assert bitrate_to_float(vals, 'c') == float(24.0)
 
 if __name__=='__main__':
-	nf = MediaInfo(u"G:/hebbeback/dailies/2013-06-06/Animation setup_v03_HQ.mov")
+	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_0\qshot\entities\asset\page\ui\ivan_turnaround.mov")
 	print '-'*80
 	nf.pprint()
 	nf.keys()
 	pass
+
+#__video_thumbnail

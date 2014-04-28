@@ -6,11 +6,13 @@ from qshot.qgrid.columns import Column
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
+
 import qshot.qt.icons as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', **swallow):
+		SOLAN = projectname=='solan2'
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(),
@@ -18,35 +20,43 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('code',          'Name',      'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
 			('title',         '',          'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
-			('description',   '',          'str',  edit,   {'wordwrap': True}),
-			('comment',       '',          'str',  edit,   {'wordwrap': True}),
-			('tag_str',       'Tags',      'str',  edit,   {'wordwrap': True}),
-			('time_of_day',   '',          'str',  edit, {}),
-			('shots',         '',          'int',  False, {}),
-			('frames',        '',          'int',  False, {}),
-			('seconds',       '',          'str',  False, {}),
-			('path_root',     '',          'str',  False, {'wordwrap': True, 'hidden': False}),
-			('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
-			('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
-		]
-		steps = config_tasks.get_steps('Sequence', projectname)
-		#i = len(_columns_config)
-		# insert after, INDCEX
-		# find index of column after which we'll insert the task columns
-		[i for i,x in enumerate(_columns_config) \
-			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
 
-		for y, step in enumerate(steps):
-			headerIcon = config_tasks.get_step_icon(step)
-			if headerIcon:
-				headerIcon = headerIcon.getQPixmap()
-			task_column = TaskSummaryColumn('task:'+step,
-			                         step.capitalize(),
-			                         editable = False,
-			                         width = 66,
-			                         step = step,
-			                         headerIcon = headerIcon)
-			_columns_config.insert(i+y, task_column)
+			('location',       '',         'str',      True   , {'wordwrap': True}),
+			('int_ext',        'Int/Ext',  'str',      True   , {}),
+			('time_of_day',    '',         'str',      True   , {}),
+	    	#('description',    '',         'str',      edit,  {'showTooltip': True}),
+
+			('description',   '',          'str',  edit,   {'wordwrap': True}),
+
+			('cut_duration',   'Frames',    'int',  False, {}),
+			('seconds',        '',          'int',  False, {'wordwrap': True}),
+			('movie_date',     '',          'int',  False, {'wordwrap': True, 'hidden': not SOLAN}),
+			('asset_count',    '',          'int',  False, {}),
+			('shot_count',     '',          'int',  False, {}),
+
+			('path_root',      '',          'str',  True,  {'wordwrap': True, 'hidden': False}),
+			('screenplay',     '',          'str',  True,  {'wordwrap': True, 'hidden': False}),
+			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
+			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
+		]
+##		steps = config_tasks.get_steps('Sequence', projectname)
+##		#i = len(_columns_config)
+##		# insert after, INDCEX
+##		# find index of column after which we'll insert the task columns
+##		[i for i,x in enumerate(_columns_config) \
+##			 if isinstance(x, (list, tuple)) and x[0]=='description'][0]
+##
+##		for y, step in enumerate(steps):
+##			headerIcon = config_tasks.get_step_icon(step)
+##			if headerIcon:
+##				headerIcon = headerIcon.getQPixmap()
+##			task_column = TaskSummaryColumn('task:'+step,
+##			                         step.capitalize(),
+##			                         editable = False,
+##			                         width = 66,
+##			                         step = step,
+##			                         headerIcon = headerIcon)
+##			_columns_config.insert(i+y, task_column)
 
 
 		tooltips = {}
@@ -63,9 +73,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                 'seconds': 50,
 		                 'shots': 50,
 		                 'tag_str': 96,
-		                 'task:anim': 66,
-		                 'task:comp': 27,
-		                 'task:light': 66,
 		                 'thumbnail': 90,
 		                 'time_of_day': 36,
 		                 'title': 112}

@@ -2,6 +2,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.qt.icons as qicons
 import qshot.config_tasks as config_tasks
+import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -10,9 +11,46 @@ debug = register_logger(_LOGNAME).debug
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
-		reload(assetfile_menu)
-		assetfile_menu.add_items(self)
+		self.__debug('')
+		first_selected = self.selected[0].sourcedata
+		submenu = assetfile_types.TypeMenu(self,
+			                        first_selected['project']['code'])
+		submenu.signal_typemenu_set_type.connect(
+			lambda typ: set_type(self, typ))
+
+		submenu.setTitle('Set Type')
+		submenu.setIcon(qicons.icons.category.getQIcon())
+		self.addMenu(submenu)
+
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle('Set Status')
+		submenu.setIcon(qicons.shotgun.Task.getQIcon())
+		self.addMenu(submenu)
+
+		statuses = ('rev', 'apr', 'rej', 'omt')
+		for status in statuses:
+			status = config_tasks.STATUSES[status]
+			qth.makeAction(submenu, status.name,
+				           lambda x, t=status: set_status(self, t),
+				           status.icon)
+
+
+	##	#submenu.setTitle('Set Status')
+	##	#self.addMenu(submenu)
+	##	for typ in ('Concept', 'Design', 'Turnaround', 'RenderTest', 'Reference'):
+	##		qth.makeAction(submenu, typ, lambda x, t=typ: set_type(self, t))
+
+		self.addSeparator()
+
+		self.makeAction('View', lambda x: view(self))
+		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
+		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
+		self.addSeparator()
+
+		self.makeAction("Remove from qShot", lambda x: remove_entry(self))
+		self.addSeparator()
 
 
 	# make view emit its doubleClick signal, in order to run whichever command
@@ -27,63 +65,53 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.sig_emitDoubleClicked.emit(index)
 
 
-#from qshot.qt
-def add_items(self):
-	debug('')
-
-	submenu = QtGui.QMenu(self)
-	submenu.setTitle('Set Type')
-	submenu.setIcon(qicons.icons.category.getQIcon())
-	self.addMenu(submenu)
-	#ac = qth.makeAction(self, 'Type:', enabled=1)
-
-	for typ in ('Concept', 'Design', 'Turnaround', 'RenderTest', 'Reference'):
-		qth.makeAction(submenu, typ, lambda x, t=typ: set_type(self, t))
-		#              qicons.icons.category)
-	#self.addSeparator()
-
-	submenu = QtGui.QMenu(self)
-	submenu.setTitle('Set Status')
-	submenu.setIcon(qicons.shotgun.Task.getQIcon())
-	self.addMenu(submenu)
-
-	statuses = ('rev', 'apr', 'rej')
-	for status in statuses:
-		status = config_tasks.STATUSES[status]
-		qth.makeAction(submenu, status.name,
-		               lambda x, t=status: set_status(self, t),
-		               status.icon)
-
-
-##	#submenu.setTitle('Set Status')
-##	#self.addMenu(submenu)
-##	for typ in ('Concept', 'Design', 'Turnaround', 'RenderTest', 'Reference'):
-##		qth.makeAction(submenu, typ, lambda x, t=typ: set_type(self, t))
-
-	self.addSeparator()
-
-	self.makeAction('View', lambda x: view(self))
-	self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
-	self.makeAction("Edit Original File", lambda x: open_sourcefile(self))
-	self.addSeparator()
-
-	self.makeAction("Remove from qShot", lambda x: remove_entry(self))
-	self.addSeparator()
 
 
 def open_sourcefile_parent(self):
-	debug('')
-	for row in self.selected:
-		path = Path(row.sourcedata['path'])
-		if path.exists():
-			path.parent.startfile()
+	open_sourcefile(self, True)
 
-def open_sourcefile(self):
+def open_sourcefile(self, parentdir=False):
 	debug('')
+
+	debug('')
+	if len(self.selected)>10:
+		message = 'Are you sure you want to open %i %s?'\
+		    % (len(self.selected), ('files','folders')[parentdir])
+		ask = QtGui.QMessageBox.question(self, 'Seriously?', message,
+		                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                 QtGui.QMessageBox.No)
+		if ask == QtGui.QMessageBox.No:
+			return
+
+	missing_warning = []
+	open_files = []
 	for row in self.selected:
-		path = Path(row.sourcedata['path'])
+		path = Path(row.sourcedata['path_origin'])
 		if path.exists():
-			path.startfile()
+			open_files.append(path)
+		else:
+			open_files.append(Path(row.sourcedata['path']))
+			missing_warning.append(path)
+
+	for f in open_files:
+		if parentdir:
+			f.parent.startfile()
+		else:
+			f.startfile()
+
+	if missing_warning:
+		missing_warning = ', '.join(missing_warning)
+		self.show_error.emit('Missing files',
+		                     (missing_warning+" could not be found. "
+		                     "Opening qShot's copy of the file(s)"))
+
+
+
+
+##	for row in self.selected:
+##		path = Path(row.sourcedata['path'])
+##		if path.exists():
+##			path.startfile()
 
 
 def view(self):

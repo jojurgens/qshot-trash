@@ -13,9 +13,9 @@ LOG = _logger.debug
 ##		try:
 ##			source.copy(source_backup)
 ##		except:
-##			print 'FAIL', ent, source
+##			prinxt 'FAIL', ent, source
 ##	elif not source_exists:
-##		print 'MISSING', source
+##		prinxt 'MISSING', source
 ##
 ##	return source_backup
 
@@ -29,6 +29,7 @@ def convert_thumbnail(self, source, target, fit='16:9',
 
 	if Path(target).exists():
 		Path(target).remove()
+	#Path(target).parent.mkdir()
 
 	import qshot.lib.image as image
 	result_width, result_height = 0, 0
@@ -82,9 +83,9 @@ def convert_thumbnail(self, source, target, fit='16:9',
 ##				scale_factor = float(target_height) / float(source_height)
 ##				args['w'] = int(target_height / scale_factor)
 ##
-##			#print 'source:  %ix%i - target: %ix%i - %s' % (source_width,source_height, args['w'],args['h'], scale_factor)
+##			#prinxt 'source:  %ix%i - target: %ix%i - %s' % (source_width,source_height, args['w'],args['h'], scale_factor)
 ##			flagstring = ' -thumbnail {w}x{h} '.format(**args)
-##			#print flagstring
+##			#prinxt flagstring
 ####			else:
 ####				flagstring = ' -thumbnail {w}x{h} -extent {w}x{h} '.format(**args)
 ##
@@ -168,7 +169,7 @@ FUCK THIS GODDAMN SHITBANG COCK
 			              mogrify=False)
 		return target
 ##	except Exception as err:
-##		print err
+##		prinxt err
 ##		# dont do gui stuff here, silly. move to caller
 ##		QtGui.QMessageBox.information(widget, 'Error',
 ##		                              ('Could not convert image.\n'
@@ -192,10 +193,10 @@ def refresh_thumbnails(SELF, entities, fit=None):
 ##		   or not Path(ent['path_thumbnail_source']).exists():
 ##			continue
 		thumbnail = ent['thumbnail']
-		source_origin = Path(thumbnail.get('thumbnail_source_origin',
+		source_origin = Path(thumbnail.get('thumbnail_origin',
 		                                   thumbnail.get('thumbnail_origin',
 		                                                 thumbnail.get('source'))))
-		source_path   = Path(thumbnail.get('thumbnail_source_path',
+		source_path   = Path(thumbnail.get('thumbnail_source',
 		                                   thumbnail.get('thumbnail_source',
 		                                                 thumbnail.get('thumbnail_path'))))
 
@@ -232,6 +233,6 @@ def refresh_thumbnails(SELF, entities, fit=None):
 		                    fit = fit,
 		                    thumbnail_data = thumbnail)
 ##		except OSError as err:
-##			print err
+##			prinxt err
 		if die:
 			break

@@ -40,7 +40,10 @@ WHITE = qshot.config.SCHEME=='white'
 LOGALOT = False
 LOGNAME = qshot.loggers.get_logname(__file__)
 
-from qshot.qt.darkscheme import BOX_BORDER, BOX_BORDER_COLOR, HEADER_COLOR, HEADER_BORDER_COLOR
+from qshot.config2 import look
+COLORS = look['colors']['accordion']
+
+
 
 class AccordionItem(QGroupBox):
 	__debug = qshot.loggers.register_logger(LOGNAME+'.AccordionItem').debug
@@ -62,6 +65,7 @@ class AccordionItem(QGroupBox):
 		self._accordionWidget = accordion
 		self._rolloutStyle = 2
 		self._dragDropMode = 0
+		self._showClearButton = False
 
 		self.setAcceptDrops(True)
 		self.setLayout( layout )
@@ -226,8 +230,8 @@ class AccordionItem(QGroupBox):
 ##		relativeWidgetRect = targetWidget.rect();
 ##		absoluteWidgetRect = QtCore.QRect(self.mapToGlobal(relativeWidgetRect.topLeft()),
 ##		                                  self.mapToGlobal(relativeWidgetRect.bottomRight()))
-##		print
-##		print 'absoluteWidgetRect', absoluteWidgetRect
+##		prinxt
+##		prinxt 'absoluteWidgetRect', absoluteWidgetRect
 ##
 ####		QRect *widgetRect = new QRect(mapTo(window(), relativeWidgetRect.topLeft()), mapTo(window(), relativeWidgetRect.bottomRight()));
 ####		QPoint relativeMousePos = QCursor::pos();
@@ -241,31 +245,31 @@ class AccordionItem(QGroupBox):
 ##		rightBottom = self.mapToGlobal(QtCore.QPoint(rect.right(),rect.bottom()))
 ##		globalRect = QtCore.QRect(leftTop.x()+10, leftTop.y()+10, rightBottom.x()-10, rightBottom.y()-10 )
 ##
-##		print 'globalRect', globalRect
+##		prinxt 'globalRect', globalRect
 ##		return absoluteWidgetRect.contains(self.mapToGlobal(pos))
 ##
-##		#print 'underMOuse', self.underMouse()
+##		#prinxt 'underMOuse', self.underMouse()
 ####		geo = self.geometry()
 ####		mousePos = self.mapFromGlobal(QtGui.QCursor.pos())
-####		print 'geo',geo.contains(mousePos)
+####		prinxt 'geo',geo.contains(mousePos)
 ##
 ##
-##		print
+##		prinxt
 ##		pos_local = QtGui.QCursor.pos()
 ##		pos_global = self.mapToGlobal(pos_local)
 ##		#pos_global = QtCore.QPoint(pos_global.x()-10, pos_global.y()-10)
-##		print 'pos_local', pos_local
-##		print 'pos_global', pos_global
-##		print 'pos_parent', self.mapToParent(pos_local)
-##		print 'pos_global_parent', self.mapToParent(pos_global)
+##		prinxt 'pos_local', pos_local
+##		prinxt 'pos_global', pos_global
+##		prinxt 'pos_parent', self.mapToParent(pos_local)
+##		prinxt 'pos_global_parent', self.mapToParent(pos_global)
 ##
 ##
 ##		rect = self.rect()
 ##		l,t,r,b = rect.left(),rect.top(), rect.right(),rect.bottom()
-##		print('l t r b: %s %s %s %s' % (l,t,r,b))
+##		prinxt('l t r b: %s %s %s %s' % (l,t,r,b))
 ##
 ####		l,t,r,b = rect.x(),rect.y(), rect.width(),rect.height()
-####		print('l t r b: %s %s %s %s' % (l,t,r,b))
+####		prinxt('l t r b: %s %s %s %s' % (l,t,r,b))
 ##
 ##
 ##		left_top     = self.mapToGlobal(QtCore.QPoint(l,t))
@@ -276,45 +280,45 @@ class AccordionItem(QGroupBox):
 ##		right_bottom = self.mapToGlobal(QtCore.QPoint(r-10,b-10))
 ##		globalRect_shrunk = QtCore.QRect(left_top.x(), left_top.y(), right_bottom.x(), right_bottom.y() )
 ##
-##		print 'globalRect_real  ', globalRect_real
-##		print 'globalRect_shrunk', globalRect_shrunk
+##		prinxt 'globalRect_real  ', globalRect_real
+##		prinxt 'globalRect_shrunk', globalRect_shrunk
 ##
-##		print pos_global.x(), left_top.x(),     pos_global.x() >=  left_top.x()
-##		print pos_global.x(), right_bottom.x(), pos_global.x() <=  right_bottom.x()
-##		print pos_global.y(), left_top.y(),     pos_global.y() >=  left_top.y()
-##		print pos_global.y(), right_bottom.y(), pos_global.y() <=  right_bottom.y()
+##		prinxt pos_global.x(), left_top.x(),     pos_global.x() >=  left_top.x()
+##		prinxt pos_global.x(), right_bottom.x(), pos_global.x() <=  right_bottom.x()
+##		prinxt pos_global.y(), left_top.y(),     pos_global.y() >=  left_top.y()
+##		prinxt pos_global.y(), right_bottom.y(), pos_global.y() <=  right_bottom.y()
 ##
-##		#print('local pos:'+str(QtGui.QCursor.pos()))
-##		#print('global pos:'+str(QtGui.QCursor.pos()))
-##		#print('global pos:'+str(self.mapToGlobal(pos)))
+##		#prinxt('local pos:'+str(QtGui.QCursor.pos()))
+##		#prinxt('global pos:'+str(QtGui.QCursor.pos()))
+##		#prinxt('global pos:'+str(self.mapToGlobal(pos)))
 ##
-##		print('globalRect_real:    %s %s' \
+##		prinxt('globalRect_real:    %s %s' \
 ##		      % (globalRect_real.contains(pos_global), globalRect_real))
-##		print('globalRect_shrunk:  %s %s' \
+##		prinxt('globalRect_shrunk:  %s %s' \
 ##		      % (globalRect_shrunk.contains(pos_global), globalRect_shrunk))
 ####
-####		print('globalRect_real/l:    %s %s' \
+####		prinxt('globalRect_real/l:    %s %s' \
 ####		      % (globalRect_real.contains(pos_local), globalRect_real))
-####		print('globalRect_shrunk/l:  %s %s' \
+####		prinxt('globalRect_shrunk/l:  %s %s' \
 ####		      % (globalRect_shrunk.contains(pos_local), globalRect_shrunk))
 ####		globalRect = globalRect_shrunk
 ##
 ####		globalRect = QtCore.QRect(left_top.x(), left_top.y(), right_bottom.x(), right_bottom.y() )
 ####		globalRect1 = QtCore.QRect(left_top.x()+10, left_top.y()+10, right_bottom.x()-10, right_bottom.y()-10 )
 ####		globalRect2 = QtCore.QRect(left_top.x(), left_top.y()-10, right_bottom.x(), right_bottom.y()-10 )
-####		print(str(globalRect))
-####		print('globalRect:    %s %s' \
+####		prinxt(str(globalRect))
+####		prinxt('globalRect:    %s %s' \
 ####		             % (globalRect.contains(pos), globalRect))
-####		print('globalRect:    %s %s' \
+####		prinxt('globalRect:    %s %s' \
 ####		             % (globalRect.contains(self.mapToGlobal(pos)), globalRect))
-####		print('globalRect:    %s %s' \
+####		prinxt('globalRect:    %s %s' \
 ####		             % (rect.contains(self.mapToGlobal(pos)), rect))
-####		print('globalRect:    %s %s' \
+####		prinxt('globalRect:    %s %s' \
 ####		             % (rect.contains(pos), rect))
 ##
-####		print('globalRect+10: %s %s' \
+####		prinxt('globalRect+10: %s %s' \
 ####		             % (globalRect1.contains(self.mapToGlobal(pos)), globalRect1))
-####		print('globalRect-10: %s %s' \
+####		prinxt('globalRect-10: %s %s' \
 ####		             % (globalRect2.contains(self.mapToGlobal(pos)), globalRect2))
 ##
 ##
@@ -326,7 +330,7 @@ class AccordionItem(QGroupBox):
 ####		             % (globalRect2.contains(self.mapToParent(pos)), globalRect2))
 ##
 ##
-##		#print 'rectum', globalRect.contains(self.mapToGlobal(pos))
+##		#prinxt 'rectum', globalRect.contains(self.mapToGlobal(pos))
 ##		return globalRect_shrunk.contains(pos_global)
 ##
 ##	'''
@@ -361,13 +365,13 @@ class AccordionItem(QGroupBox):
 		if self.clearButton.rect().contains(event.pos()):
 			self.__debug('clearButton.rect().contains(event.pos())')
 			#x,y,x2,y2 = self.clearButtonArea()
-			#print 'clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY)
-		#print 'mouseMove: posX:%i, posX:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea)
+			#prinxt 'clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY)
+		#prinxt 'mouseMove: posX:%i, posX:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea)
 		super(AccordionItem, self).mouseMoveEvent(event)
 ##
 	def mouseEvent( self, event ):
 		#event.ignore()
-		#print 'mouseEvent'
+		#prinxt 'mouseEvent'
 		pos = event.pos()
 		posX, posY = pos.x(), pos.y()
 
@@ -379,7 +383,7 @@ class AccordionItem(QGroupBox):
 		if self.clearButton.rect().contains(event.pos()):
 			x,y,x2,y2 = self.clearButtonArea()
 			self.__debug('clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY))
-			#print 'clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY)
+			#prinxt 'clearButtonArea: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i' % (x,y,x2,y2, posX,posY)
 		self.__debug('mouseEvent: posX:%i, isWithinClickArea:%i' % (x,y,x2,y2, posX,posY, isWithinClickArea))
 		super(AccordionItem, self).mouseMoveEvent(event)
 
@@ -388,8 +392,8 @@ class AccordionItem(QGroupBox):
 		# handle an internal move
 
 		# start a drag event
-		#print
-		#print 'dragDropRect', self.dragDropRect()
+		#prinxt
+		#prinxt 'dragDropRect', self.dragDropRect()
 
 		# Allowed drag area:
 		# BLUR: self.dragDropRect().contains( event.pos() ) ):
@@ -400,11 +404,11 @@ class AccordionItem(QGroupBox):
 
 		self.__debug('mousePress:  x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i - isWithinDragArea: %s' \
 		             % (x,y,x2,y2, posX,posY, isWithinDragArea))
-		#print 'event/contains:', event.pos(), self.dragDropRect().contains( event.pos() )
+		#prinxt 'event/contains:', event.pos(), self.dragDropRect().contains( event.pos() )
 
 ##		x,y,x2,y2 = self.clearButtonArea().getRect()
 ##		isWithinClickArea = (posX >=x and posX <= x2) and (posY >=y and posY <= y2)
-##		print 'CLICK: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i - isWithinClickArea: %s' % (x,y,x2,y2, posX,posY, isWithinClickArea)
+##		prinxt 'CLICK: x:%i,y:%i,x2:%i,y2:%i - posX:%i, posX:%i - isWithinClickArea: %s' % (x,y,x2,y2, posX,posY, isWithinClickArea)
 
 		if (event.button() == Qt.LeftButton and isWithinDragArea):
 			self.__debug('dragging')
@@ -428,7 +432,7 @@ class AccordionItem(QGroupBox):
 
 ##		# determine if the expand/collapse should occur
 ##		elif ( event.button() == Qt.LeftButton and self.clearButton.rect().contains( event.pos() ) ):
-##			print 'clicked %s'%self.clearButton
+##			prinxt 'clicked %s'%self.clearButton
 ##			self.clear_selection.emit()
 
 		elif self.clearButton.isClicked(event):
@@ -450,59 +454,38 @@ class AccordionItem(QGroupBox):
 	def isCollapsible( self ):
 		return self._collapsible
 
+	CALLED = 0
 	def paintEvent( self, event ):
+		self.CALLED += 1
+		#if self.CALLED % 10 == 0:
+		#prinxt 'paintEvent', self.CALLED
+
 		painter = QtGui.QPainter()
 		painter.begin( self )
 		painter.setRenderHint( painter.Antialiasing )
 
 		RECT = self.rect()
-		x = RECT.x()
-		y = RECT.y()
-		w = RECT.width() - 1
-		h = RECT.height() - 1
-		r = 4 # roundiness
+		x, y, w, h = RECT.x(), RECT.y(), RECT.width() - 1, RECT.height() - 1
+		roundness = 4
 		height_offset = [4, 0][self._collapsed]
 
 		SG_ICON = False
 		DRAW_MOVE_THINGY = True
 
-		if 1:
-			ic_offset = (25, 30)[self.custom_icon]
+		# paint header, with collapse triangle icon and label
+		self._paintHeader(y, w, x, painter, height_offset, h, roundness)
 
-			# titlebar body
-			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
-			painter.fillRect(rect, QColor(*HEADER_COLOR))
+		# draw border around title rect
+		if COLORS['show_border']:
+			self._paintBorder(painter, w, y, x)
 
-			# titlebar border
-			if BOX_BORDER:
-				pen = QtGui.QPen(QtGui.QColor(*BOX_BORDER_COLOR)) # QtGui.QPalette.Shadow
-				pen.setWidthF(0.4)
-				painter.setPen(pen)
-				painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, r, r)
+		if self._showClearButton:
+			self._paintClearButton(painter, w, y)
 
-			# draw the triangle
-			if not self.custom_icon and not self.isCollapsed():
-				pixmap = self._pixmap.transformed( QtGui.QMatrix().rotate(90))
-				painter.drawPixmap( x + 10, y + 4, pixmap)
-##				else:
-##					painter.drawPixmap( x + 10, y + 4, self._pixmap)
-			else:
-				painter.drawPixmap( x + 10, y + 4, self._pixmap )
-
-			# draw the title
-			HEADER_TEXT_COLOR = [(220,220,220),(20,20,20)][WHITE]
-			if self.isEnabled():
-				pen = QtGui.QPen(QtGui.QColor(*HEADER_TEXT_COLOR)) # QtGui.QPalette.Shadow
-			else:
-				pen = QtGui.QPen(QtGui.QColor(150,150,150))
-			painter.setPen(pen)
-
-			font = QtGui.QFont()
-			font.setBold(True)
-			painter.setFont(font)
-			painter.drawText( x + ic_offset, y + 6, w, 16, Qt.AlignLeft | Qt.AlignTop, self.title() )
+		painter.end()
 
 
+		"""
 			# draw the menu text
 			#painter.drawText( self.width()-40, y + 3, w, 16, Qt.AlignLeft | Qt.AlignTop, u'▼')
 
@@ -511,12 +494,12 @@ class AccordionItem(QGroupBox):
 ##				painter.drawPixmap( self.width()-20, y + 4, self._clear)
 
 			# draw the borders
-			#if BOX_BORDER:
+			#if COLORS['show_border']:
 
 # DRAW X
 ##			if not self.isCollapsed() and self.MOUSE_OVER:
 ##				cb = self.clearButton
-##				#print (w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
+##				#prinxt (w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
 ##				painter.drawPixmap(w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
 ##				painter.drawPixmap( w-35, y + 6, self._config)
 
@@ -545,25 +528,70 @@ class AccordionItem(QGroupBox):
 ##			l+10 # huh? whats increasing?
 ##			#painter.drawLine( l, y, l+10, y )
 
-		# draw border arund title rect
-		pen = QtGui.QPen(QColor(*HEADER_BORDER_COLOR))
+		"""
+
+	def _paintHeader(self, y, w, x, painter, height_offset, h, roundness):
+		ic_offset = (25, 30)[self.custom_icon]
+
+		# titlebar body
+		if COLORS['fill_header']:
+			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
+			painter.fillRect(rect, QColor(*COLORS['header_color']))
+
+		# titlebar border
+		if COLORS['show_border']:
+			pen = QtGui.QPen(QtGui.QColor(*COLORS['border_color'])) # QtGui.QPalette.Shadow
+			pen.setWidthF(0.4)
+			painter.setPen(pen)
+			painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
+
+		# draw the collapse triangle
+		if not self.custom_icon and not self.isCollapsed():
+			pixmap = self._pixmap.transformed( QtGui.QMatrix().rotate(90))
+			painter.drawPixmap( x + 10, y + 4, pixmap)
+			"""
+			else:
+				painter.drawPixmap( x + 10, y + 4, self._pixmap)
+			"""
+		else:
+			painter.drawPixmap( x + 10, y + 4, self._pixmap )
+
+		# draw the title
+		if self.isEnabled():
+			pen = QtGui.QPen(QtGui.QColor(*COLORS['header_text_color'])) # QtGui.QPalette.Shadow
+		else:
+			pen = QtGui.QPen(QtGui.QColor(*COLORS['header_text_color_disabled']))
 		painter.setPen(pen)
-		if BOX_BORDER:
+
+		font = QtGui.QFont()
+		font.setBold(True)
+		painter.setFont(font)
+		painter.drawText( x + ic_offset, y + 6, w, 16, Qt.AlignLeft | Qt.AlignTop, self.title() )
+
+
+	def _paintBorder(self, painter, w, y, x):
+		pen = QtGui.QPen(QColor(*COLORS['header_border_color']))
+		painter.setPen(pen)
+		if COLORS['show_border']:
 			painter.drawLine(x+1, y+25, w-1, y+25)
 		elif not self._collapsed or self._collapsed:
-##			if getattr(QtGui.QApplication.instance(), 'DARK_SCHEME', False):
-##				c = 45
-##			else:
-##				c = 200
+			painter.drawLine(x+1, y, w-1, y) # top
+			painter.drawLine(x+1, y+25, w-1, y+25) # bottom
 
-				painter.drawLine(x+1, y, w-1, y) # top
-				painter.drawLine(x+1, y+25, w-1, y+25) # bottom
+			painter.drawLine(x+1, y, x+1, y+25) # left
+			painter.drawLine(w-1, y, w-1, y+25) # right
 
-				painter.drawLine(x+1, y, x+1, y+25) # left
-				painter.drawLine(w-1, y, w-1, y+25) # right
-			#painter.drawLine(l, h, w-1, h)
+	def _paintClearButton(self, painter, w, y):
+		cb = self.clearButton
+		#prinxt (w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
+		painter.drawPixmap(w-cb.iconOffsetRight, y + cb.iconOffsetTop, cb.icon)
+		painter.drawPixmap( w-35, y + 6, self._config)
 
-		painter.end()
+	def showClearButton(self):
+		return self._showClearButton
+
+	def setShowClearButton(self, state):
+		self._showClearButton = state
 
 	def setCollapsed( self, state = True ):
 		self.__debug(str(state))
@@ -673,6 +701,7 @@ class AccordionWidget( QScrollArea ):
 		layout.addStretch(1)
 
 		widget.setLayout( layout )
+		self.mainLayout = layout
 
 		self.setWidget( widget )
 
@@ -949,7 +978,7 @@ class ClearButton(object):
 		               rect.y() + self.offsetTop,
 		               self.width,
 		               self.height)
-##		print (rect.right() - self.offsetRight,
+##		prinxt (rect.right() - self.offsetRight,
 ##		       rect.y() + self.offsetTop,
 ##		       rect.right() - self.offsetRight + self.width,
 ##		       rect.y() + self.offsetTop + self.height)

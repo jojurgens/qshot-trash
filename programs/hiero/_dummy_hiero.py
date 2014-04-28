@@ -40,6 +40,8 @@ class Sequence:
 		self.tracks =[]
 	def addTrack(self, track):
 		self.tracks.append(track)
+	def setOutTime(self, out):
+		self.outTime = out
 
 
 class VideoTrack:

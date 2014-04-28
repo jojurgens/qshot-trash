@@ -11,10 +11,10 @@ def set_value(entity_type, entity_id, key, value):
 	__debug('set_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
-	#print 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
+	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
 	entity = cls.find_one(cls.id==entity_id)
 	setattr(entity, key, value)
-	entity.session.commit()
+	entity.commit()
 	return entity.extract()
 
 
@@ -255,14 +255,18 @@ def save_task(entity_type, step, entities, artist=-1, status=-1, comment=-1,
 		except:
 			taskname = '%TASK %i unicode error' % task.id
 
-		if artist != -1:
+		if artist in (0, None):
+			task.users = []
+			task.usernames = ''
+			updated.append(task)
+		elif artist != -1:
 			if artist:
 				artist_record = User.find_one(User.id==artist)
 				users_value = [artist_record]
 				usernames_value = artist_record.shortname
-			else:
-				users_value = []
-				usernames_value = ''
+			#else:
+			#	users_value = []
+			#	usernames_value = ''
 			#users_value = users_value[0].__repr__()
 			__debug(u'%s.users = [%s]'  % (task.__repr__(),
 			                u','.join([usr.__repr__() for usr in users_value])))

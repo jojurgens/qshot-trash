@@ -57,8 +57,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	equal_length = sq.Column(sq.Boolean)
 	overshoot    = sq.Column(sq.Boolean)
 
-	MOVIE = sq.Column(sq.VARCHAR(320))
-	MOVIE_DATE = sq.Column(sq.DateTime)
+	#MOVIE = sq.Column(sq.VARCHAR(320)) # DECREPATE!
+	#MOVIE_DATE = sq.Column(sq.DateTime) # DECREPATE!
+
+	comment    = sq.Column(sq.VARCHAR(6666))
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 

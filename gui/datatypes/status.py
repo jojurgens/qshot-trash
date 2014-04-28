@@ -99,7 +99,7 @@ class StatusDelegate(BaseDelegate):
 
 class StatusContextMenu(ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	column_config = StatusColumn()
+	#column_config = StatusColumn()
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 

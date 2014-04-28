@@ -17,7 +17,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_sidebar': True,
 	        'has_details': True,
 	        'has_subtabs': True,
-	        'viewLayout_card': True
+	        'viewLayout_card': True,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777,
+	            'cardWidth': 300
+	        }
 	    }
 	}
 	__debug = register_logger(_LOGNAME + '.Page').debug
@@ -179,7 +183,7 @@ Press Esc to clear the search field.
 							import subprocess
 							process = subprocess.Popen(bat)
 							print cmd
-							#print process.communicate()
+							#prinxt process.communicate()
 							#bat.remove()
 							break
 			elif thing_exists(thing):
@@ -196,13 +200,14 @@ Press Esc to clear the search field.
 	def cmd_play(self, *x):
 		self.__debug('')
 		self.widget.setCursor(Qt.BusyCursor)
-		WIDGET = self.widget
-		class RestoreCursor(QtCore.QThread):
-			def run(self):
-				time.sleep(0.5)
-				WIDGET.setCursor(Qt.ArrowCursor)
-		self._restore_cursor_thread = RestoreCursor(self.widget)
-		self._restore_cursor_thread.run()
+		QtCore.QTimer.singleShot(500, lambda: self.widget.setCursor(Qt.ArrowCursor))
+##		WIDGET = self.widget
+##		class RestoreCursor(QtCore.QThread):
+##			def run(self):
+##				time.sleep(0.5)
+##				WIDGET.setCursor(Qt.ArrowCursor)
+##		self._restore_cursor_thread = RestoreCursor(self.widget)
+##		self._restore_cursor_thread.run()
 
 		self._cmd_open_thing('movie')
 		self.widget.setCursor(Qt.ArrowCursor)

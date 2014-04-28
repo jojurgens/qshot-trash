@@ -88,11 +88,23 @@ class PlaybackMixin(object):
 ##
 ##		#self.__signal('received '+str(menu))
 ##
-		self.__signal(self.SIGNALS.connect(
-	        menu, 'play', self, 'self.cmd_play(False)', lambda: self.cmd_play(False)))
+##		if hasattr(menu, 'play'):
+##			self.__signal(self.SIGNALS.connect(
+##				menu, 'play', self, 'self.cmd_play(False)',
+##			    lambda: self.cmd_play(False)))
+##
+##			self.__signal(self.SIGNALS.connect(
+##				menu, 'play_selected', self, 'self.cmd_play(True)',
+##			    lambda: self.cmd_play(True)))
 
-		self.__signal(self.SIGNALS.connect(
-	        menu, 'play_selected', self, 'self.cmd_play(True)', lambda: self.cmd_play(True)))
+		if hasattr(menu, 'signal_play'):
+			self.__signal(self.SIGNALS.connect(
+				menu, 'signal_play', self, 'self.cmd_play(False)',
+			    lambda: self.cmd_play(False)))
+
+			self.__signal(self.SIGNALS.connect(
+				menu, 'signal_play_selected', self, 'self.cmd_play(True)',
+			    lambda: self.cmd_play(True)))
 
 		if hasattr(menu, 'export'):
 			self.__signal(self.SIGNALS.connect(
@@ -129,11 +141,19 @@ class PlaybackMixin(object):
 		self.__debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
-		self.globalGridConfig['playback'][key] = value
+		self.config_global['playback'][key] = value
 
 
-	def cmd_play(self, slectedOnly=False):
+	def cmd_play(self, slectedOnly=False, step=''):
 		self.__debug('PLAY')
+		if self.projectname=='solan2':
+			print 'SOLAN HACK: Playing Quicktimes'
+			entities = self.get_selected_entities()
+			for ent in entities:
+				if ent['thumbnail'] and ent['thumbnail'].get('movie'):
+					import os
+					os.startfile(ent['thumbnail']['movie']['path'])
+			return
 
 		#self.show_error('fuck off')
 		if not self.ENTITY_LIST2:
@@ -147,13 +167,21 @@ class PlaybackMixin(object):
 		slected_entities = self.get_selected_entities()
 		#get_enabled_entities =self.get_enabled_entities()
 
-		shots = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
-
-		# do the ext thing
+		entities = slectedOnly and self.get_selected_entities() or self.ENTITY_LIST2
 
 
+		import qshot.programs.rv.rv as rv
 
+		if self.page_type=='Task':
+			options = self.config_global['playback'].copy()
+			options.pop('playback_format', None)
+			#options.pop('rvpush', None) # cleanup
+			options = dict((str(k), v) for k,v in options.items())
 
+			playlist = rv.get_playlist_from_tasks(entities,
+			                                      options['format']=='proxy')
+		else:
+			options, playlist = rv.get_playlist_from_shotlist(self, entities)
 
 ##		if self.projectname in ('pelle2','solan'):
 ##			step = 'comp'
@@ -162,7 +190,7 @@ class PlaybackMixin(object):
 ##			import qconfig.environment as qenv
 ##			rv = qenv.get_rv()
 ##			cmd = '"%s" %s' % (rv, ' '.join(rv_strings))
-##			print cmd
+##			prinxt cmd
 ##			import subprocess
 ##			process = subprocess.Popen(cmd, shell=False,
 ##				                       stdout=subprocess.PIPE,
@@ -171,18 +199,18 @@ class PlaybackMixin(object):
 ##			return self
 
 ##
-		import qshot.programs.rv.rv as rv
-		print 'reload(qshot.programs.rv.rv)'
-		reload(rv)
-		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
+##		import qshot.programs.rv.rv as rv
+##		prinxt 'reload(qshot.programs.rv.rv)'
+##		reload(rv)
+##		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
 
-		rvpush_operation = self.globalGridConfig['playback']['rvpush']
+		rvpush_operation = options.pop('rvpush')
 		if rvpush_operation=='':
 			rvpush_operation = 'set'
 			self._rvpush_tag = str(int(time.time()))
 		#self.rvpush_tag = ''
 		outfps = 24
-		rrvv = rv.Rv(playback_shots,
+		rrvv = rv.Rv(playlist,
 		             rvpush = True,
 		             rvpush_operation = rvpush_operation,
 		             rvpush_tag = self._rvpush_tag,
@@ -198,7 +226,7 @@ class PlaybackMixin(object):
 ######				self.__debug('Error Message: '+message)
 ######				self.show_error(message)
 ##
-##		#kwargs.update(self.globalGridConfig['playback'])
+##		#kwargs.update(self.config_global['playback'])
 ##
 ##		if 'jj' in __file__:
 ##			playing = self.FAEN.play(shots, **kwargs)
@@ -246,7 +274,7 @@ class SeqShotPage_Base(EntityPage):
 ####		if not step:# and self.projectname=='pelle2':
 ####			# totally new bug, wtf
 ####			# todo: Does this still apply?
-####			print 'step not set'
+####			prinxt 'step not set'
 ####			step = 'comp'
 ##
 ##		if self.toolBar:
@@ -315,36 +343,39 @@ class SeqShotPage_Base(EntityPage):
 ##		super(SeqShotPage_Base, self)._init_slots_after_build()
 ##
 ##
-	def __on_show_contextmenu(self, menu):
-		self.__signal('')
-		if 'Task' in menu.__class__.__name__:
-			self._on_show_taskmenu(menu)
-			return
-
-##		menu = menu
-##		#if 'qgrid' in menu.__class__.__name__: # hack
-##		#	return super(SeqShotPage_Base, self)._on_show_contextmenu(menu)
-
-		#self.__signal('received '+str(menu))
-
-##		self.__signal(self.SIGNALS.connect(
-##	        menu, 'play', self, 'self.cmd_play(False)', lambda: self.cmd_play(False)))
+##	def __on_show_contextmenu(self, menu):
+##		self.__signal('')
+##		if 'Task' in menu.__class__.__name__:
+##			self._on_show_taskmenu(menu)
+##			return
+##
+####		menu = menu
+####		#if 'qgrid' in menu.__class__.__name__: # hack
+####		#	return super(SeqShotPage_Base, self)._on_show_contextmenu(menu)
+##
+##		#self.__signal('received '+str(menu))
+##
+####		self.__signal(self.SIGNALS.connect(
+####	        menu, 'play', self, 'self.cmd_play(False)', lambda: self.cmd_play(False)))
+####
+####		self.__signal(self.SIGNALS.connect(
+####	        menu, 'play_selected', self, 'self.cmd_play(True)', lambda: self.cmd_play(True)))
+####
+####		self.__signal(self.SIGNALS.connect(
+####	        menu, 'export', self, 'cmd_export'))
 ##
 ##		self.__signal(self.SIGNALS.connect(
-##	        menu, 'play_selected', self, 'self.cmd_play(True)', lambda: self.cmd_play(True)))
+##	        menu, 'send_mail', self, 'cmd_send_mail'))
 ##
-##		self.__signal(self.SIGNALS.connect(
-##	        menu, 'export', self, 'cmd_export'))
-
-		self.__signal(self.SIGNALS.connect(
-	        menu, 'send_mail', self, 'cmd_send_mail'))
-
-		#menu.switch_to.connect(self.switch_to)
-
-		menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
-		menu.show_error.connect(lambda t, m: self.show_error(m, t))
-
-		super(SeqShotPage_Base, self)._on_show_contextmenu(menu)
+##		#menu.switch_to.connect(self.switch_to)
+##
+##		menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
+##		menu.show_error.connect(lambda t, m: self.show_error(m, t))
+##
+##		if hasattr(menu, 'signal_set_task_status'):
+##			self._on_show_taskmenu(menu)
+##
+##		super(SeqShotPage_Base, self)._on_show_contextmenu(menu)
 
 
 	def __commands():
@@ -355,7 +386,7 @@ class SeqShotPage_Base(EntityPage):
 ##		self.__debug(key+': '+value)
 ##		if value=='True': value = True
 ##		if value=='False': value = False
-##		self.globalGridConfig['playback'][key] = value
+##		self.config_global['playback'][key] = value
 ##
 ##	def on_double_clicked(self, view, index):
 ##		item = index.internalPointer()
@@ -396,7 +427,7 @@ class SeqShotPage_Base(EntityPage):
 ####			import qconfig.environment as qenv
 ####			rv = qenv.get_rv()
 ####			cmd = '"%s" %s' % (rv, ' '.join(rv_strings))
-####			print cmd
+####			prinxt cmd
 ####			import subprocess
 ####			process = subprocess.Popen(cmd, shell=False,
 ####				                       stdout=subprocess.PIPE,
@@ -409,7 +440,7 @@ class SeqShotPage_Base(EntityPage):
 ##		reload(rv)
 ##		options, playback_shots = rv.get_playlist_from_shotlist(self, shots)
 ##
-##		rvpush_operation = self.globalGridConfig['playback']['rvpush']
+##		rvpush_operation = self.config_global['playback']['rvpush']
 ##		#self.rvpush_tag = ''
 ##		outfps = 24
 ##		rrvv = rv.Rv(playback_shots,
@@ -427,7 +458,7 @@ class SeqShotPage_Base(EntityPage):
 ########				self.__debug('Error Message: '+message)
 ########				self.show_error(message)
 ####
-####		#kwargs.update(self.globalGridConfig['playback'])
+####		#kwargs.update(self.config_global['playback'])
 ####
 ####		if 'jj' in __file__:
 ####			playing = self.FAEN.play(shots, **kwargs)
@@ -447,12 +478,12 @@ class SeqShotPage_Base(EntityPage):
 ##		scratch.SCRATCH_EXPORT(self)
 
 
-	def cmd_send_mail(self, entity_names):
-		from qshot.gui.mail import MailWindow
-		subject = self.projectname + ': ' + entity_names
-		if not self._mail_window:
-			self._mail_window = MailWindow(self.widget, subject)
-		else:
-			self._mail_window.refresh(subject)
-		self._mail_window.show()
+##	def cmd_send_mail(self, entity_names):
+##		from qshot.gui.mail import MailWindow
+##		subject = self.projectname + ': ' + entity_names
+##		if not self._mail_window:
+##			self._mail_window = MailWindow(self.widget, subject)
+##		else:
+##			self._mail_window.refresh(subject)
+##		self._mail_window.show()
 

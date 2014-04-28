@@ -11,7 +11,7 @@ import os, sys, time
 ##	def wrapper(*args, **kw):
 ##		name = args[0].__class__.__name__ + '.' + func.func_name
 ##
-##		print name+'() is decrepated.'
+##		prinxt name+'() is decrepated.'
 ##
 ##		res = func(*args, **kw)
 ##		return res
@@ -21,7 +21,7 @@ import os, sys, time
 ##	'''Decorator to print warnings when method hasn't been implemented. Returns None.'''
 ##	def wrapper(*args, **kw):
 ##		name = args[0].__class__.__name__ + '.' + func.func_name
-##		print name+'() has not been implemented yet.'
+##		prinxt name+'() has not been implemented yet.'
 ##		return None
 ##	return wrapper
 
@@ -97,8 +97,8 @@ def numsort( l ):
 	return sorted(l, key = alphanum_key)
 
 ##data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-##print sorted(data)
-##print numsort(data)
+##prinxt sorted(data)
+##prinxt numsort(data)
 
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
@@ -495,7 +495,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
 	if t<0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#print t
+	#prinxt t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
 	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
 	h,m,s,ms = [int(v) for v in vals]
@@ -536,8 +536,8 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 	return text
 
 
-##print sec2str(1324.0 / 24, shortname=True, decimals=1)
-##print sec2str(11324.0 / 24, shortname=True, decimals=1)
+##prinxt sec2str(1324.0 / 24, shortname=True, decimals=1)
+##prinxt sec2str(11324.0 / 24, shortname=True, decimals=1)
 
 ################################################################################
 
@@ -559,6 +559,123 @@ def wordwrap(text, width):
 		           word),
 		          text.split(' ')
 		          )
+
+def assert_raises(exception, function, *args, **kw):
+	"""Assert that calling ``function`` with given arguments results in the
+	expected Exception and (optionally) error message. ::
+
+		def do_something(arg1, args2=2):
+			raise RuntimeError('Total Fail')
+
+		def do_something2():
+			return
+
+		assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
+		# result: True
+
+		assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
+		# Result:
+		# AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
+
+
+		assert_raises(RuntimeError, do_something2)
+		# Result:
+		# AssertionError: Expected RuntimeError; got TypeError
+	"""
+	error_message = kw.pop('error_message', '')
+	def assert_message(err):
+		if error_message and err.args[0] != error_message:
+			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
+			                     % (err.args[0], error_message))
+
+	if isinstance(exception, basestring):
+		# We may pass the name of the exception we want, as isinstance may not
+		# agree with us because of import paths etc
+		try:
+			function(*args, **kw)
+		except Exception as err:
+			if err.__class__.__name__ == exception:
+				# got the expected exception, now test that the error message is correct
+				assert_message(err)
+				return True
+			else:
+				raise AssertionError("Expected %s; caught %s" \
+				                     % (exception, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+	else:
+		try:
+			function(*args, **kw)
+		except exception as err:
+			# got the expected exception, now test that the error message is correct
+			assert_message(err)
+			return True
+		except Exception as err:
+			raise AssertionError("expected %s; got %s"
+			                     % (exception.__name__, err.__class__.__name__))
+		raise AssertionError("Function didn't raise any exceptions")
+
+
+
+def days_in_month(year=None, month=None, offset=0):
+	'''Returns tuple of first and last day in given month. Offsets may be
+	applied as number of months. This takes into account 30/31 days per month
+	and leap years. ::
+
+	   get_days_in_month(2014, 1)
+	   (1, 31)
+	   get_days_in_month(2014, 1, -1)
+	   (1, 31)
+	   get_days_in_month(2014, 1, 1)
+	   (1, 28)
+	'''
+	from datetime import date, timedelta
+
+	year = year or date.today().year
+	month = month or date.today().month
+	start_date = date(year, month, 1)
+
+	#from datetime import date
+	if offset != 0:
+		from dateutil.relativedelta import relativedelta
+		offset_date = start_date + relativedelta(months=offset)
+	else:
+		offset_date = start_date
+
+	# http://www.gossamer-threads.com/lists/python/python/712101#712101
+	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+	def _leap(y):
+		if y % 4: return 0
+		if y % 100: return 1
+		if y % 400: return 0
+		return 1
+
+	if offset_date.month==2:
+		last_day = 28 + _leap(offset_date.year)
+	else:
+		last_day = days_in_months[offset_date.month]
+
+	return (1, last_day)
+
+
+def days_in_week(year=None, week=None, offset=0):
+	'''Returns the first and last date in week. Use ``offset`` to get week
+	relative to the current one. Default is current week.'''
+	from datetime import date, timedelta
+
+	def get_week_days(year, week):
+		d = date(year,1,1)
+		if(d.weekday()>3):
+			d = d+timedelta(7-d.weekday())
+		else:
+			d = d - timedelta(d.weekday())
+		dlt = timedelta(days = (week-1)*7)
+		days = [d + dlt]
+		return d + dlt,  d + dlt + timedelta(days=6)
+
+	year = year or date.today().isocalendar()[0]
+	week = week or date.today().isocalendar()[1]
+	return get_week_days(year, week+offset)
 
 
 if __name__=='__main__':

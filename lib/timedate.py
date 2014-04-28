@@ -53,7 +53,7 @@ def datetime_to_epoch(datetime_):
 
 
 
-def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None, 
+def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
              suffix_past='ago', suffix_future='from now'):
 	'''Returns a ``datetime.timedelta`` as days, hours, minutes, seconds.'''
 	# todo: days in the future
@@ -64,20 +64,20 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	if isinstance(when, basestring):
 		when = datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
 		delta = now - when
-	
+
 	elif type(when) is int:
 		delta = now - datetime.fromtimestamp(when)
-	
+
 	elif isinstance(when, dt.date):
 		when = dt.datetime.fromordinal(when.toordinal())
 		delta = now - when
-	
+
 	elif isinstance(when,dt.datetime):
 		delta = now - when
-	
+
 	elif isinstance(when, timedelta):
 		delta = when
-	
+
 	elif not when:
 		delta = now - now
 
@@ -88,7 +88,7 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 
 	second_diff = delta.seconds
 	day_diff = delta.days
-	#print 'day_diff',day_diff
+	#prinxt 'day_diff',day_diff
 	if day_diff == 0:
 		return ''
 
@@ -97,7 +97,7 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 
 	if days < 0:
 		days = days * -1
-		
+
 	str_days = plural(days, 'day')
 	str_hours = plural(hours, 'hour')
 	str_minutes = plural(minutes, 'minute')
@@ -119,27 +119,29 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 			text = '%s, %s' % (str_minutes, str_seconds)
 		else:
 			text = str_minutes
-		
+
 	if day_diff > 0:
 		return text + ' ' + suffix_past
-	
+
 	return text + ' ' + suffix_future
 
-if PRINT:
-	now = datetime(2013,5,4, 23,18,42)
-	print time_ago(datetime(2013,5,4,  22,17,41), now=now)
-	print time_ago(datetime(2013,5,4,  21,10,42), now=now)
-	print time_ago(datetime(2013,5,4,  12,10,42), now=now)
-	print time_ago(datetime(2013,5,3,  12,10,42), now=now)
-	print time_ago(datetime(2013,5,2,  12,10,42), now=now)
-	print time_ago(datetime(2013,5,1,  12,10,42), now=now)
-	print time_ago(datetime(2013,5,14,  12,10,42), now=now)
+if __name__=='__main__':
+	now = dt.datetime(2013,5,4, 23,18,42)
+	print time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
+	print time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
+	print time_ago(dt.datetime(2013,5,4,  12,10,42), now=now)
+	print time_ago(dt.datetime(2013,5,3,  12,10,42), now=now)
+	print time_ago(dt.datetime(2013,5,2,  12,10,42), now=now)
+	print time_ago(dt.datetime(2013,5,1,  12,10,42), now=now)
+	print time_ago(dt.datetime(2013,5,14,  12,10,42), now=now)
+
+#def _return_date_or_datetime(dt.date,
 
 def get_days_in_week(year=None, week=None, offset=0):
-	'''Returns the first and last date in week. Use ``offset`` to get week
+	'''Returns the first and last dt.date in week. Use ``offset`` to get week
 	relative to the current one. Default is current week.'''
 	def get_week_days(year, week):
-		d = date(year,1,1)
+		d = dt.datetime(year,1,1)
 		if(d.weekday()>3):
 			d = d+timedelta(7-d.weekday())
 		else:
@@ -148,11 +150,11 @@ def get_days_in_week(year=None, week=None, offset=0):
 		days = [d + dlt]
 		return d + dlt,  d + dlt + timedelta(days=6)
 
-	year = year or date.today().isocalendar()[0]
-	week = week or date.today().isocalendar()[1]
+	year = year or dt.date.today().isocalendar()[0]
+	week = week or dt.date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
 
-if PRINT:
+if __name__=='__main__':
 	print 'previous week',get_days_in_week(offset=-1)
 	print 'this week', get_days_in_week()
 	print 'next week', get_days_in_week(offset=1)
@@ -160,32 +162,36 @@ if PRINT:
 
 def get_days_in_month(year=None, month=None, offset=0):
 	import calendar
-	year = year or date.today().year
-	month = month or date.today().month
+	year = year or dt.date.today().year
+	month = month or dt.date.today().month
 	if offset>0 and month==12:
 		# fix this in december
 		print 'month offset error'
 	days = calendar.monthrange(year,month+offset)
-	return date(year, month+offset, days[0]), date(year, month+offset, days[1])
+	return dt.datetime(year, month+offset, days[0]), dt.date(year, month+offset, days[1])
 
 def is_this_week(day):
-	return day.isocalendar()[1] == date.today().isocalendar()[1]
+	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
 def is_last_week(day):
-	return day.isocalendar()[1] == date.today().isocalendar()[1]-1
+	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 def is_next_week(day):
-	return day.isocalendar()[1] == date.today().isocalendar()[1]+1
-	
-	
-if PRINT:
-	print '-1', get_days_in_month(offset=-1)
+	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]+1
+
+
+if __name__=='__main__':
+	# BAH! This shit doesnt work in January!
+	if dt.date.today().month==1:
+		print 'BAH! This shit doesnt work in January!'
+	else:
+		print '-1', get_days_in_month(offset=-1)
 	print ' 0', get_days_in_month()
 	print ' 1', get_days_in_month(offset=1)
 	print ' 1', get_days_in_month(offset=2)
-	#print ' 1', get_days_in_month(offset=3)
-	#print ' 1', get_days_in_month(offset=4)
-		
-	
-	day = date(2013, 10, 7)
+	#prinxt ' 1', get_days_in_month(offset=3)
+	#prinxt ' 1', get_days_in_month(offset=4)
+
+
+	day = dt.date(2013, 10, 7)
 
 def pretty_day(day, h=False, **kwargs):
 	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
@@ -199,19 +205,19 @@ def pretty_day(day, h=False, **kwargs):
 	else:
 		return time_ago(day, h=h, **kwargs)
 
-if PRINT:
+if __name__=='__main__':
 	print '\npretty_day()'
-	for day in [date(2013, 8, 1),
-		       date(2013, 9, 1), 
-		       date(2013, 9, 28),
-		       date(2013, 10, 1),
-		       date(2013, 10, 7),
-		       date(2013, 10, 13),
-		       date(2013, 10, 14),
-		       date(2013, 10, 23),
-		       date(2013, 11, 21)]:
+	for day in [dt.date(2013, 8, 1),
+	            dt.date(2013, 9, 1),
+	            dt.date(2013, 9, 28),
+	            dt.date(2013, 10, 1),
+	            dt.date(2013, 10, 7),
+	            dt.date(2013, 10, 13),
+	            dt.date(2013, 10, 14),
+	            dt.date(2013, 10, 23),
+	            dt.date(2013, 11, 21)]:
 			print day, pretty_day(day, h=False)
-		
+
 '''
 today = dt.date.today()
 
@@ -260,7 +266,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
 	if t<0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#print t
+	#prinxt t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
 	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
 	h,m,s,ms = [int(v) for v in vals]

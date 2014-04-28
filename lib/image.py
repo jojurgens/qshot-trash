@@ -229,7 +229,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 ##	# getting random crashes on windows when converting with subprocess,
 ##	# so use os.startfile(bat) for the time being
 
-##	print cmd
+##	prinxt cmd
 ##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
 ##	go = os.startfile(bat)
 ##
@@ -274,7 +274,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 ##for f in sourcedir.listdir('*.png'):
 ##	tm = time.time()
 ##	convert(f, destdir/f.stem+'.png', prnt=False)
-##	print 'png',sec2str(time.time()-tm)
+##	prinxt 'png',sec2str(time.time()-tm)
 ##pngtot = time.time()-TM
 ##
 ##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
@@ -282,7 +282,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 ##for f in sourcedir.listdir('*.png'):
 ##	tm = time.time()
 ##	convert(f, destdir/f.stem+'.jpg', prnt=False)
-##	print 'jpg',sec2str(time.time()-tm)
+##	prinxt 'jpg',sec2str(time.time()-tm)
 ##jpgtot = time.time()-TM
 ##
 ##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
@@ -290,20 +290,20 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 ##for f in sourcedir.listdir('*.png'):
 ##	tm = time.time()
 ##	convert(f, destdir/f.stem+'.tif', c='lzw', prnt=False)
-##	print 'tif',sec2str(time.time()-tm)
+##	prinxt 'tif',sec2str(time.time()-tm)
 ##tiftot = time.time()-TM
 ##
-##print 'png', pngtot
-##print 'jpg', jpgtot
-##print 'tif', tiftot
+##prinxt 'png', pngtot
+##prinxt 'jpg', jpgtot
+##prinxt 'tif', tiftot
 ##
 ####TM = time.time()
 ####for f in sourcedir.listdir('*.png'):
 ####	tm = time.time()
 ####	convert(f, destdir/f.stem+'.tga', prnt=False)
-####	print 'tga',sec2str(time.time()-tm)
-####print 'png', pngtot
-####print 'tga',time.time()-TM
+####	prinxt 'tga',sec2str(time.time()-tm)
+####prinxt 'png', pngtot
+####prinxt 'tga',time.time()-TM
 
 
 

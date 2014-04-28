@@ -95,7 +95,7 @@ class PathStr(_base):
 		class_._CALLS += 1
 		class_._tm = time.time()
 
-		#print 'PATH', class_._CALLS, round(class_._TIME, 2), args
+		#prinxt 'PATH', class_._CALLS, round(class_._TIME, 2), args
 		norm = kwargs.pop("norm", None)
 		backslash = kwargs.pop("backslash", None)
 
@@ -278,8 +278,8 @@ class PathStr(_base):
 
 	def __setstate__(self, memo):
 		#self.__unpickled__ = True
-		#print self
-		#print _base(self)
+		#prinxt self
+		#prinxt _base(self)
 		#new = self.__class__(self)
 		#new.__dict__ = self.__dict__
 		self.__dict__.update(memo)
@@ -600,7 +600,7 @@ class PathStr(_base):
 		# REALLY NOT SURE ABOUT THIS>
 		# FOKKIT FOR NOW, too buggy, or...
 		if root == '':
-			#print 'root is ""'
+			#prinxt 'root is ""'
 			splat = self.splitall()
 			sep = '\\' in self and '\\' or '/'
 			#[type(p) for p in splat]
@@ -1498,7 +1498,7 @@ class FileOperations(object):
 			           "Please remove this file manually"))
 
 		if isinstance(copy_result, Exception):
-			#print ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
+			#prinxt ('\nFailed to copy\n%s\nto\n%s\n'  % (self, destination)+\
 			#      copy_result.__class__.__name__ + ': ' + str(copy_result) )
 			raise copy_result
 
@@ -1520,7 +1520,7 @@ class FileOperations(object):
 		return copy_result
 
 	def _copy_handleErrors(self, err):
-		#print err, self, destination
+		#prinxt err, self, destination
 		return err
 
 	def _copy_autoRename(self, f, prefix=''):
@@ -1542,7 +1542,7 @@ class FileOperations(object):
 		if self.older(destination):
 			return self._copy_handleErrors('destination newer')
 		elif self.newer(destination):
-	##		print '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
+	##		prinxt '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
 	##			   % (self.slash(), self.date().modified,
 	##				  destination.slash(), destination.date().modified)
 			return 'destination older'
@@ -1559,8 +1559,8 @@ class FileOperations(object):
 ##		try:
 ##			os.remove(destination)
 ##		except OSError, err:
-##			print err.message
-##			print 'Failed to remove existing file. Try again some other time.' % destination
+##			prinxt err.message
+##			prinxt 'Failed to remove existing file. Try again some other time.' % destination
 
 ########################################################################
 class Stat(object):
@@ -2160,7 +2160,7 @@ class WalkList(object):
 
 		##	tm = time.time()
 		##	filelist = win_listdir()
-		##	print "win32: %s seconds" % round(time.time()-tm, 4)
+		##	prinxt "win32: %s seconds" % round(time.time()-tm, 4)
 
 		import time
 		tm = time.time()
@@ -2202,6 +2202,21 @@ class WalkList(object):
 			return [p for p in filelist if len(_splitext(p)[1])>2]
 
 		return [p for p in filelist if _isfile(p)]
+
+	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
+		'''List of images in this directory.
+
+		Looks for files of type *jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff*'''
+		types = types or ['jpg','jpeg','png','psd','gif','tif','tiff','tga','dpx','exr','iff'] # make this a global config
+		return self.files(pattern, types, fast, guess, **kwargs)
+
+	def movies(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
+		'''List of movies in this directory.
+
+		Looks for files of type *mov, mpg, mpeg, mp4, m4v, avi, mkv.*'''
+		types = types or ['mov','mpg','mpeg','mp4','m4v','avi','mkv'] # make this a global config
+		return self.files(pattern, types, fast, guess, **kwargs)
+
 
 	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
 		'''List of items in this directory.
@@ -2561,7 +2576,7 @@ class WalkList(object):
 	##				if '.svn' in child:
 	##					continue
 	##				if prnt:
-	##					print 'scanning', child
+	##					prinxt 'scanning', child
 	##				if ( pattern is None or child.fnmatch(pattern) ) and ( regex is None or re.match( regex, child.name ) ):
 	##					if child.islink():
 	##						if parent_realpath is None:
@@ -2572,7 +2587,7 @@ class WalkList(object):
 	##							child_realpath = child.realpath()
 	##						# check for infinite recursion
 	##						if child_realpath == parent_realpath or parent_realpath.startswith( child_realpath + os.path.sep ):
-	##							#print "skipping %s to prevent infinite recursion" % child
+	##							#prinxt "skipping %s to prevent infinite recursion" % child
 	##							continue
 	##						else:
 	##							yield child

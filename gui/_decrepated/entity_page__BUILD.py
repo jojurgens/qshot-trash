@@ -379,7 +379,7 @@
 ####						else:
 ####							self.parent().parent().parent().parent().showNormal()
 ####							self.FULLSCREEN = False
-####					fullscreen.clicked.connect(FULLSCREN)
+####					fullscreen.clicked[bool].connect(FULLSCREN)
 ####					buttons.addWidget(fullscreen)
 
 

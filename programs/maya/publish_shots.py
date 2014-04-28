@@ -157,7 +157,7 @@ class PublishShots(object):
 			if c['scene']==self.scenename:
 				c['scene'] = None
 
-		#print '-'*80; print 'Cached shots'; prnt(cached_shots)
+		#prinxt '-'*80; print 'Cached shots'; prnt(cached_shots)
 
 		# get shots in current maya scene
 		maya_shots = commands.getShots()
@@ -167,7 +167,7 @@ class PublishShots(object):
 		for s in maya_shots.values():
 			self.updateShot(s)
 
-		#print '-'*80; print 'Maya shots'; prnt(maya_shots)
+		#prinxt '-'*80; print 'Maya shots'; prnt(maya_shots)
 
 		self.check_for_changes(maya_shots, cached_shots, prnt)
 
@@ -443,7 +443,7 @@ if __name__=='__main__':
 
 	for seqname in ('q001.0','q002.0','q003.0','q004.0','q005.0','q006.0'):
 		files = Path(r"N:\rulletrappen\footage\%s\.config"%seqname).files('maya_shotlist_*.py')
-##		print files#[-1].str.replace('/','\\')
+##		prinxt files#[-1].str.replace('/','\\')
 
 ##		cutlist = cutlist.values()
 ##		for cut in cutlist:

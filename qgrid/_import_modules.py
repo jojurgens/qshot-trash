@@ -150,8 +150,8 @@ class GuiError(Exception):
 
 ##def log(level, *text):
 ##	for tex in text:
-##		print tex,
-##	print
+##		prinxt tex,
+##	prinxt
 
 ##pth = os.path.dirname(__file__) + '/ui/icons/'
 ##treeIcons = {

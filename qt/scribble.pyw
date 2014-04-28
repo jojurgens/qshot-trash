@@ -107,8 +107,8 @@ class ScribbleArea(QtGui.QWidget):
 		pixmap = QtGui.QPixmap(fileName)
 		w,h = pixmap.width(), pixmap.height()
 
-		#print fileName
-		#print 'orig:',w,h,' - ',
+		#prinxt fileName
+		#prinxt 'orig:',w,h,' - ',
 
 		if w > MAX_W:
 			#pixmap = pixmap.scaledToWidth(MAX_W)
@@ -122,7 +122,7 @@ class ScribbleArea(QtGui.QWidget):
 			scaleFactor = float(h) / MAX_H
 			h = int(MAX_H)
 			w = int(w/scaleFactor)
-		#print 'scaled:',w,h,#,'- scaled2:',w2,h2
+		#prinxt 'scaled:',w,h,#,'- scaled2:',w2,h2
 
 		#if not refresh:
 		#self.ScribbleWindow.resize(w, h)
@@ -131,19 +131,19 @@ class ScribbleArea(QtGui.QWidget):
 		pixmap = pixmap.scaled(w*2, h*2).scaled(w, h,
 		                                        Qt.KeepAspectRatio ,
 		                                        Qt.SmoothTransformation)
-		#print 'pixmap', pixmap.width(),pixmap.height()
+		#prinxt 'pixmap', pixmap.width(),pixmap.height()
 
 		w += 18
 		h += 64
 		self.resizedImageDimensions = (w,h)
 
 		loadedImage = pixmap.toImage()
-		#print 'loadedImage', loadedImage.width(),loadedImage.height()
+		#prinxt 'loadedImage', loadedImage.width(),loadedImage.height()
 
 		#self.ScribbleWindow.resize(w, h)
-		#print 'ANAL'
+		#prinxt 'ANAL'
 
-##		print 'window:',(w, h + chromeHeight)
+##		prinxt 'window:',(w, h + chromeHeight)
 		self.ScribbleWindow.resize(w, h + chromeHeight)
 
 		#loadedImage = QtGui.QImage(QtCore.QSize(1280, 720))
@@ -182,11 +182,11 @@ class ScribbleArea(QtGui.QWidget):
 		self.update()
 
 	def mousePressEvent(self, event):
-#		print "self.image.width() = %d" % self.image.width()
-#		print "self.image.height() = %d" % self.image.height()
-#		print "self.image.size() = %s" % self.image.size()
-#		print "self.size() = %s" % self.size()
-#		print "event.pos() = %s" % event.pos()
+#		prinxt "self.image.width() = %d" % self.image.width()
+#		prinxt "self.image.height() = %d" % self.image.height()
+#		prinxt "self.image.size() = %s" % self.image.size()
+#		prinxt "self.size() = %s" % self.size()
+#		prinxt "event.pos() = %s" % event.pos()
 		if event.button() == QtCore.Qt.LeftButton:
 			self.lastPoint = event.pos()
 			self.scribbling = True
@@ -205,10 +205,10 @@ class ScribbleArea(QtGui.QWidget):
 		painter.drawImage(event.rect(), self.image)
 
 	def resizeEvent(self, event):
-#		print "resize event"
-#		print "event = %s" % event
-#		print "event.oldSize() = %s" % event.oldSize()
-#		print "event.size() = %s" % event.size()
+#		prinxt "resize event"
+#		prinxt "event = %s" % event
+#		prinxt "event.oldSize() = %s" % event.oldSize()
+#		prinxt "event.size() = %s" % event.size()
 
 		self.resizeImage(self.image, event.size())
 		#self.resizeImage(self.image, QtCore.QSize(*self.resizedImageDimensions))
@@ -216,7 +216,7 @@ class ScribbleArea(QtGui.QWidget):
 #		if self.width() > self.image.width() or self.height() > self.image.height():
 #			newWidth = max(self.width() + 128, self.image.width())
 #			newHeight = max(self.height() + 128, self.image.height())
-#			print "newWidth = %d, newHeight = %d" % (newWidth, newHeight)
+#			prinxt "newWidth = %d, newHeight = %d" % (newWidth, newHeight)
 #			self.resizeImage(self.image, QtCore.QSize(newWidth, newHeight))
 #			self.update()
 
@@ -249,8 +249,8 @@ class ScribbleArea(QtGui.QWidget):
 ##		if image.size() == newSize:
 ##			return
 ##
-###		print "image.size() = %s" % repr(image.size())
-###		print "newSize = %s" % newSize
+###		prinxt "image.size() = %s" % repr(image.size())
+###		prinxt "newSize = %s" % newSize
 ##
 ### this resizes the canvas without resampling the image
 ##		newImage = QtGui.QImage(newSize, QtGui.QImage.Format_RGB32)
@@ -314,12 +314,12 @@ class ToolBar(QtGui.QWidget):
 
 		for name, color, border in self.colors:
 			butt = self.gui.__dict__[name]
-			butt.clicked.connect(lambda x, n=name: self.onChecked(n))
+			butt.clicked[bool].connect(lambda x, n=name: self.onChecked(n))
 
 		self.gui.lineWidth.valueChanged.connect(lambda x: self.signal_setPenWidth.emit(x))
-		self.gui.save.clicked.connect(lambda: self.signal_saveFile.emit())
-		#self.gui.clear.clicked.connect(lambda: self.signal_clearImage.emit())
-		self.gui.revert.clicked.connect(lambda: self.signal_revertImage.emit())
+		self.gui.save.clicked[bool].connect(lambda: self.signal_saveFile.emit())
+		#self.gui.clear.clicked[bool].connect(lambda: self.signal_clearImage.emit())
+		self.gui.revert.clicked[bool].connect(lambda: self.signal_revertImage.emit())
 		
 		self.onChecked(DEFAULT_COLOR)
 
@@ -394,7 +394,7 @@ class ScribbleWindow(QtGui.QMainWindow):
 ##		w += (16 * 2)
 ##		h += (16 + 84)
 		self.setFixedSize(w,h)
-		#print 'windows size',(size.width(),size.height()), (w,h)
+		#prinxt 'windows size',(size.width(),size.height()), (w,h)
 
 
 	def centerOnScreen (self):

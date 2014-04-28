@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>220</width>
-    <height>311</height>
+    <height>299</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -184,6 +184,9 @@
     <layout class="QHBoxLayout" name="horizontalLayout_5">
      <item>
       <widget class="QPushButton" name="selectToday">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="text">
         <string>Select Today</string>
        </property>
@@ -201,32 +204,32 @@
   <connection>
    <sender>enable_filters</sender>
    <signal>clicked(bool)</signal>
-   <receiver>start</receiver>
+   <receiver>calendarWidget</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>55</x>
-     <y>20</y>
+     <x>108</x>
+     <y>19</y>
     </hint>
     <hint type="destinationlabel">
-     <x>44</x>
-     <y>42</y>
+     <x>102</x>
+     <y>182</y>
     </hint>
    </hints>
   </connection>
   <connection>
    <sender>enable_filters</sender>
    <signal>clicked(bool)</signal>
-   <receiver>end</receiver>
+   <receiver>comboBox</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>82</x>
+     <x>108</x>
      <y>18</y>
     </hint>
     <hint type="destinationlabel">
-     <x>84</x>
-     <y>43</y>
+     <x>141</x>
+     <y>79</y>
     </hint>
    </hints>
   </connection>
@@ -249,37 +252,50 @@
   <connection>
    <sender>enable_filters</sender>
    <signal>clicked(bool)</signal>
-   <receiver>comboBox</receiver>
+   <receiver>end</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>108</x>
+     <x>82</x>
      <y>18</y>
     </hint>
     <hint type="destinationlabel">
-     <x>132</x>
-     <y>94</y>
+     <x>84</x>
+     <y>43</y>
     </hint>
    </hints>
   </connection>
   <connection>
    <sender>enable_filters</sender>
    <signal>clicked(bool)</signal>
-   <receiver>calendarWidget</receiver>
+   <receiver>selectToday</receiver>
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>108</x>
-     <y>19</y>
+     <x>26</x>
+     <y>14</y>
     </hint>
     <hint type="destinationlabel">
-     <x>102</x>
-     <y>182</y>
+     <x>65</x>
+     <y>293</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>enable_filters</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>start</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>55</x>
+     <y>20</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>44</x>
+     <y>42</y>
     </hint>
    </hints>
   </connection>
  </connections>
- <buttongroups>
-  <buttongroup name="buttonGroup_2"/>
- </buttongroups>
 </ui>

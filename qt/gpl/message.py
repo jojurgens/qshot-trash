@@ -1,6 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+"""
+https://github.com/D3f0/pyqt4-widget-overlay/blob/master/overlay.py
+
+Prymatex code is distributed under the terms of GPL V.2 licence, please
+refer to GPL.txt.
+
+"""
+
 import os
 import sys
 opd = os.path.dirname
@@ -30,7 +38,7 @@ class PopupMessageWidget(QtGui.QLabel):
     # Padding
     paddingBottom = 10
 
-    def __init__(self, parent):
+    def __init__(self, parent, animationIn = False):
         '''
         This label is managed from PMXMessageOverlay mixin, should not be
         used outside this module
@@ -46,11 +54,14 @@ class PopupMessageWidget(QtGui.QLabel):
         self.timeoutTimer = QtCore.QTimer(self)
         self.timeoutTimer.setSingleShot(True)
 
-        self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
-        self.animationIn.setDuration(300)
-        self.animationIn.setStartValue(0)
-        self.animationIn.setEndValue(1.0)
-        self.animationIn.finished.connect(self.timeoutTimer.start)
+        if animationIn:
+           self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
+           self.animationIn.setDuration(300)
+           self.animationIn.setStartValue(0)
+           self.animationIn.setEndValue(1.0)
+           self.animationIn.finished.connect(self.timeoutTimer.start)
+        else:
+            self.animationIn = None
 
         self.animationOut = QtCore.QPropertyAnimation(self.goe, "opacity")
         self.animationOut.setDuration(300)
@@ -76,7 +87,8 @@ class PopupMessageWidget(QtGui.QLabel):
         self.linkMap = linkMap
         self.timeoutTimer.setInterval(timeout)
         self.show()
-        self.animationIn.start()
+        if self.animationIn:
+            self.animationIn.start()
 
     def linkHandler(self, link):
         callback = self.linkMap.get(link, None)

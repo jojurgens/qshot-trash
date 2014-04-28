@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(220, 311)
+		Form.resize(220, 299)
 		Form.setMaximumSize(QtCore.QSize(220, 16777215))
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
@@ -83,6 +83,7 @@ class Ui_Form(object):
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.selectToday = QtGui.QPushButton(Form)
+		self.selectToday.setEnabled(False)
 		self.selectToday.setCheckable(True)
 		self.selectToday.setObjectName(_fromUtf8("selectToday"))
 
@@ -90,11 +91,12 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
 
 		self.retranslateUi(Form)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.start.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.end.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.ip.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.comboBox.setEnabled)
 		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.calendarWidget.setEnabled)
+		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.comboBox.setEnabled)
+		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.ip.setEnabled)
+		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.end.setEnabled)
+		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.selectToday.setEnabled)
+		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.start.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):

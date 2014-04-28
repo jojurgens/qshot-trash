@@ -26,7 +26,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 	if query_start in ('update','insert'):
 		return result
 
-	#print 'session:', id(session),
+	#prinxt 'session:', id(session),
 
 	if scoped_session:
 		session.close()
@@ -51,6 +51,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
                        secondary_table_name='',
+                       join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
                        prnt=False):
 	from sqlalchemy import Table, Column, Integer, ForeignKey
@@ -108,11 +109,13 @@ def setup_many_to_many(First, Second,
 		                 extension = events.AttributeExtension_ManyToMany(),
 		                 secondary = secondary_table_name,
 		                 lazy = lazy_second))
-
-	return Table(secondary_table_name, DeclarativeBase.metadata,
-		         Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
-		         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
-		         )
+	if join_table:
+		return join_table
+	else:
+		return Table(secondary_table_name, DeclarativeBase.metadata,
+			         Column(whore(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
+			         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
+			         )
 
 
 
@@ -225,7 +228,7 @@ def format_query(statement, bind=None):
 	lines = text.split('\n')
 
 	bracket = False
-	#print '\n'.join(lines)
+	#prinxt '\n'.join(lines)
 
 	for i, l in enumerate(lines):
 
@@ -270,5 +273,5 @@ if __name__=='__main__':
 		for i in range(100):
 			tm = time.time()
 			execute('SELECT id, code, name FROM Project', scoped_session=scoped)
-			#print i, round(time.time()-tm, 5)
+			#prinxt i, round(time.time()-tm, 5)
 		print ('Same Session:', 'Individual Sessions:')[scoped], time.time()-TM

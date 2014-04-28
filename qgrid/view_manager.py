@@ -28,9 +28,7 @@ class ViewManager(object):
 	             #rowHeight=None,
 	             sortBy = '',
 	             groupBy = '',
-		         decoration = None,
 	             gridConfig = None,
-	             globalGridConfig = None,
 	             setupLayout = True,
 	             initialView = 'gridView',
 	             **kwargs):
@@ -41,30 +39,8 @@ class ViewManager(object):
 		self.classes = classes
 		self.controller = controller
 
-		self.gridConfig = gridConfig # columns visibility, etc
+		self.gridConfig = gridConfig
 
-		if 'Config' in str(type(globalGridConfig)):
-			# HACK - fix this! Somethimes Config is passed, sometimes Config.gridConfig
-			self.globalGridConfig = globalGridConfig.gridDefaults
-		else:
-			self.globalGridConfig = globalGridConfig
-
-		# make sure that all expected values are present in gridConfig
-		for k, v in qgrid_config.grid_defaults.items():
-			if k not in self.globalGridConfig:
-				self.globalGridConfig[k] = v
-
-
-##		elif 'initial_project' in :
-##			# HACK - fix this! Somethimes Config ios passed, sometimes Config.gridConfig
-##			self.globalGridConfig = self.globalGridConfig.gridDefaults
-
-		#self.rowHeight = rowHeight
-		self.decoration = decoration
-		self.args = {
-		    'sortBy': sortBy,
-		    'groupBy': groupBy
-		}
 		self.model = model
 		self.which = ''
 		self.GROUPINGCOCK = None
@@ -86,20 +62,19 @@ class ViewManager(object):
 ##		elif self.gridView.isVisible():
 ##			return self.gridView
 ##		else:
-##			print 'ViewManager.currentView dunno'
+##			prinxt 'ViewManager.currentView dunno'
 ##			return self.gridView
 
 	def setupTreeViews(self, **kwargs):
 		self.__debug('')
-		self.gridView = self.classes['View'](
-			parent = self._parent,
-			controller = self.controller,
-			classes = self.classes,
-			model = self.model,
-		    gridConfig = self.gridConfig,
-		    globalGridConfig = self.globalGridConfig,
-			decoration = self.decoration,
-		    thumbnailRatio = kwargs['thumbnailRatio'])
+		args = {
+			'parent': self._parent,
+			'controller': self.controller,
+			'classes': self.classes,
+			'model': self.model,
+		    'gridConfig': self.gridConfig
+			}
+		self.gridView = self.classes['View'](**args)
 		#self.gridView.setFrameShape(QtGui.QFrame.NoFrame)
 
 		self.model.initialLoad = False
@@ -109,27 +84,11 @@ class ViewManager(object):
 		#self.gridView.header().setModel(self.model) # not in use, i think
 		#self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		self.boxView = qshot.qgrid.view.ListView(parent=self._parent,
+		self.boxView = qshot.qgrid.view.ListView(parent = self._parent,
 		                                         controller = self.controller,
 		                                         classes = self.classes,
-		                                         gridConfig = self.gridConfig,
-		                                         globalGridConfig = self.globalGridConfig,
-		                                         thumbnailRatio = kwargs.get('thumbnailRatio'))
+		                                         gridConfig = self.gridConfig)
 		self.boxView.setModel(self.model)
-##		#self.boxView.setFrameShape(QtGui.QFrame.NoFrame)
-##		#self.model.DATA_SORTED.connect(self.gridView._onDataSorted)
-##		#self.model.DATA_SORTED.connect(self.boxView._onDataSorted)
-##
-##		if SYNC_SELECTION:
-##			self.boxView.selectionChanged_indexes.connect(
-##			    lambda indexes: self.onSelectionChanged('listView', indexes))
-##
-##			self.gridView.selectionChanged_indexes.connect(
-##				lambda indexes: self.onSelectionChanged('treeView', indexes))
-##
-##
-##			#self.gridView.selectionChangedSignal.connect(
-##			#	lambda indexes: self.onSelectionChanged('treeView', indexes))
 
 
 	def parent(self):
@@ -399,7 +358,7 @@ class ViewManager(object):
 ##		    makeButton(self, self.horizontalLayout, '',
 ##		               (_icons+"columns-dark.png"), tooltip = 'Show grid view',
 ##		               iconWidth=10, iconHeight=10, width=10, height=10)
-##		button.clicked.connect(lambda x: self.onSetLayout('treeView'))
+##		button.clicked[bool].connect(lambda x: self.onSetLayout('treeView'))
 ##		self.showTreeButton.setCheckable(True)
 ##		self.showTreeButton.setChecked(True)
 ##
@@ -410,7 +369,7 @@ class ViewManager(object):
 ##		               (_icons+"thumbnails-dark.png"),
 ##		               tooltip = 'Show thumbnail view',
 ##		               iconWidth=10, iconHeight=10, width=10, height=10)
-##		button.clicked.connect(lambda x: self.onSetLayout('listView'))
+##		button.clicked[bool].connect(lambda x: self.onSetLayout('listView'))
 ##		self.showThumbnailsButton.setCheckable(True)
 ##
 ##	def addColumnVisButton(self):
@@ -490,7 +449,7 @@ class ViewManager(object):
 ##			button.setFlat(flat)
 ##
 ##		if slot:
-##			button.clicked.connect(slot)
+##			button.clicked[bool].connect(slot)
 ##		if not enabled:
 ##			button.setDisabled(True)
 ##

@@ -137,7 +137,7 @@ class ExportMovieWindow(MainWindow):
 		         imseqs = None,
 		         dark = True,
 		         standalone = True,
-	             globalGridConfig = None,
+	             config_global = None,
 	             #junior = False,
 	             #splashscreen = None,
 
@@ -146,9 +146,8 @@ class ExportMovieWindow(MainWindow):
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
 		self.DICT = self.__dict__
-		self.globalGridConfig = globalGridConfig or {'showGridLines':True,
-		                                             'hoverCells': False}
-		self.globalGridConfig['playback'] = {
+		self.config_global = config_global or {}
+		self.config_global['playback'] = {
 		        'playback_format': '',
 		        'play_audio': '',
 		        'rvpush_operation': 'set',
@@ -223,7 +222,7 @@ class ExportMovieWindow(MainWindow):
 		#self.layout_views.addLayout(self.view_layout)
 
 		self.toolbar = ToolBar(self.gui.centralwidget,
-		                       globalGridConfig = self.globalGridConfig,
+		                       config_global = self.config_global,
 		                       view_controller=self.CONTROLLER)
 
 		layout = self.gui.view_parentFrame.findChildren(QtGui.QVBoxLayout)[0]
@@ -285,13 +284,13 @@ class ExportMovieWindow(MainWindow):
 
 		#self.signals = SignalsHolder(self)
 
-		self.gui.button_exportSelected.clicked.connect(lambda x: self.RUN(True))
-		self.gui.button_exportAll.clicked.connect(lambda x: self.RUN(False))
+		self.gui.button_exportSelected.clicked[bool].connect(lambda x: self.RUN(True))
+		self.gui.button_exportAll.clicked[bool].connect(lambda x: self.RUN(False))
 
 		for field in ('single_file', 'individual_files',
 				      'output_common', 'output_default', 'output_custom',
 				      'output_same', 'output_parent', 'output_dailies'):
-			self.getWidget(field).clicked.connect(self.getData_updateView_WTF)
+			self.getWidget(field).clicked[bool].connect(self.getData_updateView_WTF)
 
 		#self.getWidget('single_file').setDisabled(True)
 
@@ -302,17 +301,17 @@ class ExportMovieWindow(MainWindow):
 		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
 		#self.CONTROLLER.views.views()[1].receivedDropShit.connect(self.onReceivedDrop)
 
-		self.gui.button_clear.clicked.connect(self.clear)
-		self.gui.button_refresh.clicked.connect(self.rescan)
-		self.gui.button_restore_rvio_settings.clicked.connect(self.restore_rvio_settings)
+		self.gui.button_clear.clicked[bool].connect(self.clear)
+		self.gui.button_refresh.clicked[bool].connect(self.rescan)
+		self.gui.button_restore_rvio_settings.clicked[bool].connect(self.restore_rvio_settings)
 
-		self.gui.field_scan_all.clicked.connect(self.rescan)
-		self.gui.field_use_proxy.clicked.connect(self.rescan)
-		self.gui.field_scan_fullres.clicked.connect(self.rescan)
-		self.gui.field_scan_proxy.clicked.connect(self.rescan)
-		self.gui.sequence_refresh.clicked.connect(self.getData_updateView_WTF)
+		self.gui.field_scan_all.clicked[bool].connect(self.rescan)
+		self.gui.field_use_proxy.clicked[bool].connect(self.rescan)
+		self.gui.field_scan_fullres.clicked[bool].connect(self.rescan)
+		self.gui.field_scan_proxy.clicked[bool].connect(self.rescan)
+		self.gui.sequence_refresh.clicked[bool].connect(self.getData_updateView_WTF)
 
-		#self.gui.button_slate_overlay.clicked.connect(self.show_overlay_dialog)
+		#self.gui.button_slate_overlay.clicked[bool].connect(self.show_overlay_dialog)
 
 		self.custom_pathWidget.lineEdit.textChanged.connect(self.getData_updateView_WTF)
 
@@ -324,17 +323,19 @@ class ExportMovieWindow(MainWindow):
 		self.toolbar.tb_open_outputdir.connect(lambda: self.startfile('outputdir'))
 		self.toolbar.tb_open_movie.connect(    lambda: self.startfile('movie'))
 
-		self.views().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
-		self.views().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
+		#self.views().gridView.doubleClicked.connect(lambda index: self.on_doubleclicked('grid', index))
+		#self.views().boxView.doubleClicked.connect(lambda index:  self.on_doubleclicked('box', index))
 
-		self.views().gridView.selectionChanged2.connect(self.on_selectionChanged2)
-		self.views().boxView.selectionChanged2.connect(self.on_selectionChanged2)
+		#self.views().gridView.signal_selectionChanged.connect(self.on_selectionChanged)
+		#self.views().boxView.signal_selectionChanged.connect(self.on_selectionChanged)
+		self.CONTROLLER.signal_doubleClick.connect(self.on_doubleclicked)
+		self.CONTROLLER.signal_selectionChanged.connect(self.on_selectionChanged)
 
 		self.initHotkeys()
 
 
 ##		if BUGGY:
-##			self.gui.pushButton.clicked.connect(self.show_explanation)
+##			self.gui.pushButton.clicked[bool].connect(self.show_explanation)
 
 
 	def startfile(self, what):
@@ -363,7 +364,7 @@ class ExportMovieWindow(MainWindow):
 			else:
 				self.showError('%s not found' % ('Folder', 'Movie')[what=='movie'])
 
-	def on_selectionChanged2(self, *x):
+	def on_selectionChanged(self, *x):
 		selected = self.views().getSelected()
 
 		for butt in [self.toolbar.play_button,
@@ -461,7 +462,7 @@ class ExportMovieWindow(MainWindow):
 		QtGui.QApplication.processEvents()
 		self.imseqs = {}
 		self.shots = []
-		self.on_selectionChanged2()
+		self.on_selectionChanged()
 
 
 	def get_image_info(self, img):
@@ -490,7 +491,7 @@ class ExportMovieWindow(MainWindow):
 		if isinstance(imseq, basestring): # does that happen?
 			# probably movie
 			if imseq in self.imseqs:
-				#print 'Already loaded:',imseq.imseq_path
+				#prinxt 'Already loaded:',imseq.imseq_path
 				return
 
 			imseq_data = {'imseq_path': imseq,
@@ -510,7 +511,7 @@ class ExportMovieWindow(MainWindow):
 			self.shots.append(imseq_data)
 		else:
 			if imseq.imseq_path in self.imseqs:
-				#print 'Already loaded:',imseq.imseq_path
+				#prinxt 'Already loaded:',imseq.imseq_path
 				return
 
 			self.imseqs[imseq.imseq_path] = imseq
@@ -608,7 +609,7 @@ class ExportMovieWindow(MainWindow):
 		if selected_only:
 			# figure out which shots to convert based on the imseq path for each selected row
 			selected = [r.sourcedata['image_sequence'] for r in self.views().getSelected()]
-			shots = [s for s in self.shots if s['image_sequence'] in selected]
+			shots = [s for s in self.shots if s.get('image_sequence', s.get('imseq_path')) in selected]
 		else:
 			shots = self.shots
 
@@ -662,7 +663,7 @@ class ExportMovieWindow(MainWindow):
 ##				if shotnameHACK in self.imseq_info_hack:
 ##					s['imseq_info'] = self.imseq_info_hack[shotnameHACK]
 ##			except Exception as err:
-##				print err
+##				prinxt err
 
 		# more hack shit
 		if self.standalone and self.getValue('single_file') and len(self.shots)>1:
@@ -677,7 +678,7 @@ class ExportMovieWindow(MainWindow):
 		#if self.DRAG_AND_DROP"
 		self._fix_name_clashes(x)
 
-		self.on_selectionChanged2()
+		self.on_selectionChanged()
 
 		if kwargs.get('updateView') is not False:
 			if not self.shots:
@@ -956,13 +957,11 @@ class ExportMovieWindow(MainWindow):
 		    parent = self.gui.centralwidget,
 			app_id = self._app_id,
 			name = 'export_gui',
-			window = self,
-			data = [],
+			#window = self,
+			#data = [],
 			dark = DARK,
-			acceptDrops = True, # view NOT PASSED!
-		    globalGridConfig = self.globalGridConfig,
-		    thumbnailRatio = 1.77777,
-		    #page_type = 'CutList',
+			acceptDropXXX = True,
+	        thumbnailRatio = 1.77777777,
 			classes = {
 				'view': View,
 				'model': Model,
@@ -1009,7 +1008,7 @@ class ExportMovieWindow(MainWindow):
 			self.showError(['No shots loaded', 'Nothing selected'][selected_only])
 			return
 
-		playback = self.globalGridConfig['playback']
+		playback = self.config_global['playback']
 		rvpush_operation = rvpush_operation or playback['rvpush_operation']
 
 		if rvpush_operation == 'new':
@@ -1119,7 +1118,7 @@ class ToolBar(tb2.ToolBar):
 	tb_open_movie = QtCore.pyqtSignal()
 
 	def __init__(self, *args, **kwargs):
-		self.globalGridConfig = kwargs.pop('globalGridConfig')
+		self.config_global = kwargs.pop('config_global')
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
@@ -1146,10 +1145,10 @@ class ToolBar(tb2.ToolBar):
 			butt.setFixedWidth(width)
 			butt.setIcon(icon)
 			if callback:
-				butt.clicked.connect(callback)
+				butt.clicked[bool].connect(callback)
 
 ##		self.playback_options = PlaybackOptionsMenu(self,
-##		                                    self.globalGridConfig,
+##		                                    self.config_global,
 ##		                                    exclude=['play_audio','play_format'])
 ##		self.play_options_button.setMenu(self.playback_options)
 

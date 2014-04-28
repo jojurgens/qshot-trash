@@ -347,7 +347,7 @@ if __name__=='__main__':
 			button = QtGui.QPushButton(self.centralwidget)
 			button.setText(name)
 			if callback:
-				button.clicked.connect(callback)
+				button.clicked[bool].connect(callback)
 			self.mainLayout.addWidget(button)
 			return button
 

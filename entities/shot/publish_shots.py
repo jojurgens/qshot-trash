@@ -76,7 +76,7 @@ class MayaPublish(object):
 			if c['scene']==self.scenename:
 				c['scene'] = None
 
-		#print '-'*80; print 'Cached shots'; prnt(cached_shots)
+		#prinxt '-'*80; print 'Cached shots'; prnt(cached_shots)
 
 		# get shots in current maya scene
 		maya_shots = qcm.getShots()
@@ -90,7 +90,7 @@ class MayaPublish(object):
 			s['published'] = datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 			s['svnRevision'] = svnRevision()
 
-		#print '-'*80; print 'Maya shots'; prnt(maya_shots)
+		#prinxt '-'*80; print 'Maya shots'; prnt(maya_shots)
 
 		#compare shit
 		prints = []
@@ -102,7 +102,7 @@ class MayaPublish(object):
 				          p.getAttr(cam + '.verticalFilmAperture'))
 			s['ratio_str'] = str(s['ratio'])[:4]
 			#if s['ratio_str']=='1.5':
-			#	print 'ASPECT RATIO ERROR', s['shotName']
+			#	prinxt 'ASPECT RATIO ERROR', s['shotName']
 			#	#aspect_fuckers.append(s['shotName'])
 		#fuckThisShit = (ratio < 1.77 or ratio > 1.78)
 
@@ -114,7 +114,7 @@ class MayaPublish(object):
 				if c[k]!=s[k]:
 					self.changes.append('%s - %s - %s' % (name, k, '%i/%i' % (c[k], s[k])))
 			prints.append(prnt)
-		#print '\n'.join(prints)
+		#prinxt '\n'.join(prints)
 
 		# merge cached sots and maya_shots
 		SHOTS = cached_shots.copy()
@@ -215,7 +215,7 @@ def get_maya_shots(prnt=True, write_cache=False, replace_cache=False):
 		if c['scene']==sceneName:
 			c['scene'] = None
 
-	#print '-'*80; print 'Cached shots'; prnt(cached_shots)
+	#prinxt '-'*80; print 'Cached shots'; prnt(cached_shots)
 
 
 	# get shots in current maya scene
@@ -230,7 +230,7 @@ def get_maya_shots(prnt=True, write_cache=False, replace_cache=False):
 		s['published'] = now
 		s['svnRevision'] = svnRevision()
 
-	#print '-'*80; print 'Maya shots'; prnt(maya_shots)
+	#prinxt '-'*80; print 'Maya shots'; prnt(maya_shots)
 
 	#compare shit
 	prints, errors = [], []
@@ -255,7 +255,7 @@ def get_maya_shots(prnt=True, write_cache=False, replace_cache=False):
 			if c[k]!=s[k]:
 				errors.append('%s - %s - %s' % (name, k, '%i/%i' % (c[k], s[k])))
 		prints.append(prnt)
-	#print '\n'.join(prints)
+	#prinxt '\n'.join(prints)
 
 	# merge cached shots and maya_shots
 	SHOTS = cached_shots.copy()
@@ -263,8 +263,8 @@ def get_maya_shots(prnt=True, write_cache=False, replace_cache=False):
 	prnt(SHOTS)
 
 ##	if prnt:
-##		print '-'*80
-##		print 'Merged shots'
+##		prinxt '-'*80
+##		prinxt 'Merged shots'
 ##		prnt(SHOTS)
 
 	if errors:

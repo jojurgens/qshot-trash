@@ -11,6 +11,7 @@ import qshot.qt.icons as qicons
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', **swallow):
+		SOLAN = projectname == 'solan2'
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(width=128),
@@ -19,6 +20,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('code',          'Name',      'str',      False   , {'wordwrap': 1, 'delegate': 'shot'}),
 
+			('title',          '',         'str',      True   , {'hidden': not SOLAN, 'wordwrap': 1}),
+			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
+			('int_ext',        'Int Ext',  'str',      True   , {'hidden': not SOLAN}),
+			('time_of_day',    '',         'str',      True   , {'hidden': not SOLAN}),
+	    	('description',    '',         'str',     edit,  {'hidden':not SOLAN, 'width':50, 'showTooltip': True}),
+
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
 
@@ -26,28 +33,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': not _MAYA}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False, 'wordwrap': True}),
+			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
+			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True, 'wordwrap': True}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
-	    	('description',      '',                  'str',     edit,  {'hidden':True, 'width':50, 'showTooltip': True}),
+	    	('screenplay',      '',         'str',     edit,  {'hidden':True, 'width':150, 'showTooltip': True}),
 ##	    	('comments_cleanup',  'Comments Cleanup',  'str',     edit,  {'hidden':True, 'width':50, 'showTooltip': True}),
 ##	    	('comments',          'Comments Comp',     'str',   edit,  {'width':50, 'showTooltip': True}),
 ##	    	('comments_editorial','Comments Editorial','str',   edit,  {'width':50, 'showTooltip': True}),
 
 
-		    ('audio',          'Audio',         'str',  False,   {'wordwrap': 1, 'html':True, 'hidden':True, 'showTooltip': True}),
-		    ('audio_offset_frames','Audio Offset','str',False,   {'hidden':True}),
-		    ('aspect_ratio',   'Aspect Ratio',  'str',  False,   {'wordwrap': 1, 'html':True, 'hidden': True}),
+		    ('audio',         'Audio',         'str',  True,   {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
+		    ('audio_offset',  'Audio Offset',  'int',  True,   {'hidden':True}),
+		    ('aspect_ratio',  'Aspect Ratio',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
 
 ##		    ('published',      'Published',     'str',  False , {'wordwrap': False, 'hidden': True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #VersionCountColumn('version_count', 'Count'),
-		    VersionColumn('version_latest',  'Latest Version'),
-		    VersionErrorsColumn('version_errors',  'Render Errors', {'hidden': True}),
+		    VersionColumn('version_latest',  'Latest Version', hidden=SOLAN),
+		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True),
 		    #('MOVIE_DATE',  'Movie Date', 'str', False, {}),
 		]
 		steps = config_tasks.get_steps('Shot', projectname)
@@ -69,12 +78,32 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		grouping = ['projectname', 'seqname', 'scenename', 'shotname', 'seconds',
 		            'cut_in', 'cut_out', 'edit_in', 'edit_out', 'cut_duration']
 
-		columns_width = {'audio_offset_frames': 30, 'edit_in': 41, 'seqname': 30, 'code': 85,
-	                     'image_sequence': 378, 'seconds': 52, 'projectname': 30,
-	                     'published': 30, 'scenename': 76, 'id': 30, 'edit_out': 48,
-	                     'rendered': 90, 'cut_in': 40, 'shotname': 30, 'aspect_ratio': 30,
-		                 'cut_duration': 49, 'cut_out': 50, 'audio': 30, 'thumbnail': 108,
-		                 'version_count':20, 'version_latest':200, 'version_errors':200}
+		columns_width = {'aspect_ratio': 43,
+		                 'audio': 91,
+		                 'audio_offset': 64,
+		                 'code': 85,
+		                 'cut_duration': 48,
+		                 'cut_in': 40,
+		                 'cut_out': 50,
+		                 'description': 177,
+		                 'edit_in': 41,
+		                 'edit_out': 48,
+		                 'fps': 27,
+		                 'hack': 0,
+		                 'id': 30,
+		                 'int_ext ': 50,
+		                 'location': 70,
+		                 'movie_date': 70,
+		                 'projectname': 53,
+		                 'scenename': 76,
+		                 'screenplay': 27,
+		                 'seconds': 52,
+		                 'seqname': 50,
+		                 'task:animatic1': 66,
+		                 'thumbnail': 73,
+		                 'title': 70,
+		                 'version_errors': 10,
+		                 'version_latest': 230}
 		columns_hide = {}
 
 		self.columns = []
@@ -118,7 +147,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		return
 		# background colors
 		named = self.columns_by_name
-		for cn in 'cut_in cut_out audio audio_offset_frames audio_in audio_out'.split(' '):
+		for cn in 'cut_in cut_out audio audio_offset audio_in audio_out'.split(' '):
 			if cn in named:
 				named[cn]['backgroundColor'] =  (
 						             [(228, 228, 240), (36,42,51)],

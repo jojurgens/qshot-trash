@@ -70,19 +70,19 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	@property
 	def _column(self):
-		#print 'desecrated: _column'
+		#prinxt 'desecrated: _column'
 		return self._columnConfig
 	@property
 	def _celldata(self):
-		#print 'desecrated: _celldata'
+		#prinxt 'desecrated: _celldata'
 		return self.value
 	@property
 	def _cell(self):
-		#print 'desecrated: _cell'
+		#prinxt 'desecrated: _cell'
 		return self.value
 	@property
 	def _row_sourcedata(self):
-		#print 'desecrated: _row_sourcedata'
+		#prinxt 'desecrated: _row_sourcedata'
 		return self._rowSourceData
 
 
@@ -131,8 +131,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 
 	def set_data(self):
-		if self._columnConfig['cellClass'] is not None:
-			print self, self._columnConfig['cellClass']
+		# huh
+##		if self._columnConfig['cellClass'] is not None:
+##			prinxt self, self._columnConfig['cellClass']
 		self.value_edit = self.value
 
 		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
@@ -260,7 +261,7 @@ class DisplayData(QtCore.QObject):
 ##			       and columns[k].datatype in ('int', 'float')\
 ##			       and v is not None \
 ##			       and isinstance(v, basestring):
-##					print TypeError("row[%i]['%s'] is %s; expected number" \
+##					prinxt TypeError("row[%i]['%s'] is %s; expected number" \
 ##				                    % (i, k, str(type(v)).split("'")[1]))
 
 ##	def _setMissingData(self, data):
@@ -290,12 +291,14 @@ class DisplayData(QtCore.QObject):
 				# project creating passes lord knows what
 				# note passes indexes
 				if isinstance(row, QtCore.QModelIndex):
-					for item in row.internalPointer().itemData:
-						if isinstance(item, Cell):
-							if onOff:
-								item.foregroundColor = Color2((71,127,83))
-							else:
-								item.foregroundColor = None
+					item = row.internalPointer()
+					if item: # CRASHED here when doing row.internalPointer().itemData!!!
+						for cell in row.internalPointer().itemData:
+							if isinstance(cell, Cell):
+								if onOff:
+									cell.foregroundColor = Color2((191,110,41))
+								else:
+									cell.foregroundColor = None
 				else:
 					for item in row.values():
 						if isinstance(item, Cell):
@@ -352,7 +355,7 @@ class DisplayData(QtCore.QObject):
 ##		try:
 ##			row = rowdata.copy() # don't DEEPCOPY HERE! should be done higher up
 ##		except Exception as err:
-##			print 'Data.copy() failed:', err
+##			prinxt 'Data.copy() failed:', err
 ##		row = rowdata
 		#row['isDAta'] = True
 ##		if getattr(self, '___HACK_SHOW_CLOSED_NOTES', False):

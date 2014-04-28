@@ -1259,18 +1259,18 @@ border: 1px solid rgb(54,54,54);</string>
   <customwidget>
    <class>PlainTextEdit</class>
    <extends>QPlainTextEdit</extends>
-   <header location="global">qshot.entities.note.note_edit</header>
+   <header location="global">qshot.entities.note.note_widgets</header>
   </customwidget>
   <customwidget>
    <class>DroppableFrame</class>
    <extends>QFrame</extends>
-   <header>qshot.entities.note.note_edit</header>
+   <header>qshot.entities.note.note_widgets</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>ThumbnailButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.entities.note.note_edit</header>
+   <header>qshot.entities.note.note_widgets</header>
   </customwidget>
   <customwidget>
    <class>EntityCombo</class>

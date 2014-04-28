@@ -91,7 +91,7 @@ def extract(editlist):
 		data = _extract_cut(cut)
 ##		except:
 ##			data = False
-##			print 'ERROR', cut
+##			prinxt 'ERROR', cut
 		if data:
 			extracted.append(data)
 	return extracted
@@ -263,4 +263,4 @@ if __name__=='__main__':
 	for i in range(2,6):
 		shotgun_csv(i, r"N:\solan\editorial\reels\edl\solan_r0%i.edl"  % i)
 
-	#print '\n'.join([str(c['m2']) for c in shitfucked])
+	#prinxt '\n'.join([str(c['m2']) for c in shitfucked])

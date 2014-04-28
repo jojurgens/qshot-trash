@@ -14,25 +14,141 @@ RV_DEFAULTS = {
     'quality': 0.9,
     'codec': 'avc1'
 }
-def get_playlist_from_shotlist(self, entities):
-	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
-	options = self.globalGridConfig['playback'].copy()
-	playback_shots = []
-	if self.page_type == 'Sequence':
-		import qshot.reader2
-		seq_ids = [e['id'] for e in entities]
-		seqnames = [e['code'] for e in entities]
 
-		entities = qshot.reader2.find_shots(
-		    project = self.projectname,
-		    step = 'comp',
-		    seqnames = [e['code'] for e in entities])
+def get_playlist_from_tasks(tasks, proxy):
+	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+	import qshot.api
+	from qshot.entities.version import version
+	print 'qshot.entities.version'
+	reload(version)
+
+	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
+	shots = dict((s['id'], s) for s in shots)
+
+	versions = []
+	for t in tasks:
+		if t['link_type']=='Asset':
+			continue
+		shot = shots[t['shot_id']]
+		step = t['step']
+
+		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
+
+		latest_version = version.get_latest_version(t['step'], shot['versions'])
+
+		if latest_version:
+			latest_version['shot'] = shot
+			latest_version['TASK'] = t # todo: link versions and tasks?
+			versions.append(latest_version)
+		else:
+			try:
+				print 'No matching version found for task', t['code']
+			except UnicodeDecodeError:
+				print 'No matching version found for task', t['id']
+
+	return get_playlist(versions, proxy)
+
+
+def get_playlist(entities, proxy):
+	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+	#options = self.config_global['playback'].copy()
+	playlist = []
+##	if self.page_type == 'Sequence':
+##		import qshot.reader2
+##		seq_ids = [e['id'] for e in entities]
+##		seqnames = [e['code'] for e in entities]
+##
+##		entities = qshot.reader2.find_shots(
+##		    project = self.projectname,
+##		    step = 'comp',
+##		    seqnames = [e['code'] for e in entities])
 
 	for e in entities:
 		# todo: head/tail (from version)
-		if self.page_type in ('Shot', 'Sequence'):
+		if e['entity_type']=='Shot':
+			entry = DO_SHOT_BANG(e, options)
+			playlist.append(entry)
+
+		elif e['entity_type'] == 'Version':
+			entry = DO_VERSION_BANG(e)
+			playlist.append(entry)
+		else:
+			raise NotImplementedError(self.page_type)
+	return playlist
+
+
+def DO_SHOT_BANG(e, options):
+	source = ''
+	version = e.get('version_latest', {})
+	# RAISE IF NO VERSION
+	audio, audio_offset = e['audio'], e['audio_offset']
+	cut_in, cut_out = e['cut_in'], e['cut_out']
+	if version:
+		if options['format']=='fullres':
+			source = version['path_fullres']
+		else:
+			source = version['path_proxy']
+
+		# audio data *may* be stored on Version. Use that if so, otherwise,
+		# use audio on Shot (if available)
+		if version['audio']:
+			audio, audio_offset = e['audio'], e['audio_offset']
+
+		if e['projectname']=='solan':
+			cut_in, cut_out = version['source_in'],version['source_out']
+			#audio, audio_offset = None, None
+
+##			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
+##			# OR Version.source_in/out
+##			CUTCOCK = (e['cut_in'], e['cut_out'],
+##		               version['source_in'],version['source_out'])
+
+	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
+		cut_in, cut_out = None, None
+
+	if audio_offset is None:
+		audio_offset = 0
+	audio_offset += options['audio_offset']
+
+	return {
+        'code': e['code'],
+        'cut_in': cut_in,
+        'cut_out': cut_out,
+        'source': source,
+        'audio': audio,
+        'audio_offset_frames': audio_offset,
+        'hello-get_playlist_from_shotlist': 'ddje9ejk'
+    }
+
+
+def DO_VERSION_BANG(e, proxy=True):
+	return {
+	    'code': e['shot']['code'],
+	    'cut_in': e['source_in'],
+	    'cut_out': e['source_out'],
+	    'source': e['path_proxy'],
+	    'audio': e['audio'],
+	    'audio_offset_frames': e['audio_offset'],
+	    'hello-2sd2': '23-dmk'
+	}
+
+
+def get_playlist_from_shotlist(self, entities, step=''):
+	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
+	options = self.config_global['playback'].copy()
+	playback_shots = []
+	if self.page_type == 'Sequence':
+		import qshot.reader2
+		reload(qshot.reader2)
+		#if entities[0]['projectname']
+		entities = qshot.reader2.get_shots_in_sequences(entities, versions=True, step='anim')
+
+	for e in entities:
+		# todo: head/tail (from version)
+		if e['entity_type']=='Shot':
 			source = ''
 			version = e.get('version_latest', {})
+			# RAISE IF NO VERSION
 			audio, audio_offset = e['audio'], e['audio_offset']
 			cut_in, cut_out = e['cut_in'], e['cut_out']
 			if version:
@@ -60,6 +176,7 @@ def get_playlist_from_shotlist(self, entities):
 
 			if audio_offset is None:
 				audio_offset = 0
+			audio_offset += options['audio_offset']
 
 			playback_shots.append({
 				'code': e['code'],
@@ -86,7 +203,7 @@ def get_playlist_from_shotlist(self, entities):
 			raise NotImplementedError(self.page_type)
 
 	options.pop('playback_format', None)
-	options.pop('rvpush', None) # cleanup
+	#options.pop('rvpush', None) # cleanup
 	options = dict((str(k), v) for k,v in options.items())
 	return options, playback_shots
 
@@ -103,7 +220,7 @@ import qshot.loggers
 class RvioCommand(unicode):
 	def __new__(self, text, args):
 		# HACK SHITFUCK, FIX LATER
-		#print 'rvio command line hack blaaaahhhhrrrgghh'
+		#prinxt 'rvio command line hack blaaaahhhhrrrgghh'
 		#text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
 		#for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
 		#	text = text.replace(ext+'"', ext)
@@ -194,7 +311,7 @@ class PlayList(sdict):
 ##		if 'wav' in output:
 ##			name, ext = os.path.splitext(dest)
 ##			dest = '%s_h%02d_t%02d%s' % (name, head, tail, ext)
-		#print 'SOLAN DPX HACK'
+		#prinxt 'SOLAN DPX HACK'
 		#source = source.replace('[ ','')
 		#source = source.replace(' ] ','')
 		#source = source.split('"')[1]
@@ -209,8 +326,8 @@ class PlayList(sdict):
 		args['output'] = dest
 		args['outres'] = self.set_maximum_size(args)
 
-		#print args['outres']
-		#print source
+		#prinxt args['outres']
+		#prinxt source
 
 		cmd = ('"%(executable)s" %(source)s '
 			   ' -outfps %(outfps)s '
@@ -224,7 +341,7 @@ class PlayList(sdict):
 			   ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-		#print cmd
+		#prinxt cmd
 		self.__debug("get_first_frame > '%s'" % cmd)
 		return cmd
 
@@ -295,7 +412,7 @@ class PlayList(sdict):
 			shot_string = self.get_shotstring(shot, audio_string, head, tail, unc, rvpush=rvpush)
 			self.shot_strings.append(shot_string)
 
-		#print '\n'.join(shot_strings)
+		#prinxt '\n'.join(shot_strings)
 		result = '  '.join(self.shot_strings)
 
 		self.__debug("get_input > '%s'" % result)

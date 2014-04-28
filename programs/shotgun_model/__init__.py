@@ -31,10 +31,10 @@ def all():
 	for k in glagg.keys():
 		if k.startswith('_'):
 			del(glagg[k])
-	#print '\n'.join(sorted(glagg.keys()))
+	#prinxt '\n'.join(sorted(glagg.keys()))
 	for k in ('CLASSES Cunt STORE_QUERY_RESULTS all base cPickle cls config tm '
 	          'time timer q typestr UserDict').split(' '):
 		glagg.pop(k, None)
 	return glagg
 
-#print "Import qBrain: %s seconds" % (round(time.time()-tm, 4) )
+#prinxt "Import qBrain: %s seconds" % (round(time.time()-tm, 4) )

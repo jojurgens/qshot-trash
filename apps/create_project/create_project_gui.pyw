@@ -55,7 +55,7 @@ class qProject_Gui(window3.MainWindow):
 		#QtGui.QMainWindow.__init__(self, parent) # tricky maya business
 		#else:
 		#Ui_MainWindow.__init__(self)
-		#print locals()
+		#prinxt locals()
 		#self.window = QtGui.QMainWindow()
 		#self.window = self
 
@@ -126,7 +126,7 @@ class qProject_Gui(window3.MainWindow):
 		import webbrowser
 		html = Path(__file__).parent / 'docs/index.html'
 		#html = 'file:///S:/pipeline/qscripts/qscripts_current/doc/pages/qProject.html'
-		#print html
+		#prinxt html
 		#webbrowser.open_new_tab(html.url)
 		Path(html).startfile()
 
@@ -483,7 +483,7 @@ class qProject_Gui(window3.MainWindow):
 		#if root[0] != self.values['projectdir']
 		self.currentValues = values
 
-		#print self.__class__.__name__+'.updatePreview: %s seconds' % round(time.time()-tm, 4)
+		#prinxt self.__class__.__name__+'.updatePreview: %s seconds' % round(time.time()-tm, 4)
 
 
 	def fillProjectList(self):

@@ -9,39 +9,113 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import time
-from sqlalchemy import or_, and_
+from sqlalchemy import or_, and_, not_
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 
 
+def expand_shotname(text):
+	chunks = text.split('%')
+	import re
+	for i, chunk in enumerate(chunks): # chunk = chunks[0] # and ('q' in chunk or 's' in chunk)\
+		if all([x in 'qs.0123456789' for x in chunk])\
+	       and len([x for x in re.finditer(chunk, 'q')]) <= 1\
+	       and len([x for x in re.finditer(chunk, 's')]) <=1\
+	       and any([x in '01234567890' for x in chunk]):
+
+			if 'q' in chunk and 's' in chunk and chunk.startswith('q'):
+				seq = chunk.split('q')[1].split('s')[0]
+				shot = chunk.split('s')[1]
+				chunks[i] = 'q%03d.0_s%03d.0' % (int(seq), int(shot))
+			elif chunk.startswith('q'):
+				chunks[i] = 'q%03d.0' % (int(chunk[1:]))
+			elif chunk.startswith('s'):
+				chunks[i] = 's%03d.0' % (int(chunk[1:]))
+
+	return '%'.join(chunks)
+
+
+
+def TEXT_SEARCH(self, entity_type, text):
+	q = self.query
+	text = text.replace('*', '%').replace(' ', '%')
+	if entity_type=='Asset':
+		if all([x.isdigit() for x in text]):
+			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+		elif len(text) < 3:
+			q = q.filter(m.Asset.code.like('{0}%'.format(text)))
+		else:
+			q = q.filter(m.Asset.code.like('%{0}%'.format(text)))
+
+	elif entity_type=='Task':
+		# ADDED AFTER API!!!
+		text = text.replace('*','%')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+		q = q.filter(m.Task.code.like(text))
+
+	elif entity_type=='Shot':
+		#import
+		# ADDED AFTER API!!!
+		text = text.replace('*','%').replace('%%','%')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+
+		print 'TEXT SEARCH', text, (m.Shot.code.like(text))
+
+		q = q.filter(m.Shot.code.like(text))
+
+
+	elif entity_type=='Version':
+		text = text.replace('*','%').replace('%%','%').replace('\\','/')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+
+		q = q.filter(m.or_(m.Version.code.like(text),
+		                   m.Version.name.like(text),
+		                   m.Version._errors.like(text),
+		                   m.Version.comment.like(text),
+		                   m.Version.path_root.like(text)))
+
+	return q
+
+
+
+
+
+
 def do_condition(E, condition):
+	#{'operator': 'and', 'conditions': [['projectname', 'is', [u'knutsen']], ['status', 'is_not', ['wtg', 'rdy', 'omt', 'fin']], ['status', 'is', ['ip', 'rev', 'apr', 'rej']]]}
 	sqa_clauses = []
 
 	if isinstance(condition, dict):
-#		print '\nCONDITION:', condition
+#		prinxt '\nCONDITION:', condition
 		yet_anothers = []
 		for cond in condition['conditions']:
-#			print '    do_condition: ',cond
+#			prinxt '    do_condition: ',cond
 			yet_anothers.append(do_condition(E, cond))
 
 		if len(yet_anothers)==1:
-#			print 'a1'
+#			prinxt 'a1'
 			#if len(yet_anothers[0])==1:
 			thing = yet_anothers[0]
 #			text = sqh.format_query(E._query_include_retired().filter(thing))
 		else:
 			and_or = (or_, and_)[condition['operator']=='and']
 			thing  = and_or(*yet_anothers)
-###			print 'a2', and_or
+###			prinxt 'a2', and_or
 ##			text = sqh.format_query(E._query_include_retired().filter(*thing))
 ##		if 'WHERE' in text:
 ##			text = text.split('WHERE')[1].replace('\n',' ').replace('\t',' ')
 ##
-##		#print text
+##		#prinxt text
 		return thing
 	else:
-		KLAUS_KNEGG = None
-		field, fucktwad, value = condition
+		clause = None
+		field, comparison , value = condition
 
 		field = getattr(E, field)
 
@@ -62,17 +136,26 @@ def do_condition(E, condition):
 					values.append(v)
 
 			if len(values)==1:
-				KLAUS_KNEGG = field==values[0]
+				if comparison =='is':
+					clause = field==values[0]
+				elif comparison =='is_not':
+					clause = not_(field==values[0])
+				else:
+					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+
 			else:
-				KLAUS_KNEGG = field.in_(values)
+				if comparison == 'is':
+					clause = field.in_(values)
+				elif comparison == 'is_not':
+					clause = not_(field.in_(values))
 
 		elif isinstance(value, dict):
-			KLAUS_KNEGG = field==value['code'] # haha
+			clause = field==value['code'] # haha
 
 		else:
-			KLAUS_KNEGG = field==value
+			clause = field==value
 
-		return KLAUS_KNEGG
+		return clause
 
 def fancy_find(entity_class, filters):
 	ffilters = do_condition(entity_class, filters)

@@ -42,7 +42,8 @@ class SideBar(sidebar.SideBar):
 		add = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
-		boxes['seqlist'] = Box_SeqList(self, self.page_type, self._projectname, height=seqlist_height)
+		boxes['seqlist'] = Box_SeqList(self, self.page_type, self._projectname,
+		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
@@ -68,27 +69,12 @@ class SideBar(sidebar.SideBar):
 			filters['sequences'] = sequences
 		if linked_tasks:
 			filters['linked'] = {'Task': linked_tasks}
+		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 		return filters
 
 	def _on_clear_taskfilters(self, *x):
 		self.taskfilters.clear()
 		self.sidebar_filters_changed.emit()
-
-
-
-##	def add_seqlist(self):
-##		self.seqlist = SeqListWidget(self.gui.box_seqlist)
-##		#self.gui.box_seqlist.addw(1, self.seqlist)
-##		self.gui.verticalLayout_2.insertWidget(1, self.seqlist)
-##		self.gui.placeholder_seqlist.hide()
-##		palette = self.gui.box_seqlist.palette()
-##
-####		palette = self.gui.box_seqlist.palette()
-####		COLOR = (163,245,63)
-####		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, QtGui.QColor(*COLOR))
-####		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, QtGui.QColor(21,34,123))
-####
-####		self.gui.box_seqlist.setPalette(palette)
 
 	def fill_seqlist(self, seqnames):
 		self.__debug2('')
@@ -131,13 +117,6 @@ class Box_SeqList(sidebar.Box):
 
 	def select_all(self):
 		self.content.selectAll()
-
-
-##		k = QtGui.QHBoxLayout(self)
-##		k.addWidget(QtGui.QLabel('All  '))
-##		k.addWidget(QtGui.QLabel('  Filters  '))
-##		k.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-##		self.mainLayout.addLayout(k)
 
 
 

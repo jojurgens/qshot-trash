@@ -38,8 +38,8 @@ class ProjectPathsDemo(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.setupUi(self)
 
-		self.applyButton.clicked.connect(self.applyArguments)
-		self.resetButton.clicked.connect(self.reset)
+		self.applyButton.clicked[bool].connect(self.applyArguments)
+		self.resetButton.clicked[bool].connect(self.reset)
 
 		#settings = self.settingsRead()
 		self.setWindowSize()

@@ -147,16 +147,22 @@ class OutputPaths(object):
 
 
 	def _set_default_path(self):
-		for i, s in enumerate(self.shots):
-			args = {'what':    'movie_shot',
-		            'seqname': s['seqname'],
-		            'shotname':s['name'],
-		            'step':    s['step']}
-			path = self.paths.get(**args)
+			for i, s in enumerate(self.shots):
+				try:
+					args = {'what':    'movie_shot',
+						    'seqname': s['seqname'],
+						    'shotname':s['name'],
+						    'step':    s['step']}
+					path = self.paths.get(**args)
 
-			self.data.append({
-		        'output_dir': path.parent + self.subdir,
-		        'output_name': self.prefix + (s['name'] or path.name) + '_' + s['step'] + '.mov'})
+					self.data.append({
+						'output_dir': path.parent + self.subdir,
+						'output_name': self.prefix + (s['name'] or path.name) + '_' + s['step'] + '.mov'})
+				except:
+					self.data.append({
+						'output_dir': 'default path error',
+						'output_name': 'default path error'})
+
 
 	def _set_same_or_parent_path(self):
 		for i, s in enumerate(self.shots):

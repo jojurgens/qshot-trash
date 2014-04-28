@@ -31,7 +31,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 		self.button_create = QtGui.QPushButton(self)
 		self.button_create.setText('Create')
-		#self.button_create.clicked.connect(lambda: self.sig_project_toolbar_play.emit())
+		#self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
 
 		self.button_create.setEnabled(False)
 		self.button_create.setMaximumSize(QtCore.QSize(61, 16777215))
@@ -43,7 +43,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 		self.button_edit = QtGui.QPushButton(self)
 		self.button_edit.setText('Edit')
-		#self.button_create.clicked.connect(lambda: self.sig_project_toolbar_play.emit())
+		#self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
 
 		self.button_edit.setEnabled(False)
 		self.button_edit.setMaximumSize(QtCore.QSize(46, 16777215))
@@ -56,7 +56,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 		self.button_open = QtGui.QPushButton(self)
 		self.button_open.setText('Open')
-		self.button_open.clicked.connect(lambda: self.sig_project_toolbar_opendir.emit())
+		self.button_open.clicked[bool].connect(lambda: self.sig_project_toolbar_opendir.emit())
 
 		self.button_open.setMaximumSize(QtCore.QSize(54, 16777215))
 		self.button_open.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
@@ -68,7 +68,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 		self.button_play = QtGui.QPushButton(self)
 		self.button_play.setText('Play')
-		self.button_play.clicked.connect(lambda: self.sig_project_toolbar_play.emit())
+		self.button_play.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
 
 		self.button_play.setMaximumSize(QtCore.QSize(47, 16777215))
 		self.button_play.setIcon(qicons.film.play_darktheme.getQIcon())
@@ -91,7 +91,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.checkBox_fullscreen.setToolTip(  'Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)')
 		self.checkBox_fullscreen.setStatusTip('Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)')
 		self.mainLayout.addWidget(self.checkBox_fullscreen)
-		self.checkBox_vlc.clicked.connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
+		self.checkBox_vlc.clicked[bool].connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
 
 
 import qshot.entities.project.page.ui.project_toolbar_ui as project_toolbar_ui

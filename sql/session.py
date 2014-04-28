@@ -41,21 +41,99 @@ import qscripts_config as qsconfig
 
 DB_NUM = '3'
 TEST_DB = False
-ECHO = False
 CHARSET = '?charset=utf8'
 
 USE_DEBUG_SESSION = True
 
-class qSession(sqlalchemy.orm.Session):
-	'''Subclass of standard sqlalchemy session. Simply adds the ability to count
-	the number of queries made, to make it easier to notice clumsy code that
-	makes too many database requests - and to set a breakpoint for checking all queries.'''
-	_queries = []
 
-	def query(self, *entities, **kwargs):
-		"""Return a new ``Query`` object corresponding to this ``Session``."""
-		self._queries.append((entities, kwargs))
-		return self._query_cls(entities, self, **kwargs)
+# ------------------------------------------------------------------------------
+"""
+Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
+optional printing and tracking of all queries.
+
+Note that doing this, instead of passing``echo=True``
+
+To enable printing: ::
+
+  import qshot.sql.session
+  qshot.sql.session.ECHO = True
+
+To install a custom callback: ::
+
+    import qshot.sql.session
+	def on_execute(statement_str, statement, parameters, result):
+        # do something
+  qshot.sql.session.CALLBACK = on_execute
+
+Yes, yes, I'm sure there's a better way
+
+
+"""
+
+from sqlalchemy.engine.default import DefaultDialect
+_DO_EXECUTE_ORIG = DefaultDialect.do_execute
+_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
+
+ECHO = False
+QUERIES = (None, [])['jj' in __file__]
+QUERY_CALLBACK = None
+
+def do_execute(self, cursor, statement, parameters, context=None):
+	statement_str = statement % parameters
+
+	if ECHO:
+		try:
+			print '\n', statement_str
+		except:
+			pass
+	result = cursor.execute(statement, parameters)
+
+	if QUERY_CALLBACK is not None:
+		QUERY_CALLBACK(statement_str, statement, parameters, result)
+
+	if QUERIES is not None:
+		QUERIES.append((statement_str, statement, parameters, result))
+
+# maybe dont need this?
+def do_executemany(self, cursor, statement, parameters, context=None):
+	statement_str = statement % parameters
+
+	if ECHO:
+		try:
+			print '\ndo_executemany', self, statement
+		except:
+			pass
+	result = cursor.execute(statement, parameters)
+
+	if QUERY_CALLBACK is not None:
+		QUERY_CALLBACK(statement_str, statement, parameters, result)
+
+	if QUERIES is not None:
+		QUERIES.append((statement_str, statement, parameters, result))
+
+def override_queries(state):
+	if state:
+		DefaultDialect.do_execute = do_execute
+		DefaultDialect.do_executemany = do_executemany
+	else:
+		DefaultDialect.do_execute = _DO_EXECUTE_ORIG
+		DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
+
+if 'jj' in __file__:
+	override_queries(True)
+
+# ------------------------------------------------------------------------------
+
+##class qSession(sqlalchemy.orm.Session):
+##	'''Subclass of standard sqlalchemy session. Simply adds the ability to count
+##	the number of queries made, to make it easier to notice clumsy code that
+##	makes too many database requests - and to set a breakpoint for checking all queries.'''
+##	_queries = []
+##
+##	def query(self, *entities, **kwargs):
+##		"""Return a new ``Query`` object corresponding to this ``Session``."""
+##		self._queries.append((entities, kwargs))
+##		return self._query_cls(entities, self, **kwargs)
 
 
 def setup_database(database = config.DATABASE,
@@ -75,7 +153,7 @@ def setup_database(database = config.DATABASE,
 def init(database = config.DATABASE,
          in_memory = config.IN_MEMORY,
          dbpath = config.SQLITE_PATH,
-         echo = ECHO,
+         echo = False,
          create = False,
          test_db = False,
          event_logging = True):
@@ -110,7 +188,8 @@ def init(database = config.DATABASE,
 		print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
-	session = sqlalchemy.orm.sessionmaker(bind=engine, class_=qSession)()
+	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)#, class_=sqlalchemy.orm.Session)#, class_=qSession)()
+	session = sessionmaker()
 
 	if event_logging:
 		#sqlalchemy.event.listen(mapper, 'before_insert', before_insert)

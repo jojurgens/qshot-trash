@@ -48,20 +48,23 @@ def set_values(self, rows):
 			else:
 				set_widget_value(self, name, widget, rows)
 
-	if self.multi_selected:
-		self.thumbnail.id = None
-		self.thumbnail.setAcceptDrops(False)
-	else:
-		self.thumbnail.setAcceptDrops(True)
-		self.thumbnail.id = rows[0]['id']
+	if self.sidebar:
+		if self.multi_selected:
+			self.thumbnail.id = None
+			self.thumbnail.setAcceptDrops(False)
+		else:
+			self.thumbnail.setAcceptDrops(True)
+			self.thumbnail.id = rows[0]['id']
 
 ##	path_fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
 ##                  if name.startswith('f_path'))
 
 	self.set_title(rows)
 
-	self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
-
+	try:
+		self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+	except:
+		print self, 'missing id field'
 
 
 ##def clear_thumbnail(self, entity_type, id):
@@ -149,7 +152,7 @@ def set_values(self, rows):
 ##		              overwrite = True)
 ##		return True
 ##	except Exception as err:
-##		print err
+##		prinxt err
 ##		# dont do gui stuff here, silly. move to caller
 ##		QtGui.QMessageBox.information(self.gui.details_tabWidget, 'Error',
 ##		                              ('Could not convert image.\n'

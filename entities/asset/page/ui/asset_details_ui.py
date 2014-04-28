@@ -1,5 +1,5 @@
 
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, QtWebKit
 def tr(x, text, *xxx):
 	return text
 utf8 = unicode

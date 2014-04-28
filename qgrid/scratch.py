@@ -2,6 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.config as QCONFIG
 from qshot.config_tasks import STATUSES
+DRAW_FILMSTRIP_DATA = False
 #from qshot import Path
 
 
@@ -12,7 +13,7 @@ nukescripts.drop.addDropDataCallback(doDrop)
 
 
 def doDrop(*x):
-    print 'did drop', x
+    pri nt 'did drop', x
     return True
 """
 
@@ -32,9 +33,8 @@ if 1:
 		filmstrip = data.value.get('filmstrip', {})
 		thumbnail = data.value.get('thumbnail', {})
 
-		VIEW_TYPE = option.widget.CONTROLLER.viewManager.currentViewType # ugly
+		VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 		rect = option.rect
-
 
 		if VIEW_TYPE=='boxView':
 			borderX1,borderX2,borderY = 7,7,6
@@ -56,7 +56,7 @@ if 1:
 
 			'''Figure out scale and offset amount in order to show the correct
 			filmstrip frame. Note that we *first* crop the image, *then* scale it'''
-			crop, scaleFactor = getCropScale(self, option, filmstrip, pixmap)
+			crop, scaleFactor, cropLocals = _getFilmstripCropScale(self, option, filmstrip, pixmap)
 			imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 			if crop is None:
@@ -117,21 +117,18 @@ if 1:
 			imageHeight = thumbOrigHeight / scaleFactor
 		# end of thumbnail path & size getting
 
-		#thumbnailRatio = self.thumbnailRatio
-
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth / self.thumbnailRatio
+			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth / self.thumbnailRatio
+			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
 		else:
 			# standard grid view
 			if self.isUnderCursor(index) and filmstrip:
 				imageHeight = thumbOrigHeight / scaleFactor
 			else:
 				imageHeight = thumbOrigHeight / scaleFactor
-
 
 		try:
 			origFactor = float(thumbOrigWidth)/float(thumbOrigHeight)
@@ -141,13 +138,13 @@ if 1:
 			origFactor = finalFactor = 1
 
 		if is_thumbnail and int(origFactor) != int(finalFactor):
-			# prints QPixmap::scaled: Pixmap is a null pixmap if file missing
+			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
 			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
 				           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 				                   Qt.IgnoreAspectRatio,
 				                   Qt.SmoothTransformation)
 		else:
-			# prints QPixmap::scaled: Pixmap is a null pixmap if file missing
+			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
 			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
 			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
 				# square thumb
@@ -160,10 +157,7 @@ if 1:
 
 		painter.save()
 
-		x = rect.x()
-		y = rect.y()
-		w = rect.width()
-		h = rect.height()
+		x,y,w,h = rect.x(), rect.y(), rect.width(), rect.height()
 		pixmap_width = pixmap.width()
 
 		if thumbOrigWidth == thumbOrigHeight:
@@ -186,24 +180,13 @@ if 1:
 		                        pixmap_width,
 		                        imageHeight)
 
-##		imageRect = QtCore.QRect(x + borderX1, - int(offset/scaleFactor),
-##		                         y + borderY,
-##		                         pixmap.width() - borderX2,
-##		                         imageHeight)
-
 		painter.setClipRect(clipRect)
 		painter.drawPixmap(imageRect, pixmap)
 
-##		# DRAW DEBUG TEXT
-##		fontColor = QtGui.QColor('red')
-##		painter.setPen(fontColor.toRgb())
-##		#if thumbOrigWidth:
-##		debug_text = '%sx%s>%s %s (%s)' \
-##	        % (thumbOrigWidth, thumbOrigHeight, int(imageHeight), round(scaleFactor, 3), self.CALLS)
-##		#else:
-##		#	debug_text = str(self.CALLS)
-##		debug_text = VIEW_TYPE + ' ' + debug_text
-##		painter.drawText(clipRect, Qt.AlignLeft|Qt.AlignTop, debug_text)
+		#draw_debug_text(locals())
+		#def draw_debug_text(locals_):
+		if is_filmstrip and DRAW_FILMSTRIP_DATA:
+			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
 		if data._rowSourceData.get('entity_type')=='Assetfile':
@@ -222,7 +205,7 @@ if 1:
 		elif VIEW_TYPE=='cardView':
 			#self._get_html__infoBox
 			import qshot.qgrid.delegates_scratch as scratch
-			reload(scratch)
+			#reload(scratch)
 			#try:
 			doc, HTML = scratch.paint_info_fucker(self, '', index, None)
 			#except:
@@ -242,14 +225,22 @@ if 1:
 		self.drawGrid(painter, option, index)
 
 
-	def getCropScale(self, option, filmstrip, decrepated_pixmap_arg):
+	def _getFilmstripCropScale(self, option, filmstrip, decrepated_pixmap_arg):
 
-		# Mouse position relative to the TreeView, NOT the cell
-		# so if the filmstrip cell isnt the FIRST column, this won't work
-		mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
+		# Get mouse position. This is relative to the TreeView, NOT the hovered
+		# cell so if the filmstrip cell isn't in the FIRST column, this won't work
+		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
 		mouseLocalX -= option.rect.x()
-		#start, end = 10, option.rect.width()-10
-		start, end = 0, option.rect.width()
+
+		if not QtCore.PYSIDE:
+			_parent_x = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
+			_option_x = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
+			if _parent_x != _option_x:
+				print 'self.parent() != option.widget', (self.parent(), option.widget,
+				       self.parent().mapFromGlobal(QtGui.QCursor.pos()).x(),
+				       option.widget.mapFromGlobal(QtGui.QCursor.pos()).x())
+
+		# start, end = 0, option.rect.width()
 		#isInDragArea = mouseLocalX >= start and mouseLocalX <= end
 
 		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
@@ -264,9 +255,9 @@ if 1:
 		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
 
-		if not mouseLocalX:
-			mouseLocalX = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
-			mouseLocalX -= option.rect.x()
+##		if not mouseLocalX:
+##			mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
+##			mouseLocalX -= option.rect.x()
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:
@@ -282,7 +273,12 @@ if 1:
 			offset = 0
 
 		crop = (offset, 0, frameWidth, filmstrip['imageHeight'])
-		return crop, scaleFactor
+		loc = locals().copy()
+		for k in ('self', 'crop', 'scaleFactor', 'decrepated_pixmap_arg',
+		          'filmstrip', 'option', 'frameWidth'):
+			del(loc[k])
+		return crop, scaleFactor, loc
+
 
 	def _paintImage(self, painter, option, index, data, pth=''):
 		if not pth:
@@ -320,10 +316,9 @@ if 1:
 
 		# CONFIG.debug['show_thumbnailpath_tooltip']
 		if 'jj' in __file__:
-			self.fuck_COUNT += 1
-			#print self.fuck_COUNT
+			self.count_calls += 1
 			data['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
-		        % (self.fuck_COUNT, option.rect.left(), option.rect.top(),
+		        % (self.count_calls, option.rect.left(), option.rect.top(),
 		           self._delegatesSharedConfig['thumbnailWidth'],
 		           self._delegatesSharedConfig['rowHeight'], pth)
 
@@ -357,57 +352,33 @@ if 1:
 ##			return
 
 
+	def draw_filmstrip_data(self, painter, x, y, kw):
+		font = QtGui.QFont('courier')
+		fontColor = QtGui.QColor('yellow')
+		painter.setFont(font)
+		painter.setPen(fontColor.toRgb())
+		#if thumbOrigWidth:
+		calls = self.CALLS
 
-##	def doOldStyleThing(self, painter, option, index, img, sourcedata, item, doc, **kwargs):
-##		borderX1, borderX2, borderY = 7,7,6
-##
-##		#html = self._get_html__thumbBox(img, kwargs['item'], kwargs['doc'])
-##
-##		def _get_html():
-##			if not img:
-##				return ''
-##			if not self.pixmaps[img][1]:
-##				html = item.get('code')['value']
-##			else:
-##				if self.imageWidth < 80:
-##					# todo: refactor this; needs its own delegate
-##					url = 'file:///'+img
-##					pixmap = self.pixmaps[img][0]
-##
-##					doc.addResource(QtGui.QTextDocument.ImageResource,
-##						            QtCore.QUrl(url), pixmap)
-##					html = '<img src="%(url)s" width=%(imageWidth)i>' \
-##						% {'url': url,
-##						   'imageWidth': self.imageWidth-0,
-##						   'imageHeight': self.imageHeight}
-##
-##				else:
-##					# todo: refactor this; needs its own delegate
-##					url = 'file:///'+img
-##					pixmap = self.pixmaps[img][0]
-##
-##					doc.addResource(QtGui.QTextDocument.ImageResource,
-##						            QtCore.QUrl(url), pixmap)
-##
-##					html = self.htmlTemplate % {'url': url,
-##						           'imageWidth': self.imageWidth-10,
-##						           'imageHeight': self.imageHeight,
-##						           'text': self.getText(item, doc),
-##						           'bgcolor': self.boxColors['bgcolor']}
-##			return html
-##		html = _get_html()
-##
-##		rect = option.rect
-##		doc.setHtml(html)
-##		doc.setTextWidth(rect.width())
-##		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-##
-##		painter.save()
-##		painter.translate(rect.topLeft());
-##		painter.setClipRect(rect.translated(-rect.topLeft()))
-##		dl = doc.documentLayout()
-##		dl.draw(painter, ctx)
-##		painter.restore()
+		def line(title, text):
+			return (title + ':').rjust(23) + ' ' + str(text)
+
+		debug_text = [
+			    line('thumbOrig', '%sx%s' % (kw['thumbOrigWidth'], kw['thumbOrigHeight'])),
+			    line('imageHeight', int(kw['imageHeight'])),
+			    line('crop', '%ix%i %ix%i'%kw['crop']),
+			    line('scaleFactor', kw['scaleFactor']),
+			    line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
+			    line('centerImageOffset', kw['centerImageOffset']),
+			    ''
+			]
+		for k in sorted(kw['cropLocals'].keys()):
+			debug_text.append(line(k, kw['cropLocals'][k]))
+
+		debug_text = '\n'.join(debug_text)
+		painter.drawText(QtCore.QRect(x + 3, y + 3, 666, 666),
+			                 Qt.AlignLeft|Qt.AlignTop, debug_text)
+
 
 
 	def thumbBox_paintText(self, painter, option, index, data, imageHeight, borderX1, borderX2):
@@ -438,73 +409,65 @@ if 1:
 ##		                 Qt.AlignCenter | Qt.AlignTop,
 ##		                 text)
 
-	def _startDragging(self, indexAt, event):
-		visualRect = self.visualRect(indexAt)
 
-		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
-			visualRect = QtCore.QRect(visualRect.x(),
-			                          visualRect.y() + self.header().height(),
-			                          visualRect.width(),
-			                          visualRect.height())# + self.header().height())
+	def _startDragging(self):
+		indexAt = self._drag['indexAt']
+
+		selectedIndexes = self.getSelectedIndexes()
+		if indexAt.row() not in [x.row() for x in self.getSelectedIndexes()]:
+			print 'SELECT DRAG ROW', indexAt.row()
+			itemAt = indexAt.internalPointer()
+			if not itemAt:
+				self.stopDrag()
+				return
+			indexes = [indexAt]
+			slected = [itemAt.sourceData()]
+		else:
+			indexes = self.getSelected()
+			slected = [x.sourcedata for x in indexes]
+		print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
 		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
-			#self.__debug('dragging')
-			# create the pixmap
-			pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
-
-			painter = QtGui.QPainter(pixmap)
-			painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 200))
-			painter.drawText(visualRect, Qt.AlignLeft | Qt.AlignTop, 'basjen')
-			painter.end()
-
+			pixmap = _getDragImage(self, slected, indexAt)
 			mimeData = QtCore.QMimeData()
 
 			# set pickled row data. This is used when
-			sourcedata = indexAt.internalPointer().rowSourceData()
+			pickle = indexAt.internalPointer().sourceData()
+			pickle = pickle.copy()
+
+			for k, v in pickle.items():
+				if v is None or isinstance(v, dict):
+					continue
+				if isinstance(v, Path):
+					pickle[k] = unicode(v)
+				elif not isinstance(v, (basestring, int, float)):
+					pickle[k] = unicode(v)
+
 			import cPickle
-			pickled = cPickle.dumps(indexAt.internalPointer().rowSourceData())
-			mimeData.setData('application/qgrid_dragdrop', pickled)
+			mimeData.setData('application/qgrid_dragdrop', cPickle.dumps(pickle))
 
 			# maya
 			operation = 'reference'
-			slected = [x.sourcedata for x in self.getSelected()]
 			paths = []
 			entity_type = slected[0]['entity_type']
 			if entity_type=='Shot':
 				slected = [slected[0]]
 				operation = 'open'
 
-			for x in slected:
-				code = x['code']
-				if entity_type=='Asset':
-					filepath = x['path_ref']
-				elif entity_type == 'Shot':
-					scene_id = x['scene_id']
-					if scene_id:
-						from qshot.sql.model import Scene
-						scene = Scene.find_one(Scene.id == scene_id)
-						filepath = 'N:/footage/%s/anim/%s_anim.ma' \
-						    % (scene.seqname, scene.code)
-					else:
-						filepath = ''
+			paths = _getDragFiles(self, entity_type, slected)
 
-				entry = {
-				    'entity_type': entity_type,
-				    'path': filepath,
-				    'namespace': code
-				}
-				if not filepath:
-					entry['error'] = ('No master file has been registered in qShot '
-					                  r'for %s `%s`' % (entity_type.lower(), code))
-				paths.append(entry)
 			if not paths:
 				return
-##			if paths[0]['entity_type'] == 'Asset':
-##				operation = 'reference'
-			paths = 'qshot_drag|%s|%s||%s' % (entity_type,operation, paths)
-			mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
+
+			# for assets, use custom drag metadata format, in order to drag drop assets into Maya
+			# TODO: Different drag options for shots/seqs: Maya Nuke Premiere etc
+			if entity_type in ('Asset', 'Shot'):
+				paths = 'qshot_drag|%s|%s||%s' % (entity_type, operation, paths)
+				mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
+			else:
+				urls = [QtCore.QUrl.fromLocalFile(p['path']) for p in paths]
+				mimeData.setUrls(urls)
 			#    r"P:\fjordland\fjordland_alver\footage\q001.0_alvefilm2013\q001.0_s002.0\output_comp\v003\q001.0_s002.0_comp_v003.0325.png")])
 
 			# create the drag
@@ -518,6 +481,87 @@ if 1:
 			event.ignore()
 
 
+	def _getDragPath(self, x):
+		filepath = ''
+		entity_type = x['entity_type']
+		code = x['code']
+		if entity_type=='Asset':
+			filepath = x['path_ref']
+			if not filepath:
+				return
+			if filepath and '/' not in filepath:
+				# new/old style
+				filepath = '{path_root}/{path_ref}'.format(**x)
+
+		elif entity_type=='Assetfile':
+			filepath = x['path']
+
+		elif entity_type == 'Shot':
+			scene_id = x['scene_id']
+			if scene_id:
+				from qshot.sql.model import Scene
+				scene = Scene.find_one(Scene.id == scene_id)
+				filepath = 'N:/footage/%s/anim/%s_anim.ma' \
+			        % (scene.seqname, scene.code)
+
+		return filepath
+
+	def _getDragFiles(self, entity_type, slected):
+		paths = []
+		for x in slected:
+			filepath = Path(_getDragPath(self, x))
+
+			if not filepath:
+				return
+			if not Path(filepath).exists():
+				#pos = self.mapToGlobal(self.cursor().pos())
+				#self.showPopupMessage(
+				#   "File '%s' could not be found" % filepath)
+				return
+			elif Path(filepath).size_bytes()==0:
+				#self.showPopupMessage(
+				#   "File '%s' is an empty placeholder that can't be loaded in Maya" % filepath)
+				return
+
+			entry = {
+		        'entity_type': entity_type,
+		        'path': unicode(filepath),
+		        #'namespace': filepath
+		    }
+			if entity_type=='Asset':
+				entry['namespace'] = x['code']
+			if not filepath:
+				entry['error'] = ('No master file has been registered in qShot '
+			                      r'for %s `%s`' % (entity_type.lower(), code))
+			paths.append(entry)
+		return paths
+
+
+	def _getDragImage(self, slected, indexAt):
+		visualRect = self.visualRect(indexAt)
+		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
+			visualRect = QtCore.QRect(visualRect.x(),
+		                              visualRect.y() + self.header().height(),
+		                              visualRect.width(),
+		                              visualRect.height())# + self.header().height())
+
+		pixmap = QtGui.QPixmap.grabWidget(self, visualRect)
+
+		#// paints a midget of icon2 onto icon1
+		#icon2 = icon2.scaled(QSize(12,12),Qt::KeepAspectRatio, Qt::SmoothTransformation);
+		if len(slected)>1:
+			painter = QtGui.QPainter(pixmap)
+			#painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			#painter.fillRect(pixmap.rect(), QtGui.QColor(10, 110, 220, 200))
+			r = pixmap.rect()
+			painter.fillRect(pixmap.rect(), QtGui.QColor(110, 110, 110, 210))
+			paintRect = QtCore.QRect(r.x(), r.y(), r.width()+30, r.height()+30)
+			#painter.setcol
+			painter.drawText(r,
+		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
+			#painter.fillRect(paintRect, QtGui.QColor(220, 220, 220, 223))
+			painter.end()
+		return pixmap
 
 
 	def contextMenu(self, position):
@@ -552,18 +596,23 @@ if 1:
 
 				task_menu
 				code = first.columnConfig.code
+				show_task_history = False
 				if code=='status':
 					class_ = task_menu.TaskStatusMenu
 				elif code=='usernames':
 					class_ = task_menu.TaskUserMenu
 				else:
 					class_ = task_menu.TaskSummaryMenu
+					show_task_history = True
 
 				menu = class_(self, position, selected,
-				              columnConfig=first.columnConfig)
+				              columnConfig = first.columnConfig,
+				              show_task_history = show_task_history)
 			else:
 				class_ = first.columnConfig.cellContextMenu
-				menu = class_(self, position, selected,
+				import qshot.entities.task.page.task_menu
+				reload(qshot.entities.task.page.task_menu)
+				menu = qshot.entities.task.page.task_menu.TaskSummaryMenu(self, position, selected,
 				              columnConfig=first.columnConfig)
 
 		elif self.classes.get('GridContextMenuX'):

@@ -2,6 +2,8 @@ import time
 import imp
 import pprint
 #from qshot.gui.pages.page_mixins import *
+from qshot.qt import QtCore
+import qshot
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.page_mixins
 import qshot.entities.shot.page.shot_menu as shot_menu
@@ -37,10 +39,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_sidebar': True,
 	        'has_details': False,
 	        'has_subtabs': True,
-	        'grid_enableDrag': True,
-	        'grid_enableDrop': 'FUCK NO',
-	        'thumbnailRatio': 1.77777777,
 	        'config overrides hello': __file__,
+	        'sidebar_width': 280,
+	        'main_area_tabs': True,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
 	    }
 	}
 
@@ -50,16 +54,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __init__(self, parent, projectname, **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
-		self._override_modules = {}
 
+		# a whole bunch of stuff that should be decrepated
+		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps
 		self.seqname = ''
-		self.step = 'comp'
 		self.sequences = []
+		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
+		#  {u'solan': {u'step': 'cleanup'}, u'pelle2': {'step': 'anim'}, u'rulletrappen': {'step': 'render'}}
 
 	def _get_module(self, projectname, what):
-		if what in self._override_modules:
-			return self._override_modules
+		#if what in self._override_modules: # NOT IN USE, but it should befor project specific pages perhaps
+		#	return self._override_modules
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	def __build(): pass
@@ -71,25 +77,36 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.get_sequences(self.projectname)
 
 		# set step (move this up)
-		step = 'comp'
+		#step = 'comp'
 		# Temp hack for Martin: setting default step to comp
 		#self.get_setting('step')
 		# temp hack: bad default
 		#if not step or step=='block':
 		#step = 'comp'
+
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+
+		page_settings = self.config_global.pages['Shot']
+		page_settings = page_settings.get(self.projectname)
+		if page_settings:
+			step = page_settings['step']
+		else:
+			step = 'anim'
 		self.set_step(step)
 
-		# set the sequence if it has been stored in settings for current project.
-		# before or after
-		# todo: override by passing seqname (ie inside Maya)
-		# todo: screw it sometimes?
-		if self.projectname:
-			seqname = self.get_setting('seqname')
-			if seqname:
-				self.__debug("Set seq to saved setting: '%s'" % seqname)
-				self.set_sequence(seqname, update_combo=True)
-			else:
-				self.__debug('No seq saved; show nothing')
+# DECREPATED
+##		# set the sequence if it has been stored in settings for current project.
+##		# before or after
+##		# todo: override by passing seqname (ie inside Maya)
+##		# todo: screw it sometimes?
+##		if self.projectname:
+##			seqname = self.get_setting('seqname')
+##			if seqname:
+##				self.__debug("Set seq to saved setting: '%s'" % seqname)
+##				self.set_sequence(seqname, update_combo=True)
+##			else:
+##				self.__debug('No seq saved; show nothing')
 
 
 	def _init_slots_after_build(self):
@@ -166,16 +183,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.__debug('fill seq combo')
 		self.get_sequences(projectname)
 
-		# clear self.seqname, so that we don't get the same sequence as whichever
-		# was loaded in previous project
-		# todo: remember this
-		self.__debug('self.seqname = ""')
-		self.seqname = ''
+##		# clear self.seqname, so that we don't get the same sequence as whichever
+##		# was loaded in previous project
+##		# todo: remember this
+##		self.__debug('self.seqname = ""')
+##		self.seqname = ''
 
-		# project hack
-		if self._built:
-			self.__debug('show stepCombo')
-			self.toolBar.stepCombo.setVisible(projectname=='pelle2')
+##		# project hack
+##		if self._built:
+##			self.__debug('show stepCombo')
+##			self.toolBar.stepCombo.setVisible(projectname=='pelle2')
 
 		super(Page, self).set_projectname(projectname)
 
@@ -203,7 +220,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 ##		if not step:# and self.projectname=='pelle2':
 ##			# totally new bug, wtf
 ##			# todo: Does this still apply?
-##			print 'step not set'
+##			prinxt 'step not set'
 ##			step = 'comp'
 
 		if self.toolBar:
@@ -228,29 +245,41 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
+		def sec_or_min(frames, fps=24):
+			seconds = round((frames/fps))
+			if seconds > 120:
+				import datetime as dt
+				sec = dt.timedelta(seconds=seconds)
+				d = dt.datetime(1,1,1) + sec
+				return '%i min, %i sec' % (d.minute, d.second)
+			return '%i sec' % seconds
+
 		text = '%i shots' % count_all
+		approx = ''
 		if items and count_all!=count_selected:
 			text = '%i/%s shots' % (count_selected, count_all)
-			frames = [s['cut_duration'] for s in items]
-			if frames==['']:
-				self.__debug('FRAMES FUCKING BUG')
-			elif not any([f in('', None) for f in frames]):
-				frames = sum(frames)
-				text += ' - %i frames' % frames
-				text += '  (%s sec)' % round((frames/24))
+			frames = 0
+			for x in items:
+				if x['cut_duration']:
+					frames += x['cut_duration']
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
+
 		elif self.ENTITY_LIST2:
-			if all([s.get('cut_duration') not in('', None) for s in self.ENTITY_LIST2]):
-				try:
-					frames = [s.duration for s in self.ENTITY_LIST2]
-					frames = sum(frames)
-					text += ' - %i frames' % frames
-					text += ' (%s sec)' % int((frames/24))
-				except:
-					pass
+			frames = 0
+			for x in self.ENTITY_LIST2:
+				if x['cut_duration']:
+					frames += x['cut_duration']
+				else:
+					approx = 'At least '
+			if frames >  0:
+				seconds = sec_or_min(frames)
+				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
-			text = 'pung'
-		if self.seqname:
-			text = self.seqname + ' - ' + text
+			text = 'xxx'
 		self.__debug(text)
 		return text
 

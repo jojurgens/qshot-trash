@@ -5,6 +5,7 @@ import qshot.qt.qthelpers as qth
 
 import qshot.loggers
 import qshot.config as CONFIG
+import qshot.config2 as config2
 
 
 button_stylesheet = '''
@@ -24,100 +25,12 @@ button_stylesheet = '''
     '''
 
 
-class OldEntityToolBar(QtGui.QScrollArea):
-	button_size = (30,30)
-	play = QtCore.pyqtSignal()
-	play_selected = QtCore.pyqtSignal()
-	export = QtCore.pyqtSignal()
-	step_selected = QtCore.pyqtSignal(str)
-	show_panel = QtCore.pyqtSignal(str)
-
-
-	__logname = 'qgui.toolbars.EntityToolBar'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
-
-	def __init__(self,
-	             parent,
-	             owner = None,
-	             etype='',
-	             steps=None,
-	             projectname='',
-	             width=None,
-	             height = 27,
-	             horizontal = True,
-	             background_color = '',
-	             app_id=None): #self.centralwidget
-		super(OldEntityToolBar, self).__init__(parent)
-		self.__debug('')
-
-		self.owner = owner
-		self._app_id = app_id
-		self.steps = steps
-		self.things = {}
-		self.projectname = projectname
-		self.entity_type = etype # TODO: toolbar entity_type only needed by MiscToolbar
-
-		height = height or 16777215
-		width = width or 16777215
-		self.setMaximumSize(QtCore.QSize(width, height))
-
-		self.setFrameShape(QtGui.QFrame.NoFrame)
-		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.setWidgetResizable(True)
-		self.setContentsMargins(0,0,0,0) # left top right bottom
-
-		self.setupUi(height, width, horizontal)
-
-		self.add_items()
-		self._set_focusPolicy()
-
-
-	def setupUi(self, height, width, horizontal, background_color=''):
-		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, width, height+5))
-		self.scrollAreaWidgetContents.setMaximumSize(QtCore.QSize(width, height+15))
-		self.setWidget(self.scrollAreaWidgetContents)
-
-		self.layout = QtGui.QHBoxLayout(self.scrollAreaWidgetContents)
-		self.layout.setMargin(0)
-		self.layout.setSpacing(0)
-
-		if CONFIG.debug['show_layout_labels']:
-			self.layout.addWidget(QtGui.QLabel('EntityToolbar.layout'))
-
-
-	def _set_focusPolicy(self, policy=Qt.NoFocus):
-		for thing in vars(self).values():
-			if isinstance(thing, QtGui.QPushButton):
-				try:
-					thing.setFocusPolicy(policy)
-				except:
-					pass
-
-	def add_items(self):
-		raise Exception('Must be implemented by child class')
-
-	def add_spacer(self, parent, width, height, expanding):
-		sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
-		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
-		parent.addItem(spacer)
-		return spacer
-
-
-	def make_iconbutton(self, *args, **kwargs):
-		kwargs['width'] = kwargs.get('width') or self.button_size[0]
-		kwargs['height'] = kwargs.get('height') or self.button_size[1]
-		return make_iconbutton(*args, **kwargs)
-
-
-	def get_selected_rows(self):
-		return self.DADDY.view().getSelected()
-
-
 
 class ToolBar(QtGui.QToolBar):
+	signal_reload_grid = QtCore.pyqtSignal()
+	signal_open_dir = QtCore.pyqtSignal()
+	signal_create = QtCore.pyqtSignal()
+
 	def __init__(self, parent,
 	             page_type = '',
 	             project = '',
@@ -130,7 +43,7 @@ class ToolBar(QtGui.QToolBar):
 		self.view_controller = view_controller
 		self.page_type = page_type
 		self.config_global = config_global
-		self.config_page = config_page
+		self.config_page = config_page or {'page_type':''}
 		self.project = project
 		self.DADDY = DADDY_DECREPATE
 		#self.projectname = projectname_decrepate
@@ -153,14 +66,32 @@ class ToolBar(QtGui.QToolBar):
 		add_spacer(self.mainLayout, width, height, expanding)
 
 	def add_items(self):
-		pass
+		self._add_create_button()
+		self._add_open_dir_button()
+
+	def _add_create_button(self, force=False):
+		if force or self.config_page['page_type'] in config2.pages['has_add_entity']:
+			butt = QtGui.QPushButton('')
+			butt.setFlat(True)
+			butt.setIcon(qicons.actions.new.getQIcon())
+			butt.clicked[bool].connect(self.signal_create)
+			self.mainLayout.addWidget(butt)
+
+	def _add_open_dir_button(self, force=False):
+		if force or self.config_page['page_type'] in config2.pages['has_open_dir']:
+			butt = QtGui.QPushButton('')
+			butt.setFlat(True)
+			butt.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
+			butt.clicked[bool].connect(self.signal_open_dir)
+			self.mainLayout.addWidget(butt)
+
 ##		if self.view_controller:
 ##			self.add_spacer(1,1,True)
 ##			self.add_view_buttons()
 
 
 	def add_playback_menu(self):
-		butt = QtGui.QPushButton('Playback Options')
+		butt = QtGui.QPushButton('Playback')
 		butt.setMenu(PlaybackOptions(self, self.config_global))
 		self.mainLayout.addWidget(butt)
 		return butt
@@ -170,25 +101,10 @@ class ToolBar(QtGui.QToolBar):
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
 
-##		# UGLY FUSKC FIX THIS
-##		if hasattr(self, 'entity_type'):
-##			ENTITY_TYPE_CLEAN_THIS = self.entity_type
-##		else:
-##			ENTITY_TYPE_CLEAN_THIS = self.page_type
-
-##		if ENTITY_TYPE_CLEAN_THIS:
-##			if hasattr(self, 'globalGridConfig'):
-##				GLOBAL_GRID = self.globalGridConfig
-##			else:
-##				GLOBAL_GRID = {}
-
-		# ViewButtons dont need entity_type, globalGridGonfig, do they?
+		# ViewButtons dont need entity_type, config_global, do they?
 		# But shouldnt we set button visibility righ there? if so, tehy need PAGE config
 		#config_page_HACK = {'viewLayout_card': TR}
 		self.view_buttons = ViewButtonRow(self)
-##		config_page_HACK)
-####			                                  #ENTITY_TYPE_CLEAN_THIS,
-####			                                  GLOBAL_GRID)
 		self.mainLayout.addWidget(self.view_buttons)
 
 		BUTTONS = self.view_buttons.buttons # oh dear
@@ -232,7 +148,7 @@ class ViewButton(QtGui.QPushButton):
 		self.set_view_icon(self, icon)
 		self.setStyleSheet(button_stylesheet)
 
-		self.setMouseTracking(True)
+		#self.setMouseTracking(True)
 		#self.setStyleSheet(stylesheet_button)
 
 	def set_view_icon(self, button, icon_on, icon_disabled='', size=ICON_SIZE):
@@ -248,28 +164,45 @@ class ViewButton(QtGui.QPushButton):
 			icon = icon.getQIcon(disabled = (icondir+icon_disabled))
 		button.setIcon(icon)
 
-	def mouseEvent(self, event):
-		pos = event.pos()
-		posX, posY = pos.x(), pos.y()
-		print event, posX, posY
+##	def mouseEvent(self, event):
+##		pos = event.pos()
+##		posX, posY = pos.x(), pos.y()
+##		prinxt event, posX, posY
 
-	def eventFilter(self, source, event):
-		print 'eventFilter', source, event
-		if event.type() == QtCore.QEvent.MouseMove:
-			if event.buttons() == QtCore.Qt.NoButton:
-				pos = event.pos()
-				print('x: %d, y: %d' % (pos.x(), pos.y()))
-			else:
-				pass # do other stuff
-		return super(ViewButton, self).eventFilter(source, event)
+
+##	def eventFilter(self, source, event):
+##		prinxt 'eventFilter', source, event
+##		if event.type() == QtCore.QEvent.MouseMove:
+##			if event.buttons() == QtCore.Qt.NoButton:
+##				pos = event.pos()
+##				prinxt('x: %d, y: %d' % (pos.x(), pos.y()))
+##			else:
+##				pass # do other stuff
+##		return super(ViewButton, self).eventFilter(source, event)
+##
+##	def showPopupMessage(self, text, timeout=1000):
+##		from qshot.qt.gpl.message import PopupMessageWidget
+##
+##		if not getattr(self, 'popup', None):
+##			self.popup = PopupMessageWidget(self)
+##		self.popup.showMessage('FiskeFett', timeout=timeout)
+##
+##		left_pos = (self.width()/2) - (self.popup.width()/2)
+##		self.popup.updatePosition(QtCore.QPoint(left_pos, -20))
+##		return self.popup
+##
+##	def hide_info_popup(self):
+##		if getattr(self, 'popup'):
+##			self.popup.hide()
 
 
 utf = str
 class ViewButtonRow(QtGui.QFrame):
-	setView_grid = QtCore.pyqtSignal()
-	setviewLayout_box = QtCore.pyqtSignal()
+##	signal_setView_grid = QtCore.pyqtSignal()
+##	signal_setviewLayout_box = QtCore.pyqtSignal()
+##	signal_reload_grid = QtCore.pyqtSignal()
 
-	def __init__(self, parent, config=None):#, page_type, config):
+	def __init__(self, parent, config=None, GROUPING_FIX_THIS=False):#, page_type, config):
 		super(ViewButtonRow, self).__init__(parent)
 		#self.page_type = page_type
 		self.config = config
@@ -278,30 +211,41 @@ class ViewButtonRow(QtGui.QFrame):
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 		self.mainLayout.setContentsMargins(0,0,0,0)
+		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
 		#self.setMaximumWidth(380)
 
 		self.add_items()
 
-	def hideEvent(self, event):
-		#super(ViewButtonRow, self).hideEvent(event)
-		print 'ViewButtonRow hideEvent', self.width()
+##	def hideEvent(self, event):
+##		#super(ViewButtonRow, self).hideEvent(event)
+##		prinxt 'ViewButtonRow hideEvent', self.width()
 
-	def showEvent(self, event):
-		super(ViewButtonRow, self).showEvent(event)
-		print 'ViewButtonRow showEvent', self.width()
+#	def showEvent(self, event):
+#		super(ViewButtonRow, self).showEvent(event)
 
 	def add_items(self):
-		self.buttons = add_view_buttons(self, self.mainLayout, self.config)
+		self.buttons = add_view_buttons(self, self.mainLayout, self.config, self.GROUPING_FIX_THIS)
 
 		#self.button_setView_grid.setChecked(True)
 
-		self.buttons['setView_grid'].setShortcut('g')
-		self.buttons['setviewLayout_box'].setShortcut('u')
+##		self.buttons['setView_grid'].setShortcut('g')
+##		self.buttons['setviewLayout_box'].setShortcut('b')
 
-		self.buttons['setView_grid'].clicked.connect(
+		self.buttons['setView_grid'].clicked[bool].connect(
 		    lambda x: self.viewSlider_thumbnails.hide())
-		self.buttons['setviewLayout_box'].clicked.connect(
+		self.buttons['setView_cards'].clicked[bool].connect(
 		    lambda x: self.viewSlider_thumbnails.show())
+		self.buttons['setviewLayout_box'].clicked[bool].connect(
+		    lambda x: self.viewSlider_thumbnails.show())
+
+		self.buttons['reload'].clicked[bool].connect(lambda x: \
+		                                self.parent().signal_reload_grid.emit())
+
+##	def request_reload_WTF(self, *x):
+##		self.setCursor(Qt.BusyCursor)
+##		QtCore.QTimer.singleShot(500, lambda: self.setCursor(Qt.ArrowCursor))
+##		self.parent().signal_reload_grid.emit()
+
 
 
 	def _addSlider(self):
@@ -327,7 +271,7 @@ class ViewButtonRow(QtGui.QFrame):
 
 
 
-def add_view_buttons(slef, layout,config_page):
+def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 	slef.viewLabel = QtGui.QLabel('View:')
 	slef.viewLabel.setStyleSheet('color:rgb(175,175,175)')
 	layout.addWidget(slef.viewLabel)
@@ -345,8 +289,9 @@ def add_view_buttons(slef, layout,config_page):
         ('setView_grid',       'columns-darkbg.png',         'Show grid view',                     False, buttonLayout, True),
         ('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
         ('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
-        ('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',             True, layout, False),
-        ('setGrouping',        'grouping-darkbg-arrow.png',        'Set grouping',                       True, layout, False)
+        ('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
+        ('setGrouping',        'grouping-darkbg-arrow.png',        'Set grouping',                 True, layout, False),
+        ('reload',             'reload.png',                 'Reload',                             True, layout, False),
         ):
 ##		if not config_page.get('viewLayout_card') and objectName=='setView_cards':
 ##			setattr(slef, 'button_'+objectName, None)
@@ -357,6 +302,10 @@ def add_view_buttons(slef, layout,config_page):
 		#setattr(slef, 'button_'+objectName, butt)
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
+
+		if not GROUPING_FIX_THIS and objectName=='setGrouping':
+			butt.hide()
+
 	buttons['setviewLayout_box'].setStyleSheet((
 	    '{border-left: 1px solid transparent; '
 	    ' border-right: 1px solid transparent; '
@@ -420,8 +369,8 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 ##			def iconbutton_emit(name, signal):
 ##				self.__signal("button '%s' emit %s" % (name, signal))
 ##				signal.emit()
-##			button.clicked.connect(lambda n=text,  sig=signal: iconbutton_emit(n, sig))
-		button.clicked.connect(signal)
+##			button.clicked[bool].connect(lambda n=text,  sig=signal: iconbutton_emit(n, sig))
+		button.clicked[bool].connect(signal)
 
 	button.setFlat(flat)
 	button.setEnabled(enabled)
@@ -469,6 +418,7 @@ class PlaybackOptions(QtGui.QMenu):
 ##		           enabled=False)
 		add_action('Load Audio', 'audio', None,
 		           lambda x: self.set_rv_option('audio', x))
+		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
 		self.addSeparator()
 		add_action('Use Proxy (jpg/png)',   'proxy', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'proxy'),
@@ -490,6 +440,10 @@ class PlaybackOptions(QtGui.QMenu):
 
 		if self.parent().config_page['projectname']=='rulletrappen':
 			self._RULLETRAPPEN_play_movie()
+
+	def set_audio_offset(self, *x):
+		import qshot.gui.misc as misc
+		misc.audioPrompt(self)
 
 	def _RULLETRAPPEN_play_movie(self):
 		self.addSeparator()

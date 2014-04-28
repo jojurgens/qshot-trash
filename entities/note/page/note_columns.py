@@ -136,6 +136,9 @@ class ColumnConfig(object):
 			('link_code',     'Entity',    'str',    edit,    {'hidden':showHide('link_code'),
 		                                                       'cellClass': EntityCell,
 		                                                       'cellDelegateClass': task_cell.IconTextDelegate}),
+			('assets',     '',    'str',    edit,    {'hidden':True}),
+			('shots',      '',    'str',    edit,    {'hidden':True}),
+			('tasks',      '',    'str',    edit,    {'hidden':True}),
 
 		    task_cell.TaskStepColumn(width=(60,20)[junior]),
 

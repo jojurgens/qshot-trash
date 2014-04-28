@@ -19,7 +19,7 @@ from qshot.sql.events import EventLog
 ##tm = time.time()
 ##versions = m.Version.find()
 ##shots = m.Shot.find()
-##print 'FOUND %i/%i FUCKERS in %s' % (len(versions), len(shots), time.time()-tm)
+##prinxt 'FOUND %i/%i FUCKERS in %s' % (len(versions), len(shots), time.time()-tm)
 
 
 def test_events():

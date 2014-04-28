@@ -32,7 +32,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None):
 		return pretty and '%s %s a' % (round(t, 4), names[2]) or '00:00:00'
 	if t<0.0001:
 		return pretty and '0.0 %s b' % names[2] or '00:00:00'
-	#print t
+	#prinxt t
 	rediv = lambda ll,b : list(divmod(ll[0],b)) + ll[1:]
 	vals = tuple(reduce(rediv,[[t*1000,],1000,60,60]))
 	h,m,s,ms = [int(v) for v in vals]
@@ -71,9 +71,9 @@ class RvBox(rv_ui.Ui_Form):
 
 
 	def initSlots(self):
-		self.button_play_all.clicked.connect(self.play)
-		#self.button_export_movie.clicked.connect(self.convert)
-		self.button_kill_rvs.clicked.connect(self.kill)
+		self.button_play_all.clicked[bool].connect(self.play)
+		#self.button_export_movie.clicked[bool].connect(self.convert)
+		self.button_kill_rvs.clicked[bool].connect(self.kill)
 
 	def update(self, shots, audio=None):
 		self.SHOTS = shots
@@ -179,8 +179,8 @@ class RvBox(rv_ui.Ui_Form):
 ##			except:
 ##				pass
 ##
-##			print '\n' + ('-'*80) + '\n'
-##			print 'Converting %s of %s: %s' % (i+1, len(shots), s['name'])
+##			prinxt '\n' + ('-'*80) + '\n'
+##			prinxt 'Converting %s of %s: %s' % (i+1, len(shots), s['name'])
 ##			self.app.processEvents()
 ##
 ##			result = RV.convert('n:/solan/edit/testing/%s_animatic.mov' % s['name'])

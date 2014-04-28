@@ -12,7 +12,7 @@ import qshot.gui.datatypes.thumbnail as thumbnail2
 import qshot.gui.pages.details_scratch as scratch
 _LOGNAME = 'qshot.entities.project.page.project_details'
 
-RELOAD = True
+RELOAD = False
 
 # ------------------------------------------------------------------------------
 
@@ -78,10 +78,11 @@ class Details(QtGui.QWidget):
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
 
-	def __init__(self, parent, ui=None):
+	def __init__(self, parent, ui=None, sidebar=True):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
+		self.sidebar = sidebar
 
 		if ui:
 			self.gui = self.setupGui(ui)
@@ -89,7 +90,7 @@ class Details(QtGui.QWidget):
 		#self.gui = gui
 		self.dirty = False
 		self.initial_values = {}
-		self.multi_selected = False
+		self.multi_selected = False # sb
 		self.setting_initial_values = False
 
 		self.single_save_widgets = [] # hacky
@@ -126,25 +127,40 @@ class Details(QtGui.QWidget):
 			elif isinstance(widget, QtGui.QSpinBox):
 				widget.valueChanged.connect(lambda x, w=widget: self.set_dirty(True, w))
 			elif isinstance(widget, QtGui.QCheckBox):
-				widget.clicked.connect(lambda x, w=widget: self.set_dirty(True, w))
+				widget.clicked[bool].connect(lambda x, w=widget: self.set_dirty(True, w))
 			else:
-				raise TypeError('unsupported widget type: '+widget)
+				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+				                % (name, str(widget)))
 
-		self.gui.button_save.clicked.connect(self.save)
-		self.gui.button_revert.clicked.connect(self.restore)
-		self.gui.button_new.clicked.connect(self.clear)
-		self.gui.button_duplicate.clicked.connect(self.duplicate)
+		if self.sidebar: # tab/sidebar difference
+			self.gui.button_save.clicked[bool].connect(self.save)
+			self.gui.button_revert.clicked[bool].connect(self.restore)
+			self.gui.button_new.clicked[bool].connect(self.clear)
+			self.gui.button_duplicate.clicked[bool].connect(self.duplicate)
 
 		if hasattr(self.gui, 'thumbnail_placeholder'):
 			self.gui.thumbnail_placeholder.hide()
 		self.thumbnail = Thumbnail(None, self.page_type)
 		self.thumbnail.received_drop.connect(
-		    self._on_received_thumbnail)
+	        self._on_received_thumbnail)
 		#self.thumbnail.setMaximumSize(290, 166)
 
 		self._setup_thumbnail_menu()
 
-		self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+		if self.sidebar:
+			self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+		else:
+			layout = self.gui.thumbnailContainer.layout()
+			if not layout:
+				layout = QtGui.QHBoxLayout(self.gui.thumbnailContainer)
+			layout.addWidget(self.thumbnail)
+			self.thumbnail.hide()
+
+			self.thumbnail.setMinimumWidth(400)
+			self.thumbnail.setMinimumHeight(400)
+			self.thumbnail.setMaximumHeight(400)
+			self.thumbnail.setMaximumWidth(400)
+			self.thumbnail.setIconSize(QtCore.QSize(400, 400))
 
 		if hasattr(self.gui, 'details_tabWidget'):
 			action = QtGui.QAction(self.gui.details_tabWidget)
@@ -156,8 +172,14 @@ class Details(QtGui.QWidget):
 
 
 	def setupGui(self, ui):
-		gui = ui.Ui_Form()
-		gui.setupUi(self)
+		try:
+			gui = ui.Ui_Form()
+			gui.setupUi(self)
+		except:
+			widget = QtGui.QWidget(self)
+			gui = ui.Ui_Form()
+			gui.setupUi(widget)
+			#gui.ScrollArea = ScrollArea
 		return gui
 
 
@@ -250,7 +272,7 @@ class Details(QtGui.QWidget):
 			return
 
 		self.thumbnail.setImage(thumb['thumbnail_path'])
-		self.gui.f_path_thumbnail_source.setText(thumb['thumbnail_source_origin'])
+		self.gui.f_path_thumbnail_source.setText(thumb['thumbnail_origin'])
 		self.gui.f_path_thumbnail.setText(thumb['thumbnail_path'])
 		self.initial_values[0]['path_thumbnail'] = thumb
 		self.initial_values[0]['path_thumbnail_source'] = path
@@ -345,7 +367,8 @@ class Details(QtGui.QWidget):
 		scratch.clear(self)
 		self.set_dirty(False, 'clear')
 		self._set_thumbnail(None)
-		self.gui.button_revert.setEnabled(False)
+		if self.sidebar:
+			self.gui.button_revert.setEnabled(False)
 		self.setting_initial_values = False
 
 
@@ -354,13 +377,14 @@ class Details(QtGui.QWidget):
 			return
 		self.__debug('set_dirty %s %s' % (dirty, caller))
 		self.dirty = dirty
-		self.gui.button_save.setEnabled(dirty)
+		if self.sidebar:
+			self.gui.button_save.setEnabled(dirty)
+			if self.initial_values:
+				self.gui.button_revert.setEnabled(dirty)
+			else:
+				self.gui.button_revert.setEnabled(False)
 		if dirty:
 			self._sig_hide_info_popup.emit()
-		if self.initial_values:
-			self.gui.button_revert.setEnabled(dirty)
-		else:
-			self.gui.button_revert.setEnabled(False)
 
 
 	def set_values(self, rows, check_for_unsaved_changes=True):
@@ -439,14 +463,7 @@ class Thumbnail(QtGui.QPushButton):
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(path))
 		self.setIcon(icon1)
-		#self.logoButton.setFlat(True)
-
-
-
-		#super(Thumbnail, self).setImage(path)
-		#self.setPixmap(QtGui.QPixmap(path))
 		QtGui.QApplication.processEvents()
-		#self.setIconSize(290, 163)
 
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls:

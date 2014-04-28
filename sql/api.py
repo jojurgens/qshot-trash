@@ -37,6 +37,11 @@ import qshot.sql.session
 import qshot.sql.base as b
 import qshot.sql.model as m
 
+from qshot.loggers import get_logname, register_logger
+_logger = register_logger(get_logname(__file__))
+LOG = _logger.debug
+CRITICAL = _logger.critical
+
 
 class UniqueNameError(BaseException):
 	pass
@@ -85,7 +90,18 @@ def create_user(firstname, lastname='', code='', commit=True, **kwargs):
 	#if U.find(U.email==email):
 	#	raise UniqueNameError("A user with email '%s' already exists" % email)
 
-	entity = m.User(firstname=firstname, lastname=lastname, name=name, code=code, **kwargs)
+	shortname = firstname.lower()
+	if U.find(U.shortname==shortname):
+		shortname += '.'+lastname[0].lower()
+		if U.find(U.shortname==shortname):
+			shortname = '%s_%s' % (firstname, lastname)
+
+	entity = m.User(firstname = firstname,
+	                lastname = lastname,
+	                name = name,
+	                code = code,
+	                shortname = shortname,
+	                **kwargs)
 	return entity
 
 @_auto_session
@@ -127,7 +143,7 @@ def create_task(entity, step, status='wtg', assignees=None, project=None, **kwar
 
 ##	for cls in m.TASKABLE_ENTITIES:
 ##		if isinstance(entity, cls):
-##			#print (m.Task, cls.__tablename__.lower(), entity)
+##			#prinxt (m.Task, cls.__tablename__.lower(), entity)
 ##			getattr(m.Task, cls.__tablename__.lower()) = entity
 ##			break
 ##	else:
@@ -135,6 +151,19 @@ def create_task(entity, step, status='wtg', assignees=None, project=None, **kwar
 
 	return task
 
+"""
+		if self.config_page['page_type']=='Task':
+			linked_entity = m.Task.find_one(m.Task.id==self.linked_entity['id'])
+			note.tasks.append(linked_entity)
+
+		elif self.config_page['page_type']=='Asset':
+			linked_entity = m.Asset.find_one(m.Asset.id==self.linked_entity['id'])
+			note.assets.append(linked_entity)
+
+		elif self.config_page['page_type']=='Shot':
+			linked_entity = m.Shot.find_one(m.Shot.id==self.linked_entity['id'])
+		#note.status = 'unread'
+"""
 def create_note(
         subject        = '',
         content        = '',
@@ -145,69 +174,157 @@ def create_note(
         type           = '',
         #linked_entity_type = '',
         #link_code      = '',
-        #step           = '',
+        step            = '',
+        #linked_entity  = None,
+
         project        = None,
         assets         = None,
         shots          = None,
-        tasks          = None):
+        tasks          = None,
+
+        auto_create_tasks=False,
+        magic = True,
+        commit = True):
+	CRITICAL('create NOTE')
+	if assets and shots:
+		raise Exception('cannot link to assets and shots at the same time')
+
+	#if linked_entity and any([project, assets, shots, tasks]):
+	#	raise ValueError('cannot pass both linked_entity and [project, assets, shots, tasks]')
+
+	# todo: if step AND tasks: check match
 	args = locals().copy()
 
-	note = m.Note()
+	if not subject and not content:
+		raise ValueError('Subject and content fields are empty')
+
+	import qshot.lib.helpers as h
+	code = subject and h.str_safe(subject) or h.str_safe(body)
+	code = code[:255]
+	LOG("set code: '%s'"%code)
+
+	NOTE = m.Note(code=code)
+
 	links = []
-	assets = shit_for_brains(assets)
-	shots = shit_for_brains(shots)
-	tasks = shit_for_brains(tasks)
+	# get database records for passed entities (may be list of ints or dicts)
+	assets = resolve_entity('Asset', assets)
+	shots = resolve_entity('Shot', shots)
+	tasks = resolve_entity('Task', tasks)
+	projects = resolve_entity('Project', project)
+	project = projects or None
 
-	task_entity_type = ''
+	if not assets and not shots:
+		if len(tasks)==1:
+			linked = tasks[0].get_linked()
+			if linked and linked.__tablename__=='Shot':
+				shots = [linked]
+			elif linked and linked.__tablename__=='Asset':
+				assets = [linked]
+			else:
+				raise ValueError('Unable to resolve linked entity')
 
-	if tasks:
-		note.link_tasks_to_note(tasks)
-
-	if not assets and not shots and not tasks:
-		raise Exception('not assets and not shots and not tasks')
-	elif assets and shots:
-		raise Exception('assets and shots')
-	elif assets:
-		linked = note.assets = assets
-		note.linked_entity_type = 'Asset'
-	elif shots:
-		linked = note.shots = shots
-		note.linked_entity_type = 'Shot'
+	if assets:
+		linked = NOTE.assets = assets
+		NOTE.linked_entity_type = 'Asset'
 	else:
-		if len(tasks)!=1:
-			raise Exception('Only supporting one task for now')
-		if tasks[0].link_type=='Asset':
-			linked = note.assets = [tasks[0].asset]
-			note.linked_entity_type = 'Asset'
-		elif tasks[0].link_type=='Shot':
-			linked = note.shots = [tasks[0].shot]
-			note.linked_entity_type = 'Shot'
-		else:
-			raise Exception('task or shot, man')
+		linked = NOTE.shots = shots
+		NOTE.linked_entity_type = 'Shot'
 
-	if not project:
-		projects = list(set([l.project for l in linked]))
-		if len(projects)==1:
-			note.project = projects[0]
+# SET PROJECT
+	if not project and magic:
+		if len(linked) != 1:
+			raise ValueError(('Can only auto set project when Note is linked '
+			                  'to a single entity'))
+		project = linked[0].project
+	elif project != [0].project:
+		raise Exception('project mismatch')
+	NOTE.project = project
 
+
+	# if tasks arent passed BUT step is, auto link to corresponding task
+	# lots of issues here once we start suipporting multople tasks per step
+	if not tasks and step:
+		NOTE.set_task_step(step, auto_create_tasks)
+	elif tasks:
+		NOTE.link_tasks_to_note(tasks)
+
+##		if assets:
+##			if len(assets)>1:
+##				raise NotImplementedError('more than one asset')
+##			tasks = m.Task.find(m.Task.asset
+
+##	if tasks:
+##		NOTE.link_tasks_to_note(tasks)
+##
+####	if not assets and not shots and not tasks and not step:
+####		raise Exception('not assets and not shots and not tasks and not step')
+####	elif assets and shots:
+####		raise Exception('assets and shots')
+##
+##	if assets:
+##		linked = NOTE.assets = assets
+##		NOTE.linked_entity_type = 'Asset'
+##	elif shots:
+##		linked = NOTE.shots = shots
+##		NOTE.linked_entity_type = 'Shot'
+##	elif tasks:
+##		NOTE.link_tasks_to_note(tasks)
+##
+##		if len(tasks)!=1:
+##			raise Exception('Only supporting one task for now')
+##		if tasks[0].link_type=='Asset':
+##			linked = NOTE.assets = [tasks[0].asset]
+##			NOTE.linked_entity_type = 'Asset'
+##		elif tasks[0].link_type=='Shot':
+##			linked = NOTE.shots = [tasks[0].shot]
+##			NOTE.linked_entity_type = 'Shot'
+##		else:
+##			raise Exception('task or shot, man')
+##
+##	if not project:
+##		projects = list(set([l.project for l in linked]))
+##		if len(projects)==1:
+##			NOTE.project = projects[0]
+##
 	if isinstance(author, m.User):
-		args['author'] = author.shortname # temphack
-
+		NOTE.author = author.shortname # temphack
+##
 	for k,v in args.items():
 		if v:
-			if getattr(note, k) is not None:
+			if not hasattr(NOTE, k):
 				continue
-			setattr(note, k, v)
+			if getattr(NOTE, k) is not None:
+				continue
+			setattr(NOTE, k, v)
 
-	return note
+	if commit:
+		NOTE.commit()
+
+	return NOTE
 
 
-def shit_for_brains(things):
+def resolve_entity(entity_type, things):
 	if things is None:
 		return []
-	if isinstance(things, m.Base):
-		return [things]
-	if isinstance(things, (list, tuple)):
-		assert all([isinstance(x, m.Base) for x in things])
-		return things
-	raise TypeError(str(things))
+	if not isinstance(things, (list, tuple)):
+		things = [things]
+	resolved = []
+	table = m.TABLES[entity_type]
+
+	# todo: do one query to get everything, not for each thing
+	for thing in things:
+		if isinstance(things, m.Base):
+			resolved.append(thing)
+
+		elif isinstance(thing, (int, long)):
+			resolved.append(table.find_one(table.id==thing))
+
+		elif isinstance(thing, dict):
+			if thing['entity_type'] != entity_type:
+				raise ValueError("thing['entity_type'] != entity_type")
+			resolved.append(table.find_one(table.id==thing['id']))
+
+		else:
+			raise TypeError('thing')
+
+	return resolved

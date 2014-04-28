@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
-import os, time
+import os, time, sys
 import qshot
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import icons as qicons
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
@@ -10,6 +10,22 @@ import qshot.entities.project.find as project_find
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
+
+def audioPrompt(self):
+	text, ok = QtGui.QInputDialog.getText(self, 'Audio Offset', 'Enter number of frames:')
+	if ok:
+		self.config_global['playback']['audio_offset'] = int(text)
+
+
+def scan_versions(rows):
+	project = rows[0]['sourcedata']['project']['code']
+	shotnames = [row['sourcedata']['code'] for row in rows]
+
+	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command.py"
+	command = '"'+pyfile+'" %s anim,render,comp %s' % (project, ','.join(shotnames))
+	bat = Path().tempfile(suffix='.bat').write(command)
+	bat.startfile()
+
 
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
@@ -36,7 +52,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 		more_projects = []
 		for p in projects1:
 			if p['code'] in ('fjordland_alver', 'rulletrappen',
-			                 'idun_mindre_sukker',
+			                 'solan2',
 			                 'kongsberg', 'knutsen', 'solan2_animatic',
 			                 'knutsen_animatic'):
 				main_projects.append(p)
@@ -50,10 +66,10 @@ class ProjectButtonMenu(QtGui.QMenu):
 ##				main_projects.append(p)
 ##				projects2[i] = None
 
-		self.add_project_actions(self, [{u'status': u'Active',
-		                                u'code': u'All', u'id': -1,
-		                                u'project_type': u'test',
-		                                u'name': u'All'}])
+##		self.add_project_actions(self, [{u'status': u'Active',
+##		                                u'code': u'All', u'id': -1,
+##		                                u'project_type': u'test',
+##		                                u'name': u'All'}])
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
@@ -155,7 +171,9 @@ class ConfigMenu(QtGui.QMenu):
 	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
 	#export_csv = QtCore.pyqtSignal()
 	#set_shotpage_version = QtCore.pyqtSignal(str)
+	signal_show_database_queries = QtCore.pyqtSignal()
 	show_database_connections = QtCore.pyqtSignal()
+	show_about_qshot = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
@@ -199,6 +217,19 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Export Rulletrappen Shots',
 		           lambda: os.startfile(qshot.rootdir + '/projects/rulletrappen/export_quicktime.py'),
 		           icon=qicons.filetypes.mov)
+
+		def show_task_history(*x):
+			import qshot.gui.misc as misc
+			self.task_history_window = misc.show_task_history(standalone=False)
+		def show_omnidump(*x):
+			import qshot.schedule.merge_csv_gui
+			pyfile = qshot.schedule.merge_csv_gui.__file__.replace('.pyc','.py')
+			os.startfile(pyfile)
+
+		qth.makeAction(self, 'Show Task History', show_task_history)
+		qth.makeAction(self, 'Georgs Magiske Medisin', show_omnidump)
+
+
 		self.addSeparator()
 		apps = QtGui.QMenu(self)
 
@@ -252,6 +283,8 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		self.signal_restore_defaults.emit()
 
+	def resize_window(self, width, height):
+		self.owner.resize(width, height)
 
 	def add_debug_menu(self):
 		submenu = QtGui.QMenu(self)
@@ -262,10 +295,27 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Show Log Window',
 	                self.show_logwindow,
 	                qicons.ROOT + '/external/logview/atagar.com__section_devLog.png')
+		submenu.addSeparator()
+
+		qth.makeAction(submenu, 'Show Database Queries',
+		               lambda x: self.signal_show_database_queries.emit(),
+		               qicons.icons.database)
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: self.show_database_connections.emit(),
 	                qicons.icons.database)
+		submenu.addSeparator()
+
+		qth.makeAction(submenu, 'Resize 1280x1024',
+	                lambda x: self.resize_window(1280,1024))
+		qth.makeAction(submenu, 'Resize 1366x768',
+	                lambda x: self.resize_window(1366,768))
+		qth.makeAction(submenu, 'Resize 1680x1050',
+	                lambda x: self.resize_window(1680,1050))
+
+		qth.makeAction(submenu, 'About QShot',
+	                lambda x: self.show_about_qshot.emit(),
+	                qicons.film.clapper_blue)
 
 
 def setup_restart_button(pyfile):
@@ -279,7 +329,7 @@ def setup_restart_button(pyfile):
 		import os, sys, time
 		os.startfile(pyfile)
 		sys.exit()
-	button.clicked.connect(command)
+	button.clicked[bool].connect(command)
 	return button
 
 
@@ -304,7 +354,7 @@ def setup_fullscreen_button(self):
 			button.setStatusTip('Return from FullScreen')
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
 			self.FULLSCREEN = False
-	button.clicked.connect(command)
+	button.clicked[bool].connect(command)
 	return button
 
 
@@ -323,6 +373,72 @@ def show_database_connections(parent):
 
 	parent.show_message('Database Connections', text)
 
+
+def show_database_queries(parent):
+	import qshot.sql.session as session
+
+	class DatabaseQueries(QtGui.QWidget):
+		def __init__(self, parent):
+			super(DatabaseQueries, self).__init__(parent)
+			layout = QtGui.QVBoxLayout(self)
+			self.textEdit = QtGui.QPlainTextEdit(self)
+			butt = QtGui.QPushButton('Clear')
+			butt.clicked.connect(self.clear)
+			layout.addWidget(self.textEdit)
+			layout.addWidget(butt)
+
+			session.QUERY_CALLBACK = self.query_callback
+
+		def query_callback(self, statement_str, statement, parameters, result):
+			print statement_str
+			currentText = self.textEdit.toPlainText()
+			self.textEdit.setPlainText(currentText+'\n\n'+statement_str)
+
+		def closeEvent(self, event):
+			super(DatabaseQueries, self).closeEvent(event)
+			session.QUERY_CALLBACK = None
+
+		def clear(self):
+			self.textEdit.setPlainText('')
+
+	db_widget = DatabaseQueries(None)
+	db_widget.show()
+	db_widget.raise_()
+	parent.DB_QUERIES_WIDGET = db_widget
+	return db_widget
+
+
+def show_about_qshot(parent):
+	import qshot.qt
+	import MySQLdb
+	import sqlalchemy
+	import qscripts_config
+
+	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
+	           '%s {pysideqt_version} (Qt {qt_version})\n'
+	           'Python {python_version}\n\n'
+	           '{qshot_path}\n'
+	           '{pyqt_path}\n'
+	           '{mysqldb_path}\n'
+	           '{sqlalchemy_path}\n\n'
+	           'Database Server: {mysql_host}\n'
+	           )\
+	        .format(qshot_version_string = qshot.__version_string__,
+	                qscripts_version = qshot.__qscripts_version__,
+	                pysideqt_version = qshot.qt.__version__[0],
+	                qt_version = qshot.qt.__version__[1],
+	                python_version = sys.version,
+	                qshot_path = os.path.dirname(str(qshot).split("'")[3]),
+	                pyqt_path = os.path.dirname(str(qshot.qt.PyQt_or_PySide).split("'")[3]),
+	                mysqldb_path = os.path.dirname(str(MySQLdb).split("'")[3]),
+	                sqlalchemy_path = os.path.dirname(str(sqlalchemy).split("'")[3]),
+	                mysql_host = qscripts_config.mysql_hostname)
+	if QtGui.PYSIDE:
+		message = message % 'PySide'
+	else:
+		message = message % 'PyQt'
+
+	parent.show_message('qShot 2.0', message)
 
 def show_stacktrace(parent, err):
 	_LOG('show_stacktrace')
@@ -369,7 +485,226 @@ def show_database_error(parent, err):
 
 
 
+def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
+	if standalone:
+		app = QtGui.QApplication([])
+	from qshot.qgrid.controller import Controller
 
+	columns = []
+	column_widths = {'attribute_name': 106,
+	                 'created_at': 113,
+	                 'description': 493,
+	                 'entity_name': 82,
+	                 'entity_type': 67,
+	                 'event_type': 71,
+	                 'id': 50,
+	                 'new_value': 100,
+	                 'old_value': 70,
+	                 'projectname': 56,
+	                 'user': 50}
+	for code, typ, hid in [
+	    ('id', 'int', True),
+	    ('user', 'str', False),
+	    ('created_at', 'str', False),
+	    ('event_type', 'str', True),
+	    ('entity_type', 'str', True),
+	    ('entity_name', 'str', True),
+	    ('attribute_name', 'str', False),
+	    ('old_value', 'str', True),
+	    ('new_value', 'str', True),
+	    ('projectname', 'str', True),
+	    ('description', 'str', False)
+	    ]:
+		columns.append({
+		    'code': code,
+		    'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
+		    'name': ' '.join([x.capitalize() for x in code.split('_')]),
+		    'datatype': typ,
+		    'hidden': hid,
+		    'width': column_widths.get(code, 50)
+		})
+
+	import qshot.sql.helpers as sqh
+	data = sqh.execute("SELECT * FROM eventlog WHERE entity_type='%s' AND entity_id=%s ORDER BY ID desc"
+	                   % (entity_type, entity_id))
+
+	grid = Controller(None,
+		              lazy = False,
+		              name = 'qshot_eventlog',
+		              app_id = ['qshot', 'eventlog'],
+		              columnConfig = columns,
+		              data = data)
+	grid.VIEW.resize(900, 400)
+	grid.VIEW.show()
+
+	if standalone:
+		app.exec_()
+
+
+import qshot.sql.helpers as sqh
+from qshot.qgrid.controller import Controller
+import qshot.lib.helpers
+
+class TaskHistory(QtGui.QMainWindow):
+	def __init__(self, parent=None):
+		super(TaskHistory, self).__init__(parent)
+
+		widget = QtGui.QWidget(self)
+		lay = QtGui.QHBoxLayout(widget)
+		self.setCentralWidget(widget)
+
+		previous_monday = qshot.lib.helpers.days_in_week(offset=-1)[0]
+
+		self.f_date = QtGui.QDateEdit(self)
+		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
+		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
+		self.f_date.setDate(QtCore.QDate(previous_monday))
+		self.f_date.setCalendarPopup(True)
+		self.f_date.dateChanged.connect(self.load)
+
+		self.f_text = QtGui.QLineEdit()
+		self.b_search = QtGui.QPushButton('Search')
+		self.b_search.clicked.connect(self.load)
+
+		toolbar = self.addToolBar('bababa')
+		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
+		toolbar.addWidget(self.f_date)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(QtGui.QLabel(' Search Description: '))
+		toolbar.addWidget(self.f_text)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.b_search)
+
+		self._add_grid()
+		lay.addWidget(self.grid.gridView)
+
+	def _add_grid(self):
+			columns = []
+			column_widths = {'attribute_name': 47,
+				             'created_at': 116,
+				             'time_ago': 75,
+				             'description': 493,
+				             'entity_name': 190,
+				             'entity_type': 67,
+				             'event_type': 71,
+				             'id': 50,
+				             'new_value': 100,
+				             'old_value': 70,
+				             'projectname': 56,
+				             'user': 67}
+
+			for code, typ, hid in [
+				('id', 'int', True),
+				('code', 'str', True),
+				('user', 'str', False),
+				('created_at', 'str', False),
+				('time_ago', 'str', False),
+				('event_type', 'str', True),
+				('entity_type', 'str', True),
+				('entity_name', 'str', False),
+				('attribute_name', 'str', False),
+				('old_value', 'str', True),
+				('new_value', 'str', True),
+				('projectname', 'str', True),
+				('description', 'str', False)
+				]:
+				columns.append({
+					'code': code,
+					'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
+					'name': ' '.join([x.capitalize() for x in code.split('_')]),
+					'datatype': typ,
+					'hidden': hid,
+					'width': column_widths.get(code, 50)
+				})
+
+			self.grid = Controller(None,
+			                  lazy = False,
+			                  name = 'qshot_eventlog',
+			                  app_id = ['qshot', 'eventlog'],
+			                  columnConfig = columns)
+			#data = data)
+			self.load()
+
+	def load(self, *x):
+		self.setCursor(Qt.BusyCursor)
+		date = self.f_date.date().toPyDate()
+		text = self.f_text.text().replace('*','%')
+		if text:
+			text = "AND description LIKE '%"+text+"%'"
+		query = """
+		    SELECT * FROM eventlog WHERE entity_type = 'Task'
+		    AND attribute_name IN ('due_date','start_date', 'status','users')
+		    AND created_at > '%s' %s
+		    ORDER BY id DESC
+		    """ % (date, text)
+		#AND USER NOT IN ('jo','joju') %s
+
+		import qshot.lib.helpers as h
+		data = sqh.execute(query)
+		import datetime as dt
+		for i, d in enumerate(data):
+			d['time_ago'] = h.time_ago(d['created_at'])
+			d['code'] = '%05d %s' % (i, d['created_at'])
+		self.grid.updateView(data)
+		self.setCursor(Qt.ArrowCursor)
+
+		#datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+			self.load()
+		super(TaskHistory, self).keyPressEvent(event)
+
+
+def show_task_history(standalone=False):
+	if standalone:
+		app = QtGui.QApplication([])
+		app.dark = True
+
+	gui = TaskHistory(None)
+
+	if standalone:
+		import qshot.qt.darkscheme
+		qshot.qt.darkscheme.applyScheme(gui)
+
+	gui.resize(1200, 900)
+	gui.show()
+
+	if standalone:
+		app.exec_()
+	else:
+		return gui
+
+
+class HelpPage(QtGui.QWidget):
+	def __init__(self, parent):
+		super(HelpPage, self).__init__(parent)
+		self.config_page = {'auto_load': True} # hacky schmacky
+		self.page_type = 'Help'
+
+		from qshot.qt import QtWebKit
+
+		#super(WEBTEST,self).__init__(parent)
+		#self.widget = self
+		#self.setUrl(QtCore.QUrl('http://www.mrdoob.com/#/137/voxels_liquid'))
+		layout = QtGui.QVBoxLayout(self)
+		#self.widget.setLayout(layout)
+		self.webview = QtWebKit.QWebView(self)
+		self.webview.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True);
+		layout.addWidget(self.webview)
+		self.load()
+
+	def load(self, *x, **xx):
+		import qshot
+		url = qshot.rootdir_qshot_releases + '/doc/index.html'
+		self.webview.setUrl(QtCore.QUrl('file:///'+url))
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	help = HelpPage(None)
+##	help.show()
+##	app.exec_()
 
 ##def show_updates(parent=None, shitbanana=False):
 ##	from qshot.qgrid._dependencies.window2 import Dialog
@@ -439,8 +774,8 @@ def show_database_error(parent, err):
 ##		self.label.setText("qShot has been updated to " + qshot.__version_string__)
 ##		self.whatsNewButton.setText("What\'s New")
 ##
-##		self.closeButton.clicked.connect(lambda x: self.hide())
-##		self.whatsNewButton.clicked.connect(lambda x: show_updates())
+##		self.closeButton.clicked[bool].connect(lambda x: self.hide())
+##		self.whatsNewButton.clicked[bool].connect(lambda x: show_updates())
 
 
 # doesnt work; gui freeze while running
@@ -461,8 +796,12 @@ def show_database_error(parent, err):
 ##				result = int(query[0].WorkingSet) / 1024.0 / 1024.0
 ##				result = str(round(result, 2))
 ##				self.refresh.emit(result)
-##				print 'wmi:', round(time.time()-tm, 4)
+##				prinxt 'wmi:', round(time.time()-tm, 4)
 ##				time.sleep(1)
 ##			except Exception as err:
-##				print err
+##				prinxt err
 ##				return
+
+
+if __name__=='__main__':
+	show_task_history(True)

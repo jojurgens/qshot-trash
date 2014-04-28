@@ -81,7 +81,7 @@ Task
 
 
 
-	#print s.code, s.comments_cleanup
+	#prinxt s.code, s.comments_cleanup
 ##import os, sys, time
 ### ------------------------------------------------------------------------------
 ##dirname = os.path.dirname
@@ -120,7 +120,7 @@ Task
 ##for seq in seqnames:
 ##	#if int(seq[1:4])<64:
 ##	#	continue
-##	print '\nSYNCING SEQUENCE',seq
+##	prinxt '\nSYNCING SEQUENCE',seq
 ##	sg_tasks = qb.Task.find(
 ##		filters=[['project.Project.name', 'is', 'pelle2'],
 ##		         ['entity.Shot.code', 'starts_with', seq]],
@@ -161,7 +161,7 @@ Task
 ##					user = get_user(artist)
 ##
 ##					if not user:
-##						print 'MISSING USER: %s %s - %s' % (shot.code, step, artist)
+##						prinxt 'MISSING USER: %s %s - %s' % (shot.code, step, artist)
 ##						sg_task.task_assignees = []
 ##					else:
 ##						sg_task.task_assignees = [user]
@@ -180,8 +180,8 @@ Task
 ##	pending = sg_tasks.__pending__.copy() # debug
 ##	if not sg_tasks.__pending__:
 ##		#import pprint
-##		#print pprint.pformat(updates)
-##		print seq, 'no changes'
+##		#prinxt pprint.pformat(updates)
+##		prinxt seq, 'no changes'
 ##	else:
 ##		1
 ##	sg_tasks.commit()

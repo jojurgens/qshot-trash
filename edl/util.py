@@ -129,13 +129,13 @@ def diff(first, second):
 def diff_report(diff, name_first, name_second):
 	if diff['diff_first']:
 		print len(diff['diff_second']),'edits found in %s and not in %s:' % (name_first, name_second)
-		#print '\n'.join([str(ed) for ed in diff['diff_first']])+'\n'
+		#prinxt '\n'.join([str(ed) for ed in diff['diff_first']])+'\n'
 	else:
 		print 'No mismatches found in '+name_first
 
 	if diff['diff_second']:
 		print len(diff['diff_second']),'edits found in %s and not in %s:' % (name_second, name_first)
-		#print '\n'.join([str(ed) for ed in diff['diff_second']])+'\n'
+		#prinxt '\n'.join([str(ed) for ed in diff['diff_second']])+'\n'
 	else:
 		print 'No mismatches found in %s.\n' % name_second
 

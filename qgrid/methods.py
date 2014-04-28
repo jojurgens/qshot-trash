@@ -1,9 +1,9 @@
 '''A collection of methods that *should* work with any view and model,
-inclusing views hat aren\t based on qgrid'''
+including views hat aren't based on qgrid'''
 from qshot.qt import QtGui, QtCore, Qt
 
 # VIEW
-def selectRows(self, indexes, blockSignals=True, qgrid=False):
+def selectRows(self, indexes, blockSignals=True):#, qgrid=False):
 	if not indexes:
 		return
 	selectionModel = self.selectionModel()
@@ -30,5 +30,5 @@ def selectRows(self, indexes, blockSignals=True, qgrid=False):
 	if blockSignals:
 		selectionModel.blockSignals(False)
 
-	if qgrid:
-		self.selectionChanged2.emit(self.getSelected()) # rows may be different
+##	if qgrid and not blockSignals:
+##		self.signal_selectio.emit(self.getSelected()) # rows may be different

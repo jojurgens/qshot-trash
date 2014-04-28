@@ -124,7 +124,7 @@ class HarvestSync(object):
 ##						else:
 ##							db_entity.project_id = int(e['code'])
 ##					except Exception as err:
-##						print err
+##						prinxt err
 
 			if e['active']:
 				db_entity.status = 'Active'
@@ -136,7 +136,7 @@ class HarvestSync(object):
 					db_entity.year = e['hint_latest_record_at'][:4]
 				print db_entity.year
 	##			elif db_entity.status=='Active':
-	##				print 'DONE', db_entity
+	##				prinxt 'DONE', db_entity
 	##				db_entity.status = 'Done'
 
 

@@ -4,6 +4,94 @@ import qshot.qt.icons as qicons
 import qshot.gui.datatypes.project as dt_project
 import qshot.config_tasks as config_tasks
 
+
+# SAME AS IN TASK SCRATCH:
+import qshot.lib.timedate as timedate
+import datetime as dt
+
+def pretty_date(date, date_format='%B %d'):
+	if not date:
+		return '', None
+	# TASK DATETIME SCHEMA
+	try:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.date.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.date.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+	except:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.datetime.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.datetime.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+
+	return date_display, icon
+
+
+def task_tooltip(task):
+	if not task:
+		return ''
+	data = task.copy()
+	if data['start_date']:
+		datestr, icon = pretty_date(data['start_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		data['start_date_pretty'] = datestr
+	else:
+		data['start_date_pretty'] = ''
+
+	if data['due_date']:
+		datestr, icon = pretty_date(data['due_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		#icon = '<img src="file:///%s" alt="">' % icon
+		data['due_date_pretty'] = datestr
+
+	else:
+		data['due_date_pretty'] = ''
+
+	data['duration_str'] = data['duration_str'] or ''
+
+
+	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
+	data.update({
+	    'title_width': 100,
+	    'td': '<td>',
+	    'tdr': '<td align=right>',
+	    '/td': '</td>',
+	    'tr': '<tr>',
+	    '/tr': '</tr>',
+	    'f': '<strong>',
+	    '/f': '</strong>',
+	    'icon_url_status': '',
+	})
+#	            {tr}{tdr}{f}Project: </strong>{/f}{/td}{td} {projectname}{/td}{/tr}
+
+	html = u'''
+	    <table border="0">
+	        <tr>
+	          <!-- TITLE -->
+	          <td valign ="top" colspan=2>
+	              <!-- <img src="[ icon_url_status " width="14" height="14" />
+	              {status}-->
+	              <strong><font size="+1">{code}</strong></font>
+	          </td>
+	        </tr>
+	            {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}
+	            {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
+	            {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
+	            {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
+	            {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	    </table>
+	'''.format(**data)
+	return html
+
+
 ##class ProjectTypeIcons(qicons._Icons):
 ##	__shared_state__ = {}
 ##	_icon_path = PROJECT_ICONS + '/project_type'
@@ -38,6 +126,23 @@ HTML = {
     <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
     TASK_ROWS
 </table>
+''',
+
+    'Assetfile':  u'''
+<table border="0" width=200>
+  <tr>
+    <!-- TITLE -->
+	<td valign ="top" colspan=2>
+      <strong><font size="+1">{code}</strong></font>
+	</tr>
+    <tr><td><b> {c}Type:{/c} </b></td> <td>{type}</td></tr>
+    <tr><td><b> {c}Status:{/c} </b></td> <td>{status}</td></tr>
+    <tr><td><b> {c}Link:{/c} </b></td> <td>{asset}</td></tr>
+    <tr><td><b> {c}Modified:{/c} </b></td> <td>{file_modified}</td></tr>
+    <tr><td><b> {c}Size:{/c} </b></td> <td>{file_size}</td></tr>
+    <tr><td colspan=2>{path}</td></tr>
+</table>
+{path}
 ''',
 
     'Asset':  u'''
@@ -78,7 +183,7 @@ HTML = {
 </table>
 ''',
 
-    'Task':  u'''
+   'Task':  u'''
 <table border="0">
   <tr>
 	<td height="252" valign ="top">
@@ -229,7 +334,7 @@ HTML = {
 
 def paint_info_fucker(self, img, index, doc):
 	item = index.internalPointer()
-	data = item.rowSourceData().copy()
+	data = item.sourceData().copy()
 	data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
 	data['tdWidth'] = data['imageWidth'] + 1
 	data['box_width'] = 290

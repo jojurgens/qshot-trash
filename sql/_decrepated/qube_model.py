@@ -250,7 +250,7 @@ class Job(DeclarativeBase):
 ##	for shotname, jobs in jobs_sorted.items():
 ##		info = ''
 ##		latest_job = ''
-##		print
+##		prinxt
 ##		jobs = sorted(jobs, key=lambda x: x['id'])
 ##		jobs.reverse()
 ##		for i, j in enumerate(jobs):
@@ -274,5 +274,5 @@ if __name__=='__main__':
 	jobs = pelle_render_info('q049.0')
 	1
 	#jobs_all = [j.extract() for j in Job.query().filter().all()]
-	#print shot, j['id'], j['rendertype'], j['status']
-	#print time.time()-tm
+	#prinxt shot, j['id'], j['rendertype'], j['status']
+	#prinxt time.time()-tm

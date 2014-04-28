@@ -157,7 +157,7 @@ class Child(Base):
 ##		if data and 'id' not in data:
 ##			# Data may be incomplete if in the middle of a save:
 ##			# Gotta figure out this - it's completely fucked up
-##			print 'incomplete data', self, id(self)
+##			prinxt 'incomplete data', self, id(self)
 ##			time.sleep(1)
 ##
 ##			for key in self.__table__._columns.keys():

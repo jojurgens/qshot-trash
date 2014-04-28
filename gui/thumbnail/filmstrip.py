@@ -29,9 +29,23 @@ V = m.Version
 
 
 
-def Version__create_thumbnail_and_filmstrip(version):
+def Version__create_thumbnail_and_filmstrip(version, refresh=False):
 	v = version
 	del(version)
+
+	if v.thumbnail:
+		thumb_created = v.thumbnail['created_at']
+		if isinstance(thumb_created, datetime.datetime):
+			thumb_created = str(thumb_created).split('.')[0]
+
+		try:
+			thumb_created = datetime.datetime.strptime(thumb_created, '%Y-%m-%d %H:%M:%S')
+			if thumb_created > v.newest and not refresh:
+				print 'Thumbnail up to date', version
+				return
+		except:
+			pass
+
 	tmm = time.time()
 	ext = Path(v.pathXX()).ext[1:]
 	path = Path(v.path_root, v.path_base)
@@ -73,7 +87,7 @@ def Version__create_thumbnail_and_filmstrip(version):
 		# dont make filmstrip; not enough frames
 		frames = []
 
-	#print v, v.length, len(frames)#, '-', v.length / 15, v.length / 15
+	#prinxt v, v.length, len(frames)#, '-', v.length / 15, v.length / 15
 
 	entry = {
         'source': path,
@@ -97,14 +111,14 @@ def Version__create_thumbnail_and_filmstrip(version):
         'created_at': datetime.datetime.now()
     }
 
-	if v._thumbnail is None:
+	if v._thumbnail is None or refresh:
 		# MAKE FILMSTRIP
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
 				pth = entry
 				cmd = ('%s/montage -geometry %ix%i>+4+300 -tile x1 -quality 80  %s  %s' \
 			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
-				#print cmd
+				#prinxt cmd
 				try:
 					os.system(cmd)
 				except Exception as err:
@@ -147,22 +161,23 @@ def Version__create_thumbnail_and_filmstrip(version):
 ##		v
 	tm = time.time()
 	m.Version.commit()
-##		print 'Converted %i of %i in %s seconds (%s - %s)' \
+##		prinxt 'Converted %i of %i in %s seconds (%s - %s)' \
 ##	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
-		#print 'COMMIT:', round(time.time()-tm, 4)
+		#prinxt 'COMMIT:', round(time.time()-tm, 4)
 
 		#RESULT.append(entry)
 	return entry
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False):
-	if refresh:
-		versions = m.Version.find(V.projectname==projectname)
-		for v in versions:
-			v._thumbnail = None
-	else:
-		versions = m.Version.find(V.projectname==projectname,V._thumbnail==None)
+def do_filmstrip_lalala(projectname, refresh=False, versions=None):
+	if not versions:
+		if refresh:
+			versions = m.Version.find(V.projectname==projectname)
+			for v in versions:
+				v._thumbnail = None # nnooo not here
+		else:
+			versions = m.Version.find(V.projectname==projectname,V._thumbnail==None)
 
 	RESULT = []
 	TM = time.time()
@@ -175,23 +190,18 @@ def do_filmstrip_lalala(projectname, refresh=False):
 ##		if v.code=='q027.0_s018.0_render':
 ##			continue # wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 
-		#try:
-		RESULT.append(Version__create_thumbnail_and_filmstrip(v))
-		#except Exception as err:
-		#	print 'ERROR: %s - %s' % (err.__class__.__name__, err)
-
-
+		Version__create_thumbnail_and_filmstrip(v, refresh=refresh)
 
 	TM = time.time()-TM
 	#import pprint
-	#print pprint.pformat(RESULT)
-	print 'TOTAL TIME:', TM
+	#prinxt pprint.pformat(RESULT)
+	print 'Thumbnails total time:', TM
 
-
+do_filmstrip_lalala('rulletrappen')
 ##	tm = time.time()
 ##	sqh.execute('UPDATE Version SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.id), scoped_session=True)
 ##	sqh.execute('UPDATE Shot SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.shot.id), scoped_session=True)
-##	print 'COMMIT:', round(time.time()-tm, 4)
+##	prinxt 'COMMIT:', round(time.time()-tm, 4)
 
 
 ####

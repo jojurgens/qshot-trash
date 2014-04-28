@@ -11,8 +11,10 @@ class TaskFilters(QtGui.QWidget):
 	__signal = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
 
 	taskfilters_changed = QtCore.pyqtSignal()
+	signal_something_changed = QtCore.pyqtSignal(str, object)
 
-	def __init__(self, parent, entity_type, steps, projectname='', lazy=False):
+	def __init__(self, parent, entity_type, steps, projectname='',
+	             useBoringCombo=False, lazy=False):
 		super(TaskFilters, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
@@ -20,6 +22,7 @@ class TaskFilters(QtGui.QWidget):
 		self.projectname = projectname
 		self.entity_type = entity_type
 		self.steps = steps or self.get_steps()
+		self.useBoringCombo = useBoringCombo
 		self.rows = {}
 
 		self.layout = QtGui.QVBoxLayout(self)
@@ -52,7 +55,8 @@ class TaskFilters(QtGui.QWidget):
 			#if step in ('layout', 'block'):
 			#	continue # pelle hack
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
-			                    users=self.shit[step])
+			                    users=self.shit[step],
+			                    useBoringCombo=self.useBoringCombo)
 			self.layout.addWidget(row)
 			self.rows[step] = row
 
@@ -79,7 +83,7 @@ class TaskFilters(QtGui.QWidget):
 ##		self.advancedSearch.setFlat(True)
 ##		self.advancedSearch.setCheckable(True)
 ##
-##		self.advancedSearch.clicked.connect(lambda: FistFuckPanel(self))
+##		self.advancedSearch.clicked[bool].connect(lambda: FistFuckPanel(self))
 ##		#kuk.addWidget(self.advancedSearchCB)
 ##		kuk.addWidget(self.advancedSearch)
 		kuk.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
@@ -167,14 +171,17 @@ class TaskFilters(QtGui.QWidget):
 
 class TaskFilterRow(QtGui.QWidget):
 	task_filters_changed = QtCore.pyqtSignal()
+	signal_something_changed = QtCore.pyqtSignal(str, object)
 
-	def __init__(self, parent, entity_type, step, projectname, users, lazy=False):
+
+	def __init__(self, parent, entity_type, step, projectname, users, useBoringCombo=False, lazy=False):
 		super(TaskFilterRow, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.entity_type = entity_type
 		self.step = step
 		self.projectname = projectname
 		self.users = users
+		self.useBoringCombo = useBoringCombo
 		#self.artists = self
 		#self.statuses = statuses
 
@@ -199,8 +206,11 @@ class TaskFilterRow(QtGui.QWidget):
 		self.status_combo = self._add_status_combo(step)
 		self.layout.addWidget(self.status_combo)
 
-		self.status_combo.finishedEditing.connect(
-		    lambda *x: self.task_filters_changed.emit())
+		if self.useBoringCombo:
+			self.status_combo.currentIndexChanged.connect(self._on_something_selected)
+		else:
+			self.status_combo.finishedEditing.connect(
+			    lambda *x: self.task_filters_changed.emit())
 
 		enabled = len(self.users)>0
 		self.setEnabled(enabled)
@@ -210,14 +220,19 @@ class TaskFilterRow(QtGui.QWidget):
 		statuses = qshot.config_tasks.get_statuses('Shot',
 		                                           self.projectname, step)
 
-		combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, statuses)
+		if self.useBoringCombo:
+			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
+			combo.signal_combo_changed.connect(
+			    lambda thing: self._on_something_selected('status', thing))
+		else:
+			combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, statuses)
+			combo.finishedEditing.connect(
+				        lambda *x: self.task_filters_changed.emit())
 		#    self, 'Shot', self.projectname, step)
 		combo.setMinimumWidth(40)
 		combo.view().setMinimumWidth(140)
 		combo.view().setMinimumHeight(len(statuses)*16)
 		#combo.setFocusPolicy(Qt.NoFocus)
-		combo.finishedEditing.connect(
-				    lambda *x: self.task_filters_changed.emit())
 		combo.setEnabled(len(self.users)>0)
 		return combo
 
@@ -230,9 +245,14 @@ class TaskFilterRow(QtGui.QWidget):
 		combo.setMinimumWidth(70)
 		combo.setMaxVisibleItems(40)
 
-		combo.changed.connect(
+		combo.signal_combo_changed.connect(
 		    lambda *x: self.task_filters_changed.emit())
+		combo.signal_combo_changed.connect(
+		    lambda thing: self._on_something_selected('artist', thing))
 		return combo
+
+	def _on_something_selected(self, what, thing):
+		print "SELECTED", thing
 
 
 
@@ -256,8 +276,7 @@ def FISTFUCKING(parent):
 
 
 if __name__ == '__main__':
-
 	from qshot.qgrid._dependencies.window2 import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,
-	       projectname='pelle2', dark=True)
+	       projectname='pelle2', dark=True, useBoringCombo=True)
 	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()

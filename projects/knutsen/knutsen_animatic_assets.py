@@ -18,7 +18,7 @@ ROOT = 'N:/solan2_animatic/asset/char'
 ##		path_root = ROOT,
 ##		path_ref = path.replace('\\','/'))
 ##	Asset.session.add(ass)
-##	print ass
+##	prinxt ass
 ##Asset.commit()
 
 ##for type, name, path in ASSETS:
@@ -30,7 +30,7 @@ ROOT = 'N:/solan2_animatic/asset/char'
 ##		path_root = ROOT,
 ##		path_ref = path.replace('\\','/'))
 ##	Asset.session.add(ass)
-##	print ass
+##	prinxt ass
 ##
 ##Asset.commit()
 from qshot.qt import QtGui

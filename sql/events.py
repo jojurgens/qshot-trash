@@ -34,6 +34,9 @@ DELETE FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
 DELETE FROM eventlog WHERE description LIKE "%on Media%";
 """
 
+# SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
+
+
 import os
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
@@ -76,7 +79,7 @@ class EventLog(DeclarativeBase):
 			cls._SESSION._shotgun_sync = False
 
 		#if config.PRINT_SESSION_ID:
-		#	print 'get', str(cls._SESSION).split(' ')[-1][:-1]
+		#	prinxt 'get', str(cls._SESSION).split(' ')[-1][:-1]
 		return cls._SESSION
 
 	_get_session=classmethod(_get_session)
@@ -209,11 +212,19 @@ def set(target, new_value, old_value, initiator):
 	if isinstance(new_value, str):
 		new_value = unicode(new_value, 'latin1')
 
-	if old_value == new_value:
+	if old_value == new_value: # todo: possile mismatches with datetime ma register a new event even if that is not the case
+		# dont generate event when value hasnt changed
+		# todo: set obj.changed
 		return new_value
 
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
-
+	try:
+		print event.description
+	except:
+		try:
+			print event.description.encode('utf8')
+		except:
+			pass
 	return new_value
 
 
@@ -418,7 +429,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 		if NO_EVENTS:
 			return child
 		parent = state.obj()
-		#print 'append %s.%s = %s' % (child, initiator.key, parent)
+		#prinxt 'append %s.%s = %s' % (child, initiator.key, parent)
 
 		key = initiator.key
 		back_populates = initiator.parent_token.back_populates
@@ -435,7 +446,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 						    "to %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
-		#print description
+		#prinxt description
 		args1 = dict(
 
 			created_at = dt.datetime.now(),
@@ -499,7 +510,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 
 	def remove(self, state, child, initiator):
 		parent = state.obj()
-		#print 'remove %s.%s = %s' % (child, initiator.key, parent)
+		#prinxt 'remove %s.%s = %s' % (child, initiator.key, parent)
 		return self.make_event('remove', state, child, None, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
@@ -558,7 +569,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		)
 
 		#EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
-##		print description[0] % description[1]
+##		prinxt description[0] % description[1]
 
 		args2 = args1.copy()
 		args2.update(dict(

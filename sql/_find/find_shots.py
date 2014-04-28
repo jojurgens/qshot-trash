@@ -9,10 +9,8 @@ __critical = register_logger(_LOGNAME).critical
 
 from sqlalchemy import or_, and_
 import qshot.config2 as CONFIG2
-import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-from qshot.sql.session import SESSION
 import qshot.sql._find.helpers as fh
 
 import pprint
@@ -26,17 +24,19 @@ find_sequences = find_seqs
 
 def find_tasks(conditions=None,
                dates=None,
+               text_search='',
                columns=None,
                group_by=None,
                order_by=None,
                exclude_omitted=True,
                joinedload=None):
-	if conditions and not dates: # TEMP HACK - DONT LOAD ALL
-		if len(conditions['conditions'])==2\
-		   and sorted([conditions['conditions'][0][0],conditions['conditions'][1][0]]):
-			conditions['conditions'].append(['status', 'is', ['ip','rev','apr','rej']])
+##	if conditions and not dates: # TEMP HACK - DONT LOAD ALL
+##		if len(conditions['conditions'])==2\
+##		   and sorted([conditions['conditions'][0][0],conditions['conditions'][1][0]]):
+##			conditions['conditions'].append(['status', 'is', ['ip','rev','apr','rej']])
 
 	queryset = QuerySet('Task', conditions,
+	                    text_search = text_search,
 	                    columns = columns,
 	                    group_by = group_by,
 	                    order_by = order_by,
@@ -102,7 +102,7 @@ def find_tasks(conditions=None,
 
 
 ##	sqh.print_query(q)
-##	print '\n\n'
+##	prinxt '\n\n'
 ##
 ##	rows = q.all()
 ##	if not fields:
@@ -150,7 +150,7 @@ def find_tasks(conditions=None,
 ##	#__debug('1: %s, %s' % (projectname, seqname))
 ##	tm = time.time()
 ##	if CONFIG2.print_calls['sql.find.find_shots']:
-##		print 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
+##		prinxt 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
 ##
 ##	if db_filters is not None and not isinstance(db_filters, dict):
 ##		raise TypeError('db_filters')
@@ -187,7 +187,7 @@ def find_tasks(conditions=None,
 ##	query = query.order_by(m.Shot.code)
 ##
 ##	if print_query:
-##		print '-'*80
+##		prinxt '-'*80
 ##		sqh.print_query(query)
 ##
 ##	if return_query:
@@ -199,7 +199,7 @@ def find_tasks(conditions=None,
 ##	           % (len(db_entities), round(time.time()-tm, 3)))
 ##	__debug(message)
 #import pprint
-#print pprint.pformat
+#prinxt pprint.pformat
 
 ##def find_shots(*args, **kwargs):
 ##	tm = time.time()
@@ -269,7 +269,7 @@ class QuerySet(object):
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 
 		tm = time.time()
-		#print 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
+		#prinxt 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
 
 		if CONFIG2.print_calls['sql.find.find_shots - args']:
 			print 'qshot.sql._find._FIND_SEQ_SHOT(**%s)' % pprint.pformat(locals())
@@ -301,7 +301,7 @@ class QuerySet(object):
 			"""SELECT id, projectname, TYPE, subtype, CODE, project_id, path_master, path_ref FROM Asset
 			WHERE path_root IS NULL AND projectname NOT IN ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
 			ORDER BY id, TYPE, subtype, CODE"""
-			ignore = ('assetlib', 'kutoppen', 'assetlib', 'pelle2_animatic1', 'solan',
+			ignore = ('assetlib_demo', 'kutoppen', 'pelle2_animatic1', 'solan',
 			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project')
 			self.query = self.query.filter(m.not_(m.Asset.projectname.in_(ignore)))
 
@@ -309,9 +309,6 @@ class QuerySet(object):
 			self.query = self.query.filter(m.Asset._thumbnail != None)
 		if kwargs.get('with_path'):
 			self.query = self.query.filter(m.Asset.path_root != None)
-
-##		if exclude_omitted:
-##			self.query = self.query.filter(self.entity_class.status!='omt')
 
 		if entity_type=='Shot':
 			self.shot_add_sequences(all_seqs, sequences) # SHOT ONLY
@@ -326,14 +323,11 @@ class QuerySet(object):
 ##				self.query = scratch._add_filters(self.entity_class, self.query, filters['filters'])
 
 		if text_search:
-			if entity_type=='Asset':
-				clauses, text = [], text_search.replace('*', '%')
-				if all([x.isdigit() for x in text]):
-					self.query = self.query.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
-				elif len(text) < 3:
-					self.query = self.query.filter(m.Asset.code.like('{0}%'.format(text)))
-				else:
-					self.query = self.query.filter(m.Asset.code.like('%{0}%'.format(text)))
+			import qshot.sql._find.fancy_find as scratch
+			print 'reload qshot.sql._find.fancy_find'
+			reload(scratch)
+			self.query = scratch.TEXT_SEARCH(self, entity_type, text_search)
+
 
 		if conditions not in (None, -666, {}):
 			self.query = _add_filters(self.entity_class, self.query, conditions)
@@ -343,9 +337,9 @@ class QuerySet(object):
 		if group_by:
 			self.query = self.query.group_by(group_by)
 
-		if print_query or 1:
+		if print_query:
 			print '-'*80
-			print __file__ + ' # e30e4j'
+			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
 		self.query
@@ -426,12 +420,11 @@ class QuerySet(object):
 ##				                       query=self.query, return_query=True)
 
 
-	def print_(self):
-		print '-'*80
-		sqh.print_query(self.query)
 
-		#	sqh.print_query(q)
-	#print '\n\n'
+	def print_(self, separator=''):
+		if separator:
+			print '-'*80
+		sqh.print_query(self.query)
 
 	def all(self):
 		#if not self._result:
@@ -528,9 +521,9 @@ def get_days_in_week(year=None, week=None, offset=0):
 	week = week or date.today().isocalendar()[1]
 	return get_week_days(year, week+offset)
 
-##print 'previous week',get_week(-1)
-##print 'this week', get_week()
-##print 'next week', get_week(1)
+##prinxt 'previous week',get_week(-1)
+##prinxt 'this week', get_week()
+##prinxt 'next week', get_week(1)
 
 
 def get_days_in_month(year=None, month=None, offset=None):
@@ -543,12 +536,12 @@ def get_days_in_month(year=None, month=None, offset=None):
 	days = calendar.monthrange(year,month+offset)
 	return date(year, month+offset, days[0]), date(year, month+offset, days[1])
 
-##print '-1', get_days_in_month(offset=-1)
-##print ' 0', get_days_in_month()
-##print ' 1', get_days_in_month(offset=1)
-##print ' 1', get_days_in_month(offset=2)
-##print ' 1', get_days_in_month(offset=3)
-##print ' 1', get_days_in_month(offset=4)
+##prinxt '-1', get_days_in_month(offset=-1)
+##prinxt ' 0', get_days_in_month()
+##prinxt ' 1', get_days_in_month(offset=1)
+##prinxt ' 1', get_days_in_month(offset=2)
+##prinxt ' 1', get_days_in_month(offset=3)
+##prinxt ' 1', get_days_in_month(offset=4)
 
 
 
@@ -634,7 +627,7 @@ where actors_movies.actor_id=$actor_id
 ##	task_query.all()
 ####	.filter(
 ####	    Notes.task_id.in_(['keyword1', ...])
-##	print task_query.time
+##	prinxt task_query.time
 
 """
 	query = QuerySet(**{

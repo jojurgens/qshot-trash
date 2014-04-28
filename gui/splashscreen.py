@@ -6,11 +6,12 @@ _LOGNAME = loggers.get_logname(__file__)
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
+print 'SPLASH', sys.executable
 SPLASH = None
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	class Splash(object):
 		def showMessage(self, message, *x, **xx):
-			pass#print message
+			pass#prinxt message
 		def hide(self):
 			pass
 	SPLASH = Splash()

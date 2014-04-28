@@ -20,7 +20,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 
 		self.button_create = QtGui.QPushButton(self)
 		self.button_create.setText(' Create ')
-		#self.button_create.clicked.connect(lambda: self.sig_project_toolbar_play.emit())
+		#self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
 
 		#self.button_create.setEnabled(False)
 		self.button_create.setMaximumSize(QtCore.QSize(61, 16777215))
@@ -43,7 +43,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 ##		          self.f_tasks, self.f_closed, self.f_active_projects):
 ##			self.mainLayout.addWidget(f)
 ##			#f.setEnabled(False)
-##			f.clicked.connect(lambda: self.sig_note_filters_changed.emit())
+##			f.clicked[bool].connect(lambda: self.sig_note_filters_changed.emit())
 ##
 ##		for f in (self.f_filter, self.f_author, self.f_recipient, self.f_tasks, self.f_active_projects):
 ##			f.setChecked(True)

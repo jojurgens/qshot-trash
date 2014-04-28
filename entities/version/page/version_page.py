@@ -19,8 +19,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_sidebar': True,
 	        'has_subtabs': True,
 	        'sidebar_width': 280,
-	        'thumbnailRatio': 1.77777,
-	        'config overrides hello': __file__,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
 	    }
 	}
 
@@ -29,6 +30,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
+
 
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')

@@ -1,306 +1,320 @@
-import os, time
+import time
 import qshot
+import qshot.qt.icons as qicons
 import qshot.sql.model as m
 import qshot.config_tasks as config_tasks
-
-import os
-MYTASKS_ONLY = True
+import qshot.api.project as api_project
 
 kPROJECTS = 'project'
 kUSERS = 'users'
-INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunny')['jj' in __file__]
 ROW_HEIGHT = 17
 
-PEKKA = False
-NEW_STYLE_BOXES = False
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+DEBUG = register_logger(_LOGNAME).debug
 
 
 def get_gui_values(self):
-	projects   = [x.text() for x in self.boxes[kPROJECTS].listWidget.selectedItems()]
+	DEBUG('')
+	users      = self.boxes[kUSERS].get_selected_text()
+	status     = self.boxes['status2'].get_selected_text()
+	status = [st.split('-')[-1] for st in status]
+	step_asset = [x.sourcedata['code']
+	              for x in self.boxes['step_asset'].get_selected()]
+	step_shot = [x.sourcedata['code']
+	              for x in self.boxes['step_shot'].get_selected()]
+	projects   = [x.sourcedata['code']
+	              for x in self.boxes['project2'].get_selected()]
+	my_tasks_only = self.show_what.show_my_tasks.isChecked()
+
 	if not projects:
-		import qshot.entities.task.page.task_sidebar as task_sidebar
-		projects = [x[0] for x in task_sidebar.PROJECTS]
-	users      = [x.text() for x in self.boxes[kUSERS].listWidget.selectedItems()]
-	status     = [x.text() for x in self.boxes['status'].listWidget.selectedItems()]
-	shot_steps = [x.text() for x in self.boxes['shot_steps'].listWidget.selectedItems()]
-	asset_steps= [x.text() for x in self.boxes['asset_steps'].listWidget.selectedItems()]
+		# If no projects are selected and Show My Tasks only is set, just pass
+		# whichever project are showing in the ProjectBox list, since they've been
+		# filtered by value already.
+		# If showing all tasks, filter by cative projects
+		if my_tasks_only:
+			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
+		else:
+			projects = [p['code'] for p in api_project.ProjectCache().get_active_projects()]
 	dates      = self.boxes['date'].get_filters()
-	my_tasks   = self.show_my_tasks_only.isChecked()
-	#text_search = self.SEARCH_FIELD_UGLY_HACK.text()
+	#my_tasks   = self.show_my_tasks.isChecked()
 
-	if shot_steps==[[]]:
-		shot_steps = []
-	if asset_steps==[[]]:
-		asset_steps = []
-
-	return {kPROJECTS: projects,
-	        kUSERS: users,
-	        'status':status,
-	        'text_search': '',
-	        'shot_steps':shot_steps,
-	        'asset_steps':asset_steps,
-	        'dates':dates,
-	        'my_tasks': my_tasks
-	        }
-#'my_tasks': self.show_my_tasks_only.checkState()}
+	result = {kPROJECTS: projects,
+	          kUSERS: users,
+	          'status':status,
+	          'text_search': '',
+	          'step_shot': step_shot,
+	          'step_asset': step_asset,
+	          'dates': dates,
+	          'my_tasks': my_tasks_only,
+	          'work_only': self.boxes['status2'].work_only.isChecked(),
+	          'asset_only': self.show_what.show_asset.isChecked(),
+	          'shot_only': self.show_what.show_shot.isChecked(),
+	          }
+	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+		# initial call to this method happens BEFORE search field is added
+		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+	return result
 
 
 def get_filters(self, prnt=False, **gui_values):
+	DEBUG('')
 	import qshot.entities.task.page.task_sidebar as task_sidebar
 
 	if not gui_values:
 		gui_values = get_gui_values(self)
-	projects = gui_values.get(kPROJECTS)
-	users    = gui_values.get(kUSERS)
-	status   = gui_values.get('status')
-	dates    = gui_values.get('dates')
-	shot_steps  = gui_values.get('shot_steps')
-	asset_steps = gui_values.get('asset_steps')
-	text_search = gui_values.get('text_search')
-	my_tasks    = gui_values.get('my_tasks')
-
+	f = gui_values.copy()
+	f[kPROJECTS]     = gui_values.get(kPROJECTS)
+	f['status']      = gui_values.get('status')
+	f['shot_steps']  = gui_values.get('step_shot')
+	f['asset_steps'] = gui_values.get('step_asset')
+	f['work_only']   = gui_values.get('work_only')
+	f['dates']       = gui_values.get('dates')
+	f['text_search'] = gui_values.get('text_search')
+	f['users']       = gui_values.get(kUSERS)
+	f['my_tasks']    = gui_values.get('my_tasks')
 
 	has_filters = False
-	filters = {}
+	#filters = {}
 	conditions = {'operator': 'and', 'conditions': []}
 
-	if projects:
-		conditions['conditions'].append(['projectname', 'is', projects])
-		filters[kPROJECTS] = projects
-
-	if status:
-		conditions['conditions'].append(['status', 'is', status])
-		filters['status'] = status
+	if f[kPROJECTS]:
+		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
 		has_filters = True
 
-	if shot_steps and len(shot_steps) != len(self.steps['Shot']):#len(self.boxes['shot_steps'].listWidget.children()):
-		conditions['conditions'].append(['step', 'is', shot_steps])
-		filters['shot_steps'] = shot_steps
+	if f['status']:
+		conditions['conditions'].append(['status', 'is', f['status']])
+		has_filters = True
+	elif f['work_only']: # and not status dirty?
+		conditions['conditions'].append(
+		    ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '', '-1']])
+		#conditions['conditions'].append(['status', 'is_not', [None]])
+		#filters['work_only'] = True
 		has_filters = True
 
-	if asset_steps and len(asset_steps) != len(self.steps['Asset']):#len(self.boxes['shot_steps'].listWidget.children()):
-		conditions['conditions'].append(['step', 'is', asset_steps])
-		filters['asset_steps'] = asset_steps
+	#------------------------------
+	if f['shot_steps'] and not gui_values['asset_only']:
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['shot_steps']],
+		                  ['link_type', 'is', 'Shot']],
+		   'operator': 'and'})
 		has_filters = True
 
-	if dates:
-		filters['dates'] = dates
+	if f['asset_steps'] and not gui_values['shot_only']:# and len(f['asset_steps']) != len(self.steps['Asset']):#len(self.boxes['shot_steps'].listWidget.children()):
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['asset_steps']],
+		                  ['link_type', 'is', 'Asset']],
+		   'operator': 'and'})
+		has_filters = True
+	#------------------------------
 
-	if my_tasks:#self.show_my_tasks_only.checkState():
+	if gui_values['asset_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Asset'])
+	elif gui_values['shot_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+
+	if f['my_tasks']:
 		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])
-		filters[kUSERS] = [qshot.LoggedInUser.name]
+		f[kUSERS] = [qshot.LoggedInUser.name]
 		has_filters = True
-	elif users:
-		conditions['conditions'].append(['usernames', 'is', users])
-		filters[kUSERS] = users
+	elif f['users']:
+		conditions['conditions'].append(['usernames', 'is', f['users']])
 		has_filters = True
-
-##		if not has_filters:
-##			print "At least one filter, in addition to Projects, must be enabled"
-##			return {}
-
 
 	if conditions:
-		filters['conditions'] = conditions
+		f['conditions'] = conditions
 
-	if prnt:
-		import pprint
-		print '-'*80
-		print '# task_sidebar.filters:'
-		print pprint.pformat(filters)
-		print '-'*80
-
-	return filters
+	#f['text_search'] = f['text_search']
+	DEBUG('get_filters done')
+	return f
 
 
 
-def load_shittybang_banana(self, what, filters, projectnames):
-	import qshot.entities.task.page.task_sidebar as task_sidebar
+class BuildBoxQuery(object):
+	_PROJECTS = None
+	_STEPS = {}
+	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
+		self._PROJECTS = dict((p['code'], p) \
+		                      for p in api_project.ProjectCache().get_active_projects())
 
-	filters = filters or {}
-	if what == 'status':
-		FILTHY = filters.copy()
-	# if any rows are currently selected, make sure thattheyre still shown after
-	# applying filters, even if no matches
-	if what=='status2':
-		current_selection = self.grid.VIEW.getSelectedItems()
-	else:
-		current_selection = [x.text() for x in self.listWidget.selectedItems()]
+		if not self._STEPS:
+			steps = qshot.config_tasks.STEPS2.get('Asset')
+			self._STEPS['asset'] = dict((st.code, st) for st in steps)
 
-	def join_list(lst):
-		return ', '.join(['"%s"'%x for x in lst])
+			steps = qshot.config_tasks.STEPS2.get('Shot')
+			self._STEPS['shot'] = dict((st.code, st) for st in steps)
 
-	if what==kUSERS:
-		query = ('SELECT usernames FROM task WHERE usernames!=""'
-		         'AND usernames IS NOT NULL and retired!=1\n')
+		self.what = what.replace('2','')
+		self.parent_sidebar = parent_sidebar
+		self.parent_box = parent_box
+		self._debug_printing = _debug_printing
+		#self.projectnames = projectnames
 
-	elif what in ('status', 'status2'):
-		query = ('SELECT COUNT(`status`), `status` FROM task WHERE `status`!="" '
-		         'AND `status` IS NOT NULL and retired!=1\n')
-		if self.work_only.isChecked():
-			query += "AND `status` NOT IN ('wtg','hld','cmpt','omt','fin')\n"
+	def FIND(self, gui_values):
+		gui_values = gui_values.copy()
+		gui_values.pop(self.what,'')
 
-	elif what=='shot_steps':
-		query = ('SELECT `step` FROM task WHERE `step`!="" '
-		         'AND `step` IS NOT NULL and retired!=1\n'
-		         'AND link_type="Shot"')
-	elif what=='asset_steps':
-		query = ('SELECT `step` FROM task WHERE `step`!="" '
-		         'AND `step` IS NOT NULL and retired!=1\n'
-		         'AND link_type="Asset"')
+		self.filters = get_filters('BuildBoxQuery (%s)'%self.what, self.parent_box, **gui_values)
 
-
-	if 1:
-		if filters.get(kPROJECTS):
-			query += 'AND `projectname` IN (%s)\n' % join_list(filters[kPROJECTS])
-		else:
-			projects = [p[0] for p in projectnames]
-			query += 'AND `projectname` IN (%s)\n' % join_list(projects)
-
-		if what != 'status' and filters.get('status'):
-			currently_selected_statuses = filters['status']
-##			if filters['work_status_only']:
-##				self.work_only.isChecked():
-##				for skip in ('wtg','hld','cmpt','omt','fin'):
-##					currently_selected_statuses
-			query += 'AND `status` IN (%s)\n' % join_list(filters['status'])
-
-		if what != kUSERS and filters.get(kUSERS):
-			query += 'AND `usernames` IN (%s)\n' % join_list(filters[kUSERS])
-
-		if what==kUSERS:
-			query += 'GROUP BY usernames'
-		elif what=='status':
-			query += 'GROUP BY status'
-
-		#print '\n'+query
-
-		import itertools
-		import qshot.sql.helpers as sqh
-		tm = time.time()
-		records = sqh.execute(query, as_dict=False)
-
-		#print 'EXECUTE QUERY:', time.time()-tm
-		if what=='status':
-			STATSUTSUS = records.fetchall()
-			records = [record[1].split(', ') for record in STATSUTSUS]
-		elif what != 'status2':
-			records = [record[0].split(', ') for record in records.fetchall()]
-		if len(current_selection)==1:
-			records.append(current_selection)
-		elif current_selection:
-			records.extend([[x] for x in current_selection])
-
-		records = sorted(set([(record, None) for record in itertools.chain(*records)]))
-
-
-	#gui_values = get_gui_values(self)
-	if what == 'status2' and task_sidebar.NEW_STYLE_BOXES:
-		filters.pop('status2', None)
-		columns = [m.func.count(m.Task.status), m.Task.status]
-		group_by = m.Task.status
-		filters = get_filters(self, **filters)
+		if self.what=='status':
+			columns = [m.func.count(m.Task.status), m.Task.status]
+			group_by = m.Task.status
+		elif self.what==kUSERS:
+			columns = [m.func.count(m.Task.usernames), m.Task.usernames]
+			group_by = m.Task.usernames
+		elif self.what in (kPROJECTS, 'project'):
+			columns = [m.func.count(m.Task.projectname), m.Task.projectname]
+			group_by = m.Task.projectname
+		elif self.what.startswith('step'):
+			columns = [m.func.count(m.Task.step), m.Task.step]
+			group_by = m.Task.step
+			if self.what == 'step_asset':
+				self.filters['conditions']['conditions'].append(
+				    ['link_type', 'is', 'Asset'])
+			else:
+				self.filters['conditions']['conditions'].append(
+				    ['link_type', 'is', 'Shot'])
 
 		import qshot.sql._find.find_shots as find_shots
-		reload(find_shots)
+		import qshot.api.task as api_task
 
-		records2 = find_shots.find_tasks(filters['conditions'],
-		                                 columns = columns,
-		                                 group_by = group_by,
-		                                 dates = filters.get('dates'),
-		                                 exclude_omitted = False)
-		records2 = records2.extract()
+		args = dict(conditions = self.filters['conditions'],
+		            columns = columns,
+		            group_by = group_by,
+		            dates = self.filters.get('dates'),
+		            exclude_omitted = False)
 
-##		if not len(records) == len(records2):
-##			print '='*80
-##			print filters['conditions']
-##			print query
-##			tits_and_tats.print_()
-##			print len(records), len(records2)
-##			print '*'*80
-		#return current_selection, records2
+		#self.query_old = find_shots.find_tasks(**args)
+		self.query_new = api_task.find(**args)
 
+		if self._debug_printing:
+			self.query.print_(separator=None)
 
-	if records:
-		if what!='status2':
-			w = self.listWidget
-			ROW_HEIGHT = w.rectForIndex(w.indexFromItem(w.item(0))).height()
-			ROW_HEIGHT = 16
-			height = 30 + len(records)*ROW_HEIGHT
-			height = [height, 220][height > 220]
-			height = [height, 60][height < 60]
+		self.records = self.query_new.extract()
+		#records2 = API_QUERY.extract()
 
-		if what == 'status':
-			# sort statuses by weight
-			statuses = []
-			for r in records:
-				statuses.append(config_tasks.STATUSES[r[0]])
-			statuses = sorted(statuses, key=lambda st: st['weight'])
-			records = [(st['code'], st['icon']) for st in statuses]
+##		if len(self.records) != len(records2):
+##			prinxt '^'*80
+##			prinxt 'QUERY MISMATCH'
+##			prinxt 'OLD:'
+##			self.query.print_(separator=None)
+##			prinxt '\nNEW:'
+##			API_QUERY.print_(separator=None)
+##			prinxt len(self.records), len(records2)
+##			prinxt u'~'*80
 
-		if what == 'status2' and task_sidebar.NEW_STYLE_BOXES:
-			# sort statuses by weight
-			statuses = []
-			nada = 0
+#		return self.records
 
-			for r in records2:
-				if r['Task.status'] in (None, ''):
-					nada += r['count(Task.status)']
-					continue
-
-				status = config_tasks.STATUSES[r['Task.status']]
-				statuses.append({
-			        'code': status.code,
-			        'name': status.name,
-			        'icon': status.icon,
-			        'weight': status.weight,
-			        'count': int(r['count(Task.status)'])
-			    })
-			records = sorted(statuses, key=lambda st: st['weight'])
-			#records.reverse()
-			#records = reversed(records)
-			for i, r in enumerate(records):
-				r['code'] = 'SORTHACK:%02d-%s' % (r['weight']+1, r['code'])
-
-			if nada:
-				records.append({
-			        'code': 'SORTHACK:00-none',
-			        'name': '(none)',
-			        'icon': None,
-			        'weight': 0,
-			        'count': nada
-			    })
+		result = self._cleanup_results(self.records)
+		return result
 
 
-		elif 'step' in what:
-			steps = []
-			for rec in records:
-				code = rec[0]
-				if code in self.steps:
-					step = self.steps[code]
-					steps.append([step.id, step.code, step.icon])
-				else:
-					# decrepated step left behind in database
-					steps.append([666, code, None])
-				step = sorted(steps)
-				records = [(st[1], st[2]) for st in steps]
 
-	else:
-		height = 40
+	def _cleanup_results(self, records):
+		entries = []
+		nada = 0
+		for i, r in enumerate(records):
+			if self.what=='status':
+				nada, entries = self._entry_status(i, r, nada, entries)
+			elif self.what=='users':
+				nada, entries = self._entry_user(i, r, nada, entries)
+			elif self.what=='project':
+				nada, entries = self._entry_project(i, r, nada, entries)
+			elif self.what.startswith('step'):
+				nada, entries = self._entry_step(i, r, nada, entries)
 
-	if what=='status':
-		STATUS_MINIMUM_HEIGHT = 100
-		height = [height, STATUS_MINIMUM_HEIGHT][height < STATUS_MINIMUM_HEIGHT] + 20
-		#height = STATUS_MINIMUM_HEIGHT
-		#if height < self.height():
-		#	height = self.height()
-		#print height
+		if nada:
+			self._add_none(entries, nada)
 
-	if what!='status2':
-		self.setMinimumHeight(height)
-		self.setMaximumHeight(height)
-	else:
-		self.setMinimumHeight(155)
-		self.setMaximumHeight(155)
+		return entries
 
-	return current_selection, records
+
+	def _entry_status(self, i, record, nada, entries):
+		if record['Task.status'] in (None, '', '-1'):
+			nada += record['count(Task.status)']
+		else:
+			status = config_tasks.STATUSES[record['Task.status']]
+
+			entries.append({
+		        'id': status.code,
+		        'code': status.code, # cheap sort hack
+		        'name': status.name,
+		        'icon': status.icon,
+		        'weight': status.weight,
+		        'count': int(record['count(Task.status)'])
+		    })
+		return nada, entries
+
+
+	def _entry_step(self, i, record, nada, entries):
+		if record['Task.step'] in (None, '', '-1'):
+			nada += record['count(Task.step)']
+		else:
+			step_code = record['Task.step']
+			steps = self._STEPS[self.what.split('_')[1]]
+			step = steps.get(step_code, {})
+
+			if not step:
+				entries.append({
+				    'id': 0,
+				    'code': step_code, # cheap sort hack
+				    'name': step_code,
+				    'weight': 0,
+				    'count': int(record['count(Task.step)'])
+				})
+			else:
+				entries.append({
+					'id': step.id,
+					'code': step.code, # cheap sort hack
+					'name': step.name,
+					'icon': step.icon,
+					'weight': step.id,
+					'count': int(record['count(Task.step)'])
+				})
+		return nada, entries
+
+
+	def _entry_user(self, i, record, nada, entries):
+		ent = record['Task.usernames']
+		if ent in (None, '', '-1'):
+			nada += record['count(Task.usernames)']
+		else:
+			entries.append({
+		        'id': ent,
+		        'code': ent,
+		        'name': ent,
+		        'icon': qicons.qshot.User,
+		        'weight': i,
+		        'count': int(record['count(Task.usernames)'])
+		    })
+		return nada, entries
+
+
+	def _entry_project(self, i, record, nada, entries):
+		PROJECTS = []
+		import qshot.gui.datatypes.project as pp
+		#pp.get_icon('project_type', 'commetrcial')
+		#projects = dict((p['code'], p) for p in self._PROJECTS.
+		prj = self._PROJECTS.get(record['Task.projectname'])
+		if prj:
+			entries.append({
+		        'id': prj['id'],
+		        'code': prj['code'],
+		        'name': prj['name'],
+		        'icon': pp.get_icon('project_type', prj['project_type']),
+		        'weight': i,
+		        'count': int(record['count(Task.projectname)'])
+		    })
+		return nada, entries
+
+
+	def _add_none(self, entries, count):
+		entries.append({
+	        'id': 'none',
+	        'code': 'none',
+	        'name': '(none)',
+	        'icon': None,
+	        'weight': -1,
+	        'count': count
+	    })

@@ -5,7 +5,10 @@ import qshot.qt.qthelpers as qth
 from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 import qshot.reader2 as read
+import qshot.qgrid.controller
 _LOGNAME = get_logname(__file__)
+
+
 
 class Grid(object):
 	__logname = 'qgui.entity_pages.Grid'
@@ -16,44 +19,46 @@ class Grid(object):
 	__error = register_logger(_LOGNAME+'.Grid').error
 
 	def __init__(self,
-		         DADDY=None,
-		         page_type='',
-		         projectname='',
-		         name='',
-		         app_id=None,
-		         parent_widget=None,
-		         classes = None,
-		         globalGridConfig = None,
-		         initialView = '',
-		         thumbnailRatio = 1,
-	             junior = False # used by mini rids
+		         DADDY = None,
+	             page_type = '',
+	             projectname = '',
+	             name = '',
+	             auto_load = False,
+	             app_id = None,
+	             parent_widget = None,
+	             classes = None,
+	             gridConfig = None
 	             ):
+		#del(fiskefett) #debug
 		self.DADDY = DADDY
+		self.gridConfig = gridConfig
+		self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
 		self._classes = classes
 		self._app_id = app_id
-		self._thumbnail_ratio = thumbnailRatio
-		self._globalGridConfig = globalGridConfig
 		self.ENTITY_LIST2 = None
 		self.RECEIVED = []
 		self._current_filters = -666
 		self._selected_rows = None
-
-		self.config = {
-			'initialView': initialView,
-			'thumbnailRatio': thumbnailRatio,
-		    'junior': junior
-		}
 
 
 	def add_view(self):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
 				                                     self.projectname, 'columns')
-		columnconfig = columnconfig_module.ColumnConfig(projectname=self.projectname, **self.config)
+		try:
+			columnconfig = columnconfig_module.ColumnConfig(
+			                                      projectname=self.projectname,
+			                                      gridConfig = self.gridConfig,
+			                                      junior=self.gridConfig.get('junior', False))
+		except:
+			columnconfig = columnconfig_module.ColumnConfig(
+			                                      projectname=self.projectname,
+		                                          junior=self.gridConfig.get('junior', False))
+
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
 			name = '%s/%s' % (self._name, self.projectname),
@@ -61,22 +66,26 @@ class Grid(object):
 			parent = self._parent_widget,
 			classes = self._classes,
 			columnConfig = columnconfig.columns,
-			globalGridConfig = self._globalGridConfig,
-		    config_page = self.DADDY.config_page,
-			**self.config)
+		    **self.gridConfig
+		)
 
 
 	def load(self, filters=None, clear=False, force=False, inject=None,
-		     maintain_selection=True, clear_subtabs=True, _caller=''):
+		     maintain_selection=True, clear_subtabs=True, _caller='', select_rows=None):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		ffilters = filters
 
-		if self.DADDY.config_page['auto_load'] and not filters:
+		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed
-			# signals are fire multiple times
+			# signals are fired multiple times
 			if self._current_filters == -1:
 				return
 			self._current_filters = -1
+
+			# We need to reset this after a short while. Otherwise, if load fails
+			# for some reason, _current_filters will remain -1 and no more loading
+			# will happen
+			QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_current_filters', None))
 
 		elif filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')
@@ -86,7 +95,7 @@ class Grid(object):
 			self._current_filters = filters
 
 		self._before_load(clear=clear, maintain_selection=maintain_selection,
-		                  clear_subtabs=clear_subtabs)
+		                  clear_subtabs=clear_subtabs, new_rows=select_rows)
 		self.current_load_id = time.time()
 
 		if filters==-1:
@@ -123,10 +132,10 @@ class Grid(object):
 					print 'reload qshot.reader2'
 					reload(read) #r
 
-				step = 'comp'
-				if self.DADDY.projectname == 'rulletrappen':
-					step = 'anim'
-				versions = read._add_master_version_to_shot(entity_list, step)
+				#step = 'comp'
+				#if self.DADDY.projectname == 'rulletrappen':
+				#	step = 'anim'
+				versions = read._add_master_version_to_shot(entity_list, self.DADDY.step)
 				self.inject('version_latest', versions)
 				#self._on_data_loaded(entity_list)
 				print 'SHOT TOTAL QUERY',round(time.time()-TM, 4)
@@ -137,7 +146,7 @@ class Grid(object):
 			self._on_data_loaded(entity_list2)
 
 		elif self.page_type == 'Task':
-			entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
 			self._on_data_loaded(entity_list2)
 		else:
 			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
@@ -182,19 +191,19 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']:
 				print 'reload qshot.sql._find.find_shots'
 				reload(find) #r
+
 			if self.page_type=='Task':
-				#filters and filters.keys()!=['conditions']:
-				# temp hack, sep 2013 - gotta clean up passing of conditions
-				#filters['conditions'] = filters.pop('filters')
-				# SHIT DIRTY 2013
+				import qshot.api.task as api_asset
+				if CONFIG.debug['reload_reader']:
+					reload(api_asset) #r
+
 				filters = {
 				    'conditions': filters['conditions'],
-				    'dates': filters.get('dates')
+				    'dates': filters.get('dates'),
+				    'text_search': filters.get('text_search')
 				}
 				self.__debug(str(filters))
-				query = find.find_tasks(conditions = filters['conditions'],
-				                        dates = filters.get('dates'),
-				                        exclude_omitted = False)
+				query = api_asset.find(caller='Main Grid.load', **filters)
 				result = query.extract()
 
 ##			elif self.page_type=='Asset':
@@ -209,6 +218,7 @@ class Grid(object):
 ##				                   **filters)
 				self.__debug(str(filters))
 				#reload(find)
+				#	filters = {}
 				queryset = find.QuerySet(self.page_type,
 					                     project = self.projectname,
 				                         joinedload = joinedload,
@@ -252,12 +262,28 @@ class Grid(object):
 
 		return result
 
-	def reload(self, _caller='', clear=False, busyCursor=True):
+	def reload(self, _caller='', clear=False, filters=None, force_load=None,
+	           select_rows=None, busyCursor=True):
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
 		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
-		self.load(self._current_filters, _caller=_caller, force=True, clear=clear,
-		          clear_subtabs=False)
+		filters = filters or self._current_filters
+		# _current_filters isnt set on Note page
+
+		if not filters or filters==-666 and self.ENTITY_LIST2:
+			ids = [e['id'] for e in self.ENTITY_LIST2]
+			if force_load:
+				ids.extend(force_load)
+				ids = list(set(ids))
+			filters = {'conditions': {
+			    'operator': 'and',
+			    'conditions': [['id', 'is', ids]]}}
+		elif force_load:
+				ids.append(force_load)
+				ids = list(set(ids))
+
+		self.load(filters, _caller=_caller, force=True, clear=clear,
+		          clear_subtabs=False, select_rows=select_rows)
 		if busyCursor:
 			self.view2().setCursor(Qt.ArrowCursor)
 
@@ -278,7 +304,8 @@ class Grid(object):
 			self._selected_rows = []
 
 		if clear:
-			# clear grids. If loading incrementallly in the future, this may not be desired
+			# clear grids. If loading incrementallly in the future, this may not
+			# be desired
 			self.DADDY.clear()
 			QtGui.QApplication.processEvents()
 		self.view2().setCursor(Qt.ArrowCursor)
@@ -321,6 +348,20 @@ class Grid(object):
 		self.CONTROLLER.updateView(entitylist,
 				                   emit_layout_changed = False,
 				                   inject = inject)
+
+
+##		# RULLETRAPPEN HACK - MOVE THIS WHERE IT BELONGS
+##		if self.page_type=='Version':
+##			import qshot.qgrid.delegates_scratch as delegates_scratch
+##			if 'jj' in __file__:
+##				reload(delegates_scratch)
+##				for row in self.CONTROLLER.DATA:
+##					tooltip = delegates_scratch.version_tooltip(row.id._rowSourceData)
+##					for code, cell in row.items():
+##						if code=='thumbnail':
+##							continue
+##						cell.tooltip = tooltip
+
 		# ======================================================================
 
 		if CONFIG.debug['print_load_time']:
@@ -340,6 +381,10 @@ class Grid(object):
 
 		if self._selected_rows:
 			self.select_rows_by_id(self._selected_rows)
+
+		if hasattr(self.DADDY, 'enable_toolbar'):
+			self.DADDY.enable_toolbar()
+		self.view2().setCursor(Qt.ArrowCursor)
 
 		QtGui.QApplication.processEvents()
 
@@ -381,19 +426,14 @@ class Grid(object):
 
 		print 'reload(qshot.sql.save)'
 		reload(qshot.sql.save)
-		if column.datatype.lower()=='task':
-			qshot.sql.save.save_task_commentHACK(column, [rowdata], value)
-			self.reload('after task comment save')
-			self.DADDY.widget.setCursor(Qt.ArrowCursor)
-			return
-		else:
-			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-						                               rowdata['id'],
-						                               column['code'],
-						                               value)
 
-			self._after_data_changed(rowdata['id'], column['code'], value, [changed_records])
-			self.reload('_on_data_edited')
+		changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
+	                                               rowdata['id'],
+	                                               column['code'],
+	                                               value)
+
+		self._after_data_changed(rowdata['id'], column['code'], value, [changed_records])
+		self.reload('_on_data_edited')
 ##		else:
 ##			try:
 ##				changed_records = qshot.write.set_value(self.page_type, rowdata['id'], column['code'], value)
@@ -475,11 +515,11 @@ class Grid(object):
 
 		for row_index in rows:
 			item = row_index.internalPointer()
-			print '   ', item.get('id')['value'], item
+			print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id')['value'], basestring):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
-				#print 'YEAH', item, item.get('id')['value']
+				#prinxt 'YEAH', item, item.get('id')['value']
 				new_rows.append(row_index)
 		self.view2().scrollTo(new_rows[0])
 		self.view2().selectRows(new_rows)
@@ -493,7 +533,7 @@ class Grid(object):
 
 
 	def _after_data_changed(self, id, colname, value, changed_records):
-		'''Called by _on_data_edited, set_task_status,
+		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
 		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))

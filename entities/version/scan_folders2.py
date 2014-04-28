@@ -30,7 +30,7 @@ from qshot.sql.model import Version, Media
 # don't log events when creating versions/media
 # todo: do create events for updates, and maybe the insert
 import qshot.sql.events
-qshot.sql.events.NO_EVENTS = True
+qshot.sql.events.NO_EVENTS = False
 
 
 from qshot.loggers import register_logger
@@ -59,7 +59,7 @@ MOVIE_DIR = r'N:\solan\dailies\2013-05-27'
 
 ACUMMU = 0
 def CODE(projectname, step, shotname, path):
-	'''Desperate attempt at getting sensible version names based on Martin's
+	'''Desperate attempt at extracting sensible version names - including Martin's
 	insane naming conventions'''
 ##	if 'q001.0_s005.0_l_v2/q001.0_s005.0_light' not in version['path_base']:
 ##		return 'a','b'
@@ -67,10 +67,27 @@ def CODE(projectname, step, shotname, path):
 ##		raise ValueError(projectname)
 ##	#step = step or version['step']
 
+	if projectname=='rulletrappen':
+		code = Path(path).stem
+		#code = code.split('%03')[0].split('%04')[0].split('%05')[0].split('#')[0]
+		code = code.split('-')[0]
+		code = code.split('%03')[0].split('%04')[0].split('%05')[0]
+		if code.endswith('.'):
+			code = code[:-1]
+		if '_v' in code:
+			name = 'v'+code.split('_v')[-1]
+		else:
+			name = code
+
+		if 'q005' in code and step not in code and 'v' not in code:
+			code = code + '_render_' + Path(path).parent.name
+			name = Path(path).parent.name
+		return name, code
+
 	if step=='anim':
 		dirname = Path(path).parent.name
 		code = shotname+'_anim'
-		name = 'v01'
+		name = 'v001'
 		if dirname.startswith('v') and all([x.isdigit() for x in dirname[1:]]):
 			code += '_'+dirname
 			name = dirname
@@ -81,12 +98,12 @@ def CODE(projectname, step, shotname, path):
 
 		tm = time.time()
 	path = path.split('%03')[0].split('%04')[0].split('%05')[0]
-	#print 'time1',round(time.time()-tm, 4)
+	#prinxt 'time1',round(time.time()-tm, 4)
 	tm = time.time()
 	path = Path(path)
 	parent, stem = path.parent.stem, path.stem
 	stem = stem.replace('-beauty','')
-	#print 'time2',round(time.time()-tm, 4)
+	#prinxt 'time2',round(time.time()-tm, 4)
 	ACUMMU = time.time()-tm
 
 	def strip_shotname(x):
@@ -122,7 +139,7 @@ def CODE(projectname, step, shotname, path):
 	stem = clean_name(stem, step)
 
 	if parent.lower() not in stem.lower():
-		name = '%s (%s)' % (stem, parent)
+		name = '%s_%s' % (parent, stem)
 	else:
 		name = stem
 	code = '%s_%s' % (shotname, step)
@@ -153,7 +170,7 @@ def CODE(projectname, step, shotname, path):
 ##	name, code = CODE('hydro_seeds', v.shot.code, '', v.extract())
 ##	v.name = name
 ##	v.code = code
-##	print code.ljust(60,'.') + name.ljust(30,'.'), v.path_base
+##	prinxt code.ljust(60,'.') + name.ljust(30,'.'), v.path_base
 ##m.Version.commit()
 
 
@@ -182,7 +199,9 @@ class ScanFolders(object):
 				if self.step=='anim':
 					renderdir = root + '/output_anim'
 				elif self.step=='light':
-					renderdir = root + '/output_render'
+					renderdir = root + '/output_light'
+				elif self.step=='render':
+					renderdir = root + '/output_light'
 				elif self.step=='comp':
 					renderdir = root + '/output_comp'
 				else:
@@ -201,6 +220,8 @@ class ScanFolders(object):
 	##				return
 				else:
 					renderdir = self.path_template.split('/VERSION/')[0]
+					if self.step == 'light':
+						renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
@@ -223,9 +244,9 @@ class ScanFolders(object):
 			render_subdirs = [f for f in self.renderdir.walk(files=False)]
 		else:
 			render_subdirs = self.renderdir.dirs()
-		if proper_versions_only: # yes if comp?
-			render_subdirs = [rd for rd in self.renderdir.dirs() \
-		                      if qversion.is_versionname(rd.name.lower())]
+##		if proper_versions_only: # yes if comp?
+##			render_subdirs = [rd for rd in self.renderdir.dirs() \
+##		                      if qversion.is_versionname(rd.name.lower())]
 
 		self.render_subdirs =  render_subdirs
 		return render_subdirs
@@ -263,7 +284,8 @@ class ScanFolders(object):
 
 			if not files:
 				# Add to list of too short imseqs. This isnt't returned; deal with it yourself
-				#print 'empty:', subdir
+				#prinxt 'empty:', subdir
+				print 'empty:', subdir
 				EMPTY_DIRS.append(subdir)
 				continue
 
@@ -277,7 +299,7 @@ class ScanFolders(object):
 	##			   and cut_out - cut_in < minimum_length:
 	##				imseqs = qpath_imseq.extract_sequences(files, minimum_length=1)
 	##			else:
-	##				print 'too short (%i): %s' % (len(files), subdir)
+	##				prinxt 'too short (%i): %s' % (len(files), subdir)
 	##				# Add to list of too short imseqs.
 	##				# This isn't returned by function; deal with it yourself
 	##				TOO_SHORT.append((subdir, files))
@@ -304,8 +326,12 @@ class ScanFolders(object):
 
 			if version:
 				versions.append(version)
-				message = ('%s: %i files - fullres: %i, proxy: %i' \
-			               % (version.code, len(files),
+##				message = ('%s: %i files - fullres: %i, proxy: %i' \
+##			               % (version.code, len(files),
+##			                  version._fullres and len(version._fullres[0].files) or 0,
+##			                  version._proxy   and len(version._proxy[0].files)   or 0))
+				message = ('%i files - fullres: %i, proxy: %i' \
+			               % (len(files),
 			                  version._fullres and len(version._fullres[0].files) or 0,
 			                  version._proxy   and len(version._proxy[0].files)   or 0))
 				print message
@@ -357,7 +383,7 @@ class ScanFolders(object):
 
 		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
-		if self.step=='light':
+		if self.step in ('light', 'render'):
 			if extract_passes:
 				# Qvisten specific - extract render passes based on file name
 				imseqsss = imseqs[:]
@@ -524,11 +550,15 @@ def save_versions(projectdir, versions_on_disk, db_versions):
 	       and getattr(imseq, key) != media[key]:
 			setattr(media, key, current_value)
 
-	#db_versions = db_versions or {}
-	__new_versions = {}
+	#db_version_dict = db_version_dict or {}
+	db_versions_new = []
+	db_versions_updated = []
 
 	if not isinstance(db_versions, dict):
-		db_versions = dict((v._path, v) for v in db_versions)
+		db_version_dict = dict((v.path_base, v) for v in db_versions)
+	else:
+		db_version_dict = db_versions
+	del(db_versions)
 
 	#shot_ids = [v.metadata['shot']['id'] for v in versions_on_disk]
 	for v in versions_on_disk:
@@ -538,20 +568,26 @@ def save_versions(projectdir, versions_on_disk, db_versions):
 
 		v.path_root, v.path_base = _path_banana(projectdir, v.path_full)
 
-		db_version = db_versions.get(v.path_base)
+		db_version = db_version_dict.get(v.path_base)
 
 		media = _create_media_entity(v, projectdir)
 		MEDIAS.extend(media)
 
-		# todo: look for missing viewables
+		name, code = CODE(v.metadata['projectname'], v.step,
+	                      v.metadata['shotname'], v.path_base)
 
 		if db_version is None:
-			db_version = Version(code = v.code)
-			__new_versions[v.code] = v, db_version, MEDIAS
+			db_version = Version(code = code)
+			db_version.__NEW__ = True
+			#db_version_dict[v.path_base] = db_version
+			db_versions_new.append(db_version)
 			Version.session.add(db_version)
+		else:
+			db_version.__NEW__ = False
+			db_versions_updated.append(db_version)
 
-		version_args = dict(code = v.code,
-	                        name = v.name,
+		version_args = dict(code = code,
+	                        name = name,
 	                        age_difference= v.dates['age_difference'],
 	                        #checked       = dt.datetime.now(),
 	                        days          = len(v.dates['days']),
@@ -578,10 +614,10 @@ def save_versions(projectdir, versions_on_disk, db_versions):
 	                        )
 		#def CODE(projectname, step, shotname, path):
 
-		name, code = CODE(v.metadata['projectname'], v.step,
-	                      v.metadata['shotname'], v.path_base)
-		version_args['code'] = code
-		version_args['name'] = name
+##		name, code = CODE(v.metadata['projectname'], v.step,
+##	                      v.metadata['shotname'], v.path_base)
+##		version_args['code'] = code
+##		version_args['name'] = name
 
 		for key, value in version_args.items():
 			if db_version[key] != value:
@@ -597,7 +633,7 @@ def save_versions(projectdir, versions_on_disk, db_versions):
 ##				med.version = version
 
 	Version.session.commit()
-	Version
+	return db_versions_new + db_versions_updated
 
 def _create_media_entity(v, projectdir):
 	medias = []
@@ -642,21 +678,26 @@ def main(projectname, step='', seqname='', shotnames=None, callback=None):
 	project = m.Project.query().filter(m.Project.code==projectname).one()
 	if isinstance(shotnames, basestring):
 		shotnames = [shotnames]
+	if shotnames==['']:
+		shotnames = []
 
 	db_versions = m.Version.find(m.Version.project==project,
                                  m.Version.step==step)
 	db_versions = dict((v.path_base, v) for v in db_versions)
 
-	seqs = m.Sequence.query().filter(m.Sequence.project==project)
+	seqs = m.Sequence.query(joinedload=['shots'])\
+	                     .filter(m.Sequence.project==project)
 	if seqname:
 		seqs = seqs.filter(m.Sequence.code==seqname)
 	seqs = seqs.order_by(m.Sequence.code).all()
 
 	found_versions = []
 	for seq in seqs:
-		#seqnum = float(seq.code[1:6])
-		vv = scan_sequence(project, step, seq, db_versions, shotnames, callback=None)
-		found_versions.extend(vv)
+		updated_and_new_versions = scan_sequence(project, step, seq,
+		                                        db_versions, shotnames,
+		                                        callback=None)
+		if updated_and_new_versions:
+			found_versions.extend(updated_and_new_versions)
 
 	return found_versions
 
@@ -672,7 +713,7 @@ def scan_sequence(project, step, seq, db_versions, shotnames, callback):
 		if callable(callback):
 			callback(shot)
 		if shotnames and shot.code not in shotnames:
-				continue
+			continue
 		scanner = ScanFolders(project, step, seq, shot, projectdir=projectdir)
 		scanner.find_versions_on_disk(shot.cut_in, shot.cut_out,
 		                              minimum_length = 3)
@@ -685,8 +726,8 @@ def scan_sequence(project, step, seq, db_versions, shotnames, callback):
 			v._SHOT_OBJ = shot
 			v.step = step
 
-		save_versions(projectdir, versions_on_disk, db_versions)
-		saved_versions.extend(versions_on_disk)
+		save_result = save_versions(projectdir, versions_on_disk, db_versions)
+		saved_versions.extend(save_result)
 	return saved_versions
 
 
@@ -721,7 +762,7 @@ if __name__=='__main__':
 ##	versions_anim = main('kongsberg', 'anim')
 ##	versions_light = main('kongsberg', 'light')
 ##	versions_comp = main('kongsberg', 'comp')
-##	print 'SCAN PELLE RENDER', time.time()-tm
+##	prinxt 'SCAN PELLE RENDER', time.time()-tm
 ##
 ##	#main('pelle2', 'comp', '')
 ##	#main('solan', 'comp')

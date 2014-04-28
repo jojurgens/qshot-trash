@@ -168,7 +168,7 @@ class EntityCore(object):
 
 		# ----------------------------------------------------------------------
 
-		# print misc info - for example:
+		# prinxt misc info - for example:
 		# Project.find Shot: 2.3 seconds, 268 entities - [['project', 'is', {'type': 'Project', 'id': 324}], ['sg_status_list', 'is_not', 'omt']]
 		filters_str = str(filters)
 		if len(filters)>8:

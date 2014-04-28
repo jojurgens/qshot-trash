@@ -230,7 +230,7 @@ c</string>
   <customwidget>
    <class>PlainTextEdit</class>
    <extends>QPlainTextEdit</extends>
-   <header location="global">qshot.entities.note.note_edit</header>
+   <header location="global">qshot.entities.note.note_widgets</header>
   </customwidget>
  </customwidgets>
  <resources/>

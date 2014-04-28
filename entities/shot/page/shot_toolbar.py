@@ -65,6 +65,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 	def add_items(self):
 		self.__debug('')
+		super(ToolBar, self).add_items()
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.addWidget(QtGui.QLabel(self.page_type+'_toolbar.Entity2Toolbar'))
@@ -87,7 +88,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 ##		self.play_fullscreen = QtGui.QCheckBox('Fullscreen ')
-##		self.play_fullscreen.clicked.connect(lambda x: self.set_rv_option('fullscreen', x))
+##		self.play_fullscreen.clicked[bool].connect(lambda x: self.set_rv_option('fullscreen', x))
 ##		self.mainLayout.addWidget(self.play_fullscreen)
 		self.add_playback_menu()
 
@@ -139,13 +140,19 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_step_combo(self, owner, layout):
 		self.__debug('')
 		import qshot.config_tasks
-		steps = qshot.config_tasks.get_steps('Shot', self.project['code'], playable=True)
-		self.stepCombo = qwidgets.StepCombo(owner, layout, steps=steps)
+		steps = qshot.config_tasks.get_steps('Shot', self.project['code'],
+		                                     playable=True)
+		if self.project['code']=='rulletrappen' and 'light' in steps:
+			steps.pop(steps.index('layout'))
+			steps.pop(steps.index('block'))
+			steps.pop(steps.index('light'))
+
+		self.stepCombo = qwidgets.StepCombo(owner, layout, steps=steps,
+		                                    page_type=self.page_type)
 		#if not CONFIG.DOUBLE_TOOLBAR:
 		#	self.stepCombo.setMaximumWidth(40)
 		self.__signal('connect StepCombo.currentIndexChanged > ToolBar._emit_step_selected')
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
-		self.stepCombo.setDisabled(True)
 
 
 	def _emit_step_selected(self, *x):
@@ -176,11 +183,9 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 			self.__debug('')
 			self.seqCombo.fill_seqcombo(sequences)
 
-
 		def set_seqname(self, seqname, blockSignals):
 			self.__debug(seqname)
 			self.seqCombo.setValue(seqname)
-
 
 		def on_sequence_selected(self, *x): # signal
 			self.__signal('emit toolbar_sequence_selected')
@@ -328,7 +333,7 @@ class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):
 		self.nukeMenuButton.setFlat(True)
 		self.nukeMenuButton.setIcon(qicons.apps.nuke_bw.getQIcon())
 		self.layout.addWidget(self.nukeMenuButton)
-		self.nukeMenuButton.clicked.connect(nukeWiNdoWShiT)
+		self.nukeMenuButton.clicked[bool].connect(nukeWiNdoWShiT)
 
 		self.mayaMenuButton = QtGui.QPushButton('')
 		self.mayaMenuButton.setFlat(True)
@@ -355,7 +360,7 @@ class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):
 			}''')
 
 ##		except:
-##			print "goddamn retarded linux can't import pyw"
+##			prinxt "goddamn retarded linux can't import pyw"
 ##			#sys.path.append(__file__.split('qshot')[0])
 ##			#import qtools.systray
 

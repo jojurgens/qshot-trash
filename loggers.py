@@ -5,7 +5,7 @@ LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 
-DEFAULT = True
+DEFAULT = False
 THREADS = True
 annoying_logging = {
     'qgrid': False,
@@ -35,7 +35,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	Low-level logging routine which creates a LogRecord and then calls
 	all the handlers of this logger to handle the record.
 	"""
-	if 'maya' in sys.executable:
+	if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
 		return
 
 	if logging._srcfile:
@@ -59,7 +59,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		#	frame_locals = ''
 		func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 		#except Exception as err:
-		#	print err
+		#	prinxt err
 	#else:
 	#	func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 
@@ -74,7 +74,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		return
 	self.handle(record)
 	#if os.getenv('USER', os.getenv('USERNAME'))=='jo':
-	#	print '\t\t', record.pathname, record.lineno, record.msg
+	#	prinxt '\t\t', record.pathname, record.lineno, record.msg
 
 class FakeLogger(object):
 	def debug(self, x): pass

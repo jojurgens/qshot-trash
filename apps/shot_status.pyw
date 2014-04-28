@@ -23,47 +23,47 @@ from qshot.qgrid._dependencies.window3 import MainWindow
 
 from qshot.qt import QtGui, QtCore, Qt
 '''
-SELECT COUNT(t_anim_status), t_anim_status FROM shot WHERE projectname='pelle2'
+SELECT COUNT(t_anim_status), t_anim_status FROM shot WHERE projectname='big_buck_bunny'
 AND t_anim_status NOT IN ('wtg', 'rdy', 'ip', 'rev', 'apr', 'rej', 'fin', 'hld', 'omt') GROUP BY t_anim_status
 
-SELECT id, `code`, t_anim_status FROM shot WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_anim_status IS NULL OR t_anim_status='')
+SELECT id, `code`, t_anim_status FROM shot WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_anim_status IS NULL OR t_anim_status='')
 
-UPDATE shot SET t_anim_status = 'wtg'  WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_anim_status IS NULL OR t_anim_status='')
+UPDATE shot SET t_anim_status = 'wtg'  WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_anim_status IS NULL OR t_anim_status='')
 
 
-SELECT COUNT(t_light_status), t_light_status FROM shot WHERE projectname='pelle2'
+SELECT COUNT(t_light_status), t_light_status FROM shot WHERE projectname='big_buck_bunny'
 AND t_light_status NOT IN ('wtg', 'rdy', 'ip', 'rev', 'apr', 'rej', 'fin', 'hld', 'omt') GROUP BY t_light_status
 
-SELECT id, `code`, t_light_status FROM shot WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_light_status IS NULL OR t_light_status='')
+SELECT id, `code`, t_light_status FROM shot WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_light_status IS NULL OR t_light_status='')
 
-UPDATE shot SET t_light_status = 'wtg'  WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_light_status IS NULL OR t_light_status='')
+UPDATE shot SET t_light_status = 'wtg'  WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_light_status IS NULL OR t_light_status='')
 
 
 
-SELECT COUNT(t_render_status), t_render_status FROM shot WHERE projectname='pelle2'
+SELECT COUNT(t_render_status), t_render_status FROM shot WHERE projectname='big_buck_bunny'
 AND t_render_status NOT IN ('wtg', 'rdy', 'ip', 'rev', 'apr', 'rej', 'fin', 'hld', 'omt') GROUP BY t_render_status
 
-SELECT id, `code`, t_render_status FROM shot WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_render_status IS NULL OR t_render_status='')
+SELECT id, `code`, t_render_status FROM shot WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_render_status IS NULL OR t_render_status='')
 
-UPDATE shot SET t_render_status = 'wtg'  WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_render_status IS NULL OR t_render_status='')
+UPDATE shot SET t_render_status = 'wtg'  WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_render_status IS NULL OR t_render_status='')
 
 
 
-SELECT COUNT(t_vfx_status), t_vfx_status FROM shot WHERE projectname='pelle2'
+SELECT COUNT(t_vfx_status), t_vfx_status FROM shot WHERE projectname='big_buck_bunny'
 AND t_vfx_status NOT IN ('wtg', 'rdy', 'ip', 'rev', 'apr', 'rej', 'fin', 'hld', 'omt') GROUP BY t_vfx_status
 
-SELECT id, `code`, t_vfx_status FROM shot WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_vfx_status IS NULL OR t_vfx_status='')
+SELECT id, `code`, t_vfx_status FROM shot WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_vfx_status IS NULL OR t_vfx_status='')
 
-UPDATE shot SET t_vfx_status = 'wtg'  WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_vfx_status IS NULL OR t_vfx_status='')
+UPDATE shot SET t_vfx_status = 'wtg'  WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_vfx_status IS NULL OR t_vfx_status='')
 
 
 
-SELECT COUNT(t_comp_status), t_comp_status FROM shot WHERE projectname='pelle2'
+SELECT COUNT(t_comp_status), t_comp_status FROM shot WHERE projectname='big_buck_bunny'
 AND t_comp_status NOT IN ('wtg', 'rdy', 'ip', 'rev', 'apr', 'rej', 'fin', 'hld', 'omt') GROUP BY t_comp_status
 
-SELECT id, `code`, t_comp_status FROM shot WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_comp_status IS NULL OR t_comp_status='')
+SELECT id, `code`, t_comp_status FROM shot WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_comp_status IS NULL OR t_comp_status='')
 
-UPDATE shot SET t_comp_status = 'wtg'  WHERE projectname='pelle2' AND seqname!= 'q801.0' AND (t_comp_status IS NULL OR t_comp_status='')
+UPDATE shot SET t_comp_status = 'wtg'  WHERE projectname='big_buck_bunny' AND seqname!= 'q801.0' AND (t_comp_status IS NULL OR t_comp_status='')
 
 '''
 
@@ -80,7 +80,7 @@ def shotcount(projectname):
 	SHIT = {}
 
 	cursor.execute(("SELECT COUNT(id) AS count, SUM(cut_duration) as frames "
-	                "FROM shot WHERE projectname='pelle2' and seqname!='q801.0'"))
+	                "FROM shot WHERE projectname='big_buck_bunny' and seqname!='q801.0'"))
 	result = cursor.fetchone()
 	total_shots = result['count']
 	total_frames = result['frames']
@@ -111,7 +111,7 @@ def shotcount(projectname):
 ##			else:
 ##				where = from_where % ('', step, status, projectname)
 ##				status_query = (select + from_where % ('', step, status, projectname))
-			#print status_query
+			#prinxt status_query
 
 			status_query = 'SELECT COUNT(id) AS count, SUM(cut_duration) AS frames, seqname ' + where
 			seq_query = 'SELECT seqname %s GROUP BY seqname ORDER BY seqname' % where
@@ -154,17 +154,20 @@ class StatusGrid(MainWindow):
 	columns = [
 	    {'name': 'Task',   'datatype': 'str', 'width': 100},
 	    {'name': 'Step',   'datatype': 'str', 'width': 120},
-	    {'name': 'Percent','datatype': 'int', 'width': 80,
-	     'delegate': 'ProgressBar'},
+	    {'name': 'Percent','datatype': 'int', 'width': 80, 'delegate': 'ProgressBar'},
 	    {'name': 'Shots',  'datatype': 'int', 'width': 40},
 	    {'name': 'Frames', 'datatype': 'int', 'width': 46},
 	    {'name': 'Duration', 'datatype': 'str', 'width': 60, 'align': 'right'},
 	    {'name': 'Sequences','datatype': 'str', 'width': 80},
 	    #{'name': 'Sequences','datatype': 'str', 'width': 80}
 	]
+	for c in columns:
+		c['code'] = c['name']
+		c['nicename'] = c['name']
 
 	def __init__(self, parent=None):
 		super(StatusGrid, self).__init__(parent)
+		self.DICT = self.__dict__
 
 
 	def _add_spacer(self, parent, width=1, height=1, expanding=True):
@@ -186,13 +189,14 @@ class StatusGrid(MainWindow):
 		    name = 'Pelle Shots Status',
 			app_id = ['pelle_status', '1'],
 			data = self._data,
-		    globalGridConfig = {
-		        'showGridLines': True,
-		        'hoverCells': False
-		    },
+##		    globalGridConfig = {
+##		        'showGridLines': True,
+##		        'hoverCells': False
+##		    },
 			columnConfig = self.columns
 		)
 		self.grid.VIEW.setGrouping('Task')
+		#self.grid.updateView(self._data),#.setGrouping('Task')
 		try:
 			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
 		except:
@@ -214,12 +218,12 @@ class StatusGrid(MainWindow):
 
 		button = QtGui.QPushButton('Show Text')
 		label_hbox.addWidget(button)
-		button.clicked.connect(self.show_text)
+		button.clicked[bool].connect(self.show_text)
 
 
-		self.verticalLayout.addWidget(self.grid.views.treeView)
-		self.verticalLayout.addWidget(self.grid.views.listView)
-		self.grid.views.listView.hide()
+		self.verticalLayout.addWidget(self.grid.views.gridView)
+		self.verticalLayout.addWidget(self.grid.views.boxView)
+		#self.grid.views.gridView.hide()
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
 
@@ -233,7 +237,7 @@ class StatusGrid(MainWindow):
 
 	def show_text(self):
 		from qshot.qgrid._dependencies.window2 import Dialog
-		text = shotcount('pelle2')['text']
+		text = shotcount('big_buck_bunny')['text']
 
 		win = Dialog(self, title='Updates', text='\n'.join(text),
 			         buttons=False,
@@ -243,9 +247,9 @@ class StatusGrid(MainWindow):
 		return win
 
 
-
 	def initSlots(self):
-		self.grid.VIEW.selectionChanged2.connect(self.selectionChanged)
+		self.grid.VIEW.signal_selectionChanged.connect(self.selectionChanged)
+
 
 	def selectionChanged(self, rows):
 		shots, frames, percent = 0,0,0
@@ -262,8 +266,8 @@ class StatusGrid(MainWindow):
 ##		self.label_frames.setText('%s frames'% (str(frames).rjust(5)))
 
 	def get_data(self):
-		#import projects.pelle2.shot_status as shot_status
-		status = shotcount('pelle2')
+		#import projects.big_buck_bunny.shot_status as shot_status
+		status = shotcount('big_buck_bunny')
 		self._source_data = status
 
 		import random
@@ -288,6 +292,10 @@ class StatusGrid(MainWindow):
 			#for i, k in enumerate([c['name'] for c in self.columns]):
 			#	row_data[k] = entry[i]
 			def seqnum(seq):
+				if seq=='08_a-team':
+					return '8'
+				if seq=='09_tree_trunk':
+					return '9'
 				if not seq.endswith('.0'):
 					seq = float(seq[1:])
 				else:
@@ -297,22 +305,25 @@ class StatusGrid(MainWindow):
 			# border self.palette.setBrush(QPalette.WindowText, QBrush(BLUE))
 			# border left top  self.palette.setBrush(QPalette.Button, QBrush(GREEN))
 			row_data.update({
-			    'Task': {
-			        'iconXXX': qicons.tasks.get(task+'_12'),
-			        'value': task.capitalize()},
-			    'Step': {
-			        'iconXXX':    status_icons.get(step),
-			        'value':      CONFIG._pelle2_task_statuses.get(step, step),
-			        'value_sort': str(CONFIG.status_by_name.get(step)[0]),
-			        },
+			    'Task': task.capitalize(),
+			    #{
+			    #    'iconXXX': qicons.tasks.get(task+'_12'),
+			    #    'value': task.capitalize()},
+			    'Step': step,
+			    #{
+			    #    'iconXXX':    status_icons.get(step),
+			    #    'value':      step,#CONFIG._pelle2_task_statuses.get(step, step),
+			    #    'value_sort': step,#str(CONFIG.status_by_name.get(step)[0]),
+			    #    },
 			    'Shots': int(shots),
 			    'Frames': int(frames),
 			    'Duration': time_pretty(int(frames)),
 			    'Percent': int(percent),
-			    'Sequences': {
-			        'value': ', '.join([seqnum(q) for q in seqs]),
-			        'tooltip': '\n'.join(seqs)
-			    },
+			    'Sequences': ', '.join([seqnum(q) for q in seqs]),
+			    #{
+			    #    'value': ', '.join([seqnum(q) for q in seqs]),
+			    #   'tooltip': '\n'.join(seqs)
+			    #},
 			    #'Percent': str(random.randint(0,100))+'% ',
 			    'type': 'whatever'
 			})
@@ -322,8 +333,8 @@ class StatusGrid(MainWindow):
 if __name__=='__main__':
 	#MailWindow.launch(dark=True)
 	app = QtGui.QApplication([])
-	#StatusGrid.launch(dark=1, sysexit=False)
-	ui = StatusGrid()
-	ui.show()
+	StatusGrid.launch(dark=1, sysexit=False)
+	#ui = StatusGrid()
+	#ui.show()
 	#ui = show_pelle_status()
 	app.exec_()

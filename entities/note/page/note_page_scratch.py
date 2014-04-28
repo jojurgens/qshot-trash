@@ -1,6 +1,10 @@
 import qshot
 import qshot.sql.helpers as sqh
 
+from qshot.loggers import get_logname, register_logger
+_logger = register_logger(get_logname(__file__))
+LOG = _logger.debug
+
 COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.code AS `Note_code`,
 `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`,
 `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`,
@@ -11,6 +15,7 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 '''.replace('\n',' ')
 
 def load(self):
+	LOG('LOAD VERSIONS (vanilla sql)')
 	filters = self.get_filters()
 	user = qshot.LoggedInUser.name
 
@@ -43,7 +48,18 @@ def load(self):
 	if filters['active_projects']:
 		query += "AND Project_1.status = 'active'\n"
 
+	if filters['text_search']:
+		import qshot.sql._find.fancy_find as fancy_find
+		text = filters['text_search'].replace('*','%')
+		text = fancy_find.expand_shotname(text)
+
+		query += ("AND (Note.subject LIKE '%{text}%' "
+		          "OR Note.content LIKE '%{text}%' "
+		          "OR Reply_1.content LIKE '%{text}%') ").format(text=text)
+
+
 	query += 'GROUP BY Note.id'
+	LOG(query)
 
 	result = sqh.execute(query)
 

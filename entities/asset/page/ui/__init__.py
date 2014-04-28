@@ -37,7 +37,7 @@ if __name__=='__main__':
 		script = open(py, 'r').read()
 		script = script.split('\nclass ')
 		script = '''
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, QtWebKit
 def tr(x, text, *xxx):
 	return text
 utf8 = unicode
@@ -50,6 +50,19 @@ class ''' + script[1]
 		for line in script.split('\n'):
 			if '.setObjectName(' in line:
 				code.append(line+'\n')
+
+			elif 'from PyQt4 import QtWebKit' in line:
+				continue
+
+			elif 'def retranslateUi(self, Form):' in line\
+			     and 'asset_details_tab' in ui:
+				code.append(line)
+				code.append("""
+		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
+		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+		self.webView.setMinimumSize(QtCore.QSize(615, 400))\n\n""")
+
 			elif not any([x in line for x in \
 				       ('self.vboxlayout', 'self.placeHolderView', 'MainWindow.resize',
 				        #'self.label', 'self.xml_lineEdit'

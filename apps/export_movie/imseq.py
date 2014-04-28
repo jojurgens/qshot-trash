@@ -23,7 +23,7 @@ class ImSeq(sdict):
 		cut_in, cut_out = int(file_first.splitnum()[1]), int(file_last.splitnum()[1])
 ##		except Exception as err:
 ##			cut_in, cut_out = None, None
-##			print 'Extracting frame numbers failed:\n%s\n%s - %s\n' \
+##			prinxt 'Extracting frame numbers failed:\n%s\n%s - %s\n' \
 ##		          % (f, err.__class__.__name__, err)
 
 		f = Path(files[0])
@@ -257,9 +257,9 @@ class GetImSeqs(UserList):
 			files = None
 			current_dir = folder
 			for subfolder in Path(folder).walk(guess=True, fast=False, files=False):
-				#print subfolder
+				#prinxt subfolder
 				files = subfolder.files(types=self.filetypes, fast=True)
-				#print subfolder.files(fast=True)
+				#prinxt subfolder.files(fast=True)
 
 				if len(files)>=self.minimum_length:
 					yield subfolder, files

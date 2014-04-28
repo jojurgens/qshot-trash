@@ -243,7 +243,7 @@
 ##
 ##		self.description = '__ImseqThread (%i shots)' % len(shotdata)
 ##
-##		print 'reload(qshot.projectpaths.projectpaths)'
+##		prinxt 'reload(qshot.projectpaths.projectpaths)'
 ##		reload(qshot.projectpaths.projectpaths)
 ##
 ##		self.projectpaths = projectpaths or \
@@ -257,7 +257,7 @@
 ##		    step = self.step)
 ##		# this needs much improving
 ##		self.db_versions = dict((v.code, v) for v in db_versions)
-##		print 'VERSION QUERY', time.time()-tm
+##		prinxt 'VERSION QUERY', time.time()-tm
 ##
 ##
 ##	def find_db_versions(self):
@@ -466,7 +466,7 @@
 ##		self.gui = threads_ui.Ui_Form()
 ##		self.gui.setupUi(self)
 ##
-##		self.gui.buttton_clear_all.clicked.connect(self.clear_all)
+##		self.gui.buttton_clear_all.clicked[bool].connect(self.clear_all)
 ##
 ##		for i in [1,2]:
 ##			thread_grp = 't%i'%i
@@ -476,11 +476,11 @@
 ##			b_pause = getattr(self.gui, 'pushButton_%s_pause' % thread_grp)
 ##			b_stop  = getattr(self.gui, 'pushButton_%s_stop'  % thread_grp)
 ##
-##			b_add_1.clicked.connect(
+##			b_add_1.clicked[bool].connect(
 ##			    lambda x, g=thread_grp: self.add_threads(g,1))
-##			b_add_10.clicked.connect(
+##			b_add_10.clicked[bool].connect(
 ##			    lambda x, g=thread_grp: self.add_threads(g,10))
-##			b_stop.clicked.connect(
+##			b_stop.clicked[bool].connect(
 ##			    lambda x, g=thread_grp: self.queue_thread.kill(g))
 ##
 ##

@@ -12,6 +12,7 @@ from qshot.sql.model import Note, Reply, Task, Asset, TABLES
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_columns import _ICONS
 import qshot.entities.note.note_edit_scratch as note_edit_scratch
+import qshot.config as CONFIG
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
@@ -19,20 +20,30 @@ LOG = _logger.debug
 CRITICAL = _logger.critical
 STYLESHEET_BORDER = 1
 
-def find_notes_by_linked_entity(entity_type, linked_id, extract=False):
-	LOG('')
-	if entity_type=='Note':
+def find_notes_by_linked_entity(link_type, linked_id, extract=False,
+                                called_from='', return_query=False):
+	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
+	LOG(str(locals()))
+	if link_type=='Note':
 		return
-	table = TABLES[entity_type]
+	table = TABLES[link_type]
 
-	joinedquery = Note.query().join(table.notes)\
-	    .filter(table.id==linked_id)
-	#sqh.print_query(joinedquery)
+	if CONFIG.debug['joinload_entities_with_notes']:
+		query = Note.query(joinedload=('assets','shots','tasks'))\
+		                .join(table.notes)\
+		                .filter(table.id==linked_id)
+	else:
+		query = Note.query()\
+		                .join(table.notes)\
+		                .filter(table.id==linked_id)
 
-	result = joinedquery.all()
-	if extract:
-		result = [x.extract() for x in result]
-	return result
+	result = query.all()
+	if return_query:
+		return query
+	elif extract:
+		return [x.extract() for x in query.all()]
+	else:
+		return query.all()
 
 def PANEL_close_note(self):
 	LOG('')
@@ -63,32 +74,29 @@ def PANEL_clear(self, clear_grid=True):
 	self.box.hide()
 	self.box.clear()
 	self.spacerWidget.show()
-	#self.box.hide()
-	#self.spacerWidget.show()
-	#self._note_values = {}
 
 
 
 def PANEL_on_hotkey_pressed(self, hotkey):
-	#return
-	#def hotkey_pressed(key):
 	if hotkey=='Ctrl+S':
 		if self.box.is_writing_note():
 			self.box.save_note()
 		elif self.box.is_writing_reply():
 			self.box.save_reply()
+		else:
+			print 'Nothing to save'
 	if hotkey=='Ctrl+N':
 		self.add_note()
 	if hotkey=='Ctrl+R':
 		self.box.add_reply()
 	if hotkey=='Ctrl+E':
 		self.box.gui.f_subject.setFocus(True)
-##	if hotkey=='Ctrl+D':
-##		reply = QtGui.QMessageBox.question(self,
-##		                        'Did  you mean to press Control-S',
-##		                        'Do you want to duplicate the selected note?',
-##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##		                        QtGui.QMessageBox.No)
+	if hotkey=='Ctrl+D' and 'jj' in __file__:
+		reply = QtGui.QMessageBox.question(self,
+		                        'Did  you mean to press Control-S',
+		                        'Do you want to duplicate the selected note?',
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
 
 ##	hotkeys = [('Ctrl+S',     lambda: hotkey_pressed('s'), ''),
 ##               ('Ctrl+N',     lambda: hotkey_pressed('n'), ''),
@@ -102,7 +110,7 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 ##		action.triggered.connect(callback)
 ##		self.addAction(action)
 
-def PANEL_on_grid_selection_changed(self, view, rows):
+def PANEL__after_parent_grid_selection_changed(self, view, rows):
 	reload(note_edit_scratch)
 	saved_changes = note_edit_scratch.NOTEEDIT_check_for_unsaved_changes(self.box)
 	#, highlight_errors=False, show_error_messages=True, select_note=False)
@@ -160,21 +168,34 @@ def PANEL_set_button_visibility(self, what, creating=False, editing=False):
 
 
 def PANEL_load_notes(self, link_type, linked_entity):
-	LOG('')
-	self.show() # where is it hidden?
+	# Check visibility state of panel. It may have been auto hidden because nothing
+	# was selected in main grid. If so, we want to show it again and load notes.
+	# On the other hand, it may be hidden because user has minimized dock or
+	# selected another tab, in which case we won't do anything
+	if not self.isVisible() and self.state!='hidden'\
+	   or self.width()==0:
+		LOG('note sidepanel hidden; cancel load')
+		return
+	LOG('load notes %s, %s'%(link_type, linked_entity))
 	self.box.check_for_unsaved_changes()
 
 	self.linked_entity = linked_entity
 	self.box.linked_entity = linked_entity
+
 	if not linked_entity:
-		FuckThisShit(self)
+		showhide_all(self)
 		return
+	else:
+		showhide_all(self)
+
 		#self.box.clear()
 		#return
 
 	self.title_label.setText(
 	    "Notes on %s \n'%s'" % (linked_entity['entity_type'],
 	                            linked_entity['code']))
+	if self.DEMO:
+		return
 
 	#self.box.set_create_note_mode(False)
 
@@ -186,7 +207,8 @@ def PANEL_load_notes(self, link_type, linked_entity):
 ##	sqh.print_query(joinedquery)
 
 	notes = find_notes_by_linked_entity(self.config_page['page_type'],
-	                                    self.linked_entity['id'], True)
+	                                    self.linked_entity['id'], True,
+	                                    'NoteWidget.load_notes')
 	#assert len(notes_old)==len(notes)
 
 	if notes:
@@ -196,41 +218,51 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		self.GRID.load(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
 		#NOTEEDIT_set_mode(self.box, 'view', True)
-		FuckThisShit(self)
+		showhide_all(self)
 		self.linked_entity
 	self.box.gui.f_task_id.setText(str(linked_entity['id']))
 
 
 
-def FuckThisShit(self, writing_note=False, writing_reply=False):
+def showhide_all(self, writing_note=False, writing_reply=False):
 	LOG('')
 	#self.title_label.hide()
-	self.hide()
+##	if show and self.isHidden():
+##		self.show()
+##		self.state = 'shown'
+##	elif not show:
+##		self.hide()
+##		self.state = 'hidden'
+##		self.title_label.setText('')
+##	return
 	self.show_closed_notes_checkBox.hide()
 	self.box.hide()
 	self.box.gui.step_button.setStyleSheet('')
 	if not self.linked_entity:
 		LOG('no entity selected in main grid; hide everything')
+		self.state = 'hidden'
 		self.hide()
 		self.title_label.setText('')
 		#self.box.clear()
 		#self.box.hide()
-		self.state = 'nada'
+		#self.state = 'nada'
 		self.show_closed_notes_checkBox.hide()
 		return
 	else:
 		self.show()
+		self.state = 'shown'
 		self.title_label.show()
+		self.button_add_note.show()
 
 	if not self.box._note_values:
 		#self.box.clear()
 		#self.box.hide()
 		#self.box.clear()
-		QtGui.QApplication.processEvents()
-		self.state = 'no_notes'
+		#QtGui.QApplication.processEvents()
+		#self.state = 'no_notes'
 		return
 	else:
-		self.gui.frame_edit_note.show()
+		self.edit_area.gui.frame_edit_note.show()
 		self.show_closed_notes_checkBox.show()
 		self.box.show()
 

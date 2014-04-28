@@ -20,8 +20,8 @@ class LogWindow(window3.MainWindow):
 
 
 	def initSlots_after(self):
-		self.clearButton.clicked.connect(lambda x: self.setText(''))
-		self.pushButton.clicked.connect(self.cancelCommand)
+		self.clearButton.clicked[bool].connect(lambda x: self.setText(''))
+		self.pushButton.clicked[bool].connect(self.cancelCommand)
 
 
 	def setupUi(self, MainWindow):
@@ -78,7 +78,7 @@ class LogWindow(window3.MainWindow):
 		self.pushButton = QtGui.QPushButton(self.centralwidget)
 		self.pushButton.setText(tr("MainWindow", "Cancel", None, utf8))
 		self.horizontalLayout.addWidget(self.pushButton)
-		self.pushButton.clicked.connect(self.cancelCommand)
+		self.pushButton.clicked[bool].connect(self.cancelCommand)
 
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.setCentralWidget(self.centralwidget)
@@ -196,9 +196,9 @@ class DemoThread(QtCore.QThread):
 	def doshit(self, i, cmd):
 		self.__debug('')
 		#movie = cmd.split('/')[-1].split('\\')[-1].replace('"','')
-		#print '-'*80
-		#print '\nExporting %s\n' % movie
-		#print cmd
+		#prinxt '-'*80
+		#prinxt '\nExporting %s\n' % movie
+		#prinxt cmd
 		self.__debug(cmd)
 		self.process = subprocess.Popen(cmd.strip(), shell=True,
 	                                    stdout=subprocess.PIPE,
@@ -212,9 +212,9 @@ class DemoThread(QtCore.QThread):
 				return
 ##			# If job cancelled. Clean up
 ##			if self.cancelled:
-##				#print ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
+##				#prinxt ctypes.windll.kernel32.Terminateself.process(int(self.process._handle), -1)
 ##				#self.process.terminate()
-##				#print 'Killed all running rvio self.processes'
+##				#prinxt 'Killed all running rvio self.processes'
 ##				return False
 
 			stdout = self.process.stdout.readline().strip()

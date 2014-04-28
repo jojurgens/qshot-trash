@@ -4,6 +4,7 @@
 # knut
 import os, sys
 import time
+import qshot
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -21,8 +22,6 @@ if CONFIG.debug['reload_menu']:
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	play = QtCore.pyqtSignal()
-	play_selected = QtCore.pyqtSignal()
 	export = QtCore.pyqtSignal()
 	export_data = QtCore.pyqtSignal(str)
 	send_mail = QtCore.pyqtSignal(unicode)
@@ -57,12 +56,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		self.setup_rv_actions()
+		#self.setup_rv_actions()
 
-		if self.first['columnConfig'].code=='version_latest':
-			self.addSeparator()
-			self.setup_version_actions()
-			self.addSeparator()
+		#if self.first['columnConfig'].code=='version_latest':
+		#self.addSeparator()
+		self.setup_version_actions()
+		self.addSeparator()
 
 		self.setup_path_actions()
 
@@ -72,9 +71,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		            for row in self.selected if row['sourcedata']['version_latest']]
 
 		def open_version_folders(versions):
-			if len(versions)>5:
+			if len(versions)>10:
 				self.signal_show_message.emit('warn', 'Too many folders selected',
-				                              'Can\'t open more than 5 folders at a time')
+				                              'Can\'t open more than 10 folders at a time')
+				return
 				versions = versions[:4]
 
 			for version in versions:
@@ -84,13 +84,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					pth.startfile()
 
 		def scan_versions():
-			projects = [row['sourcedata']['project']['code'] for row in self.selected]
-			shotnames = [row['sourcedata']['code'] for row in self.selected]
-
-			pyfile = r"S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qshot\qshot_2_0\qshot\entities\version\scan_kongsberg.py"
-			command = '"'+pyfile+'" %s light,comp %s' % (','.join(projects), ','.join(shotnames))
-			bat = Path().tempfile(suffix='.bat').write(command)
-			bat.startfile()
+			import qshot.gui.misc
+			qshot.gui.misc.scan_versions(self.selected)
+			self.signal_show_message.emit('info', 'Searching',
+			                ('Searching for renders. \n'
+			                 'Refresh the shotlist when the command window closes'))
 
 		self.makeAction('Open Version Folder',
 		                lambda: open_version_folders(versions),
@@ -279,18 +277,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			print scenefile
 			from qshot.lib.qpath import Path
 			import subprocess
-##			print 'start subprocess'
+##			prinxt 'start subprocess'
 ##			#process = subprocess.Popen(cmd)
-##			print 'leave subprocess'
-##			print process.communicate()
-##			print 'subprocess done'
+##			prinxt 'leave subprocess'
+##			prinxt process.communicate()
+##			prinxt 'subprocess done'
 			Path().tempfile(suffix='.bat').write(cmd).startfile()
-
-	def _emit_signal(self, what, *args):
-		self.__signal('GridContextMenu emit '+what)
-		if what=='play':
-			self.play.emit()
-		elif what=='play_selected':
-			self.play_selected.emit()
-		else:
-			super(self, GridContextMenu).emit_signal(what, *args)

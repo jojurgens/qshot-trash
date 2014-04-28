@@ -31,9 +31,15 @@ def CODE(version):
 
 
 def get_version_summary(version, all_versions=None):
-	if version is None:
-		return ''
-	code = CODE(version)
+	#if version is None:
+	#	return ''
+	code = version['code']
+	if version['projectname'] != 'rulletrappen':
+		#in ('pelle2','solan','big_buck_bunny','kongsberg'):
+		code = version['code']
+	else:
+		code = version['code'] + 'X'
+
 	#version_name = code.split('-')[-1]
 	step = version['step']
 	status = version['status']
@@ -98,9 +104,13 @@ def get_version_summary(version, all_versions=None):
 
 
 
-def table_row(k, v):
-	return ('<tr><td><b><font color="#808080">%s:</font></b></td>'
-            '<td><font color=#C0C0C0>%s</font></td></tr>') % (k, v)
+def table_row(k, v, colors=True):
+	if colors:
+		return ('<tr><td><b><font color="#808080">%s:</font></b></td>'
+		        '<td><font color=#C0C0C0>%s</font></td></tr>') % (k, v)
+	else:
+		return ('<tr><td><b>%s:</b></td>'
+		        '<td>%s</td></tr>') % (k, v)
 
 
 def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
@@ -140,6 +150,8 @@ def get_summary_frames(v):
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
 
+
+
 def get_summary_dates(v):
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago','')),
@@ -152,6 +164,23 @@ def get_summary_dates(v):
 ##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
 	        #table_row('Days',  v.days),
 	        table_row('Range', '%s days' % v['age_difference']),
+	        ]
+	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
+	return summary_dates
+
+
+def get_summary_dates2(v):
+	summary_dates = [
+	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), False),
+	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), False),
+	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), False),
+
+##	        table_row('Oldest frame', '%s (%s)'\
+##	                  % (v.oldest.strftime('%b %d, %y'), h.time_ago(v.oldest))),
+##	        table_row('Newest frame', '%s (%s)'\
+##	                  % (v.newest.strftime('%b %d, %y'), h.time_ago(v.newest))),
+	        #table_row('Days',  v.days),
+	        #table_row('TimeRange', '%s days' % v['age_difference'], False),
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
@@ -179,3 +208,90 @@ def get_summary_dates(v):
 ##	html.append('</table>')
 
 	#html += '<br><br><pre>%s</pre>' % pprint.pformat(version)
+
+
+
+def get_tooltip(task):
+	if not task:
+		return ''
+	data = task.copy()
+
+
+	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
+	data['summary_dates'] = data['_html_summary_dates']\
+	    .replace('</font>','')\
+	    .replace('<font color="#808080">','')\
+	    .replace('<font color=#C0C0C0>','')
+
+	#summary_dates = get_summary_dates2(data)
+
+	data['summary_frames'] = data['_html_summary_frames']\
+	    .replace('</font>','')\
+	    .replace('<font color="#808080">','')\
+	    .replace('<font color=#C0C0C0>','')
+
+
+	data.update({
+	    'title_width': 100,
+	    'td': '<td>',
+	    'tdr': '<td align=right>',
+	    '/td': '</td>',
+	    'tr': '<tr>',
+	    '/tr': '</tr>',
+	    'f': '<strong>',
+	    '/f': '</strong>',
+	    'icon_url_status': '',
+	    #'size': size_pretty('', data['size']),
+	    'age': h.time_ago(data['newest']).replace(' ago',''),
+	    'oldest': data['oldest'].strftime('%b %d, %y'),
+	    'newest': data['oldest'].strftime('%b %d, %y'),
+	    'filetypes': ', '.join(data['filetypes']),
+	    'render_passes': ', '.join(data['render_passes']),
+	    'path': ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/'),
+	    #'summary_dates': get_summary_dates2(data)
+	})
+##
+##	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), False),
+##	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), False),
+##	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), False),
+
+	html = u'''
+	    <table border="0" >
+	        <tr>
+	          <!-- TITLE -->
+	          <td valign ="top" colspan=2>
+	              <!-- <img src="[ icon_url_status " width="14" height="14" />
+	              {status}-->
+	              <strong><font size="+1">{code}</strong></font>
+	          </td>
+	        </tr>
+	        <tr><td valign=top>
+	            <table border=0>
+	                <tr><td>
+	                    <!--{tr}{tdr}{f}Step: </strong>{/f}{/td}{td} {step}{/td}{/tr}
+	                    {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}-->
+
+	                    {tr}{tdr}{f}Age: </strong>{/f}{/td}{td} {age}{/td}{/tr}
+	                    {tr}{tdr}{f}Newest: </strong>{/f}{/td}{td} {newest}{/td}{/tr}
+	                    {tr}{tdr}{f}Oldest: </strong>{/f}{/td}{td} {oldest}{/td}{/tr}
+
+	                    <tr><td></td><td></td></tr>
+	                    {tr}{tdr}{f}Length: </strong>{/f}{/td}{td} {length}{/td}{/tr}
+	                    {tr}{tdr}{f}In/Out: </strong>{/f}{/td}{td} {source_in}/{source_out}{/td}{/tr}
+	                    {tr}{tdr}{f}Size: </strong>{/f}{/td}{td} {size}{/td}{/tr}
+	                    {tr}{tdr}{f}File Types: </strong>{/f}{/td}{td} {filetypes}{/td}{/tr}
+	                    {tr}{tdr}{f}Passes: </strong>{/f}{/td}{td} {render_passes}{/td}{/tr}
+
+	                </td><td>
+	                <!--
+	                <table border=0>
+	                    {tr}{tdr}{f}Dates: </strong>{/f}{/td}{td} {summary_dates}{/td}{/tr}
+	                    {tr}{tdr}{f}Frames: </strong>{/f}{/td}{td} {summary_frames}{/td}{/tr}
+	                </table>
+	                -->
+	            </td></tr>
+	        </table>
+	    </table>
+	    <!--{f}Path: </strong>{/f} {path}-->
+	'''.format(**data)
+	return html

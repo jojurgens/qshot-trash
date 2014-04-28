@@ -96,7 +96,7 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 	#tm = time.time()
 	for step in cfg.get_steps(entity_type,projectname):
 		users[step] = get_user_task_count(entity_type, projectname, step, print_timing)
-	#print 'user_task_count__by_step', entity_type, round(time.time()-tm, 4)
+	#prinxt 'user_task_count__by_step', entity_type, round(time.time()-tm, 4)
 	return users
 
 ##def get_step_users(entity_type, projectname, step):

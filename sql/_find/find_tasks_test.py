@@ -26,7 +26,7 @@
 ##	try:
 ##		sqh.print_query(KAKE)
 ##	except:
-##		print '\n',query
+##		prinxt '\n',query
 ##	query
 
 

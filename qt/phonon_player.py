@@ -54,7 +54,7 @@ class VideoPlayer(QtGui.QWidget):
 		self.play_pause.setFixedSize(QtCore.QSize(20,20))
 		self.play_pause.setIconSize(QtCore.QSize(20,20))
 		self.play_pause.setIcon(qicons.film.play_darktheme.getQIcon())
-		self.play_pause.clicked.connect(self.togglePlay)
+		self.play_pause.clicked[bool].connect(self.togglePlay)
 		self.player.mediaObject().stateChanged.connect(self.stateChanged)
 
 		# ad video scrub slider

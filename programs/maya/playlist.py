@@ -30,40 +30,40 @@ def playlistTimeChanged_callback():
 	seqManager = p.mel.getSequenceManager()
 	localRange = p.playbackOptions(q=1, min=True), p.playbackOptions(q=1, max=True)
 	globalRange = p.getAttr(seqManager+'.rangeMin'),  p.getAttr(seqManager+'.rangeMax')
-	#print 'local:', qcm.getCurrentShots(False, name_range=True)
-	#print 'global:',qcm.getCurrentShots(True, name_range=True)
+	#prinxt 'local:', qcm.getCurrentShots(False, name_range=True)
+	#prinxt 'global:',qcm.getCurrentShots(True, name_range=True)
 	offColor = 0.3
 	for s in shots:
 		#try:
-		#print s, __file__
+		#prinxt s, __file__
 		if s in localShots:
-			#print 'enable', s, 'localTimeHighlight_'+str(s)
+			#prinxt 'enable', s, 'localTimeHighlight_'+str(s)
 			p.symbolButton('localTimeHighlight_'+s, e=True, image=str(qicons.balls.green))
-			#print "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (s, qicons.balls.green)
+			#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (s, qicons.balls.green)
 		else:
-			#print s, s.startFrame.get() >= localRange[0], s.startFrame.get() <= localRange[1]
+			#prinxt s, s.startFrame.get() >= localRange[0], s.startFrame.get() <= localRange[1]
 			if s.startFrame.get() >= localRange[0] and s.startFrame.get() <= localRange[1]:
 				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
-				#print "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
+				#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
 			else:
 				p.symbolButton('localTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
-				#print "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
+				#prinxt "p.symbolButton('localTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
 
 		if s in globalShots:
-			#print 'enable', s, 'globalTimeHighlight_'+str(s)
+			#prinxt 'enable', s, 'globalTimeHighlight_'+str(s)
 			p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.yellow))
 		else:
 			if globalRange == (0.0, 0.0) or s.sequenceStartFrame.get() >= globalRange[0] and s.sequenceStartFrame.get() <= globalRange[1]:
 				p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.grey))
-				#print "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
+				#prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.grey)
 			else:
 				p.symbolButton('globalTimeHighlight_'+str(s), e=True, image=str(qicons.balls.greyDark))
-				#print "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
+				#prinxt "p.symbolButton('globalTimeHighlight_%s'+, e=True, image='%s')" % (str(s), qicons.balls.greyDark)
 		#except:
 		#	pass
 
 def _updateRightAway(shot):
-	#print '_updateRightAway', shot
+	#prinxt '_updateRightAway', shot
 	#try:
 	p.symbolButton('localTimeHighlight_'+str(shot), e=True, vis=False)
 	p.symbolButton('globalTimeHighlight_'+str(shot), e=True, vis=False)
@@ -98,8 +98,8 @@ def timeline_popup(which, shot, popup, widget):
 			   c=lambda x: p.playbackOptions(min=start, ast=start))
 	p.menuItem(l='Set timeline end frame (%s)'%end,
 			   c=lambda x: p.playbackOptions(max=end, aet=end))'''
-#print 'global:',p.sequenceManager(q=True, currentTime=True), qcm.getCurrentShots(True, name_range=True)
-#print 'local:', p.currentTime(q=True),                       qcm.getCurrentShots(False, name_range=True)
+#prinxt 'global:',p.sequenceManager(q=True, currentTime=True), qcm.getCurrentShots(True, name_range=True)
+#prinxt 'local:', p.currentTime(q=True),                       qcm.getCurrentShots(False, name_range=True)
 
 
 

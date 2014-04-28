@@ -10,7 +10,24 @@ from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
 
+DEFAULT_COLNUM = 1
 
+def _assertModelIndex(func):
+	def wrapper(slef, index):
+		if not isinstance(index, QtCore.QModelIndex):
+			raise TypeError('Argument must be instance of QModelIndex')
+		return func(slef, index)
+	return wrapper
+
+##def assert_type(*expected):
+##	def real_decorator(function):
+##		def wrapper(*args, **kwargs):
+##			funny_stuff()
+##			something_with_argument(argument)
+##			function(*args, **kwargs)
+##			more_funny_stuff()
+##		return wrapper
+##	return real_decorator
 
 
 class TreeItem(object):
@@ -20,57 +37,75 @@ class TreeItem(object):
 			raise TypeError('data not specified') # not touched
 		if not parent and not root:
 			raise TypeError('parent not specified') # not touched
-		self.parentItem = parent
 
-##		if isinstance(data, tuple):
-##			self._LAZY_DATA = data
-##		else:
+		self.parentItem = parent
 		self.itemData = data
 		self.childItems = []
 
-##	def __getattr__(self, key):
-##		if key == 'itemData':
-##			method, args = self._LAZY_DATA
-##			self.itemData = method(*args)
-##			del(self._LAZY_DATA)
-##			return self.itemData
-##		raise KeyError(key)
+		self._asDict_ = {}
+		self._sourceData_ = {}
 
-	def get(self, colname, getIndex=False):
+
+	def get(self, colname):
 		'''Get the cell data for given column name'''
 		entry = [e for e in self.itemData if e._columnConfig.code == colname]
 		return entry and entry[0] or {}
 
 	def getValue(self, key):
-		return self.get(key)['value']
+		return self.get(key).get('value')
 
 	def getDisplayValue(self, key, default=-666):
-		if key not in self.named():
+		if key not in self.toDict():
 			if default != -666:
 				return default
 			else:
 				raise KeyError(key)
-		return self.get(key)['value_display']
+		return self.get(key).get('value_display')
 		#return self.get(key)['value_display']
 
-	def cell(self, modelIndex):
-		pointer = modelIndex.internalPointer()
-		that = pointer.itemData[modelIndex.column()]
-		return that
+	def cell(self, what):
+		if isinstance(what, QtCore.QModelIndex):
+			return what.internalPointer().itemData[what.column()]
+		elif isinstance(what, int):
+			return self.itemData[what]
+		elif isinstance(what, basestring):
+			return self.toDict()[what]
+		else:
+			raise TypeError('Argument must be QModelIndex, column number or column code')
 
-	def columnConfig(self, modelIndex):
+	@_assertModelIndex
+	def columnConfig(self, what):
 		if self.isGroupingRow:
 			return None
-		return self.cell(modelIndex)._columnConfig
+		return self.cell(what)._columnConfig
+##		if isinstance(what, QtCore.QModelIndex):
+##			return self.cell(modelIndex)._columnConfig
+##		elif isinstance(what, int):
+##			return self.itemData[what]._column
 
+	#@_assertModelIndex
 	def value(self, modelIndex):
-		return self.itemData[modelIndex.column()].value
+		raise Exception('decrepated?')
+#		return self.itemData[modelIndex.column()].value
 
-	def named(self): # not touched
+	def toDict(self): # not touched
 		'''Returns dict of cells keyed by column name'''
 		return dict([(cell._column['name'],cell) for cell in self.itemData])
 
+	#def rowSourceData(self):
+	def sourceData(self):
+		return self.itemData[0]._rowSourceData
+
+	# --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+	# --------------------------------------------------------------------------
+
+	def data(self, column): # qt unchanged
+		# self.log3(loc=locals())
+		return self.itemData[column]
+
 	def child(self, row): # qt unchanged
+		assert isinstance(row, int), 'Argument must be int'
 		# self.counter_child += 1
 		# self.log3(a="row='%s'"%row, message='calls: %i'%# self.counter_child)
 		return self.childItems[row]
@@ -92,13 +127,6 @@ class TreeItem(object):
 	def columnCount(self): # qt unchanged
 		# self.log3()
 		return len(self.itemData)
-
-	def data(self, column): # qt unchanged
-		# self.log3(loc=locals())
-		return self.itemData[column]
-
-	def rowSourceData(self):
-		return self.itemData[0]._rowSourceData
 
 	def insertChildren(self, position, count, columnCount): # qt unchanged
 		#self.log2(loc=locals())
@@ -158,6 +186,9 @@ class TreeItem(object):
 			return False
 
 		self.itemData[column] = value
+
+		self._asDict_[value._columnConfig.code] = value
+		self._sourceData_ = value._rowSourceData
 
 		return True
 
@@ -389,11 +420,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# Emit the data changed signal, which will be picked up by
 		# EntityPage._on_data_changed.
-		print('emit DATA_EDITED')
 		self.__signal('emit DATA_EDITED')
-		print 'MODEL 2', self
 		self.DATA_EDITED.emit(cellData._columnConfig,  cellData._rowSourceData,
-		                      newValue, int(time.time()))
+				              newValue, int(time.time()))
 
 		# todo: wait for ok signal from EntityPage, *then* do the insert?
 
@@ -403,10 +432,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# task decrepate
 		if cellData._columnConfig.datatype not in ('task', 'task2'):
 			cellData.update({
-			    'value': newValue,
-			    'value_display': unicode(newValue), # setter!
-			    'value_edit': newValue,
-			    'value_sort': newValue
+				'value': newValue,
+				'value_display': unicode(newValue), # setter!
+				'value_edit': newValue,
+				'value_sort': newValue
 			})
 			self.dataChanged.emit(index, index)
 
@@ -440,7 +469,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self._call_counter['flags'] += 1
 
 		if not index.isValid():
-			#print '0 - invalid index'
+			#prinxt '0 - invalid index'
 			return 0
 
 		data = index.internalPointer().itemData[0]
@@ -461,8 +490,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		#return Qt.ItemIsUserCheckable
 		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
-			   Qt.ItemIsSelectable | Qt.ToolTip
-		#print value
+			Qt.ItemIsSelectable | Qt.ToolTip
+		#prinxt value
 		return value
 
 
@@ -647,9 +676,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not isinstance(childItem, TreeItem):
 			message = 'WTF - childItem type: %s %s %s' \
-			    % (type(childItem), id(childItem), childItem)
+				% (type(childItem), id(childItem), childItem)
 			self.__critical(message)
-			print message
+			print 'TreeModelCore.parent', message
 			return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------
 
@@ -657,10 +686,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		try:
 			parentItem = childItem.parentItem
 		except Exception as err:
-			print index
-			print childItem
-			print self.rootItem
-			print childItem.itemData
+			print 'childItem:', childItem
+			print 'rootItem:', self.rootItem
+			print 'itemData:', childItem.itemData
 			print 'childItem.parentItem error:', err
 			nag('%i b - fuck me' % count)
 			return QtCore.QModelIndex()
@@ -766,14 +794,14 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 			try:
 				self.__debug('beginRemoveRows %s, %i, %i' \
-				             % (parent, position, position + rows - 1))
+							 % (parent, position, position + rows - 1))
 				self.beginRemoveRows(parent, position, position + rows - 1)
 			except Exception as err:
 				print 'ERROR: Model.removeRows - ',err, position, rows, position + rows
 
 			parentItem = self.getItem(parent)
 			self.__debug('parentItem.removeChildren - position: %i, %i rows'\
-			             % (position, rows))
+						 % (position, rows))
 			success = parentItem.removeChildren(position, rows)
 
 			self.__debug('endRemoveRows')
@@ -819,7 +847,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		parent = parent or QtCore.QModelIndex()
 		parentItem = self.getItem(parent)
 		count = parentItem.childCount()
-		#print 'rowCount', count
+		#prinxt 'rowCount', count
 		return count
 
 
@@ -860,14 +888,14 @@ class TreeModel(TreeModelCore):
 	#show_tooltip = QtCore.
 
 	def __init__(self,
-	             controller,
-	             data,
-	             columns,
-	             groupConfig='',
-	             sortConfig='',
-	             modelGroupByFORFUCKSSAKE = '',
-	             parent=None,
-	             darkScheme = False):
+		         controller,
+		         data,
+		         columns,
+		         groupConfig='',
+		         sortConfig='',
+		         modelGroupByFORFUCKSSAKE = '',
+		         parent=None,
+		         darkScheme = False):
 
 		#self.modelSortTaskBy = sortTasks
 		self._initial_sort_done = False
@@ -883,19 +911,19 @@ class TreeModel(TreeModelCore):
 
 		self.config = {
 			'rowCheckBox': True,
-		    #'doubleHeader': doubleHeader
+			#'doubleHeader': doubleHeader
 		}
 
 		self._call_counter = {
-		    'data': 0,
-		    'flags': 0,
-		    'headerData': 0,
-		    'index': 0,
-		    'parent': 0,
-		    'getItem': 0,
-		    'rowCount': 0,
-		    'columnCount': 0,
-		    'setupModelData_addRow': 0
+			'data': 0,
+			'flags': 0,
+			'headerData': 0,
+			'index': 0,
+			'parent': 0,
+			'getItem': 0,
+			'rowCount': 0,
+			'columnCount': 0,
+			'setupModelData_addRow': 0
 		}
 
 		#self.thumbnails = {}
@@ -1002,7 +1030,7 @@ class TreeModel(TreeModelCore):
 ##		    'direction': direction,
 ##		    'taskSort': summarycol_key
 ##		}
-##		print 'SORT', self.modelSortConfig
+##		prinxt 'SORT', self.modelSortConfig
 ##		return self.modelSortConfig
 
 
@@ -1083,23 +1111,106 @@ class TreeModel(TreeModelCore):
 		#self.modelSortBy = (numcol, order, key)
 
 		self.modelSortConfig.update({
-		    'name': column['name'],
-		    'num': column['num'],
-		    'direction':Qt.AscendingOrder
+			'name': column['name'],
+			'num': column['num'],
+			'direction':Qt.AscendingOrder
 		})
 
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		import qshot.qgrid.model_sort
-		reload(qshot.qgrid.model_sort)
+		if qsconfig.debug['reload_model_sort']:
+			reload(qshot.qgrid.model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
-	def findRows(self, key, value):
-		# this is shit; won't find collapsed rows
+##	def findRows(self, key, value):
+##		# this is shit; won't find collapsed rows
+##		indexes = []
+##		for i in range(self.rowCount()):
+##			index = self.index(i, 0)
+##			data = index.internalPointer().sourceData()
+##			if data.get(key) == value:
+##				indexes.append(index)
+##		return indexes
+
+	def getIndexes(self, colNum=DEFAULT_COLNUM):
 		indexes = []
-		for i in range(self.rowCount()):
-			index = self.index(i, 0)
-			data = index.internalPointer().sourceData()
-			if data.get(key) == value:
-				indexes.append(index)
+		for row in range(self.rowCount()):
+			index = self.index(row, colNum)
+			indexes.append(index)
 		return indexes
+
+	def getAllIndexes(self): # todo: this only gets first level?
+		rows = []
+		for rowNum in range(self.rowCount()):
+			indexes = []
+			for colNum in range(self.columnCount()):
+				indexes.append(self.index(rowNum, colNum))
+			rows.append(indexes)
+		return rows
+
+
+	def getItems(self, colNum=1):
+		return [x.internalPointer() for x in self.getIndexes(colNum)]
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	from qshot.qgrid.controller import Controller
+	grid = Controller(None,
+		              lazy = True,
+		              name = 'asdfasf',
+		              app_id = ['asdfasd', 'asdfasdf'],
+		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
+		              data = [{'a': 'a1', 'b': 'b1'},
+		                      {'a': 'a2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'a1', 'b': 'b1'}])
+	def testBang(grid):
+		model = grid.model()
+		indexes = model.getIndexes(0)
+		indexesAll = model.getAllIndexes()
+		index = indexes[0]
+		item = index.internalPointer()
+
+		cell_from_index = item.cell(index)
+		cell_from_colnum= item.cell(0)
+		cell_from_code  = item.cell('a')
+
+		assert cell_from_index is cell_from_colnum is cell_from_code
+
+		get = item.get('a')
+		cell = item.cell(index)
+		getValue = item.getValue('a')
+		getDisplayValue = item.getDisplayValue('a')
+		sourceData = item.sourceData()
+		#item.value()
+
+	testBang(grid)
+
+##	# extract data from the grid
+##	data = [row['code'] for row in grid.DATA.sourceData]
+##	combo = QtGui.QComboBox(
+##	#for i, row in enumerate(grid.DATA.sourceData):
+##	#	data
+##
+##	AD = grid.DATA
+##	gridCopy = Controller(None,
+##		              lazy = False,
+##		              name = 'asdfasf',
+##		              app_id = ['asdfasd', 'asdfasdf'],
+##		              columnConfig = grid._initialArguments['columnConfig'],
+##		              data = grid.DATA.sourceData)
+##	def onSelectionChanged(*x):
+##		prinxt 'onSelectionChanged', x
+##	gridCopy.signal_selectionChanged.connect(onSelectionChanged)
+##
+##	combo = QtGui.QComboBox()
+##	combo.setView(gridCopy.VIEW)
+##	combo.setModel(gridCopy.MODEL)
+##	combo.view().setMinimumWidth(200)
+##	combo.view().header().hide()
+##	combo.show()
+##	app.exec_()
+
+

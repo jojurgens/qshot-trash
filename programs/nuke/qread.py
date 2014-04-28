@@ -281,7 +281,7 @@ class Qread(object):
 			return Path(pth).files(match)
 
 	def set_background_HACK(self, passfiles=None, version_name=''): # so fokkin ugly
-		#print 'passfiles', passfiles
+		#prinxt 'passfiles', passfiles
 		node = [n for n in nuke.allNodes('qRead') \
 				if n['q_renderpass'].value()=='background'][0]
 
@@ -414,7 +414,7 @@ class Qread(object):
 
 	def set_render_info(self):
 		if self.render_info_node:
-			#print "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
+			#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
 			self.render_info_node.knob('label').setValue(self.version.summary)
 		else:
 			print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))

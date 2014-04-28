@@ -27,9 +27,9 @@ class Details(JALLABALLA.Details):
 				raise ValueError('f_path_'+k)
 			makeDroppable(lineEdit)
 
-			openButton.clicked.connect(
+			openButton.clicked[bool].connect(
 			    lambda x, w=lineEdit, kk=k: self.cmd_startfile(w, parent=(kk=='movie')))
-			selectButton.clicked.connect(
+			selectButton.clicked[bool].connect(
 			    lambda x, w=lineEdit: self.cmd_select_folder(w))
 
 		self.gui.b_select_root.hide()
@@ -106,7 +106,7 @@ def demo():
 				text.setHtml('<pre>%s</pre>'%pprint.pformat(x))
 
 			#gui.button_save.clicked.disconnect(gui.save)
-			gui.button_save.clicked.connect(on_save)
+			gui.button_save.clicked[bool].connect(on_save)
 
 
 	Demo.launch(dark=True)
