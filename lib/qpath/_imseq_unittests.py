@@ -1,0 +1,140 @@
+import unittest
+import doctest
+
+from qshot.lib.qpath.imseq import *
+import qshot.lib.qpath.imseq as imq
+
+class Test_Functions(unittest.TestCase):
+	def test_padding(self):
+		assert imq.padding(['a01','a02','a03'])       == 2
+		assert imq.padding(['a001','a002','a003'])    == 3
+		assert imq.padding(['a1','a10','a100'], errors='ignore')  == -1
+		try:
+			imq.padding(['a1','a10','a100'], errors='strict')
+			raise Exception('ShouldaRaised')
+		except ValueError:
+			padding
+		assert imq.padding(['a0001','a0010','a0100']) == 4
+
+		assert imq.padding(['a01','a02','a03'], '#')       == '##'
+		assert imq.padding(['a001','a002','a003'], '#')    == '###'
+		#assert imq.padding(['a1','a10','a100'], '#')       == -1
+		assert imq.padding(['a0001','a0010','a0100'], '#') == '####'
+
+		assert imq.padding(['a01','a02','a03'], '%')       == '%02d'
+		assert imq.padding(['a001','a002','a003'], '%')    == '%03d'
+		#assert imq.padding(['a1','a10','a100'], '%')       is -1
+		assert imq.padding(['a0001','a0010','a0100'], '%') == '%04d'
+
+	def test_extract_frameranges(self):
+		frames = ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)]
+		frameranges = imq.extract_frameranges(frames)
+		assert frameranges == {'existing_frameranges': [[1, 2, 3], [6, 7], [10, 11, 12]],
+			                   'existing_frameranges_str': '1-3, 6-7, 10-12',
+			                   'existing_frames': [1, 2, 3, 6, 7, 10, 11, 12],
+			                   'missing_frameranges': [[4, 5], [8, 9]],
+			                   'missing_frameranges_str': '4-5, 8-9',
+			                   'missing_frames': [4, 5, 8, 9],
+			                   'overshoot_frameranges': [],
+			                   'overshoot_frameranges_str': '',
+			                   'overshoot_frames': []}
+
+		#frames = ['/movie/frame.%04d.exr'%i for i in (3,4,5,6,7)]
+		frameranges = imq.extract_frameranges((3,4,5,6,7))
+		assert {'existing_frameranges': [[3, 4, 5, 6, 7]],
+			    'existing_frameranges_str': '3-7',
+			    'existing_frames': [3, 4, 5, 6, 7],
+			    'missing_frameranges': [],
+			    'missing_frameranges_str': '',
+			    'missing_frames': [],
+			    'overshoot_frameranges': [],
+			    'overshoot_frameranges_str': '',
+			    'overshoot_frames': []}
+
+		frameranges = imq.extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)
+		assert frameranges == {'existing_frameranges': [[5, 6, 7], [11, 12]],
+		                       'existing_frameranges_str': '5-7, 11-12',
+		                       'existing_frames': [5, 6, 7, 11, 12],
+		                       'missing_frameranges': [[8, 9, 10], [13, 14, 15]],
+		                       'missing_frameranges_str': '8-10, 13-15',
+		                       'missing_frames': [8, 9, 10, 13, 14, 15],
+		                       'overshoot_frameranges': [[3, 4]],
+		                       'overshoot_frameranges_str': '3-4',
+		                       'overshoot_frames': [3, 4]}
+
+	def test_extract_sequence(self):
+		files = ['c/x.%02d.exr'%i for i in range(100)]
+		files.extend(['b/y.%02d.png'%i for i in range(100)])
+		files.extend(['a/foo.%02d.exr'%i for i in range(100)])
+		files.extend(['a/bar.%02d.png'%i for i in range(100)])
+		imseqs = imq.extract_sequences(files)
+
+		assert len(imseqs)==4
+		assert [im.name for im in imseqs] == ['bar', 'foo', 'y', 'x']
+		assert all([len(im.files)==100 for im in imseqs])
+		assert (imseqs[0].start, imseqs[0].end) == (0, 99)
+		assert [repr(im) for im in imseqs] == ["ImSeq('a/bar.%02d.png', 0, 99)",
+		                                       "ImSeq('a/foo.%02d.exr', 0, 99)",
+		                                       "ImSeq('b/y.%02d.png', 0, 99)",
+		                                       "ImSeq('c/x.%02d.exr', 0, 99)"]
+
+
+	def test_extract_sequence__duplicate_entries(self):
+		files = ['a/x.%02d.exr'%i for i in range(100)]
+		files += files
+		imseqs = imq.extract_sequences(files)
+		assert len(files)==200
+		assert len(imseqs)==1
+		assert len(imseqs[0].files)==100
+		imseqs
+
+
+class Test_Imseq(unittest.TestCase):
+	def test_none_frames_in_filelist(self):
+		files = ['a/x.%02d.exr'%i for i in range(100)]
+		files.append('Thumbs.db')
+		files.append('DS.store')
+		try:
+			imseq = Imseq(files)
+			raise 'Raise Scorpio'
+		except ValueError:
+			pass
+
+
+	def test_missing_frames(self):
+		files = ['a/x.%02d.exr'%i for i in range(100)]
+		del(files[10:15], files[17])
+		imseq = Imseq(files)
+
+		assert len(imseq.files) == 94
+		assert imseq.frameranges == {
+			'existing_frameranges': [range(0,10), range(15,22), range(23,100)],
+			'existing_frameranges_str': '0-9, 15-21, 23-99',
+			'existing_frames': range(0,10) + range(15,22) + range(23,100),
+			'missing_frameranges': [[10, 11, 12, 13, 14], [22]],
+			'missing_frameranges_str': '10-14, 22',
+			'missing_frames': [10, 11, 12, 13, 14, 22],
+			'overshoot_frameranges': [],
+			'overshoot_frameranges_str': '',
+			'overshoot_frames': []}
+
+
+class Test_Docs(unittest.TestCase):
+
+	def test_doctests(self):
+		import doctest
+		doctest.testmod(imq, raise_on_error=False)
+
+
+def run():
+	def _run_test(cls):
+		suite = unittest.TestLoader().loadTestsFromTestCase(cls)
+		unittest.TextTestRunner(verbosity=3).run(suite)
+	_run_test(Test_Functions)
+	_run_test(Test_Imseq)
+	_run_test(Test_Docs)
+
+
+
+if __name__=='__main__':
+	run()
