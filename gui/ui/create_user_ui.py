@@ -48,9 +48,9 @@ class Ui_MainWindow(object):
 		self.field_working.setChecked(True)
 
 		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.field_working)
-		#self.field_login = QtGui.QLineEdit(self.centralwidget)
+		self.field_login = QtGui.QLineEdit(self.centralwidget)
 
-		#self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_login)
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_login)
 		self.label_2 = QtGui.QLabel(self.centralwidget)
 
 		self.formLayout.setWidget(5, QtGui.QFormLayout.LabelRole, self.label_2)
@@ -75,11 +75,6 @@ class Ui_MainWindow(object):
 		self.verticalLayout.addLayout(self.formLayout)
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout.addItem(spacerItem)
-
-
-		self.db_id = QtGui.QLabel('')
-		self.verticalLayout.addWidget(self.db_id)
-
 		self.horizontalLayout = QtGui.QHBoxLayout()
 
 		spacerItem1 = QtGui.QSpacerItem(24, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -107,8 +102,8 @@ class Ui_MainWindow(object):
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.field_firstname, self.field_lastname)
 		MainWindow.setTabOrder(self.field_lastname, self.field_working)
-		MainWindow.setTabOrder(self.field_working, self.field_phone)
-		#MainWindow.setTabOrder(self.field_login, self.field_phone)
+		MainWindow.setTabOrder(self.field_working, self.field_login)
+		MainWindow.setTabOrder(self.field_login, self.field_phone)
 		MainWindow.setTabOrder(self.field_phone, self.field_email)
 		MainWindow.setTabOrder(self.field_email, self.field_email_private)
 		MainWindow.setTabOrder(self.field_email_private, self.saveButton)
@@ -125,13 +120,13 @@ class Ui_MainWindow(object):
 		self.label_3.setText(tr("MainWindow", "Last Name", None, utf8))
 		self.field_lastname.setToolTip(tr("MainWindow", "ÆØÅ not allowed", None, utf8))
 		self.field_lastname.setStatusTip(tr("MainWindow", "ÆØÅ not allowed", None, utf8))
-		self.label_6.setToolTip(tr("MainWindow", "Currently employed", None, utf8))
-		self.label_6.setStatusTip(tr("MainWindow", "Currently employed", None, utf8))
+		self.label_6.setToolTip(tr("MainWindow", "Current employee", None, utf8))
+		self.label_6.setStatusTip(tr("MainWindow", "Current employee", None, utf8))
 		self.label_6.setText(tr("MainWindow", "Working", None, utf8))
-		self.field_working.setToolTip(tr("MainWindow", "Currently employed", None, utf8))
-		self.field_working.setStatusTip(tr("MainWindow", "Currently employed", None, utf8))
-		#self.field_login.setToolTip(tr("MainWindow", "Windows login name", None, utf8))
-		#self.field_login.setStatusTip(tr("MainWindow", "Windows login name", None, utf8))
+		self.field_working.setToolTip(tr("MainWindow", "Current employee", None, utf8))
+		self.field_working.setStatusTip(tr("MainWindow", "Current employee", None, utf8))
+		self.field_login.setToolTip(tr("MainWindow", "Windows login name", None, utf8))
+		self.field_login.setStatusTip(tr("MainWindow", "Windows login name", None, utf8))
 		self.label_2.setText(tr("MainWindow", "Email Work", None, utf8))
 		self.label.setText(tr("MainWindow", "Email Private", None, utf8))
 		self.label_5.setToolTip(tr("MainWindow", "Windows login name", None, utf8))

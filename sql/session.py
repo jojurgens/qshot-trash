@@ -79,13 +79,13 @@ QUERIES = (None, [])['jj' in __file__]
 QUERY_CALLBACK = None
 
 def do_execute(self, cursor, statement, parameters, context=None):
-	statement_str = statement % parameters
-
-	if ECHO:
-		try:
+	try:
+		statement_str = statement % parameters
+		if ECHO:
 			print '\n', statement_str
-		except:
-			pass
+	except:
+		statement_str = 'TypeError: not all arguments converted during string formatting'
+
 	result = cursor.execute(statement, parameters)
 
 	if QUERY_CALLBACK is not None:

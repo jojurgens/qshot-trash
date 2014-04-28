@@ -22,7 +22,8 @@ default_page_config = {
     'has_details': 0,
     'has_subtabs': 0,
     'has_notes':   0,
-    'sidebar_width': 250
+    'sidebar_width': 250,
+    'textsearch_delay': 0.6
 }
 
 pages = {

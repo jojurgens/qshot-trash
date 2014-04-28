@@ -422,11 +422,11 @@ class CutList(object):
 				s['clip_orig'] = edit_paths['image_sequence']
 				s['thumbnail'] = edit_paths['image_sequence']
 
-##		if self.projectname=='rulletrappen':
+##		if self.projectname=='knutsen':
 ##			for s in self.shots:
-##				s['imseq'] = r'N:\rulletrappen\edit\sequences\SEQ\animatic\SEQ_%04d.jpg'\
+##				s['imseq'] = r'N:\knutsen\edit\sequences\SEQ\animatic\SEQ_%04d.jpg'\
 ##				    % s['edit_in']
-####				s['audio'] = r'N:\rulletrappen\edit\sequences\SEQ\audio\SEQ_v001.wav'
+####				s['audio'] = r'N:\knutsen\edit\sequences\SEQ\audio\SEQ_v001.wav'
 ####				s['audio'] = s['audio'].replace('SEQ', s['name'].split('_')[0])
 ##				s['imseq'] = s['imseq'].replace('SEQ', s['name'].split('_')[0])
 ##				#s['imseq'] = s['imseq'].replace('FRAMENUM', s['edit_in'].split('_')[0])
@@ -587,8 +587,8 @@ class CutList(object):
 							push = int(floor((previous_shot_out + PUSH_TO_HUNDRED) / 100) * 100) + OFFSET_ONE
 							cut_out = push + (s['cut_out'] - s['cut_in'] + 0)
 							if push - previous_shot_out < OFFSET_MINIMUM_GAP + -1:#wtf
-								push += 100
-								cut_out += 100
+								push += OFFSET_MINIMUM_GAP
+								cut_out += OFFSET_MINIMUM_GAP
 							set_values(s, push, cut_out)
 							del(previous_shot_out, cut_out)
 			del(i, s, push)
@@ -830,7 +830,7 @@ def _test_data(fps):
 def _get_test_cutlist(fps):
 	data = _test_data(fps)
 	return CutList(data=data,
-	               projectname = 'rulletrappen',
+	               projectname = 'knutsen',
 	               fps = 24
 	            )
 

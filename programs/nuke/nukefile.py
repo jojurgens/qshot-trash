@@ -1,23 +1,16 @@
-from qshot.lib.dicts import sdict
 from qshot.lib.qpath import Path
 
-class ReadNode(sdict):
+class WriteNode(object):
 	def __init__(self, file = '', proxy = '', **kwargs):
 		kwargs.update(locals().copy())
 		del(kwargs['self'], kwargs['kwargs'])
-		super(ReadNode, self).__init__(kwargs)
+		self.__dict__ = kwargs
 
-class WriteNode(sdict):
-	def __init__(self, file = '', proxy = '', **kwargs):
-		kwargs.update(locals().copy())
-		del(kwargs['self'], kwargs['kwargs'])
-		super(WriteNode, self).__init__(kwargs)
-
-class Root(sdict):
+class Root(object):
 	def __init__(self, name='', first_frame = None, last_frame = None, **kwargs):
 		kwargs.update(locals().copy())
 		del(kwargs['self'], kwargs['kwargs'])
-		super(Root, self).__init__(kwargs)
+		self.__dict__ = kwargs
 
 
 class NukeFile(Path):
@@ -31,16 +24,12 @@ class NukeFile(Path):
 	Nuke data is extracted by reading the actual Nuke file as text and parsing
 	each line.
 	'''
-	def __init__(self, *args, **kwargs):
-		super(NukeFile, self).__init__(*args, **kwargs)
-		self._lines = self.lines()
-
 
 	def get_root(self):
 		knobs = []
 		node = {'userKnobs':[]}
 		gotit = False
-		for line in self._lines:
+		for line in open(self):
 			line = line.strip()
 			if line.startswith('Root {'):
 				gotit = True
@@ -55,12 +44,11 @@ class NukeFile(Path):
 						key, value = self._parse_line(line)
 						node[key] = value
 
-
 	def get_writenodes(self):
 		nodes = []
 		gotit = False
 		current_node = {}
-		for i, line in enumerate(self._lines):
+		for i, line in enumerate(open(self)):
 			if line.startswith('Write {'):
 				gotit = True
 				continue
@@ -73,43 +61,7 @@ class NukeFile(Path):
 					key, value = self._parse_line(line)
 					current_node[key] = value
 		return nodes
-	
-	
-	def get_readnodes(self):
-		nodes = []
-		gotit = False
-		current_node = {}
-		for i, line in enumerate(self._lines):
-			if line.startswith('Read {') or line.startswith('qRead {'):
-				gotit = True
-				current_node['qRead'] = line.startswith('qRead {')
-				continue
-			if gotit:
-				if line.startswith('}'):
-					nodes.append(ReadNode(**current_node))
-					current_node = {}
-					gotit = False
-				else:
-					key, value = self._parse_line(line)
-					current_node[key] = value
-		return nodes
-	
-	
-	def get_plugins(self):
-		plugins = {
-		    'Sapphire': False,
-		    'NeatVideo': False
-		}
-		for line in self._lines:
-			if 'OFXcom.absoft.neatvideo_v2' in line:
-				plugins['NeatVideo'] = True
-			if '.sapphire.' in line:
-				plugins['Sapphire'] = True
-			if all(plugins.values()):
-				break
-		return plugins
-	
-			
+
 	def _parse_line(self, line):
 		splat = line.strip().partition(' ')
 		if len(splat)==3:
@@ -134,6 +86,5 @@ class NukeFile(Path):
 if __name__ == '__main__':
 	nf = NukeFile("P:\stratos\stratos_madcon/footage\q002.0\q002.0_s001.0\comp\q002.0_s001.0_comp_v004_sel.nk")
 	writenodes = nf.get_writenodes()
-	readnodes = nf.get_readnodes()
 	root = nf.get_root()
 	1

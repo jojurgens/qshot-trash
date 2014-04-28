@@ -213,7 +213,7 @@ def convert(source_dest=None, callback=None, threaded=True):
 		for size in (64, 240): # 128, 512
 			destXXX = dest.replace('/SIZE/', '/%s/' % size)# HACK HACKHACK
 			Path(destXXX).parent.mkdir()
-			#prinxt source, destXXX
+			#print source, destXXX
 			commands.append('%s %s -resize %sx%s %s' % (IMAGEMAGICK, source, size, size, destXXX))
 			#result.append(convert(source, destXXX, resize=size,
 			#                      overwrite=False, errors='warn'))

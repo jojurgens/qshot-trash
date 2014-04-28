@@ -1,17 +1,14 @@
-import os, sys, time
+import os, sys
 from qshot.qt import QtCore, QtGui
 import qshot
-import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
-print 'SPLASH', sys.executable
 SPLASH = None
-if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
+if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
 	class Splash(object):
-		def showMessage(self, message, *x, **xx):
-			pass#prinxt message
+		def showMessage(self, message):
+			pass
 		def hide(self):
 			pass
 	SPLASH = Splash()
@@ -40,31 +37,17 @@ else:
 	app = QtGui.QApplication([])
 
 	class Splash(QtGui.QSplashScreen):
-		__info = loggers.register_logger(_LOGNAME+'.Splash').info
-		def __init__(self, parent):
-			super(Splash, self).__init__(parent)
-			self.__info('CLEAR_LOGVIEW!')
-			self.time_passed = None
-
-		def showMessage(self, message, really_show=False):
-
-			if really_show:
-				super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.white)
-
-			# add time passed since LAST record was added
-			tm = time.time()
-			time_passed = ''
-			if self.time_passed:
-				time_passed = '%s' % str(round(tm-self.time_passed, 4))
-			else:
-				time_passed = '0'
-			self.time_passed = tm
-
-			self.__info(message+' - '+time_passed)
+		def showMessage(self, message):
+			#super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.green)
+			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.white)
+			#print message
+##		def hide(self):
+##			pass
+##		def show(self)
 
 	_splash_pix = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/qshot_2.0.png')
 
-	SPLASH = Splash(_splash_pix)
+	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()
 	app.processEvents()

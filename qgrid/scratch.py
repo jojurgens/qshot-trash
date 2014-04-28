@@ -410,7 +410,7 @@ if 1:
 ##		                 text)
 
 
-	def _startDragging(self):
+	def _startDragging(self, event=None):
 		indexAt = self._drag['indexAt']
 
 		selectedIndexes = self.getSelectedIndexes()

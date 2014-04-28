@@ -55,28 +55,16 @@
        </property>
        <item>
         <widget class="QLabel" name="label">
-         <property name="toolTip">
-          <string>Search the database. Searches for given text in the following fields:
-Name, Product/Client, Agency, Description, Tags, Director, Art Director, 
-and path to Root, Online, and Movie.
-Press Esc to clear the search field.</string>
-         </property>
-         <property name="statusTip">
-          <string>Search the database. Searches for given text in the following fields: Name, Product/Client, Agency, Description, Tags, Director, Art Director,  and path to Root, Online, and Movie. Press Esc to clear the search field.</string>
-         </property>
-         <property name="whatsThis">
-          <string/>
-         </property>
          <property name="text">
           <string/>
          </property>
          <property name="pixmap">
-          <pixmap>../../../../../../../gui/resources/icons/actions/search.png</pixmap>
+          <pixmap>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/search.png</pixmap>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="ClearableLineEdit" name="flt_search_text">
+        <widget class="QLineEdit" name="flt_search_text">
          <property name="minimumSize">
           <size>
            <width>120</width>
@@ -88,18 +76,6 @@ Press Esc to clear the search field.</string>
            <width>200</width>
            <height>16777215</height>
           </size>
-         </property>
-         <property name="toolTip">
-          <string>Search the database. Searches for given text in the following fields:
-Name, Product/Client, Agency, Description, Tags, Director, Art Director, 
-and path to Root, Online, and Movie.
-Press Esc to clear the search field.</string>
-         </property>
-         <property name="statusTip">
-          <string>Search the database. Searches for given text in the following fields: Name, Product/Client, Agency, Description, Tags, Director, Art Director,  and path to Root, Online, and Movie. Press Esc to clear the search field.</string>
-         </property>
-         <property name="whatsThis">
-          <string/>
          </property>
          <property name="placeholderText">
           <string>Search...</string>
@@ -340,6 +316,16 @@ Press Esc to clear the search field.</string>
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="flt_my_projects">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>My Projects</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QWidget" name="widget_3" native="true">
          <property name="maximumSize">
           <size>
@@ -389,7 +375,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/icons/monkey128.png</normaloff>../../../../../../../gui/resources/icons/monkey128.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/monkey128.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/monkey128.png</iconset>
              </property>
             </item>
             <item>
@@ -398,7 +384,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_ip.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_ip.png</iconset>
              </property>
             </item>
             <item>
@@ -407,7 +393,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_hld.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_hld.png</iconset>
              </property>
             </item>
             <item>
@@ -416,7 +402,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png</iconset>
              </property>
             </item>
             <item>
@@ -425,16 +411,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/icons/tasks/cleanup.png</normaloff>../../../../../../../gui/resources/icons/tasks/cleanup.png</iconset>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Ready to Archive</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../status/ready_to_archive.png</normaloff>../status/ready_to_archive.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/tasks/cleanup.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/tasks/cleanup.png</iconset>
              </property>
             </item>
             <item>
@@ -443,7 +420,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../status/archive.png</normaloff>../status/archive.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/archive.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/archive.png</iconset>
              </property>
             </item>
             <item>
@@ -452,7 +429,7 @@ Press Esc to clear the search field.</string>
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../../../../gui/resources/icons/firebug_16.png</normaloff>../../../../../../../gui/resources/icons/firebug_16.png</iconset>
+               <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/firebug_16.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/firebug_16.png</iconset>
              </property>
             </item>
            </widget>
@@ -502,108 +479,60 @@ Press Esc to clear the search field.</string>
              <property name="text">
               <string>Commercial</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/commercial.png</normaloff>../project_type/commercial.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Design</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/design.png</normaloff>../project_type/design.png</iconset>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Feature Film</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/feature.png</normaloff>../project_type/feature.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Illustration</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/illustration.png</normaloff>../project_type/illustration.png</iconset>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Misc</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/misc.png</normaloff>../project_type/misc.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Music Video</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/music_video.png</normaloff>../project_type/music_video.png</iconset>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Short Film</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/short_film.png</normaloff>../project_type/short_film.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Promotion</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/promotion.png</normaloff>../project_type/promotion.png</iconset>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Reversioning</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/reversioning.png</normaloff>../project_type/reversioning.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Stills</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/stills.png</normaloff>../project_type/stills.png</iconset>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Tv Series</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/tv_series.png</normaloff>../project_type/tv_series.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Web/App</string>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../project_type/web_app.png</normaloff>../project_type/web_app.png</iconset>
              </property>
             </item>
            </widget>
@@ -653,54 +582,70 @@ Press Esc to clear the search field.</string>
              <property name="text">
               <string>3d</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/3d.png</normaloff>../technique/3d.png</iconset>
+            </item>
+            <item>
+             <property name="text">
+              <string>3d Stills</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Illustration</string>
              </property>
             </item>
             <item>
              <property name="text">
               <string>2d Digital</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/2d_digital.png</normaloff>../technique/2d_digital.png</iconset>
+            </item>
+            <item>
+             <property name="text">
+              <string>2d After Effects</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2d ToonBoom</string>
              </property>
             </item>
             <item>
              <property name="text">
               <string>2d Hand Drawn</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/2d_hand_drawn.png</normaloff>../technique/2d_hand_drawn.png</iconset>
-             </property>
             </item>
             <item>
              <property name="text">
               <string>Editorial</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/editorial.png</normaloff>../technique/editorial.png</iconset>
+            </item>
+            <item>
+             <property name="text">
+              <string>Illustration</string>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Misc</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/misc.png</normaloff>../technique/misc.png</iconset>
+            </item>
+            <item>
+             <property name="text">
+              <string>Motion Graphics</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Stills</string>
              </property>
             </item>
             <item>
              <property name="text">
               <string>Stop Motion</string>
              </property>
-             <property name="icon">
-              <iconset>
-               <normaloff>../technique/stop_motion.png</normaloff>../technique/stop_motion.png</iconset>
+            </item>
+            <item>
+             <property name="text">
+              <string>Pin Screen</string>
              </property>
             </item>
            </widget>
@@ -816,12 +761,22 @@ Press Esc to clear the search field.</string>
             </item>
             <item>
              <property name="text">
-              <string>R</string>
+              <string>Q</string>
              </property>
             </item>
             <item>
              <property name="text">
-              <string>None</string>
+              <string>qArchive</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Rendermanager</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Nas</string>
              </property>
             </item>
            </widget>
@@ -865,10 +820,7 @@ Press Esc to clear the search field.</string>
       </spacer>
      </item>
      <item>
-      <widget class="StatefulSplitter" name="grid_details_splitter">
-       <property name="whatsThis">
-        <string>Project/splitter_details</string>
-       </property>
+      <widget class="QSplitter" name="grid_details_splitter">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
        </property>
@@ -884,10 +836,7 @@ Press Esc to clear the search field.</string>
           <number>9</number>
          </property>
          <item>
-          <widget class="StatefulSplitter" name="_splitter_center">
-           <property name="whatsThis">
-            <string>Project/splitter_center</string>
-           </property>
+          <widget class="QSplitter" name="grid_subtabs_splitter">
            <property name="orientation">
             <enum>Qt::Vertical</enum>
            </property>
@@ -1145,7 +1094,7 @@ Press Esc to clear the search field.</string>
               </widget>
              </item>
              <item>
-              <widget class="QScrollArea" name="toolbar_placeholder">
+              <widget class="QScrollArea" name="scrollArea_4">
                <property name="maximumSize">
                 <size>
                  <width>16777215</width>
@@ -1193,7 +1142,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../../../../gui/resources/icons/actions/new.png</normaloff>../../../../../../../gui/resources/icons/actions/new.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/new.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/new.png</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -1225,36 +1174,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../../../../gui/resources/icons/actions/config_wrench.png</normaloff>../../../../../../../gui/resources/icons/actions/config_wrench.png</iconset>
-                   </property>
-                   <property name="iconSize">
-                    <size>
-                     <width>16</width>
-                     <height>16</height>
-                    </size>
-                   </property>
-                   <property name="shortcut">
-                    <string>Ctrl+R</string>
-                   </property>
-                   <property name="flat">
-                    <bool>true</bool>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="button_open">
-                   <property name="maximumSize">
-                    <size>
-                     <width>54</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="text">
-                    <string>Open</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>../../../../../../../gui/resources/icons/actions/nounproject_folder_open.png</normaloff>../../../../../../../gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/config_wrench.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/config_wrench.png</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -1283,7 +1203,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../../../../gui/resources/icons/film/play_darktheme.png</normaloff>../../../../../../../gui/resources/icons/film/play_darktheme.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/film/play_darktheme.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/film/play_darktheme.png</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -1300,31 +1220,31 @@ Press Esc to clear the search field.</string>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QCheckBox" name="checkBox_vlc">
-                   <property name="toolTip">
-                    <string>Always play movies with VLC</string>
-                   </property>
-                   <property name="statusTip">
-                    <string>Always play movies with VLC</string>
+                  <widget class="QPushButton" name="button_open">
+                   <property name="maximumSize">
+                    <size>
+                     <width>54</width>
+                     <height>16777215</height>
+                    </size>
                    </property>
                    <property name="text">
-                    <string>Vlc</string>
+                    <string>Open</string>
                    </property>
-                   <property name="checked">
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>16</width>
+                     <height>16</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string>Ctrl+R</string>
+                   </property>
+                   <property name="flat">
                     <bool>true</bool>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="checkBox_fullscreen">
-                   <property name="toolTip">
-                    <string>Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)</string>
-                   </property>
-                   <property name="statusTip">
-                    <string>Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)</string>
-                   </property>
-                   <property name="text">
-                    <string>Fullscreen</string>
                    </property>
                   </widget>
                  </item>
@@ -1342,16 +1262,6 @@ Press Esc to clear the search field.</string>
                   </spacer>
                  </item>
                  <item>
-                  <widget class="QLabel" name="label_7">
-                   <property name="styleSheet">
-                    <string notr="true">color: rgb(194, 194, 194);</string>
-                   </property>
-                   <property name="text">
-                    <string>View:</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
                   <widget class="QPushButton" name="pushButton_11">
                    <property name="maximumSize">
                     <size>
@@ -1364,7 +1274,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../qgrid/icons/columns-darkbg.png</normaloff>../../../../qgrid/icons/columns-darkbg.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/columns-darkbg.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/columns-darkbg.png</iconset>
                    </property>
                    <property name="flat">
                     <bool>true</bool>
@@ -1384,7 +1294,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../qgrid/icons/thumbnails-darkbg.png</normaloff>../../../../qgrid/icons/thumbnails-darkbg.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/thumbnails-darkbg.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/thumbnails-darkbg.png</iconset>
                    </property>
                    <property name="flat">
                     <bool>true</bool>
@@ -1404,7 +1314,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../qgrid/icons/columnVisibility-darkbg.png</normaloff>../../../../qgrid/icons/columnVisibility-darkbg.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/columnVisibility-darkbg.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/columnVisibility-darkbg.png</iconset>
                    </property>
                    <property name="flat">
                     <bool>true</bool>
@@ -1424,7 +1334,7 @@ Press Esc to clear the search field.</string>
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>../../../../qgrid/icons/grouping-darkbg.png</normaloff>../../../../qgrid/icons/grouping-darkbg.png</iconset>
+                     <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/grouping-darkbg.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/qgrid/icons/grouping-darkbg.png</iconset>
                    </property>
                    <property name="flat">
                     <bool>true</bool>
@@ -1461,7 +1371,7 @@ Press Esc to clear the search field.</string>
              </item>
             </layout>
            </widget>
-           <widget class="QTabWidget" name="subtabs_placeholder">
+           <widget class="QTabWidget" name="tabWidget">
             <property name="maximumSize">
              <size>
               <width>16777215</width>
@@ -1469,11 +1379,64 @@ Press Esc to clear the search field.</string>
              </size>
             </property>
             <property name="currentIndex">
-             <number>1</number>
+             <number>0</number>
             </property>
             <property name="documentMode">
              <bool>false</bool>
             </property>
+            <widget class="QWidget" name="tab">
+             <attribute name="title">
+              <string>Schedule</string>
+             </attribute>
+             <layout class="QVBoxLayout" name="verticalLayout_7">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QScrollArea" name="scrollArea_3">
+                <property name="frameShape">
+                 <enum>QFrame::NoFrame</enum>
+                </property>
+                <property name="widgetResizable">
+                 <bool>true</bool>
+                </property>
+                <widget class="QWidget" name="scrollAreaWidgetContents_3">
+                 <property name="geometry">
+                  <rect>
+                   <x>0</x>
+                   <y>0</y>
+                   <width>1479</width>
+                   <height>439</height>
+                  </rect>
+                 </property>
+                 <layout class="QVBoxLayout" name="verticalLayout_10">
+                  <item>
+                   <widget class="QLabel" name="label_6">
+                    <property name="text">
+                     <string/>
+                    </property>
+                    <property name="pixmap">
+                     <pixmap>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/ui/gantt.png</pixmap>
+                    </property>
+                    <property name="scaledContents">
+                     <bool>false</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="tab_2">
+             <attribute name="title">
+              <string>Tasks</string>
+             </attribute>
+            </widget>
             <widget class="QWidget" name="tab_3">
              <attribute name="title">
               <string>Crew</string>
@@ -1504,7 +1467,7 @@ Press Esc to clear the search field.</string>
          </item>
         </layout>
        </widget>
-       <widget class="QTabWidget" name="details_tabWidget">
+       <widget class="QTabWidget" name="tabWidget_2">
         <property name="minimumSize">
          <size>
           <width>100</width>
@@ -1549,9 +1512,9 @@ Press Esc to clear the search field.</string>
              <property name="geometry">
               <rect>
                <x>0</x>
-               <y>-337</y>
+               <y>0</y>
                <width>300</width>
-               <height>1143</height>
+               <height>1093</height>
               </rect>
              </property>
              <property name="maximumSize">
@@ -1621,7 +1584,7 @@ Press Esc to clear the search field.</string>
                 </property>
                 <property name="icon">
                  <iconset>
-                  <normaloff>../../../../../../../../../../../qshot_storage/placeholders/drop_image_290.png</normaloff>../../../../../../../../../../../qshot_storage/placeholders/drop_image_290.png</iconset>
+                  <normaloff>S:/pipeline/qshot_storage/placeholders/drop_image_290.png</normaloff>S:/pipeline/qshot_storage/placeholders/drop_image_290.png</iconset>
                 </property>
                 <property name="iconSize">
                  <size>
@@ -1667,8 +1630,37 @@ Press Esc to clear the search field.</string>
                    <property name="fieldGrowthPolicy">
                     <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
                    </property>
+                   <item row="0" column="0">
+                    <widget class="QLabel" name="xlb_3">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Client/Product</string>
+                     </property>
+                    </widget>
+                   </item>
                    <item row="0" column="1">
                     <widget class="QLineEdit" name="f_client"/>
+                   </item>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="xlb_11">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="whatsThis">
+                      <string>single_entity_save</string>
+                     </property>
+                     <property name="text">
+                      <string>Name</string>
+                     </property>
+                    </widget>
                    </item>
                    <item row="1" column="1">
                     <widget class="QLineEdit" name="f_name">
@@ -1677,10 +1669,42 @@ Press Esc to clear the search field.</string>
                      </property>
                     </widget>
                    </item>
+                   <item row="2" column="0">
+                    <widget class="QLabel" name="xlb_2">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="whatsThis">
+                      <string>single_entity_save</string>
+                     </property>
+                     <property name="text">
+                      <string>Code</string>
+                     </property>
+                    </widget>
+                   </item>
                    <item row="2" column="1">
                     <widget class="QLineEdit" name="f_code">
                      <property name="whatsThis">
                       <string>single_entity_save</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="4" column="0">
+                    <widget class="QLabel" name="projectIdLabel">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="whatsThis">
+                      <string>single_entity_save</string>
+                     </property>
+                     <property name="text">
+                      <string>Project Id</string>
                      </property>
                     </widget>
                    </item>
@@ -1726,67 +1750,6 @@ Press Esc to clear the search field.</string>
                      </property>
                      <property name="readOnly">
                       <bool>false</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="0">
-                    <widget class="QLabel" name="xlb_11">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="whatsThis">
-                      <string>single_entity_save</string>
-                     </property>
-                     <property name="text">
-                      <string>Name</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="2" column="0">
-                    <widget class="QLabel" name="xlb_2">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="whatsThis">
-                      <string>single_entity_save</string>
-                     </property>
-                     <property name="text">
-                      <string>Code</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="4" column="0">
-                    <widget class="QLabel" name="projectIdLabel">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="whatsThis">
-                      <string>single_entity_save</string>
-                     </property>
-                     <property name="text">
-                      <string>Project Id</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="0" column="0">
-                    <widget class="QLabel" name="xlb_3">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Client/Product</string>
                      </property>
                     </widget>
                    </item>
@@ -2030,6 +1993,153 @@ Press Esc to clear the search field.</string>
                    <property name="fieldGrowthPolicy">
                     <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
                    </property>
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="xlb_4">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Project Type</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QComboBox" name="f_project_type">
+                     <property name="maxVisibleItems">
+                      <number>20</number>
+                     </property>
+                     <item>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Commercial</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Design</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Feature Film</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Illustration</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Misc</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Pitch</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Promotion</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Reversioning</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Short Film</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Stills</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Test</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Tv Series</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Web/App</string>
+                      </property>
+                     </item>
+                    </widget>
+                   </item>
+                   <item row="2" column="0">
+                    <widget class="QLabel" name="xlb_5">
+                     <property name="minimumSize">
+                      <size>
+                       <width>68</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="text">
+                      <string>Technique</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="1">
+                    <widget class="QComboBox" name="f_technique">
+                     <item>
+                      <property name="text">
+                       <string/>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>2d Digital</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>2d Hand Drawn</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>3d</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>3d Stills</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Misc</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Motion Graphics</string>
+                      </property>
+                     </item>
+                     <item>
+                      <property name="text">
+                       <string>Stop Motion</string>
+                      </property>
+                     </item>
+                    </widget>
+                   </item>
                    <item row="0" column="0">
                     <widget class="QLabel" name="xlb_12">
                      <property name="minimumSize">
@@ -2062,7 +2172,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../status/pitch.png</normaloff>../status/pitch.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/monkey128.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/monkey128.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2071,7 +2181,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_ip.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_ip.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_ip.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2080,7 +2190,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_hld.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_hld.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_hld.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2089,7 +2199,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</normaloff>../../../../../../../gui/resources/shotgun/status/icon_fin.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/shotgun/status/icon_fin.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2098,16 +2208,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../status/cleanup.png</normaloff>../status/cleanup.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Ready to Archive</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../status/ready_to_archive.png</normaloff>../status/ready_to_archive.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/tasks/cleanup.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/tasks/cleanup.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2116,7 +2217,7 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../status/archive.png</normaloff>../status/archive.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/archive.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/archive.png</iconset>
                       </property>
                      </item>
                      <item>
@@ -2125,258 +2226,12 @@ Press Esc to clear the search field.</string>
                       </property>
                       <property name="icon">
                        <iconset>
-                        <normaloff>../../../../../../../gui/resources/icons/firebug_16.png</normaloff>../../../../../../../gui/resources/icons/firebug_16.png</iconset>
-                      </property>
-                     </item>
-                    </widget>
-                   </item>
-                   <item row="1" column="0">
-                    <widget class="QLabel" name="xlb_4">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Project Type</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="1">
-                    <widget class="QComboBox" name="f_project_type">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>16777215</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="maxVisibleItems">
-                      <number>55</number>
-                     </property>
-                     <item>
-                      <property name="text">
-                       <string/>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Commercial</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/commercial.png</normaloff>../project_type/commercial.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Design</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/design.png</normaloff>../project_type/design.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Feature Film</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/feature.png</normaloff>../project_type/feature.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Illustration</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/illustration.png</normaloff>../project_type/illustration.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Misc</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/misc.png</normaloff>../project_type/misc.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Music Video</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/music_video.png</normaloff>../project_type/music_video.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Short Film</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/short_film.png</normaloff>../project_type/short_film.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Promotion</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/promotion.png</normaloff>../project_type/promotion.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Reversioning</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/reversioning.png</normaloff>../project_type/reversioning.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Stills</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/stills.png</normaloff>../project_type/stills.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Tv Series</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/tv_series.png</normaloff>../project_type/tv_series.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Web/App</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../project_type/web_app.png</normaloff>../project_type/web_app.png</iconset>
-                      </property>
-                     </item>
-                    </widget>
-                   </item>
-                   <item row="2" column="0">
-                    <widget class="QLabel" name="xlb_5">
-                     <property name="minimumSize">
-                      <size>
-                       <width>68</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="text">
-                      <string>Technique</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="2" column="1">
-                    <widget class="QComboBox" name="f_technique">
-                     <property name="minimumSize">
-                      <size>
-                       <width>0</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="maximumSize">
-                      <size>
-                       <width>16777215</width>
-                       <height>16777215</height>
-                      </size>
-                     </property>
-                     <property name="maxVisibleItems">
-                      <number>55</number>
-                     </property>
-                     <item>
-                      <property name="text">
-                       <string/>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>3d</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/3d.png</normaloff>../technique/3d.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>2d Digital</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/2d_digital.png</normaloff>../technique/2d_digital.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>2d Hand Drawn</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/2d_hand_drawn.png</normaloff>../technique/2d_hand_drawn.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Editorial</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/editorial.png</normaloff>../technique/editorial.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Misc</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/misc.png</normaloff>../technique/misc.png</iconset>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>Stop Motion</string>
-                      </property>
-                      <property name="icon">
-                       <iconset>
-                        <normaloff>../technique/stop_motion2.png</normaloff>../technique/stop_motion2.png</iconset>
+                        <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/firebug_16.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/firebug_16.png</iconset>
                       </property>
                      </item>
                     </widget>
                    </item>
                   </layout>
-                 </item>
-                 <item>
-                  <widget class="QCheckBox" name="f_pitch">
-                   <property name="text">
-                    <string>Pitch</string>
-                   </property>
-                   <property name="tristate">
-                    <bool>false</bool>
-                   </property>
-                  </widget>
                  </item>
                  <item>
                   <widget class="Line" name="line_24">
@@ -2760,7 +2615,7 @@ Press Esc to clear the search field.</string>
                      </property>
                      <property name="icon">
                       <iconset>
-                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</iconset>
                      </property>
                      <property name="flat">
                       <bool>true</bool>
@@ -2786,86 +2641,7 @@ Press Esc to clear the search field.</string>
                      </property>
                      <property name="icon">
                       <iconset>
-                       <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
-                     </property>
-                     <property name="flat">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
-                 </item>
-                 <item>
-                  <layout class="QHBoxLayout" name="horizontalLayout_15">
-                   <item>
-                    <widget class="QLabel" name="movieLabel">
-                     <property name="minimumSize">
-                      <size>
-                       <width>57</width>
-                       <height>0</height>
-                      </size>
-                     </property>
-                     <property name="whatsThis">
-                      <string>single_entity_save</string>
-                     </property>
-                     <property name="text">
-                      <string>Movie</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QLineEdit" name="f_path_movie">
-                     <property name="whatsThis">
-                      <string>single_entity_save</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPushButton" name="b_open_movie">
-                     <property name="maximumSize">
-                      <size>
-                       <width>16</width>
-                       <height>16</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Open Folder</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Open Folder</string>
-                     </property>
-                     <property name="text">
-                      <string/>
-                     </property>
-                     <property name="icon">
-                      <iconset>
-                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
-                     </property>
-                     <property name="flat">
-                      <bool>true</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPushButton" name="b_select_movie">
-                     <property name="maximumSize">
-                      <size>
-                       <width>16</width>
-                       <height>16</height>
-                      </size>
-                     </property>
-                     <property name="toolTip">
-                      <string>Select Folder</string>
-                     </property>
-                     <property name="statusTip">
-                      <string>Select Folder</string>
-                     </property>
-                     <property name="text">
-                      <string/>
-                     </property>
-                     <property name="icon">
-                      <iconset>
-                       <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</iconset>
                      </property>
                      <property name="flat">
                       <bool>true</bool>
@@ -2918,7 +2694,7 @@ Press Esc to clear the search field.</string>
                      </property>
                      <property name="icon">
                       <iconset>
-                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</iconset>
                      </property>
                      <property name="flat">
                       <bool>true</bool>
@@ -2944,7 +2720,7 @@ Press Esc to clear the search field.</string>
                      </property>
                      <property name="icon">
                       <iconset>
-                       <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</iconset>
                      </property>
                      <property name="flat">
                       <bool>true</bool>
@@ -2954,17 +2730,83 @@ Press Esc to clear the search field.</string>
                   </layout>
                  </item>
                  <item>
-                  <widget class="QCheckBox" name="f_online_verified">
-                   <property name="text">
-                    <string>Online Verified</string>
-                   </property>
-                   <property name="checked">
-                    <bool>false</bool>
-                   </property>
-                   <property name="tristate">
-                    <bool>false</bool>
-                   </property>
-                  </widget>
+                  <layout class="QHBoxLayout" name="horizontalLayout_15">
+                   <item>
+                    <widget class="QLabel" name="movieLabel">
+                     <property name="minimumSize">
+                      <size>
+                       <width>57</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="whatsThis">
+                      <string>single_entity_save</string>
+                     </property>
+                     <property name="text">
+                      <string>Movie</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="f_path_movie">
+                     <property name="whatsThis">
+                      <string>single_entity_save</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="b_open_movie">
+                     <property name="maximumSize">
+                      <size>
+                       <width>16</width>
+                       <height>16</height>
+                      </size>
+                     </property>
+                     <property name="toolTip">
+                      <string>Open Folder</string>
+                     </property>
+                     <property name="statusTip">
+                      <string>Open Folder</string>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/folders/folder_open.png</iconset>
+                     </property>
+                     <property name="flat">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="b_select_movie">
+                     <property name="maximumSize">
+                      <size>
+                       <width>16</width>
+                       <height>16</height>
+                      </size>
+                     </property>
+                     <property name="toolTip">
+                      <string>Select Folder</string>
+                     </property>
+                     <property name="statusTip">
+                      <string>Select Folder</string>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                     <property name="icon">
+                      <iconset>
+                       <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/fileicons/tree.png</iconset>
+                     </property>
+                     <property name="flat">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
                  </item>
                 </layout>
                </widget>
@@ -2995,22 +2837,9 @@ Press Esc to clear the search field.</string>
                    </item>
                    <item row="0" column="1">
                     <widget class="QComboBox" name="f_year">
-                     <property name="maxVisibleItems">
-                      <number>20</number>
-                     </property>
                      <item>
                       <property name="text">
                        <string/>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>2003</string>
-                      </property>
-                     </item>
-                     <item>
-                      <property name="text">
-                       <string>2004</string>
                       </property>
                      </item>
                      <item>
@@ -3291,26 +3120,7 @@ Press Esc to clear the search field.</string>
              </spacer>
             </item>
             <item>
-             <widget class="QPushButton" name="button_duplicate">
-              <property name="maximumSize">
-               <size>
-                <width>64</width>
-                <height>16777215</height>
-               </size>
-              </property>
-              <property name="text">
-               <string>Duplicate</string>
-              </property>
-             </widget>
-            </item>
-            <item>
              <widget class="QPushButton" name="button_new">
-              <property name="maximumSize">
-               <size>
-                <width>64</width>
-                <height>16777215</height>
-               </size>
-              </property>
               <property name="text">
                <string>New</string>
               </property>
@@ -3327,12 +3137,6 @@ Press Esc to clear the search field.</string>
                 <height>0</height>
                </size>
               </property>
-              <property name="maximumSize">
-               <size>
-                <width>64</width>
-                <height>16777215</height>
-               </size>
-              </property>
               <property name="text">
                <string>Revert</string>
               </property>
@@ -3345,7 +3149,7 @@ Press Esc to clear the search field.</string>
               </property>
               <property name="minimumSize">
                <size>
-                <width>100</width>
+                <width>120</width>
                 <height>0</height>
                </size>
               </property>
@@ -3358,6 +3162,11 @@ Press Esc to clear the search field.</string>
           </item>
          </layout>
         </widget>
+        <widget class="QWidget" name="tab_7">
+         <attribute name="title">
+          <string>Gallery</string>
+         </attribute>
+        </widget>
        </widget>
       </widget>
      </item>
@@ -3365,25 +3174,14 @@ Press Esc to clear the search field.</string>
    </item>
   </layout>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>ClearableLineEdit</class>
-   <extends>QLineEdit</extends>
-   <header location="global">qshot.qt.widgets.lineEdit</header>
-  </customwidget>
-  <customwidget>
-   <class>StatefulSplitter</class>
-   <extends>QSplitter</extends>
-   <header location="global">qshot.gui.settings</header>
-   <container>1</container>
-  </customwidget>
- </customwidgets>
  <tabstops>
   <tabstop>flt_search_text</tabstop>
   <tabstop>f_client</tabstop>
   <tabstop>f_name</tabstop>
   <tabstop>f_code</tabstop>
   <tabstop>f_id</tabstop>
+  <tabstop>f_project_type</tabstop>
+  <tabstop>f_technique</tabstop>
   <tabstop>f_crew_director</tabstop>
   <tabstop>f_crew_art_director</tabstop>
   <tabstop>f_crew_production_manager</tabstop>
@@ -3392,18 +3190,21 @@ Press Esc to clear the search field.</string>
   <tabstop>f_crew_supe_comp</tabstop>
   <tabstop>f_path_root</tabstop>
   <tabstop>f_path_movie</tabstop>
+  <tabstop>flt_my_projects</tabstop>
   <tabstop>flt_project_type</tabstop>
   <tabstop>flt_technique</tabstop>
   <tabstop>flt_year</tabstop>
-  <tabstop>toolbar_placeholder</tabstop>
+  <tabstop>scrollArea_4</tabstop>
   <tabstop>pushButton_9</tabstop>
   <tabstop>pushButton_12</tabstop>
+  <tabstop>button_play</tabstop>
   <tabstop>button_open</tabstop>
   <tabstop>pushButton_11</tabstop>
   <tabstop>pushButton</tabstop>
   <tabstop>pushButton_7</tabstop>
   <tabstop>pushButton_10</tabstop>
-  <tabstop>subtabs_placeholder</tabstop>
+  <tabstop>tabWidget</tabstop>
+  <tabstop>scrollArea_3</tabstop>
   <tabstop>thumbnail_placeholder</tabstop>
   <tabstop>scrollArea_2</tabstop>
   <tabstop>scrollArea</tabstop>
@@ -3411,25 +3212,8 @@ Press Esc to clear the search field.</string>
   <tabstop>button_revert</tabstop>
   <tabstop>button_save</tabstop>
   <tabstop>button_new</tabstop>
-  <tabstop>details_tabWidget</tabstop>
+  <tabstop>tabWidget_2</tabstop>
  </tabstops>
  <resources/>
- <connections>
-  <connection>
-   <sender>checkBox_vlc</sender>
-   <signal>clicked(bool)</signal>
-   <receiver>checkBox_fullscreen</receiver>
-   <slot>setEnabled(bool)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>262</x>
-     <y>61</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>339</x>
-     <y>67</y>
-    </hint>
-   </hints>
-  </connection>
- </connections>
+ <connections/>
 </ui>

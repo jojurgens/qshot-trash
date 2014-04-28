@@ -1,5 +1,5 @@
 from qshot import Path
-xml_dir = Path(r'N:\rulletrappen\editorial\publish\xml')
+xml_dir = Path(r'N:\knutsen\editorial\publish\xml')
 
 
 import os
@@ -22,14 +22,14 @@ allow_frame_offsets = True
 auto_rename_shots = False
 auto_set_imseq = True
 
-offset_allow = True
-offset_startframe_on = True
-offset_minimum_on = True
-offset_start_on_hundred_on = True
-offset_startframe = 1001
-offset_minimum = 50
-offset_start_on_hundred = True
-offset_start_on_hundred_plus_1 = True
+##offset_allow = True
+##offset_startframe_on = True
+##offset_minimum_on = True
+##offset_start_on_hundred_on = True
+##offset_startframe = 1001
+##offset_minimum = 200
+##offset_start_on_hundred = True
+##offset_start_on_hundred_plus_1 = True
 
 get_seqname_from = 'filename'
 
@@ -91,7 +91,8 @@ columns  = ['create',
             'imseq',
             'zero_offset']
 
-columns_show = 'create thumbnail name cut_in cut_out edit_in edit_out duration seconds audio_offset gap_before gap_after clip imseq'.split(' ')
+columns_show = ('create thumbnail name cut_in cut_out edit_in edit_out duration '
+                'seconds audio_offset gap_before gap_after clip imseq').split(' ')
 columns_hide = [k for k in columns if k not in columns_show]
 
 ##columns_hide = ['xml', 'id', 'cut_order', #'gap_before', 'gap_after',
@@ -100,8 +101,8 @@ columns_hide = [k for k in columns if k not in columns_show]
 ##                'messages', 'transition', 'mute', 'zero_offset', 'file_info']#, 'extra', 'file_info']
 columns_hide.extend([k for k in columns if '_orig' in k])# and k not in ('name_orig','clip_orig')])
 
-if os.environ['USERNAME'] not in ('xjo', 'xjoju'):
-	columns_hide.extend(['gap_before', 'gap_after',])
+##if os.environ['USERNAME'] not in ('xjo', 'xjoju'):
+##	columns_hide.extend(['gap_before', 'gap_after',])
 
 column_widths = {'gap_after': 70, 'edit_in': 43, 'clip': 162, 'duration': 54,
     'gap_before': 87, 'messages': 60, 'edit_out': 55, 'source_out': 66,

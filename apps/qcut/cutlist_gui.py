@@ -343,9 +343,9 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		shots = self.get_rv_shotdata(selectedOnly, audioOffset)
 
-		if self.projectname=='rulletrappen':
+		if self.projectname=='knutsen':
 			# TEMP HACK 2013
-			audio = r'N:\rulletrappen\editorial\sequences\SEQ\audio\SEQ_v01.wav'
+			audio = r'N:\knutsen\editorial\sequences\SEQ\audio\SEQ_v01.wav'
 			audio = audio.replace('SEQ', seqname)
 ##		else:
 ##			raise Exception('audio')
@@ -764,7 +764,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		for b in boxes:
 			box = getattr(self, b)
 			box.blockSignals(True)
-			box.setChecked(self.projectname in ('pelle2', 'rulletrappen'))
+			box.setChecked(self.projectname in ('pelle2', 'knutsen'))
 			box.blockSignals(False)
 
 
@@ -1025,12 +1025,12 @@ class RvBox(object):
 ##		rv.kill(x)
 
 
-def main(projectname='rulletrappen', demo=0, fps=25, **kwargs):
-	CutListGui.launch(projectname='rulletrappen', dark='maya' not in sys.executable)
+def main(projectname='knutsen', demo=0, fps=25, **kwargs):
+	CutListGui.launch(projectname='knutsen', dark='maya' not in sys.executable)
 
 
 if __name__=='__main__':
 	from qshot.qt.launch import launch
-	launch(CutListGui, projectname='rulletrappen', dark=True)
-	#main(projectname="pelle2", demo=False, run=True, sys_exit=True, dark=False)
+	launch(CutListGui, projectname='knutsen', dark=True)
+	#main(projectname", demo=False, run=True, sys_exit=True, dark=False)
 

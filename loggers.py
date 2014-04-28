@@ -1,14 +1,13 @@
-import sys, os
+import sys
 import logging, logging.handlers
 
 LOGGING = False
 LOCALS = False
-LOG_TO_STDOUT = False
 
 DEFAULT = False
-THREADS = True
+THREADS = False
 annoying_logging = {
-    'qgrid': False,
+    'qgrid': True,
     'view_mouseMoveEvent': DEFAULT,
     'Model.data': DEFAULT,
     'Model.flags': DEFAULT,
@@ -20,22 +19,20 @@ annoying_logging = {
     'Model.getItem': DEFAULT,
     'Model.columnCount': DEFAULT,
     'Model.setupModelData_addRow': DEFAULT,
-    'Model.sort': True,
-    'Model.group': True,
     'TreeView.onColumnResized': DEFAULT,
     'TreeView.thumbnail_resize': DEFAULT,
-    'Version.column': DEFAULT
-##    'qshot.threads.ImseqThread': THREADS,
-##    'qshot.threads.ThumbnailThread': THREADS,
-##    'qshot.threads.Imseq_SolanTakes_Thread': THREADS
+    'qshot.threads.ImseqThread': THREADS,
+    'qshot.threads.ThumbnailThread': THREADS,
+    'qshot.threads.Imseq_SolanTakes_Thread': THREADS
 }
+
 
 def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	"""
 	Low-level logging routine which creates a LogRecord and then calls
 	all the handlers of this logger to handle the record.
 	"""
-	if 'maya' in sys.executable or 'hiero' in sys.executable.lower():
+	if 'maya' in sys.executable:
 		return
 
 	if logging._srcfile:
@@ -59,7 +56,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		#	frame_locals = ''
 		func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 		#except Exception as err:
-		#	prinxt err
+		#	print err
 	#else:
 	#	func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 
@@ -73,8 +70,22 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		# incompatibility with other loggers
 		return
 	self.handle(record)
-	#if os.getenv('USER', os.getenv('USERNAME'))=='jo':
-	#	prinxt '\t\t', record.pathname, record.lineno, record.msg
+	#print record.pathname, record.lineno, record.msg
+
+
+##def Logger__makeRecord(self, name, level, fn, lno, msg, args, exc_info, func=None, extra=None):
+##	"""
+##	A factory method which can be overridden in subclasses to create
+##	specialized LogRecords.
+##	"""
+##	rv = QLogRecord(name, level, fn, lno, msg, args, exc_info, func) #jj
+##	if extra is not None:
+##		for key in extra:
+##			if (key in ["message", "asctime"]) or (key in rv.__dict__):
+##				raise KeyError("Attempt to overwrite %r in LogRecord" % key)
+##			rv.__dict__[key] = extra[key]
+##	return rv
+
 
 class FakeLogger(object):
 	def debug(self, x): pass
@@ -93,28 +104,22 @@ def register_logger(name):
 # ------------------------------------------------------------------------------
 
 logging.Logger._log = Logger__log
+#logging.Logger.makeRecord = Logger__makeRecord
+
+#logging.setLoggerClass(Qlogger)
+#rootLogger = Qlogger(logging.DEBUG)
 rootLogger = logging.getLogger('')
-if ('jj' in __file__ \
-    or os.getenv('USER', os.getenv('USERNAME'))=='jo'\
-    or 'c:' in __file__.lower()):# and 'maya' not in sys.executable:
+
+if ('jj' in __file__ or 'c:' in __file__.lower()) and 'maya' not in sys.executable:
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
-	if LOG_TO_STDOUT:
-		ch = logging.StreamHandler(sys.stdout)
-		ch.setLevel(logging.DEBUG)
-		formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-		ch.setFormatter(formatter)
-		rootLogger.addHandler(ch)
-
 	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 	rootLogger.addHandler(socketHandler)
-
 	LOGGING = True
 elif 'maya' in sys.executable:
 	rootLogger.setLevel(logging.ERROR)
 else:
 	rootLogger.setLevel(logging.INFO)
-
 
 
 def loc(locals_):
@@ -149,10 +154,6 @@ def loc(locals_):
 		return str(err)
 
 
-def get_logname(path):
-	path = path.replace('\\','/').split('/qshot/')[-1]
-	path = path.split('.py')[0]
-	return 'qshot.'+path.replace('/','.')
 
 ##def info(obj, locals_=None):
 ##	code_object = sys._getframe(1).f_code

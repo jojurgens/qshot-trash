@@ -276,7 +276,7 @@ class ToolbarTop(object):
 		button.setFlat(flat)
 		layout.addWidget(button)
 		if slot:
-			button.clicked.connect(slot)
+			button[bool].clicked.connect(slot)
 		if not enabled:
 			button.setDisabled(True)
 		return button

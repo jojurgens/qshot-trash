@@ -5,10 +5,9 @@ from qshot.gui.menus import ViewContextMenu
 import qshot.config_tasks
 from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
-from qshot.qgrid.delegates_base import BaseDelegate
 
 import qshot.qt.icons as qicons
-__icons = qicons.Shotgun().status
+_status_icons = qicons.Shotgun().status
 
 
 class StatusColumn(Column):
@@ -30,11 +29,11 @@ class StatusColumn(Column):
 
 
 class StatusCell(Cell):
-	_icons = qicons.StatusIcons()
-	#pixmaps = {}
+	status_icons = qicons.StatusIcons()
+	pixmaps = {}
 
-	def __init__(self, *args, **kwargs):
-		super(StatusCell, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		super(StatusCell, self).__init__(*args, **kwargs)
 ##		self.pixmap = ''
 ##		if cell:
 ##			self.__dict__.update(cell)
@@ -47,18 +46,18 @@ class StatusCell(Cell):
 		else:
 			status = data.get('status', data.get('status_list', data.get('sg_status_list')))
 
-		status_icon, status_text = self.get_icon(status)
+		status_icon, status_text = self.get_status_icon(status)
 		self.value = data
 		self.value_display = status_icon and status_icon or status_text
 
 
-	def get_icon(self, status):
+	def get_status_icon(self, status):
 		if not status:
 			self.url = ''
 			return '',''
 
 		status_icon = ''
-		img = self._icons.get(status)
+		img = self.status_icons.get(status)
 		if img:
 			status_icon = '<img src="file:///%s">' % img
 			self.pixmap = self.PIXMAP(img)
@@ -84,7 +83,7 @@ class StatusCell(Cell):
 		return self.pixmaps[img]
 
 
-class StatusDelegate(BaseDelegate):
+class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None, pth=''):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		data = data or index.internalPointer().itemData[index.column()]
@@ -99,7 +98,7 @@ class StatusDelegate(BaseDelegate):
 
 class StatusContextMenu(ViewContextMenu):
 	set_status = QtCore.pyqtSignal(unicode, list, unicode)
-	#column_config = StatusColumn()
+	column_config = StatusColumn()
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 

@@ -411,8 +411,7 @@ class CompleterCombo(QtGui.QComboBox):
 		self.pFilterModel.setFilterCaseSensitivity(Qt.CaseInsensitive)
 		self.pFilterModel.COMBO = self
 
-		self.lineEdit().textEdited[unicode].connect(
-		    self.pFilterModel.setFilterFixedString)
+		self.lineEdit().textEdited[unicode].connect(self.pFilterModel.setFilterFixedString)
 		#self.lineEdit().textChanged.connect(self.textChanged)
 		completer.activated.connect(self.setTextIfCompleterIsClicked)
 
@@ -445,7 +444,7 @@ class CompleterCombo(QtGui.QComboBox):
 			self.lineEdit().blockSignals(False)
 
 	def onEditTextChanged(self, text):
-		#prinxt 'onEditTextChanged', str(text)
+		#print 'onEditTextChanged', str(text)
 		pass
 
 	def onCurrentIndexChanged(self, index):
@@ -453,16 +452,16 @@ class CompleterCombo(QtGui.QComboBox):
 		pass
 
 	def onChangeValue(self, num):
-		#prinxt 'onChangeValue', self.ITEMS[num]
+		#print 'onChangeValue', self.ITEMS[num]
 		self.valueChanged.emit(self.ITEMS[num])
 
 	def onSomethingSelected(self, num):
-		#prinxt 'onSomethingSelected', self.ITEMS[num]
+		#print 'onSomethingSelected', self.ITEMS[num]
 		self.valueChanged.emit(self.ITEMS[num])
 
 	def onClicked(self, index):
 		text = str(self.lineEdit().text())
-		#prinxt 'onTextChanged', str(text), index
+		#print 'onTextChanged', str(text), index
 ##		str(self.model().index(index.row(), 0).data().toString())
 
 
@@ -506,7 +505,7 @@ class CompleterCombo(QtGui.QComboBox):
 			#if QtCore.PYSIDE:
 			text = pf.index(0,0).data()
 			#html2 = str(self.model().index(index.row(), 0).data().toString())
-			#prinxt html2, html
+			#print html2, html
 			# hack: model actually returns html formatted string, so get the original string
 			#text = pf.textItems[html]
 			self.setEditText(text)
@@ -523,7 +522,7 @@ class CompleterCombo(QtGui.QComboBox):
 
 ##	def keyPressarooni(self, event):
 ##		if event.key() == Qt.Key_Down:
-##			prinxt 'self.view.setCurrentIndex(index);'
+##			print 'self.view.setCurrentIndex(index);'
 ##			index = self.model().index(1,0);
 ##			self.view().setCurrentIndex(index)
 
@@ -544,12 +543,12 @@ class CompleterCombo(QtGui.QComboBox):
 		elif event.key() == Qt.Key_Escape:
 			self.clear()
 ##		elif event.key() == Qt.Key_Down:
-##			prinxt 'self.view.setCurrentIndex(index);'
+##			print 'self.view.setCurrentIndex(index);'
 ##			index = self.model().index(1,0);
 ##			self.view().setCurrentIndex(index)
 ##			#if self.completer.popup().isHidden():
 ##			#	self.completer.popup().show()
-##			#	prinxt 'anus',1
+##			#	print 'anus',1
 ##
 ##			#index = self.model().index(1,0)
 ##			#self.view().setCurrentIndex(index)

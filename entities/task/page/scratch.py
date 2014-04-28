@@ -33,6 +33,7 @@ NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
 
+
 def is_this_week(date):
 	if not date:
 		return False

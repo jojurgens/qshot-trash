@@ -3047,7 +3047,7 @@ def test_mkfile():
 	assert not f.exists()
 	f.mkfile()
 	assert f.size()==0
-	f.write(u'Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥Ã¦Ã¸Ã¥')
+	f.write(u'���')
 	assert f.size()>0
 	f.mkfile()
 

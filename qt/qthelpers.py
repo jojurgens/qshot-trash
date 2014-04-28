@@ -3,42 +3,6 @@ try:
 except:
 	from PySide import QtCore, QtGui
 
-
-##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
-##                checkable=False, checked=False, visible=True):
-'''
-# from spyder
-def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
-                  toggled=None, triggered=None, data=None, menurole=None,
-                  context=Qt.WindowShortcut, enabled=True):
-	"""Create a QAction"""
-	action = QAction(text, parent)
-	if triggered is not None:
-		parent.connect(action, SIGNAL("triggered()"), triggered)
-	if toggled is not None:
-		parent.connect(action, SIGNAL("toggled(bool)"), toggled)
-		action.setCheckable(True)
-	if icon is not None:
-		if isinstance(icon, (str, unicode)):
-			icon = get_icon(icon)
-		action.setIcon(icon)
-	if shortcut is not None:
-		action.setShortcut(shortcut)
-	if tip is not None:
-		action.setToolTip(tip)
-		action.setStatusTip(tip)
-	if data is not None:
-		action.setData(to_qvariant(data))
-	if menurole is not None:
-		action.setMenuRole(menurole)
-	#TODO: Hard-code all shortcuts and choose context=Qt.WidgetShortcut
-	# (this will avoid calling shortcuts from another dockwidget
-	#  since the context thing doesn't work quite well with these widgets)
-	action.setShortcutContext(context)
-	action.setEnabled(enabled)
-	return action
-'''
-
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                 checkable=False, checked=False, visible=True):
 	action = QtGui.QAction(parent)
@@ -71,18 +35,6 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 	parent.addAction(action)
 	return action
 
-def createSpacer(parent, width, height, expanding):
-	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
-	if isinstance(parent, QtGui.QToolBar):
-		spacer = QtGui.QWidget()
-		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
-		if parent:
-			parent.addWidget(spacer)
-	else:
-		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
-		if parent:
-			parent.addItem(spacer)
-	return spacer
 
 def setTextColor(widget, color):# helpers
 	'''Set text color (QPalette) on widget.
@@ -151,9 +103,6 @@ def getValue(widget):
 	elif isinstance(widget, QtGui.QDateTimeEdit):
 		return widget.date()
 
-	elif isinstance(widget, QtGui.QCalendarWidget):
-		return widget.selectedDate().toPyDate()
-
 	elif isinstance(widget, QtGui.QComboBox):
 		value = widget.currentText()
 		if isinstance(value, QSTRING):
@@ -163,8 +112,6 @@ def getValue(widget):
 			return value
 	elif isinstance(widget, (QtGui.QRadioButton, QtGui.QCheckBox)):
 		return widget.isChecked()
-	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
-		return widget.text()
 	raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1])
 
 
@@ -174,22 +121,20 @@ def setValue(widget, value, blockSignals=False):
 	if blockSignals:
 		widget.blockSignals(True)
 
-	def to_str(value):
+	if isinstance(widget, QtGui.QLineEdit):
 		if isinstance(value, (int, float)):
-			value = unicode(value)
-		if value is None:
-			value = ''
-		return value
-
-	if isinstance(widget, (QtGui.QLineEdit,
-	                       QtGui.QLabel)):
-		widget.setText(to_str(value))
+			value = str(value)
+		widget.setText(value)
 
 	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 		widget.setValue(value)
 
 	elif isinstance(widget, QtGui.QPlainTextEdit):
-		widget.setPlainText(to_str(value))
+		if value is not None:
+			widget.setPlainText(value)
+
+	elif isinstance(widget, QtGui.QLabel):
+		widget.setText(value)
 
 	elif isinstance(widget, QtGui.QComboBox):
 		if isinstance(value, int):
@@ -206,6 +151,7 @@ def setValue(widget, value, blockSignals=False):
 		widget.setChecked(value)
 
 	elif isinstance(widget, QtGui.QDateEdit):
+		#from datetime import
 		import datetime as dt
 		#if value is None:
 		#	widget.setDate(None)
@@ -231,19 +177,3 @@ def setValue(widget, value, blockSignals=False):
 
 	if blockSignals:
 		widget.blockSignals(False)
-
-
-def findTopParent(widget):
-	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''
-	papa = widget.parent()
-	for i in range(100):
-		try:
-			granpa = papa.parent()
-		except:
-			print 'parent() method error', papa
-			granpa = papa.parent
-
-		if isinstance(granpa, QtGui.QWidget) and not isinstance(granpa, QtGui.QMainWindow):
-			papa = granpa
-		else:
-			return papa

@@ -42,7 +42,7 @@ if IS_NUKE:
 	QtCore.pyqtProperty = QtCore.Property
 	QtCore.PYSIDE = True
 else:
-	from qshot.qt import QtCore, QtGui
+	from PyQt4 import QtCore, QtGui
 	QtCore.PYSIDE = False
 
 try:
@@ -95,7 +95,8 @@ class QreadGui(QtGui.QMainWindow):
 			parent = QtGui.QApplication.activeWindow()
 		super(QreadGui, self).__init__(parent)
 
-		self.setWindowTitle('qRead %s' % qshot.__version__)
+		self.setWindowTitle('qRead %s%s'\
+				            % (qshot.__version__, qshot.__version_letter__))
 
 		self.centralwidget = QtGui.QWidget(self)
 		self.setupUi()
@@ -252,7 +253,7 @@ class QreadGui(QtGui.QMainWindow):
 				tip = tip or label
 				button.setToolTip(tip)
 				button.setStatusTip(tip)
-				button.clicked[bool].connect(callback)
+				button.clicked.connect(callback)
 
 				setattr(self, 'button_'+objectName, button)
 
@@ -379,7 +380,7 @@ class QreadGui(QtGui.QMainWindow):
 
 		self.nukefile = self.get_shot_compfile()
 
-		#prinxt self.nukefile, self.nukefile._exists
+		#print self.nukefile, self.nukefile._exists
 		if self.nukefile._exists:
 			#self.button_save_shot.setEnabled(False)
 			#self.button_open_nukefile.setEnabled(True)
@@ -753,11 +754,11 @@ class QreadGui(QtGui.QMainWindow):
 ##			elif job and len(job)>1:
 ##				jobs.append(job[0]['id'])
 ##			else:
-##				prinxt 'no job'
+##				print 'no job'
 
 ##			except Exception as err:
 ##				message = '%s: %s - %s' % (shotname, err.__class__.__name__, err)
-##				prinxt message
+##				print message
 ##				errors.append(message)
 
 			QtGui.QApplication.processEvents()
@@ -795,7 +796,7 @@ class QreadGui(QtGui.QMainWindow):
 				self.button_submit_all.setEnabled(True)
 				return
 
-		username = qshot.LoggedInUser.name
+		username = os.getenv('USER', os.getenv('USERNAME'))
 		rendertype = 'template' in nukefile.lower() and 'slap' or 'comp'
 		jobname = 'p2: %s %s (nuke, %s)' % (shotname, rendertype, username)
 
@@ -878,7 +879,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.cancelled = False
 
 		self.setupUi(self)
-		self.pushButton.clicked[bool].connect(self.cancel)
+		self.pushButton.clicked.connect(self.cancel)
 
 		self.show()
 		#self.app.processEvents()

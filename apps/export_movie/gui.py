@@ -786,7 +786,7 @@ class ExportMovieWindow(MainWindow):
 		             )
 
 		if self.getValue('submit_qube'):
-			self._setup_progressbar()
+			self._setup_progressbar(len(shots))
 
 		reload(export)
 		shotdata = []
@@ -804,12 +804,12 @@ class ExportMovieWindow(MainWindow):
 			self.exporter.run()
 
 
-	def _setup_progressbar(self):
+	def _setup_progressbar(self, count):
 		self.progressBar = progressbar.ProgressBarDialog(self.gui.centralwidget)
 		self.progressBar.setText('Starting...')
 		self.progressBar.setMinimumWidth(150)
 		self.progressBar.setMinimum(0)
-		self.progressBar.setMaximum(len(shots))
+		self.progressBar.setMaximum(count)
 		self.progressBar.setValue(0)
 		try:
 			self.progressBar.killThisBitch.connect(self.exporter.cancel)

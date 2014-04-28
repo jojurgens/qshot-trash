@@ -1,135 +1,124 @@
+# -*- coding: utf-8 -*-
 
-from qshot.qt import QtCore, QtGui
-def tr(x, text, *xxx):
-	return text
-utf8 = unicode
-utf = unicode
-_fromUtf8 = unicode
+# Form implementation generated from reading ui file 'filter_takes.ui'
+#
+# Created: Fri Jun 07 13:19:03 2013
+#      by: PyQt4 UI code generator 4.8.3
+#
+# WARNING! All changes made in this file will be lost!
+
+from PyQt4 import QtCore, QtGui
+
+try:
+	utf = QtCore.QString.fromUtf8
+except AttributeError:
+	utf = lambda s: s
 
 class Ui_Frame(object):
 	def setupUi(self, Frame):
-		Frame.setObjectName(_fromUtf8("Frame"))
 
 		Frame.resize(227, 245)
 		Frame.setFrameShape(QtGui.QFrame.NoFrame)
 		Frame.setFrameShadow(QtGui.QFrame.Raised)
 		self.verticalLayout = QtGui.QVBoxLayout(Frame)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.layerLabel = QtGui.QLabel(Frame)
 		self.layerLabel.setMinimumSize(QtCore.QSize(66, 0))
 		self.layerLabel.setMaximumSize(QtCore.QSize(66, 16777215))
-		self.layerLabel.setObjectName(_fromUtf8("layerLabel"))
 
 		self.horizontalLayout_3.addWidget(self.layerLabel)
 		self.layerComboBox = QtGui.QComboBox(Frame)
-		self.layerComboBox.setObjectName(_fromUtf8("layerComboBox"))
 
-		self.layerComboBox.addItem(_fromUtf8(""))
-		self.layerComboBox.setItemText(0, _fromUtf8(""))
-		self.layerComboBox.addItem(_fromUtf8(""))
-		self.layerComboBox.addItem(_fromUtf8(""))
-		self.layerComboBox.addItem(_fromUtf8(""))
-		self.layerComboBox.addItem(_fromUtf8(""))
+		self.layerComboBox.addItem(utf(""))
+		self.layerComboBox.setItemText(0, utf(""))
+		self.layerComboBox.addItem(utf(""))
+		self.layerComboBox.addItem(utf(""))
+		self.layerComboBox.addItem(utf(""))
+		self.layerComboBox.addItem(utf(""))
 		self.horizontalLayout_3.addWidget(self.layerComboBox)
 		self.verticalLayout.addLayout(self.horizontalLayout_3)
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
-		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.footageLabel = QtGui.QLabel(Frame)
 		self.footageLabel.setMinimumSize(QtCore.QSize(66, 0))
 		self.footageLabel.setMaximumSize(QtCore.QSize(66, 16777215))
-		self.footageLabel.setObjectName(_fromUtf8("footageLabel"))
 
 		self.horizontalLayout_4.addWidget(self.footageLabel)
 		self.footageComboBox = QtGui.QComboBox(Frame)
-		self.footageComboBox.setObjectName(_fromUtf8("footageComboBox"))
 
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.setItemText(0, _fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
-		self.footageComboBox.addItem(_fromUtf8(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.setItemText(0, utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
+		self.footageComboBox.addItem(utf(""))
 		self.horizontalLayout_4.addWidget(self.footageComboBox)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.abandonedLabel = QtGui.QLabel(Frame)
 		self.abandonedLabel.setMinimumSize(QtCore.QSize(66, 0))
 		self.abandonedLabel.setMaximumSize(QtCore.QSize(66, 16777215))
-		self.abandonedLabel.setObjectName(_fromUtf8("abandonedLabel"))
 
 		self.horizontalLayout_5.addWidget(self.abandonedLabel)
 		self.abandonedComboBox = QtGui.QComboBox(Frame)
-		self.abandonedComboBox.setObjectName(_fromUtf8("abandonedComboBox"))
 
-		self.abandonedComboBox.addItem(_fromUtf8(""))
-		self.abandonedComboBox.addItem(_fromUtf8(""))
-		self.abandonedComboBox.addItem(_fromUtf8(""))
+		self.abandonedComboBox.addItem(utf(""))
+		self.abandonedComboBox.addItem(utf(""))
+		self.abandonedComboBox.addItem(utf(""))
 		self.horizontalLayout_5.addWidget(self.abandonedComboBox)
 		self.verticalLayout.addLayout(self.horizontalLayout_5)
 		self.checkBox = QtGui.QCheckBox(Frame)
-		self.checkBox.setObjectName(_fromUtf8("checkBox"))
 
 		self.verticalLayout.addWidget(self.checkBox)
 		self.checkBox_2 = QtGui.QCheckBox(Frame)
-		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 
 		self.verticalLayout.addWidget(self.checkBox_2)
 		self.checkBox_3 = QtGui.QCheckBox(Frame)
-		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
 
 		self.verticalLayout.addWidget(self.checkBox_3)
 		self.horizontalLayout = QtGui.QHBoxLayout()
-		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.label = QtGui.QLabel(Frame)
 		self.label.setMaximumSize(QtCore.QSize(37, 16777215))
-		self.label.setObjectName(_fromUtf8("label"))
 
 		self.horizontalLayout.addWidget(self.label)
 		self.comboBox_13 = QtGui.QComboBox(Frame)
 		self.comboBox_13.setEnabled(True)
 		self.comboBox_13.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.comboBox_13.setObjectName(_fromUtf8("comboBox_13"))
 
-		self.comboBox_13.addItem(_fromUtf8(""))
-		self.comboBox_13.setItemText(0, _fromUtf8(""))
-		self.comboBox_13.addItem(_fromUtf8(""))
-		self.comboBox_13.addItem(_fromUtf8(""))
-		self.comboBox_13.addItem(_fromUtf8(""))
-		self.comboBox_13.addItem(_fromUtf8(""))
-		self.comboBox_13.addItem(_fromUtf8(""))
+		self.comboBox_13.addItem(utf(""))
+		self.comboBox_13.setItemText(0, utf(""))
+		self.comboBox_13.addItem(utf(""))
+		self.comboBox_13.addItem(utf(""))
+		self.comboBox_13.addItem(utf(""))
+		self.comboBox_13.addItem(utf(""))
+		self.comboBox_13.addItem(utf(""))
 		self.horizontalLayout.addWidget(self.comboBox_13)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.comboBox_9 = QtGui.QComboBox(Frame)
 		self.comboBox_9.setEnabled(True)
 		self.comboBox_9.setMaximumSize(QtCore.QSize(91, 16777215))
-		self.comboBox_9.setObjectName(_fromUtf8("comboBox_9"))
 
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.setItemText(0, _fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
-		self.comboBox_9.addItem(_fromUtf8(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.setItemText(0, utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
+		self.comboBox_9.addItem(utf(""))
 		self.verticalLayout.addWidget(self.comboBox_9)
 		self.dateEdit_2 = QtGui.QDateEdit(Frame)
 		self.dateEdit_2.setEnabled(False)
 		self.dateEdit_2.setCalendarPopup(True)
-		self.dateEdit_2.setObjectName(_fromUtf8("dateEdit_2"))
 
 		self.verticalLayout.addWidget(self.dateEdit_2)
 

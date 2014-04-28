@@ -72,7 +72,7 @@ class RenderPage(EntityPage):
 
 		QtGui.QApplication.processEvents()
 
-		#self.widget.setCursor(Qt.BusyCursor)
+		self.widget.setCursor(Qt.BusyCursor)
 		self.load('_after_build')
 
 
@@ -334,7 +334,7 @@ class RenderFilters(QtGui.QFrame):
 			elif isinstance(widget, QtGui.QSpinBox):
 				widget.valueChanged.connect(self.on_filters_changed)
 			else:
-				widget.clicked[bool].connect(self.on_filters_changed)
+				widget.clicked.connect(self.on_filters_changed)
 
 	def on_filters_changed(self, *x):
 		filters = self.get_filters()

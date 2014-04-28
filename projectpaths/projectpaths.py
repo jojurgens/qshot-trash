@@ -286,7 +286,7 @@ class ProjectPaths(sdict):
 		if not isinstance(path, Path):
 			path = Path(path)
 
-		if self.projectname=='solan':
+		if self.projectname!='pelle2':
 			path = path.replace('/edit/', '/editorial/') # groan
 
 		self._time_get += time.time()-tm

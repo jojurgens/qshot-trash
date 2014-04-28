@@ -14,7 +14,16 @@ class Status(sdict):
 	def __init__(self, code, name, weight=None, icon=None, steps=None):
 		self.code = code
 		self.name = name
-		self.icon = icon or _status_icons(code)
+		if code=='tchk':
+			self.icon = _qicons.qshot.techCheck
+		elif code=='tfix':
+			self.icon = _qicons.shotgun.omt
+		elif code=='ign':
+			self.icon = _qicons.shotgun.omt
+		elif code=='vwd':
+			self.icon = _qicons.qshot.green_check12
+		else:
+			self.icon = icon or _status_icons(code)
 		self.steps = steps
 		self.weight = weight
 
@@ -53,8 +62,13 @@ class Statuses(sdict):
 		('apr',  'Approved'),
 		('rej',  'Rejected'),
 		('cmpt', 'Complete'),
+		('tchk', 'TechCheck'),
+		('tfix', 'TechFix'),
+		('cmpt', 'Complete'),
 		('fin',  'Final'),
-		('omt',  'Omit')
+		('omt',  'Omit'),
+		('ign',  'Ignore'),
+		('vwd',  'Viewed')
 	]
 
 
@@ -81,9 +95,23 @@ class Statuses(sdict):
 
 
 STATUSES = Statuses()
+class GalleryStatuses(Statuses):
+	_statuses = [
+		('rev',  'To Approval'),
+		('vwd',  'Viewed'),
+		('apr',  'Approved'),
+		('rej',  'Rejected'),
+		('ign',  'Ignore'),
+	]
+	def statuses(self):
+		statuses = []
+		for k in self._statuses:
+			statuses.append(self[k[0]])
+		return statuses
+GALLERY_STATUSES = GalleryStatuses()
 
 # ------------------------------------------------------------------------------
-_status_defaults = ['wtg','rdy','ip','rev','apr','rej','fin','hld','omt']
+_status_defaults = ['wtg','rdy','ip','rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean': _status_defaults[:]}
@@ -139,7 +167,7 @@ CONFIG = _(
             status = _status_defaults,
             steps = _(
                 Asset    = ('design', 'model', 'shading', 'rig'),
-                Shot     = ('anim', 'light', VFX, 'comp')
+                Shot     = ('anim', 'light', 'render', 'comp')
             )
         ),
 
@@ -160,6 +188,11 @@ CONFIG = _(
                          'action_pose', 'model', 'block_out', 'pedri', 'john_wright')
                 ),
             status = _solan_task_statuses_2
+        ),
+
+        hakkebakke_pilot = _(
+            steps = _(
+                Shot = ('cleanup','comp'))
         ),
 
         pelle2 = _(

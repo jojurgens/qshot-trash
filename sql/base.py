@@ -147,9 +147,11 @@ class Base(object):
 				else:
 					join_list.append(linked_entity)
 
-				self.__dict__[key] = join_str.join(join_list)
+				#self.__dict__[key] = join_str.join(join_list)
+				setattr(self, key, join_str.join(join_list))
 		else:
-			self.__dict__[key] = value
+			setattr(self, key, value)
+			#self.__dict__[key] = value
 
 			"""	def __setattr__(self, key, value):
 					if key not in ('_sa_instance_state','DATA','ID',

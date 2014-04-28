@@ -29,10 +29,10 @@ def purge_jobs(name, preserve=None):
 		if fnmatch(j['name'], '*%s*' % name)\
 		   and j['status'] not in ('killed', 'complete')\
 		   and j['id'] not in preserve:
-			#prinxt 'purging %s/%s' % (j['id'], j['name'])
+			#print 'purging %s/%s' % (j['id'], j['name'])
 			killjobs.append(j)
 		#if j['id'] in preserve:
-		#	prinxt 'Skip',(j['id'], j['name'])
+		#	print 'Skip',(j['id'], j['name'])
 
 	if len(killjobs)>10: # just in case someone is being silly
 		print 'Cannot kill more than 10 old jobs'

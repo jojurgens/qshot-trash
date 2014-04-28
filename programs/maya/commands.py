@@ -1,12 +1,10 @@
-import os, sys
+import os
 import pprint
-
-if 'maya' in sys.executable:
+try:
 	import pymel.all as p
 	import maya.cmds as m
-else:
-	import qshot.programs.maya._fake_pymel.pymel.all as p
-	import qshot.programs.maya._fake_pymel.maya.cmds as m
+except:
+	pass
 
 from qshot.lib.dicts import odict
 
@@ -20,7 +18,7 @@ from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.programs.maya.commands as qcm
 shots = getShots()
-#prinxt getShotNames()
+#print getShotNames()
 
 fileName = str(Path(p.sceneName()).stem)
 seqname = fileName.split('_')[0]
@@ -121,17 +119,19 @@ def getShots():
 		return []
 	return [getShotData(s) for s in shots]
 
-def getShotNodes():
+def getShots2():
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return NodeList()
 	return NodeList(shots)
 
+
 def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
+
 def getShotData(shot):
-	data = {'shotNode':shot}
+	data = {'shot':shot}
 	for k in p.listAttr(shot):
 		if k not in [u'caching',
 				     u'isHistoricallyInteresting',
@@ -219,13 +219,13 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 	result = []
 	if sequenceTime:
 		for shot in shots: # shots = p.ls(sl=1)
-			#prinxt shot, (shot.startFrame.get(), frame, shot.endFrame.get() >= frame), (shot.startFrame.get() <= frame, shot.endFrame.get() >= frame)
+			#print shot, (shot.startFrame.get(), frame, shot.endFrame.get() >= frame), (shot.startFrame.get() <= frame, shot.endFrame.get() >= frame)
 			if shot.sequenceStartFrame.get() <= frame \
 			   and shot.sequenceEndFrame.get() >= frame:
 				result.append(shot)
 	else:
 		for shot in shots:
-			#prinxt frame, shot.startFrame.get(), shot.endFrame.get(), shot.startFrame.get() <= frame, shot.endFrame.get() >= frame
+			#print frame, shot.startFrame.get(), shot.endFrame.get(), shot.startFrame.get() <= frame, shot.endFrame.get() >= frame
 			if (shot.startFrame.get()-handles) <= frame\
 			   and (shot.endFrame.get()+handles) >= frame:
 				result.append(shot)
@@ -253,7 +253,7 @@ def fixNames():
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
 		camera = p.PyNode(namespace+':camera')
-		#prinxt name[7:]
+		#print name[7:]
 		try:
 			n.shotName.set(namespace[7:])
 			n.rename(namespace[7:])
@@ -455,12 +455,12 @@ def getShotIndex(shot=None, **kwargs): # newStyle
 	if not shot:
 		raise ValueError('Cannot find shot')
 
-	#prinxt shot
-	#prinxt shot['shot'], type(shot)
-	#prinxt [(i, s['shot']) for i,s in enumerate(getShots())]
-	index = [i for i,s in enumerate(getShotNodes()) if s == shot]
-	#prinxt index
-	#prinxt [(i, s['shot']) for i,s in enumerate(getShots())]
+	#print shot
+	#print shot['shot'], type(shot)
+	#print [(i, s['shot']) for i,s in enumerate(getShots())]
+	index = [i for i,s in enumerate(getShots2()) if s == shot]
+	#print index
+	#print [(i, s['shot']) for i,s in enumerate(getShots())]
 	return index and index[0] or None
 #getShotIndex(shotName='q016.0_s005.0')
 
@@ -468,12 +468,12 @@ def getPreviousShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
 	if index > 0:
-		return getShotNodes()[index-1]
+		return getShots2()[index-1]
 
 def getNextShot(currentShot):
 	currentShot = currentShot or getCurrentShot()
 	index = getShotIndex(currentShot)
-	shots = getShotNodes()
+	shots = getShots2()
 	if index <= len(shots):
 		return shots[index+1]
 
@@ -656,13 +656,13 @@ def refresh(*modules):
 ##	import playblast as plb
 ##	reload(plb)
 ##	#shots = None
-##	prinxt 'qcmd.playblast(%s)' % selected_only
+##	print 'qcmd.playblast(%s)' % selected_only
 ##	if not shots and selected_only:
 ##		shots = [getShotData(s) for s in getSelectedShots()]
 ##		if not shots:
 ##			p.confirmDialog(t='Error', m='No shots selected in Camera Sequencer', b='Oops')
 ##			raise RuntimeError('No shots selected in Camera Sequencer')
-##	prinxt 'BLAST THIS', shots
+##	print 'BLAST THIS', shots
 ##	plb.doBlast(shots)
 
 def sourceMel(openWindow=False):
