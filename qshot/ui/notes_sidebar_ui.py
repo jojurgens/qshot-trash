@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(217, 330)
+		Form.resize(217, 347)
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -363,6 +363,26 @@ class Ui_Form(object):
 		self.checkBox_showClosedNotes.setObjectName(_fromUtf8("checkBox_showClosedNotes"))
 
 		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
+		self.f_subject = QtGui.QLineEdit(Form)
+		self.f_subject.setObjectName(_fromUtf8("f_subject"))
+
+		self.verticalLayout_2.addWidget(self.f_subject)
+		self.f_author = ClearableLineEdit(Form)
+		self.f_author.setObjectName(_fromUtf8("f_author"))
+
+		self.verticalLayout_2.addWidget(self.f_author)
+		self.f_project = ClearableLineEdit(Form)
+		self.f_project.setObjectName(_fromUtf8("f_project"))
+
+		self.verticalLayout_2.addWidget(self.f_project)
+		self.f_link_code = ClearableLineEdit(Form)
+		self.f_link_code.setObjectName(_fromUtf8("f_link_code"))
+
+		self.verticalLayout_2.addWidget(self.f_link_code)
+		self.f_step = ClearableLineEdit(Form)
+		self.f_step.setObjectName(_fromUtf8("f_step"))
+
+		self.verticalLayout_2.addWidget(self.f_step)
 		spacerItem2 = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem2)
 
@@ -377,7 +397,23 @@ class Ui_Form(object):
 		self.button_allNotes.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_activeProjectsOnly.setText(QtGui.QApplication.translate("Form", "Active Projects Only", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_showClosedNotes.setText(QtGui.QApplication.translate("Form", "Show Closed Notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_subject.setToolTip(QtGui.QApplication.translate("Form", "Subject/Content", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_subject.setStatusTip(QtGui.QApplication.translate("Form", "Subject/Content", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_subject.setPlaceholderText(QtGui.QApplication.translate("Form", "Subject/Content", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_author.setToolTip(QtGui.QApplication.translate("Form", "Author", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_author.setStatusTip(QtGui.QApplication.translate("Form", "Author", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_author.setPlaceholderText(QtGui.QApplication.translate("Form", "Author", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_project.setToolTip(QtGui.QApplication.translate("Form", "Project", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_project.setStatusTip(QtGui.QApplication.translate("Form", "Project", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_project.setPlaceholderText(QtGui.QApplication.translate("Form", "Project", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_link_code.setToolTip(QtGui.QApplication.translate("Form", "Linked Entity (Shot/Asset)", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_link_code.setStatusTip(QtGui.QApplication.translate("Form", "Linked Entity (Shot/Asset)", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_link_code.setPlaceholderText(QtGui.QApplication.translate("Form", "Asset/Shot", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_step.setToolTip(QtGui.QApplication.translate("Form", "Step", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_step.setStatusTip(QtGui.QApplication.translate("Form", "Step", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_step.setPlaceholderText(QtGui.QApplication.translate("Form", "Step", None, QtGui.QApplication.UnicodeUTF8))
 
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.gui.ui.qrc_rc as qrc_rc
 
 if __name__ == "__main__":

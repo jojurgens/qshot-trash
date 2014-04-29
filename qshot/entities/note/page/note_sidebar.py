@@ -189,6 +189,14 @@ class SideBar(sidebar.SideBar):
 		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
 			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
 
+		for lineEdit in (self.gui.f_author, self.gui.f_project,
+		                 self.gui.f_link_code, self.gui.f_step):
+			lineEdit.setDelay(0.5)
+			lineEdit.pressedEnter.connect(lambda x: self.sidebar_filters_changed.emit())
+			lineEdit.textEditedDelayed.connect(lambda x: self.sidebar_filters_changed.emit())
+
+
+
 ##		self.gui.button_inBox.clicked.connect(lambda: self.sidebar_filters_changed.emit())
 ##		self.gui.button_sentNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
 ##		self.gui.button_allNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
@@ -248,13 +256,17 @@ class SideBar(sidebar.SideBar):
 			type = 'todo'
 
 		filters = {
-		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
-		    'closed': self.gui.checkBox_showClosedNotes.isChecked(),
+		    'text_search':     self.SEARCH_FIELD_UGLY_HACK.text(),
+		    'closed':          self.gui.checkBox_showClosedNotes.isChecked(),
 		    'active_projects': self.gui.checkBox_activeProjectsOnly.isChecked(),
-		    'author': self.gui.button_sentNotes.isChecked(),
-		    'tasks':  True,
-		    'all': self.gui.button_allNotes.isChecked(),
-		    'type': type
+		    'author':          self.gui.button_sentNotes.isChecked(),
+		    'tasks':           True,
+		    'all':             self.gui.button_allNotes.isChecked(),
+		    'type':            type,
+		    'author':          self.gui.f_author.text(),
+		    'link_code':       self.gui.f_link_code.text(),
+		    'step':            self.gui.f_step.text(),
+		    'project':         self.gui.f_project.text(),
 		}
 
 		""" 'author': self.f_author.isChecked(),

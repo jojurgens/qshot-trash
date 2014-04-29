@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>217</width>
-    <height>330</height>
+    <height>347</height>
    </rect>
   </property>
   <property name="palette">
@@ -797,6 +797,71 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
+    <widget class="QLineEdit" name="f_subject">
+     <property name="toolTip">
+      <string>Subject/Content</string>
+     </property>
+     <property name="statusTip">
+      <string>Subject/Content</string>
+     </property>
+     <property name="placeholderText">
+      <string>Subject/Content</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="ClearableLineEdit" name="f_author">
+     <property name="toolTip">
+      <string>Author</string>
+     </property>
+     <property name="statusTip">
+      <string>Author</string>
+     </property>
+     <property name="placeholderText">
+      <string>Author</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="ClearableLineEdit" name="f_project">
+     <property name="toolTip">
+      <string>Project</string>
+     </property>
+     <property name="statusTip">
+      <string>Project</string>
+     </property>
+     <property name="placeholderText">
+      <string>Project</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="ClearableLineEdit" name="f_link_code">
+     <property name="toolTip">
+      <string>Linked Entity (Shot/Asset)</string>
+     </property>
+     <property name="statusTip">
+      <string>Linked Entity (Shot/Asset)</string>
+     </property>
+     <property name="placeholderText">
+      <string>Asset/Shot</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="ClearableLineEdit" name="f_step">
+     <property name="toolTip">
+      <string>Step</string>
+     </property>
+     <property name="statusTip">
+      <string>Step</string>
+     </property>
+     <property name="placeholderText">
+      <string>Step</string>
+     </property>
+    </widget>
+   </item>
+   <item>
     <spacer name="verticalSpacer">
      <property name="orientation">
       <enum>Qt::Vertical</enum>
@@ -811,6 +876,13 @@ QPushButton::checked {
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ClearableLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header location="global">qshot.qt.widgets.lineEdit</header>
+  </customwidget>
+ </customwidgets>
  <resources>
   <include location="S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/qrc.qrc"/>
  </resources>
