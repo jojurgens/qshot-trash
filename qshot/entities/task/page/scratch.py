@@ -307,7 +307,6 @@ if 1:
 					self.drawGrid(painter, option, index)
 					return
 
-
 		if data.get('pixmap'):
 			painter.drawPixmap((option.rect.left() + 2),
 			                   option.rect.y()+2, data['pixmap'])

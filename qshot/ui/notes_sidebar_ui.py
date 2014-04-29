@@ -156,14 +156,20 @@ class Ui_Form(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.pushButton_type_all = QtGui.QPushButton(Form)
+		self.pushButton_type_all.setEnabled(True)
 		self.pushButton_type_all.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_all.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.pushButton_type_all.setCheckable(True)
 		self.pushButton_type_all.setChecked(True)
 		self.pushButton_type_all.setObjectName(_fromUtf8("pushButton_type_all"))
 
+		self.buttonGroup_2 = QtGui.QButtonGroup(Form)
+		self.buttonGroup_2.setObjectName(_fromUtf8("buttonGroup_2"))
+
+		self.buttonGroup_2.addButton(self.pushButton_type_all)
 		self.horizontalLayout.addWidget(self.pushButton_type_all)
 		self.pushButton_type_todo = QtGui.QPushButton(Form)
+		self.pushButton_type_todo.setEnabled(True)
 		self.pushButton_type_todo.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_todo.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.pushButton_type_todo.setText(_fromUtf8(""))
@@ -173,8 +179,10 @@ class Ui_Form(object):
 		self.pushButton_type_todo.setCheckable(True)
 		self.pushButton_type_todo.setObjectName(_fromUtf8("pushButton_type_todo"))
 
+		self.buttonGroup_2.addButton(self.pushButton_type_todo)
 		self.horizontalLayout.addWidget(self.pushButton_type_todo)
 		self.pushButton_type_info = QtGui.QPushButton(Form)
+		self.pushButton_type_info.setEnabled(True)
 		self.pushButton_type_info.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_info.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.pushButton_type_info.setText(_fromUtf8(""))
@@ -184,8 +192,10 @@ class Ui_Form(object):
 		self.pushButton_type_info.setCheckable(True)
 		self.pushButton_type_info.setObjectName(_fromUtf8("pushButton_type_info"))
 
+		self.buttonGroup_2.addButton(self.pushButton_type_info)
 		self.horizontalLayout.addWidget(self.pushButton_type_info)
 		self.pushButton_type_sticky = QtGui.QPushButton(Form)
+		self.pushButton_type_sticky.setEnabled(True)
 		self.pushButton_type_sticky.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_sticky.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.pushButton_type_sticky.setText(_fromUtf8(""))
@@ -195,6 +205,7 @@ class Ui_Form(object):
 		self.pushButton_type_sticky.setCheckable(True)
 		self.pushButton_type_sticky.setObjectName(_fromUtf8("pushButton_type_sticky"))
 
+		self.buttonGroup_2.addButton(self.pushButton_type_sticky)
 		self.horizontalLayout.addWidget(self.pushButton_type_sticky)
 		self.verticalLayout_2.addLayout(self.horizontalLayout)
 		spacerItem = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
@@ -280,6 +291,7 @@ class Ui_Form(object):
 		spacerItem1 = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
 		self.verticalLayout_2.addItem(spacerItem1)
 		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
+		self.checkBox_activeProjectsOnly.setChecked(True)
 		self.checkBox_activeProjectsOnly.setObjectName(_fromUtf8("checkBox_activeProjectsOnly"))
 
 		self.verticalLayout_2.addWidget(self.checkBox_activeProjectsOnly)

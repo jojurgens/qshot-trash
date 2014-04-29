@@ -1,3 +1,5 @@
+"""Manages communication between the qShot gui and the api.
+All requests shhould go through here"""
 import time
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
@@ -192,7 +194,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    'thumbnail': 'deferred'
+		    #'thumbnail': 'deferred'
 		})
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 

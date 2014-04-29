@@ -1,16 +1,8 @@
-/.idea/*.rar
-/.idea
-/*.lnk
-/*.svn/*.pyc
 .svn
-*.pyc
-/api_develop_branch
-+4+300
-*.psd
-*.rar
-_qshot_2.2_w5-knut.wpu
-/_w_2.1.wpr
-/_w_2.1.wpu
-/_w_2.2.wpr
-/_w_2.2.wpu
-/ui/download.png
+/qshot/programs/shotgun/shotgun_api3
+/qshot/projects/solan/data
+/qshot/projects/solan
+/docs/icons/todo.psd
+/docs/images/illustrator cock.ai
+/docs/images/resources - Shortcut.lnk
+/docs/qshot1.ai

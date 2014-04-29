@@ -66,7 +66,6 @@ for p in _projects:
 	PROJECTS.append([ p['code'], pp.get_icon('project_type', p['project_type'])])
 
 
-
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -92,70 +91,63 @@ QPushButton::checked {
 	color: white;
  }"""
 
-class Ui_Form(object):
-	def setupUi(self, Form):
-		Form.setObjectName(_fromUtf8("Form"))
-
-		Form.resize(154, 276)
-
-		Form.setStyleSheet(_fromUtf8(""))
-		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_2.setContentsMargins(10,0,0,0)
-		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
-
-		self.verticalLayout = QtGui.QVBoxLayout()
-		self.verticalLayout.setSpacing(10)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-
-		self.button_inBox = QtGui.QPushButton(Form)
-		self.button_inBox.setStyleSheet(STYLESHIT)
-		self.button_inBox.setCheckable(True)
-		self.button_inBox.setChecked(True)
-		self.button_inBox.setFlat(False)
-
-		self.buttonGroup = QtGui.QButtonGroup(Form)
-
-		self.buttonGroup.addButton(self.button_inBox)
-		self.verticalLayout.addWidget(self.button_inBox)
-		self.button_sentNotes = QtGui.QPushButton(Form)
-		self.button_sentNotes.setStyleSheet(STYLESHIT)
-		self.button_sentNotes.setCheckable(True)
-		self.button_sentNotes.setFlat(False)
-
-		self.buttonGroup.addButton(self.button_sentNotes)
-		self.verticalLayout.addWidget(self.button_sentNotes)
-		self.button_allNotes = QtGui.QPushButton(Form)
-		self.button_allNotes.setStyleSheet(STYLESHIT)
-		self.button_allNotes.setCheckable(True)
-		self.button_allNotes.setFlat(False)
-
-		self.buttonGroup.addButton(self.button_allNotes)
-		self.verticalLayout.addWidget(self.button_allNotes)
-		self.verticalLayout_2.addLayout(self.verticalLayout)
-		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
-		self.checkBox_activeProjectsOnly.hide()
-
-		self.verticalLayout_2.addWidget(self.checkBox_activeProjectsOnly)
-		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
-		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
-
-		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
-		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
-		spacerItem = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem)
-
-		self.retranslateUi(Form)
-		QtCore.QMetaObject.connectSlotsByName(Form)
-
-	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_inBox.setText(QtGui.QApplication.translate("Form", "InBox", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_sentNotes.setText(QtGui.QApplication.translate("Form", "Sent Notes", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_allNotes.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
-
-		self.checkBox_activeProjectsOnly.setText(QtGui.QApplication.translate("Form", "Active Projects Only", None, QtGui.QApplication.UnicodeUTF8))
-		self.checkBox_showClosedNotes.setText(QtGui.QApplication.translate("Form", "Show Closed Notes", None, QtGui.QApplication.UnicodeUTF8))
-		self.checkBox_activeProjectsOnly.setChecked(True)
+##class Ui_Form(object):
+##	def setupUi(self, Form):
+##		Form.setObjectName(_fromUtf8("Form"))
+##
+##		Form.resize(154, 276)
+##
+##		Form.setStyleSheet(_fromUtf8(""))
+##		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
+##		self.verticalLayout_2.setContentsMargins(10,0,0,0)
+##
+##		self.verticalLayout = QtGui.QVBoxLayout()
+##		self.verticalLayout.setSpacing(10)
+##
+##		self.button_inBox = QtGui.QPushButton(Form)
+##		self.button_inBox.setStyleSheet(STYLESHIT)
+##		self.button_inBox.setCheckable(True)
+##		self.button_inBox.setChecked(True)
+##		self.button_inBox.setFlat(False)
+##
+##		self.buttonGroup = QtGui.QButtonGroup(Form)
+##
+##		self.buttonGroup.addButton(self.button_inBox)
+##		self.verticalLayout.addWidget(self.button_inBox)
+##		self.button_sentNotes = QtGui.QPushButton(Form)
+##		self.button_sentNotes.setStyleSheet(STYLESHIT)
+##		self.button_sentNotes.setCheckable(True)
+##		self.button_sentNotes.setFlat(False)
+##
+##		self.buttonGroup.addButton(self.button_sentNotes)
+##		self.verticalLayout.addWidget(self.button_sentNotes)
+##		self.button_allNotes = QtGui.QPushButton(Form)
+##		self.button_allNotes.setStyleSheet(STYLESHIT)
+##		self.button_allNotes.setCheckable(True)
+##		self.button_allNotes.setFlat(False)
+##
+##		self.buttonGroup.addButton(self.button_allNotes)
+##		self.verticalLayout.addWidget(self.button_allNotes)
+##		self.verticalLayout_2.addLayout(self.verticalLayout)
+##		self.checkBox_activeProjectsOnly = QtGui.QCheckBox(Form)
+##		self.checkBox_activeProjectsOnly.hide()
+##
+##		self.verticalLayout_2.addWidget(self.checkBox_activeProjectsOnly)
+##		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
+##		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
+##
+##		self.checkBox_showClosedNotes = QtGui.QCheckBox(Form)
+##		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
+##		spacerItem = QtGui.QSpacerItem(20, 100, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+##		self.verticalLayout_2.addItem(spacerItem)
+##
+##		self.button_inBox.setText('InBox')
+##		self.button_sentNotes.setText('Sent Notes')
+##		self.button_allNotes.setText('All')
+##
+##		self.checkBox_activeProjectsOnly.setText('Active Projects Only')
+##		self.checkBox_showClosedNotes.setText('Show Closed Notes')
+##		self.checkBox_activeProjectsOnly.setChecked(True)
 
 
 class SideBar(sidebar.SideBar):
@@ -176,22 +168,31 @@ class SideBar(sidebar.SideBar):
 		#self.f_show_all   = QtGui.QRadioButton('Show All ')
 		#self.f_filter     = QtGui.QRadioButton('Restrict to notes:')
 
-		if 'xjj' in __file__:
-			Form = QtGui.QWidget()
-			import qshot.ui.note_sidebar_ui as ui
-			self.gui = ui.Ui_Form()
-			self.gui.setupUi(Form)
-			layout.addWidget(Form)
-		else:
-			Form = QtGui.QWidget()
-			self.gui = Ui_Form()
-			self.gui.setupUi(Form)
-			layout.addWidget(Form)
+		#if 'jj' in __file__:
+		Form = QtGui.QWidget()
+		import qshot.ui.notes_sidebar_ui as ui
+		self.gui = ui.Ui_Form()
+		self.gui.setupUi(Form)
+		layout.addWidget(Form)
+		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
+		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
+		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
 
-		self.gui.button_inBox.clicked.connect(lambda: self.sidebar_filters_changed.emit())
-		self.gui.button_sentNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
-		self.gui.button_allNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
-		self.gui.checkBox_showClosedNotes.clicked[bool].connect(lambda x: self.sidebar_filters_changed.emit())
+##		else:
+##			Form = QtGui.QWidget()
+##			self.gui = Ui_Form()
+##			self.gui.setupUi(Form)
+##			layout.addWidget(Form)
+
+		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
+		             self.gui.checkBox_showClosedNotes, self.gui.pushButton_type_todo,
+		             self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
+			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+
+##		self.gui.button_inBox.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+##		self.gui.button_sentNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+##		self.gui.button_allNotes.clicked.connect(lambda: self.sidebar_filters_changed.emit())
+##		self.gui.checkBox_showClosedNotes.clicked[bool].connect(lambda x: self.sidebar_filters_changed.emit())
 
 
 ##		layout.addWidget(self.f_show_all)

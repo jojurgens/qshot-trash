@@ -708,7 +708,7 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 
 # ==============================================================================
-
+"""
 class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Take')
 
@@ -749,7 +749,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 ##	def find(cls, *args, **kwargs):
 ##		import qshot.sql.find as find
 ##		return find.find_takes(*args, **kwargs)
-
+"""
 
 # ==============================================================================
 
