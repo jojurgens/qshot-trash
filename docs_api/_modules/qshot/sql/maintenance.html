@@ -1,0 +1,773 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.sql.maintenance &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.sql.maintenance</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.sql.maintenance</h1><div class="highlight"><pre>
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
+import time
+from qshot import Path
+import qshot.sql.helpers as sqh
+import qshot.sql.model as m
+import qshot.sql.events
+
+##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
+SKIP_PROJECTS = (&#39;pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo &#39;
+                 &#39;hakkebakke_pilot &#39;
+                 &#39;pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck &#39;
+                 &#39;coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds &#39;
+                 &#39;jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster&#39;).split(&#39; &#39;)
+
+TIMING = {}
+
+<div class="viewcode-block" id="timing"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.timing">[docs]</a>def timing(func):
+	def wrapper(*args, **kwargs):
+		name = str(func).split(&#39; &#39;)[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		TIMING[(name, args)] = round(time.time()-tm, 3)
+		print &#39;%s: %s seconds&#39; % (name, round(time.time()-tm, 3))
+		return result
+	return wrapper
+</div>
+@timing
+<div class="viewcode-block" id="cleanup_task_users"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.cleanup_task_users">[docs]</a>def cleanup_task_users():
+	SKIP_PROJECTS2 = [&#39;kutoppen&#39;,&#39;solan&#39;,&#39;knutsen&#39;,&#39;rulletrappen&#39;,&#39;slipphaminn&#39;,
+	                  &#39;knerten_02&#39;,&#39;slipphaminn&#39;, &#39;pelle2&#39;,&#39;dmt&#39;]
+	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
+	                    joinedload=[&#39;users&#39;])
+	users = m.User.find(precommit=False)
+	users = dict((usr.shortname, usr) for usr in users)
+	for t in tasks:
+		if t.users:
+			if t.usernames != t.users[0].shortname:
+				if &#39;,&#39; in t.usernames:
+					continue
+				if t.usernames and &#39;,&#39; not in t.usernames:
+					if t.usernames not in users:
+						print &#39;UNKNOWN username&#39;, t.projectname, t.usernames
+					else:
+						print &#39;MISMATCH&#39;, t.projectname, t.usernames, users.get(t.usernames).shortname, &#39;- was&#39;, t.users
+						t.users = [users.get(t.usernames)]
+				else:
+					print &#39;ERROR&#39;, t.projectname,  t, t.users
+		elif t.usernames:
+			print &#39;ORPHAN&#39;, t.usernames, users.get(t.usernames).shortname, &#39;- was&#39;, t.users
+			t.users = [users.get(t.usernames)]
+	m.Task.commit()
+
+</div>
+@timing
+<div class="viewcode-block" id="cleanup_projectname"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.cleanup_projectname">[docs]</a>def cleanup_projectname():
+	def clean(table):
+		changed = 0
+		if table.__tablename__ == &#39;media&#39;:
+			return
+
+		entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
+		print &#39;cleanup_projectname&#39;, table.__tablename__, len(entities)
+		print &#39;,&#39;.join(sorted(set([e.projectname for e in entities])))
+		print
+		for e in entities:
+			if e.project:
+				if e.projectname != e.project.code:
+					changed += 1
+					print e.__repr__(), e.projectname, e.project.code
+					#prinxt e
+					e.projectname = e.project.code
+			elif e.projectname:
+				e
+		if changed:
+			table.commit()
+	for table in m._PROJECTABLE:
+		clean(table)
+
+
+</div>
+@timing
+<div class="viewcode-block" id="task_set_note_count"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.task_set_note_count">[docs]</a>def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
+	qshot.sql.events.NO_EVENTS = no_events #m.not_(m.Projectj
+	tasks = tasks or m.Task.find(joinedload=[&#39;notes&#39;])#m.Task.projectname==&#39;knutsen&#39;, m.Task.code==&#39;amanda_rig&#39;,
+	#updated_count = 0
+	tm = TM = time.time()
+	changed = []
+	for t in tasks:
+		if not t.notes:
+			if t._note_count is not None:
+				t._note_count = None
+				changed.append(t)
+			continue
+		#if not t._note_count: continue
+
+		closed_notes = [n for n in t.notes if n.closed]
+		open_notes = [n for n in t.notes if not n.closed]
+		count = {
+		    &#39;closed&#39;: len(closed_notes),
+		    &#39;open&#39;: len(open_notes),
+		    &#39;open_todo&#39;: len([n for n in open_notes if n.type==&#39;todo&#39;]),
+		    &#39;open_sticky&#39;: len([n for n in open_notes if n.type==&#39;sticky&#39;]),
+		    &#39;open_comment&#39;: len([n for n in open_notes if n.type==&#39;comment&#39;])}
+
+		if t.note_count:
+			if all([count[k]==t.note_count[k]\
+		        for k in (&#39;closed&#39;, &#39;open&#39;, &#39;open_todo&#39;, &#39;open_sticky&#39;, &#39;open_comment&#39;)]):
+				continue
+		# [(count[k], t.note_count[k]) for k in (&#39;closed&#39;, &#39;open&#39;, &#39;open_todo&#39;, &#39;open_sticky&#39;, &#39;open_comment&#39;)]
+
+		t._note_count = str(count)
+		print repr(t), t._note_count
+##		if prnt:
+##			try:
+##				prinxt t, count
+##			except:
+##				prinxt &#39;UNICODE&#39;, t.id, count
+		changed.append(t)
+
+	if prnt:
+		print &#39;Updated note_count on %i tasks in %i seconds&#39; % (len(changed), time.time()-tm)
+		tm = time.time()
+
+	if commit and changed:
+		m.Task.commit()
+
+		if prnt:
+			print &#39;Comitted in %i seconds&#39; % (time.time()-TM)
+
+	qshot.sql.events.NO_EVENTS = False
+</div>
+@timing
+<div class="viewcode-block" id="task_set_thumbnail__asset"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.task_set_thumbnail__asset">[docs]</a>def task_set_thumbnail__asset(projectname=&#39;&#39;):
+	qshot.sql.events.NO_EVENTS = True
+	projects_query = &#39;&#39;&#39;SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	GROUP BY Project.name ORDER BY Project.name&#39;&#39;&#39;
+	if projectname:
+		projects_query = projects_query.replace(&#39;GROUP BY&#39;,
+		                        &quot;WHERE projectname=&#39;%s&#39;\n\tGROUP BY&quot;%projectname)
+	projects = sqh.execute(projects_query)
+	project_ids = [p[&#39;id&#39;] for p in projects]
+
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	                      joinedload=[&#39;tasks&#39;],
+	                      precommit=False)
+	for ass in assets:
+		for t in ass.tasks:
+			if t._thumbnail != ass._thumbnail:
+				t._thumbnail = ass._thumbnail
+				try:
+					print t, ass, ass.thumbnail[&#39;thumbnail_path&#39;]
+				except:
+					print t.id
+
+	m.Asset.commit()
+	qshot.sql.events.NO_EVENTS = False
+</div>
+@timing
+<div class="viewcode-block" id="task_set_thumbnail__shot"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.task_set_thumbnail__shot">[docs]</a>def task_set_thumbnail__shot(projectname=&#39;&#39;):
+	qshot.sql.events.NO_EVENTS = True
+	projects_query = &#39;&#39;&#39;SELECT Project.project_type, Project.name, Project.code,
+	Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	WHERE Project.status = &#39;active&#39;
+	GROUP BY Project.name ORDER BY Project.name&#39;&#39;&#39;
+	if projectname:
+		projects_query = projects_query.replace(&quot;WHERE Project.status = &#39;active&#39;&quot;,
+		                        &quot;WHERE projectname=&#39;%s&#39;&quot;%projectname)
+	#else:
+
+	projects = sqh.execute(projects_query)
+	project_ids = [p[&#39;id&#39;] for p in projects]
+
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
+	                    joinedload=[&#39;versions&#39;, &#39;tasks&#39;],
+	                    precommit=False)
+	#m.Shot.seqname.in_([&#39;q003.0&#39;,&#39;q005.0&#39;]),
+
+	for shot in shots:
+		if not shot.tasks:
+			continue
+		tasks_by_step = dict((t.step, t) for t in shot.tasks)
+		version_by_step = dict((v.step, v) for v in shot.versions if v.master)
+		for step, task in tasks_by_step.items():
+			if step==&#39;block&#39; and &#39;block&#39; not in version_by_step\
+			   or step==&#39;setup&#39; and &#39;setup&#39; not in version_by_step\
+			   or step==&#39;layout&#39; and &#39;layout&#39; not in version_by_step:
+				step = &#39;anim&#39;
+			if step==&#39;vfx&#39; and &#39;vfx&#39; not in version_by_step:
+				step = &#39;light&#39;
+
+			if step in version_by_step:
+				if task._thumbnail != version_by_step[step]._thumbnail:
+					task._thumbnail = version_by_step[step]._thumbnail
+					print &#39;Set version thumbnail on&#39;, task.__repr__()
+			elif shot._thumbnail:
+				if task._thumbnail != shot._thumbnail:
+					task._thumbnail = shot._thumbnail
+					print &#39;Set shot thumbnail on&#39;, task.__repr__()
+			else:
+				try:
+					print &#39;NO THUMBNAIL&#39;, task.__repr__()
+				except:
+					print &#39;NO THUMBNAIL&#39;, &#39;unicode error&#39;
+
+	m.Shot.commit()
+	qshot.sql.events.NO_EVENTS = False
+</div>
+@timing
+<div class="viewcode-block" id="cleanup_files"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.cleanup_files">[docs]</a>def cleanup_files(projectname):
+	assets = m.Asset.find(m.Asset.projectname==projectname,
+	                    #Asset.path_root.like(&#39;%World Rigs%&#39;),
+	                    order_by=[m.Asset.type, m.Asset.code])
+	ass_by_code = dict((a.code, a) for a in assets)
+	MISS = []
+	PATHS = []
+	#prinxt &#39;\n&#39;.join([a.path_root for a in assets if a.path_root])
+
+	for ass in assets:
+		assname = ass.code
+		if assname.endswith(&#39;_props&#39;):
+			continue
+		if &#39;EXTW&#39; in assname:
+			ass
+		# get template path
+		default_root = ass.ppaths().root
+		default_ref  = ass.ppaths().ref
+
+		meta = ass.path_meta
+
+		if not ass.path_root and default_root and default_root.exists():
+			ass.path_root = default_root
+			#prinxt &#39;DEFAULT ROOT&#39;, ass.path_root
+			meta[&#39;root_exists&#39;] = True
+		elif ass.path_root:
+			ass.path_root = ass.path_root.replace(&#39;\\&#39;,&#39;/&#39;)
+			meta[&#39;root_exists&#39;] = Path(ass.path_root).exists()
+
+		if ass.path_root and ass.path_ref:
+			ass.path_ref = ass.path_ref.replace(&#39;\\&#39;,&#39;/&#39;)
+			ass.path_ref = ass.path_ref.replace(ass.path_root+&#39;/&#39;, &#39;&#39;)
+			ass.path_ref = ass.path_ref.replace(ass.path_root, &#39;&#39;)
+
+		if not ass.path_ref and default_ref and Path(ass.path_root, default_ref).exists():
+			ass.path_ref = default_ref
+			meta[&#39;ref_exists&#39;] = True
+		elif ass.path_ref:
+			meta[&#39;ref_exists&#39;] = Path(ass.path_root, ass.path_ref).exists()
+
+		ass._path_meta = str(meta)
+
+
+	for ass in assets:
+		isinstance(ass, m.Asset)
+		if ass.code.endswith(&#39;_props&#39;):
+			daddy = ass.code.replace(&#39;_props&#39;, &#39;&#39;)
+			daddy = ass_by_code[daddy]
+			daddy_root = daddy.ppaths().root
+
+			if daddy_root.exists():
+				meta[&#39;root_exists&#39;] = True
+
+			ass._path_meta = str(meta)
+
+##	for ass in assets:
+##		if ass.path_meta[&#39;root_exists&#39;] is False:
+##			prinxt &#39;MISS ROOT&#39;, ass.code, ass.path_root
+##		if ass.path_meta[&#39;ref_exists&#39;] is False:
+##			prinxt &#39;MISS REF &#39;,ass.code, ass.path_ref
+	m.Asset.commit()
+</div>
+@timing
+<div class="viewcode-block" id="note_set_links"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.note_set_links">[docs]</a>def note_set_links():
+##	event_id = sqh.execute(&#39;SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1&#39;,
+##	                       as_dict=False)
+##	event_id = event_id.fetchone()[0]
+
+	import qshot.entities.note.note_edit_scratch as notescratch
+	tm = time.time()
+	active_projects = m.Project.find(m.not_(m.Project.status.in_((&#39;done&#39;,&#39;fin&#39;))))
+	notes = m.Note.find(
+	    m.Note.type != &#39;bug&#39;,
+	    m.Note.project_id.in_([p.id for p in active_projects]),
+	    joinedload=[&#39;tasks&#39;,&#39;shots&#39;,&#39;assets&#39;])
+	print &#39;GIGA QUERY&#39;, time.time()-tm
+
+	# find notes that are missing links
+	no_entity,no_tasks,no_project = [], [], []
+	for n in notes:
+		if not n.project:
+			no_project.append(n)
+		if not n.shots and not n.assets:
+			no_entity.append(n)
+		if not n.tasks:
+			no_tasks.append(n)
+
+	for n in no_entity:
+		# if no entity link, use task&#39;s entity if note is linked to task
+		if len(n.tasks)==1:
+			task = n.tasks[0]
+			if task.link_type==&#39;Asset&#39;:
+				n.assets = [task.asset]
+				n.link_code = task.asset.code
+				n.linked_entity_type = &#39;Asset&#39;
+			elif task.link_type==&#39;Shot&#39;:
+				n.shots = [task.shot]
+				n.link_code = task.shot.code
+				n.linked_entity_type = &#39;Shot&#39;
+
+	for n in no_tasks:
+		link_type = &#39;KUK&#39;
+		if len(n.shots)&gt;0:
+			link_type = &#39;Shot&#39;
+		elif len(n.assets)&gt;0:
+			link_type = &#39;Asset&#39;
+
+		if n.step:
+			print link_type, n.step, &#39;shots:&#39;, n.shots, &#39;assets:&#39;, n.assets
+			if n.shots or n.assets:
+				link_note_to_task(link_type, n)
+		else:
+			try:
+				print &#39;Not linked to task&#39;,n
+			except:
+				print &#39;Not linked to task&#39;,n.id
+
+
+
+	for n in no_project:
+		#prinxt n.subject, n.shots, n.assets, n.tasks
+		#	notescratch.link_note_to_task(n)
+		if n.assets:
+			n.project = n.assets[0].project
+		elif n.shots:
+			n.project = n.shots[0].project
+		elif n.tasks:
+			n.project = n.tasks[0].project
+
+	m.Note.commit()
+
+
+</div>
+<div class="viewcode-block" id="link_note_to_task"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.link_note_to_task">[docs]</a>def link_note_to_task(linked_type, note): # move to api?
+	if linked_type==&#39;Task&#39;:
+		return
+	elif linked_type==&#39;Shot&#39;:
+		linked_entitities = [x.id for x in note.shots]
+	elif linked_type==&#39;Asset&#39;:
+		linked_entitities = [x.id for x in note.assets]
+
+
+	if not note.step and linked_type != &#39;Task&#39;:
+		note.tasks = []
+	else:
+		link_attr = getattr(m.Task, &#39;%s_id&#39;%linked_type.lower())
+		tasks = m.Task.find(m.Task.link_type==linked_type,
+	                        link_attr.in_(linked_entitities),
+	                        m.Task.step==note.step)
+		if not tasks:
+			print &#39;WARNING: No tasks exist for parent entity&#39;
+		else:
+			note.tasks = tasks
+	print note.tasks
+	return note.tasks
+
+##if __name__==&#39;__main__&#39;:
+##	PROJECTS = sqh.execute((&#39;SELECT projectname FROM Asset &#39;
+##	    &#39;WHERE path_root IS NOT NULL GROUP BY projectname ORDER BY projectname&#39;))
+##	for prj in PROJECTS:
+##		cleanup_files(prj[&#39;projectname&#39;])</div>
+@timing
+<div class="viewcode-block" id="update_sequence_summaries"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.update_sequence_summaries">[docs]</a>def update_sequence_summaries(projectname):
+	seqs = m.Sequence.find(m.Sequence.projectname==projectname, joinedload=[&#39;shots&#39;])
+	for seq in seqs:
+		#shots = m.Shot.find(m.Shot.sequence==seq)
+		has_frames = True
+		framecount = 0
+		for s in seq.shots:
+			assert s.seqname == seq.code
+			if s.cut_duration:
+				framecount += s.cut_duration
+			else:
+				has_frames = False
+		if has_frames:
+			if seq.cut_duration != framecount:
+				print &#39;Change frame_count on %s/%s from %s to %s&#39; \
+				      % (seq.projectname, seq.code, seq.cut_duration, framecount)
+				seq.cut_duration = framecount
+				seq.seconds = str(int(framecount/24))
+
+		shot_count = len(seq.shots)
+		if seq.shot_count != shot_count:
+			print &#39;Change shot_count on %s/%s from %s to %s&#39; \
+			      % (seq.projectname, seq.code, seq.shot_count, shot_count)
+			seq.shot_count = len(seq.shots)
+		#print seq, seq.shot_count, seq.frame_count
+	m.Sequence.commit()
+</div>
+@timing
+<div class="viewcode-block" id="shot_set_thumbnail_from_version"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.maintenance.shot_set_thumbnail_from_version">[docs]</a>def shot_set_thumbnail_from_version(projectnames=None):
+	qshot.sql.events.NO_EVENTS = True
+	from qshot.entities.version.version import get_latest_version
+
+	def doBANG(s):
+		versions_by_step = {}
+		for v in s.versions:
+			versions_by_step.setdefault(v.step, [])
+			versions_by_step[v.step].append(v)
+		step_versions = versions_by_step[&#39;comp&#39;]
+		#for step, step_versions in versions_by_step.items():
+		step_versions_data = [v.extract() for v in step_versions]
+		master = get_latest_version(&#39;comp&#39;, step_versions_data)
+
+		if master and v._thumbnail:
+			s._thumbnail = master[&#39;_thumbnail&#39;]
+##				for v in versions_by_step[v.step]:
+##					v.version_count = len(versions_by_step[v.step])
+##					v.master = v.id==master[&#39;id&#39;]
+
+	import qshot.sql.model as m
+	import qshot.sql.helpers as sqh
+	if not projectnames:
+		projects = sqh.execute(&quot;SELECT projectname FROM `Version` GROUP BY projectname&quot;)
+		# WHERE projectname != &#39;pelle2&#39; AND projectname != &#39;solan&#39;
+		projects = [pr[&#39;projectname&#39;] for pr in projects]
+	else:
+		projects = projectnames
+
+	for pr in projects: # pr = &#39;big_buck_bunny&#39;
+		shots = m.Shot.find(m.Shot.projectname==pr, joinedload=[&#39;versions&#39;])
+		y = 0
+		for s in shots:
+			try:
+				doBANG(s)
+			except Exception as err:
+				print err
+				print s
+				print
+
+			if y == 100:
+				m.Version.commit()
+				y = 0
+			y += 1
+	m.Shot.commit()
+	qshot.sql.events.NO_EVENTS = False
+</div>
+if __name__==&#39;__main__&#39;:
+	cleanup_task_users()
+	cleanup_projectname()
+	task_set_note_count()
+	for prj in (&#39;rulletrappen&#39;, &#39;solan2&#39;, &#39;knutsen&#39;): #  &#39;pelle2&#39;, &#39;solan&#39;, &#39;big_buck_bunny&#39;, &#39;knerten2&#39;, &#39;knerten3&#39;
+		update_sequence_summaries(prj)
+
+	note_set_links()
+	task_set_thumbnail__asset()
+	task_set_thumbnail__shot()#[&#39;rulletrappen&#39;, &#39;solan2&#39;, &#39;hakkebakke_pilot&#39;]
+	cleanup_files(&#39;knutsen&#39;)
+	cleanup_files(&#39;rulletrappen&#39;)
+
+	print &#39;-&#39;*80
+	for k, v in TIMING.items():
+		print v, k
+	print &#39;-&#39;*80
+	raw_input(&#39;Done&#39;)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

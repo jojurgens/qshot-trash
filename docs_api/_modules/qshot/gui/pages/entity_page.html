@@ -1,0 +1,1786 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.gui.pages.entity_page &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.gui.pages.entity_page</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.gui.pages.entity_page</h1><div class="highlight"><pre>
+import sys, os, time, datetime
+import imp
+from copy import deepcopy
+_now = datetime.datetime.now
+
+from qshot.qt import QtCore, QtGui#, QtWebKit
+Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+
+from qshot.gui.splashscreen import SPLASH
+SPLASH.showMessage(&#39;Loading entity_page &#39;, True)
+import qshot
+SPLASH.showMessage(&#39;Loaded qshot&#39;, True)
+import qshot.config_tasks
+SPLASH.showMessage(&#39;Loaded config_tasks&#39;, True)
+from qshot import _get_page_module
+SPLASH.showMessage(&#39;Loaded _get_page_module&#39;, True)
+import qshot.lib.helpers as h
+SPLASH.showMessage(&#39;Loaded helpers&#39;, True)
+import qshot.qt.qthelpers as qth
+SPLASH.showMessage(&#39;Loaded qthelpers&#39;, True)
+from qshot.qt.color import Color2
+SPLASH.showMessage(&#39;Loaded color&#39;, True)
+import qshot.config2 as config2
+SPLASH.showMessage(&#39;Loaded config2&#39;, True)
+import qshot.loggers as loggers
+SPLASH.showMessage(&#39;Loaded loggers&#39;, True)
+import qshot.qgrid.controller
+SPLASH.showMessage(&#39;Loaded qgrid&#39;, True)
+import qshot.gui.menus
+SPLASH.showMessage(&#39;Loaded gui.menus&#39;, True)
+import qshot.gui.toolbar3 as toolbar
+SPLASH.showMessage(&#39;Loaded toolbar&#39;, True)
+import qshot.qt.widgets.stateful
+SPLASH.showMessage(&#39;Loaded toolbar&#39;, True)
+
+LABELS = False
+from qshot.gui.widgets import RotatedLabel
+SPLASH.showMessage(&#39;Loaded qshot.gui.widgets&#39;)
+
+from qshot.lib.qpath import Path
+import qshot.config as CONFIG
+import qshot.qt.icons as qicons
+
+<div class="viewcode-block" id="SignalSlotManager"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.SignalSlotManager">[docs]</a>class SignalSlotManager(object):
+	__debug = loggers.register_logger(&#39;qgui.entity_pages.SignalSlotManager&#39;).debug
+	def __init__(self, daddy):
+		self.daddy = daddy
+		self.connections = {}
+
+<div class="viewcode-block" id="SignalSlotManager.connect"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.SignalSlotManager.connect">[docs]</a>	def connect(self, sender, signal, receiver, slot, lambda_=None):
+		self.__debug(&#39;&#39;)
+		if lambda_:
+			getattr(sender, signal).connect(lambda_)
+		else:
+			getattr(sender, signal).connect(getattr(receiver, slot))
+
+		sender_name = sender.__class__.__name__
+		receiver_name = receiver.__class__.__name__
+
+		self.connections[(sender_name, signal, receiver_name, slot)] \
+			= (sender, signal, receiver, slot)
+
+		return &#39;Connect %s.%s &gt; %s.%s&#39; \
+			   % (sender_name, signal, receiver_name, slot)
+
+</div></div>
+<div class="viewcode-block" id="LazyWidget"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.LazyWidget">[docs]</a>class LazyWidget(QtGui.QWidget):
+	def __init__(self, parent, build_method):
+		super(LazyWidget, self).__init__(parent)
+		#self._build_method = build_method
+		self._built = False
+		self._build_method = build_method
+
+<div class="viewcode-block" id="LazyWidget.build"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.LazyWidget.build">[docs]</a>	def build(self):
+		if not self._built:
+			self.child_widget = self._build_method()
+			self._built = True
+			layout = QtGui.QVBoxLayout(self)
+			self.setContentsMargins(0,0,0,0)
+			layout.setContentsMargins(0,0,0,0)
+			layout.addWidget(self.child_widget)
+		return self.child_widget
+
+
+</div></div>
+<div class="viewcode-block" id="EntityPage_mainWidget"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage_mainWidget">[docs]</a>class EntityPage_mainWidget(QtGui.QWidget):
+	__logname = &#39;qgui.entity_pages.EntityPage&#39;
+	__signal = loggers.register_logger(__logname+&#39;.signals&#39;).warn
+
+	# these are used for sure
+	# connected to slots on main window by QshotWindow.setup_pages
+	signal_go_to_project = pyqtSignal(object, bool)
+
+	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
+	signal_view_selection_changed_INDEXES       = QtCore.pyqtSignal(object, object, list)
+	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
+	signal_data_loaded = pyqtSignal(list)
+
+	signal_set_window_title = QtCore.pyqtSignal(str)
+	signal_set_url = QtCore.pyqtSignal(dict)
+	signal_database_error = pyqtSignal(list) # dont think this is emitted anywhere
+	signal_show_message = QtCore.pyqtSignal(str, str, str)
+	signal_show_info_popup = QtCore.pyqtSignal(str, int)
+	signal_set_dirty = QtCore.pyqtSignal(dict)
+
+	# dont know anout these
+	kuk = pyqtSignal()
+	signal_got_sequence_list = pyqtSignal(list)
+	data_loaded = pyqtSignal(list)
+	got_imseq = pyqtSignal(unicode, unicode, unicode)
+	restore_defaults = pyqtSignal()
+	show_panel = pyqtSignal(str)
+	model_sorted = pyqtSignal(int, int, str)
+
+	set_debug_text = QtCore.pyqtSignal(str)
+
+	switch_to = QtCore.pyqtSignal(str, list)
+
+	# belongs to VersionPage
+	load_media_from_versionpage = QtCore.pyqtSignal(list)
+
+	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
+	_sig_recv_detailpage_updated = QtCore.pyqtSignal(list)
+
+
+	def __init__(self, parent, page):
+		super(EntityPage_mainWidget, self).__init__(parent)
+		self.config_page = page.config_page# or self.__class__.__name__
+		self.page = page
+
+
+<div class="viewcode-block" id="EntityPage_mainWidget.emit_restore_defaults"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage_mainWidget.emit_restore_defaults">[docs]</a>	def emit_restore_defaults(self):
+		self.__signal(&#39;emit restore defaults&#39;)
+		self.restore_defaults.emit()
+
+
+</div></div>
+_DEFAULT_CLASSES = {
+    &#39;GridContextMenuX&#39;: qshot.gui.menus.ViewContextMenu,
+    &#39;GridContextMenuX_module&#39;: qshot.gui.menus,
+    &#39;fistFUCK&#39;: 123
+}
+
+<div class="viewcode-block" id="EntityPage"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage">[docs]</a>class EntityPage(object):
+	__logname = &#39;qgui.entity_pages.EntityPage&#39;
+	__debug = loggers.register_logger(__logname).debug
+	__info = loggers.register_logger(__logname).info
+	__critical = loggers.register_logger(__logname).critical
+	__signal = loggers.register_logger(__logname+&#39;.signals&#39;).warn
+	__error = loggers.register_logger(__logname+&#39;.signals&#39;).error
+
+	_config_overrides = {}
+	_defaults = {}
+	_column_config = None
+
+	def __init__(self, parent,
+	             project = None,
+		         projectname = &#39;&#39;,
+		         app_id = None,
+		         beta = None,
+	             config_page = None,
+	             config_global = None,
+	             initialView = &#39;&#39;,
+##	             hide_toolbar = False,
+##	             hide_sidebar = False,
+##	             hide_details = False,
+##	             hide_subtabs = False,
+	             widget_name = &#39;&#39;,
+	             is_subtab = False,
+	             **swallow):
+		self.__critical(&#39;%s.__init__()&#39; % self.__class__.__name__)
+		self.DICT = self.__dict__
+
+		if not app_id:
+			raise ValueError(&#39;app_id&#39;)
+		if project and not isinstance(project, dict):
+			raise TypeError(&#39;project&#39;)
+
+		# ----------------------------------------------------------------------
+		# this is passed to all children
+		self.config_page = {}
+		self.config_page.update(self._config_overrides.get(&#39;config&#39;, {}))
+		#grid_config
+
+		self.config_page.update({
+		    &#39;page_type&#39;:    self.page_type,
+		    &#39;app_id&#39;:       app_id,
+		    &#39;name&#39;:         widget_name or (&#39;%s-%s&#39; % (projectname, self.page_type) \
+		                                    if projectname else self.page_type),
+		    &#39;project&#39;:      project,
+		    &#39;projectname&#39;:  projectname,
+		    &#39;config_global&#39;:config_global,
+##		    &#39;hide_toolbar&#39;: hide_toolbar,
+##		    &#39;hide_sidebar&#39;: hide_sidebar,
+##		    &#39;hide_details&#39;: hide_details,
+##		    &#39;hide_subtabs&#39;: hide_subtabs,
+		    &#39;initialView&#39;: initialView,
+		    &#39;is_subtab&#39;:   is_subtab
+		})
+
+		self._current_filters = -666
+		self._beta = beta
+		self.note_widget = None
+		self._is_loading = False
+
+		self._app_id = app_id
+		self.project = project
+		self.projectname = projectname
+		self.args = locals().copy()
+		del(self.args[&#39;self&#39;], self.args[&#39;projectname&#39;])
+		self.SIGNALS = SignalSlotManager(self)
+
+		self.config_page[&#39;classes2&#39;] = _DEFAULT_CLASSES.copy()
+		self.config_page[&#39;classes2&#39;].update(self._config_overrides.get(&#39;classes&#39;, {}))
+
+		self._set_config(config_global, config_page)
+
+		self.widget = EntityPage_mainWidget(parent, self)
+		self.widget.setContentsMargins(0,0,0,0)
+		self.widget.daddy = self
+
+		# will be set to True when page contents are built, upon selecting the page
+		self._built = False
+
+	def _set_config(self, config_global, config_page):
+		if config_global:
+			print ValueError(&#39;config_global&#39;)
+		self.config_global = config_global
+
+		for k, v in self._defaults.items():
+			if self.args.get(k) is None:
+				print &#39;HEY, its in use after all&#39;
+				self.args[k] = self.config_page[&#39;page_type&#39;] in values
+
+		for key, pages in config2.pages.items():
+			if key not in self.config_page:
+				self.config_page[key] = self.config_page[&#39;page_type&#39;] in pages
+
+		for k, v in self._defaults.items():
+			if k not in self.config_page:
+				self.config_page[k] = v
+
+		for k, v in config2.default_page_config.items():
+			if k not in self.config_page:
+				self.config_page[k] = v
+
+		if config_page:
+			# configs that are passed explicitely to this constructor trump everything else
+			for k, v in config_page.items():
+				if isinstance(v, dict):
+					self.config_page.setdefault(k, {})
+					for kk, vv in v.items():
+						self.config_page[k][kk] = vv
+				else:
+					self.config_page[k] = v
+
+		if &#39;gridConfig&#39; not in self.config_page:
+			self.config_page[&#39;gridConfig&#39;] = {}
+
+		for k, v in config2.grids.items():
+			if k not in self.config_page[&#39;gridConfig&#39;]:
+				self.config_page[&#39;gridConfig&#39;][k] = \
+				    self.config_page[&#39;page_type&#39;] in config2.grids[k]
+
+				#self.config_page[&#39;gridConfig&#39;][k] = v
+
+##		self.config_page[&#39;gridConfig&#39;][&#39;dropFileTypes&#39;] = \
+##		    config2.grids[&#39;dropFileTypes&#39;].get(self.page_type, [])
+
+
+	def _get_module(self, projectname, what):
+		if what in self.config_page[&#39;classes2&#39;]:
+			return self.config_page[&#39;classes2&#39;][what]
+		elif what.capitalize() in self.config_page[&#39;classes2&#39;]:
+			print &#39;WARNING: Capitalized class name&#39;
+			return self.config_page[&#39;classes2&#39;][what.capitalize()]
+
+
+		return qshot._get_page_module(self.page_type, projectname, what)
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+	def __build():pass
+
+	def _build_pagelayout(self):
+		self.__debug(&#39;&#39;)
+		&quot;&quot;&quot;
+		decrepated separate page_layout classes - for noe, anyway
+		module = qshot._get_page_module(self.page_type, self.projectname, &#39;page_layout&#39;)
+		if module is None:
+			import qshot.gui.pages.page_layout as module
+		#if self.page_type==&#39;Shot&#39;: # get_module
+		#	#from qshot.entities.shot.page.page_layout import PageLayout
+		self.page_layout = module.PageLayout(self.widget, &#39;Project&#39;, self.config_page)
+		&quot;&quot;&quot;
+		import qshot.gui.pages.page_layout as page_layout
+		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+
+		if self.config_page.get(&#39;main_area_tabs&#39;):
+			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
+
+		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
+		    = None, None, None, None, None
+
+		config = self.config_page
+		pg = self.page_layout
+##		if config[&#39;has_toolbar&#39;]:
+##			self.toolBar = self._set_toolbar()
+##			pg.grid_mainLayout.insertWidget(0, self.toolBar)
+##			pg._splitter_center__top_frame.addWidget(QtGui.QPushButton)
+##		else:
+##			pg._splitter_center__top_frame.hide()
+
+		if config[&#39;has_subtabs&#39;]:# and CONFIG.debug[&#39;build_subtabs&#39;]:
+			self.sub_tabs = self._build_subtabs()
+			#self.page_layout._splitter_center__bottom_layout.addWidget(self.sub_tabs)
+		else:
+			pg._splitter_center__bottom_frame.hide()
+
+		if config[&#39;has_sidebar&#39;]: # TODO: maybe not need this - enough to look for module?
+			self.sidebar = self._build_sidebar()
+			if self.sidebar:
+				pg._sidebar_layout.addWidget(self.sidebar)
+			else:
+				print &#39;WARNING: %s has not sidebar&#39; % self.page_type
+		if not self.sidebar:
+			pg.sidebar_widget.hide()
+			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
+
+		if (config[&#39;has_details&#39;]) \
+		   or config.get(&#39;has_notes&#39;):
+			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+		else:
+			pg._widget_right.hide()
+			return
+
+		if config[&#39;has_details&#39;]:
+			self.details = self._build_sidebar_details_form()
+			TAB.addTab(self.details,
+			           qicons.gui.form.getQIcon(),
+			           self.config_page[&#39;page_type&#39;] + &#39; Details&#39;)
+
+		if config.get(&#39;has_notes&#39;):
+			notewidget = self._build_note_panel()
+			notewidget.setContentsMargins(0,0,5,0) # ltrb
+			notewidget.setContentsMargins(5,5,5,5) # ltrb
+
+			layout.insertWidget(0, notewidget.title_label)
+			notewidget.title_label.setFixedHeight(27)
+
+			#pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
+			TAB.addTab(notewidget,
+			           qicons.qshot.Note.getQIcon(),
+			           &#39;Notes&#39;)
+
+			if CONFIG.DEMO:
+				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Task.getQIcon(), &#39;Task Details&#39;)
+				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Shot.getQIcon(), &#39;Shot Details&#39;)
+
+
+		if self.sidebar_right:
+			pg._layout_left.insertWidget(2, self.sidebar_right)
+
+	def _hacky_sidebar_right_tabs(self, pg):
+		self.__debug(&#39;&#39;)
+		sillyHackFrame = QtGui.QWidget(self.widget)
+		pg._layout_right.addWidget(sillyHackFrame)
+		layout = QtGui.QVBoxLayout(sillyHackFrame)
+		sillyHackFrame.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+		pg._layout_right.setContentsMargins(5,0,0,0) # ltrb
+
+		TAB = QtGui.QTabWidget(self.widget)
+		TAB.setTabPosition(QtGui.QTabWidget.East)
+		TAB.setDocumentMode(config2.look[&#39;documentMode&#39;])
+		TAB.setStyleSheet(&#39;&#39;&#39;{
+	            border-top: 1px solid red;
+	            border-right: 1px solid red;
+	    }&#39;&#39;&#39;)
+		CONFIG._set_tooltip(TAB, &#39;right side QTabWidget 023302&#39;)
+		layout.addWidget(TAB)
+
+		return layout, TAB
+
+
+<div class="viewcode-block" id="EntityPage.build"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.build">[docs]</a>	def build(self):
+		tm = time.time()
+		self.__critical(&#39;Build %sPage&#39; % self.page_type)
+		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
+		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
+		self.main_layoutX.setSpacing(0)
+
+		# add qgrid views
+		self._add_view()
+		# hide until it&#39;s been parented to the correct widget
+		#self.view2().hide()
+
+		self._build_pagelayout()
+		self.page_layout_widget = self.page_layout
+##		if isinstance(self.page_layout, QtGui.QWidget):
+##			self.page_layout_widget = self.page_layout
+##		else:
+##			self.page_layout_widget = self.page_layout.widget
+		self.main_layoutX.addWidget(self.page_layout_widget)
+
+		#if hasattr(self, &#39;CONTROLLER&#39;):
+		#else:
+		#	self.page_layout.set_main_layout()
+		self.view2().show()
+
+		# COCK COCK COCK
+		if self.config_page[&#39;has_toolbar&#39;]:
+			self.toolBar = self._set_toolbar()
+			#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
+
+		self._init_slots_after_build()
+		self._after_build() # this must be last
+
+		self._built = True
+
+		self.__info(&#39;parent views to layout&#39;)
+
+##		self.grid_mainlayout = \
+##		    self.CONTROLLER.views.setupLayout(self.page_layout_widget)
+		self.page_layout.insert_grid(self.CONTROLLER)
+		#self.details_tab = self.page_layout.entity_details
+		#self.page_layout._splitter_center__top_layout\
+		#    .addLayout(self.page_layout._view_mainLayout)
+
+		# this went COCK FIX ME MOTHERFUCKER
+		# we&#39;re iserting the toolbar into the grid&#39;s mainLayout, so do that last
+		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page
+		if not self.toolBar:
+			if self.config_page[&#39;has_toolbar&#39;]:
+				self.toolBar = self._set_toolbar()
+				#self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
+				#self.page_layout._splitter_center__top_layout.addWidget(QtGui.QPushButton(&#39;decrepate _splitter_center__top_layout&#39;))
+			else:
+				self.page_layout._splitter_center__top_frame.hide()
+
+		if self.toolBar: # cocketi cock
+			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
+
+		# this too must be done after, which is silly and should be changed
+		#if self.config_page.get(&#39;main_area_tabs&#39;) \
+		#   or self.page_type==&#39;Shot&#39;: # HAC HACH ACk 2014-01
+		if self.config_page.get(&#39;has_details_tabXXX&#39;):
+			self._build_details_tab()
+
+		self._hide_stuff()
+
+		self.__critical(&#39;Build %sPage done - %s sec&#39; % (self.page_type, time.time()-tm))
+
+</div>
+	def _hide_stuff(self):
+		if not self.sidebar:
+			self.page_layout.sidebar_widget.hide()
+		if not self.sub_tabs:
+			self.page_layout._splitter_center__bottom_frame.hide()
+
+
+	def _build_subtabs(self):
+		self.__debug(&#39;&#39;)
+		#module = self._get_module(self.projectname, &#39;subtabs&#39;)
+
+
+		def on_subtabs_tearoff(parent_widget):
+			parent_widget.hide()
+
+		def on_subtabs_restore(parent_widget, parent_layout, widget):
+			parent_layout.addWidget(widget)
+			parent_widget.show()
+
+		tm = time.time()
+		parent_layout = self.page_layout._splitter_center__bottom_layout
+		parent_widget = self.page_layout._splitter_center__bottom_frame
+		if self.config_page[&#39;has_subtabs&#39;]:# in (&#39;Project&#39;, &#39;Asset&#39;, &#39;Shot&#39;):
+			import qshot.gui.pages.entity_tabs as entity_tabs
+			SUBTAB_ARGS = {&#39;projectname&#39;: self.projectname,
+				           &#39;app_id&#39;:      self._app_id,
+				           &#39;page_type&#39;:   self.page_type,
+				           &#39;config_page&#39;: self.config_page,
+				           &#39;config_global&#39;: self.config_global}
+			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS)
+			parent_layout.addWidget(sub_tabs)
+
+			sub_tabs.signal_window_torn_off.connect(
+			    lambda: on_subtabs_tearoff(parent_widget))
+			sub_tabs.signal_restore_panel.connect(
+			    lambda: on_subtabs_restore(parent_widget, parent_layout, sub_tabs))
+
+			if CONFIG.debug[&#39;print_build_timing&#39;]:
+				print &#39;    BUILD EntityTabWidget 2: %s sec&#39; % round(time.time()-tm, 2)
+			return sub_tabs
+
+
+	def _build_sidebar(self):
+		&#39;&#39;&#39;Todo: Make this page and project dependent&#39;&#39;&#39;
+		self.__debug(&#39;&#39;)
+		#if self.page_type in (&#39;Shot&#39;, &#39;Asset&#39;):
+		module = self._get_module(self.projectname, &#39;sidebar&#39;)
+		if not module:
+			return None
+		sidebar = module.SideBar(self.widget, config_page=self.config_page)
+		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+
+		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
+		if self.page_type==&#39;Task&#39;:
+			#import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+			#reload(task_sidebar_scratch)
+			#self.page_layout.search_lineedit_UGLY
+			def doodah(text):
+				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+				task_sidebar_scratch.on_searchfield_textChanged(sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
+
+			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
+
+		# sidebar.sidebar_filters_changed initiates reload of main grid
+		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+	        sidebar.sidebar_filters_changed)
+		sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+	        sidebar.sidebar_filters_changed)
+
+		if self.page_type==&#39;Task&#39;:
+			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+			    sidebar.FILTERS_CHANGED)
+			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+			    sidebar.FILTERS_CHANGED)
+
+		return sidebar
+
+
+	def _build_sidebar_details_form(self):
+		&#39;&#39;&#39;Todo: Make this page and project dependent&#39;&#39;&#39;
+		tm = time.time()
+		self.__debug(&#39;&#39;)
+		#if self.page_type in (&#39;Shot&#39;, &#39;Asset&#39;):
+		module = self._get_module(self.projectname, &#39;details_form&#39;)
+		if not module:
+			return None
+		details = module.DetailsForm(self.widget, self.projectname)
+		print &#39;_build_details_tab&#39;, round(time.time()-tm, 2)
+		return details
+
+
+##	def _build_details_tab(self):
+##		tm = time.time()
+##		self.__debug(&#39;&#39;)
+##		module = self._get_module(self.projectname, &#39;details&#39;)
+##		if not module:
+##			if self.page_type == &#39;Sequence&#39;: # ahck 2014-01
+##				import qshot.entities.shot.page.shot_details as module # a/s
+##			else:
+##				import qshot.entities.asset.page.asset_details as module # hacketi
+##
+##		self.tab_details = module.DetailsTab(self.widget, self.page_type,
+##		                                     self.projectname, self)
+##		self.page_layout.insert_details_tab(self.page_type, self.tab_details)
+##
+##		if hasattr(self.tab_details.gui, &#39;gridCombo&#39;):
+##			import qshot.qgrid.gridCombo
+##			qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
+##			                                         self.tab_details.gui.gridCombo)
+##		print &#39;Build details_tab&#39;, round(time.time()-tm, 2)
+##		return self.tab_details
+##	&quot;&quot;&quot;
+	def _build_details_tab(self):
+		self.__debug(&#39;&#39;)
+
+		def lazy_build():
+			tm = time.time()
+			module = self._get_module(self.projectname, &#39;details&#39;)
+			if not module:
+				if self.page_type == &#39;Task&#39;: # ahck 2014-01
+					import qshot.entities.task.page.task_details_tab as module # a/s
+				elif self.page_type == &#39;Sequence&#39;: # ahck 2014-01
+					import qshot.entities.shot.page.shot_details as module # a/s
+				else:
+					import qshot.entities.asset.page.asset_details as module # hacketi
+
+			tab_details = module.DetailsTab(self.widget, self.page_type,
+				                                 self.projectname, self)
+
+			if hasattr(tab_details.gui, &#39;gridCombo&#39;):
+				import qshot.qgrid.gridCombo
+				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
+					                                     tab_details.gui.gridCombo)
+			if CONFIG.debug[&#39;print_build_timing&#39;]:
+				print &#39;    BUILD details_tab: %s sec&#39; % round(time.time()-tm, 2)
+			return tab_details
+
+		self.tab_details = LazyWidget(self.widget, lazy_build)
+		try:
+			self.page_layout.insert_details_tab(self.page_type, self.tab_details)
+		except Exception as err:
+			print err
+
+		if &#39;maya&#39; in sys.executable.lower():
+			self.tab_details.hide()
+		return self.tab_details
+#	&quot;&quot;&quot;
+
+	def _on_switch_tabs(self, tabnum):
+		self.__debug(&#39;&#39;)
+		if tabnum == 1:
+			if isinstance(self.tab_details, LazyWidget):
+				#self._lazy_widget_detailsTab = self.tab_details # preserve refer
+				self.tab_details = self.tab_details.build()
+
+			selected = self.get_selected_entities(quiet=True)
+			if selected:
+				self.tab_details.set_entity(selected[0])
+			elif self.ENTITY_LIST2:
+				self.tab_details.set_entity(self.ENTITY_LIST2[0])
+			else:
+				self.tab_details.clear()
+		elif tabnum==0:
+			if hasattr(self, &#39;tab_details&#39;) and self.tab_details.__dict__.get(&#39;DIRTY&#39;):
+				self.tab_details.clear()
+				if self.tab_details.DIRTY:
+					self.GRID.reload(_caller=&#39;_on_switch_tabs&#39;)
+					self.tab_details.DIRTY = False
+
+
+	def _build_note_panel(self):
+		&#39;&#39;&#39;Todo: Make this page and project dependent&#39;&#39;&#39;
+		self.__debug(&#39;&#39;)
+		tm = time.time()
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.note_widget = note_sidepanel.NoteWidget(self.widget, self.config_page)
+		if CONFIG.debug[&#39;print_build_timing&#39;]:
+			print &#39;    BUILD note widget: %s sec&#39; % round(time.time()-tm, 2)
+
+		return self.note_widget
+
+
+	def _set_toolbar(self):#, width=None, height=None):
+		self.__debug(&#39;&#39;)
+		toolbar_module = self._get_module(self.projectname, &#39;toolbar&#39;)
+		if toolbar_module:
+			toolbar = toolbar_module.ToolBar(self.widget,
+			                                 page_type = self.page_type,
+			                                 project = {&#39;code&#39;: self.projectname},
+			                                 config_global = self.config_global,
+			                                 config_page = self.config_page,
+			                                 #is_subtab = self.is_subtab,
+			                                 view_controller = self.CONTROLLER) # todo: self.classes
+		else:
+			import qshot.gui.toolbar3 as tb3
+			toolbar = tb3.ToolBar(self.widget,
+			                      config_page = self.config_page,
+			                      view_controller=self.CONTROLLER)# todo: self.classes
+
+		# set the view buttons state (grid, thumbs, cards)
+		if hasattr(toolbar, &#39;view_buttons&#39;):
+			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
+			                                    blockSignals=True)
+		toolbar.signal_reload_grid.connect(lambda: \
+		                    self.GRID.reload(_caller=&#39;button&#39;, busyCursor=False))
+		toolbar.signal_open_dir.connect(self.cmd_open_dir)
+		toolbar.signal_create.connect(self.cmd_create)
+		return toolbar
+
+
+	def _add_view(self):
+		self.__debug(&#39;&#39;)
+		module = self._get_module(self.projectname, &#39;grid&#39;)
+		if not module:
+			import qshot.gui.pages.entity_grid as module
+		#if page_module
+
+		gridConfig = self.config_page[&#39;gridConfig&#39;]
+		if &#39;enableDragXXX&#39; not in gridConfig and self.config_page[&#39;has_notes&#39;]:
+			print &#39;WARNING: Forcing dragEnabled on page with Notes&#39;
+			gridConfig[&#39;enableDragXXX&#39;] = True
+
+		if &#39;initialView&#39; not in gridConfig:
+			gridConfig[&#39;initialView&#39;] = self.config_page.get(&#39;initialView&#39;, &#39;&#39;)
+
+		args = dict(DADDY = self,
+		            page_type      = self.config_page[&#39;page_type&#39;],
+		            projectname    = self.config_page[&#39;projectname&#39;],
+		            name           = self.config_page[&#39;name&#39;],
+		            app_id         = self.config_page[&#39;app_id&#39;],
+		            parent_widget  = self.widget,
+		            classes        = self.config_page[&#39;classes2&#39;],
+		            gridConfig     = gridConfig,
+		            auto_load      = self.config_page[&#39;auto_load&#39;]
+		            )
+		self.GRID = module.Grid(**args)
+		self.GRID.add_view()
+		self.CONTROLLER = self.GRID.CONTROLLER
+
+
+	def _after_build(self): # signal?
+		self.__debug(&#39;&#39;)
+		self._after_build__apply_settings()
+		#self._init_slots()
+
+
+	def _init_slots_after_build(self):
+		self.__debug(&#39;&#39;)
+		# connect to contextMenu signal on view
+
+		if hasattr(self, &#39;CONTROLLER&#39;):
+			# todo 2.0: move to subpage
+			for view in self.CONTROLLER.views.views():
+				self.__signal(self.SIGNALS.connect(
+					view, &#39;showingContextMenu&#39;, self, &#39;_on_show_contextmenu&#39;))
+
+				#for view in self.CONTROLLER.views.views():
+				if hasattr(view, &#39;showingTaskMenu&#39;):
+					self.__signal(self.SIGNALS.connect(
+						view, &#39;showingTaskMenu&#39;, self, &#39;_on_show_taskmenu&#39;))
+
+			self.__signal(self.SIGNALS.connect(
+				self.CONTROLLER.VIEW.header(), &#39;sectionResized&#39;, self, &#39;_on_view_changed&#39;))
+
+			self.__signal(self.SIGNALS.connect(
+				self.CONTROLLER.VIEW.header(), &#39;sectionCountChanged&#39;, self, &#39;_on_view_changed&#39;))
+
+##			self.CONTROLLER.signal_dataLoaded.connect(
+##				lambda x: self.widget.signal_data_loaded.emit(x))
+
+			# controller.selectionChanged routes all selectionChanged from grids
+			# through one signal. Passes view and list of a selection dicts
+
+			self.CONTROLLER.signal_selectionChanged.connect(
+			    self._on_grid_selection_changed)
+
+			# selection changed signals
+
+			self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
+			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
+			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
+			self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
+
+			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
+
+			# selection changed slots in this class
+			self.CONTROLLER.signal_afterSelectionChanged.connect(
+				self._after_grid_selection_changed)
+			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
+
+		self.widget._sig_recv_detailpage_save_new.connect(
+			self.GRID.INJECT_NEW_PROJECT_LALALA)
+		self.widget._sig_recv_detailpage_updated.connect(
+			self.GRID.INJECT_PROJECT_CHANGES_LALALA)
+
+		if self.sidebar:
+			self.sidebar.sidebar_filters_changed.connect(
+				lambda: self._on_sidebar_filters_changed())
+
+		if hasattr(self.sidebar, &#39;fill_seqlist&#39;):
+			# used by Shot, Version, Task, Take etc
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
+
+		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
+		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
+
+		self.widget.data_loaded.connect(self.GRID._on_data_loaded) # when is this used?
+
+		if hasattr(self, &#39;_mixin__init_slots_after_build&#39;):
+			self._mixin__init_slots_after_build()
+
+<div class="viewcode-block" id="EntityPage.tear_off_grid"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.tear_off_grid">[docs]</a>	def tear_off_grid(self, parent=None):
+		if parent:
+			parent.addWidget(self.view().parent())
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+</div>
+	def __toolbars():pass
+
+
+<div class="viewcode-block" id="EntityPage.disable_toolbar"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.disable_toolbar">[docs]</a>	def disable_toolbar(self, busycursor=True):
+		&#39;&#39;&#39;Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
+		just in case something goes south and the method that is supposeed to
+		re-enable it is never called&#39;&#39;&#39;
+		self.__debug(&#39;&#39;)
+		if busycursor:
+			self.widget.setCursor(Qt.BusyCursor)
+
+		QtCore.QTimer.singleShot(5000, self.enable_toolbar)
+</div>
+<div class="viewcode-block" id="EntityPage.enable_toolbar"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.enable_toolbar">[docs]</a>	def enable_toolbar(self):
+		self.widget.setCursor(Qt.ArrowCursor)
+
+
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+</div>
+	def __data():pass
+
+<div class="viewcode-block" id="EntityPage.load"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.load">[docs]</a>	def load(self, filters=None, clear=True, force=False, inject=None,
+		     maintain_selection=True, _caller=&#39;EntityPage&#39;):
+		self.__critical(&quot;%s.load() - caller: %s&quot; % (self.__class__.__name__, _caller))
+		if hasattr(self, &#39;step&#39;):
+			self.GRID.STEPSTEPSTEP = self.step
+		filters = filters or self.get_filters()
+
+		self.GRID.load(filters,
+		               clear=clear,
+		               force=force,
+		               inject=inject,
+		               _caller=_caller)
+		self.widget.setCursor(Qt.ArrowCursor)
+
+		if _caller==&#39;_on_sidebar_filters_changed&#39; \
+		   and hasattr(self, &#39;tab_details&#39;)\
+		   and self.page_layout.shitTab.currentIndex()==1:
+			self.tab_details.set_entity(self.ENTITY_LIST2[0])
+
+</div>
+<div class="viewcode-block" id="EntityPage.clear_subtabs"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.clear_subtabs">[docs]</a>	def clear_subtabs(self):
+		self.__debug(&#39;&#39;)
+		if self.sub_tabs:
+			self.sub_tabs.clear()
+
+</div>
+<div class="viewcode-block" id="EntityPage.get_filters"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_filters">[docs]</a>	def get_filters(self):
+		self.__debug(&#39;&#39;)
+		if self.sidebar:
+			return self.sidebar.get_filters()
+		elif hasattr(self.toolBar, &#39;get_filters&#39;):
+			return self.toolBar.get_filters()
+
+</div>
+	@property
+<div class="viewcode-block" id="EntityPage.ENTITY_LIST2"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.ENTITY_LIST2">[docs]</a>	def ENTITY_LIST2(self):
+		return self.GRID.ENTITY_LIST2
+
+</div>
+<div class="viewcode-block" id="EntityPage.get_url_data"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_url_data">[docs]</a>	def get_url_data(self, items=None):
+		return {
+			&#39;project&#39;: self.projectname,
+			&#39;seqs&#39;: sorted(set([s.seqname for s in self.ENTITY_LIST2]))
+		}
+
+	# DECREPATE THIS!!!</div>
+<div class="viewcode-block" id="EntityPage.get_sequences"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_sequences">[docs]</a>	def get_sequences(self, projectname, emit=True):
+		&#39;&#39;&#39;Returns list of sequence names for current project.
+		Used by Shot, Task, Version pages&#39;&#39;&#39;
+		# Note: we end up here in a rather roundabout weay. Check the trace
+		if not projectname:
+			self.__debug(&#39;get_sequences &gt; no projectname&#39;)
+			return
+		self.__debug(&#39;&#39;)
+		tm = time.time()
+
+		import qshot.reader2
+		self.sequences = qshot.reader2.get_seqnames(projectname, title=True, caller=&#39;Shotpage.get_sequences&#39;)
+
+		message = &#39;Fetched %i sequences from db in %s seconds&#39; % (len(self.sequences), round(time.time()-tm, 4))
+		self.__critical(message)
+		print message
+
+		if emit:
+			self.__signal(&quot;Page.get_sequences &gt; emit got_sequences([%s])&quot; \
+			              % len(self.sequences))
+			self.widget.signal_got_sequence_list.emit(self.sequences)
+
+		return self.sequences
+
+</div>
+<div class="viewcode-block" id="EntityPage.get_info"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_info">[docs]</a>	def get_info(self):
+		if not hasattr(self, &#39;GRID&#39;) or not self.GRID.ENTITY_LIST2:
+			return &#39;&#39;
+		count_all = len(self.GRID.ENTITY_LIST2)
+		items = self.get_selected_entities()
+		count_selected = len(items)
+
+		what = self.page_type.lower()
+		if count_all==0:
+			text = &#39;&#39;
+		elif items and count_all!=count_selected:
+			text = &#39;%i/%s %ss&#39; % (count_selected, count_all, what)
+		else:
+			text = &#39;%i %ss&#39; % (count_all, what)
+		self.__debug(text)
+		return text
+
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+</div>
+	def __save(): pass
+
+
+<div class="viewcode-block" id="EntityPage.set_task_value"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.set_task_value">[docs]</a>	def set_task_value(self, entities, step, key, value):
+		# entities is ege (entity.id, Task), eg Shot.id, Asset.id
+		# this wont work with multiple tasks
+		# NOOO. entity id if not task exists, huh?
+		self.__debug(&#39;&#39;)
+		self.widget.setCursor(Qt.BusyCursor)
+
+		import qshot.api.task as task
+		kwargs = {str(key): value}
+		tasks = task.create_or_update(step, entities, **kwargs)
+		tasks = [t.extract() for t in tasks]
+
+		if CONFIG.INJECT:
+			self.GRID.inject_task(tasks, step, key, value)
+		else:
+			self.GRID.reload(&#39;after task saved&#39;, busyCursor=False)
+		self.widget.setCursor(Qt.ArrowCursor)
+
+</div>
+<div class="viewcode-block" id="EntityPage.set_task_multiple_values"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.set_task_multiple_values">[docs]</a>	def set_task_multiple_values(self, entities, step, values):
+		self.widget.setCursor(Qt.BusyCursor)
+		assert isinstance(values, dict)
+
+		import qshot.api.task as task
+		for k, v in values.items():
+			values[str(k)] = v
+		task.create_or_update(step, entities, **values)
+
+		self.GRID.reload(&#39;after task saved&#39;, busyCursor=False)
+		self.widget.setCursor(Qt.ArrowCursor)
+</div>
+	def __controller():pass
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+<div class="viewcode-block" id="EntityPage.views"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.views">[docs]</a>	def views(self): return self.CONTROLLER.views</div>
+<div class="viewcode-block" id="EntityPage.view"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.view">[docs]</a>	def view(self): return self.CONTROLLER.VIEW</div>
+<div class="viewcode-block" id="EntityPage.data"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.data">[docs]</a>	def data(self):
+		data = self.CONTROLLER.DATA
+		isinstance(data, qshot.qgrid.data.DisplayData)
+		return data
+</div>
+<div class="viewcode-block" id="EntityPage.model"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.model">[docs]</a>	def model(self): return self.CONTROLLER.MODEL</div>
+<div class="viewcode-block" id="EntityPage.columns"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.columns">[docs]</a>	def columns(self): return self.CONTROLLER.COLUMNS
+</div>
+<div class="viewcode-block" id="EntityPage.view2"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.view2">[docs]</a>	def view2(self):
+		return self.CONTROLLER.views.currentView
+
+</div>
+<div class="viewcode-block" id="EntityPage.clear"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.clear">[docs]</a>	def clear(self):
+		&#39;&#39;&#39;Tells the ViewManager to clear all views belonging to page&#39;&#39;&#39;
+		self.__debug(&#39;&#39;)
+
+		if self._built:
+			self.views().clear()
+			self.widget.signal_set_window_title.emit(&#39;&#39;) # todo: not if subtab
+			QtGui.QApplication.processEvents()
+
+</div>
+<div class="viewcode-block" id="EntityPage.new_rows"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.new_rows">[docs]</a>	def new_rows(self, ids):
+		self.__debug(&#39;maintain selection: %s&#39;%ids)
+
+		indexes = []
+		view = self.view()
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.get(&#39;id&#39;)[&#39;value&#39;]
+			if id in ids:
+				indexes.append(index)
+		view.selectRows(indexes)
+
+</div>
+<div class="viewcode-block" id="EntityPage.get_selected_entities"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_selected_entities">[docs]</a>	def get_selected_entities(self, quiet=False): # refactored version, ugly one in Page
+		self.__debug(&#39;&#39;)
+		#if not hasattr(self, &#39;SHOTLIST&#39;) and not hasattr(self, &#39;ENTITY_LIST2&#39;):
+		#	return []
+		if not self.ENTITY_LIST2:
+			if quiet:
+				return []
+			err = CONFIG.UserError(&#39;No %ss loaded&#39; % self.page_type.lower())
+			self.show_error(err)
+			raise err
+
+		rows = self.view2().getSelected() # something selected signal
+		return [row.sourcedata for row in rows]
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+</div>
+	def __view_signals():pass
+
+##	def _on_page_selected(self):
+##		self.__signal()
+##		if hasattr(self, &#39;_mixin__on_double_clicked&#39;):
+##			self._mixin__on_double_clicked(view, index)
+
+<div class="viewcode-block" id="EntityPage.on_double_clicked"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.on_double_clicked">[docs]</a>	def on_double_clicked(self, view, index):
+		self.__signal(&#39;%i/%i&#39; % (index.row(),index.column()))
+		if hasattr(self, &#39;_mixin__on_double_clicked&#39;):
+			self._mixin__on_double_clicked(view, index)
+
+</div>
+	def _on_sidebar_filters_changed(self):
+		self.__signal(&#39;&#39;)
+		filters = self.sidebar.get_filters()
+		if not filters:
+			if self.config_page[&#39;auto_load&#39;]:
+				# clean up this: supposed to show ALL assets etc on load
+				# ie show everything when no filters
+				# Shot Task Version NO.
+				# Asset yes
+				self.__critical(&#39;no filters - show everything&#39;)
+				self.load(filters=None, _caller=&#39;_on_sidebar_filters_changed&#39;)
+			else:
+				self.views().clear()
+		else:
+			self.load(filters=filters, _caller=&#39;_on_sidebar_filters_changed&#39;)
+
+
+	def _on_show_contextmenu(self, menu):
+		self.__debug(&#39;&#39;)
+
+		if hasattr(menu, &#39;signal_set_task_value&#39;):
+			self.__signal(self.SIGNALS.connect(
+				menu, &#39;signal_set_task_value&#39;, self, &#39;set_task_value&#39;))
+			self.__signal(self.SIGNALS.connect(
+				menu, &#39;signal_set_task_multiple_values&#39;, self, &#39;set_task_multiple_values&#39;))
+##			self.__signal(self.SIGNALS.connect(
+##				menu, &#39;signal_set_task_artist&#39;, self, &#39;set_task_artist&#39;))
+##			self.__signal(self.SIGNALS.connect(
+##				menu, &#39;signal_set_taskcomment_status&#39;, self, &#39;set_task_comment_status&#39;))
+
+		#self.__signal(self.SIGNALS.connect(
+		#    menu, &#39;send_mail&#39;, self, &#39;cmd_send_mail&#39;))
+
+		if hasattr(menu, &#39;signal__reload_data&#39;):
+			menu.signal__reload_data.connect(
+			    lambda: self.GRID.reload(clear=True))
+
+		if hasattr(menu, &#39;signal_show_message&#39;):
+			menu.signal_show_message.connect(
+			    lambda *x: self.widget.signal_show_message.emit(*x))
+
+		if hasattr(menu, &#39;show_panel&#39;):
+			menu.show_panel.connect(lambda x: self.widget.show_panel.emit(x)) # decr
+
+		if hasattr(menu, &#39;show_error&#39;):
+			menu.show_error.connect(lambda t, m: self.show_error(m, t))
+
+		if hasattr(menu, &#39;signal_refresh_thumbnails&#39;):
+			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
+
+		if hasattr(menu, &#39;signal_set_dirty&#39;):
+			menu.signal_set_dirty.connect(lambda x: self.widget.signal_set_dirty.emit(x))
+
+		if hasattr(self, &#39;_mixin__on_show_contextmenu&#39;):
+			self._mixin__on_show_contextmenu(menu)
+
+
+	def _on_view_changed(self):
+		self.__debug(&#39;&#39;)
+		if CONFIG.BETA_DELAYED_BUILD:
+			if self.page_type==&#39;Shot&#39; and not self.sidebar.BUILT:
+				QtGui.QApplication.processEvents()
+				self.sidebar.build_widgets()
+		return
+
+
+	def _on_grid_selection_changed(self, view, rows):
+		self.__debug(&#39;_on_grid_selection_changed start&#39;)
+		if self.details and self.details.isVisible():
+			# should do this in _after_grid_selection_changed() if details loading loads more data from db
+			self.__debug(&#39;call self.details.set_values&#39;)
+			self.details.set_values([r.sourcedata for r in rows])
+
+##		if hasattr(self, &#39;tab_details&#39;) and self.tab_details.isVisible():
+##			self.__debug(&#39;call self.tab_details.set_values&#39;)
+##			try:
+##				self.tab_details.set_values([r.sourcedata for r in rows])
+##			except Exception as err:
+##				print &#39;30232&#39;, err
+		self.__debug(&#39;_on_grid_selection_changed done&#39;)
+
+	def _after_grid_selection_changed(self, view, rows):
+		self.__debug(&#39;_after_grid_selection_changed start&#39;)
+
+		if self.sub_tabs:
+			self.__debug(&#39;call load on subtabs&#39;)
+			self.sub_tabs.load([r.sourcedata for r in rows],
+			                   self.projectname, &#39;&#39;, &#39;&#39;)
+
+		if self.note_widget:
+			# how to know is visible ASK FOR CURRENT TAB BITCH
+			#and self.note_widget.isVisible():
+			sourcedata = None
+			if rows:
+				sourcedata = rows[0].sourcedata
+
+			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
+			if CONFIG.debug[&#39;reload_notes&#39;]:
+				reload(note_sidepanel_scratch)
+
+			self.__debug(&#39;call load on NotePanel&#39;)
+			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
+			                                        self.page_type,
+			                                        sourcedata)
+		self.__debug(&#39;_after_grid_selection_changed done&#39;)
+
+##			else:
+##				self.__debug(&#39;call load on subtabs&#39;)
+##				self.sub_tabs.load([r.sourcedata for r in rows],
+##								   &#39;&#39;, &#39;&#39;, &#39;&#39;)
+
+
+	def _on_received_drop(self, view, cell, dropped):
+		&quot;&quot;&quot;Handle dropped thumbnail&quot;&quot;&quot;
+		print &#39;EntityPage received drop:&#39;,dropped
+		self.__debug(&#39;&#39;)
+		id = cell._rowSourceData[&#39;id&#39;]
+		print &#39;_on_received_drop&#39;, id, dropped
+		import qshot.gui.thumbnail
+		print &#39;reload qshot.gui.thumbnail&#39;
+		reload(qshot.gui.thumbnail)
+
+		if dropped[0].startswith(&#39;qshot_drag&#39;):
+			dropped[0] = eval(dropped[0].split(&#39;|&#39;)[-1])
+			dropped[0] = dropped[0][0][&#39;path&#39;]
+
+##		fit = (&#39;&#39;,&#39;square&#39;)[self.page_type in (&#39;Asset&#39;,&#39;User&#39;)]# move to config
+##		if self.page_type==&#39;Project&#39;:
+##			fit = &#39;16:9&#39;
+
+		#def is_movie(files):
+
+		if self.page_type==&#39;Asset&#39;:
+			if any([dropped[0].endswith(x) for x in (&#39;.ma&#39;,&#39;.mb&#39;,&#39;.blend&#39;,&#39;.obj&#39;,&#39;.ztl&#39;)]):
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_ref = Path(dropped[0]).name
+				if not ass.path_root:
+					ass.path_root = Path(dropped[0]).parent
+				Asset.commit()
+				self.GRID.reload(_caller=&#39;_on_received_drop&#39;)
+				return
+			elif Path(dropped[0]).isdir():
+				from qshot.sql.model import Asset
+				ass = Asset.find_one(Asset.id==id)
+				ass.path_root = Path(dropped[0])
+				Asset.commit()
+				self.GRID.reload(_caller=&#39;_on_received_drop&#39;)
+				return
+
+		#[dropped[0].endswith(x) for x in (&#39;.mov&#39;,&#39;.mpg&#39;,&#39;.mpeg&#39;,&#39;.avi&#39;,&#39;.mp4&#39;, &#39;.m4v&#39;)]):
+		if any([Path(f).filetype!=&#39;image&#39; for f in dropped]):
+			if self.page_type in (&#39;Sequence&#39;, &#39;Shot&#39;, &#39;Asset&#39;):
+				reload(qshot.gui.thumbnail.thumbnail)
+				try:
+					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
+				except Exception as err:
+					self.show_error(err.message)
+					return
+				# show message
+				self.widget.signal_show_info_popup.emit(&quot;Added %s to %s &#39;%s&#39;&quot;\
+					    % (Path(dropped[0]).name, cell._rowSourceData[&#39;entity_type&#39;].lower(),
+					       cell._rowSourceData[&#39;code&#39;]), 3000)
+				self.GRID.reload(_caller=&#39;_on_received_drop&#39;)
+				return
+			else:
+				self.show_error(&#39;Images only, thank you&#39;)
+				return
+
+##	# do in caller
+##	try:
+##		self._sig_show_info_popup.emit([&#39;Saved &#39;+source, &#39;to &#39;+target], 1000)
+##	except:
+##		pass
+##
+##			self.GRID.reload(&#39;_on_received_drop (movie)&#39;)
+##			return
+
+
+		# all types support thumbnail, yes?
+		if self.page_type in (&#39;Asset&#39;,&#39;User&#39;,&#39;AssetFile&#39;):
+			w,h, fit = 320, 320, &#39;square&#39;
+		else:
+			w,h, fit = 320, 180, &#39;16:9&#39;
+
+		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
+		                                   fit=fit, widget=self, fancy_return=True,
+		                                   target_width=w,target_height=h)
+
+	def _on_hotkey_pressed(self, hotkey):
+		if hotkey in (&#39;Ctrl+S&#39;, &#39;Ctrl+N&#39;, &#39;Ctrl+R&#39;, &#39;Ctrl+D&#39;, &#39;Ctrl+E&#39;)\
+		   and self.note_widget:
+			self.note_widget._on_hotkey_pressed(hotkey)
+
+
+
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+	def __pages(): pass
+
+<div class="viewcode-block" id="EntityPage.set_projectname"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.set_projectname">[docs]</a>	def set_projectname(self, projectname):
+		# this should be decrepated
+		self.__debug(&#39;&#39;)
+		projectname = str(projectname) # sip
+		self.__debug(&quot;EntityPage.set_projectname(&#39;%s&#39;)&quot; % projectname)
+
+		self.clear()
+		self.projectname = projectname
+
+		if self._built:
+			# save current project&#39;s view settings???
+			self.load(&quot;%s.set_projectname(&#39;%s&#39;)&quot; % (self.__class__.__name__, projectname))
+			self._view_settings_apply()
+
+</div>
+	def _on_deselected(self):
+		&#39;&#39;&#39;Called by StackedLayout.set_page &gt; on_page_selected&#39;&#39;&#39;
+		pass
+
+
+	def _after_page_selected(self, previous_page, **kwargs):
+		&#39;&#39;&#39;Called by Main.set_page. Page has already been switched when we get
+		here.
+
+		Automatic loading of data when showing a page for the first time is
+		usually done from here.
+
+		:param EntityPage previous_page: The previously shown page.
+		This may be used to synchronize selection/entities between pages.&#39;&#39;&#39;
+		self.__debug(&#39;&#39;)
+
+		self.widget.set_debug_text.emit(&#39;&#39;)
+
+		#self.gui
+		if not self.widget.children():
+			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
+			# this messes up with load - initial load is always a pain
+			# todo: autoload yeah no
+			# y
+			tm = time.time()
+			self.build()
+			if CONFIG.debug[&#39;print_build_timing&#39;]:
+				print &#39;    BUILD&#39;,self.projectname, self.config_page[&#39;page_type&#39;], round(time.time()-tm, 3), &#39;seconds&#39;
+			try:
+				window = self.widget.parent().parent().parent()
+				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
+					return
+			except:
+				pass
+			self._auto0000_lo00000ad()
+
+		if kwargs.get(&#39;names&#39;):
+			raise Exception(&#39;That wasnt supposed to happen&#39;)
+			self.__debug(&#39;syncing Shot/Take page; set toolbar stuff&#39;)
+			self.toolBar.clear(blockSignals=True)
+			self.toolBar.custom.setChecked(True)
+			self.toolBar.custom.show()
+			qth.setValue(self.toolBar.custom, True, True)
+			qth.setValue(self.toolBar.shotnames, &#39;,&#39;.join(kwargs[&#39;names&#39;]), True)
+
+			# unset seqname - maybe we could have synced that, but keep it simple
+
+			#if hasattr(self, &#39;seqname&#39;):
+			self.__debug(&quot;self.seqname=&#39;&#39;&quot;)
+			self.seqname = &#39;&#39;
+
+			try:
+				self.toolBar.initial_load()
+			except:
+				pass
+			self.load(&#39;_after_page_selected&#39;)
+
+	def _auto0000_lo00000ad(self):
+		if self.page_type==&#39;Assetfile&#39; \
+		   and &#39;qshot.gui.main_pages.PageManager&#39; in str(self.widget.parent()):
+			print &#39;Gallery load - ugliest hack of the week&#39;
+			self.load(None, projectname=self.projectname,
+			          _caller=&#39;_auto0000_lo00000ad()&#39;)
+		if self.config_page[&#39;auto_load&#39;] or self.page_type==&#39;Sequence&#39;: # SEQUENCE HACK 2014 1 28
+			self.load(None, _caller=&#39;_after_page_selected()&#39;)
+			self.config_page[&#39;auto_load&#39;] = -1
+
+##			if self.page_type==&#39;Project&#39;:
+##				self.page.gui = self.page.page_layout
+##				self.page.page_layout.gui.view_parent.setLayout(
+##					self.page.CONTROLLER.viewManager.mainLayout)
+##
+##				self.page.page_layout.pagelayout_filters_changed.connect(
+##					lambda flt: self.page.load(_caller=&#39;pagelayout_filters_changed&#39;,filters=flt))
+
+##		self.widget.repaint()
+##		if self.config_page[&#39;page_type&#39;]==&#39;Asset&#39;:
+##			window = self.widget.parent().parent().parent()
+##			window.resize(self.widget.width()+1, self.widget.height())
+##			QtGui.QApplication.processEvents()
+##			window.resize(self.widget.width()-1, self.widget.height())
+##			QtGui.QApplication.processEvents()
+
+
+
+	def _toggle_views(self, which):
+		self.__debug(&#39;&#39;)
+		if not self.widget.isVisible():
+			self.__signal(&#39;cancelled; page not visible&#39;)
+		else:
+			self.__signal(&#39;call controller.views.setLayout&#39;)
+			self.CONTROLLER.views.setLayout(which)
+
+	def _set_thumbnail_size(self, value):
+		self.__debug(&#39;&#39;)
+		self.CONTROLLER.views.setThumbSize(value)
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+	def __show_stuff():pass
+
+
+<div class="viewcode-block" id="EntityPage.show_error"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.show_error">[docs]</a>	def show_error(self, err, title=&#39;Error&#39;):
+		self.__debug(&#39;&#39;)
+
+		if isinstance(err, Exception):
+			title = err.__class__.__name__
+			message = str(err)
+		else:
+			message = err
+
+		QtGui.QMessageBox.critical(self.widget, title,  message,
+				                   QtGui.QMessageBox.Ok)
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+</div>
+	def __settings():pass
+
+	def _view_Qsettings(self, etype=&#39;&#39;, projectname=&#39;&#39;):
+		self.__debug(&#39;&#39;)
+		etype = etype or self.page_type
+		projectname = projectname or getattr(self, &#39;projectname&#39;, &#39;&#39;)
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(&#39;views&#39;)
+		settings.beginGroup(&#39;%s/%s&#39; % (etype, projectname))
+		return settings
+
+<div class="viewcode-block" id="EntityPage.get_setting"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.get_setting">[docs]</a>	def get_setting(self, what):
+		self.__debug(&#39;&#39;)
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(self.page_type)
+
+		if what==&#39;seqname&#39;:
+			self.__error(&#39;storing seqname disabled&#39;)
+			return &#39;&#39;
+			return QtCore.toString(settings.value(self.projectname+&#39;/seqname&#39;, default))
+		elif what==&#39;step&#39;:
+			default_steps = qshot.config_tasks.get_steps(&#39;Shot&#39;, self.projectname)
+			step = settings.value(self.projectname+&#39;/step&#39;) # hmm
+			if not step:
+				step = default_steps[0]
+			return step
+		raise ValueError(&#39;Unknown QSettings key: %s&#39; % what)
+
+</div>
+<div class="viewcode-block" id="EntityPage.settings_save"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.settings_save">[docs]</a>	def settings_save(self):
+		self.__debug(&#39;&#39;)
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(self.page_type)
+
+##		if hasattr(self, &#39;splitter&#39;):
+##			settings.setValue(&#39;splitter_geometry&#39;, self.splitter.saveGeometry())
+##			settings.setValue(&#39;splitter_state&#39;, self.splitter.saveState())
+
+		if hasattr(self, &#39;step&#39;):
+			prefix = self.projectname+&#39;/step&#39;
+			settings.setValue(prefix, self.step)
+			self.__debug(&quot;    %s: &#39;%s&#39;&quot; \
+						 % (prefix , settings.value(prefix, &#39;&#39;)))
+		else:
+			self.__debug(&quot;%sPage has no steps&quot; % self.page_type)
+</div>
+	def _after_build__apply_settings(self):
+		SPLASH.showMessage(&#39;Loading settings 1&#39;)
+		settings = QtCore.QSettings(*self._app_id)
+		settings.beginGroup(self.page_type)
+		SPLASH.showMessage(&#39;Loading settings&#39;)
+
+
+<div class="viewcode-block" id="EntityPage.cmd_refresh_thumbnails"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.cmd_refresh_thumbnails">[docs]</a>	def cmd_refresh_thumbnails(self, fit=None):
+		entities = self.get_selected_entities()
+		import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+		print &#39;RELOAD thumbnail_scratch&#39;
+		reload(thumbnail_scratch)
+		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+
+</div>
+<div class="viewcode-block" id="EntityPage.cmd_open_dir"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.cmd_open_dir">[docs]</a>	def cmd_open_dir(self, paths=&#39;&#39;):
+		if paths and isinstance(paths, basestring):
+			paths = paths,
+
+		if not paths or paths==(&#39;&#39;,):#(&#39;&#39;,) bah
+			#page = self.current_page()
+			rows = self.view().getSelected()
+
+			if not rows:
+				QtGui.QMessageBox.warning(self.widget,
+								          &#39;Angry man says:&#39;, &#39;Nothing selected.&#39;,
+								          QtGui.QMessageBox.Ok)
+				return
+
+		if self.page_type not in (&#39;Project&#39;, &#39;Asset&#39;, &#39;Sequence&#39;):
+			raise Exception(&#39;OPEN_DIR NOT IMPLEMENTED&#39;)
+
+
+		if self.page_type == &#39;Sequence&#39;:
+			paths = []
+			for r in rows:
+				paths.append(&#39;%s/footage/%s&#39; % (r.sourcedata[&#39;project&#39;][&#39;path_root&#39;],
+				                                r.sourcedata[&#39;code&#39;]))
+		else:
+			paths = [r.sourcedata[&#39;path_root&#39;] for r in rows]
+			paths = [p for p in paths if p]
+
+		if not paths:
+			QtGui.QMessageBox.critical(self.widget,
+						               &#39;Can\&#39;t do that!&#39;,
+						               &#39;The root folder has not been set for any of the selected items&#39;,
+						               QtGui.QMessageBox.Ok)
+			return
+
+		missing = []
+		for path in paths:
+			if os.path.exists(path):
+				if path.startswith(&#39;//&#39;):
+					path = path.replace(&#39;/&#39;,&#39;\\&#39;)
+				os.startfile(path)
+			else:
+				missing.append(path)
+
+		if missing:
+			QtGui.QMessageBox.critical(self, u&#39;Error&#39;,
+						               (&#39;Could not find\n.%s&#39;) % &#39;\n&#39;.join(missing),
+						               QtGui.QMessageBox.Ok)
+</div>
+<div class="viewcode-block" id="EntityPage.cmd_create"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.cmd_create">[docs]</a>	def cmd_create(self):
+		def after_save(records):
+			ids = [r.id for r in records]
+			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+		import qshot.gui.create_entities as cr
+		reload(cr)
+		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
+		gui.after_save.connect(after_save)
+</div>
+<div class="viewcode-block" id="EntityPage.set_focus_searchfield"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.entity_page.EntityPage.set_focus_searchfield">[docs]</a>	def set_focus_searchfield(self):
+		self.__debug(&#39;&#39;)
+		self.page_layout.search_lineedit_UGLY.setFocus()
+
+
+
+
+
+
+##class _QtContext(object):
+##	def __init__(self, parent=None, layout=None):
+##		super(_QtContext, self).__init__(parent)
+##		self._parent = parent
+##		self._parentLayout = layout
+##		if hasattr(self, &#39;setMargin&#39;):
+##			self.setMargin(0)
+##		if hasattr(self, &#39;setSpacing&#39;):
+##			self.setSpacing(0)
+##		self.setContentsMargins(0,0,0,0)
+
+##class qHBoxLayout(_QtContext, QtGui.QHBoxLayout):
+##	pass
+##class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
+##	pass
+##class qWidget(_QtContext, QtGui.QWidget):
+##	pass
+##class qTabWidget(_QtContext, QtGui.QTabWidget):
+##	pass
+##class qGroupBox(_QtContext, QtGui.QGroupBox):
+##	pass
+##class _StatefulSplitter(qshot.qt.widgets.stateful.StatefulSplitter):
+##	def __enter__(self, *args): return self
+##	def __exit__(self, *args): return self</div></div>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

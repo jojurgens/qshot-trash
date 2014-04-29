@@ -1,0 +1,709 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>install.set_paths &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/>
+        <link rel="up" title="Module code" href="../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+      
+    <li>install.set_paths</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for install.set_paths</h1><div class="highlight"><pre>
+import sys
+import os, sys, time
+import platform
+import __main__
+try:
+	import install._dependencies.loggers as loggers
+except:
+	import _dependencies.loggers as loggers
+LOG = loggers.register_logger(&#39;install.set_paths&#39;)
+
+
+if &#39;maya&#39; in sys.executable.lower():
+	import pymel.core as pymel
+else:
+	pymel = None
+
+import _dependencies.error_handling as errhandl
+def _handle_errors(err, message):
+	print &#39;-&#39;*80
+	#errhandl.ERROR(err, &#39;trace&#39;, mail=True)#, extra=&#39;qProject.create_project_on_disk: &#39;+message)
+	stack = errhandl.stacktrace(err)
+	print &#39;\n&#39;.join(stack)
+	print message
+	print &#39;-&#39;*80
+
+
+STARTUP = getattr(__main__, &#39;STARTUP&#39;, {})
+
+# import the config file
+try:
+	import qscripts_config
+except ImportError:
+	# add the qscripts folder to path
+	root_script_path = os.path.dirname(os.path.dirname(__file__))
+	sys.path.append(root_script_path)
+	import qscripts_config
+LOG.debug(str(qscripts_config))
+
+# SCRIPTDIR should be scripts root - ie s:/pipeline, NOT s:/pipeline/qscripts
+# hacky: setting default here. This needs to be defined in ONE PLACE ONLY
+# TODO: Decrepate env var? Set paths EXLUSIVELY based on wherever this script is called from
+# maybe use qscripts/INSTALL.py
+SCRIPTDIR = os.environ.get(&#39;SCRIPTS&#39;)
+if not SCRIPTDIR:
+	_qscriptsdir = os.path.dirname(os.path.dirname(__file__))
+	sys.path.append(_qscriptsdir)
+	from qscripts_config import pipelinedir as SCRIPTDIR
+	#SCRIPTDIR = qscripts_config.pipelinedir
+	sys.path.pop(len(sys.path)-1)
+
+if &#39;qscripts&#39; in SCRIPTDIR:
+	print (&quot;WARNING: &#39;SCRIPTDIR&#39; environment variable should be scripts root\n&quot;
+	       &quot;ie &#39;s:/pipeline&#39;, NOT &#39;s:/pipeline/qscripts&#39;. Using default&quot;)
+	SCRIPTDIR = &#39;s:\\pipeline\\&#39;
+
+if not SCRIPTDIR:
+	print (&#39;WARNING:\n The SCRIPTS environment variable has not been set. &#39;
+	       &#39;Using default path: S:/pipeline&#39;)
+	SCRIPTDIR = __file__.lower().split(&#39;qscripts&#39;)[0]
+LOG.debug(&#39;SCRIPTDIR: &#39;+SCRIPTDIR)
+
+<div class="viewcode-block" id="refresh"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.refresh">[docs]</a>def refresh():
+	print &#39;SET PATHS RELOAD&#39;
+	reload(qscripts_config)</div>
+reload(qscripts_config)
+
+_here = os.path.basename(os.path.splitext(__file__)[0])
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+
+<div class="viewcode-block" id="get_python_version"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.get_python_version">[docs]</a>def get_python_version():
+	&#39;&#39;&#39;Returns version number and 32/64 bit as strings. For example ``(&#39;26&#39;, &#39;64&#39;)``&#39;&#39;&#39;
+	return &#39;%s%s&#39; % (sys.version[0], sys.version[2]), platform.architecture()[0][:2]
+
+</div>
+<div class="viewcode-block" id="get_package_version"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.get_package_version">[docs]</a>def get_package_version(package_versions):
+	LOG.debug(&#39;get_package_version&#39;)
+	defaults = {}
+	try:
+		if pymel:
+			opVar = pymel.optionVar.get(&#39;qScripts_package_versions&#39;)
+			if opVar and opVar not in (&#39;None&#39;, None):
+				defaults = eval(opVar)
+			print &#39;\npackage versions:\n&#39;,defaults
+	except Exception as err:
+		_handle_errors(err, &#39;Failed to read Maya preferences&#39;)
+	defaults[&#39;_package_version_test&#39;]=&#39;current&#39;
+
+
+	packages = []
+	for pack in qscripts_config.package_versions:
+		name = pack[&#39;name&#39;]
+		active_version_name = defaults.get(name, pack[&#39;default&#39;])
+
+		if active_version_name==&#39;current&#39;\
+		   or active_version_name.endswith(&#39;current&#39;):#backwards compat
+			active_version_name = pack[&#39;default&#39;]
+
+		path = pack[&#39;path&#39;].replace(&#39;/&#39;,&#39;\\&#39;)
+		if not path.endswith(&#39;\\&#39;):
+			path += &#39;\\&#39;
+		packages.append(path + active_version_name)
+	return packages
+
+</div>
+<div class="viewcode-block" id="get_global_paths"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.get_global_paths">[docs]</a>def get_global_paths(scriptdir=&#39;&#39;, version=&#39;2.6&#39;, processor=&#39;64&#39;,
+                     package_versions=None, standalone=None, prnt=True):
+	&#39;&#39;&#39;Returns all Python script paths that will be available to *all* versions
+	of Python; regardless of Python version (standalone, Maya/Nuke, 32/64 bit).
+	These are set in the PYTHONPATHS environment variable.&#39;&#39;&#39;
+	LOG.debug(&#39;get_package_version&#39;)
+
+	paths = qscripts_config.python_paths
+
+	if not standalone and &#39;maya&#39; in sys.executable.lower():
+		paths += &#39;\n&#39; + qscripts_config.maya_paths
+	elif not standalone and  &#39;nuke&#39; in sys.executable.lower():
+		paths += &#39;\n&#39; + qscripts_config.nuke_paths
+
+	try:
+		paths += &#39;\n&#39; + &#39;\n&#39;.join(get_package_version(package_versions))
+	except Exception as err:
+		_handle_errors(err, &#39;Failed to get package versions&#39;)
+
+	if not scriptdir:
+		# If scriptdir (main qScripts folder) not passed, figure it out based on
+		# location of this file
+		qscripts_dir = os.path.dirname(os.path.dirname(__file__))
+
+	root_paths = {
+           &#39;QSCRIPTS&#39;:  qscripts_dir,
+           &#39;QBRAIN&#39;:    &#39;qbrain&#39;,
+           &#39;QPATH&#39;:     &#39;qpath&#39;,
+	       &#39;PY_VERSION&#39;:get_python_version()[1]
+       }
+	paths = paths % root_paths
+
+	paths = paths.replace(&#39;SCRIPTS/&#39;, SCRIPTDIR)
+	if os.name==&#39;nt&#39;:
+		# SYSTEMDRIVE/python26_x64/lib/site-packages
+		# SYSTEMDRIVE/python26/lib/site-packages
+		# SYSTEMDRIVE/qvisten_pipeline/arnold/mtoa/SCRIPTS
+		paths = paths.replace(&#39;SYSTEMDRIVE&#39;, os.environ[&#39;SYSTEMDRIVE&#39;])
+
+	if standalone:
+		# cheapish hack to set standalone Python paths from within Maya
+		paths = [p.strip() for p in paths.split(&#39;\n&#39;) if p and &#39;x64&#39; not in p]
+	else:
+		paths = [p.strip() for p in paths.split(&#39;\n&#39;) if p]
+
+	if prnt:
+		print &#39;\n\install.set_paths:\n&#39; + &#39;\n&#39;.join(paths)
+
+	return &#39;\n&#39;.join(paths)
+
+</div>
+<div class="viewcode-block" id="set_sys_path"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.set_sys_path">[docs]</a>def set_sys_path(logger=&#39;DECREPATE&#39;):
+	&quot;&quot;&quot;Modify sys.path directly to set the proper script paths.
+
+	This must be called on startup by Nuke and Maya. We could have used
+	maya.env for this, but it has to work in Nuke as well.&quot;&quot;&quot;
+	LOG.debug(&#39;get_package_version&#39;)
+
+	# Get standard paths; usually the ones available when Maya starts
+	# Remove jjScripts to be on the safe side, in case we&#39;re running this multiple times
+
+
+	defaultPaths = [p.replace(&#39;\\&#39;, &#39;/&#39;) for p in sys.path\
+	                                             if &#39;qscripts&#39; not in p.lower()]
+
+	pathList = expand(get_global_paths(prnt=False))
+
+	# combine default paths with the ones we&#39;re adding.
+	split_to_list = defaultPaths + pathList
+	del(defaultPaths, pathList)
+
+	def _list_unique(data):
+		&quot;&quot;&quot;Removes duplicate items from list.  Lowercases everything.&quot;&quot;&quot;
+		def idfun(x): return x
+		seen = {}
+		result = []
+		for item in data:
+			if not item:
+				continue
+			item = item.lower()
+			marker = idfun(item)
+			if marker in seen: continue
+			seen[marker] = 1
+			result.append(item)
+		return result
+
+	sys.path = _list_unique(split_to_list)
+	return sys.path[:]
+</div>
+<div class="viewcode-block" id="pyqt_path"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.pyqt_path">[docs]</a>def pyqt_path():
+	&#39;&#39;&#39;Make sure we set the correct PyQt path if inside Maya.&#39;&#39;&#39;
+	LOG.debug(&#39;pyqt_path&#39;)
+	if &#39;maya&#39; in sys.executable.lower():
+		if not r&#39;S:\pipeline\external\python\PyQt\win64&#39; in sys.path:
+			sys.path.insert(1, r&#39;S:\pipeline\external\python\PyQt\win64&#39;)
+</div>
+<div class="viewcode-block" id="mysqldb_path"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.mysqldb_path">[docs]</a>def mysqldb_path():
+	&#39;&#39;&#39;Make sure we set the correct MySQLdb path if inside 64 bit Maya or Nuke.&#39;&#39;&#39;
+	LOG.debug(&#39;mysqldb_path&#39;)
+	executable = sys.executable.lower()
+	if &#39;maya&#39; in executable or &#39;nuke&#39; in executable:
+		if not r&#39;S:\pipeline\external\python\site-packages-64&#39; in sys.path:
+			sys.path.insert(1, r&#39;S:\pipeline\external\python\site-packages-64&#39;)
+
+
+</div>
+<div class="viewcode-block" id="write_pth_file"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.write_pth_file">[docs]</a>def write_pth_file(paths, logger=&#39;DECREPATE&#39;):
+	LOGG = loggers.register_logger(&#39;install.set_paths.write_pth_file&#39;)
+	LOGG.debug(&#39;write_pth_file&#39;)
+	# Get all Python installations on c:/
+##	if &#39;maya.exe&#39; in sys.executable or &#39;nuke&#39; in sys.executable:
+##		# die for now. Should be using subprocess for this
+##		# Do we have to dine with Nuke?
+##		# NOOOO dont do this at all if AMya
+##		return []
+
+	writes = []
+
+	if os.name==&#39;posix&#39;:
+		raise NotImplementedError(&#39;linux schminux&#39;)
+		f = open(&#39;/usr/lib/python2.7/dist-packages/python_script_paths.pth&#39;,&#39;w&#39;)
+		f.write(&#39;\n&#39;.join(expand(paths)))
+		print (&#39;\n&#39;.join(expand(paths)))
+		f.close()
+		writes.append(exePath+&#39;/python_script_paths.pth&#39;)
+		LOGG.debug(&#39;Wrote &#39;+exePath+&#39;/python_script_paths.pth&#39;)
+	else:
+		pythons = find_pythons()
+		LOGG.debug(&#39;Found Pythons: &#39; +&#39;,&#39;.join([p[0] for p in pythons]))
+
+		if not pythons:
+			return
+
+		for exePath, version, architecture in pythons:
+			f = open(exePath+&#39;/python_script_paths.pth&#39;,&#39;w&#39;)
+			f.write(&#39;\n&#39;.join(expand(paths)))
+			print (&#39;\n&#39;.join(expand(paths)))
+			f.close()
+			writes.append(exePath+&#39;/python_script_paths.pth&#39;)
+
+			LOGG.debug(&#39;Wrote &#39;+exePath+&#39;/python_script_paths.pth&#39;)
+			LOGG.debug(&#39;version: %s&#39;%version)
+			LOGG.debug(&#39;architecture: %s&#39;%architecture)
+
+			print exePath+&#39;/python_script_paths.pth&#39;, version, architecture
+	return writes
+
+</div>
+<div class="viewcode-block" id="find_pythons"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.find_pythons">[docs]</a>def find_pythons():
+	&quot;&quot;&quot;Returns folders on c containing python.exe, with the processor version (32/64)&quot;&quot;&quot;
+	LOG.debug(&#39;find_pythons&#39;)
+	if os.name==&#39;posix&#39;:
+		return &#39;/usr/lib/python2.7&#39;
+	SYSTEMDRIVE = os.environ[&#39;SYSTEMDRIVE&#39;]+&#39;/&#39;
+	pythons = []
+	# windows only
+	if os.path.exists(SYSTEMDRIVE+&#39;Python25&#39;):
+		pythons.append((SYSTEMDRIVE+&#39;Python25&#39;, &#39;2.5&#39;, 32))
+	if os.path.exists(SYSTEMDRIVE+&#39;Python26&#39;):
+		pythons.append((SYSTEMDRIVE+&#39;Python26&#39;, &#39;2.6&#39;, 32))
+	if os.path.exists(SYSTEMDRIVE+&#39;Python26_x64&#39;):
+		pythons.append((SYSTEMDRIVE+&#39;Python26_x64&#39;, &#39;2.6&#39;, 64))
+
+	if not pythons:
+		return &#39;/usr/lib/python2.7&#39;#[os.path.dirname(sys.executable)]
+
+	return pythons
+
+# ------------------------------------------------------------------------------------
+
+</div>
+<div class="viewcode-block" id="set_environment_variables"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.set_environment_variables">[docs]</a>def set_environment_variables():
+	&#39;&#39;&#39;Sets environment variables in Windows for the script root dir and script version.
+
+	DISABLED FOR NOW!!!
+	&#39;&#39;&#39;
+	LOG.debug(&#39;set_environment_variables DECREPATE THIS&#39;)
+	if os.name != &#39;nt&#39;:
+		return
+
+	xp_warning = &#39;&#39;
+
+	def _go_set_some_envs():
+		if os.sys.getwindowsversion()[:-1] == (5, 1, 2600, 2):# xp? doesnt work
+			xp_warning = (
+			    &#39;The required environment variables have not been set or are out of date.\n&#39;
+			    &#39;This has to be done maually on Windows XP. Please set the following variables:\n&#39;)
+
+		if not &#39;SCRIPTS&#39; in os.environ:
+			xp_warning = set_env(&#39;SCRIPTS&#39;, qscripts_config.scriptdir)
+
+		xp_warning = set_env(&#39;SCRIPTSVERSION&#39;, qscripts_config.version)
+
+		# New env variables arent available in the running Python session (unless we
+		# can find a way to re-init os.environ, so save value on __main__ for use in
+		# this session.
+		setattr(__main__, &#39;SCRIPTSVERSION&#39;, qscripts_config.version)
+
+	def go_daddy():
+		&#39;&#39;&#39;
+		The following environment variables must be set:
+
+		 * ``PYTHONPATH`` Paths to additional Python package folders, including qScripts
+		 * ``SCRIPTSVERSION`` Version of the path environment setup. Every time this is
+			updated, the ``set_pypaths`` module must be run.
+		&#39;&#39;&#39;
+		for required in (&#39;SCRIPTS&#39;, &#39;PYTHONPATH&#39;, &#39;SCRIPTSVERSION&#39;):
+			if required not in os.environ and not getattr(__main__, required, None):
+				print &#39;Missing environment variable:&#39;, required
+				_go_set_some_envs()
+				return
+
+		if qscripts_config.version != int(os.environ[&#39;SCRIPTSVERSION&#39;])\
+		   and not getattr(__main__, &#39;SCRIPTSVERSION&#39;, None) == qscripts_config.version:
+			print qscripts_config.version, os.environ[&#39;SCRIPTSVERSION&#39;], getattr(__main__, &#39;SCRIPTSVERSION&#39;, None)
+			_go_set_some_envs()
+
+	go_daddy()
+
+	if xp_warning:
+		STARTUP.setdefault(&#39;warnings&#39;, [])
+		STARTUP[&#39;warnings&#39;].append(xp_warning)
+		print xp_warning
+
+</div>
+<div class="viewcode-block" id="set_env"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.set_env">[docs]</a>def set_env(name, value, warnings=&#39;&#39;):
+	cmd = &#39;setx %s %s&#39; %(name, value)
+	LOG.debug(&#39;setx %s %s&#39; %(name, value))
+	print cmd,
+	if warnings:
+		warnings += cmd + &#39;\n&#39;
+		return warnings
+	else:
+		os.system(cmd)
+		return &#39;&#39;
+
+
+# ------------------------------------------------------------------------------------
+
+</div>
+<div class="viewcode-block" id="expand"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.expand">[docs]</a>def expand(paths):
+	&#39;&#39;&#39;Takes a list of pats and returns them with environment variables expanded to full paths.&#39;&#39;&#39;
+	LOG.debug(&#39;expand %s&#39;%paths)
+	if isinstance(paths, basestring):
+		paths = paths.split(&#39;\n&#39;)
+	exp = []
+	for p in paths:
+		pth = os.path.expandvars(p.strip())
+		# temp hack
+		pth = pth.replace(&#39;s:/pipeline&#39;, &#39;s:/pipeline/&#39;).replace(&#39;//&#39;, &#39;/&#39;)
+		exp.append(os.path.normpath(pth))
+	return exp
+
+# ------------------------------------------------------------------------------------
+
+</div>
+<div class="viewcode-block" id="main"><a class="viewcode-back" href="../../generated/packages/install.html#install.set_paths.main">[docs]</a>def main(handle_errors=False, prnt=False, logger=None,
+         package_versions=None, write_pth=None, standalone=None):
+	&#39;&#39;&#39;Any errors are raised, so handling them must be done by the caller.&#39;&#39;&#39;
+	# Set OS environment variables (SCRIPTS, SCRIPTS_VERSION) if needed
+	LOG.debug(&#39;MAIN&#39;)
+
+	set_environment_variables()
+
+	# Write pth .file to python application folders
+	paths = get_global_paths(package_versions=package_versions, standalone=standalone)
+
+	# Get paths
+	exe = sys.executable.lower()
+	if write_pth or (not &#39;maya&#39; in exe and not &#39;nuke&#39; in exe):
+		# todo: use %SCRIPT% for sys path and full path here?
+		write_pth_file(paths, logger)
+
+	# Append python paths to sys.path
+	# Must be done by Maya/Nuke
+	# Should be done when calling this from another module
+	# Redundant when running this script standalone (but doesnt make any difference)
+	set_sys_path(logger)
+
+	# Make sure we set the correct paths to 64 bit version of MySQLdb and PyQt
+	# if inside Nuke/Maya
+	pyqt_path()
+	mysqldb_path()
+
+	if prnt:
+		print &#39;\n&#39;.join(expand(get_global_paths().split(&#39;\n&#39;)))
+	for i, x in enumerate(sys.path):
+		LOG.debug(&quot;sys.path[%i] = &#39;%s&#39;&quot; % (i, x))
+
+
+</div>
+if __name__== &#39;__main__&#39;:
+	import time
+	tm = time.time()
+	main()
+	print &#39;\nInited script paths in %s&#39; % round(time.time()-tm, 5)
+	print sys.executable
+	time.sleep(3)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

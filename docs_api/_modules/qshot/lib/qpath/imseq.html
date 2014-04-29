@@ -1,0 +1,1001 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.lib.qpath.imseq &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.lib.qpath.imseq</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.lib.qpath.imseq</h1><div class="highlight"><pre>
+<span class="kn">import</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
+<span class="kn">from</span> <span class="nn">UserList</span> <span class="kn">import</span> <span class="n">UserList</span>
+
+<span class="kn">from</span> <span class="nn">qshot.lib.qpath</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">qshot.lib.qpath.pathstr</span> <span class="kn">as</span> <span class="nn">pathstr</span>
+
+<span class="kn">import</span> <span class="nn">qshot.loggers</span> <span class="kn">as</span> <span class="nn">loggers</span>
+<span class="kn">import</span> <span class="nn">qshot.lib.helpers</span> <span class="kn">as</span> <span class="nn">hlp</span>
+<span class="kn">import</span> <span class="nn">qconfig.naming</span>
+<span class="kn">import</span> <span class="nn">qconfig.environment</span> <span class="kn">as</span> <span class="nn">qenv</span>
+
+<span class="c">#FILETYPES = (&#39;jpg&#39;,&#39;jpeg&#39;,&#39;exr&#39;,&#39;png&#39;,&#39;tif&#39;,&#39;tiff&#39;,&#39;tga&#39;,&#39;dpx&#39;,&#39;iff&#39;)</span>
+<span class="n">MINIMUM_LENGTH</span> <span class="o">=</span> <span class="mi">12</span>
+
+
+<div class="viewcode-block" id="ImseqPlaceholder"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.ImseqPlaceholder">[docs]</a><span class="k">class</span> <span class="nc">ImseqPlaceholder</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+	<span class="n">_placeholder</span> <span class="o">=</span> <span class="bp">True</span>
+	<span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">files</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">missing</span> <span class="o">=</span> <span class="bp">True</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;path_template&#39;</span><span class="p">]</span>
+</div>
+<div class="viewcode-block" id="Imseq"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.Imseq">[docs]</a><span class="k">class</span> <span class="nc">Imseq</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;::</span>
+
+<span class="sd">	  &gt;&gt;&gt; files = [&#39;a/x.%02d.exr&#39;%i for i in range(100)]</span>
+<span class="sd">	  &gt;&gt;&gt; imseq = Imseq(files)</span>
+<span class="sd">	  &gt;&gt;&gt; {&#39;name&#39;: imseq.name, &#39;start&#39;: imseq.start, &#39;end&#39;: imseq.end, &#39;length&#39;: imseq.length}</span>
+<span class="sd">	  {&#39;start&#39;: 0, &#39;length&#39;: 100, &#39;end&#39;: 99, &#39;name&#39;: &#39;x&#39;}</span>
+<span class="sd">	  &gt;&gt;&gt; imseq.files[0]</span>
+<span class="sd">	  &#39;a/x.00.exr&#39;</span>
+<span class="sd">	  &gt;&gt;&gt; imseq.frameranges[&#39;existing_frameranges_str&#39;]</span>
+<span class="sd">	  &#39;0-99&#39;</span>
+
+<span class="sd">	  # expand a path template to ImSeq object -- NOT IMPLEMENTED, but close</span>
+<span class="sd">	  imseq1 = Imseq(&#39;/server/shot1.%02d.exr&#39;, 1, 100)</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="n">_placeholder</span> <span class="o">=</span> <span class="bp">False</span>
+	<span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">files</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">get_date</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">get_size</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&#39;No files&#39;</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span> <span class="o">=</span> <span class="p">{</span><span class="s">&#39;dates&#39;</span><span class="p">:{},</span> <span class="s">&#39;sizes&#39;</span><span class="p">:{}}</span>
+
+		<span class="c"># ``files`` can be list of files, or tuple of file, date, size</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;dates&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">)</span>
+			<span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">]</span>
+
+		<span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="s">&#39;&#39;</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="s">&#39;&#39;</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="bp">None</span>
+		<span class="k">try</span><span class="p">:</span>
+<span class="c">##			# ``files`` can be list of files, or tuple of file, date, size</span>
+<span class="c">##			if isinstance(f, (list, tuple)):</span>
+<span class="c">##				base, num, ext = pathstr.splitnum(files[0][0])</span>
+<span class="c">##			else:</span>
+			<span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span> <span class="o">=</span> <span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+			<span class="n">start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">num</span><span class="p">)</span>
+		<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="n">err</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="s">&#39;Could not extract frame number from first file in list: </span><span class="si">%s</span><span class="s">&#39;</span><span class="o">%</span><span class="nb">unicode</span><span class="p">(</span><span class="n">err</span><span class="p">))</span>
+
+		<span class="k">try</span><span class="p">:</span>
+<span class="c">##			if isinstance(f, (list, tuple)):</span>
+<span class="c">##				# ibid</span>
+<span class="c">##				end = int(pathstr.splitnum(files[-1])[0][1])</span>
+<span class="c">##			else:</span>
+			<span class="n">end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])[</span><span class="mi">1</span><span class="p">])</span>
+		<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="n">err</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="s">&#39;Could not extract frame number from last file in list: </span><span class="si">%s</span><span class="s">&#39;</span><span class="o">%</span><span class="nb">unicode</span><span class="p">(</span><span class="n">err</span><span class="p">))</span>
+
+<span class="c">##		if kwargs.get(&#39;missing&#39;):</span>
+<span class="c">##			start = kwargs[&#39;metadata&#39;].get(&#39;cut_in&#39;,0)</span>
+<span class="c">##			end   = kwargs[&#39;metadata&#39;].get(&#39;cut_out&#39;,0)</span>
+<span class="c">##		else:</span>
+<span class="c">##			try:</span>
+<span class="c">##				start, end = int(num), int(pathstr.splitnum(files[-1])[1])</span>
+<span class="c">##			except Exception as err:</span>
+<span class="c">##				start, end = None, None</span>
+<span class="c">##				raise Exception(&#39;Extracting frame numbers failed: %s - %s - %s&#39; \</span>
+<span class="c">##								% (f, err.__class__.__name__, err))</span>
+
+		<span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">):</span>
+			<span class="n">filename</span> <span class="o">=</span> <span class="n">filename</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+		<span class="c">#frameranges = extract_frameranges(&#39;both&#39;, files)</span>
+
+		<span class="n">padding_str</span> <span class="o">=</span> <span class="n">padding</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="s">&#39;%&#39;</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s">&#39;warn&#39;</span><span class="p">)</span>
+		<span class="k">if</span> <span class="n">padding_str</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+			<span class="n">path</span> <span class="o">=</span> <span class="s">&#39;PADDING ERROR:&#39;</span><span class="o">+</span><span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">path</span> <span class="o">=</span> <span class="s">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">base</span><span class="p">,</span> <span class="n">padding_str</span><span class="p">,</span> <span class="n">ext</span><span class="p">])</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+			<span class="s">&#39;files&#39;</span><span class="p">:</span> <span class="n">files</span><span class="p">,</span>
+			<span class="c">#&#39;missing_frames&#39;: frameranges[0][1],</span>
+			<span class="c">#&#39;framerange&#39;:     frameranges[1][1],</span>
+			<span class="s">&#39;name&#39;</span><span class="p">:</span>           <span class="n">filename</span><span class="p">,</span>
+			<span class="s">&#39;start&#39;</span><span class="p">:</span>          <span class="n">start</span><span class="p">,</span>
+			<span class="s">&#39;end&#39;</span><span class="p">:</span>            <span class="n">end</span><span class="p">,</span>
+			<span class="s">&#39;length&#39;</span><span class="p">:</span>         <span class="n">end</span><span class="o">-</span><span class="n">start</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span>
+		    <span class="s">&#39;frameranges&#39;</span><span class="p">:</span>    <span class="n">extract_frameranges</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">),</span>
+			<span class="c">#&#39;filecount&#39;:      len(files),</span>
+			<span class="c">#&#39;_modified&#39;:      None,</span>
+			<span class="s">&#39;filetype&#39;</span><span class="p">:</span>       <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()[</span><span class="mi">1</span><span class="p">:],</span>
+			<span class="s">&#39;path&#39;</span><span class="p">:</span>           <span class="n">path</span><span class="p">,</span>
+			<span class="s">&#39;padding&#39;</span><span class="p">:</span>        <span class="n">padding</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s">&#39;warn&#39;</span><span class="p">)</span>
+<span class="c">##		    yeah, we need missing, BUT WE SHOULDN&#39;T FOR FUCKS SAKE</span>
+<span class="c">##			&#39;missing&#39;:        kwargs.pop(&#39;missing&#39;, None)</span>
+		<span class="p">})</span>
+
+		<span class="c"># Get file dates and sizes.</span>
+		<span class="c"># This is disabled by default, since it requires extra disk access.</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dates</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="bp">None</span>
+		<span class="k">if</span> <span class="n">get_size</span><span class="p">:</span>
+			<span class="n">sizes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_sizes</span><span class="p">()</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="n">get_date</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">dates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dates</span><span class="p">()</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+		    <span class="n">extract_path_root_base</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+
+	<span class="k">def</span> <span class="nf">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="k">return</span> <span class="s">&quot;ImSeq(&#39;{path}&#39;, {start}, {end})&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="p">)</span>
+		<span class="k">except</span> <span class="ne">UnicodeEncodeError</span><span class="p">:</span>
+			<span class="k">print</span> <span class="s">&#39;ImSeq.__repr__ UnicodeEncodeError&#39;</span>
+
+	<span class="k">def</span> <span class="nf">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+		<span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s">&quot;AttributeError: &#39;</span><span class="si">%s</span><span class="s">&#39; object has no attribute &#39;</span><span class="si">%s</span><span class="s">&#39;&quot;</span>\
+		                     <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="o">.</span><span class="n">__name__</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="Imseq.get_dates"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.Imseq.get_dates">[docs]</a>	<span class="k">def</span> <span class="nf">get_dates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clear_cache</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">clear_cache</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;dates&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;dates&#39;</span><span class="p">]:</span>
+			<span class="k">return</span> <span class="n">get_dates</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;dates&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+		<span class="k">return</span> <span class="n">get_dates</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="Imseq.get_sizes"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.Imseq.get_sizes">[docs]</a>	<span class="k">def</span> <span class="nf">get_sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">clear_cache</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">clear_cache</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">]:</span>
+			<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">:</span>
+				<span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+		<span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> \
+	            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="s">&#39;sizes&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">())]</span>
+
+</div>
+<div class="viewcode-block" id="Imseq.length_files"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.Imseq.length_files">[docs]</a>	<span class="k">def</span> <span class="nf">length_files</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="c"># TODO: comfusing: imseq.length is length from start to end, not len(imq.files)</span>
+		<span class="c"># perhaps use another name</span>
+		<span class="c"># we have this functiomn here to remind us through auto complete. Deal with later</span>
+		<span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">)</span>
+
+<span class="c">##	def seconds(self, fps=24):</span>
+<span class="c">##		if (self.start is None or self.end is None):</span>
+<span class="c">##			raise ValueError(&#39;Missing start and/or end frame number&#39;)</span>
+</div>
+	<span class="k">def</span> <span class="nf">__deepcopy__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">memo</span><span class="p">):</span>
+		<span class="kn">from</span> <span class="nn">copy</span> <span class="kn">import</span> <span class="n">deepcopy</span>
+		<span class="n">dupe</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="bp">None</span><span class="p">)</span>
+		<span class="n">dupe</span><span class="o">.</span><span class="n">__dict__</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">this</span>
+
+<div class="viewcode-block" id="Imseq.copy"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.Imseq.copy">[docs]</a>	<span class="k">def</span> <span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="n">cop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="bp">None</span><span class="p">)</span>
+		<span class="n">cop</span><span class="o">.</span><span class="n">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+		<span class="k">return</span> <span class="n">cop</span>
+
+<span class="c">##	# basic list functionality</span>
+<span class="c">##</span>
+<span class="c">##</span>
+<span class="c">##	def __repr__(self): return repr(self.files)</span>
+<span class="c">##	def __lt__(self, other): return self.files &lt;  self.__cast(other)</span>
+<span class="c">##	def __le__(self, other): return self.files &lt;= self.__cast(other)</span>
+<span class="c">##	def __eq__(self, other): return self.files == self.__cast(other)</span>
+<span class="c">##	def __ne__(self, other): return self.files != self.__cast(other)</span>
+<span class="c">##	def __gt__(self, other): return self.files &gt;  self.__cast(other)</span>
+<span class="c">##	def __ge__(self, other): return self.files &gt;= self.__cast(other)</span>
+<span class="c">##	def __cast(self, other):</span>
+<span class="c">##		if isinstance(other, Imseq): return other.files</span>
+<span class="c">##		else: return other</span>
+<span class="c">##	def __cmp__(self, other):</span>
+<span class="c">##		return cmp(self.files, self.__cast(other))</span>
+<span class="c">##	__hash__ = None # Mutable sequence, so not hashable</span>
+<span class="c">##	def __contains__(self, item): return item in self.files</span>
+	<span class="c">#def __len__(self): return len(self.files)</span></div>
+	<span class="k">def</span> <span class="nf">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="c">##	def __setitem__(self, i, item): self.files[i] = item</span>
+<span class="c">##	def __delitem__(self, i): del self.files[i]</span>
+<span class="c">##	def __getslice__(self, i, j):</span>
+<span class="c">##		i = max(i, 0); j = max(j, 0)</span>
+<span class="c">##		return self.__class__(self.files[i:j])</span>
+<span class="c">##	def append(self, item): self.files.append(item)</span>
+<span class="c">##	def insert(self, i, item): self.files.insert(i, item)</span>
+<span class="c">##	def pop(self, i=-1): return self.files.pop(i)</span>
+<span class="c">##	def remove(self, item): self.files.remove(item)</span>
+<span class="c">##	def count(self, item): return self.files.count(item)</span>
+<span class="c">##	def index(self, item, *args): return self.files.index(item, *args)</span>
+<span class="c">##	def reverse(self): self.files.reverse()</span>
+<span class="c">##	def sort(self, *args, **kwds): self.files.sort(*args, **kwds)</span>
+<span class="c">##	def extend(self, other):</span>
+<span class="c">##		if isinstance(other, UserList):</span>
+<span class="c">##			self.files.extend(other.data)</span>
+<span class="c">##		else:</span>
+<span class="c">##			self.files.extend(other)</span>
+
+</div>
+<div class="viewcode-block" id="epoch_to_datetime"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.epoch_to_datetime">[docs]</a><span class="k">def</span> <span class="nf">epoch_to_datetime</span><span class="p">(</span><span class="n">epoch</span><span class="p">):</span>
+	<span class="sd">&quot;&quot;&quot;::</span>
+<span class="sd">	&gt;&gt;&gt; epoch = 1366972117.4811699</span>
+<span class="sd">	&gt;&gt;&gt; struct = time.localtime(epoch)</span>
+<span class="sd">	&gt;&gt;&gt; struct</span>
+<span class="sd">	time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)</span>
+<span class="sd">	...</span>
+<span class="sd">	&gt;&gt;&gt; dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))</span>
+<span class="sd">	datetime.datetime(2013, 4, 26, 12, 28, 37, 4)</span>
+<span class="sd">	...</span>
+<span class="sd">	&gt;&gt;&gt; dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds</span>
+<span class="sd">	datetime.datetime(2013, 4, 26, 12, 28, 37)</span>
+<span class="sd">	...</span>
+<span class="sd">	&gt;&gt;&gt; epoch_to_datetime(epoch)</span>
+<span class="sd">	datetime.datetime(2013, 4, 26, 12, 28, 37, 4)</span>
+<span class="sd">	&quot;&quot;&quot;</span>
+	<span class="n">struct</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="o">*</span><span class="n">struct</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]),</span> <span class="n">dt</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="o">*</span><span class="n">struct</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]))</span>
+
+</div>
+<div class="viewcode-block" id="get_dates"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.get_dates">[docs]</a><span class="k">def</span> <span class="nf">get_dates</span><span class="p">(</span><span class="n">files</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+	<span class="c"># epochs = list of file&#39;s epochs, as returned by os.path.getmtime</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">files</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">epochs</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&#39;Neither files or epochs specified&#39;</span><span class="p">)</span>
+	<span class="k">elif</span> <span class="n">files</span> <span class="ow">and</span> <span class="n">epochs</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&quot;Canot pass both &#39;files&#39; and &#39;epochs&#39; arguments&quot;</span><span class="p">)</span>
+
+	<span class="n">datetimes</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="n">epochs</span> <span class="o">=</span> <span class="n">epochs</span> <span class="ow">or</span> <span class="p">[]</span>
+
+	<span class="c">#f, d, t = None, None, None</span>
+	<span class="k">if</span> <span class="n">files</span><span class="p">:</span>
+		<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+			<span class="n">epochs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+			<span class="c">#datetimes.append(dt.datetime.combine(dt.datetime(*tm[0:3]),</span>
+			<span class="c">#	                             dt.time(*tm[3:7])))</span>
+<span class="c">##	else:</span>
+<span class="c">##		epochs =</span>
+<span class="c">##		for d in dates:</span>
+<span class="c">##			localtimes.append(time.localtime(d))</span>
+<span class="c">##	#else:</span>
+<span class="c">##	#	raise ValueError(&#39;files and dates not spei&#39;)</span>
+	<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">epochs</span><span class="p">:</span>
+		<span class="n">datetimes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">epoch_to_datetime</span><span class="p">(</span><span class="n">t</span><span class="p">))</span>
+	<span class="c">#del(f, d, t)</span>
+
+	<span class="n">datetimes_sorted</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">datetimes</span><span class="p">)</span>
+	<span class="n">dict_by_day</span> <span class="o">=</span> <span class="p">{}</span>
+	<span class="c"># number of frames rendered per day</span>
+	<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">datetimes</span><span class="p">:</span>
+		<span class="n">date</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39; &#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+		<span class="n">dict_by_day</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+		<span class="n">dict_by_day</span><span class="p">[</span><span class="n">date</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+	<span class="n">yeah</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s">&#39;oldest&#39;</span><span class="p">:</span> <span class="n">datetimes_sorted</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="s">&#39;newest&#39;</span><span class="p">:</span> <span class="n">datetimes_sorted</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s">&#39;first&#39;</span><span class="p">:</span>  <span class="n">datetimes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="s">&#39;last&#39;</span><span class="p">:</span>   <span class="n">datetimes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s">&#39;days&#39;</span><span class="p">:</span>   <span class="n">dict_by_day</span><span class="p">,</span>
+	    <span class="c">#&#39;checked&#39;:dt.datetime.now(),</span>
+        <span class="s">&#39;age_difference&#39;</span><span class="p">:</span> <span class="n">datetimes_sorted</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="n">datetimes_sorted</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+	    <span class="s">&#39;datetimes&#39;</span><span class="p">:</span>  <span class="n">datetimes</span>
+    <span class="p">}</span>
+	<span class="k">return</span> <span class="n">yeah</span>
+
+</div>
+<div class="viewcode-block" id="padding"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.padding">[docs]</a><span class="k">def</span> <span class="nf">padding</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">format</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s">&#39;strict&#39;</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;::</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;a001&#39;,&#39;a010&#39;,&#39;a100&#39;])</span>
+<span class="sd">	  3</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;file001.jpg&#39;,&#39;file002.jpg&#39;,&#39;file003.jpg&#39;])</span>
+<span class="sd">	  3</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;001&#39;,&#39;002.&#39;,&#39;file003.jpg&#39;])</span>
+<span class="sd">	  3</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;1&#39;,&#39;002&#39;,&#39;00003&#39;], errors=&#39;ignore&#39;)</span>
+<span class="sd">	  -1</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;001&#39;,&#39;002&#39;,&#39;003&#39;], &#39;#&#39;)</span>
+<span class="sd">	  &#39;###&#39;</span>
+<span class="sd">	  &gt;&gt;&gt; padding([&#39;001&#39;,&#39;002&#39;,&#39;003&#39;], &#39;%&#39;)</span>
+<span class="sd">	  &#39;%03d&#39;</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+
+	<span class="n">files</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">,</span> <span class="n">files</span><span class="p">)</span>
+	<span class="n">lengths</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">]</span>
+	<span class="n">lengths</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span>
+	<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">1</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">errors</span><span class="o">==</span><span class="s">&#39;warn&#39;</span><span class="p">:</span>
+			<span class="k">print</span> <span class="s">&#39;More than one padding&#39;</span><span class="c">#: %&#39;+files[0]</span>
+		<span class="k">if</span> <span class="n">errors</span><span class="o">==</span><span class="s">&#39;strict&#39;</span><span class="p">:</span>
+			<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&#39;shitalooba&#39;</span><span class="p">)</span>
+		<span class="c">#if format:</span>
+		<span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+		<span class="c"># ERRORS APPEND: VARIABLE PADDING LENGTH</span>
+		<span class="c"># TODO: separate imseqs per padding?</span>
+		<span class="c"># [u&#39;N:/pelle2/footage/q078.3/shots/q078.3_s066.0/output_render/mudparticles_v001/q078.3_s066.0_mudparticles_v001_Z Depth&#39;, u&#39;16101&#39;, u&#39;.exr&#39;]</span>
+
+		<span class="k">return</span> <span class="bp">None</span>
+	<span class="n">lenght</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">lengths</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+	<span class="k">if</span> <span class="n">format</span><span class="o">==</span><span class="s">&#39;#&#39;</span><span class="p">:</span>
+		<span class="k">return</span> <span class="s">&#39;#&#39;</span> <span class="o">*</span> <span class="n">lenght</span>
+	<span class="k">elif</span> <span class="n">format</span><span class="o">==</span><span class="s">&#39;%&#39;</span><span class="p">:</span>
+		<span class="k">return</span> <span class="s">&#39;%0&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">lenght</span><span class="p">)</span><span class="o">+</span><span class="s">&#39;d&#39;</span>
+
+	<span class="k">return</span> <span class="n">lenght</span>
+
+
+</div>
+<div class="viewcode-block" id="group_ranges"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.group_ranges">[docs]</a><span class="k">def</span> <span class="nf">group_ranges</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Groups a series of numbers into ranges.::</span>
+
+<span class="sd">	  &gt;&gt;&gt; group_ranges([1,2,3,6,7,8,11])</span>
+<span class="sd">	  [[1, 2, 3], [6, 7, 8], [11]]</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="k">def</span> <span class="nf">_group</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+		<span class="kn">from</span> <span class="nn">itertools</span> <span class="kn">import</span> <span class="n">groupby</span><span class="p">,</span> <span class="n">count</span>
+		<span class="k">def</span> <span class="nf">as_range</span><span class="p">(</span><span class="n">iterable</span><span class="p">):</span> <span class="c"># not sure how to do this part elegantly</span>
+			<span class="n">l</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">iterable</span><span class="p">)</span>
+			<span class="k">return</span> <span class="n">l</span>
+		<span class="n">ranges</span> <span class="o">=</span> <span class="n">groupby</span><span class="p">(</span><span class="n">numbers</span><span class="p">,</span>
+			             <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">count</span><span class="p">():</span> <span class="n">n</span><span class="o">-</span><span class="nb">next</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+		<span class="k">return</span> <span class="n">as_range</span><span class="p">,</span> <span class="n">ranges</span>
+
+	<span class="n">as_range</span><span class="p">,</span> <span class="n">ranges</span> <span class="o">=</span> <span class="n">_group</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+	<span class="k">return</span> <span class="p">[</span><span class="n">as_range</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span><span class="n">g</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">]</span>
+
+</div>
+<div class="viewcode-block" id="range_str"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.range_str">[docs]</a><span class="k">def</span> <span class="nf">range_str</span><span class="p">(</span><span class="n">ranges</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Given a list containing lists of numbers, returns a formatted string.::</span>
+
+<span class="sd">	  &gt;&gt;&gt; range_str([(1,2,3,4), 9, (20,25)])</span>
+<span class="sd">	  &#39;1-4, 9, 20-25&#39;</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="n">range_strs</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">:</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">long</span><span class="p">,</span><span class="nb">float</span><span class="p">)):</span>
+			<span class="n">r</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="p">]</span>
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="o">==</span><span class="mi">1</span><span class="p">:</span>
+			<span class="n">range_strs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">range_strs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s">&#39;{0}-{1}&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+	<span class="k">return</span> <span class="s">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">range_strs</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="extract_frameranges"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.extract_frameranges">[docs]</a><span class="k">def</span> <span class="nf">extract_frameranges</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39; Given a list of numbered files, or numbers, returns list of missing amd</span>
+<span class="sd">	existing frames - as list of numbers, list of ranges, and nicely formatted</span>
+<span class="sd">	strings. If `` start`` and/or ``end`` is given, also returns existing frames</span>
+<span class="sd">	*outside* the start/end boundaries. *and* range strings. ::</span>
+
+<span class="sd">	  extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)</span>
+
+<span class="sd">	  # result:</span>
+<span class="sd">	  {&#39;existing_frameranges&#39;: [[5, 6, 7], [11, 12]],</span>
+<span class="sd">	  &#39;existing_frameranges_str&#39;: &#39;5-7, 11-12&#39;,</span>
+<span class="sd">	  &#39;existing_frames&#39;: [5, 6, 7, 11, 12],</span>
+<span class="sd">	  &#39;missing_frameranges&#39;: [[8, 9, 10], [13, 14, 15]],</span>
+<span class="sd">	  &#39;missing_frameranges_str&#39;: &#39;8-10, 13-15&#39;,</span>
+<span class="sd">	  &#39;missing_frames&#39;: [8, 9, 10, 13, 14, 15],</span>
+<span class="sd">	  &#39;overshoot_frameranges&#39;: [[3, 4]],</span>
+<span class="sd">	  &#39;overshoot_frameranges_str&#39;: &#39;3-4&#39;,</span>
+<span class="sd">	  &#39;overshoot_frames&#39;: [3, 4]}</span>
+
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="c"># prinxt &#39;\n&#39;.join([&#39;%s %s&#39; % (f.splitnum()[1], f) for f in self.files])</span>
+	<span class="c"># framenums = map(int, [f, f.splitnum()[1] for f in self.files])</span>
+	<span class="c">#files = files[:]</span>
+	<span class="n">framenums</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="n">missing_frames</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="n">missing_frameranges</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+	<span class="n">existing_frames</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="n">existing_frameranges</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+
+<span class="c">##	for i, f in enumerate(files):</span>
+<span class="c">##		if not isinstance(f, basestring):</span>
+<span class="c">##			files[i] = unicode(f)</span>
+
+	<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">long</span><span class="p">)):</span>
+			<span class="n">framenums</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">splat</span> <span class="o">=</span> <span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+			<span class="c">#if not splat[1]:</span>
+			<span class="c">#	splat = f.splitnum()</span>
+			<span class="c">#else:</span>
+			<span class="n">framenums</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">splat</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+
+	<span class="n">framenums</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">framenums</span><span class="p">))</span>
+
+	<span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+		<span class="n">start</span> <span class="o">=</span> <span class="n">framenums</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+	<span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+		<span class="n">end</span> <span class="o">=</span> <span class="n">framenums</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">framenums</span><span class="p">:</span>
+			<span class="n">existing_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">missing_frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+	<span class="n">missing_frameranges</span> <span class="o">=</span> <span class="n">group_ranges</span><span class="p">(</span><span class="n">missing_frames</span><span class="p">)</span>
+	<span class="n">existing_frameranges</span> <span class="o">=</span> <span class="n">group_ranges</span><span class="p">(</span><span class="n">existing_frames</span><span class="p">)</span>
+
+	<span class="n">overshoot_frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">framenums</span> <span class="k">if</span> <span class="n">i</span><span class="o">&lt;</span><span class="n">start</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">&gt;</span><span class="n">end</span><span class="p">]</span>
+	<span class="n">overshoot_frameranges</span> <span class="o">=</span> <span class="n">group_ranges</span><span class="p">(</span><span class="n">overshoot_frames</span><span class="p">)</span>
+
+	<span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+	    <span class="s">&#39;missing_frames&#39;</span><span class="p">:</span> <span class="n">missing_frames</span><span class="p">,</span>
+	    <span class="s">&#39;missing_frameranges&#39;</span><span class="p">:</span> <span class="n">missing_frameranges</span><span class="p">,</span>
+	    <span class="s">&#39;missing_frameranges_str&#39;</span><span class="p">:</span> <span class="n">range_str</span><span class="p">(</span><span class="n">missing_frameranges</span><span class="p">),</span>
+	    <span class="s">&#39;existing_frames&#39;</span><span class="p">:</span> <span class="n">existing_frames</span><span class="p">,</span>
+	    <span class="s">&#39;existing_frameranges&#39;</span><span class="p">:</span> <span class="n">existing_frameranges</span><span class="p">,</span>
+	    <span class="s">&#39;existing_frameranges_str&#39;</span><span class="p">:</span> <span class="n">range_str</span><span class="p">(</span><span class="n">existing_frameranges</span><span class="p">),</span>
+	    <span class="s">&#39;overshoot_frames&#39;</span><span class="p">:</span> <span class="n">overshoot_frames</span><span class="p">,</span>
+	    <span class="s">&#39;overshoot_frameranges&#39;</span><span class="p">:</span> <span class="n">overshoot_frameranges</span><span class="p">,</span>
+	    <span class="s">&#39;overshoot_frameranges_str&#39;</span><span class="p">:</span> <span class="n">range_str</span><span class="p">(</span><span class="n">overshoot_frameranges</span><span class="p">),</span>
+	<span class="p">}</span>
+	<span class="k">return</span> <span class="n">result</span>
+
+</div>
+<div class="viewcode-block" id="extract_sequences"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.extract_sequences">[docs]</a><span class="k">def</span> <span class="nf">extract_sequences</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">minimum_length</span><span class="o">=</span><span class="n">MINIMUM_LENGTH</span><span class="p">,</span> <span class="n">return_split</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+                      <span class="n">get_size</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">get_date</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+                      <span class="n">class_</span><span class="o">=</span><span class="n">Imseq</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Finds image sequences in a list of files.</span>
+
+<span class="sd">	Returns a :class:`qshot.lib.qpath.imseq.Imseq` object unless a different</span>
+<span class="sd">	class is passed through ``class_``. Returns a dict if ``class_`` is None.</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span>
+	<span class="c"># def quniqueify_them_fuckers</span>
+	<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span><span class="nb">tuple</span><span class="p">)):</span>
+		<span class="c"># test this!</span>
+		<span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+		<span class="n">files_no_dupes</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+			<span class="k">if</span> <span class="n">f</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">files_no_dupes</span><span class="p">:</span>
+				<span class="n">files_no_dupes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">files</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">f</span><span class="p">)</span> <span class="c"># get rid of duplicates</span>
+
+<span class="c">##	# ``files`` can be list of files or tuple of file, date, size</span>
+<span class="c">##	filelist, datelist, sizelist = None,None,None</span>
+<span class="c">##	if all([isinstance(f, (list,tuple)) for f in files]):</span>
+<span class="c">##	       filelist = files</span>
+<span class="c">##	       datelist = [f[1] for f in filelist]</span>
+<span class="c">##	       sizelist = [f[2] for f in filelist]</span>
+<span class="c">##	       files    = [f[2] for f in filelist]</span>
+	<span class="n">seqs</span> <span class="o">=</span> <span class="p">{}</span>
+	<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+		<span class="c"># BANNED SUCKERS</span>
+		<span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">&#39;thumbs.db&#39;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">f</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">&#39;.rv&#39;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">f</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s">&#39;.nk&#39;</span><span class="p">):</span>
+			<span class="k">continue</span>
+		<span class="c"># extract frame number</span>
+		<span class="c"># ``files`` can be list of files, or tuple of file, date, size</span>
+		<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+			<span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span> <span class="o">=</span> <span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span> <span class="o">=</span> <span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">base</span><span class="p">:</span>
+			<span class="k">continue</span>
+		<span class="c"># name is file path with # as placeholder for frame number</span>
+		<span class="n">name</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">#</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span>
+		<span class="n">seqs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[])</span>
+		<span class="k">if</span> <span class="n">return_split</span><span class="p">:</span>
+			<span class="n">seqs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+		<span class="n">seqs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+	<span class="n">imseqs</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="k">for</span> <span class="n">seq</span> <span class="ow">in</span> <span class="n">seqs</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+		<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">minimum_length</span><span class="p">:</span>
+			<span class="n">imseq</span> <span class="o">=</span> <span class="n">Imseq</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">get_size</span><span class="o">=</span><span class="n">get_size</span><span class="p">,</span> <span class="n">get_date</span><span class="o">=</span><span class="n">get_date</span><span class="p">)</span>
+			<span class="n">imseqs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">imseq</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">imseqs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="extract_path_root_base"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.extract_path_root_base">[docs]</a><span class="k">def</span> <span class="nf">extract_path_root_base</span><span class="p">(</span><span class="n">filepath</span><span class="p">):</span>
+	<span class="c"># todo: site specific</span>
+	<span class="c"># get_project_roots() - all possible roots (backup drives etc)</span>
+	<span class="c"># QVISTEN HACK</span>
+	<span class="n">PROJECT_ROOTS</span> <span class="o">=</span> <span class="p">[</span><span class="n">qenv</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s">&#39;FEATURE&#39;</span><span class="p">),</span>
+                     <span class="n">qenv</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s">&#39;COMMERCIAL&#39;</span><span class="p">),</span>
+	                 <span class="s">&#39;S:/pipeline/qshot_test_projects&#39;</span><span class="p">,</span>
+	                 <span class="s">&#39;R&#39;</span><span class="p">]</span>
+
+	<span class="c"># qfile01 hack. merge this with project_template</span>
+
+
+<span class="c">##		# Oh fuck me, how ugly. Gotta do the server hing here as well</span>
+<span class="c">##		# base path is folder path starting at project level</span>
+<span class="c">##		# for example x:/commercials/myProject/... &gt; myProject/...</span>
+
+	<span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span> <span class="o">=</span> <span class="n">pathstr</span><span class="o">.</span><span class="n">splitnum</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="s">&#39;%&#39;</span><span class="p">)</span>
+	<span class="n">path_full</span> <span class="o">=</span> <span class="s">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">base</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">ext</span><span class="p">])</span>
+
+	<span class="k">if</span> <span class="n">path_full</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s">&#39;D:/feature&#39;</span><span class="p">):</span>
+		<span class="n">path_full</span> <span class="o">=</span> <span class="n">path_full</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;D:/feature&#39;</span><span class="p">,</span><span class="s">&#39;N:&#39;</span><span class="p">)</span>
+
+	<span class="n">path_root</span><span class="p">,</span> <span class="n">path_base</span> <span class="o">=</span> <span class="s">&#39;&#39;</span><span class="p">,</span><span class="s">&#39;&#39;</span><span class="c">#Path(path_full).splitroot()</span>
+	<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">PROJECT_ROOTS</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">path_full</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">r</span><span class="o">+</span><span class="s">&#39;/&#39;</span><span class="p">):</span>
+			<span class="n">path_base</span> <span class="o">=</span> <span class="n">path_full</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">r</span><span class="o">+</span><span class="s">&#39;/&#39;</span><span class="p">,</span><span class="s">&#39;&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">r</span><span class="o">+</span><span class="s">&#39;</span><span class="se">\\</span><span class="s">&#39;</span><span class="p">,</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+			<span class="n">path_root</span> <span class="o">=</span> <span class="n">r</span>
+
+	<span class="c"># QVISTEN HACK</span>
+	<span class="n">path_root</span> <span class="o">=</span> <span class="n">path_root</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;D:/feature&#39;</span><span class="p">,</span><span class="s">&#39;N:&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;C:/qvisten/N&#39;</span><span class="p">,</span><span class="s">&#39;N:&#39;</span><span class="p">)</span>
+	<span class="n">path_full</span> <span class="o">=</span> <span class="n">path_full</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;D:/feature&#39;</span><span class="p">,</span><span class="s">&#39;N:&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;C:/qvisten/N&#39;</span><span class="p">,</span><span class="s">&#39;N:&#39;</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="p">{</span>
+	    <span class="s">&#39;path_root&#39;</span><span class="p">:</span> <span class="n">path_root</span><span class="p">,</span>
+	    <span class="s">&#39;path_base&#39;</span><span class="p">:</span> <span class="n">path_base</span><span class="p">,</span>
+	    <span class="s">&#39;path_full&#39;</span><span class="p">:</span> <span class="n">path_full</span>
+	<span class="p">}</span>
+</div>
+<div class="viewcode-block" id="get_code_from_filepath"><a class="viewcode-back" href="../../../../generated/packages/qshot.lib.qpath.html#qshot.lib.qpath.imseq.get_code_from_filepath">[docs]</a><span class="k">def</span> <span class="nf">get_code_from_filepath</span><span class="p">(</span><span class="n">projectname</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">shotname</span><span class="p">,</span> <span class="n">filepath</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+	<span class="n">filepath</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
+	<span class="n">code</span> <span class="o">=</span> <span class="n">filepath</span><span class="o">.</span><span class="n">splitnum</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">stem</span>
+
+	<span class="c"># arnold render</span>
+	<span class="c"># todfo: only beauty ha png, right? so make sure we&#39;re always using that</span>
+	<span class="n">code</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;-beauty&#39;</span><span class="p">,</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+
+	<span class="n">version_name</span> <span class="o">=</span> <span class="n">filepath</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">stem</span>
+	<span class="k">if</span> <span class="n">shotname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">code</span><span class="p">:</span>
+		<span class="n">code</span> <span class="o">=</span> <span class="n">shotname</span><span class="o">+</span><span class="s">&#39;_&#39;</span><span class="o">+</span><span class="n">code</span>
+	<span class="k">if</span> <span class="n">shotname</span> <span class="ow">in</span> <span class="n">version_name</span><span class="p">:</span>
+		<span class="n">version_name</span> <span class="o">=</span> <span class="n">version_name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">shotname</span><span class="p">,</span> <span class="s">&#39;&#39;</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">step</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">code</span><span class="p">:</span>
+		<span class="n">code</span> <span class="o">+=</span> <span class="s">&#39;_&#39;</span><span class="o">+</span><span class="n">step</span>
+	<span class="k">if</span> <span class="n">step</span><span class="o">+</span><span class="s">&#39;_&#39;</span> <span class="ow">in</span> <span class="n">version_name</span><span class="p">:</span>
+		<span class="n">version_name</span> <span class="o">=</span> <span class="n">version_name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">step</span><span class="o">+</span><span class="s">&#39;_&#39;</span><span class="p">,</span> <span class="s">&#39;&#39;</span><span class="p">)</span>
+	<span class="k">if</span> <span class="s">&#39;_&#39;</span><span class="o">+</span><span class="n">step</span> <span class="ow">in</span> <span class="n">version_name</span><span class="p">:</span>
+		<span class="n">version_name</span> <span class="o">=</span> <span class="n">version_name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;_&#39;</span><span class="o">+</span><span class="n">step</span><span class="p">,</span> <span class="s">&#39;&#39;</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">version_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">code</span><span class="p">:</span>
+		<span class="n">code</span> <span class="o">+=</span> <span class="s">&#39;_&#39;</span><span class="o">+</span><span class="n">version_name</span>
+
+	<span class="n">code</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;__&#39;</span><span class="p">,</span><span class="s">&#39;_&#39;</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">code</span><span class="p">,</span> <span class="n">filepath</span>
+
+	<span class="k">return</span> <span class="n">code</span>
+
+<span class="c">##prinxt get_code_from_filepath(&#39;pelle2&#39;, &#39;render&#39;, &#39;q002.0_s004.0&#39;,</span>
+<span class="c">##                             &#39;N:/render/2012-05-14/q002.0_s004.0-beauty.1707.png&#39;)</span>
+<span class="c">##prinxt get_code_from_filepath(&#39;&#39;, &#39;&#39;, &#39;&#39;,</span>
+<span class="c">##            &#39;N:/solan/dailies/2013-02-12/fx/snow_turbulence_v004_dof-beauty.0692.png&#39;)</span>
+<span class="c">##prinxt get_code_from_filepath(&#39;&#39;, &#39;&#39;, &#39;&#39;,</span>
+<span class="c">##            &#39;J:/N/ftp/solan/dailies/2013-02-22/preview/slede_snow_comptest_v1.0043.png&#39;)</span>
+<span class="c">##get_code_from_filepath</span>
+
+
+
+<span class="c">#pelle2 code hack</span>
+<span class="c"># code = metadata[&#39;shotname&#39;] + &#39;_render-&#39; + Path(imseqs[0].files[0]).parent.name</span>
+
+
+<span class="c">##class Walk(UserList):</span>
+<span class="c">##</span>
+<span class="c">##	def __init__(self, folders, imseq_class=Imseq, filetypes=FILETYPES):</span>
+<span class="c">##		self.filetypes = filetypes</span>
+<span class="c">##		if isinstance(folders, basestring):</span>
+<span class="c">##			folders = [folders]</span>
+<span class="c">##		elif isinstance(folders, tuple):</span>
+<span class="c">##			folders = list(folders,)</span>
+<span class="c">##		folders = map(Path, folders)</span>
+<span class="c">##</span>
+<span class="c">##		self.folders = folders</span>
+<span class="c">##		self.imseq_class = imseq_class</span>
+<span class="c">##		if &#39;solan&#39; in folders[0]:</span>
+<span class="c">##			self.minimum_size = 1</span>
+<span class="c">##		else:</span>
+<span class="c">##			self.minimum_size = 5</span>
+<span class="c">##</span>
+<span class="c">##		self.imseqs = []</span>
+<span class="c">##		self.all_files = []</span>
+<span class="c">##</span>
+<span class="c">##</span>
+<span class="c">##	def all(self):</span>
+<span class="c">##		[q for q in self]</span>
+<span class="c">##		return self.imseqs</span>
+<span class="c">##</span>
+<span class="c">##</span>
+<span class="c">##	def __iter__(self):</span>
+<span class="c">##		image_sequences = []</span>
+<span class="c">##		for rootfolder in self.folders:</span>
+<span class="c">##			files = rootfolder.files()</span>
+<span class="c">##			for seq in extract_sequences(files):</span>
+<span class="c">##				imseq = self.imseq_class(seq)</span>
+<span class="c">##				self.imseqs.append(imseq)</span>
+<span class="c">##				yield imseq</span>
+<span class="c">##</span>
+<span class="c">##			rootfolder = rootfolder,</span>
+<span class="c">##</span>
+<span class="c">##			for parentdir, files in self.walkdirs(rootfolder):</span>
+<span class="c">##				for seq in find_sequences(files):</span>
+<span class="c">##					imseq = self.imseq_class(seq)</span>
+<span class="c">##					self.imseqs.append(imseq)</span>
+<span class="c">##					yield imseq</span>
+<span class="c">##</span>
+<span class="c">##</span>
+<span class="c">##	def __deepcopy__(self, memo):</span>
+<span class="c">##		from copy import deepcopy</span>
+<span class="c">##		return self.__class__(deepcopy(self.__dict__))</span>
+<span class="c">##</span>
+<span class="c">##</span>
+<span class="c">##	def walkdirs(self, folders):</span>
+<span class="c">##		for folder in folders:</span>
+<span class="c">##			files = None</span>
+<span class="c">##			current_dir = folder</span>
+<span class="c">##			for subfolder in folder.walk(guess=True, fast=True, files=False):</span>
+<span class="c">##				files = Path(subfolder).files()</span>
+<span class="c">##				self.all_files.extend(files)</span>
+<span class="c">##				imagefiles = [f for f in files if f.split(&#39;.&#39;)[-1] in self.filetypes]</span>
+<span class="c">##				if len(imagefiles)&gt;=self.minimum_size:</span>
+<span class="c">##					yield subfolder, imagefiles</span></div>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">...</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+
+<span class="k">if</span> <span class="n">__name__</span><span class="o">==</span><span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+<span class="c">##	import doctest</span>
+<span class="c">##	try:</span>
+<span class="c">##		doctest.testmod(verbose=False, raise_on_error=True)</span>
+<span class="c">##		prinxt &#39;doctests passed&#39;</span>
+<span class="c">##	except:</span>
+<span class="c">##		prinxt &#39;doctests failed&#39;</span>
+
+
+
+
+	<span class="kn">import</span> <span class="nn">string</span>
+	<span class="kn">import</span> <span class="nn">random</span>
+	<span class="k">def</span> <span class="nf">randstr</span><span class="p">():</span>
+		<span class="k">return</span> <span class="s">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
+		    <span class="n">string</span><span class="o">.</span><span class="n">ascii_uppercase</span> <span class="o">+</span> <span class="n">string</span><span class="o">.</span><span class="n">digits</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">100</span><span class="p">)))</span>
+
+	<span class="c">#with Path().tempdir() as tempdir:</span>
+	<span class="c">#for i in range(1,):</span>
+	<span class="n">tempdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">()</span><span class="o">.</span><span class="n">tempdir</span><span class="p">()</span>
+	<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">21</span><span class="p">):</span>
+		<span class="n">tempdir</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s">&#39;a/x.</span><span class="si">%02d</span><span class="s">.exr&#39;</span><span class="o">%</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">randstr</span><span class="p">())</span>
+		<span class="n">tempdir</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s">&#39;a/x.</span><span class="si">%02d</span><span class="s">.jpg&#39;</span><span class="o">%</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">randstr</span><span class="p">())</span>
+		<span class="n">tempdir</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s">&#39;b/x.</span><span class="si">%02d</span><span class="s">.exr&#39;</span><span class="o">%</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">randstr</span><span class="p">())</span>
+		<span class="n">tempdir</span><span class="o">.</span><span class="n">mkfile</span><span class="p">(</span><span class="s">&#39;b/x.</span><span class="si">%02d</span><span class="s">.jpg&#39;</span><span class="o">%</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">randstr</span><span class="p">())</span>
+
+	<span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">tempdir</span><span class="o">.</span><span class="n">walk</span><span class="p">()]</span>
+	<span class="c">#tempdir.mkfile(&#39;b/y.%02d.exr&#39;).write(randstr())</span>
+	<span class="c">#tempdir.mkfile(&#39;b/y.%02d.jpg&#39;).write(randstr())</span>
+
+	<span class="c">#files = Walk(tempdir).all()</span>
+	<span class="n">imseqs</span> <span class="o">=</span> <span class="n">extract_sequences</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+	<span class="n">tempdir</span><span class="o">.</span><span class="n">rmtree</span><span class="p">()</span>
+
+	<span class="n">walker</span> <span class="o">=</span> <span class="n">Walk</span><span class="p">(</span><span class="n">tempdir</span><span class="p">)</span>
+	<span class="n">seqs</span> <span class="o">=</span> <span class="n">walker</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+	<span class="n">versions</span> <span class="o">=</span> <span class="n">find_versions</span><span class="p">(</span><span class="n">seqs</span><span class="p">)</span>
+<span class="c">##</span>
+<span class="c">####</span>
+<span class="c">####import time</span>
+<span class="c">####from qpath import Path</span>
+<span class="c">####tm = time.time()</span>
+<span class="c">####for i in range(100000):</span>
+<span class="c">####	Path(&#39;dkkd/kddk&#39;)</span>
+<span class="c">####prinxt round(time.time()-tm, 3)</span>
+<span class="c">####</span>
+<span class="c">####</span>
+<span class="c">######	with Path().tempdir() as tempdir:</span>
+<span class="c">######		for i in range(1,11):</span>
+<span class="c">######			tempdir.mkfile(&#39;x%02d.exr&#39;%i)</span>
+<span class="c">######			tempdir.mkfile(&#39;x%02d.jpg&#39;%i)</span>
+<span class="c">######		tempdir.startfile()</span>
+<span class="c">######</span>
+<span class="c">######		imseq = Imseq(tempdir)</span>
+<span class="c">######		123</span>
+<span class="c">####	345</span>
+
+<span class="c">#FILES = [</span>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

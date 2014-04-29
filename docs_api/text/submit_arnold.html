@@ -1,0 +1,603 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Submitting Renders &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../index.html"/>
+        <link rel="next" title="EDL" href="edl.html"/>
+        <link rel="prev" title="Database Model Classes" href="model.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../index.html">Docs</a> &raquo;</li>
+      
+    <li>Submitting Renders</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../_sources/text/submit_arnold.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="submitting-renders">
+<h1>Submitting Renders<a class="headerlink" href="#submitting-renders" title="Permalink to this headline">¶</a></h1>
+<p><em>A quick introduction to Qvisten&#8217;s Arnold render submit tools.</em></p>
+<p>There are two ways of submitting Arnold renders:</p>
+<p><strong>The Submit render gui.</strong>
+This should only be used on commercials, and for submitting asset turnarounds, etc.</p>
+<p><strong>The Arnold submit script.</strong>
+This should be used when rendering shots from Maya scenes that use the Camera Sequencer. It is currently only set up to work with <em>Rulletrappen</em>, but can easily be modified to work with other projects. Talk to Jo if you need to do that.</p>
+<p>While the arnie submit script offers a lot of flexibility, having to submit everything from Maya&#8217;s script editor is not ideal. There <em>will</em> be a gui eventually, promise.</p>
+<div class="section" id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Permalink to this headline">¶</a></h2>
+<p>First import the Arnold submit script.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="kn">as</span> <span class="nn">arnie</span>
+</pre></div>
+</div>
+<p>When submitting, you <em>must</em> specify the projectname.:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s">&#39;rulletrappen&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Please note that the <tt class="docutils literal"><span class="pre">projectname</span></tt> argument has been left out of most of the examples below. But you <em>must</em> set it, or your renders may end up in the wrong place.</p>
+<div class="section" id="examples">
+<h3>Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></h3>
+<p>First of all, execute this:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qrender.submit.submit_arnold_beta</span> <span class="kn">as</span> <span class="nn">arnie</span>
+</pre></div>
+</div>
+<p>To submit all shots with default settings from a Maya scene, this is all you need:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">projectname</span><span class="o">=</span><span class="s">&#39;rulletrappen&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Again, don&#8217; forget to specify <tt class="docutils literal"><span class="pre">projectname</span></tt>.</p>
+<p>Here&#8217;s a much more detailed example, Read on to learn what all this means::</p>
+<div class="highlight-python"><div class="highlight"><pre>import qrender.submit.submit_arnold_beta as arnie
+arnie.submitShots(shots[0],
+                  projectname=&#39;rulletrappen&#39;
+                  version = &#39;testing_schmesting&#39;,
+                  notes = &#39;just a silly test&#39;,
+                  groups = &#39;arnold_nolic&#39;,
+                  reservations = &#39;host.processors=4&#39;,
+                  env = {
+                      &#39;MTOA_VERSION&#39;: &#39;mtoa_0.14.5_2012_24_01&#39;,
+                      &#39;ARNOLD_LICENSE_HOST&#39;: &#39;192.168.110.13&#39;,
+                      &#39;custom_environment_variable&#39;: &#39;1234567890&#39;
+                      },
+                  package = {&#39;nolicense&#39;: True,
+                             &#39;antialias&#39;: 1,
+                             &#39;metadata&#39;: {&#39;testing&#39;: &#39;is fun&#39;}})
+</pre></div>
+</div>
+<p>This will submit the first shot in your Maya scene to a folder called &#8216;testing_schmesting&#8217;. The render will have a watermark:</p>
+</div>
+<div class="section" id="submitting-shots">
+<h3>Submitting shots<a class="headerlink" href="#submitting-shots" title="Permalink to this headline">¶</a></h3>
+<p>You can submit specific shots by passing a single shot or a list of shots. You must pass the shots as python shotNode objects, which you get by querying the Camera Sequencer.:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="c"># List shots in scene</span>
+<span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c"># Print shot list indexes</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">shots</span><span class="p">):</span>
+    <span class="k">print</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span>
+
+<span class="c"># Submit a specific shot. Remember that the list indexes</span>
+<span class="c"># # start at 0</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">8</span><span class="p">],</span>
+                  <span class="n">projectname</span><span class="o">=</span><span class="s">&#39;rulletrappen&#39;</span><span class="p">)</span>
+
+<span class="c"># Submit multiple shots. note the extra [] around the list</span>
+<span class="c"># of shots to submit</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">([</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">shots</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">shots</span><span class="p">[</span><span class="mi">4</span><span class="p">]],</span>
+                  <span class="n">projectname</span><span class="o">=</span><span class="s">&#39;rulletrappen&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>You can also submit specific shots by selecting them in the Camera Sequencer:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">selectedShots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">selectedShots</span><span class="p">,</span>
+                  <span class="n">projectname</span><span class="o">=</span><span class="s">&#39;rulletrappen&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="versions">
+<h3>Versions<a class="headerlink" href="#versions" title="Permalink to this headline">¶</a></h3>
+<p>By default, versions are auto incremented for each shot. To reuse the latest
+(alphabetically) version folder, use <tt class="docutils literal"><span class="pre">auto_increment=False</span></tt>.Note that you may end up rendering to the wrong folder if you do this, so whenever you want to render into an existing folder, it&#8217;s better to pass the version name explicitely.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">auto_increment</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="c"># Pass &#39;version&#39; to render to a specific directory</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">version</span><span class="o">=</span><span class="s">&#39;v002&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="output-paths">
+<h3>Output paths<a class="headerlink" href="#output-paths" title="Permalink to this headline">¶</a></h3>
+<p>By default, the submitter renders to
+<strong>PROJECT/footage/SEQUENCE/shots/SHOTNAME/output_render</strong></p>
+<p>To specify a different output folder, pass <tt class="docutils literal"><span class="pre">render_parentdir</span></tt>. qSubmit will
+use that folder, and add the version folder automatically</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                 <span class="n">render_parentdir</span><span class="o">=</span><span class="s">&#39;N:/rulletrappen/dailies/2014-01-20&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To figure out WHERE the render will end up, without submitting anything,
+use <tt class="docutils literal"><span class="pre">get_renderdir()</span></tt>. You can use the <tt class="docutils literal"><span class="pre">auto_increment</span></tt>, <tt class="docutils literal"><span class="pre">render_parentdir</span></tt>
+and <tt class="docutils literal"><span class="pre">version</span></tt> arguments with this command as well.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">get_renderdir</span><span class="p">()</span>
+<span class="c"># or</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">get_renderdir</span><span class="p">(</span><span class="n">render_parentdir</span><span class="o">=</span><span class="s">&#39;N:/rulletrappen/dailies/2014-01-20&#39;</span><span class="p">,</span>
+                    <span class="n">version</span> <span class="o">=</span> <span class="s">&#39;v0230&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="testing">
+<h3>Testing<a class="headerlink" href="#testing" title="Permalink to this headline">¶</a></h3>
+<p>To test a submit, pass <tt class="docutils literal"><span class="pre">test=True</span></tt>. This does everything except actually submitting the job, and prints the complete contents of the qsubmit object. You can use this to assert that
+the submit will work, check that the paths are correct, etc.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">test</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="single-frames">
+<h3>Single Frames<a class="headerlink" href="#single-frames" title="Permalink to this headline">¶</a></h3>
+<p>You can submit single frames like this:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="c"># submit single frame. This automatically goes to the dailies folder.</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">single_frame</span><span class="o">=</span><span class="s">&#39;middle&#39;</span><span class="p">)</span>
+
+<span class="c"># submit single frame of first shot</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">([</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">single_frame</span><span class="o">=</span><span class="s">&#39;middle&#39;</span><span class="p">)</span>
+
+<span class="c"># submit low quality single frame, no license</span>
+<span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">single_frame</span><span class="o">=</span><span class="s">&#39;middle&#39;</span><span class="p">,</span>
+                  <span class="n">package</span> <span class="o">=</span> <span class="p">{</span><span class="s">&#39;nolicense&#39;</span><span class="p">:</span> <span class="bp">True</span><span class="p">,</span> <span class="s">&#39;antialias&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="section" id="advanced">
+<h2>Advanced<a class="headerlink" href="#advanced" title="Permalink to this headline">¶</a></h2>
+<p>You can pass Qube and Arnold specific arguments.</p>
+<div class="section" id="qube-arguments">
+<h3>Qube Arguments<a class="headerlink" href="#qube-arguments" title="Permalink to this headline">¶</a></h3>
+<p>You can pass any Qube argument. To see what they&#8217;re named, look at the <em>Job Internals</em> tab in the Qube gui.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                  <span class="n">notes</span><span class="o">=</span><span class="s">&#39;hello&#39;</span><span class="p">,</span>
+                  <span class="n">priority</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Typical arguments include...</p>
+<blockquote>
+<div><table border="1" class="docutils">
+<colgroup>
+<col width="31%" />
+<col width="69%" />
+</colgroup>
+<tbody valign="top">
+<tr class="row-odd"><td><strong>priority</strong></td>
+<td>Usually 1 to 50</td>
+</tr>
+<tr class="row-even"><td><strong>cpus</strong></td>
+<td>Number of cpus to render on</td>
+</tr>
+<tr class="row-odd"><td><strong>groups</strong></td>
+<td>For example <em>&#8216;arnold&#8217;, &#8216;ass&#8217;, &#8216;nuke&#8217;</em></td>
+</tr>
+<tr class="row-even"><td><strong>reservations</strong></td>
+<td>&nbsp;</td>
+</tr>
+</tbody>
+</table>
+</div></blockquote>
+<div class="section" id="arnold-arguments">
+<h4>Arnold arguments<a class="headerlink" href="#arnold-arguments" title="Permalink to this headline">¶</a></h4>
+<p>Arnold arguments are passed in the <tt class="docutils literal"><span class="pre">package</span></tt> dict. These are passed on to the <em>qArnold.py</em> script.:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">arnie</span><span class="o">.</span><span class="n">submitShots</span><span class="p">(</span><span class="n">shots</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                  <span class="n">package</span> <span class="o">=</span> <span class="p">{</span><span class="s">&#39;nolicense&#39;</span><span class="p">:</span> <span class="bp">True</span><span class="p">,</span>
+                             <span class="s">&#39;antialias&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+                             <span class="s">&#39;metadata&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s">&#39;foo&#39;</span><span class="p">:</span> <span class="s">&#39;bar&#39;</span><span class="p">}})</span>
+</pre></div>
+</div>
+<p>The arguments suppported by qArnold are...</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="17%" />
+<col width="15%" />
+<col width="68%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head"><strong>Flag</strong></th>
+<th class="head"><strong>Default</strong></th>
+<th class="head"><strong>Help</strong></th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>input</td>
+<td>True</td>
+<td>Input file (ass)</td>
+</tr>
+<tr class="row-odd"><td>output</td>
+<td>True</td>
+<td>Output file (exr/dpx)</td>
+</tr>
+<tr class="row-even"><td>camera</td>
+<td>True</td>
+<td>Which camera to use</td>
+</tr>
+<tr class="row-odd"><td>antialias</td>
+<td>True</td>
+<td>Set antialiasing samples</td>
+</tr>
+<tr class="row-even"><td>diffuse</td>
+<td>True</td>
+<td>Set diffuse samples</td>
+</tr>
+<tr class="row-odd"><td>threads</td>
+<td>True</td>
+<td>Set render threads</td>
+</tr>
+<tr class="row-even"><td>version</td>
+<td>True</td>
+<td>Tell qArnold what version to use.</td>
+</tr>
+<tr class="row-odd"><td>nolicense</td>
+<td>False</td>
+<td>Don&#8217;t use license. The render will have a watermark.</td>
+</tr>
+<tr class="row-even"><td>png</td>
+<td>False</td>
+<td>Create a copy of the beauty pass as png</td>
+</tr>
+<tr class="row-odd"><td>copytexture</td>
+<td>False</td>
+<td>Copy all textures locally before render starts</td>
+</tr>
+<tr class="row-even"><td>copyarchives</td>
+<td>False</td>
+<td>Copy all render proxies locally before render starts</td>
+</tr>
+<tr class="row-odd"><td>ignoreoverride</td>
+<td>False</td>
+<td>Ignore all overrides</td>
+</tr>
+<tr class="row-even"><td>plugin</td>
+<td>True</td>
+<td>Plugins</td>
+</tr>
+<tr class="row-odd"><td>listplugins</td>
+<td>False</td>
+<td>List all plugins</td>
+</tr>
+<tr class="row-even"><td>cleanup</td>
+<td>False</td>
+<td>Delete .ass file after render is done</td>
+</tr>
+<tr class="row-odd"><td>bgpass</td>
+<td>False</td>
+<td>Render the sky environment to a separate file</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="environment-vairiables">
+<h4>Environment vairiables<a class="headerlink" href="#environment-vairiables" title="Permalink to this headline">¶</a></h4>
+<p>You can pass environment varaibles through the <tt class="docutils literal"><span class="pre">'env'</span></tt> dict. These are set automatically by Qube on the machine that does the rendering. Doing this is usually the best way to pass custom aguments to qArnold.py.</p>
+<p>The default environment variables that are always passed are:</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="17%" />
+<col width="15%" />
+<col width="68%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head"><strong>Name</strong></th>
+<th class="head"><strong>Default</strong></th>
+<th class="head"><strong>Help</strong></th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td>this</td>
+<td>True</td>
+<td>Whatever...</td>
+</tr>
+<tr class="row-odd"><td>that</td>
+<td>True</td>
+<td>and his brother</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="section" id="hoobi-boobi">
+<h1>Hoobi boobi<a class="headerlink" href="#hoobi-boobi" title="Permalink to this headline">¶</a></h1>
+</div>
+
+
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="edl.html" class="btn btn-neutral float-right" title="EDL">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="model.html" class="btn btn-neutral" title="Database Model Classes"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

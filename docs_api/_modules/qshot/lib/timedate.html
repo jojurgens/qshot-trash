@@ -1,0 +1,609 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.lib.timedate &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.lib.timedate</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.lib.timedate</h1><div class="highlight"><pre>
+<span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">from</span> <span class="nn">datetime</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
+
+<span class="n">PRINT</span> <span class="o">=</span> <span class="bp">False</span>
+
+<span class="c">#http://strfti.me/</span>
+<span class="c">##class TimeObject(object):</span>
+<span class="c">##	def __init__(self, value):</span>
+<span class="c">##		import time as _time</span>
+<span class="c">##		import datetime as dt</span>
+<span class="c">##		import calendar##</span>
+<span class="c">##		if isinstance(value, (int, float)):</span>
+<span class="c">##			self.epoch = epoch</span>
+<span class="c">##			#self.time = _time.localtime(epoch)</span>
+<span class="c">##			self.datetime = datetime.combine(</span>
+<span class="c">##			    datetime(*self.time[0:3]), dt.time(*self.time[3:7]))</span>
+<span class="c">##</span>
+<span class="c">##		elif isinstance(value, datetime):</span>
+<span class="c">##			d = self.datetime = datetime</span>
+<span class="c">##</span>
+<span class="c">##			# TODO: we loose microseconds when doing this</span>
+<span class="c">##			# http://stackoverflow.com/questions/6999726/python-getting-millis-since-epoch-from-datetime</span>
+<span class="c">##			self.epoch = time_.mktime(self.datetime.timetuple())</span>
+<span class="c">##			#self.time = _time.localtime(self.epoch)</span>
+<span class="c">##</span>
+<span class="c">##		else:</span>
+<span class="c">##			raise TypeError(&#39;exxpected epoch int/float or datetime. Got %s&#39;%type(value))</span>
+
+<span class="c">##class DateString(object):</span>
+<span class="c">##	#def __new__(cls, dtm):</span>
+<span class="c">##	#	return datetime.__new__(dtm)</span>
+<span class="c">##	def __init__(self, d=None):</span>
+<span class="c">##		d = d or datetime.now()</span>
+<span class="c">##		self.Day = d.strftime(&#39;%A&#39;)</span>
+<span class="c">##		self.day = d.strftime(&#39;%a&#39;)</span>
+<span class="c">##		self.Month = d.strftime(&#39;%B&#39;)</span>
+<span class="c">##		self.month = d.strftime(&#39;%b&#39;)</span>
+<span class="c">##		self.Year = d.strftime(&#39;%Y&#39;)</span>
+<span class="c">##		self.year = d.strftime(&#39;%Y&#39;)</span>
+
+
+
+<div class="viewcode-block" id="epoch_to_datetime"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.epoch_to_datetime">[docs]</a><span class="k">def</span> <span class="nf">epoch_to_datetime</span><span class="p">(</span><span class="n">epoch</span><span class="p">):</span>
+	<span class="n">local_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span>
+	    <span class="n">datetime</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">3</span><span class="p">]),</span> <span class="n">dt</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">7</span><span class="p">]))</span>
+</div>
+<div class="viewcode-block" id="datetime_to_epoch"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.datetime_to_epoch">[docs]</a><span class="k">def</span> <span class="nf">datetime_to_epoch</span><span class="p">(</span><span class="n">datetime_</span><span class="p">):</span>
+	<span class="c"># TODO: we loose microseconds when doing this</span>
+	<span class="c"># http://stackoverflow.com/questions/6999726/python-getting-millis-since-epoch-from-datetime</span>
+	<span class="k">return</span> <span class="n">time</span><span class="o">.</span><span class="n">mktime</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">timetuple</span><span class="p">())</span>
+
+
+</div>
+<div class="viewcode-block" id="time_ago"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.time_ago">[docs]</a><span class="k">def</span> <span class="nf">time_ago</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="n">shortnames</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+             <span class="n">suffix_past</span><span class="o">=</span><span class="s">&#39;ago&#39;</span><span class="p">,</span> <span class="n">suffix_future</span><span class="o">=</span><span class="s">&#39;from now&#39;</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Returns a ``datetime.timedelta`` as days, hours, minutes, seconds.&#39;&#39;&#39;</span>
+	<span class="c"># todo: days in the future</span>
+	<span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
+	<span class="kn">import</span> <span class="nn">qshot.lib.helpers</span> <span class="kn">as</span> <span class="nn">hlp</span>
+	<span class="n">now</span> <span class="o">=</span> <span class="n">now</span> <span class="ow">or</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+	<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="nb">basestring</span><span class="p">):</span>
+		<span class="n">when</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">strptime</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="s">&quot;%Y-%m-</span><span class="si">%d</span><span class="s"> %H:%M:%S&quot;</span><span class="p">)</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">when</span>
+
+	<span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">when</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span><span class="p">:</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">when</span><span class="p">)</span>
+
+	<span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">):</span>
+		<span class="n">when</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">fromordinal</span><span class="p">(</span><span class="n">when</span><span class="o">.</span><span class="n">toordinal</span><span class="p">())</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">when</span>
+
+	<span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">when</span><span class="p">,</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">):</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">when</span>
+
+	<span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">):</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">when</span>
+
+	<span class="k">elif</span> <span class="ow">not</span> <span class="n">when</span><span class="p">:</span>
+		<span class="n">delta</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">now</span>
+
+	<span class="k">def</span> <span class="nf">plural</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">what</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">shortnames</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">what</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">hlp</span><span class="o">.</span><span class="n">plural</span><span class="p">(</span><span class="n">num</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span>
+
+	<span class="n">second_diff</span> <span class="o">=</span> <span class="n">delta</span><span class="o">.</span><span class="n">seconds</span>
+	<span class="n">day_diff</span> <span class="o">=</span> <span class="n">delta</span><span class="o">.</span><span class="n">days</span>
+	<span class="c">#prinxt &#39;day_diff&#39;,day_diff</span>
+	<span class="k">if</span> <span class="n">day_diff</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="k">return</span> <span class="s">&#39;&#39;</span>
+
+	<span class="n">days</span><span class="p">,</span> <span class="n">hours</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">=</span> <span class="n">delta</span><span class="o">.</span><span class="n">days</span><span class="p">,</span> <span class="n">delta</span><span class="o">.</span><span class="n">seconds</span><span class="o">//</span><span class="mi">3600</span><span class="p">,</span> <span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">seconds</span><span class="o">//</span><span class="mi">60</span><span class="p">)</span><span class="o">%</span><span class="mi">60</span>
+	<span class="n">seconds</span> <span class="o">=</span> <span class="n">delta</span><span class="o">.</span><span class="n">seconds</span> <span class="o">-</span> <span class="p">(</span><span class="n">minutes</span><span class="o">*</span><span class="mi">60</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">days</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="n">days</span> <span class="o">=</span> <span class="n">days</span> <span class="o">*</span> <span class="o">-</span><span class="mi">1</span>
+
+	<span class="n">str_days</span> <span class="o">=</span> <span class="n">plural</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="s">&#39;day&#39;</span><span class="p">)</span>
+	<span class="n">str_hours</span> <span class="o">=</span> <span class="n">plural</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="s">&#39;hour&#39;</span><span class="p">)</span>
+	<span class="n">str_minutes</span> <span class="o">=</span> <span class="n">plural</span><span class="p">(</span><span class="n">minutes</span><span class="p">,</span> <span class="s">&#39;minute&#39;</span><span class="p">)</span>
+	<span class="n">str_seconds</span> <span class="o">=</span> <span class="n">plural</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="s">&#39;second&#39;</span><span class="p">)</span>
+
+	<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+	<span class="k">if</span> <span class="n">days</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">h</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">, </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">str_days</span><span class="p">,</span> <span class="n">str_hours</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="n">str_days</span>
+	<span class="k">elif</span> <span class="n">hours</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">, </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">str_hours</span><span class="p">,</span> <span class="n">str_minutes</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="n">str_hours</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">s</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">, </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">str_minutes</span><span class="p">,</span> <span class="n">str_seconds</span><span class="p">)</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="n">str_minutes</span>
+
+	<span class="k">if</span> <span class="n">day_diff</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">text</span> <span class="o">+</span> <span class="s">&#39; &#39;</span> <span class="o">+</span> <span class="n">suffix_past</span>
+
+	<span class="k">return</span> <span class="n">text</span> <span class="o">+</span> <span class="s">&#39; &#39;</span> <span class="o">+</span> <span class="n">suffix_future</span>
+</div>
+<span class="k">if</span> <span class="n">__name__</span><span class="o">==</span><span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+	<span class="n">now</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span><span class="mi">18</span><span class="p">,</span><span class="mi">42</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span>  <span class="mi">22</span><span class="p">,</span><span class="mi">17</span><span class="p">,</span><span class="mi">41</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span>  <span class="mi">21</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span>  <span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span>  <span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span>  <span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+	<span class="k">print</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">14</span><span class="p">,</span>  <span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">42</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+
+<span class="c">#def _return_date_or_datetime(dt.date,</span>
+
+<div class="viewcode-block" id="get_days_in_week"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.get_days_in_week">[docs]</a><span class="k">def</span> <span class="nf">get_days_in_week</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">week</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Returns the first and last dt.date in week. Use ``offset`` to get week</span>
+<span class="sd">	relative to the current one. Default is current week.&#39;&#39;&#39;</span>
+	<span class="k">def</span> <span class="nf">get_week_days</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">week</span><span class="p">):</span>
+		<span class="n">d</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+		<span class="k">if</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span><span class="o">&gt;</span><span class="mi">3</span><span class="p">):</span>
+			<span class="n">d</span> <span class="o">=</span> <span class="n">d</span><span class="o">+</span><span class="n">timedelta</span><span class="p">(</span><span class="mi">7</span><span class="o">-</span><span class="n">d</span><span class="o">.</span><span class="n">weekday</span><span class="p">())</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">d</span> <span class="o">=</span> <span class="n">d</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">weekday</span><span class="p">())</span>
+		<span class="n">dlt</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span> <span class="o">=</span> <span class="p">(</span><span class="n">week</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="mi">7</span><span class="p">)</span>
+		<span class="n">days</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="o">+</span> <span class="n">dlt</span><span class="p">]</span>
+		<span class="k">return</span> <span class="n">d</span> <span class="o">+</span> <span class="n">dlt</span><span class="p">,</span>  <span class="n">d</span> <span class="o">+</span> <span class="n">dlt</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+
+	<span class="n">year</span> <span class="o">=</span> <span class="n">year</span> <span class="ow">or</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+	<span class="n">week</span> <span class="o">=</span> <span class="n">week</span> <span class="ow">or</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+	<span class="k">return</span> <span class="n">get_week_days</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">week</span><span class="o">+</span><span class="n">offset</span><span class="p">)</span>
+</div>
+<span class="k">if</span> <span class="n">__name__</span><span class="o">==</span><span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+	<span class="k">print</span> <span class="s">&#39;previous week&#39;</span><span class="p">,</span><span class="n">get_days_in_week</span><span class="p">(</span><span class="n">offset</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">print</span> <span class="s">&#39;this week&#39;</span><span class="p">,</span> <span class="n">get_days_in_week</span><span class="p">()</span>
+	<span class="k">print</span> <span class="s">&#39;next week&#39;</span><span class="p">,</span> <span class="n">get_days_in_week</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="get_days_in_month"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.get_days_in_month">[docs]</a><span class="k">def</span> <span class="nf">get_days_in_month</span><span class="p">(</span><span class="n">year</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">month</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+	<span class="kn">import</span> <span class="nn">calendar</span>
+	<span class="n">year</span> <span class="o">=</span> <span class="n">year</span> <span class="ow">or</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">year</span>
+	<span class="n">month</span> <span class="o">=</span> <span class="n">month</span> <span class="ow">or</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">month</span>
+	<span class="k">if</span> <span class="n">offset</span><span class="o">&gt;</span><span class="mi">0</span> <span class="ow">and</span> <span class="n">month</span><span class="o">==</span><span class="mi">12</span><span class="p">:</span>
+		<span class="c"># fix this in december</span>
+		<span class="k">print</span> <span class="s">&#39;month offset error&#39;</span>
+	<span class="n">days</span> <span class="o">=</span> <span class="n">calendar</span><span class="o">.</span><span class="n">monthrange</span><span class="p">(</span><span class="n">year</span><span class="p">,</span><span class="n">month</span><span class="o">+</span><span class="n">offset</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">+</span><span class="n">offset</span><span class="p">,</span> <span class="n">days</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">+</span><span class="n">offset</span><span class="p">,</span> <span class="n">days</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</div>
+<div class="viewcode-block" id="is_this_week"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.is_this_week">[docs]</a><span class="k">def</span> <span class="nf">is_this_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+	<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span></div>
+<div class="viewcode-block" id="is_last_week"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.is_last_week">[docs]</a><span class="k">def</span> <span class="nf">is_last_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+	<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span><span class="o">-</span><span class="mi">1</span></div>
+<div class="viewcode-block" id="is_next_week"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.is_next_week">[docs]</a><span class="k">def</span> <span class="nf">is_next_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+	<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">isocalendar</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="mi">1</span>
+
+</div>
+<span class="k">if</span> <span class="n">__name__</span><span class="o">==</span><span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+	<span class="c"># BAH! This shit doesnt work in January!</span>
+	<span class="k">if</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span><span class="o">.</span><span class="n">month</span><span class="o">==</span><span class="mi">1</span><span class="p">:</span>
+		<span class="k">print</span> <span class="s">&#39;BAH! This shit doesnt work in January!&#39;</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="k">print</span> <span class="s">&#39;-1&#39;</span><span class="p">,</span> <span class="n">get_days_in_month</span><span class="p">(</span><span class="n">offset</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">print</span> <span class="s">&#39; 0&#39;</span><span class="p">,</span> <span class="n">get_days_in_month</span><span class="p">()</span>
+	<span class="k">print</span> <span class="s">&#39; 1&#39;</span><span class="p">,</span> <span class="n">get_days_in_month</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">print</span> <span class="s">&#39; 1&#39;</span><span class="p">,</span> <span class="n">get_days_in_month</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+	<span class="c">#prinxt &#39; 1&#39;, get_days_in_month(offset=3)</span>
+	<span class="c">#prinxt &#39; 1&#39;, get_days_in_month(offset=4)</span>
+
+
+	<span class="n">day</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+
+<div class="viewcode-block" id="pretty_day"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.pretty_day">[docs]</a><span class="k">def</span> <span class="nf">pretty_day</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+	<span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">day</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39; &#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">())</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39; &#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]:</span> <span class="c"># ha ha cheap</span>
+		<span class="k">return</span> <span class="s">&#39;Today&#39;</span>
+	<span class="k">if</span> <span class="n">is_this_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s">&#39;%A&#39;</span><span class="p">)</span>
+	<span class="k">elif</span> <span class="n">is_last_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s">&#39;%A&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="s">&#39; last week&#39;</span>
+	<span class="k">elif</span> <span class="n">is_next_week</span><span class="p">(</span><span class="n">day</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">day</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s">&#39;%A&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="s">&#39; next week&#39;</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">time_ago</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="n">h</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</div>
+<span class="k">if</span> <span class="n">__name__</span><span class="o">==</span><span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+	<span class="k">print</span> <span class="s">&#39;</span><span class="se">\n</span><span class="s">pretty_day()&#39;</span>
+	<span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">28</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">13</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">23</span><span class="p">),</span>
+	            <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2013</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">21</span><span class="p">)]:</span>
+			<span class="k">print</span> <span class="n">day</span><span class="p">,</span> <span class="n">pretty_day</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">today = dt.date.today()</span>
+
+<span class="sd"># this week</span>
+<span class="sd">monday = today - dt.timedelta(days=today.weekday())</span>
+<span class="sd">sunday = monday + dt.timedelta(days=6)</span>
+<span class="sd">next_monday = today + dt.timedelta(days=-today.weekday(), weeks=1)</span>
+
+<span class="sd">print &#39;MONDAY&#39;, monday.strftime(&#39;%a, %B %d, %Y&#39;)</span>
+<span class="sd">print &#39;SUNDAY&#39;, sunday.strftime(&#39;%a, %B %d, %Y&#39;)</span>
+<span class="sd">print &#39;MONDAY+&#39;, next_monday.strftime(&#39;%a, %B %d, %Y&#39;)</span>
+<span class="sd">&#39;&#39;&#39;</span>
+
+<div class="viewcode-block" id="sec2str"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.timedate.sec2str">[docs]</a><span class="k">def</span> <span class="nf">sec2str</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pretty</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">shortname</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">microseconds</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">	Convert a float representing seconds to string.</span>
+<span class="sd">	For example ``&#39;1 hr, 2 min, 3 sec&#39;`` or ``&#39;01:02:03&#39;``. ::</span>
+
+<span class="sd">	  &gt;&gt;&gt; sec2str(5000)</span>
+<span class="sd">	  &#39;1 hours, 23 minutes, 20 seconds&#39;</span>
+<span class="sd">	  &gt;&gt;&gt; sec2str(5000, shortname=True)</span>
+<span class="sd">	  &#39;1 hr, 23 min, 20 sec&#39;</span>
+<span class="sd">	  &gt;&gt;&gt; sec2str(5000, pretty=False)</span>
+<span class="sd">	  &#39;01:23:20&#39;</span>
+
+<span class="sd">	This is the same as: ::</span>
+
+<span class="sd">	  &gt;&gt;&gt; t1, t2 = time.time(), time.time() + 1</span>
+<span class="sd">	  &gt;&gt;&gt; time.strftime(&quot;%H:%M:%S&quot;, time.gmtime(t2-t1))+(&quot;.%03d&quot; % (((t2-t1)-int(t2-t1))*1000))</span>
+<span class="sd">	  &#39;00:00:05.653&#39;</span>
+
+<span class="sd">	  http://code.activestate.com/recipes/511486-sec2str-hmmsssss-formatting-of-floating-point/</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">long</span><span class="p">)):</span>
+		<span class="n">t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">t</span><span class="o">&lt;</span><span class="mi">10</span> <span class="ow">and</span> <span class="n">microseconds</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+		<span class="n">microseconds</span> <span class="o">=</span> <span class="bp">True</span>
+
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shortname</span><span class="p">:</span>
+		<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s">&#39;hours&#39;</span><span class="p">,</span> <span class="s">&#39;minutes&#39;</span><span class="p">,</span> <span class="s">&#39;seconds&#39;</span><span class="p">,</span> <span class="s">&#39;micro seconds&#39;</span><span class="p">]</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s">&#39;hr&#39;</span><span class="p">,</span> <span class="s">&#39;min&#39;</span><span class="p">,</span> <span class="s">&#39;sec&#39;</span><span class="p">,</span> <span class="s">&#39;ms&#39;</span><span class="p">]</span>
+
+	<span class="k">if</span> <span class="n">t</span><span class="o">&lt;</span><span class="mf">0.001</span> <span class="ow">and</span> <span class="n">t</span><span class="o">&gt;</span><span class="mf">0.0001</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">pretty</span> <span class="ow">and</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s"> a&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">names</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="ow">or</span> <span class="s">&#39;00:00:00&#39;</span>
+	<span class="k">if</span> <span class="n">t</span><span class="o">&lt;</span><span class="mf">0.0001</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">pretty</span> <span class="ow">and</span> <span class="s">&#39;0.0 </span><span class="si">%s</span><span class="s"> b&#39;</span> <span class="o">%</span> <span class="n">names</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="ow">or</span> <span class="s">&#39;00:00:00&#39;</span>
+	<span class="c">#prinxt t</span>
+	<span class="n">rediv</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">ll</span><span class="p">,</span><span class="n">b</span> <span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">divmod</span><span class="p">(</span><span class="n">ll</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">b</span><span class="p">))</span> <span class="o">+</span> <span class="n">ll</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+	<span class="n">vals</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">reduce</span><span class="p">(</span><span class="n">rediv</span><span class="p">,[[</span><span class="n">t</span><span class="o">*</span><span class="mi">1000</span><span class="p">,],</span><span class="mi">1000</span><span class="p">,</span><span class="mi">60</span><span class="p">,</span><span class="mi">60</span><span class="p">]))</span>
+	<span class="n">h</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">ms</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vals</span><span class="p">]</span>
+	<span class="n">ms</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">ms</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">decimals</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">pretty</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&#39;decimals must be pretty&#39;</span><span class="p">)</span>
+
+	<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+	<span class="k">if</span> <span class="n">pretty</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">h</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s">, &#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+		<span class="k">if</span> <span class="n">text</span> <span class="ow">or</span> <span class="n">m</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">+=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s">, &#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+		<span class="k">if</span> <span class="n">text</span> <span class="ow">or</span> <span class="n">s</span> <span class="ow">or</span> <span class="n">ms</span> <span class="p">:</span>
+			<span class="k">if</span> <span class="n">microseconds</span> <span class="ow">and</span> <span class="n">ms</span> <span class="ow">or</span> <span class="n">ms</span> <span class="ow">and</span> <span class="n">s</span><span class="o">==</span><span class="s">&#39;0&#39;</span><span class="p">:</span>
+				<span class="n">text</span> <span class="o">+=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.</span><span class="si">%02d</span><span class="s"> </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">ms</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">text</span> <span class="o">+=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">names</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+
+		<span class="k">if</span> <span class="n">decimals</span><span class="p">:</span>
+			<span class="k">if</span> <span class="s">&#39;,&#39;</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+				<span class="c"># screw this - ie &#39;7 min, 51 sec&#39;</span>
+				<span class="k">pass</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">duration</span><span class="p">,</span> <span class="n">suffix</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39; &#39;</span><span class="p">)</span>
+				<span class="k">if</span> <span class="s">&#39;.&#39;</span> <span class="ow">in</span> <span class="n">duration</span><span class="p">:</span>
+					<span class="n">splat</span> <span class="o">=</span> <span class="n">duration</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">)</span>
+					<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">splat</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">splat</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">:</span><span class="n">decimals</span><span class="p">],</span> <span class="n">suffix</span><span class="p">)</span>
+				<span class="k">else</span><span class="p">:</span>
+					<span class="n">text</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.0 </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">suffix</span><span class="p">)</span>
+
+	<span class="k">elif</span> <span class="n">microseconds</span><span class="p">:</span>
+			<span class="n">text</span> <span class="o">=</span> <span class="s">&quot;</span><span class="si">%02d</span><span class="s">:</span><span class="si">%02d</span><span class="s">:</span><span class="si">%02d</span><span class="s">.</span><span class="si">%02d</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">ms</span><span class="p">)</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="n">text</span> <span class="o">=</span> <span class="s">&quot;</span><span class="si">%02d</span><span class="s">:</span><span class="si">%02d</span><span class="s">:</span><span class="si">%02d</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">s</span><span class="p">)</span>
+
+	<span class="k">return</span> <span class="n">text</span></div>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

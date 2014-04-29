@@ -1,0 +1,618 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.apps.schedule.qshot_to_project_csv &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.apps.schedule.qshot_to_project_csv</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.apps.schedule.qshot_to_project_csv</h1><div class="highlight"><pre>
+from qshot import sdict
+from qshot.sql.model import Task, User
+from qshot.config_tasks import Steps3
+
+STATUS = {
+    &#39;omt&#39;:	0,
+    &#39;wtg&#39;:	0,
+    &#39;hld&#39;:	0,
+    &#39;rdy&#39;:	0,
+    &#39;rej&#39;:	80,
+    &#39;ip&#39;:	50,
+    &#39;rev&#39;:	90,
+    &#39;apr&#39;:	95,
+    &#39;tfix&#39;:	&#39;96%&#39;,
+    &#39;tchk&#39;:	&#39;99%&#39;,
+    &#39;fin&#39;:	100}
+
+STEPS = {}
+for _i, _step in enumerate((&#39;design&#39;, &#39;model&#39;, &#39;proxy&#39;, &#39;texture&#39;, &#39;shading&#39;,
+                            &#39;shapes&#39;, &#39;rig&#39;, &#39;sim&#39;, &#39;setdress&#39;)):
+	STEPS[_step] = &#39;%02d %s&#39; % (_i, _step)
+
+PROJECTNAME = &#39;knutsen&#39;
+CUSTOM_FIELDS = False
+OMNICODE = &#39;666&#39;
+CATEGORY = False
+<div class="viewcode-block" id="TaskList"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList">[docs]</a>class TaskList(object):
+
+	def __init__(self, entity_type):
+		steps = [Steps3().Asset, Steps3().Shot][entity_type==&#39;Shot&#39;]
+		users = User.find()
+		users = dict((u.shortname, u) for u in users)
+		self.project_id = None
+		self.entity_type = entity_type
+		self.TEXT = []
+
+		if entity_type==&#39;Asset&#39;:
+			tasks = Task.find(Task.projectname==PROJECTNAME,
+				              Task.asset_id != None,
+				              joinedload=[&#39;asset&#39;],
+				              order_by=[Task.code],
+				              )
+		else:
+			tasks = Task.find(Task.projectname==PROJECTNAME,
+				              Task.shot_id != None,
+				              joinedload=[&#39;shot&#39;],
+				              order_by=[Task.code],
+				              )
+
+		#print &#39;\t&#39;.join(&#39;Name Task Status Artist Duration&#39;.split(&#39; &#39;))
+		#self.TEXT.append(&#39;\t&#39;.join(&#39;Name Task Status Artist Duration&#39;.split(&#39; &#39;)))
+		rows = sdict()
+		for t in tasks:
+			if t.step in (&#39;fur&#39;,&#39;sim&#39;):
+				continue
+			username = &#39;&#39;
+			if t.usernames:
+				if t.usernames == &#39;Otto&#39;:
+					username = users[&#39;Svein.Otto&#39;].name
+				else:
+					username = users[t.usernames].name
+
+			project_id  = str(t.project.project_id)
+			#entity_type = t.link_type
+			if entity_type==&#39;Asset&#39;:
+				category    = t.asset.type.split(&#39; &#39;)[0]
+				entity      = t.asset.code
+			else:
+				category    = t.shot.seqname
+				entity      = t.shot.code
+
+			task        =&#39;%s-%s&#39; % (project_id, t.code)
+			status      = t.status or &#39;&#39;
+			duration    = t.duration or &#39;&#39;
+			if duration:
+				#duration = &#39;%s hrs&#39; % (duration*7.5)
+				duration = &#39;%s days&#39; % duration
+			if status in (&#39;wtg&#39;,&#39;-1&#39;):
+				status = &#39;&#39;
+			status_int = STATUS.get(status, 0)
+
+			#prinxt &#39;\t&#39;.join([t.asset.code, t.code, status, username, str(duration)])
+			rows.setdefault(project_id, {&#39;Asset&#39;:sdict(),
+			                             &#39;Shot&#39;: sdict()})
+			if CATEGORY or self.entity_type==&#39;Shot&#39;:
+				rows[project_id][self.entity_type].setdefault(category, sdict())
+				rows[project_id][self.entity_type][category].setdefault(entity, [])
+			else:
+				rows[project_id][self.entity_type].setdefault(entity, [])
+
+			entry = {
+				&#39;project&#39;:     t.project,
+				&#39;project_code&#39;:t.project.code,
+				&#39;project_id&#39;:  t.project.project_id,
+				&#39;entity_type&#39;: self.entity_type,
+				&#39;task&#39;:       &#39;%s-%s&#39; % (project_id, t.code),
+				&#39;weight&#39;:      steps[t.step].weight,
+				&#39;step&#39;:        t.step,
+				&#39;status&#39;:      str(status_int),
+				&#39;status_text&#39;: status,
+				&#39;start_date&#39;:  t.start_date,
+				&#39;due_date&#39;:    t.due_date,
+				&#39;status_text&#39;: status,
+				&#39;duration&#39;:    duration,
+				&#39;usernames&#39;:   username,
+				&#39;entity_type&#39;:   &#39;Asset&#39;,
+			    &#39;task_id&#39;:     t.id
+			}
+			if entity_type==&#39;Asset&#39;:
+				entry.update({
+				    &#39;key&#39;: (project_id, entity_type, category, entity),
+				    &#39;entity&#39;: t.asset,
+				    &#39;entity_code&#39;: t.asset.code,
+				    &#39;asset_type&#39;: t.asset.type.split(&#39; &#39;)[0]
+				})
+			else:
+				entry.update({
+				    &#39;key&#39;: (project_id, entity_type, t.shot.seqname, entity),
+				    &#39;entity&#39;: t.shot,
+				    &#39;entity_code&#39;: t.shot.code,
+				    &#39;category&#39;: t.shot.seqname
+				})
+
+
+			if CATEGORY or self.entity_type==&#39;Shot&#39;:
+				rows[project_id][entity_type][category][entity].append(entry)
+			else:
+				rows[project_id][entity_type][entity].append(entry)
+
+		self.tasks = rows
+
+		#for category, entities in self.iter_categories():
+		for entity_code, tasks in self.iter_entities():
+			if not tasks:
+				continue
+
+			project_id, entity_type, category, entity = tasks[0][&#39;key&#39;]
+			tasks_sorted = sorted(tasks, key=lambda t: (t[&#39;weight&#39;],t[&#39;task&#39;]))
+
+			if CATEGORY or self.entity_type==&#39;Shot&#39;:
+				self.tasks[project_id][entity_type][category][entity_code] = tasks_sorted
+			else:
+				self.tasks[project_id][entity_type][entity_code] = tasks_sorted
+			#category[entity] = tasks_sorted
+				#sort_by_step = dict(((steps[task[&#39;step&#39;].weight], task[&#39;code&#39;]), task) for task in tasks)
+
+				#entities
+		#for t in self.iter_tasks():
+		#	prinxt t[&#39;task&#39;], t[&#39;step&#39;]
+
+	def __getitem__(self, key):
+		return self.tasks[key]
+
+<div class="viewcode-block" id="TaskList.iter_projects"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_projects">[docs]</a>	def iter_projects(self):
+		for project_id, entity_types in self.tasks.items():
+			yield project_id, entity_types
+</div>
+<div class="viewcode-block" id="TaskList.iter_entity_types"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entity_types">[docs]</a>	def iter_entity_types(self):
+		for project_id, entity_types in self.iter_projects():
+			for entity_type, entity_data in entity_types.items():
+				yield entity_type, entity_data
+</div>
+<div class="viewcode-block" id="TaskList.iter_categories"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_categories">[docs]</a>	def iter_categories(self):
+		for entity_type, entity_data in self.iter_entity_types():
+			for category, category_data in entity_data.items():
+				yield category, category_data
+</div>
+<div class="viewcode-block" id="TaskList.iter_sequences"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_sequences">[docs]</a>	def iter_sequences(self):
+		for entity_type, entity_data in self.iter_entity_types():
+			for seqname, shots in entity_data.items():
+				yield seqname, shots
+</div>
+<div class="viewcode-block" id="TaskList.iter_entities"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_entities">[docs]</a>	def iter_entities(self):
+		if self.entity_type==&#39;Shot&#39;:
+			for seqname, shotlist in self.iter_sequences():
+				for shotname, tasks in shotlist.items():
+					yield shotname, tasks
+		else:
+			for entity_type, entity_list in self.iter_entity_types():
+				for entity_code, task_list in entity_list.items():
+					#for entity_code, task in task_data
+					yield entity_code, task_list
+		# IF SHOT: ITER SEQS
+##		for category, category_data in self.iter_categories():
+##			for entity_code, tasks in category_data.items():
+##				yield entity_code, tasks
+</div>
+<div class="viewcode-block" id="TaskList.iter_tasks"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.iter_tasks">[docs]</a>	def iter_tasks(self):
+		for entity, tasks in self.iter_entities():
+			for t in tasks:
+				yield t
+
+</div>
+<div class="viewcode-block" id="TaskList.print_line"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.print_line">[docs]</a>	def print_line(self, *args):
+		title = args[-1]
+		# omni number = &#39;.&#39;.join(map(str, args[:-1]))
+		number = len(args)-1
+		task = []
+		if isinstance(args[-1], dict):
+			t = args[-1]
+			step = t[&#39;step&#39;]
+			row = [t[&#39;task&#39;],           # Name
+			       STEPS[t[&#39;step&#39;]],    # Text1
+			       t[&#39;status_text&#39;],    # Text2
+			       t[&#39;asset_type&#39;],     # Text3
+			       t[&#39;entity_code&#39;],    # Text4
+			       t[&#39;task_id&#39;],        # Text5
+			       t[&#39;duration&#39;],       # Scheduled_Work
+			       t[&#39;start_date&#39;],     # Start_Date
+			       t[&#39;due_date&#39;],       # Finish_Date
+			       t[&#39;status&#39;],         # Percent_Complete
+			       t[&#39;usernames&#39;]       # Resource_Names
+			    ]
+			#t[&#39;status_text&#39;], t[&#39;project_code&#39;], &#39;Asset&#39;, t[&#39;asset_type&#39;], t[&#39;entity_code&#39;])
+			#if CUSTOM_FIELDS:
+			#	row.extend((t[&#39;project_code&#39;], &#39;Asset&#39;, t[&#39;asset_type&#39;], t[&#39;entity_code&#39;], t[&#39;task_id&#39;] ))
+			line = &#39;\t&#39;.join(map(str, row))
+		else:
+			line = &#39;\t&#39;.join([args[-1], &#39;&#39;, &#39;&#39;, &#39;&#39;])
+
+		print &#39;%s\t%s&#39; % (number, line)
+		self.TEXT.append(&#39;%s\t%s&#39; % (number, line))
+</div>
+<div class="viewcode-block" id="TaskList.print_"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.print_">[docs]</a>	def print_(self):
+		level_project = 0
+		#print &#39;\t&#39;.join([&#39;WBS Number&#39;, &#39;Title&#39;, &#39;Assigned&#39;, &#39;Duration&#39;, &#39;%Done&#39;, &#39;Status Text&#39;])
+		#Outline_Number	Name	Scheduled_Work	Start_Date	Finish_Date	Resource_Names
+
+		headers = [&#39;Outline_Level&#39;,
+		           &#39;Name&#39;,
+		           &#39;Text1&#39;,
+		           &#39;Text2&#39;,
+		           &#39;Text3&#39;,
+		           &#39;Text4&#39;,
+		           &#39;Text5&#39;,
+		           &#39;Scheduled_Work&#39;,
+		           &#39;Start_Date&#39;,
+		           &#39;Finish_Date&#39;,
+		           &#39;Percent_Complete&#39;,
+		           &#39;Resource_Names&#39;
+		           #&#39;Status Text&#39;, &#39;Project Name&#39;, &#39;Entity Type&#39;, &#39;Asset Type&#39;, &#39;Asset Name&#39;
+		           ]
+		if CUSTOM_FIELDS:
+			headers.extend([&#39;Status Text&#39;, &#39;Project Name&#39;, &#39;Entity Type&#39;, &#39;Asset Type&#39;, &#39;Asset Name&#39;, &#39;Qshot Id&#39;])
+
+		print &#39;\t&#39;.join(headers)
+		self.TEXT.append(&#39;\t&#39;.join(headers))
+
+		for project_id, projects in self.tasks.items():
+			level_project += 1
+			level_entity_type = 0
+			self.print_line(level_project, project_id)
+
+			for entity_type, entity_data in projects.items():
+				level_entity_type += 1
+				level_category = 0
+				self.print_line(level_project, level_entity_type, entity_type)
+
+				if CATEGORY or self.entity_type==&#39;Shot&#39;:
+					for category, category_data in entity_data.items():
+						level_category += 1
+						level_entity = 0
+						self.print_line(level_project, level_entity_type, level_category, category)
+
+						for entity_name, tasks in category_data.items():
+							level_entity += 1
+							level_task = 0
+							self.print_line(level_project, level_entity_type, level_category, level_entity, entity_name)
+
+							for task in tasks:
+								level_task += 1
+								self.print_line(level_project, level_entity_type, level_category, level_entity, level_task, task)
+				else:
+					level_entity = 0
+					for entity_name, tasks in entity_data.items():
+						level_entity += 1
+						level_task = 0
+						self.print_line(level_project, level_entity_type, level_entity, entity_name)
+
+						for task in tasks:
+							level_task += 1
+							self.print_line(level_project, level_entity_type, level_entity, level_task, task)
+</div>
+<div class="viewcode-block" id="TaskList.save"><a class="viewcode-back" href="../../../../generated/packages/qshot.apps.schedule.html#qshot.apps.schedule.qshot_to_project_csv.TaskList.save">[docs]</a>	def save(self):
+		from qshot import Path
+		import socket, os
+		path = Path(r&#39;S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv&#39;\
+		            % (os.getenv(&#39;USER&#39;, os.getenv(&#39;USERNAME&#39;)),
+		               socket.gethostname().lower()))
+		path = path.append_date(now=True)
+		path.write(&#39;\n&#39;.join(self.TEXT))
+		print path
+		path.parent.startfile()
+		return path
+</div></div>
+if __name__==&#39;__main__&#39;:
+	tasks = TaskList(&#39;Asset&#39;)
+	tasks.print_()
+	tasks.save()
+##	try:
+##		tasks = TaskList(&#39;Asset&#39;)
+##		tasks.print_()
+##		tasks.save()
+##	except Exception as err:
+##		import qshot.lib.error_handling as error
+####		try:
+####			error.ERROR(err, mail=False)
+####		except:
+####			error.ERROR(err, mail=True)
+##
+##		print &#39;\n\n&#39; + (&#39;-&#39;*80) + &#39;\n\n&#39;
+##		#error.ERROR(err, mail=False)
+##		#print &#39;\n\n&#39; + (&#39;-&#39;*80) + &#39;\n\n&#39;
+##
+##
+##		raw_input(&#39;\nAn error has ocurredTake a screenshot of this window and send it to Jo&#39;)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

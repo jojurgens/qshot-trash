@@ -1,0 +1,1061 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.apps.export_movie &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/>
+        <link rel="next" title="qshot.apps.schedule" href="qshot.apps.schedule.html"/>
+        <link rel="prev" title="qshot.api" href="qshot.api.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+    <li>qshot.apps.export_movie</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../../_sources/generated/packages/qshot.apps.export_movie.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="module-qshot.apps.export_movie.__init__">
+<span id="qshot-apps-export-movie"></span><h1>qshot.apps.export_movie<a class="headerlink" href="#module-qshot.apps.export_movie.__init__" title="Permalink to this headline">¶</a></h1>
+<p><strong>Modules:</strong></p>
+<div class="toctree-wrapper compound">
+<ul class="simple">
+</ul>
+</div>
+<hr class="docutils" />
+<div class="section" id="module-qshot.apps.export_movie.export">
+<span id="export"></span><h2>export<a class="headerlink" href="#module-qshot.apps.export_movie.export" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.export.ExportMovies">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.export.</tt><tt class="descname">ExportMovies</tt><big>(</big><em>thread_parent_widget=None</em>, <em>shots=None</em>, <em>individual_files=True</em>, <em>sequence_path=''</em>, <em>sequence_filename=''</em>, <em>rv_outfps=24</em>, <em>rv_quality=0.90000000000000002</em>, <em>rv_outgamma=0.80000000000000004</em>, <em>rv_rthreads=6</em>, <em>rv_max_width=None</em>, <em>rv_max_height=None</em>, <em>OVERLAY=False</em>, <em>parent_gui=None</em>, <em>batch_start_callback=None</em>, <em>batch_done_callback=None</em>, <em>movie_start_callback=None</em>, <em>movie_done_callback=None</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.cancel">
+<tt class="descname">cancel</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.cancel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.cancel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.emit_callback">
+<tt class="descname">emit_callback</tt><big>(</big><em>what</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.emit_callback"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.emit_callback" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.get_commands">
+<tt class="descname">get_commands</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.get_commands"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.get_commands" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.play">
+<tt class="descname">play</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.play"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.play" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.run">
+<tt class="descname">run</tt><big>(</big><em>commands=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.run" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies.submit">
+<tt class="descname">submit</tt><big>(</big><em>commands=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies.submit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies.submit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.export.ExportMovies_Qt">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.export.</tt><tt class="descname">ExportMovies_Qt</tt><big>(</big><em>thread_parent_widget=None</em>, <em>shots=None</em>, <em>individual_files=True</em>, <em>sequence_path=''</em>, <em>sequence_filename=''</em>, <em>rv_outfps=24</em>, <em>rv_quality=0.90000000000000002</em>, <em>rv_outgamma=0.80000000000000004</em>, <em>rv_rthreads=6</em>, <em>rv_max_width=None</em>, <em>rv_max_height=None</em>, <em>OVERLAY=False</em>, <em>parent_gui=None</em>, <em>batch_start_callback=None</em>, <em>batch_done_callback=None</em>, <em>movie_start_callback=None</em>, <em>movie_done_callback=None</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies_Qt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies_Qt" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.apps.export_movie.export.ExportMovies" title="qshot.apps.export_movie.export.ExportMovies"><tt class="xref py py-class docutils literal"><span class="pre">qshot.apps.export_movie.export.ExportMovies</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.export.ExportMovies_Qt.run">
+<tt class="descname">run</tt><big>(</big><em>commands=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#ExportMovies_Qt.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.ExportMovies_Qt.run" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.export.split_framerange">
+<tt class="descclassname">qshot.apps.export_movie.export.</tt><tt class="descname">split_framerange</tt><big>(</big><em>start</em>, <em>end</em>, <em>increment=100</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#split_framerange"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.split_framerange" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.export.submit_multi_job">
+<tt class="descclassname">qshot.apps.export_movie.export.</tt><tt class="descname">submit_multi_job</tt><big>(</big><em>name</em>, <em>source</em>, <em>output</em>, <em>start</em>, <em>end</em>, <em>increment=300</em>, <em>outfps=24</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/export.html#submit_multi_job"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.export.submit_multi_job" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.export_movie.gui">
+<span id="gui"></span><h2>gui<a class="headerlink" href="#module-qshot.apps.export_movie.gui" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.ContextMenu">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">ContextMenu</tt><big>(</big><em>parent</em>, <em>position</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ContextMenu"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ContextMenu" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QMenu</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ContextMenu.makeAction">
+<tt class="descname">makeAction</tt><big>(</big><em>label</em>, <em>callback=None</em>, <em>enabled=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ContextMenu.makeAction"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ContextMenu.makeAction" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ContextMenu.setupMenu">
+<tt class="descname">setupMenu</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ContextMenu.setupMenu"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ContextMenu.setupMenu" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.DisplayData">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">DisplayData</tt><big>(</big><em>data</em>, <em>columns</em>, <em>idField=''</em>, <em>requestRefreshCallback=None</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#DisplayData"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.DisplayData" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qgrid.data.DisplayData</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.DisplayData.setRowData">
+<tt class="descname">setRowData</tt><big>(</big><em>i</em>, <em>rowdata</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#DisplayData.setRowData"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.DisplayData.setRowData" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">ExportMovieWindow</tt><big>(</big><em>parent=None</em>, <em>projectname='PROJECT'</em>, <em>shots=None</em>, <em>imseqs=None</em>, <em>dark=True</em>, <em>standalone=True</em>, <em>project_root=''</em>, <em>config_global=None</em>, <em>junior=False</em>, <em>allow_drop=True</em>, <em>hide_widgets=None</em>, <em>output=''</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.window.MainWindow</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.RUN">
+<tt class="descname">RUN</tt><big>(</big><em>selected_only</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.RUN"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.RUN" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.clear">
+<tt class="descname">clear</tt><big>(</big><em>clear_dropped=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.closeEvent">
+<tt class="descname">closeEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.closeEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.closeEvent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.data">
+<tt class="descname">data</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.defaults">
+<tt class="descname">defaults</tt><em class="property"> = (('single_file', False, &lt;type 'bool'&gt;), ('individual_files', True, &lt;type 'bool'&gt;), ('submit_qube', False, &lt;type 'bool'&gt;), ('rv_outfps', 24, &lt;type 'int'&gt;), ('rv_outgamma', 0.80000000000000004, &lt;type 'float'&gt;), ('rv_max_size', 1, &lt;type 'int'&gt;), ('rv_quality', 1.0, &lt;type 'float'&gt;), ('rv_rthreads', 6, &lt;type 'int'&gt;), ('output_default', True, &lt;type 'bool'&gt;), ('output_custom', False, &lt;type 'bool'&gt;), ('output_same', False, &lt;type 'bool'&gt;), ('output_parent', False, &lt;type 'bool'&gt;), ('output_common', False, &lt;type 'bool'&gt;), ('output_dailies', False, &lt;type 'bool'&gt;), ('scan_all', False, &lt;type 'bool'&gt;), ('use_proxy', True, &lt;type 'bool'&gt;), ('scan_fullres', False, &lt;type 'bool'&gt;), ('scan_proxy', False, &lt;type 'bool'&gt;))</em><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.defaults" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.getData_updateView_WTF">
+<tt class="descname">getData_updateView_WTF</tt><big>(</big><em>*x</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.getData_updateView_WTF"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.getData_updateView_WTF" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.getValue">
+<tt class="descname">getValue</tt><big>(</big><em>widget</em>, <em>what=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.getValue"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.getValue" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.getWidget">
+<tt class="descname">getWidget</tt><big>(</big><em>k</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.getWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.getWidget" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_args">
+<tt class="descname">get_args</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_args"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_args" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_image_info">
+<tt class="descname">get_image_info</tt><big>(</big><em>img</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_image_info"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_image_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_movie_info">
+<tt class="descname">get_movie_info</tt><big>(</big><em>movie</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_movie_info"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_movie_info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_qsetting">
+<tt class="descname">get_qsetting</tt><big>(</big><em>what</em>, <em>default=None</em>, <em>datatype=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_qsetting"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_qsetting" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_settings">
+<tt class="descname">get_settings</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_settings"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_settings" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns dict of all current settings as set in gui - <em>not</em> what&#8217;s
+stored in QSettings</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.get_shots">
+<tt class="descname">get_shots</tt><big>(</big><em>selected_only=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.get_shots"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.get_shots" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return list of selected shots or all shots</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.initHotkeys">
+<tt class="descname">initHotkeys</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.initHotkeys"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.initHotkeys" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.initSlots_after">
+<tt class="descname">initSlots_after</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.initSlots_after"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.initSlots_after" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.keyPressEvent">
+<tt class="descname">keyPressEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.keyPressEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.keyPressEvent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.model">
+<tt class="descname">model</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.model"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.model" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.onReceivedDrop">
+<tt class="descname">onReceivedDrop</tt><big>(</big><em>view</em>, <em>underCursor</em>, <em>files</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.onReceivedDrop"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.onReceivedDrop" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.on_batch_done">
+<tt class="descname">on_batch_done</tt><big>(</big><em>message</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.on_batch_done"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.on_batch_done" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.on_doubleclicked">
+<tt class="descname">on_doubleclicked</tt><big>(</big><em>viewType</em>, <em>index</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.on_doubleclicked"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.on_doubleclicked" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.on_found_imseq">
+<tt class="descname">on_found_imseq</tt><big>(</big><em>imseq</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.on_found_imseq"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.on_found_imseq" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.on_movie_done">
+<tt class="descname">on_movie_done</tt><big>(</big><em>args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.on_movie_done"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.on_movie_done" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.on_selectionChanged">
+<tt class="descname">on_selectionChanged</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.on_selectionChanged"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.on_selectionChanged" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.play">
+<tt class="descname">play</tt><big>(</big><em>selected_only=False</em>, <em>rvpush_operation=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.play"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.play" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.rescan">
+<tt class="descname">rescan</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.rescan"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.rescan" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.restore_rvio_settings">
+<tt class="descname">restore_rvio_settings</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.restore_rvio_settings"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.restore_rvio_settings" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.scan">
+<tt class="descname">scan</tt><big>(</big><em>files</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.scan"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.scan" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.setValue">
+<tt class="descname">setValue</tt><big>(</big><em>widget</em>, <em>value</em>, <em>what=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.setValue"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.setValue" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.setWindowTitle">
+<tt class="descname">setWindowTitle</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.setWindowTitle"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.setWindowTitle" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.set_defaults">
+<tt class="descname">set_defaults</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.set_defaults"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.set_defaults" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.settings_restore">
+<tt class="descname">settings_restore</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.settings_restore"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.settings_restore" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.settings_save">
+<tt class="descname">settings_save</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.settings_save"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.settings_save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.setupUi">
+<tt class="descname">setupUi</tt><big>(</big><em>x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.setupUi"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.setupUi" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.setupUi_after">
+<tt class="descname">setupUi_after</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.setupUi_after"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.setupUi_after" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.show">
+<tt class="descname">show</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.show"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.show" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.showError">
+<tt class="descname">showError</tt><big>(</big><em>message</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.showError"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.showError" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.show_overlay_dialog">
+<tt class="descname">show_overlay_dialog</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.show_overlay_dialog"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.show_overlay_dialog" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.startfile">
+<tt class="descname">startfile</tt><big>(</big><em>what</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.startfile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.startfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.view">
+<tt class="descname">view</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.view"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.view" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.views">
+<tt class="descname">views</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ExportMovieWindow.views"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.views" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ExportMovieWindow.windowIcon">
+<tt class="descname">windowIcon</tt><em class="property"> = Icon(u'c:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/monkey128.png')</em><a class="headerlink" href="#qshot.apps.export_movie.gui.ExportMovieWindow.windowIcon" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.Model">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">Model</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#Model"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.Model" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qgrid.model.TreeModel</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.Model.setData">
+<tt class="descname">setData</tt><big>(</big><em>index</em>, <em>newValue</em>, <em>role</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#Model.setData"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.Model.setData" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.Model.setupModelData_addRow">
+<tt class="descname">setupModelData_addRow</tt><big>(</big><em>rowData</em>, <em>parent</em>, <em>columnNames</em>, <em>isGroupingRow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#Model.setupModelData_addRow"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.Model.setupModelData_addRow" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.ToolBar">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">ToolBar</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ToolBar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.gui.html#qshot.gui.toolbar3.ToolBar" title="qshot.gui.toolbar3.ToolBar"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.toolbar3.ToolBar</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.ToolBar.add_items">
+<tt class="descname">add_items</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#ToolBar.add_items"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.add_items" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ToolBar.tb_open_movie">
+<tt class="descname">tb_open_movie</tt><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.tb_open_movie" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ToolBar.tb_open_outputdir">
+<tt class="descname">tb_open_outputdir</tt><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.tb_open_outputdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ToolBar.tb_open_sourcedir">
+<tt class="descname">tb_open_sourcedir</tt><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.tb_open_sourcedir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ToolBar.tb_play_pressed">
+<tt class="descname">tb_play_pressed</tt><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.tb_play_pressed" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.gui.ToolBar.tb_play_selected_pressed">
+<tt class="descname">tb_play_selected_pressed</tt><a class="headerlink" href="#qshot.apps.export_movie.gui.ToolBar.tb_play_selected_pressed" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.gui.View">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">View</tt><big>(</big><em>parent=None</em>, <em>controller=None</em>, <em>classes=None</em>, <em>model=None</em>, <em>app=None</em>, <em>groupBy=None</em>, <em>sortBy=None</em>, <em>sortingEnabled=True</em>, <em>alternatingRowColors=False</em>, <em>allColumnsShowFocus=True</em>, <em>expandsOnDoubleClick=True</em>, <em>uniformRowHeights=True</em>, <em>gridConfig=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#View"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.View" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qgrid.view.TreeView</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.gui.View.contextMenu">
+<tt class="descname">contextMenu</tt><big>(</big><em>position</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#View.contextMenu"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.View.contextMenu" title="Permalink to this definition">¶</a></dt>
+<dd><p>Builds the right click menu for the view.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.gui.main">
+<tt class="descclassname">qshot.apps.export_movie.gui.</tt><tt class="descname">main</tt><big>(</big><em>splashscreen=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/gui.html#main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.gui.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.export_movie.imseq">
+<span id="imseq"></span><h2>imseq<a class="headerlink" href="#module-qshot.apps.export_movie.imseq" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.imseq.</tt><tt class="descname">GetImSeqs</tt><big>(</big><em>folders, imseq_class=&lt;class 'qshot.apps.export_movie.imseq.ImSeq'&gt;, filetypes=['jpg', 'jpeg', 'exr', 'png', 'tif', 'tiff', 'tga', 'dpx', 'iff'], use_proxy=False, find_proxy=True, minimum_length=24, movies=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">UserList.UserList</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs.extract_seqs_from_list">
+<tt class="descname">extract_seqs_from_list</tt><big>(</big><em>files</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs.extract_seqs_from_list"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs.extract_seqs_from_list" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs.get">
+<tt class="descname">get</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs.scan">
+<tt class="descname">scan</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs.scan"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs.scan" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs.scan_folder">
+<tt class="descname">scan_folder</tt><big>(</big><em>rootfolder</em>, <em>files</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs.scan_folder"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs.scan_folder" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.GetImSeqs.walkdirs">
+<tt class="descname">walkdirs</tt><big>(</big><em>folders</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#GetImSeqs.walkdirs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.GetImSeqs.walkdirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.imseq.ImSeq">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.imseq.</tt><tt class="descname">ImSeq</tt><big>(</big><em>files</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#ImSeq"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.ImSeq" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.imseq.ImSeq.copy">
+<tt class="descname">copy</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#ImSeq.copy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.ImSeq.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.imseq.ImSeq.files">
+<tt class="descname">files</tt><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#ImSeq.files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.ImSeq.files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.imseq.get_thumbnail">
+<tt class="descclassname">qshot.apps.export_movie.imseq.</tt><tt class="descname">get_thumbnail</tt><big>(</big><em>files</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/imseq.html#get_thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.imseq.get_thumbnail" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.export_movie.outputlog_window">
+<span id="outputlog-window"></span><h2>outputlog_window<a class="headerlink" href="#module-qshot.apps.export_movie.outputlog_window" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.outputlog_window.</tt><tt class="descname">DemoThread</tt><big>(</big><em>parent</em>, <em>commands</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#DemoThread"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QThread</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.cancel">
+<tt class="descname">cancel</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#DemoThread.cancel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.cancel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.done">
+<tt class="descname">done</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.done" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.doshit">
+<tt class="descname">doshit</tt><big>(</big><em>i</em>, <em>cmd</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#DemoThread.doshit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.doshit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.errorMessage">
+<tt class="descname">errorMessage</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.errorMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.handle_errors">
+<tt class="descname">handle_errors</tt><big>(</big><em>stdout</em>, <em>i</em>, <em>movie</em>, <em>cmd</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#DemoThread.handle_errors"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.handle_errors" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.jobCancelled">
+<tt class="descname">jobCancelled</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.jobCancelled" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.jobDone">
+<tt class="descname">jobDone</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.jobDone" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.jobFailed">
+<tt class="descname">jobFailed</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.jobFailed" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.jobStart">
+<tt class="descname">jobStart</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.jobStart" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.licenseError">
+<tt class="descname">licenseError</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.licenseError" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.progressMessage">
+<tt class="descname">progressMessage</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.progressMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.progressUpdate">
+<tt class="descname">progressUpdate</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.progressUpdate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.progressbar_title">
+<tt class="descname">progressbar_title</tt><em class="property"> = 'Doing stuff'</em><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.progressbar_title" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.run">
+<tt class="descname">run</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#DemoThread.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.run" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.DemoThread.stdoutUpdate">
+<tt class="descname">stdoutUpdate</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.DemoThread.stdoutUpdate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.outputlog_window.</tt><tt class="descname">LogWindow</tt><big>(</big><em>parent</em>, <em>num_shots=1</em>, <em>app_id=None</em>, <em>showProgressBar=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.window.MainWindow</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.addText">
+<tt class="descname">addText</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.addText"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.addText" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.cancel">
+<tt class="descname">cancel</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.cancel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.cancelCommand">
+<tt class="descname">cancelCommand</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.cancelCommand"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.cancelCommand" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.closeEvent">
+<tt class="descname">closeEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.closeEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.closeEvent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.initSlots_after">
+<tt class="descname">initSlots_after</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.initSlots_after"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.initSlots_after" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.kill">
+<tt class="descname">kill</tt><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.kill" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.onError">
+<tt class="descname">onError</tt><big>(</big><em>message</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.onError"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.onError" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.setMessage">
+<tt class="descname">setMessage</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.setMessage"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.setMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.setProgress">
+<tt class="descname">setProgress</tt><big>(</big><em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.setProgress"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.setProgress" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.setText">
+<tt class="descname">setText</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.setText"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.setText" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.setupUi">
+<tt class="descname">setupUi</tt><big>(</big><em>MainWindow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.setupUi"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.setupUi" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.outputlog_window.LogWindow.whenDone">
+<tt class="descname">whenDone</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#LogWindow.whenDone"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.LogWindow.whenDone" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.outputlog_window.demo">
+<tt class="descclassname">qshot.apps.export_movie.outputlog_window.</tt><tt class="descname">demo</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/outputlog_window.html#demo"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.outputlog_window.demo" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.export_movie.output_paths">
+<span id="output-paths"></span><h2>output_paths<a class="headerlink" href="#module-qshot.apps.export_movie.output_paths" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.output_paths.</tt><tt class="descname">OutputPaths</tt><big>(</big><em>shots=None</em>, <em>shots_selected=None</em>, <em>projectname=''</em>, <em>single_file=None</em>, <em>individual_files=None</em>, <em>output_default=None</em>, <em>output_custom=None</em>, <em>output_same=None</em>, <em>output_parent=None</em>, <em>output_common=None</em>, <em>output_dailies=None</em>, <em>prefix=None</em>, <em>export_movie=None</em>, <em>export_audio=None</em>, <em>audio_gaps=None</em>, <em>head=None</em>, <em>tail=None</em>, <em>subdir=None</em>, <em>output_custom_path='Custom output path not set'</em>, <em>run_local=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.get_sequence_from_filename">
+<tt class="descname">get_sequence_from_filename</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.get_sequence_from_filename"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.get_sequence_from_filename" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.get_server_path">
+<tt class="descname">get_server_path</tt><big>(</big><em>pth</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.get_server_path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.get_server_path" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.get_step_from_filename">
+<tt class="descname">get_step_from_filename</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.get_step_from_filename"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.get_step_from_filename" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.set_audio_paths">
+<tt class="descname">set_audio_paths</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.set_audio_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.set_audio_paths" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.set_display_data">
+<tt class="descname">set_display_data</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.set_display_data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.set_display_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.set_imseq_name">
+<tt class="descname">set_imseq_name</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.set_imseq_name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.set_imseq_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.set_shot_paths">
+<tt class="descname">set_shot_paths</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#OutputPaths.set_shot_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.set_shot_paths" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.output_paths.OutputPaths.subdir">
+<tt class="descname">subdir</tt><em class="property"> = None</em><a class="headerlink" href="#qshot.apps.export_movie.output_paths.OutputPaths.subdir" title="Permalink to this definition">¶</a></dt>
+<dd><p># this makes no sense, man
+if self.single_file or len(self.shots)==1:</p>
+<blockquote>
+<div><p># todo: this should be in gui
+if self.output_same or self.output_parent:</p>
+<blockquote>
+<div>self.output_same = False
+self.output_parent = False
+self.output_common = True</div></blockquote>
+</div></blockquote>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.apps.export_movie.output_paths.output_name">
+<tt class="descclassname">qshot.apps.export_movie.output_paths.</tt><tt class="descname">output_name</tt><big>(</big><em>prefix</em>, <em>name</em>, <em>ext=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/output_paths.html#output_name"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.output_paths.output_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.apps.export_movie.rvio_qthread">
+<span id="rvio-qthread"></span><h2>rvio_qthread<a class="headerlink" href="#module-qshot.apps.export_movie.rvio_qthread" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread">
+<em class="property">class </em><tt class="descclassname">qshot.apps.export_movie.rvio_qthread.</tt><tt class="descname">RvioThread</tt><big>(</big><em>parent</em>, <em>commands</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QThread</span></tt></p>
+<dl class="method">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.cancel">
+<tt class="descname">cancel</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread.cancel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.cancel" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.done">
+<tt class="descname">done</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.done" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.doshit">
+<tt class="descname">doshit</tt><big>(</big><em>i</em>, <em>cmd</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread.doshit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.doshit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.errorMessage">
+<tt class="descname">errorMessage</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.errorMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.handle_errors">
+<tt class="descname">handle_errors</tt><big>(</big><em>stdout</em>, <em>i</em>, <em>movie</em>, <em>cmd</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread.handle_errors"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.handle_errors" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.jobCancelled">
+<tt class="descname">jobCancelled</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.jobCancelled" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.jobDone">
+<tt class="descname">jobDone</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.jobDone" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.jobFailed">
+<tt class="descname">jobFailed</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.jobFailed" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.jobStart">
+<tt class="descname">jobStart</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.jobStart" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.licenseError">
+<tt class="descname">licenseError</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.licenseError" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.license_error_wait">
+<tt class="descname">license_error_wait</tt><big>(</big><em>i</em>, <em>bat</em><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread.license_error_wait"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.license_error_wait" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.progressMessage">
+<tt class="descname">progressMessage</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.progressMessage" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.progressUpdate">
+<tt class="descname">progressUpdate</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.progressUpdate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.progressbar_title">
+<tt class="descname">progressbar_title</tt><em class="property"> = 'Doing stuff'</em><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.progressbar_title" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.run">
+<tt class="descname">run</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/apps/export_movie/rvio_qthread.html#RvioThread.run"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.run" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.apps.export_movie.rvio_qthread.RvioThread.stdoutUpdate">
+<tt class="descname">stdoutUpdate</tt><a class="headerlink" href="#qshot.apps.export_movie.rvio_qthread.RvioThread.stdoutUpdate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+</div>
+
+
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.apps.schedule.html" class="btn btn-neutral float-right" title="qshot.apps.schedule">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.api.html" class="btn btn-neutral" title="qshot.api"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

@@ -1,0 +1,1094 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.lib.dicts &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.lib.dicts</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.lib.dicts</h1><div class="highlight"><pre>
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
+&#39;&#39;&#39;
+Custom dict class where everything is always returned alphabetized case insensitively by key.
+
+This is about three times slower than calling standard dicts, so avoid for
+*really* intensive stuff. When creating 100 000 instances, we get the following results:
+
+* ``sdict()``    :  0.687 seconds
+* ``UserDict()``:  1.235 seconds
+* ``dict()``    :  0.187 seconds
+* ``{}``        :  0.172 seconds
+
+
+A few different ways of creating a ``sdict``: ::
+
+  &gt;&gt;&gt; sdict(b=1, c=2, a=3)
+  {&#39;a&#39;: 3, &#39;c&#39;: 2, &#39;b&#39;: 1}
+
+  &gt;&gt;&gt; sdict({&#39;b&#39;: 3, &#39;c&#39;: 2, &#39;a&#39;: 1})
+  {&#39;a&#39;: 3, &#39;c&#39;: 1, &#39;b&#39;: 2}
+
+  sdict(b=1, **{&#39;c&#39;: 2, &#39;a&#39;: 3})
+
+The usual dict methods all return dict content alphabetized by key: ::
+
+  &gt;&gt;&gt; dct = sdict(b=1, c=2, a=3)
+
+  &gt;&gt;&gt; dct.values()
+  [3, 1, 2]
+  &gt;&gt;&gt; dct.items()
+  [(&#39;a&#39;, 3), (&#39;b&#39;, 1), (&#39;c&#39;, 2)]
+  &gt;&gt;&gt; dct.keys()
+  [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;]
+
+``iteritems``, ``iterkeys``, ``itervalues``, etc all yield values ordered alphabetically by key: ::
+
+  &gt;&gt;&gt; for k, v in dct.iteritems():
+  ...    print k, v
+  ...
+  a 3
+  b 1
+  c 2
+&#39;&#39;&#39;
+import time
+&#39;&#39;&#39;
+	def __init__(self, *args, **kwargs):
+		#self.__class__.__length__ = 0
+		case_error = (&quot; - sdict is case insensitive, so can&#39;t have keys &quot;+\
+		              &quot;with identical characters and different case&quot;)
+		if args:
+			for k, v in args.keys():
+				if isinstance(k, basestring) and k!=k.lower() and k.lower() in args:
+					raise KeyError(key + case_error)
+			self.__dict__ = args[0]
+		else:
+			for k in kwargs.keys():
+				if isinstance(k, basestring) and k!=k.lower() and k.lower() in args:
+					raise KeyError(key + case_error)
+			self.__dict__ = kwargs
+&#39;&#39;&#39;
+##
+##class DictMixinX:
+##	# Mixin defining all dictionary methods for classes that already have
+##	# a minimum dictionary interface including getitem, setitem, delitem,
+##	# and keys. Without knowledge of the subclass constructor, the mixin
+##	# does not define __init__() or copy().  In addition to the four base
+##	# methods, progressively more efficiency comes with defining
+##	# __contains__(), __iter__(), and iteritems().
+##
+##	# second level definitions support higher levels
+##	def __iter__(self):
+##		for k in self.keys():
+##			yield k
+##	def has_key(self, key):
+##		try:
+##			value = self[key]
+##		except KeyError:
+##			return False
+##		return True
+##	def __contains__(self, key):
+##		return self.has_key(key)
+##
+##	# third level takes advantage of second level definitions
+##	def iteritems(self):
+##		for k in self:
+##			yield (k, self[k])
+##	def iterkeys(self):
+##		return self.__iter__()
+##
+##	# fourth level uses definitions from lower levels
+##	def itervalues(self):
+##		for _, v in self.iteritems():
+##			yield v
+##	def values(self):
+##		return [v for _, v in self.iteritems()]
+##	def items(self):
+##		return list(self.iteritems())
+##	def clear(self):
+##		for key in self.keys():
+##			del self[key]
+##	def setdefault(self, key, default=None):
+##		try:
+##			return self[key]
+##		except KeyError:
+##			self[key] = default
+##		return default
+##	def pop(self, key, *args):
+##		if len(args) &gt; 1:
+##			raise TypeError, &quot;pop expected at most 2 arguments, got &quot;\
+##				  + repr(1 + len(args))
+##		try:
+##			value = self[key]
+##		except KeyError:
+##			if args:
+##				return args[0]
+##			raise
+##		del self[key]
+##		return value
+##	def popitem(self):
+##		try:
+##			k, v = self.iteritems().next()
+##		except StopIteration:
+##			raise KeyError, &#39;container is empty&#39;
+##		del self[k]
+##		return (k, v)
+##	def update(self, other=None, **kwargs):
+##		# Make progressively weaker assumptions about &quot;other&quot;
+##		if other is None:
+##			pass
+##		elif hasattr(other, &#39;iteritems&#39;):  # iteritems saves memory and lookups
+##			for k, v in other.iteritems():
+##				self[k] = v
+##		elif hasattr(other, &#39;keys&#39;):
+##			for k in other.keys():
+##				self[k] = other[k]
+##		else:
+##			for k, v in other:
+##				self[k] = v
+##		if kwargs:
+##			self.update(kwargs)
+##	def get(self, key, default=None):
+##		try:
+##			return self[key]
+##		except KeyError:
+##			return default
+##	def __repr__(self):
+##		return repr(dict(self.iteritems()))
+##	def __cmp__(self, other):
+##		if other is None:
+##			return 1
+##		if isinstance(other, DictMixin):
+##			other = dict(other.iteritems())
+##		return cmp(dict(self.iteritems()), other)
+##	def __len__(self):
+##		return len(self.keys())
+
+<div class="viewcode-block" id="DictMixin_python_orig"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig">[docs]</a>class DictMixin_python_orig(object):
+	# Mixin defining all dictionary methods for classes that already have
+	# a minimum dictionary interface including getitem, setitem, delitem,
+	# and keys. Without knowledge of the subclass constructor, the mixin
+	# does not define __init__() or copy().  In addition to the four base
+	# methods, progressively more efficiency comes with defining
+	# __contains__(), __iter__(), and iteritems().
+
+	# second level definitions support higher levels
+	def __iter__(self):
+		for k in self.keys():
+			yield k
+##	def has_key(self, key):
+##		try:
+##			value = self[key]
+##		except KeyError:
+##			return False
+##		return True
+##	def __contains__(self, key):
+##		return self.has_key(key)
+
+	# third level takes advantage of second level definitions
+<div class="viewcode-block" id="DictMixin_python_orig.iteritems"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.iteritems">[docs]</a>	def iteritems(self):
+		for k in self:
+			yield (k, self[k])
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.iterkeys"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.iterkeys">[docs]</a>	def iterkeys(self):
+		return self.__iter__()
+
+	# fourth level uses definitions from lower levels</div>
+<div class="viewcode-block" id="DictMixin_python_orig.itervalues"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.itervalues">[docs]</a>	def itervalues(self):
+		for _, v in self.iteritems():
+			yield v
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.values"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.values">[docs]</a>	def values(self):
+		return [v for _, v in self.iteritems()]
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.items"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.items">[docs]</a>	def items(self):
+		return list(self.iteritems())
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.clear"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.clear">[docs]</a>	def clear(self):
+		for key in self.keys():
+			del self[key]
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.setdefault"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.setdefault">[docs]</a>	def setdefault(self, key, default=None):
+		try:
+			return self[key]
+		except KeyError:
+			self[key] = default
+		return default
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.pop"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.pop">[docs]</a>	def pop(self, key, *args):
+		if len(args) &gt; 1:
+			raise TypeError, &quot;pop expected at most 2 arguments, got &quot;\
+				  + repr(1 + len(args))
+		try:
+			value = self[key]
+		except KeyError:
+			if args:
+				return args[0]
+			raise
+		del self[key]
+		return value
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.popitem"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.popitem">[docs]</a>	def popitem(self):
+		try:
+			k, v = self.iteritems().next()
+		except StopIteration:
+			raise KeyError, &#39;container is empty&#39;
+		del self[k]
+		return (k, v)
+</div>
+<div class="viewcode-block" id="DictMixin_python_orig.update"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin_python_orig.update">[docs]</a>	def update(self, other=None, **kwargs):
+		# Make progressively weaker assumptions about &quot;other&quot;
+		if other is None:
+			pass
+		elif hasattr(other, &#39;iteritems&#39;):  # iteritems saves memory and lookups
+			for k, v in other.iteritems():
+				self[k] = v
+		elif hasattr(other, &#39;keys&#39;):
+			for k in other.keys():
+				self[k] = other[k]
+		else:
+			for k, v in other:
+				self[k] = v
+		if kwargs:
+			self.update(kwargs)
+
+##	def get(self, key, default=None):
+##		try:
+##			return self[key]
+##		except KeyError:
+##			return default
+</div>
+	def __repr__(self):
+		return repr(dict(self.iteritems()))
+
+# The whole default UserDict.DictMixin class is quite old fashinoed and does
+# a lot of stuff in very un-pythonic ways. This method in particular is
+# ridiculously slow:
+##	def __cmp__(self, other):
+##		if other is None:
+##			return 1
+##		if isinstance(other, DictMixin):
+##			other = dict(other.iteritems())
+##		return cmp(dict(self.iteritems()), other)
+
+	def __len__(self):
+		return len(self.keys())
+
+</div>
+<div class="viewcode-block" id="DictMixin"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin">[docs]</a>class DictMixin(DictMixin_python_orig):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
+	def __delitem__(self, key):
+		del self.__dict__[key]
+
+	def __contains__(self, key):
+		return key in self.__dict__
+
+	def __nonzero__(self): #???
+		if len(self.keys()):
+			return True
+		return False
+
+	def __deepcopy__(self, memo):
+		from copy import deepcopy
+		return self.__class__(deepcopy(self.__dict__))
+
+	def __getstate__(self):
+		return self.__dict__
+
+	def __setstate__(self, memo):
+		self.__dict__.update(memo)
+
+	def __repr__(self):
+		# Ugly old hack to print unicode correctly
+		def uni(item):
+			for key in self.keys():
+				val = item[key]
+				if isinstance(val, str):
+					val = &quot;&#39;&quot;+val+&quot;&#39;&quot;
+				if isinstance(val, unicode):
+					val = unicode(&quot;u&#39;%s&#39;&quot; % val)
+
+				yield &#39;&quot;%s&quot;: %s&#39; % (key, val)
+
+		#return lambda d,j=&#39;=&#39;,s=&#39;; &#39;: s.join([j.join((str(k),str(v))) for k,v in self.iteritems()])
+		#if any([isinstance(v, unicode) for v in self.values()]):
+		#	return u&#39;{&#39;+u&#39;,&#39;.join(uni(self.__dict__))+u&#39;}&#39;
+		#else:
+		return &#39;{&#39;+&#39;,&#39;.join(uni(self.__dict__))+&#39;}&#39;
+
+	def __cmp__(self, other): # UserDict.DictMixin very slow
+		##		if isinstance(other, dict):
+		##			return cmp(self.__dict__, other) # what?
+		##		elif isinstance(other, self.__class__):
+		##			return cmp(self.__dict__, other.__dict__)
+		##		else:
+		return cmp(self.__dict__, other)
+
+<div class="viewcode-block" id="DictMixin.has_key"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin.has_key">[docs]</a>	def has_key(self, key):
+		return key in self.__dict__
+</div>
+<div class="viewcode-block" id="DictMixin.keys"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin.keys">[docs]</a>	def keys(self):
+		return self.__dict__.keys()
+</div>
+<div class="viewcode-block" id="DictMixin.copy"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin.copy">[docs]</a>	def copy(self):
+		return self.__class__(**self.__dict__.copy())
+</div>
+<div class="viewcode-block" id="DictMixin.deepcopy"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin.deepcopy">[docs]</a>	def deepcopy(self):
+		&#39;&#39;&#39;Performs a deep copy of current ``sdict`` object.&#39;&#39;&#39;
+		from copy import deepcopy
+		return deepcopy(self)
+</div>
+<div class="viewcode-block" id="DictMixin.get"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.DictMixin.get">[docs]</a>	def get(self, key, default = -6666666):
+		if default != -6666666:
+			return self.__dict__.get(key, default)
+		return self.__dict__.get(key)
+
+
+</div></div>
+<div class="viewcode-block" id="sdict"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.sdict">[docs]</a>class sdict(DictMixin):
+	&#39;&#39;&#39;Custom dict class where everything is always returned alphabetized by key.&#39;&#39;&#39;
+	&quot;&quot;&quot;
+	&gt;&gt;&gt; e = sdict(a=1,b=2,c={&#39;a&#39;:1,&#39;f&#39;:2})
+	&gt;&gt;&gt; uu = sdict(e)
+	&gt;&gt;&gt; uu
+	{&#39;a&#39;: 1, &#39;c&#39;: {&#39;a&#39;: 1, &#39;f&#39;: 2}, &#39;b&#39;: 2}
+	&gt;&gt;&gt; uu.c[&#39;a&#39;] = 666
+	&gt;&gt;&gt; a
+	Traceback (most recent call last):
+	  File &quot;&lt;string&gt;&quot;, line 1, in &lt;fragment&gt;
+	NameError: name &#39;a&#39; is not defined
+	&gt;&gt;&gt; e
+	{&#39;a&#39;: 1, &#39;c&#39;: {&#39;a&#39;: 666, &#39;f&#39;: 2}, &#39;b&#39;: 2}
+	&gt;&gt;&gt; pung = {&#39;a&#39;: 1, &#39;c&#39;: {&#39;a&#39;: 1, &#39;f&#39;: 2}, &#39;b&#39;: 2}
+	&gt;&gt;&gt; pang = pung[&#39;c&#39;[&#39;a&#39;]
+	...
+	&gt;&gt;&gt; pang = pung[&#39;c&#39;][&#39;a&#39;]
+	&gt;&gt;&gt; pang
+	1
+	&gt;&gt;&gt; pang = pung[&#39;c&#39;]
+	&gt;&gt;&gt; pang[&#39;a&#39;]
+	1
+	&gt;&gt;&gt; pang[&#39;a&#39;]=33212
+	&gt;&gt;&gt; pung
+	{&#39;a&#39;: 1, &#39;c&#39;: {&#39;a&#39;: 33212, &#39;f&#39;: 2}, &#39;b&#39;: 2}
+	&quot;&quot;&quot;
+	# TODO:
+	# bunch of bugs when acting on self.__dict__, because of _keys entry
+	__name__ = &#39;sdict&#39;
+	def __init__(self, *args, **kwargs):
+		#self.__class__.__length__ = 0
+		if len(args)==1:
+			if isinstance(args[0], self.__class__):
+				self.__dict__ = args[0].__dict__.copy()
+			elif isinstance(args[0], dict):
+				self.__dict__ = args[0].copy()
+			elif isinstance(args[0], list) and all([len(x)==2 for x in args[0]]):
+				self.__dict__ = dict([x for x in args[0]])
+		elif args:
+			self.__dict__ = args[0]
+		else:
+			self.__dict__ = kwargs
+
+
+	def __getattr__(self, key):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		elif isinstance(key, basestring) and key.lower() in self.__dict__: # lowercase key
+			return self.__dict__[key.lower()+key[1:]]
+		elif key[0].lower()+key[1:] in self.__dict__: #lowerCase key (first character)
+			return self.__dict__[key[0].lower()+key[1:]]
+		elif key[0].upper()+key[1:] in self.__dict__: #UpperCase key (first character)
+			return self.__dict__[key[0].upper()+key[1:]]
+		#if hasattr(self.__class__, &quot;__missing__&quot;):
+		#	return self.__class__.__missing__(self, key)
+
+		if key==&#39;__objclass__&#39;:
+			# pydoc won&#39;t work without this
+			return self.__class__
+
+		raise AttributeError(key)
+##	__getitem__ = __getattr__
+##
+##
+##	def __setitem__(self, key, value):
+##		self.__dict__[key] = value
+##
+##	def __delitem__(self, key):
+##		del self.__dict__[key]
+##		#self.__class__.__length__ -= 1
+##
+##	def __len__(self):
+##		return len(self.__dict__)
+
+	def __deepcopy__(self, memo):
+		from copy import deepcopy
+		new = self.__class__()
+		for k, v in self.items():
+			new[deepcopy(k)] = deepcopy(v)
+		return new
+
+	def __getstate__(self):
+		return self.__dict__
+
+	def __setstate__(self, memo):
+		self.__dict__.update(memo)
+
+	def __repr__(self):
+		&#39;&#39;&#39;Ugly old hack to print unicode correctly&#39;&#39;&#39;
+
+		def uni(item):
+			for key in self.keys():
+				val = item[key]
+				if isinstance(val, str):
+					val = &quot;&#39;&quot;+val+&quot;&#39;&quot;
+				if isinstance(val, unicode):
+					val = unicode(&quot;u&#39;%s&#39;&quot; % val)
+
+				yield &#39;&quot;%s&quot;: %s&#39; % (key, val)
+
+		#return lambda d,j=&#39;=&#39;,s=&#39;; &#39;: s.join([j.join((str(k),str(v))) for k,v in self.iteritems()])
+		#if any([isinstance(v, unicode) for v in self.values()]):
+		#	return u&#39;{&#39;+u&#39;,&#39;.join(uni(self.__dict__))+u&#39;}&#39;
+		#else:
+		return &#39;{&#39;+&#39;,&#39;.join(uni(self.__dict__))+&#39;}&#39;
+
+	#---------------------------------------------------------------------------
+
+
+<div class="viewcode-block" id="sdict.keys"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.sdict.keys">[docs]</a>	def keys(self):
+		# NO FUCKING CASE INSENSITIVITY BY DEFAULT, BRO
+		&#39;&#39;&#39;Returns case insensitive sorted list of keys.&#39;&#39;&#39;
+		# TODO: key.lower() wont work with none-string keys
+		# todo: no case sensitivity
+		# cannot use sorted(x, key=str.lower] in case any keys are unicode, and vice versa
+		keys = sorted([(k.lower(), k) for k in vars(self).keys() if k!=&#39;_keys&#39;])
+		return [k[1] for k in keys]
+
+##	def __iter__(self):
+##		for k in self.keys():
+##			yield k
+##
+##	def iterkeys(self):
+##		&#39;&#39;&#39;An iterator over sorted keys.&#39;&#39;&#39;
+##		return iter(self.keys()) # not really itering; everything has to be unpacked for sorting
+##
+##	def iteritems(self, key=None):
+##		&#39;&#39;&#39;An iterator over (key, value) pairs sorted by keys.&#39;&#39;&#39;
+##		if key:
+##			rekeyed = self.rekey(key)
+##			return ((k, rekeyed.__dict__[k]) for k in rekeyed.iterkeys())
+##		return ((k, self.__dict__[k]) for k in self.keys())
+##
+##	def itervalues(self):
+##		&#39;&#39;&#39;An iterator over values sorted by keys.&#39;&#39;&#39;
+##		return (vars(self)[key] for key in self.keys())
+##
+##	def values(self):
+##		&#39;&#39;&#39;Returns list of values sorted by keys.&#39;&#39;&#39;
+##		return list(self.itervalues())
+##
+##	def items(self):
+##		&#39;&#39;&#39;Returns list of (key, value) pairs sorted by keys.&#39;&#39;&#39;
+##		return list(self.iteritems())
+
+##	#---------------------------------------------------------------------------
+##
+##	# the remainder is copied from sdict:
+##
+##	#def __repr__(self):
+##	#	return repr(self.__dict__)
+
+##	def __cmp__(self, dct):
+##		if isinstance(dct, sdict):
+##			return cmp(self.__dict__, dct.__dict__) # what?
+##		else:
+##			return cmp(self.__dict__, dct)
+##
+##	def __nonzero__(self): #???
+##		if len(self.keys()):
+##			return True
+##		return False
+
+##	def __len__(self):
+##		return len(self.keys())
+
+	#def __eq__(self, obj):
+	#	# Make isinstamnce return True on dict. Stoopid
+	#	type(obj) is dict or type(obj) is self.__class__
+
+	#def __setitem__(self, key, item):
+	#	self.__dict__[key] = item
+
+	#def __delitem__(self, key):
+	#	del self.__dict__[key]
+
+##	def clear(self):
+##		self.__dict__.clear()
+</div>
+<div class="viewcode-block" id="sdict.update"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.sdict.update">[docs]</a>	def update(self, dct=None, **kwargs):
+		if dct is None:
+			pass
+		elif isinstance(dct, sdict):
+			self.__dict__.update(dct.__dict__)
+		elif isinstance(dct, type({})) or not hasattr(dict, &#39;items&#39;):
+			self.__dict__.update(dct)
+		else:
+			for k, v in dct.items():
+				self[k] = v
+		if len(kwargs):
+			self.__dict__.update(kwargs)
+
+##	def get(self, key, failobj=None):
+##		if not key in self.__dict__:
+##			return failobj
+##		return self.__dict__[key]
+
+##	def setdefault(self, key, failobj=None):
+##		if key not in self.__dict__:
+##			self.__dict__[key] = failobj
+##		return self.__dict__[key]
+##
+##	def pop(self, key, *args):
+##		try:
+##			self._keys.remove(key) # goddamnit
+##		except:
+##			pass
+##		return self.__dict__.pop(key, *args)
+##
+##	def popitem(self):
+##		return self.__dict__.popitem()
+
+##	def __contains__(self, key):
+##		return key in self.__dict__
+
+
+
+
+## {{{ http://code.activestate.com/recipes/107747/ (r3)</div></div>
+<div class="viewcode-block" id="odict"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict">[docs]</a>class odict(sdict):
+	&#39;&#39;&#39;This dictionary class extends ``sdict`` to record the order in which items
+	are added. Calling keys(), values(), items(), etc. will return results in
+	this order. This works similarly to the array type in PHP.&#39;&#39;&#39;
+	def __init__(self, *args, **kwargs):
+		#sdict.__init__(self, *args, **kwargs)
+		self._keys = []
+		if args or len(kwargs)&gt;1:
+			raise ValueError, &quot;odict can&#39;t be initialized with more than one dict value&quot;
+
+	def __delitem__(self, key):
+		#sdict.__delitem__(self, key)
+		self._keys.remove(key)
+
+	def __setattr__(self, key, item):
+		#sdict.__setitem__(self, key, item)
+		self.__dict__[key] = item
+		if key not in self._keys and key != &#39;_keys&#39;:
+			self._keys.append(key)
+	__setitem__ = __setattr__
+
+	def __iter__(self):
+		for k in self._keys:
+			yield k
+
+<div class="viewcode-block" id="odict.iterkeys"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.iterkeys">[docs]</a>	def iterkeys(self):
+		&#39;&#39;&#39;An iterator over sorted keys.&#39;&#39;&#39;
+		return iter(self._keys)
+</div>
+<div class="viewcode-block" id="odict.clear"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.clear">[docs]</a>	def clear(self):
+		sdict.clear(self)
+		self._keys = []
+</div>
+<div class="viewcode-block" id="odict.copy"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.copy">[docs]</a>	def copy(self):
+		new_dict = self.__class__()
+		for k in self._keys:
+			new_dict[k] = self.__dict__[k]
+		return new_dict
+</div>
+<div class="viewcode-block" id="odict.items"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.items">[docs]</a>	def items(self):
+		return zip(self._keys, self.values())
+</div>
+<div class="viewcode-block" id="odict.keys"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.keys">[docs]</a>	def keys(self):
+		return self._keys
+</div>
+<div class="viewcode-block" id="odict.popitem"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.popitem">[docs]</a>	def popitem(self):
+		try:
+			key = self._keys[-1]
+		except IndexError:
+			raise KeyError(&#39;dictionary is empty&#39;)
+
+		val = self[key]
+		del self[key]
+
+		return (key, val)
+</div>
+<div class="viewcode-block" id="odict.setdefault"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.setdefault">[docs]</a>	def setdefault(self, key, failobj = None):
+		sdict.setdefault(self, key, failobj)
+		if key not in self._keys:
+			self._keys.append(key)
+</div>
+<div class="viewcode-block" id="odict.update"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.update">[docs]</a>	def update(self, dict):
+		sdict.update(self, dict)
+		for key in dict.keys():
+			if key not in self._keys:
+				self._keys.append(key)
+</div>
+<div class="viewcode-block" id="odict.values"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.odict.values">[docs]</a>	def values(self):
+		return map(self.get, self._keys)
+
+
+</div></div>
+<div class="viewcode-block" id="rekey"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.rekey">[docs]</a>def rekey(key,data):
+	&#39;&#39;&#39;Returns new dict keyed by value of given key in each item.&#39;&#39;&#39;
+	returnData={}
+	for d in data:
+		if key in data[d]:
+			returnData[data[d][key]]=data[d]
+	return returnData
+</div>
+<div class="viewcode-block" id="fromlist"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.fromlist">[docs]</a>def fromlist(key, data):
+	&#39;&#39;&#39;Given a list or tuple of dicts, returns dict with items keyed by given key.
+
+	Decrepated; ``group_by`` does the same thing with more bells and whistles.&#39;&#39;&#39;
+	if isinstance(data, str) and (isinstance(key, list) or isinstance(key, tuple)):
+		print &#39;Key first, then the list, mkay?&#39;
+		k = data
+		data = key
+		key = k
+
+	returnData = {}
+	for d in data:
+		returnData[d[key]] = d
+	return returnData</div>
+listToDict = fromlist
+
+<div class="viewcode-block" id="dict2sdict"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.dict2sdict">[docs]</a>def dict2sdict(dct):
+	&#39;&#39;&#39;Recursively convert a standard dict to sorted dict&#39;&#39;&#39;
+	for k, v in dct.items():
+		if isinstance(v, dict):
+			dct[k] = dict2sdict(dct[k])
+	return sdict(dct)
+</div>
+<div class="viewcode-block" id="group_by"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.dicts.group_by">[docs]</a>def group_by(data, key, include_orphans=False):
+	&#39;&#39;&#39;Given a dict or list of dicts, returns a new dict where items are keyed
+	by given key&#39;s value in each sub dict. ::
+	&#39;&#39;&#39;
+	if isinstance(data, dict):
+		data = data.items()
+##   Doesnt work - http://stackoverflow.com/questions/1241029/how-to-filter-a-dictionary-by-value
+##   data = sorted(data, key=lambda x: x[key])
+##   groups = itertools.groupby(data, key=lambda x: x[key])
+	sorted_dict = {}
+	orphans = []
+	for item in data:
+		if key in item:
+			new_key = item[key]
+			sorted_dict.setdefault(new_key, [])
+			sorted_dict[new_key].append(item)
+		elif include_orphans:
+			sorted_dict.setdefault(&#39;_orphans&#39;, [])
+			sorted_dict[&#39;_orphans&#39;].append(item)
+	return sorted_dict
+
+
+##shots = [
+##    {&#39;seq&#39;: &#39;q001&#39;, &#39;code&#39;: &#39;q001_s001&#39;, &#39;status&#39;: &#39;ip&#39;},
+##    {&#39;seq&#39;: &#39;q002&#39;, &#39;code&#39;: &#39;q002_s001&#39;, &#39;status&#39;: &#39;ip&#39;},
+##    {&#39;seq&#39;: &#39;q003&#39;, &#39;code&#39;: &#39;q003_s001&#39;, &#39;status&#39;: &#39;fin&#39;},
+##    {&#39;seq&#39;: &#39;q004&#39;, &#39;code&#39;: &#39;q001_s004&#39;, &#39;status&#39;: &#39;wtg&#39;},
+##    {&#39;seq&#39;: &#39;q001&#39;, &#39;code&#39;: &#39;q001_s002&#39;, &#39;status&#39;: &#39;fin&#39;},
+##    {&#39;seq&#39;: &#39;q002&#39;, &#39;code&#39;: &#39;q002_s002&#39;, &#39;status&#39;: &#39;ip&#39;},
+##    {&#39;seq&#39;: &#39;q003&#39;, &#39;code&#39;: &#39;q003_s002&#39;, &#39;status&#39;: &#39;wtg&#39;},
+##    {&#39;seq&#39;: &#39;q001&#39;, &#39;code&#39;: &#39;q001_s003&#39;, &#39;status&#39;: &#39;fin&#39;},
+##    {&#39;seq&#39;: &#39;q001&#39;, &#39;code&#39;: &#39;q001_s004&#39;, &#39;status&#39;: &#39;ip&#39;},
+##    {&#39;seq&#39;: &#39;q002&#39;, &#39;code&#39;: &#39;q002_s003&#39;, &#39;status&#39;: &#39;ip&#39;},
+##    {&#39;code&#39;: &#39;q001_s004&#39;}]
+
+##assert sorted(group_by(shots, &#39;seq&#39;).keys()) == [&#39;q001&#39;, &#39;q002&#39;, &#39;q003&#39;, &#39;q004&#39;]
+##assert sorted(group_by(shots, &#39;status&#39;).keys()) == [&#39;fin&#39;, &#39;ip&#39;, &#39;wtg&#39;]
+##assert sorted(group_by(shots, &#39;seq&#39;, include_orphans=True).keys()) == [&#39;_orphans&#39;, &#39;q001&#39;, &#39;q002&#39;, &#39;q003&#39;, &#39;q004&#39;]
+# FAIL
+##assert [len(d) for d in sorted(group_by(shots, &#39;status&#39;).values(), key=lambda x: x[&#39;status&#39;])] == [&#39;fin&#39;, &#39;ip&#39;, &#39;wtg&#39;]
+##ping = group_by(shots, &#39;status&#39;)
+##assert [(k, len(ping[k])) for k in sorted(ping.keys())] == [(&#39;fin&#39;, 3), (&#39;ip&#39;, 5), (&#39;wtg&#39;, 2)]
+
+
+</div>
+if __name__==&#39;__main__&#39;:
+	import time
+	dd = {&#39;ae&#39;: u&#39;æ&#39;,
+		  &#39;oe&#39;: u&#39;ø&#39;,
+		  &#39;aa&#39;: u&#39;å&#39;,
+		  u&#39;æ&#39;: &#39;ae&#39;,
+		  u&#39;ø&#39;: &#39;oe&#39;,
+		  u&#39;å&#39;: &#39;aa&#39;}
+	DD = sdict(dd)
+
+	print &#39;unicode&#39;, unicode(dd) # doesnt work
+	print &#39;__repr__&#39;, DD.__repr__() # works
+	try:
+		print DD # nah
+	except UnicodeEncodeError:
+		pass
+
+	try:
+		repr(DD) # nah
+	except UnicodeEncodeError:
+		pass
+
+
+	from qshot.lib.qpath import Path
+	this = Path(__file__)
+	here = this.parent
+	for dir in (
+		r&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qlib&#39;,
+		r&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies&#39;,
+		r&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\qgrid\_dependencies&#39;,
+		):
+		if here==dir:
+			continue
+		this.copy(dir + &#39;/dicts.py&#39;, overwrite=True)
+
+
+
+
+
+##	for k in dd:
+##		prinxt k
+##	prinxt
+##	for k in DD:
+##		prinxt k
+##
+##	import time
+##	tm = time.time()
+##	for i in range(0,100000):
+##		e = sdict(a=1,b=2,c=3, d=&quot;a&quot;, e=&#39;ø&#39;)
+##	prinxt &#39;* ``sdict()``    : &#39;, round(time.time()-tm, 5), &#39;seconds&#39;
+##	tm = time.time()
+##
+##	import time
+##	tm = time.time()
+##	_dict = sdict
+##	for i in range(0,100000):
+##		e = _dict(a=1,b=2,c=3, d=&quot;a&quot;, e=&#39;ø&#39;)
+##	prinxt &#39;* ``_dict()``    : &#39;, round(time.time()-tm, 5), &#39;seconds&#39;
+##	tm = time.time()
+##
+##	from UserDict import UserDict
+##	for i in range(0,100000):
+##		e = UserDict(a=1,b=2,c=3, d=&quot;a&quot;, e=&#39;ø&#39;)
+##	prinxt &#39;* ``UserDict()``: &#39;, round(time.time()-tm, 5), &#39;seconds&#39;
+##	tm = time.time()
+##
+##	for i in range(0,100000):
+##		e = dict(a=1,b=2,c=3, d=&quot;a&quot;, e=&#39;ø&#39;)
+##	prinxt &#39;* ``dict()``    : &#39;, round(time.time()-tm, 5), &#39;seconds&#39;
+##	tm = time.time()
+##
+##	for i in range(0,100000):
+##		e = {&#39;a&#39;: 1,&#39;b&#39;:2,&#39;c&#39;:3, &#39;d&#39;:&quot;a&quot;, &#39;e&#39;:&#39;ø&#39;}
+##	prinxt &#39;* ``{}``        : &#39;, round(time.time()-tm, 5), &#39;seconds&#39;
+##
+##	prinxt sdict(a=1,b=2,c=3, d=&quot;a&quot;, e=&#39;ø&#39;).str()
+##	import doctest
+##	doctest.testmod(verbose=True)
+##	prinxt &#39;tests passed&#39;
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

@@ -1,0 +1,756 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qrender.submit.submit_nuke &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qrender.submit.submit_nuke</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qrender.submit.submit_nuke</h1><div class="highlight"><pre>
+&quot;&quot;&quot;
+qRead/Qube submit updates:
+
+- Numerous bug fixes. More helpful warnings from qRead when something is wrong.
+
+- Refuses to render if Proxy Mode is on.
+
+- Refuses to render if read or write nodes contain local paths. Disable the
+  nodes in question or fix the path.
+
+- Refuses to render if any write nodes are missing the output path. Disable the
+  nodes in question or fix the path.
+
+- Automatically detects Sapphire and NeatVideo nodes and sets Qube group
+  accordingly. (This ignores disabled nodes, so if you just want to render
+  something and not have to wait forever for the Sapphire license to become
+  available, just disable any Sapphire nodes in Nuke.)
+
+- NeatVideo license errors will now cause Qube jobs to fail rather than render
+  with watermark.
+
+  If you still get watermarks, tell me which job in Qube had errors.
+  Qube parses the output text looking for errors, but needs to be told *what*
+  text should be recognized as errors (for example &quot;&#39;OFXcom.absoft.neatvideo_v2&#39;:
+  unknown command&quot;)
+
+- Automatically detects if you&#39;re using the correct Nuke version - Nuke 6.3v8
+  for Pelle; Nuke 7 for everything else. It then asks you if you want to use
+  the correct version. If you click Cancel, the job will be submitted to
+  whichever version you&#39;re currently running. If you click Ok, the correct
+  version is used - so no need to restart to submit a job correctly.
+&quot;&quot;&quot;
+
+&#39;&#39;&#39;
+import qrender.submit.submit_nuke as sub
+reload(sub)
+sub.submit_from_nuke(gui=True, submitted_from=&#39;skurkefitta&#39;)
+&#39;&#39;&#39;
+
+import os, sys
+import pprint
+
+USERNAME = os.getenv(&#39;USER&#39;, os.getenv(&#39;USERNAME&#39;))
+IS_NUKE = &#39;nuke&#39; in sys.executable.lower()
+
+if IS_NUKE:
+	import nuke
+else:
+	#---------------------------------------------------------------------------
+	# NUKE PACKAGE PLACEHOLDER FOR UNITTESTING
+	try:
+		import qshot.programs.nuke.dummy_nuke as dummy_nuke
+	except:
+		print &#39;1.6.5 &gt; 2.0 silliness&#39;
+		import qshot.programs.nuke.dummy_nuke as dummy_nuke
+
+<div class="viewcode-block" id="get_dummy_nodes"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.get_dummy_nodes">[docs]</a>	def get_dummy_nodes(nodetype):
+		nodeclass = dummy_nuke.WriteNode
+		if nodetype.lower() == &#39;read&#39;:
+			nodeclass = dummy_nuke.ReadNode
+
+		return [nodeclass(nodetype.capitalize()+&#39;1&#39;, [(&#39;file&#39;, &#39;/render/shot1/shot1.%04d.exr&#39;)]),
+			    nodeclass(nodetype.capitalize()+&#39;2&#39;, [(&#39;file&#39;, &#39;/render/shot1/shot1.%04d.jpeg&#39;)])]
+</div>
+<div class="viewcode-block" id="DummyNuke"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke">[docs]</a>	class DummyNuke(object):
+		values = {
+			&#39;proxy&#39;: &#39;&#39;,
+			&#39;nodes&#39;: {&#39;Write&#39;: get_dummy_nodes(&#39;Write&#39;),
+			          &#39;Read&#39;: get_dummy_nodes(&#39;Read&#39;)},
+			&#39;messages&#39;: [],
+			&#39;plugins&#39;: {&#39;sapphire&#39;: False,
+			            &#39;neatvideo&#39;: False}
+		}
+<div class="viewcode-block" id="DummyNuke.animationStart"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.animationStart">[docs]</a>		def animationStart(self):
+			return 1</div>
+<div class="viewcode-block" id="DummyNuke.animationEnd"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.animationEnd">[docs]</a>		def animationEnd(self):
+			return 100</div>
+<div class="viewcode-block" id="DummyNuke.animationIncrement"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.animationIncrement">[docs]</a>		def animationIncrement(self):
+			return 1
+</div>
+<div class="viewcode-block" id="DummyNuke.root"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.root">[docs]</a>		def root(self):
+			class kjhjh(object):
+				def __init__(self, values):
+					self.values = values
+				def value(self):
+					return self.values
+			return {&#39;proxy&#39;: kjhjh(self.values[&#39;proxy&#39;])}
+</div>
+<div class="viewcode-block" id="DummyNuke.message"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.message">[docs]</a>		def message(self, text):
+			self.values[&#39;messages&#39;].append(text)
+</div>
+<div class="viewcode-block" id="DummyNuke.allNodes"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.DummyNuke.allNodes">[docs]</a>		def allNodes(self, what=&#39;&#39;):
+			if not what:
+				if self.values[&#39;plugins&#39;][&#39;neatvideo&#39;]:
+					return [dummy_nuke.NukeNode(&#39;neatvideo&#39;, class_=&#39;OFXcom.absoft.neatvideo_v2&#39;)]
+				if self.values[&#39;plugins&#39;][&#39;sapphire&#39;]:
+					return [dummy_nuke.NukeNode(&#39;neatvideo&#39;, class_=&#39;.sapphire.&#39;)]
+				return []
+
+			return self.values[&#39;nodes&#39;][what]
+</div></div>
+	nuke = DummyNuke()
+
+#-------------------------------------------------------------------------------
+
+
+NUKE_PATH = os.getenv(&#39;NUKE_PATH&#39;)
+if IS_NUKE and not NUKE_PATH:
+	nuke.message(&#39;The NUKE_PATH environment variable has not been set.\n&#39;
+		         &#39;Usually, this should be set to\n&#39;
+		         &#39;S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke\n&#39;
+		         &#39;or\n&#39;
+		         &#39;S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke_pelle2.&#39;)
+	raise OSError(&#39;NUKE_PATH not set&#39;)
+
+#-------------------------------------------------------------------------------
+
+import qconfig
+import qrender
+import qshot
+try:
+	from qshot._dependencies.qpath import Path
+except:
+	print &#39;1.6.5 &gt; 2.0 silliness&#39;
+	from qshot import Path
+
+from qshot.programs.nuke.main import get_nuke_version
+import qshot.programs.nuke as qnuke
+
+import qrender.submit.shared as shared
+try:
+	from qshot.solan.solan_projectpaths import SolanProjectPaths
+except:
+	print &#39;1.6.5 &gt; 2.0 silliness&#39;
+
+
+import qshot.loggers as loggers
+debug = loggers.register_logger(&#39;apps.nuke.menus.qube_menu&#39;).debug
+
+import qrender.config as qrender_config
+import qrender.config2 as renderconfig
+#import qscripts_config as qsconfig
+
+
+#-------------------------------------------------------------------------------
+
+<div class="viewcode-block" id="is_local_drive"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.is_local_drive">[docs]</a>def is_local_drive(path):
+	&#39;&#39;&#39;Simply returns True if ``path`` starts with c, d or e. Very very hacky&#39;&#39;&#39;
+	path = path.lower()
+	if len(path)==1:
+		return path in (&#39;c&#39;, &#39;d&#39;, &#39;e&#39;)
+	elif &#39;:&#39; in path:
+		return path[0] in (&#39;c&#39;, &#39;d&#39;, &#39;e&#39;)
+	return False
+
+</div>
+<div class="viewcode-block" id="has_local_paths"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.has_local_paths">[docs]</a>def has_local_paths():
+	&#39;&#39;&#39;Returns False and shows eror message if read or wite nodes have local path, or proxy mode is on&#39;&#39;&#39;
+	if nuke.root()[&#39;proxy&#39;].value():
+		nuke.message(&quot;Can&#39;t submit to the renderfarm when Proxy is on.&quot;)
+		return True
+
+	def check_nodes(nodetype):
+		nodes = [n for n in nuke.allNodes(nodetype) if not n[&#39;disable&#39;].value()]
+		local_nodes = [n[&#39;name&#39;].value() for n in nodes if is_local_drive(n[&#39;file&#39;].value())]
+		empty_nodes = [n[&#39;name&#39;].value() for n in nodes if not n[&#39;file&#39;].value()]
+		return nodes, local_nodes, empty_nodes
+
+	def message(text):
+		nuke.message(text)
+		return True
+
+	def local_nodes_warning(nodes):
+		have_has = (&#39;has&#39;,&#39;have&#39;)[len(nodes)&gt;1]
+		plural = (&#39;&#39;,&#39;s&#39;)[len(nodes)&gt;1]
+		nuke.message(&quot;Can&#39;t submit to the renderfarm. %s %s local output path.\nPlease fix, or disable the node%s&quot; \
+	                 % (&#39;, &#39;.join(nodes), have_has, plural))
+		return True
+
+	rnodes,  rlocal_nodes,  rempty_nodes  = check_nodes(&#39;Read&#39;)
+	qrnodes, qrlocal_nodes, qrempty_nodes = check_nodes(&#39;qRead&#39;)
+	wrnodes, wrlocal_nodes, wrempty_nodes = check_nodes(&#39;Write&#39;)
+
+# probably not check for readNodes at all - comp may not contain footage (if text etc)
+##	if not rnodes and not qrnodes:
+##		return message(&quot;No enabled qRead/Read nodes found&quot;)
+
+	if rlocal_nodes or qrlocal_nodes:
+		local_nodes = rlocal_nodes + qrlocal_nodes
+		return local_nodes_warning(local_nodes)
+
+	if not wrnodes:
+		return message(&quot;No enabled Write nodes found&quot;)
+	if wrlocal_nodes:
+		return local_nodes_warning(local_nodes)
+	if wrempty_nodes:
+		return message(&quot;Found Write nodes with no output path: &quot; + &#39;, &#39;.join(wrempty_nodes))
+
+##	readnodes, writenodes = [], []
+##	for nodetype in (&#39;qRead&#39;, &#39;Read&#39;, &#39;Write&#39;):
+##		nodes = [n for n in nuke.allNodes(nodetype) if not n[&#39;disable&#39;].value()]
+##		local_nodes = [n[&#39;name&#39;].value() for n in nodes if is_local_drive(n[&#39;file&#39;].value())]
+##
+##		if not nodes:
+##			nuke.message(&quot;No enabled %sNodes found&quot; % nodetype)
+##			return True
+##
+##		if local_nodes:
+##			have_has = (&#39;has&#39;,&#39;have&#39;)[len(local_nodes)&gt;1]
+##			plural = (&#39;&#39;,&#39;s&#39;)[len(local_nodes)&gt;1]
+##			nuke.message(&quot;Can&#39;t submit to the renderfarm. %s %s local output path.\nPlease fix, or disable the node%s&quot; \
+##						 % (&#39;, &#39;.join(local_nodes), have_has, plural))
+##			return True
+	return False
+
+</div>
+<div class="viewcode-block" id="has_neatvideo"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.has_neatvideo">[docs]</a>def has_neatvideo():
+	nodes = [n for n in nuke.allNodes() \
+	         if n.Class()==&#39;OFXcom.absoft.neatvideo_v2&#39;\
+	         and not n[&#39;disable&#39;].value()]
+	return len(nodes)&gt;0
+</div>
+<div class="viewcode-block" id="has_sapphire"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.has_sapphire">[docs]</a>def has_sapphire():
+	nodes = [n for n in nuke.allNodes() \
+	         if &#39;.sapphire.&#39; in n.Class()\
+	         and not n[&#39;disable&#39;].value()]
+	return len(nodes)&gt;0
+</div>
+<div class="viewcode-block" id="get_writenodes"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.get_writenodes">[docs]</a>def get_writenodes():
+	if IS_NUKE:
+		allNodes = nuke.allNodes()
+		allNodes_Write  = [str(n.name()) for n in allNodes \
+		                   if n.Class() == &#39;Write&#39; and not n[&#39;disable&#39;].value()]
+		#allNodes_Viewer = [str(i.name()) for i in allNodes if i.Class() == &#39;Viewer&#39;]
+		return allNodes_Write
+	return [&#39;writeNode1&#39;,&#39;writeNode2&#39;]
+</div>
+<div class="viewcode-block" id="get_jobname"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.get_jobname">[docs]</a>def get_jobname(name, nukefile):
+	if not name:
+		name = Path(nukefile).stem
+	return shared.get_jobname(name, projectname=qnuke.get_projectname(), jobtype=&#39;nuke&#39;)
+
+</div>
+<div class="viewcode-block" id="get_framerange"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.get_framerange">[docs]</a>def get_framerange(start=None, end=None, UNITTEST=False):
+	if (start, end) != (None, None):
+		return map(int, (start, end))
+
+	if IS_NUKE or UNITTEST:
+		return map(int, [nuke.animationStart(), nuke.animationEnd()])
+		#range = &#39;%s-%s&#39; % map(int(nuke.animationStart()), int(nuke.animationEnd()))
+		#rangeInc = int(nuke.animationIncrement())
+		#if rangeInc &gt; 1:
+		#	range += &#39;x%s&#39; % rangeInc
+		#return range
+	raise Exception(&#39;get_framerange&#39;)
+
+</div>
+<div class="viewcode-block" id="get_meta"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.get_meta">[docs]</a>def get_meta(submitted_from):
+	import socket
+	writenodes = nuke.allNodes(&#39;Write&#39;)
+	write_path = writenodes and writenodes[0][&#39;file&#39;].value() or &#39;&#39;
+
+	meta = {
+		&#39;submitted_from&#39;: submitted_from,
+		&#39;hostname&#39;: socket.gethostname(),
+		&#39;qrender&#39;: qrender.__package_name__,
+		&#39;qshot&#39;: &#39;qshot %s%s&#39; % (qshot.__version__, qshot.__version_letter__),
+		&#39;output&#39;: write_path
+	}
+	return meta
+
+
+#-------------------------------------------------------------------------------
+
+</div>
+<div class="viewcode-block" id="submit_from_nuke"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.submit_from_nuke">[docs]</a>def submit_from_nuke(nukefile=&#39;&#39;,
+                     name=&#39;&#39;,
+                     start=None, end=None,
+                     executeNodes=&#39;&#39;,
+                     selected_only = False,
+                     sapphire=None,
+                     neatvideo=None,
+                     submitted_from=&#39;&#39;,
+                     gui = IS_NUKE,
+                     UNITTEST = False):
+	debug(&#39;submitNuke_render (%s)&#39; % __file__)
+	debug(str(locals()))
+	print __file__
+	print (&#39;submitNuke_render(**%s)&#39; % locals())
+
+	# import qube api
+	import apps.qube as qb
+
+	if neatvideo is None:
+		neatvideo = has_neatvideo()
+	if sapphire is None:
+		sapphire = has_sapphire()
+
+	if not nukefile:
+		if IS_NUKE:
+			nukefile = str(nuke.root().name())
+			debug(&#39;nukefile not set; using file name&#39;)
+		else:
+			raise ValueError(&quot;Argument &#39;nukefile&#39; not specified&quot;)
+
+	if has_local_paths():
+		return
+
+	#nuke_exe   = qnuke.main.get_nuke_version()
+	print &#39;HACK: defaulting to S:/pipeline/programfiles/applications/Nuke7.0v8/Nuke7.0.exe&#39;
+	nuke_exe = &#39;S:/pipeline/programfiles/applications/Nuke7.0v8/Nuke7.0.exe&#39;
+	name       = get_jobname(name, nukefile)
+	jobtype    = renderconfig.get_jobtype(&#39;nuke&#39;, sapphire=sapphire, neatvideo=neatvideo)
+	framerange = get_framerange(start, end, UNITTEST)
+	if framerange[0]==framerange[1]:
+		framerange_str = framerange[0]
+	else:
+		framerange_str = &#39;%s-%s&#39; % (framerange[0],framerange[1])
+
+	writenodes = get_writenodes()
+	writenodes_str = &#39;,&#39;.join(writenodes)
+
+	env = {&#39;NUKE_PATH&#39;: NUKE_PATH,
+	       &#39;FOUNDRY_LICENSE_FILE&#39;: qconfig.getenv(&#39;FOUNDRY_LICENSE_FILE&#39;),
+	       &#39;jobtype&#39;: jobtype,
+	       &#39;gui&#39;: gui}
+	env.update(get_meta(submitted_from))
+
+
+	#&quot;%(writenodes_str)s -X &quot;
+	cmd = str((r&#39;&quot;%(nuke_exe)s&quot; -t -x &#39;
+	           &#39;-- &quot;%(nukefile)s&quot;  &#39;
+	           &#39;QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP&#39;) % locals())
+
+	qube_args = {
+	    &#39;agenda&#39;:    qb.genchunks(40, framerange_str),
+		&#39;cpus&#39;:      renderconfig.get_setting(&#39;nuke&#39;, &#39;cpus&#39;), # todo: config license count
+		&#39;name&#39;:      name,
+		&#39;prototype&#39;: &#39;cmdrange&#39;,
+		&#39;env&#39;:       env,
+		#&#39;hosts&#39;:     &#39;stasjon70&#39;,
+		&#39;package&#39; : {
+		    &#39;executable&#39;:     nuke_exe,
+		    &#39;cmdline&#39;:        cmd,
+		    &#39;simpleCmdType&#39;:  &#39;Nuke (cmdline)&#39;,
+		    &#39;script&#39;:         nukefile,
+		    &#39;rangeChunkSize&#39;: 40,
+		    &#39;rangeExecution&#39;: &#39;chunks:40&#39;,
+		    &#39;range&#39;:          framerange_str,
+		    &#39;allNodes_Write&#39;: writenodes_str, # whats this?
+		    #&#39;frameCount&#39;: 	  (framerange[1]-framerange[0]+1),
+		    #&#39;executeNodes&#39; : writenodes_str,
+		    #&#39;regex_errors&#39;: renderconfig.get_regex_errors(&#39;nuke&#39;),
+		    #&#39;regex_highlights&#39;: renderconfig.get_regex_highlights(&#39;nuke&#39;),
+		    #&#39;regex_outputPaths&#39;: r&#39;Writing (.*) took [0-9.\-]+ seconds&#39;
+		}
+	}
+
+	for i in (1,2):
+		getset = renderconfig.get_setting
+		qube_args.update({&#39;priority&#39;:     getset(jobtype, &#39;priority&#39;, **qube_args)})
+		qube_args.update({&#39;groups&#39;:       getset(jobtype, &#39;groups&#39;, **qube_args)})
+		qube_args.update({&#39;reservations&#39;: getset(jobtype, &#39;reservations&#39;, **qube_args)})
+
+	for k,v in qube_args.items():
+		if isinstance(v, unicode):
+			qube_args[k] = str(v)
+
+	for k,v in qube_args[&#39;package&#39;].items():
+		if isinstance(v, unicode):
+			qube_args[&#39;package&#39;][k] = str(v)
+
+	for k,v in qube_args[&#39;env&#39;].items():
+		# gui submits can only take str, so standardise to that
+		# also, stupid Qube doesnt support unicode
+		if v in (None, &#39;&#39;):
+			raise ValueError(&quot;env.%s: environment values can&#39;t be empty&quot; % k)
+		elif isinstance(v, (unicode,int,float)):
+			qube_args[&#39;env&#39;][k] = str(v)
+		elif isinstance(v, bool):
+			qube_args[&#39;env&#39;][k] = [&#39;0&#39;,&#39;1&#39;][v]
+		elif not isinstance(v, str):
+			raise TypeError(&#39;env.%s unsupported type: %s&#39; % (k, type(v)))
+
+	#if UNITTEST:
+	print &#39;Nuke submit:&#39;
+	print pprint.pformat(qube_args)
+	print &#39;-&#39;*80
+
+	if not UNITTEST:
+		from qpath import Path
+		writepaths = [n[&#39;file&#39;].value() for n in nuke.allNodes(&#39;Write&#39;) if not n[&#39;disable&#39;].value()]
+		for w in writepaths:
+			print &#39;mkdir&#39;, Path(w).parent.mkdir()
+
+	if gui:
+		del(qube_args[&#39;agenda&#39;], qube_args[&#39;package&#39;][&#39;cmdline&#39;])
+		launchgui(submitDict=qube_args)
+	elif UNITTEST:
+		return qube_args
+	else:
+		jobs = qb.submit(qube_args)
+		return jobs
+
+</div>
+<div class="viewcode-block" id="launchgui"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.submit_nuke.launchgui">[docs]</a>def launchgui(qubeguiPath=&#39;&#39;, submitDict=None, movieDict=None, guiargs=&#39;&#39;):
+	&#39;&#39;&#39;launch the QubeGUI with the specified parameters&#39;&#39;&#39;
+	debug(&#39;&#39;)
+
+	# Construct command for the specific platforms
+	def build_command(qubeguiPath, cmdDict):
+		debug(&#39;build_command: &#39;+str(locals()))
+
+		if sys.platform[:3] == &#39;win&#39;:
+			if cmdDict.get(&#39;qubeguiPath&#39;, &#39;&#39;) == &#39;&#39;:
+				cmdDict[&#39;qubeguiPath&#39;] = &#39;C:/Program Files/pfx/qube/bin/qube.exe&#39;
+			if not os.path.exists(cmdDict[&#39;qubeguiPath&#39;]):
+				cmdDict[&#39;qubeguiPath&#39;] = &#39;C:/Program Files (x86)/pfx/qube/bin/qube.exe&#39;
+			cmd = r&#39;start &quot;QubeGUI Console&quot; /B &quot;%(qubeguiPath)s&quot; %(qubeguiArgString)s&#39;% cmdDict
+		elif sys.platform == &#39;darwin&#39;:
+			if cmdDict[&#39;qubeguiPath&#39;] == &#39;&#39;: cmdDict[&#39;qubeguiPath&#39;] = &#39;/Applications/pfx/qube/qube.app&#39;
+			cmd = r&#39;%(qubeguiPath)s/Contents/MacOS/qube %(qubeguiArgString)s &gt;/dev/null 2&gt;&amp;1  &amp;&#39;% cmdDict
+		elif sys.platform[:5] == &#39;linux&#39;:
+			if cmdDict[&#39;qubeguiPath&#39;] == &#39;&#39;: cmdDict[&#39;qubeguiPath&#39;] = &#39;/usr/local/pfx/qube/bin/qube&#39;
+			cmd = r&#39;%(qubeguiPath)s %(qubeguiArgString)s &gt;/dev/null 2&gt;&amp;1  &amp;&#39;% cmdDict
+		else:
+			raise &quot;Unknown platform&quot;
+		return cmd
+
+
+	cmdDict = {
+		&#39;qubeguiPath&#39;: qubeguiPath,
+		&#39;qubeguiArgString&#39;: &#39;&#39;,
+	}
+	if submitDict:
+		cmdDict[&#39;qubeguiArgString&#39;] += &#39; --submitDict &quot;%s&quot;&#39;%submitDict
+	if guiargs:
+		cmdDict[&#39;qubeguiArgString&#39;] += &#39; &#39;+guiargs
+
+	cmd = build_command(qubeguiPath, cmdDict)
+
+	print &#39;-&#39;*80
+	print cmd
+	print &#39;-&#39;*80
+
+
+	result = os.system(cmd)
+	if result:
+		raise Exception(&#39;Submit failed&#39;)
+
+</div>
+if __name__==&#39;__main__&#39;:
+	import qrender.submit._unittest__submit_nuke as test
+	test.main()
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

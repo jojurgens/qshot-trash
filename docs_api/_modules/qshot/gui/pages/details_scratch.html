@@ -1,0 +1,1004 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.gui.pages.details_scratch &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.gui.pages.details_scratch</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.gui.pages.details_scratch</h1><div class="highlight"><pre>
+# -*- coding: utf-8-*-
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
+import qshot.qt.gpl.message  as message
+from qshot.sql.model import Project
+from qshot.lib.qpath import Path
+import qshot.gui.pages.details_config as cnf
+#from copy import deepcopy
+import pprint
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME).debug
+
+<div class="viewcode-block" id="add_puppet"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.add_puppet">[docs]</a>def add_puppet(self, widget):
+	name = widget.whatsThis()
+	text = self.gui.f_sm_puppet.toPlainText()
+	#self.gui.f_sm_puppet.setPlainText(text + &#39;\n&#39; + name)
+	#self.gui.f_sm_puppet.setFocus()
+	field = self.gui.f_sm_puppet
+
+	tc = field.textCursor()
+	if name in (&#39;no hat&#39;, &#39;no backpack&#39;):
+		tc.insertText(&#39; &#39;+name)
+	else:
+		tc.movePosition(QtGui.QTextCursor.End)
+		if text:
+			tc.insertText(&#39;\n&#39; + name)
+		else:
+			tc.insertText(name)
+		field.setTextCursor(tc)
+
+	field.setFocus()
+
+</div>
+<div class="viewcode-block" id="is_spinBox"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.is_spinBox">[docs]</a>def is_spinBox(widget):
+	return isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))
+</div>
+def _on_widget_lost_focus(self, widget, value):
+	LOG(&#39;&#39;)
+	if widget._defaultValue != value:
+		print &#39;old/new value:&#39;, widget._defaultValue, value
+		#print &#39;SAVE&#39;, widget.objectName(), value
+		#self.gui.looseFocus.setText(widget.objectName())
+		key = widget.objectName()[2:]
+		save(self, widget, key, value)
+	#else:
+	#	self.gui.looseFocus.setText(&#39;&#39;)
+
+
+
+<div class="viewcode-block" id="is_dirty"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.is_dirty">[docs]</a>def is_dirty(self, widgets=None):
+	LOG(&#39;&#39;)
+	if self.setting_initial_values:
+		return
+	if widget and not isinstance(widgets, (list, tuple)):
+		widgets = [widgets]
+	elif not widgets:
+		widgets = self.widgets()
+
+	for w in widgets:
+		if hasattr(w, &#39;_defaultValue&#39;):
+			if w._defaultValue != qth.getValue(w):
+				return True
+	return False
+
+</div>
+<div class="viewcode-block" id="show_help"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.show_help">[docs]</a>def show_help(self, force=False):
+	LOG(&#39;&#39;)
+	reload(cnf)
+
+	HELP = {}
+	if force or self.gui.helpButton.isChecked():
+		self._popup_messages_showing = True
+		for name, widget in self.gui.__dict__.items():
+			config = cnf.CONFIG.get(name, {})
+			hotkey = config.get(&#39;hotkey&#39;)
+			help   = config.get(&#39;help&#39;)
+
+			if hotkey and help:
+				help = &#39;&lt;b&gt;%s&lt;/b&gt;&lt;br&gt;%s&#39; % (hotkey, help)
+			elif hotkey:
+				help = &#39;&lt;b&gt;%s&lt;/b&gt;&#39; %hotkey
+			elif not help:
+				continue
+
+##			if name in cnf.CONFIG and
+##			try:
+##				#print name, widget.statusTip()
+##				text = widget.statusTip()
+##				if text:
+			containerWidget = self.gui.widget
+			rect = widget.rect()
+			x = rect.x() + 5 + config.get(&#39;offset_x&#39;, 0)
+			y = rect.y() + 5 + config.get(&#39;offset_y&#39;, 0)
+			point = widget.mapToGlobal(QtCore.QPoint(x,y))
+			point = containerWidget.mapFromGlobal(point)
+
+			popup = message.PopupMessageWidget2(containerWidget)
+			popup.showMessage(help.replace(&#39;-&#39;,&#39;&lt;br&gt;&#39;),
+		                      timeout=600000, point=point)
+			self._popup_messages.append(popup)
+##			except:
+##				pass
+	else:
+		self._popup_messages_showing = False
+		for pop in self._popup_messages:
+			pop.hide()
+
+
+</div>
+<div class="viewcode-block" id="set_values"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_values">[docs]</a>def set_values(self, rows):
+	LOG(&#39;set values on %i rows&#39;%len(rows))
+	# 38738739
+
+	self.set_dirty(False, &#39;set_values&#39;)
+	self._sig_hide_info_popup.emit()
+	self.setting_initial_values = True # dont signal set_dirty while setting values
+
+	# shot page
+	if not rows:
+		self.clear()
+		return
+
+	self.setCursor(Qt.BusyCursor)
+	rows = [rows[0]]
+	self.__CURRENT_ENTITY = rows[0][&#39;id&#39;] # huh, why only id?
+
+	if self.DADDY.config_global[&#39;playback&#39;][&#39;quicktime&#39;][&#39;auto_load&#39;]:
+		self.show_webview(rows)
+	else:
+		self._show_filmstrip() # always hide webview when loading new entity
+
+	self.multi_selected = len(rows)&gt;1 # decrepate
+	self.initial_values = rows
+
+	# 03039039
+	editWidgets = self.widgets()
+##	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+##                  if name.startswith(&#39;f_&#39;))
+
+	for name, widget in editWidgets.items():
+		set_widget_value(self, name, widget, rows)
+
+	# 393983897
+	self._set_title(rows)
+	ent = rows[0]
+	if rows[0].get(&#39;cut_duration&#39;):# is not None and ent[&#39;cut_out&#39;] is not None:
+		self.gui.label_length.show()
+		self.gui.label_length.setText(
+		    &#39;{cut_duration} frames / {seconds}&#39;.format(**rows[0]))
+	else:
+		self.gui.label_length.hide()
+
+	self.gui.f_id.setText(str(ent[&#39;id&#39;]))
+
+	# Refresh gui and end busyCursor before loading webView.
+	# It feels faster
+	self.setCursor(Qt.ArrowCursor)
+	QtGui.QApplication.processEvents() # hm, messes w notes?
+
+	if hasattr(self, &#39;GRID&#39;) and not self._standalone:
+		LOG(&#39;call update_grid&#39;)
+		update_grid(self, rows)
+
+</div>
+<div class="viewcode-block" id="update_grid"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.update_grid">[docs]</a>def update_grid(self, rows):
+	LOG(&#39;&#39;)
+	main_grid_data = [x[&#39;id&#39;] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
+	this_grid_data = [x[&#39;id&#39;] for x in self.GRID.CONTROLLER.sourceData()]
+	if main_grid_data != this_grid_data:
+		self.GRID.CONTROLLER.updateView(self.DADDY.GRID.CONTROLLER.sourceData())
+
+	views = self.GRID.views()
+	#views.setLayout(&#39;boxView&#39;)
+
+	#self.GRID.CONTROLLER.clearSelection()
+
+	#self.GRID.select_rows_by_id([ent[&#39;id&#39;]], emit_selection_changed=False)
+	view = self.GRID.views().boxView
+	for index in view.getRows(indexes=True):
+		item = index.internalPointer()
+		id = item.get(&#39;id&#39;)[&#39;value&#39;]
+		if id == rows[0][&#39;id&#39;]:
+			#view.selectRows([index], blockSignals=True)
+			view.setCurrentIndex(index)
+			view.visualRect(index).y()
+			#if index not in view.getVisibleRows():
+			#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+			view.setAutoScroll(True)
+			view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
+</div>
+def set_webviewBABY(self, rows):
+	LOG(&#39;&#39;)
+	change_movie = False
+	if self.CONFIG[&#39;has_webview&#39;]:
+		# this is same codeas in set+webview. Clean up after schema refactor
+		movie_path = &#39;&#39;
+		if rows == -666:
+			#if not self._current_quicktime:
+			#	return
+			#movie_path = self._current_quicktime
+			pass
+		elif rows and self.projectname==&#39;solan&#39;:
+			movie_path = &#39;N:/solan/editorial/reels/assets/%s_comp.mov&#39; % rows[0][&#39;code&#39;]
+			if movie_path != self._current_quicktime:
+				change_movie = True
+		elif rows and rows[0].get(&#39;thumbnail&#39;) and rows[0][&#39;thumbnail&#39;].get(&#39;movie&#39;):
+			movie_path = rows[0][&#39;thumbnail&#39;][&#39;movie&#39;][&#39;path&#39;].replace(&#39;\\&#39;,&#39;/&#39;)
+			if movie_path != self._current_quicktime:
+				change_movie = True
+			#self._current_quicktime = movie_path
+		else:
+			#self._current_quicktime = None
+			change_movie = True
+
+		if change_movie:
+			self.gui.webView.setHtml(&quot;&quot;&quot;
+			&lt;body bgcolor=&quot;#444444&quot; padding=0 border=0 margin=0&gt;
+			&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;)
+
+	# a/s tab
+	if change_movie and self.CONFIG[&#39;has_webview&#39;]:
+		set_webview(self, rows, self)
+
+<div class="viewcode-block" id="set_artist_value"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_artist_value">[docs]</a>def set_artist_value(combo, code):
+	LOG(code)
+	if not code:
+		qth.setValue(combo, &#39;&#39;, blockSignals=True)
+	else:
+		data_by_code = dict((d[&#39;shortname&#39;], d) for d in combo.data)
+		if code in data_by_shortname:
+			qth.setValue(combo, code, blockSignals=True)
+		else:
+			print ValueError(value)
+</div>
+<div class="viewcode-block" id="set_taskcombo_value"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_taskcombo_value">[docs]</a>def set_taskcombo_value(combo, key, code):
+	LOG(code)
+	if not code:
+		qth.setValue(combo, &#39;&#39;, blockSignals=True)
+	else:
+		data_by_code = dict((d[key], d) for d in combo.data)
+		if code in data_by_code:
+			qth.setValue(combo, code, blockSignals=True)#, errors=&#39;warn&#39;)
+		else:
+			print &#39;task error!&#39;,code
+
+# 39398398
+
+
+</div>
+<div class="viewcode-block" id="set_widget_value"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_widget_value">[docs]</a>def set_widget_value(self, name, widget, rows):
+	LOG(name)
+	value = rows[0][name]
+	multiple_values = False
+	if self.multi_selected:
+		values = [row[name] for row in rows]
+		multiple_values = not all([v==values[0] for v in values[1:]])
+		multiple_values = not all([v in (False, None) for v in values])
+
+		if multiple_values:
+			#if name==&#39;year&#39;:
+			#	widget.setEnabled(False)
+
+			if isinstance(widget, QtGui.QLineEdit):
+				widget.setText(&#39;multiple values&#39;)
+
+			elif isinstance(widget, QtGui.QCheckBox):
+				widget.setTristate(True)
+				widget.setCheckState(Qt.PartiallyChecked)
+				text = (widget.text()+&#39; (multiple values)&#39;)\
+				    .replace(&#39; (multiple values) (multiple values)&#39;,&#39; (multiple values)&#39;)
+				widget.setText(text)
+				#widget.setStyleSheet(&#39;color: rgb(166,166,166)&#39;)
+				widget.setEnabled(False)
+
+			elif isinstance(widget, QtGui.QComboBox):
+				widget._QCombo_setMultiCock(widget, True)
+
+			else:
+				print &#39;multiple_values&#39;, name, widget
+	# 3938938
+
+	if not multiple_values:
+		# single value
+		widget.setStyleSheet(&#39;&#39;)
+
+##		if name==&#39;year&#39;: # project hack
+##			value = str(value)
+
+		if isinstance(widget, QtGui.QComboBox):
+			if value is None:
+				value = &#39;&#39; # set to empty (first) combo item
+			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+
+##			# remove &#39;multiple values&#39; entry frtom combo if it has been set
+##			# THIS DOESNT WORK!
+##			items = [widget.itemText(i) for i in range(widget.count())]
+##			if &#39;multiple values&#39; in items:
+##				widget.removeItem(widget.count()-1)
+
+		elif is_spinBox(widget) and value is None:
+			qth.setValue(widget, -1, True)
+
+		elif isinstance(widget, QtGui.QDateEdit)\
+		     and value is None:
+			widget.setDate(QtCore.QDate.currentDate())
+
+		elif isinstance(widget, QtGui.QCheckBox):
+			widget.setTristate(False)
+			#widget.setText(widget.text().split(&#39; (multiple values)&#39;)[0])
+			#widget.setStyleSheet(&#39;&#39;)
+			widget.setChecked(value or False)
+			widget.setEnabled(True)
+
+		else:
+			# JAJAJAJAJ
+			if name == &#39;tags&#39; and isinstance(value, list):
+				value = &#39;, &#39;.join(value)
+			#elif name == &#39;year&#39; and isinstance(value, (int,long)):
+			#	value = str(value)
+			qth.setValue(widget, value, True)
+
+
+</div>
+<div class="viewcode-block" id="is_enabled"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.is_enabled">[docs]</a>def is_enabled(widget):
+	LOG(&#39;&#39;)
+	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
+		return widget.isEnabled()
+	return widget.isEnabled()
+
+</div>
+<div class="viewcode-block" id="clear"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.clear">[docs]</a>def clear(self):
+	LOG(&#39;&#39;)
+	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+                  if name.startswith(&#39;f_&#39;))
+	self.setting_initial_values = True
+
+	for name, widget in fields.items():
+		if isinstance(widget, QtGui.QLineEdit):
+			qth.setValue(widget, &#39;&#39;)
+		elif isinstance(widget, QtGui.QComboBox):
+			qth.setValue(widget, 0)
+		elif isinstance(widget, QtGui.QSpinBox):
+			qth.setValue(widget, -1)
+
+	self.setting_initial_values = True
+
+</div>
+<div class="viewcode-block" id="get_values"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.get_values">[docs]</a>def get_values(self):
+	LOG(&#39;&#39;)
+	values = {}
+	fields = self.widgets()
+##	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+##                  if name.startswith(&#39;f_&#39;))
+##	radiobuttons = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+##                  if name.startswith(&#39;rb_&#39;))
+
+	for name, widget in fields.items():
+		if is_enabled(widget):
+			values[name] = qth.getValue(widget)
+# 23093939
+
+	cleaned = {}
+	for k, v in values.items():
+		if v==&#39;multiple values&#39;:
+			continue
+
+		if isinstance(fields[k], QtGui.QCheckBox)\
+			and &#39;multiple values&#39; in fields[k].text():
+			continue
+
+		if self.initial_values and self.initial_values[0].get(k) == v:
+			continue
+
+		if v==-1:
+			v = None
+		elif v == &#39;&#39;:
+			v = None
+
+		cleaned[k] = v
+
+	if self.page_type==&#39;Project&#39; and &#39;fps&#39; in cleaned:
+		cleaned[&#39;fps&#39;] = int(cleaned[&#39;fps&#39;])
+
+	cleaned[&#39;id&#39;] = qth.getValue(self.gui.f_id) # use current entity
+	return cleaned
+
+
+
+
+
+</div>
+<div class="viewcode-block" id="save"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.save">[docs]</a>def save(self, widget, key, value):
+	LOG(key)
+	if self.setting_initial_values:
+		return
+	self.GRID.ENTITY_LIST2 = self.initial_values
+	self.GRID._on_data_edited(column = {&#39;code&#39;:key},
+	                          rowdata = {
+	                              &#39;entity_type&#39;: &#39;Shot&#39;,
+	                              &#39;id&#39;: int(self.gui.f_id.text())},
+	                          value = value,
+	                          bugfixwhore = None #[key, value]
+	                          )
+	name = key.split(&#39;sm_&#39;)[-1].split(&#39;_vfx_&#39;)[-1]
+	name = name.capitalize().replace(&#39;_&#39;,&#39; &#39;)
+	show_message(self, [&#39;Saved &#39;+name])
+
+	widget.afterSave(value)
+	print &#39;Saved &#39;+name, value
+
+
+</div>
+def __save_old(self, values):
+	try:
+		LOG(unicode(values))
+	except:
+		LOG(&#39;&#39;)
+	db_ids = values.pop(&#39;id&#39;)
+	if not db_ids:
+		new_projects = create(self, values)
+		if not new_projects:
+			return
+		assert isinstance(new_projects, list)
+		self._sig_detailpage_save_new.emit(new_projects)
+		return None
+	else:
+		db_ids = map(int, db_ids.split(&#39;,&#39;))
+
+	if not hasattr(self, &#39;_table&#39;):
+		print &quot;self._table.query() ERROR&quot;
+		import qshot.sql.model as m
+		self._table = m.Project
+
+	entities = self._table.query().filter(self._table.id.in_(db_ids)).all()
+
+	changed = []
+	result_text = []
+
+	for ENTITY in entities:
+		for k, v in values.items():
+			if not hasattr(ENTITY, k):
+				print &#39;no attr on project:&#39;,k
+				continue
+			original_value = getattr(ENTITY, k, None)
+
+			if v==-1:
+				v = None
+			if v in (&#39;&#39;,None) and original_value in (&#39;&#39;,None):
+				continue
+			elif v != original_value:
+				name = ENTITY.name or ENTITY.code
+				try:
+					if isinstance(original_value, basestring) and len(original_value)&gt;20:
+						original_value = original_value[:20]+&#39;...&#39;
+					vv = v
+					if isinstance(vv, basestring) and len(vv)&gt;20:
+						vv = vv[:20]+&#39;...&#39;
+
+					result_text.append(u&quot;Changed &lt;i&gt;{k}&lt;/i&gt; on &lt;b&gt;{name}&lt;/b&gt; from &lt;b&gt;{original_value}&lt;/b&gt; to &lt;b&gt;{v}&lt;/b&gt;&quot;\
+					                   .format(**locals()))
+				except:
+					result_text.append(u&quot;{0}.{1}: unicode error&quot;.format(name, k, original_value,v))
+
+				setattr(ENTITY, k, v)
+				changed.append((ENTITY.ID, k, v))
+
+	if not changed:
+		show_message(self.gui.widget,
+		             [&#39;No changes to save&#39;], 1000)
+		return
+	else:
+		ENTITY.session.commit()
+
+	if len(result_text)&gt;10:
+		result_text_length = len(result_text)
+		if result_text_length&gt;10:
+			result_text = result_text[:10]
+		result_text.append(&#39;%i more...&#39;%(result_text_length-10))
+		result_text.insert(0, &#39;Saved %i values&#39;%result_text_length)
+	self._sig_show_info_popup.emit(result_text, 2000)
+
+	self.set_dirty(False, &#39;save done&#39;)
+
+	return changed
+
+
+
+
+<div class="viewcode-block" id="show_message"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.show_message">[docs]</a>def show_message(self, lines, timeout=1000):
+	LOG(&#39;&#39;)
+	from qshot.qt.gpl.message import PopupMessageWidget
+	if self._saved_popupmessage:
+		self._saved_popupmessage.hide()
+	w = self.gui.widget
+	self._saved_popupmessage = PopupMessageWidget(w)
+	self._saved_popupmessage.showMessage(&#39;&lt;br&gt;&#39;.join(lines), timeout=timeout)
+	self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
+
+</div>
+<div class="viewcode-block" id="set_webviewBABY"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_webviewBABY">[docs]</a>def set_webviewBABY(self, rows):
+	LOG(&#39;&#39;)
+	change_movie = False
+	if self.CONFIG[&#39;has_webview&#39;]:
+		# this is same codeas in set+webview. Clean up after schema refactor
+		movie_path = &#39;&#39;
+		if rows == -666:
+			#if not self._current_quicktime:
+			#	return
+			#movie_path = self._current_quicktime
+			pass
+		elif rows and self.projectname==&#39;solan&#39;:
+			movie_path = &#39;N:/solan/editorial/reels/assets/%s_comp.mov&#39; % rows[0][&#39;code&#39;]
+			#if movie_path != self._current_quicktime:
+			#	change_movie = True
+		elif rows and rows[0].get(&#39;thumbnail&#39;) and rows[0][&#39;thumbnail&#39;].get(&#39;movie&#39;):
+			movie_path = rows[0][&#39;thumbnail&#39;][&#39;movie&#39;][&#39;path&#39;].replace(&#39;\\&#39;,&#39;/&#39;)
+			#if movie_path != self._current_quicktime:
+			#	change_movie = True
+			#self._current_quicktime = movie_path
+		else:
+			#self._current_quicktime = None
+			change_movie = True
+			movie_path = None
+
+##		if movie_path:
+##			self.gui.webView.setHtml(&quot;&quot;&quot;
+##			&lt;body bgcolor=&quot;#444444&quot; padding=0 border=0 margin=0&gt;
+##			&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;)
+##			# a/s tab
+	if movie_path == self._current_quicktime:
+		return
+	else:
+		self._current_quicktime = movie_path
+
+	if movie_path and self.CONFIG[&#39;has_webview&#39;]:
+		set_webview(self, self, movie_path)
+
+</div>
+<div class="viewcode-block" id="set_webview"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.set_webview">[docs]</a>def set_webview(self, parent_widget, movie_path=&#39;&#39;, resize_only=False):#, width=720, height=405):
+	LOG(&#39;&#39;)
+	parent_widget.setStyleSheet(&#39;&#39;)
+	#self.gui.webView.show()
+
+	width, height, resized = resize_thumb_webview(self, parent_widget)
+	#self.gui.webView.setHtml(&#39;&#39;)
+	#QtGui.QApplication.processEvents()
+	#if resized:
+	self.gui.webView.show()
+
+
+
+##	movie_path = &#39;&#39;
+##	if rows == -666:
+##		if not self._current_quicktime:
+##			LOG(&#39;quicktime already loaded&#39;)
+##			return
+##		movie_path = self._current_quicktime
+##	elif rows and rows[0].get(&#39;thumbnail&#39;) and rows[0][&#39;thumbnail&#39;].get(&#39;movie&#39;):
+##		movie_path = rows[0][&#39;thumbnail&#39;][&#39;movie&#39;][&#39;path&#39;].replace(&#39;\\&#39;,&#39;/&#39;)
+##		if movie_path == self._current_quicktime:
+##			return
+##		self._current_quicktime = movie_path
+##		LOG(movie_path)
+##	else:
+##		self._current_quicktime = None
+##		LOG(&#39;no quicktime&#39;)
+
+	#self.gui.thumbnailContainer.hide()
+	if movie_path or resize_only:
+		if resize_only:
+			movie_path = self._current_quicktime
+		else:
+			if not Path(movie_path).exists():
+				self.gui.webView.setHtml(movie_path)
+				self.gui.webView.show()
+				print &#39;Missin file:&#39;,movie_path
+				return
+			parent_widget.gui.thumbnailContainer.hide()
+		#{parent_w}, {parent_h} / {width}, {height}
+		args = locals().copy()
+		args.update(self.DADDY.config_global[&#39;playback&#39;][&#39;quicktime&#39;])
+		html = &quot;&quot;&quot;
+	        &lt;body bgcolor=&quot;#444444&quot; padding=0 border=0 margin=0&gt;
+	        &lt;embed src=&quot;file:///{movie_path}&quot;
+	               width=&quot;{width}&quot; height=&quot;{height}&quot;
+	               scale=tofit
+	               controller=true
+	               loop={loop}
+	               showlogo=false
+		           margin=0
+		           padding=0
+	               BGCOLOR = #444444
+	               autoplay={auto_play}&gt;&lt;/embed&gt;&lt;br&gt;
+	        &lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;.format(**args)
+		print movie_path
+		# {parent_w}, {parent_h}
+		#self.thumbnail.hide()
+		#self.gui.webView.hide()
+		#self.gui.thumbnailContainer.hide()
+		self.gui.webView.setHtml(html)
+		self.gui.webView.show()
+	else:
+		#self.gui.thumbnailContainer.show()
+		self.gui.webView.setHtml(&#39;&#39;)
+		self.gui.webView.hide()
+		#self.thumbnail.show()
+</div>
+&quot;&quot;&quot;
+def ssetTHumbHEigHt(self):
+	LOG(&#39;&#39;)
+	#if not self.isVisible():
+	#	return
+	t = self.gui.thumbSucker23
+	w,h = self.width(), self.height()
+
+##	if self._thumbnail_current_size == (w,h):
+##		return
+##	else:
+##		self._thumbnail_current_size = (w,h)
+
+	h = int(w / 1.777777)
+	t.resize(QtCore.QSize(w,h))
+	t.setMinimumHeight(h)
+	t.setMaximumHeight(h)
+	self.gui.scrollArea.setMinimumHeight(h+40)
+	self.gui.scrollArea.setMaximumHeight(h+40)
+	#print &#39;thumb&#39;, w,h
+&quot;&quot;&quot;
+
+<div class="viewcode-block" id="ssetTHumbHEigHt"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.ssetTHumbHEigHt">[docs]</a>def ssetTHumbHEigHt(self, scrollArea):
+	LOG(&#39;&#39;)
+	#if not self.isVisible():
+	#	return
+	w,h = self.width(), self.height()
+	h = int(w / 1.777777)
+	self.resize(QtCore.QSize(w,h))
+	self.setMinimumHeight(h)
+	self.setMaximumHeight(h)
+	scrollArea.setMinimumHeight(h+40)
+	scrollArea.setMaximumHeight(h+40)
+	#print &#39;thumb&#39;, w,h
+
+</div>
+<div class="viewcode-block" id="resize_thumb_webview"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.resize_thumb_webview">[docs]</a>def resize_thumb_webview(self, parent_widget):
+	LOG(&#39;&#39;)
+	#parent_widget.setContentsMargin(0,0,0,0)
+	#parent_w, parent_h = parent_widget.width(), parent_widget.height()
+
+	#if hasattr(self.gui, &#39;mainFrame_right&#39;):
+	container_widget = self.gui.mainFrame_right
+	rect = container_widget.visibleRegion().boundingRect()
+	parent_w, parent_h = rect.width(), rect.height()
+	#print parent_w, parent_h
+	# kattemann:
+	# ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhyyyyytgvbfc_widget.visibleRegion()
+
+	#width, height = 720, 480
+	width = parent_w# - 30 # is scrollbar visible
+	if width &gt; 720:
+		width = 720
+	height = int(width/1.7777)
+	#width,height = 720,480
+	#if hasattr(self.gui, &#39;mainFrame_right&#39;):
+	w,h = 12,12
+
+	resized = False
+	if (width, height) != self._webView_current_size:
+		self.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
+		self.gui.webView.setMaximumSize(QtCore.QSize(height, height+h))
+		resized = True
+		self._webView_current_size = (width, height)
+##	else:
+##		self.gui.webView.setMinimumSize(QtCore.QSize(width+20, height+20))
+##		self.gui.webView.setMaximumSize(QtCore.QSize(height, height+20))
+##
+##		if hasattr(self.gui, &#39;infoFrame&#39;):
+##			self.gui.infoFrame.setMaximumWidth(width-10)
+	#self.gui.webView.page().mainFrame().setContentsMargins(0,0,0,0)
+	print &#39;web &#39;,width, height
+	return width, height, resized
+
+</div>
+<div class="viewcode-block" id="wheelEvent"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.wheelEvent">[docs]</a>def wheelEvent(self, event):
+	LOG(&#39;&#39;)
+	if event.modifiers() == Qt.ControlModifier:
+		#numDegrees = event.delta() / 8
+		#numSteps = numDegrees / 15.0
+		mouseDirection = (&#39;down&#39;,&#39;up&#39;)[event.delta()&gt;0]
+		if mouseDirection==&#39;down&#39;:
+			print &#39;down&#39;
+			self.gui.gridCombo.selectNext()
+		else:
+			self.gui.gridCombo.selectPrevious()
+
+</div>
+<div class="viewcode-block" id="showHIdeThumbnailBoxieThing"><a class="viewcode-back" href="../../../../generated/packages/qshot.gui.pages.html#qshot.gui.pages.details_scratch.showHIdeThumbnailBoxieThing">[docs]</a>def showHIdeThumbnailBoxieThing(self, showHide):
+	if showHide:
+		self.gui.thumbSucker23.show()
+	else:
+		self.gui.thumbSucker23.hide()</div>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

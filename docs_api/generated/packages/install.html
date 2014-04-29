@@ -1,0 +1,393 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>install &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/>
+        <link rel="next" title="qshot.api" href="qshot.api.html"/>
+        <link rel="prev" title="EDL" href="../../text/edl.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+    <li>install</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../../_sources/generated/packages/install.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="module-install.set_paths">
+<span id="install"></span><h1>install<a class="headerlink" href="#module-install.set_paths" title="Permalink to this headline">¶</a></h1>
+<dl class="function">
+<dt id="install.set_paths.expand">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">expand</tt><big>(</big><em>paths</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#expand"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.expand" title="Permalink to this definition">¶</a></dt>
+<dd><p>Takes a list of pats and returns them with environment variables expanded to full paths.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.find_pythons">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">find_pythons</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#find_pythons"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.find_pythons" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns folders on c containing python.exe, with the processor version (32/64)</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.get_global_paths">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">get_global_paths</tt><big>(</big><em>scriptdir=''</em>, <em>version='2.6'</em>, <em>processor='64'</em>, <em>package_versions=None</em>, <em>standalone=None</em>, <em>prnt=True</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#get_global_paths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.get_global_paths" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns all Python script paths that will be available to <em>all</em> versions
+of Python; regardless of Python version (standalone, Maya/Nuke, 32/64 bit).
+These are set in the PYTHONPATHS environment variable.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.get_package_version">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">get_package_version</tt><big>(</big><em>package_versions</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#get_package_version"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.get_package_version" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.get_python_version">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">get_python_version</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#get_python_version"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.get_python_version" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns version number and 32/64 bit as strings. For example <tt class="docutils literal"><span class="pre">('26',</span> <span class="pre">'64')</span></tt></p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.main">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">main</tt><big>(</big><em>handle_errors=False</em>, <em>prnt=False</em>, <em>logger=None</em>, <em>package_versions=None</em>, <em>write_pth=None</em>, <em>standalone=None</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#main"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.main" title="Permalink to this definition">¶</a></dt>
+<dd><p>Any errors are raised, so handling them must be done by the caller.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.mysqldb_path">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">mysqldb_path</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#mysqldb_path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.mysqldb_path" title="Permalink to this definition">¶</a></dt>
+<dd><p>Make sure we set the correct MySQLdb path if inside 64 bit Maya or Nuke.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.pyqt_path">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">pyqt_path</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#pyqt_path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.pyqt_path" title="Permalink to this definition">¶</a></dt>
+<dd><p>Make sure we set the correct PyQt path if inside Maya.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.refresh">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#refresh"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.refresh" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.set_env">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">set_env</tt><big>(</big><em>name</em>, <em>value</em>, <em>warnings=''</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#set_env"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.set_env" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.set_environment_variables">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">set_environment_variables</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#set_environment_variables"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.set_environment_variables" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets environment variables in Windows for the script root dir and script version.</p>
+<p>DISABLED FOR NOW!!!</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.set_sys_path">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">set_sys_path</tt><big>(</big><em>logger='DECREPATE'</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#set_sys_path"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.set_sys_path" title="Permalink to this definition">¶</a></dt>
+<dd><p>Modify sys.path directly to set the proper script paths.</p>
+<p>This must be called on startup by Nuke and Maya. We could have used
+maya.env for this, but it has to work in Nuke as well.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="install.set_paths.write_pth_file">
+<tt class="descclassname">install.set_paths.</tt><tt class="descname">write_pth_file</tt><big>(</big><em>paths</em>, <em>logger='DECREPATE'</em><big>)</big><a class="reference internal" href="../../_modules/install/set_paths.html#write_pth_file"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#install.set_paths.write_pth_file" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+
+
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.api.html" class="btn btn-neutral float-right" title="qshot.api">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="../../text/edl.html" class="btn btn-neutral" title="EDL"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

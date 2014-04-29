@@ -1,0 +1,584 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.programs.maya.playblast_qube &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.programs.maya.playblast_qube</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.programs.maya.playblast_qube</h1><div class="highlight"><pre>
+import os
+import time
+import socket
+from fnmatch import fnmatch
+from socket import gethostname
+from qshot.lib.qpath import Path #!
+import qrender.submit.renderargs as ra
+import qrender.submit.submit as qsubmit
+reload(ra)
+reload(ra)
+import qshot
+
+USERNAME = os.environ.get(&#39;USERNAME&#39;, os.environ.get(&#39;USER&#39;))
+
+<div class="viewcode-block" id="get_qube_jobs"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.playblast_qube.get_qube_jobs">[docs]</a>def get_qube_jobs():
+	import apps.qube as qb
+	jobs = qb.jobinfo()
+	return sorted(jobs, key=lambda x: x[&#39;id&#39;])
+</div>
+<div class="viewcode-block" id="purge_jobs"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.playblast_qube.purge_jobs">[docs]</a>def purge_jobs(name, preserve=None):
+	preserve = preserve or []
+	import apps.qube as qb
+	from fnmatch import fnmatch
+
+	killjobs = []
+	jobs = qb.jobinfo()
+
+	for j in jobs:
+		if fnmatch(j[&#39;name&#39;], &#39;*%s*&#39; % name)\
+		   and j[&#39;status&#39;] not in (&#39;killed&#39;, &#39;complete&#39;)\
+		   and j[&#39;id&#39;] not in preserve:
+			#prinxt &#39;purging %s/%s&#39; % (j[&#39;id&#39;], j[&#39;name&#39;])
+			killjobs.append(j)
+		#if j[&#39;id&#39;] in preserve:
+		#	prinxt &#39;Skip&#39;,(j[&#39;id&#39;], j[&#39;name&#39;])
+
+	if len(killjobs)&gt;10: # just in case someone is being silly
+		print &#39;Cannot kill more than 10 old jobs&#39;
+		print &#39;\t&#39; + &#39;\n\t&#39;.join([(&#39;%s/%s (%s)&#39; % (j[&#39;id&#39;], j[&#39;name&#39;], j[&#39;status&#39;])) for j in killjobs])
+		return []
+
+	for job in killjobs:
+		qb.kill(job[&#39;id&#39;])
+
+	killed = [(&#39;%s/%s (%s)&#39; % (j[&#39;id&#39;], j[&#39;name&#39;], j[&#39;status&#39;])) for j in killjobs]
+	print &#39;Killed obsolete Qube job(s):\n\t&#39; + &#39;\n\t&#39;.join(killed)
+	return killjobs
+</div>
+<div class="viewcode-block" id="get_svn_revision"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.playblast_qube.get_svn_revision">[docs]</a>def get_svn_revision():
+	import pymel.all as p # oh my god
+	try:
+		scene = p.sceneName()
+		revision = p.mel.system(&quot;svn info \&quot;%s\&quot;&quot; % scene)
+		if &#39;Not a versioned&#39; in revision:
+			return &#39; - svn: none&#39;
+
+		if &#39;Revision: &#39; in revision:
+			revision = revision.split(&#39;Revision: &#39;)[-1].split(&#39;\r&#39;)[0]
+
+		if all([x.isdigit() for x in revision]):
+			return int(revision)
+		return -1
+	except Exception as err:
+		print err
+		return -666
+</div>
+<div class="viewcode-block" id="get_metadata"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.playblast_qube.get_metadata">[docs]</a>def get_metadata():
+	try:
+		import qshot
+		metadata = {
+			&#39;svn&#39;: get_svn_revision(),
+			&#39;machine&#39;: gethostname(),
+			&#39;submitted_from&#39;:&#39;qshot.programs.maya.playblast&#39;,
+			&#39;qshot&#39;: &#39;%s (%s)&#39; % (qshot.__version__, qshot.__qscripts_version__),
+		}
+	except Exception as err:
+		metadata = {&#39;error&#39;: str(err)}
+	return metadata
+
+</div>
+<div class="viewcode-block" id="submit_rvio"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.playblast_qube.submit_rvio">[docs]</a>def submit_rvio(jobname,
+                source,
+                output_dir,
+                output_name,
+                cut_in,
+                cut_out,
+                audio=&#39;&#39;,
+                audio_offset=&#39;&#39;,
+                hosts=&#39;&#39;,
+                test=False):
+##	print (r&quot;submit_rvio(&#39;%(jobname)s&#39;, &#39;%(source)s&#39;, &#39;%(output_dir)s&#39;, &#39;%(output_name)s&#39;, &quot;
+##	       r&quot;%(cut_in)i, %(cut_out)i, audio=&#39;%(audio)s, audio_offset=&#39;%(audio_offset)s)&#39;, &quot;
+##	       r&quot;hosts=&#39;%(hosts)s&#39;, test=%(test)s&quot;) % locals()
+
+	jobname = &#39;knutsen: &#39; + jobname
+	if &#39;playblast&#39; not in jobname:
+		jobname += &#39; playblast&#39;
+
+	ARGS = {&#39;OVERLAY&#39;: False,
+	        #&#39;batch_done_callback&#39;: &lt;bound method ExportMovieWindow.on_batch_done of &lt;qshot.apps.export_movie.gui.ExportMovieWindow object at 0x0AE03588&gt;&gt;,
+	        #&#39;batch_start_callback&#39;: None,
+	        &#39;individual_files&#39;: True,
+	        #&#39;movie_done_callback&#39;: &lt;bound method ExportMovieWindow.on_movie_done of &lt;qshot.apps.export_movie.gui.ExportMovieWindow object at 0x0AE03588&gt;&gt;,
+	        #&#39;movie_start_callback&#39;: None,
+	        #&#39;parent_gui&#39;: None,
+	        #&#39;pprint&#39;: &lt;module &#39;pprint&#39; from &#39;c:\python26\lib\pprint.pyc&#39;&gt;,
+	        &#39;rv_max_height&#39;: 720,
+	        &#39;rv_max_width&#39;: 1280,
+	        &#39;rv_outfps&#39;: 24,
+	        &#39;rv_outgamma&#39;: 0.8,
+	        &#39;rv_quality&#39;: 0.9,
+	        &#39;rv_rthreads&#39;: 8,
+	        #&#39;sequence_filename&#39;: u&#39;&#39;,
+	        #&#39;sequence_path&#39;: u&#39;&#39;,
+	        &#39;shots&#39;: [{&#39;audio&#39;: audio,
+	                   &#39;audio_offset_frames&#39;: audio_offset,
+	                   &#39;cut_in&#39;: cut_in,
+	                   &#39;cut_out&#39;: cut_out,
+	                   #&#39;edit_in&#39;: 0,
+	                   #&#39;edit_out&#39;: 131,
+	                   &#39;image_sequence&#39;: source,
+	                   &#39;output_dir&#39;: output_dir,
+	                   &#39;output_name&#39;: output_name}],
+	        &#39;submit_qube&#39;: True}
+
+	import qshot.apps.export_movie.export as export
+	exporter = export.ExportMovies(**ARGS)
+	exporter.submit()
+</div>
+&quot;&quot;&quot;
+
+##	jobname += &#39; (jpg)&#39;
+
+	# render aguments shared by jpg and mov job
+	#qscripts_version = __file__.split(&#39;qscripts\\qScripts_&#39;)[1].split(&#39;\\qscripts&#39;)[0]
+
+
+	{&#39;agendatimeout&#39;: 10,
+	 &#39;cpus&#39;: 1,
+	 &#39;groups&#39;: &#39;rvio&#39;,
+	 &#39;input&#39;: &#39;[  &quot;\\\\qfiLe01\\feature\\knutsen\\footage\\q005.0\\shots\\q005.0_s001.0\\output_block\\v001\\q005.0_s001.0_block_v001.#.jpg&quot; 1001-1132  ] &#39;,
+	 &#39;kind&#39;: &#39;rvio&#39;,
+	 &#39;name&#39;: &#39;knutsen: playblast q005.0_s001.0_block_v001 (rvio, jo)&#39;,
+	 &#39;output&#39;: &#39;\\\\qfiLe01\\feature\\knutsen\\editorial\\sequences\\q005.0\\shots\\block\\q005.0_s001.0_block_v001.mov&#39;,
+	 &#39;package&#39;: {&#39;--input&#39;: &#39;&quot;\\\\qfiLe01\\feature\\knutsen\\footage\\q005.0\\shots\\q005.0_s001.0\\output_block\\v001\\q005.0_s001.0_block_v001.#.jpg&quot;&#39;,
+		         &#39;--output&#39;: &#39;N:\\knutsen\\editorial\\sequences\\q005.0\\shots\\block\\q005.0_s001.0_block_v001.mov&#39;,
+		         &#39;--sound&#39;: &#39;&quot;&quot;&#39;,
+		         &#39;-codec&#39;: &#39;avc1&#39;,
+		         &#39;-o&#39;: &#39;N:\\knutsen\\editorial\\sequences\\q005.0\\shots\\block\\q005.0_s001.0_block_v001.mov&#39;,
+		         &#39;-outfps&#39;: 24,
+		         &#39;-outgamma&#39;: &#39;0.8&#39;,
+		         &#39;-quality&#39;: &#39;0.9&#39;,
+		         &#39;-rthreads&#39;: &#39;16&#39;,
+		         &#39;.metadata&#39;: {&#39;error&#39;: &#39;No module named pymel.all&#39;,
+		                       &#39;from_maya&#39;: False,
+		                       &#39;machine&#39;: &#39;stasjon70&#39;,
+		                       &#39;qscripts_version&#39;: &#39;release&#39;,
+		                       &#39;qsubmit_version&#39;: &#39;qSubmit 2.1.2 (release)&#39;},
+		         &#39;cmdline&#39;: &#39; &quot;S:\\pipeline\\programfiles\\rv\\rv-win32-x86-3.12.20\\bin\\rvio.exe&quot;  [ &quot;\\\\qfiLe01\\feature\\knutsen\\footage\\q005.0\\shots\\q005.0_s001.0\\output_block\\v001\\q005.0_s001.0_block_v001.#.jpg&quot; 1001-1132 ]  -codec &quot;avc1&quot;  -quality 0.9  -outfps 24  -outgamma 0.8  -rthreads 16  -v -vv  -o &quot;\\\\qfiLe01\\feature\\knutsen\\editorial\\sequences\\q005.0\\shots\\block\\q005.0_s001.0_block_v001.mov&quot;&#39;,
+		         &#39;executable&#39;: &#39;S:\\pipeline\\programfiles\\rv\\rv-win32-x86-3.12.20\\bin\\rvio.exe&#39;,
+		         &#39;rangeExecution&#39;: &#39;individual&#39;,
+		         &#39;regex_errors&#39;: &quot;^\\b(Error: SystemExit: 1|Error: Exception:|Error: RuntimeError:|Invalid flag: -)\n^.*\\b(can&#39;t get rvio or rv license|No plugin found can read|QTNewDataReferenceFromFullPathCFString() failed|No files in sequence|No matching license,|Out of memory|Please install Apple QuickTime|Failed to execute Python script|ArnoldError|AssertionError|AttributeError|EnvironmentError|FloatingPointError|IOError|ImportError|IndexError|LookupError|NameError|NotImplementedError|OSError|StandardError|SyntaxError|SystemError|SystemExit|TypeError|ValueError|WindowsError)&quot;,
+		         &#39;regex_highlights&#39;: &#39;writing frame&#39;,
+		         &#39;regex_outputPaths&#39;: &#39;^Writing (.*mov)$&#39;,
+		         &#39;simpleCmdType&#39;: &#39;RV (rvio)&#39;},
+	 &#39;priority&#39;: 100,
+	 &#39;prototype&#39;: &#39;cmdline&#39;,
+	 &#39;reservations&#39;: &#39;host.processors=1+,global.rvio_mov=1&#39;,
+	 &#39;retrysubjob&#39;: 5,
+	 &#39;retrywork&#39;: -1,
+	 &#39;status&#39;: &#39;blocked&#39;,
+	 &#39;timeout&#39;: 10,
+	 &#39;user&#39;: &#39;jo&#39;}
+
+	args = dict(
+		type = &#39;rvio&#39;,
+	    #name = &#39;TEMP&#39;,
+	   	jobname = jobname,
+	    package = {
+			&#39;outfps&#39;: 24,
+	        &#39;frameburn&#39;: False,
+	        &#39;INPUT&#39;: source,
+	        &#39;OUTPUT&#39;: dest,
+	        &#39;metadata&#39;: get_metadata()
+	    },
+	    paths = {},
+		range = framerange,
+	    groups = &#39;rvio&#39;,
+		hosts = hosts,
+##		width = 1280,
+##		height = 0,
+	    retrysubjob  = 5,
+	    #retrywork_delay = 30, test this
+	    agendatimeout = 10,
+	    timeout = 10
+	)
+&quot;&quot;&quot;
+##	print &#39;ARGS&#39;
+##	print args
+##	rargs = ra.RenderArgs(**args).args
+##
+##	jobs = []
+##	# ERROR: cannot open
+##	from copy import deepcopy
+##
+####	if jpg:
+####		#name = jobname + &#39; (jpg) (rvio, %s)&#39; % USERNAME
+####		jpg_args = deepcopy(args)
+####		jpg_args.update({
+####            #&#39;name&#39;: name + (test and &#39; test&#39; or &#39;&#39;),
+####            &#39;priority&#39;: 10
+####		})
+####		jpg_args[&#39;package&#39;][&#39;OUTPUT&#39;] = str(dest_jpg)
+####
+####		rargs = ra.RenderArgs(**jpg_args).args
+####
+####		Path(dest_jpg).parent.mkdir()
+####		jobs.extend(qsubmit.Submit._submit_to_qube(rargs))
+####
+####	if mov:
+##	name = jobname + &#39; (jpg) (rvio, %s)&#39; % USERNAME
+##	mov_args = deepcopy(args)
+##	mov_args.update({
+##        &#39;jobname&#39;: mov_args[&#39;jobname&#39;].replace(&#39;jpg&#39;, &#39;mov&#39;) + (test and &#39; test&#39; or &#39;&#39;),
+##        &#39;status&#39;: &#39;blocked&#39;,
+##        &#39;priority&#39;: 100
+##    })
+##
+##	rargs = ra.RenderArgs(**mov_args).args
+##	rargs[&#39;reservations&#39;] = &#39;host.processors=1+,global.rvio_mov=1&#39;
+##
+##	Path(dest).parent.mkdir()
+##
+##	# submit
+##	jobs.extend(qsubmit.Submit._submit_to_qube(rargs))
+
+##	print &#39;Submitted job(s):\n\t&#39; + &#39;\n\t&#39;.join([(&#39;%s/%s&#39; % (j[&#39;id&#39;], j[&#39;name&#39;])) for j in jobs])
+##	purge_jobs((&#39;p2: &#39; + shotname), [j[&#39;id&#39;] for j in jobs])
+
+
+&quot;&quot;&quot;
+
+
+	def doBackup(self):
+		if not self.blastFile.exists():
+			self.backupFile = None
+			return None
+
+		backupName = self.blastFile.append_date(False).name
+		backupFile = Path(self.historyDir, backupName)
+		try:
+			self.blastFile.rename(backupFile)
+		except:
+			self.errorMassage()
+			return False
+
+		mov = self.blastFile.replace(&#39;.avi&#39;, &#39;.mov&#39;).replace(&#39;.AVI&#39;, &#39;.mov&#39;)
+		if mov.exists():
+			try:
+				mov.rename(backupFile.replace(&#39;.avi&#39;, &#39;.mov&#39;).replace(&#39;.AVI&#39;, &#39;.mov&#39;))
+			except:
+				print &#39;Failed to move QuickTime movie&#39;, mov
+&quot;&quot;&quot;
+
+##def publishBlastData(**kwargs):
+##	from .. import publish3
+##	from datetime import datetime
+##	jobs = {}
+##	for j in kwargs[&#39;jobs&#39;]:
+##		jobs[j[&#39;name&#39;]] = {
+##		    &#39;id&#39;: j[&#39;id&#39;],
+##		    #&#39;timesubmit&#39;: j[&#39;timesubmit&#39;],
+##		    #&#39;timesubmit&#39;: datetime.now().strftime(&#39;%Y-%m-%d %H.%M.%S&#39;),
+##		    &#39;type&#39;: (&#39;mov&#39;,&#39;jpg&#39;)[&#39;.jpg&#39; in j[&#39;package&#39;][&#39;cmdline&#39;]]}
+##
+##	1
+
+if __name__==&#39;__main__&#39;:
+	submit_rvio(&#39;playblast q005.0_s001.0_block_v001&#39;,
+	            r&quot;N:\knutsen\footage\q005.0\shots\q005.0_s001.0\output_block\v001\q005.0_s001.0_block_v001.01001.jpg&quot;,
+	            r&quot;N:\knutsen\editorial\sequences\q005.0\shots\block\q005.0_s001.0_block_v001.mov&quot;,
+	            &#39;1001-1132&#39;, audio=&#39;&#39;, audio_offset=&#39;&#39;, hosts=&#39;&#39;)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

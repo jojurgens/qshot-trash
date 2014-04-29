@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html class="site-coding">
+<head profile="http://gmpg.org/xfn/11">
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+	<title>Page not found |  Fuel Your Coding</title>
+
+	<link rel="stylesheet" href="http://fuelyourcoding.com/wp-content/themes/Fuel3/style.min.css?rev=1.6" type="text/css" />
+	<link rel="icon" href="/favicon.ico" type="image/x-icon" />  
+	<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" /> 
+	<link rel="pingback" href="http://fuelyourcoding.com/xmlrpc.php" />
+
+
+	
+	<!-- Scripts Start -->
+	<script src="http://fuelyourcoding.com/wp-content/themes/Fuel3/js/theme.min.js" type="text/javascript" charset="utf-8"></script>
+			<script src="http://assets.fuelbrandnetwork.com/bar/coding/en/bar.js" type="text/javascript" charset="utf-8"></script>
+		
+	<!--[if lte IE 7]>
+	<link rel="stylesheet" href="http://fuelyourcoding.com/wp-content/themes/Fuel3/css/ie.css" type="text/css" />
+	<![endif]-->
+	<!--[if lte IE 6]>
+	<link rel="stylesheet" href="http://fuelyourcoding.com/wp-content/themes/Fuel3/css/ie6.css" type="text/css" />
+	<![endif]-->
+	
+	<script type="text/javascript" charset="utf-8">
+		$(function(){
+			$("#feedburner-rss a.submit-button").click(function(e){ e.preventDefault();$(this).closest('form').submit() });
+			var d = new FuelObjects.prefillObserver('search-field', "Site Search");
+			if($("#feedburner-email-box").length > 0)
+				var s = new FuelObjects.prefillObserver('feedburner-email-box', "Subscribe by Email");
+		})
+	</script>
+	
+	<script src="/mint/?js" type="text/javascript"></script>
+	<!-- /Scripts End -->
+
+	<script type="text/javascript">var p="http",d="static";if(document.location.protocol=="https:"){p+="s";d="engine";}var z=document.createElement("script");z.type="text/javascript";z.async=true;z.src=p+"://"+d+".carbonads.com/ados.js";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(z,s);</script>
+	<script type="text/javascript">
+	var ados = ados || {};
+	ados.run = ados.run || [];
+	ados.run.push(function() {
+	/* load placement for account: Carbon, site: Fuel Your Creativity, size: 300x250 - Medium Rectangle, zone: Homepage*/
+	ados_add_placement(39, 12178, "azk38008", 5).setZone(6891);
+	/* load placement for account: Carbon, site: Fuel Your Creativity, size: 300x250 - Medium Rectangle, zone: ROS*/
+	ados_add_placement(39, 12178, "azk89750", 5).setZone(6892);
+	ados_setDomain('engine.carbonads.com');
+	ados_load();
+	});</script>
+
+
+<link rel="EditURI" type="application/rsd+xml" title="RSD" href="http://fuelyourcoding.com/xmlrpc.php?rsd" />
+<link rel="wlwmanifest" type="application/wlwmanifest+xml" href="http://fuelyourcoding.com/wp-includes/wlwmanifest.xml" /> 
+<link rel='index' title='Fuel Your Coding' href='http://fuelyourcoding.com' />
+<meta name="generator" content="WordPress 2.8.4" />
+</head>
+
+<body class="error404">
+		<div id="header">
+		<div style='background: #000;height:36px'><div id="fbn-bar" style="display:none"></div></div>
+		<div id="logo"><a href="http://fuelyourcoding.com">Fuel Your Creativity</a></div>
+			</div>
+	<div id="content">
+	<div id="primary-body">
+								<div id="x-able-message">
+			<a href="#" class='close'>X</a>
+			<div id="subscribe-block">
+				<h2>‘Get Fueled’ Subscribe, Participate & Contribute</h2>
+				<div id="rss-links">
+					<span>Subscribe To: </span>
+					<a class='rss' target="_blank" href="http://feeds.feedburner.com/FuelYourCoding"><em></em>Site RSS Feed</a>
+					<a class='rss' target="_blank"  href="http://feeds.feedburner.com/fuelbrandnetwork"><em></em>Network Feed</a>
+				</div>
+				<form id="feedburner-rss" action="http://feedburner.google.com/fb/a/mailverify" method="post" target="popupwindow" onsubmit="window.open('http://feedburner.google.com/fb/a/mailverify?uri=FuelYourCoding', 'popupwindow', 'scrollbars=yes,width=550,height=520');return true"> 
+			        <input type="text" id="feedburner-email-box" name="email" /> 
+			        <input type="hidden" value="FuelYourCoding" name="uri" /> 
+			        <input type="hidden" name="loc" value="en_US" />
+					<a href="#" class="submit-button">Subscribe</a>
+				</form>
+			</div>
+						<ul class="social-links">
+				<li class='rss first-link'><a href="http://fuelyourcoding.com/feed/"><em></em><strong>Site RSS</strong></a></li>
+				<li class='rss-fuel'><a href="http://feeds.feedburner.com/fuelbrandnetwork"><em></em><strong>Network Feed</strong></a></li>
+								<li class='twitter'><a target="_blank" href="http://twitter.com/fuelyourcoding"><em></em><strong>Follow on Twitter</strong></a></li>
+												<li class='flickr'><a target="_blank" href="http://www.flickr.com/groups/fuelyourcoding/"><em></em><strong>Flickr Showcase</strong></a></li>
+												<li class='facebook'><a target="_blank" href="http://www.facebook.com/fuelyourcoding"><em></em><strong>Fan Us on <br /> Facebook</strong></a></li>
+								<li class='vimeo'><a target="_blank" href="http://vimeo.com/fuelnetwork"><em></em><strong>Watch on Vimeo</strong></a></li>
+				<li class='news'><a href="/user-link-feed/"><em></em><strong>Submit <br /> News</strong></a></li>
+				<li class='contribute'><a href="/contribute/"><em></em><strong>Write for Fuel</strong></a></li>
+			</ul>
+						<span class="clear">&nbsp;</span>
+			</div>
+					
+<div id="primary-body">
+	<div id="post-single" class='single'>
+		<div id="category-and-comments">
+			<a href="http://fuelyourcoding.com">Fuel Your Coding</a> / <a>Page Not Found</a>
+		</div>
+		<div class="post alone">
+			<h1>Rats... Whatever You Were Looking For Isn't Here!</h1>
+			<p><br />Sadly, the page that you thought was here ( or used to be here ) is not here anymore. Please hop back to our <a href="http://fuelyourcoding.com">Home Page</a> or try using the search area off to the right to find what you were looking for.</p>
+		</div>
+	</div>
+</div>
+
+</div>
+<ul id="sidebar">
+	<li class="widget search-widget">
+		<form action="http://fuelyourcoding.com" id="fbn-search-form" method="get" role="search">
+			<input type="text" name="s" value="" id="search-field" />
+			<a href="#" id="search" class="submit-button">Search</a>
+		</form>
+	</li>
+					 			<li id="subscribe-widget" style="display:none" class="widget subscribe-widget"></li>
+			<li id="text-3" class="widget widget_text-widget">			<div class="textwidget"><!-- BuySellAds.com Ad Code -->
+<script type="text/javascript">
+(function(){
+  var bsa = document.createElement('script');
+     bsa.type = 'text/javascript';
+     bsa.async = true;
+     bsa.src = 'http://s3.buysellads.com/ac/bsa.js';
+  (document.getElementsByTagName('head')[0]||document.getElementsByTagName('body')[0]).appendChild(bsa);
+})();
+</script>
+<!-- End BuySellAds.com Ad Code -->
+<!-- BuySellAds.com Zone Code -->
+<div id="bsap_1271311" class="bsarocks bsap_f16d4ddc81a95a47348dcddb230bad58"></div>
+<!-- End BuySellAds.com Zone Code --></div>
+		</li>              <li id="fuel_ad_block-4" class="widget fuel_ad_block-widget">              		            <div class='ad_block_content '><!--/* OpenX Javascript Tag v2.8.6-rc2 */-->
+
+<script type='text/javascript'><!--//<![CDATA[
+   var m3_u = (location.protocol=='https:'?'https://d1.openx.org/ajs.php':'http://d1.openx.org/ajs.php');
+   var m3_r = Math.floor(Math.random()*99999999999);
+   if (!document.MAX_used) document.MAX_used = ',';
+   document.write ("<scr"+"ipt type='text/javascript' src='"+m3_u);
+   document.write ("?zoneid=254065");
+   document.write ('&cb=' + m3_r);
+   if (document.MAX_used != ',') document.write ("&exclude=" + document.MAX_used);
+   document.write (document.charset ? '&charset='+document.charset : (document.characterSet ? '&charset='+document.characterSet : ''));
+   document.write ("&loc=" + escape(window.location));
+   if (document.referrer) document.write ("&referer=" + escape(document.referrer));
+   if (document.context) document.write ("&context=" + escape(document.context));
+   if (document.mmm_fo) document.write ("&mmm_fo=1");
+   document.write ("'><\/scr"+"ipt>");
+//]]>--></script><noscript><a href='http://d1.openx.org/ck.php?n=abc933da&cb=INSERT_RANDOM_NUMBER_HERE' target='_blank'><img src='http://d1.openx.org/avw.php?zoneid=254065&cb=INSERT_RANDOM_NUMBER_HERE&n=abc933da' border='0' alt='' /></a></noscript></div>
+              </li>                      <li id="fuel_ad_block-3" class="widget fuel_ad_block-widget">              		            <div class='ad_block_content ad_with_style'><!-- BuySellAds.com Zone Code -->
+<div id="bsap_1271428" class="bsarocks bsap_f16d4ddc81a95a47348dcddb230bad58"></div>
+<!-- End BuySellAds.com Zone Code --></div>
+              </li>                      <li id="fuel_ad_block-5" class="widget fuel_ad_block-widget">              		            <div class='ad_block_content ad_with_style'><iframe style="margin-left: -8px; margin-right: 0px; margin-top: -6px;" scrolling="no"
+    name="FRAME1" src="http://www.designcrowd.com/widgets/designcrowd/designcrowd_widget_jobslist.aspx?new=true&width=300&h=FC7600&b=FC7600&hFS=18&hH=34"
+    width="310" height="270" frameborder="0"></iframe></div>
+              </li>        							
+              <li id="fuel_reader_mini_widget-3" class="widget reader-mini-widget">				<h3>Latest from the Network</h3>				<ul>
+								<li class="latest-writing"><a href="http://www.fuelyourwriting.com/finishing-that-novel"><span></span>
+					<strong>Finishing That Novel</strong>
+					<small>http://www.fuelyourwriting.com</small>
+				</a></li>
+								<li class="latest-creativity"><a href="http://www.fuelyourcreativity.com/designcrowd-discount-coupon-2014"><span></span>
+					<strong>DesignCrowd Discount Coupon for 2014</strong>
+					<small>http://www.fuelyourcreativity.com</small>
+				</a></li>
+								<li class="latest-photography"><a href="http://www.fuelyourphotography.com/letter-from-the-editor-to-free-or-not-to-free"><span></span>
+					<strong>Letter From The Editor - To Free Or Not To Free!</strong>
+					<small>http://www.fuelyourphotography.com</small>
+				</a></li>
+								<li class="latest-blogging"><a href="http://www.fuelyourblogging.com/optimization-sean-si-seo-hacker"><span></span>
+					<strong>SEOHacker On Optimization</strong>
+					<small>http://www.fuelyourblogging.com</small>
+				</a></li>
+								<li class="latest-illustration"><a href="http://www.fuelyourillustration.com/looking-back-at-fuel-your-illustration-2012"><span></span>
+					<strong>Looking back at Fuel Your Illustration 2012</strong>
+					<small>http://www.fuelyourillustration.com</small>
+				</a></li>
+								<li class="latest-venture"><a href="http://www.fuelyourventure.com/starting-a-new-business-is-all-about-investments"><span></span>
+					<strong>Starting a New Business is All About Investments</strong>
+					<small>http://www.fuelyourventure.com</small>
+				</a></li>
+								<li class="latest-productdesign"><a href="http://www.fuelyourproductdesign.com/the-form-1-brings-high-res-sla-to-the-desktop"><span></span>
+					<strong>The Form 1 Brings High-Res SLA to the Desktop</strong>
+					<small>http://www.fuelyourproductdesign.com</small>
+				</a></li>
+								<li class="latest-motionography"><a href="http://www.fuelyourmotionography.com/music-video-monday-6"><span></span>
+					<strong>Music Video Monday #6</strong>
+					<small>http://www.fuelyourmotionography.com</small>
+				</a></li>
+								</ul>
+				<a class="button" href="http://www.fuelbrandnetwork.com">Visit Other Fuel Sites</a>
+              </li>                                    <li id="fuel_twitter_widget-3" class="widget twitter-widget">				<h3><strong>Twitter</strong> Feed</h3>	            <ul id='twitter-widget' class='twit'></ul>
+				<a id='twitter-submit' target="_blank" href="http://twitter.com/fuelyourcoding" class='button'>Follow on Twitter</a>
+				<script src="http://twitter.com/statuses/user_timeline.json?callback=twitterFeed&amp;count=20&amp;screen_name=fuelyourcoding" type="text/javascript" charset="utf-8"></script>
+              </li>                      <li id="fuel_authentic_jobs-3" class="widget jobs-widget">				<h3>Freelance Jobs</h3>	            <script src="http://www.authenticjobs.com/affiliates/badge.js?aff=f2ce2" type="text/javascript"></script>
+				<a href="http://www.authenticjobs.com/rss/offsite.xml" class='grab-the-feed'><img src="http://fuelyourcoding.com/wp-content/themes/Fuel3/images/rss.png" width="18" height="18" alt="Rss" /> Grab the Feed</a>
+              </li>        </ul>	<ul id="navigation">
+			<li class="cat-item cat-item-30"><a href="http://fuelyourcoding.com/category/devtools/" title="View all posts filed under Developer Tools">Developer Tools</a>
+<ul class='children'>
+	<li class="cat-item cat-item-34"><a href="http://fuelyourcoding.com/category/devtools/apps/" title="View all posts filed under Apps">Apps</a>
+</li>
+	<li class="cat-item cat-item-33"><a href="http://fuelyourcoding.com/category/devtools/books-mags/" title="View all posts filed under Books / Magazines">Books / Magazines</a>
+</li>
+	<li class="cat-item cat-item-68"><a href="http://fuelyourcoding.com/category/devtools/concepts/" title="View all posts filed under Concepts &amp; Training">Concepts &amp; Training</a>
+</li>
+	<li class="cat-item cat-item-127237"><a href="http://fuelyourcoding.com/category/devtools/datastores/" title="View all posts filed under Datastores">Datastores</a>
+</li>
+	<li class="cat-item cat-item-47"><a href="http://fuelyourcoding.com/category/devtools/frameworks-devtools/" title="View all posts filed under Frameworks">Frameworks</a>
+</li>
+	<li class="cat-item cat-item-32"><a href="http://fuelyourcoding.com/category/devtools/plugins/" title="View all posts filed under Plugins / Add-Ons">Plugins / Add-Ons</a>
+</li>
+	<li class="cat-item cat-item-31"><a href="http://fuelyourcoding.com/category/devtools/webservices/" title="View all posts filed under Web Services">Web Services</a>
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-25"><a href="http://fuelyourcoding.com/category/featured-developers/" title="View all posts filed under Featured Developers">Featured Developers</a>
+<ul class='children'>
+	<li class="cat-item cat-item-26"><a href="http://fuelyourcoding.com/category/featured-developers/interviews/" title="View all posts filed under Interviews">Interviews</a>
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-27"><a href="http://fuelyourcoding.com/category/freebies/" title="View all posts filed under Freebies">Freebies</a>
+</li>
+	<li class="cat-item cat-item-23"><a href="http://fuelyourcoding.com/category/languages/" title="Read articles about your favorite programming language.">Languages</a>
+<ul class='children'>
+	<li class="cat-item cat-item-24"><a href="http://fuelyourcoding.com/category/languages/net/" title="Articles about .NET">.NET</a>
+</li>
+	<li class="cat-item cat-item-83"><a href="http://fuelyourcoding.com/category/languages/cocoa-objective-c/" title="View all posts filed under Cocoa / Objective-C">Cocoa / Objective-C</a>
+</li>
+	<li class="cat-item cat-item-78"><a href="http://fuelyourcoding.com/category/languages/flex-flash/" title="View all posts filed under Flex / Flash">Flex / Flash</a>
+</li>
+	<li class="cat-item cat-item-1"><a href="http://fuelyourcoding.com/category/languages/js/" title="Articles about Javascript">Javascript</a>
+</li>
+	<li class="cat-item cat-item-7"><a href="http://fuelyourcoding.com/category/languages/php/" title="Articles about Javascript">PHP</a>
+</li>
+	<li class="cat-item cat-item-103799"><a href="http://fuelyourcoding.com/category/languages/ruby/" title="View all posts filed under Ruby">Ruby</a>
+</li>
+	<li class="cat-item cat-item-22157"><a href="http://fuelyourcoding.com/category/languages/ruby-on-rails/" title="View all posts filed under Ruby on Rails">Ruby on Rails</a>
+</li>
+	<li class="cat-item cat-item-35"><a href="http://fuelyourcoding.com/category/languages/htmlcss/" title="xhtml and CSS articles">xhtml / css</a>
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-28"><a href="http://fuelyourcoding.com/category/news/" title="View all posts filed under News">News</a>
+<ul class='children'>
+	<li class="cat-item cat-item-29"><a href="http://fuelyourcoding.com/category/news/contests/" title="View all posts filed under Contests">Contests</a>
+</li>
+</ul>
+</li>
+		<li class="last"><a href="http://fuelyourcoding.com/archives/">Archives</a></li>
+	</ul>
+	</div>
+	<div id="footer">
+		<div id="footer-links">
+				
+				<a href="http://css-tricks.com/" style="background-position: 0 -0px" rel="external nofollow">CSS Tricks</a>
+		
+				<a href="http://pixelgraphics.us" style="background-position: 0 -30px" rel="external nofollow">Pixel Graphic Design Studio</a>
+		
+				<a href="http://webdesignledger.com" style="background-position: 0 -60px" rel="external nofollow">Web Design Ledger</a>
+		
+										 
+		</div>
+		<div id="credits">
+			<p>
+				
+				<a href="http://www.fuelbrandnetwork.com">Fuel Brand Network</a> <!--| <a href="#">Credits</a>--><br />
+				<a href="http://www.designcrowd.com">DesignCrowd.com</a> &copy; 2008-2012<br />
+			</p>
+			<p>
+				In Partnership With <a href="http://www.mediatemple.net/?utm_campaign=fuel125&amp;utm_medium=banner&amp;utm_source=fuelyourcreativity.com&amp;utm_content=bluebug"><img style='margin:0 0 0 5px;position:relative;top:5px' src="http://fuelyourcoding.com/wp-content/themes/Fuel3/images/partnership-mt.gif" alt="(mt)" /></a>
+			</p>
+		</div>
+	</div>
+  <script type="text/javascript">
+  	var domainy = location.protocol == "https:" ? "https://static.getclicky.com" : "http://static.getclicky.com";
+  	document.write(unescape("%3Cscript src='" + domainy + "/126553.js' type='text/javascript'%3E%3C/script%3E"));
+  </script>
+
+<!-- tracker added by Ultimate Google Analytics plugin v1.6.0: http://www.oratransplant.nl/uga -->
+<script type="text/javascript">
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+<script type="text/javascript">
+var pageTracker = _gat._getTracker("UA-6871959-17");
+pageTracker._initData();
+pageTracker._trackPageview();
+</script>
+</body>
+</html>

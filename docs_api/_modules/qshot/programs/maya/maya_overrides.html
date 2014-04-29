@@ -1,0 +1,704 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.programs.maya.maya_overrides &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.programs.maya.maya_overrides</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.programs.maya.maya_overrides</h1><div class="highlight"><pre>
+import sys
+import __main__
+import os
+from qshot import Path
+&quot;&quot;&quot;
+sys.path.append(r&#39;C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1&#39;)
+import qshot.programs.maya.maya_overrides as maya_overrides
+maya_overrides.performFileDropAction()
+&quot;&quot;&quot;
+
+if &#39;maya&#39; in sys.executable:
+	import pymel.all as p
+else:
+<div class="viewcode-block" id="FakePymel"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.FakePymel">[docs]</a>	class FakePymel(object):
+<div class="viewcode-block" id="FakePymel.createReference"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.FakePymel.createReference">[docs]</a>		def createReference(self, path, namespace):
+			print &#39;createReference&#39;, path, namespace</div>
+<div class="viewcode-block" id="FakePymel.eval"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.FakePymel.eval">[docs]</a>		def eval(self, text):
+			print &#39;EVAL&#39;, text</div>
+<div class="viewcode-block" id="FakePymel.confirmDialog"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.FakePymel.confirmDialog">[docs]</a>		def confirmDialog(self, t, m):
+			print &#39;COMFIRMDIALOG: %s\n%s&#39; % (t, m)
+</div></div>
+	p = FakePymel()
+	p.mel = FakePymel()
+
+
+<div class="viewcode-block" id="performFileDropAction"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.performFileDropAction">[docs]</a>def performFileDropAction():
+	&quot;&quot;&quot;Override drops from file system
+
+	This little hack lets us drop entities from qShot, in order to open the
+	corresponding asset or animation files in Maya. If the drop is a normal file,
+	Maya will just use her default behaviour, which is to import the file.
+	&quot;&quot;&quot;
+
+	# Possible future functionality:
+	# Add options for what to do when dragging ma/mb files into Maya, so user can
+	# choose to reference or open the dropped file, rather than having it imported.
+	# Add rollback
+
+	# replace the default mel function
+	p.mel.eval(r&quot;&quot;&quot;
+	global proc int performFileDropAction (string $theFile){
+		print (&quot;ReceivedDrop: &quot;+$theFile);
+	    python(&quot;import qshot.programs.maya.maya_overrides as maya_overrides&quot;);
+	    python(&quot;reload(maya_overrides)&quot;);
+	    int $dropHack = python(&quot;qshotDrop(\&quot;&quot; + $theFile + &quot;\&quot;)&quot;);
+	    if ($dropHack){
+		    return 0;
+		}
+
+		global string $gv_operationMode;
+
+		string $save_gv_operationMode = $gv_operationMode;
+		$gv_operationMode = &quot;Import&quot;;
+		int $result = performFileAction ($theFile, 1, &quot;&quot;);
+		$gv_operationMode = $save_gv_operationMode;
+
+		return ($result);
+	}
+	&quot;&quot;&quot;)
+
+	# add the qshotDrop function to the global namespace
+	__main__.qshotDrop = qshotDrop
+
+</div>
+&quot;&quot;&quot;
+file -r -type &quot;mayaBinary&quot; -gl -loadReferenceDepth &quot;all&quot;
+-mergeNamespacesOnClash false -namespace &quot;amanda&quot; -options &quot;v=0&quot;
+&quot;N:/knutsen/asset/char/amanda/amanda.mb&quot;;
+&quot;&quot;&quot;
+
+
+<div class="viewcode-block" id="get_assetpath"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.get_assetpath">[docs]</a>def get_assetpath(self): 	# same as task.scratch
+
+	import qshot.projectpaths.assetpath as assetpath
+	reload(assetpath)
+	assetdirs = []
+
+	if len(self.selected) &gt; 1:
+		QtGui.QMessageBox.critical(self, &#39;Please only select only one row&#39;)
+		return None, None, None, None
+
+	asset = self.first.sourcedata
+	if asset[&#39;entity_type&#39;]==&#39;Task&#39;:
+		from qshot.sql.model import Asset
+		asset = Asset.find_one(Asset.id==asset[&#39;asset_id&#39;])
+		asset = asset.extract()
+		task = self.first.sourcedata
+		step = task[&#39;step&#39;]
+	else:
+		task = self.first.celldata.value
+		if &#39;step&#39; in self.first.columnConfig:
+			step = self.first.columnConfig.step
+		else:
+			step = None # when loading from none-task cells
+
+
+	# -------------------------
+	if step==&#39;proxy&#39;:
+		step = &#39;model&#39;
+	if step==&#39;sim&#39;:
+		step = &#39;rig&#39;
+
+	fifi = assetpath.assetdir(asset[&#39;project_id&#39;], asset[&#39;id&#39;], step)
+	return asset, task, step, fifi
+</div>
+<div class="viewcode-block" id="none_task_file_operations"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.none_task_file_operations">[docs]</a>def none_task_file_operations(self):
+	import qshot.qt.icons as qicons
+	import qshot.qt.qthelpers as qth
+	qth.makeAction(self,
+	               &#39;Open Asset Folder&#39;,
+	               lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;open_folder&#39;),
+	               icon = qicons.filetypes.folder)
+	if &#39;maya&#39; in sys.executable.lower():
+		qth.makeAction(self,
+			           &#39;Create Reference&#39;,
+			           lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;reference&#39;),
+			           icon = qicons.filetypes.mb)
+</div>
+<div class="viewcode-block" id="file_operations_menu"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.file_operations_menu">[docs]</a>def file_operations_menu(self, parent_menu=None):
+	import qshot.qt.qthelpers as qth
+	import qshot.qt.icons as qicons
+
+	parent_menu = parent_menu or self
+
+	def create_files(slef):
+		import qshot.entities.task.page.scratch as task_scratch
+		reload(task_scratch)
+		task_scratch.create_shitbang(self.parent(), self.selected)
+
+	is_maya = &#39;maya&#39; in sys.executable.lower()
+	if self.first.sourcedata[&#39;entity_type&#39;]==&#39;Task&#39;:
+		task = self.first.sourcedata
+		step = task[&#39;step&#39;]
+	else:
+		task = self.first.celldata.value
+		step = self.first.columnConfig.step
+
+	if not task or not task.get(&#39;asset_id&#39;):
+		return
+
+	if task[&#39;projectname&#39;]!=&#39;knutsen&#39;:
+		return
+
+	if step==&#39;proxy&#39;:
+		step = &#39;model&#39;
+	if step==&#39;sim&#39;:
+		step = &#39;rig&#39;
+
+	if step not in (&#39;design&#39;, &#39;texture&#39;, &#39;setdress&#39;):
+		qth.makeAction(parent_menu,
+                   &#39;Open %s master&#39; % step.capitalize(),
+                   lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;open&#39;),
+                   icon = [qicons.apps.maya, qicons.filetypes.ma][is_maya])
+
+		if is_maya:
+			qth.makeAction(parent_menu,
+				       &#39;Create Reference&#39;,
+				       lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;reference&#39;),
+				       icon = qicons.filetypes.mb)
+			qth.makeAction(parent_menu,
+				       &#39;Open master in new Maya&#39;,
+				       lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;launch&#39;),
+				       icon = qicons.apps.maya)
+			self.addSeparator()
+
+	qth.makeAction(parent_menu,
+	               &#39;Open %s Folder&#39; % step.capitalize(),
+	               lambda *x: explorer_loadCommand_fromEntityPage(self, &#39;open_folder&#39;),
+	               icon = qicons.filetypes.folder)
+
+	qth.makeAction(parent_menu,
+               &#39;Create Files &amp;&amp; Folders&#39;,
+               lambda *x: create_files(self),
+               icon = qicons.filetypes.folder)
+
+</div>
+<div class="viewcode-block" id="explorer_loadCommand_fromEntityPage"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.explorer_loadCommand_fromEntityPage">[docs]</a>def explorer_loadCommand_fromEntityPage(self, operation):
+	from qshot.qt import QtGui
+
+	asset, task, step, fifi = get_assetpath(self)
+	print &#39;explorer_loadCommand_fromEntityPage&#39;, operation
+
+	if operation == &#39;open&#39;:
+		masterfile = fifi.master()
+		if not masterfile.exists():
+			QtGui.QMessageBox.critical(self.parent(), &#39;Error&#39;,
+			        &quot;The default master file - %s - could not be found&quot;%masterfile,
+			        QtGui.QMessageBox.Ok)
+		else:
+
+##			QtGui.QMessageBox.information(self.parent(), &#39;Fuck Yeah&#39;,
+##			                              masterfile,
+##			                              QtGui.QMessageBox.Ok)
+
+			if &#39;maya&#39; in sys.executable.lower():
+				explorer_load(&#39;open&#39;, [masterfile])
+			else:
+				explorer_load(&#39;launch&#39;, [masterfile])
+
+	elif operation == &#39;reference&#39;:
+		publishfile = fifi.published()
+		if not publishfile.exists():
+			QtGui.QMessageBox.critical(self.parent(), &#39;Error&#39;,
+			            &quot;The default published file - %s - could not be found&quot;,
+			            QtGui.QMessageBox.Ok)
+		else:
+##			QtGui.QMessageBox.information(self.parent(),
+##			                              &#39;Fuck Yeah&#39;, publishfile,
+##			                              QtGui.QMessageBox.Ok)
+			explorer_load(&#39;reference&#39;, [publishfile])
+
+	elif operation == &#39;open_folder&#39;:
+		if Path(fifi, &#39;dev&#39;).exists():
+			Path(fifi, &#39;dev&#39;).startfile()
+		elif fifi.exists():
+			fifi.startfile()
+		else:
+			QtGui.QMessageBox.critical(self.parent(),
+			                           &#39;Error&#39;, &#39;No folder found&#39;,
+			                           QtGui.QMessageBox.Ok)
+
+</div>
+<div class="viewcode-block" id="explorer_loadCommand"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.explorer_loadCommand">[docs]</a>def explorer_loadCommand(self, fnames):
+	from qshot import Path
+
+	if fnames[0].endswith(&#39;.mb&#39;):
+		from qshot.qt import QtGui
+		question = QtGui.QMessageBox.question(self,
+                        &#39;Load Maya File&#39;,
+				        &#39;Maya MB files should never be altered. Do you want to reference it into the current scene?&#39;,
+                        QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+                        QtGui.QMessageBox.Yes)
+		if question==QtGui.QMessageBox.Yes:
+			explorer_load(&#39;reference&#39;, fnames)
+		else:
+			print &#39;Suit yourself&#39;
+			explorer_load(&#39;open&#39;, fnames)
+		return True
+
+	elif fnames[0].endswith(&#39;.ma&#39;):
+		explorer_load(&#39;open&#39;, fnames)
+		return True
+
+	elif Path(fnames[0]).filetype == &#39;image&#39;:
+		explorer_load(&#39;texPlane&#39;, fnames)
+		return True
+
+
+# file -import -type &quot;OBJ&quot; -rdn -mergeNamespacesOnClash false -rpr &quot;amanda_model&quot; -options &quot;mo=1&quot;  -pr -loadReferenceDepth &quot;all&quot; &quot;N:/knutsen/asset/char/amanda/model/amanda_model.obj&quot;;
+</div>
+<div class="viewcode-block" id="explorer_load"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.explorer_load">[docs]</a>def explorer_load(operation, files):
+	print &quot;explorer_load(&#39;%s&#39;, %s)&quot; % (operation, files)
+	for path in [files[0]]:
+		path = Path(path)
+		if path.filetype == &#39;image&#39;:
+			import apps.maya.tools.texPlate as texPlate
+			reload(texPlate)
+			texPlate.create(str(path))
+			texPlate.TexPlate()
+
+		elif operation==&#39;launch&#39;:
+				os.startfile(path)
+
+		else:
+			fileType = path.ext.lower()[1:]
+			fileType = (&#39;mayaBinary&#39;,&#39;mayaAscii&#39;)[fileType==&#39;ma&#39;]
+			loadReferenceDepth = &#39;all&#39;
+			mergeNamespacesOnClash = &#39;false&#39;
+			namespace = path.stem
+			options = &quot;v=0&quot;
+
+			if operation == &#39;reference&#39;:
+				command = (&#39;file -r -type &quot;{fileType}&quot; -gl &#39;
+					       &#39;-loadReferenceDepth &quot;{loadReferenceDepth}&quot; &#39;
+					       &#39;-mergeNamespacesOnClash false &#39;
+					       &#39;-namespace &quot;{namespace}&quot; &#39;
+					       &#39;-options &quot;{options}&quot; &#39;
+					       &#39;&quot;{path}&quot;&#39;).format(**locals())
+			else:
+				import qshot.programs.maya.scene as scene
+				save = scene.savePrompt()
+				if save==0:
+					return
+				command = (&#39;file -f &#39;
+				           &#39;-options &quot;{options}&quot; &#39;
+				           &#39;-typ &quot;{fileType}&quot; &#39;
+				           &#39;-o &quot;{path}&quot;&#39;).format(**locals())
+
+			p.mel.eval(command)
+			print &#39;-&#39; * 80
+			print &#39;qShot referenced %s&#39; % path
+			print command
+			print &#39;-&#39; * 80
+</div>
+exporer_load = explorer_load
+
+<div class="viewcode-block" id="qshotDrop"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.maya_overrides.qshotDrop">[docs]</a>def qshotDrop(mimedata):
+	print &#39;DROP BUNNY&#39;
+	errors = []
+	if mimedata.lower().split(&#39;.&#39;)[-1] in (&#39;jpg&#39;,&#39;jpeg&#39;,&#39;png&#39;,&#39;iff&#39;,&#39;tif&#39;,&#39;tiff&#39;):
+		print &#39;IMAGE&#39;
+		import apps.maya.tools.texPlate as texPlate
+		reload(texPlate)
+		texPlate.create(mimedata)
+		texPlate.TexPlate()
+		return 1
+	if 1:
+		if mimedata.startswith(&#39;qshot&#39;):
+			print &#39;\n&#39;, &#39;-&#39;*80
+			print &#39;Received drop from qShot:&#39;
+			print mimedata
+			x, entity_type, operation, args, entries = mimedata.split(&#39;|&#39;)
+			entries = eval(entries)
+			print entries
+			commands = []
+			for entry in entries:
+				if entry.get(&#39;error&#39;):
+					errors.append(entry[&#39;error&#39;])
+				elif not os.path.exists(entry[&#39;path&#39;]):
+					errors.append(&#39;Missing file: &#39;+entry[&#39;path&#39;])
+				else:
+					entry.update({&#39;fileType&#39;: [&#39;mayaAscii&#39;, &#39;mayaBinary&#39;][entry[&#39;path&#39;].endswith(&#39;.mb&#39;)],
+					              &#39;loadReferenceDepth&#39;: &#39;all&#39;,
+					              &#39;mergeNamespacesOnClash&#39;: &#39;false&#39;,
+					              &#39;options&#39;: &#39;v=0&#39;})
+
+					if operation == &#39;reference&#39;:
+						commands.append((&#39;file -r -type &quot;{fileType}&quot; -gl &#39;
+						                 &#39;-loadReferenceDepth &quot;{loadReferenceDepth}&quot;&#39;
+						                 &#39;-mergeNamespacesOnClash {mergeNamespacesOnClash}&#39;
+						                 &#39;-namespace &quot;{namespace}&quot;&#39;
+						                 &#39;-options &quot;{options}&quot;&#39;
+						                 &#39;&quot;{path}&quot;&#39;).format(**entry))
+						#&quot;C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma&quot;;
+						#prinxt &quot;p.createReference(&#39;{path}&#39;, namespace={namespace}&#39;)&quot;.format(**entry)
+						#p.createReference(entry[&#39;path&#39;], namespace=entry[&#39;namespace&#39;])
+
+					elif operation == &#39;open&#39;:
+						#entry[&#39;forced&#39;] = [&#39;&#39;, &#39;-f&#39;][&#39;forced&#39; in args]
+						if &#39;forced&#39; not in args:
+							import apps.maya.scene.scene as scene
+							save = scene.savePrompt()
+							if save==0:
+								return
+
+						commands.append((&#39;file -f -options &quot;{options}&quot; &#39;
+						                 &#39;-typ &quot;{fileType}&quot; -o &quot;{path}&quot;&#39;).format(**entry))
+
+##						# &quot;C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma&quot;;
+##						#addRecentFile(&quot;C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma&quot;, &quot;mayaAscii&quot;);
+##						1
+##					else:
+##						file -import -type &quot;mayaAscii&quot; -ra true -rdn -mergeNamespacesOnClash false -namespace &quot;_kube&quot; -options &quot;v=0&quot;  -pr -loadReferenceDepth &quot;all&quot; &quot;C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma&quot;;
+
+			print &#39;-&#39;*80
+			print &#39;\n&#39;.join(commands)
+			p.mel.evalDeferred(&#39;;&#39;.join(commands), lp=True)
+			if errors:
+				message = &#39;%i error%s ocurred:\n%s&#39;\
+				 % (len(errors), (&#39;&#39;,&#39;s&#39;)[len(errors)&gt;1],
+				 &#39;\n&#39;.join(errors))
+				p.confirmDialog(t=&#39;qShot Drag Drop Errors&#39;, m=message)
+			return 1
+	&quot;&quot;&quot;except Exception as err:
+		try:
+			print &#39;qShot drop error: %s - %s&#39; % (err._class__.__name__, err)
+		except:
+			print &#39;qShot drop error&#39; # in case of unicode shit
+	&quot;&quot;&quot;
+	return 0
+
+
+##p.mel.eval(&quot;&quot;&quot;
+##global proc int performFileDropAction (string $theFile){
+##	prinxt (&quot;ReceivedDrop: &quot;+$theFile);
+##	python &quot;import qshot.programs.maya.maya_overrides
+##	int $dropHack = python(&quot;qshotDrop(&#39;&quot;+$theFile+&quot;&#39;)&quot;); // $theFile = &quot;jkjkjkjkjkjk&quot;
+##	if ($dropHack){
+##		return 0;
+##	}
+##
+##	global string $gv_operationMode;
+##
+##	string $save_gv_operationMode = $gv_operationMode;
+##	$gv_operationMode = &quot;Import&quot;;
+##	int $result = performFileAction ($theFile, 1, &quot;&quot;);
+##	$gv_operationMode = $save_gv_operationMode;
+##
+##	return ($result);
+##}
+##&quot;&quot;&quot;)
+
+</div>
+if __name__==&#39;__main__&#39;:
+	if &#39;maya&#39; not in sys.executable:
+		testdata = &quot;qshot_drag|Asset|reference|[{&#39;path&#39;: u&#39;N:/pelle2/asset/prop/leisure/bananaBox/bananaBox.mb&#39;, &#39;namespace&#39;: u&#39;bananaBox&#39;, &#39;entity_type&#39;: &#39;Asset&#39;}]&quot;
+		qshotDrop(testdata)
+
+		testdata2 = (&quot;qshot_drag|Asset|reference|&quot;
+		             &quot;[{&#39;path&#39;: u&#39;xxx&#39;, &#39;error&#39;: &#39;No master file has been registered in qShot for asset bobby_banana&#39;,&quot;
+		             &quot;&#39;namespace&#39;: u&#39;xxx&#39;, &#39;entity_type&#39;: &#39;Asset&#39;}]&quot;)
+		qshotDrop(testdata2)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

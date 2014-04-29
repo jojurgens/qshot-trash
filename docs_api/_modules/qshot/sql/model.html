@@ -1,0 +1,1859 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.sql.model &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.sql.model</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.sql.model</h1><div class="highlight"><pre>
+# -*- coding: utf-8-*-
+&quot;&quot;&quot;
+ALTER TABLE `qshot3`.`shot` DROP COLUMN `comments_cleanup`, DROP COLUMN `comments_editorial`, DROP COLUMN `path_thumbnail`, DROP COLUMN `path_thumbnail_source`;
+ALTER TABLE `qshot3`.`task` DROP COLUMN `comment_status`, DROP COLUMN `meta`, DROP COLUMN `priority`, DROP COLUMN `comment_metadata`, DROP COLUMN `_metadata`, DROP COLUMN `worked`, DROP COLUMN `progress`;
+ALTER TABLE `qshot3`.`asset` DROP COLUMN `path_thumbnail_source`, DROP COLUMN `int_ext`, DROP COLUMN `sub_assets`, DROP COLUMN `path_thumbnail`;
+&quot;&quot;&quot;
+import os, time
+from qshot.lib.helpers import str_safe as _str_safe
+import qshot.lib.qpath as _qpath
+
+import sqlalchemy
+from qshot.sql import whore
+import qshot.sql._sqlalchemy_imports as sq
+from sqlalchemy import not_, or_, and_, or_
+func = sq.expression.func
+
+import qshot.sql.config as _config
+import qshot.sql.base as _base
+from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, ProjectLink_mixin
+import qshot.sql.events as _events
+import qshot.sql.helpers as sqh
+
+THUMBNAIL = False
+
+from qshot.entities.version.model import Version
+
+<div class="viewcode-block" id="commit"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.commit">[docs]</a>def commit():
+	EntityBase.commit()
+
+</div>
+<div class="viewcode-block" id="Project"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Project">[docs]</a>class Project(EntityBase, DeclarativeBase):
+	&quot;&quot;&quot;Manages project related data.
+
+    The Project class is in the center of the Asset Management system.
+    Everything starts with the Project instance.
+
+    **Creating a Project**
+
+    All Projects have their own folder structure in the repository. Creating a
+    :class:`~qshot.sql.model.Project` instance is not enough to
+    physically create the project folder structure. To make it happen the
+    :meth:`~qshot.sql.model.Project.create` should be called to
+    finish the creation process. This will both create the project folder and
+    the general structure of the project and a ``.metadata.db`` file. Any
+    Project, which has a ``.metadata.db`` file (thus a folder with a name of
+    ``Project.name``) considered an existing Project and ``Project.exists``
+    returns ``True``.
+
+    A Project can not be created without a `name` or with a name which is None
+    or with an invalid name. For example, a project with name &quot;&#39;^+&#39;^&quot; can not
+    be created because the name will become an empty string after the name
+    validation process.
+
+    The name of the project can freely be changed, but the path of the project
+    will not change after the name of the project is changed.
+
+    :param name: The name of the project. Should be a string or unicode. Name
+      can not be None, a TypeError will be raised when it is given as None,
+      can not be an empty string, a ValueError will be raised when it is an
+      empty string.
+
+      The given project name is validated against the following rules:
+
+        * The name can only have a-z, A-Z, 0-9 and &quot;-_&quot; characters, all the
+          other characters will be filtered out.
+        * The name can only start with literals, no spaces, no numbers or any
+          other character is not allowed.
+        * Numbers and underscores are only be allowed if they are not the first
+          letter.
+
+    :param code: The code of the project. Should be a string or unicode. If
+      given as None it will be generated from the
+      :attr:`~qshot.sql.model.Project.name` attribute. If it an
+      empty string or become an empty string after validation a ValueError will
+      be raised.
+
+        * The name can only have A-Z and 0-9 and &quot;_&quot; characters, all the other
+          chars are going to be filtered out.
+        * The name can only start with literals, no spaces, no numbers or any
+          other character is not allowed.
+        * Numbers and underscores are only be allowed if they are not the first
+          letter.
+        * All the letters should be upper case.
+        * All the minus (&quot;-&quot;) signs will be converted to underscores (&quot;_&quot;)
+        * All the CamelCase formatting are expanded to underscore (CAMEL_CASE)
+
+      The :attr:`~qshot.sql.model.Project.code` is a read only
+      attribute.
+
+    :param int fps: The frame rate in frame per second format. It is an
+      integer. The default value is 25. It can be skipped. If set to None.
+      The default value will be used.
+    &quot;&quot;&quot;
+	__tablename__ =  whore(&#39;Project&#39;)
+
+	agency      = sq.Column(sq.Unicode(256), nullable=True)
+	client      = sq.Column(sq.Unicode(256), nullable=True)
+	description = sq.Column(sq.Unicode(2000), nullable=True)
+	status      = sq.Column(sq.String(32), nullable=True)
+	pitch       = sq.Column(sq.Boolean, nullable=True)
+	due         = sq.Column(sq.Date, nullable=True)
+	name        = sq.Column(sq.Unicode(256), nullable=True)
+	resolution  = sq.Column(sq.String(32), nullable=True)
+	fps         = sq.Column(sq.Integer, nullable=True)
+	shortname   = sq.Column(sq.String(256), nullable=True)
+	start_date  = sq.Column(sq.Date, nullable=True)
+	due_date    = sq.Column(sq.Date, nullable=True)
+	year        = sq.Column(sq.Integer,    nullable=True)
+	technique   = sq.Column(sq.String(32), nullable=True)
+	project_type= sq.Column(sq.String(32), nullable=True)
+	pitch       = sq.Column(sq.Boolean, nullable=True)
+
+	credits       = sq.Column(sq.Unicode(2345), nullable=True)
+	crew_director = sq.Column(sq.Unicode(64), nullable=True)
+	crew_art_director = sq.Column(sq.Unicode(64), nullable=True)
+	crew_producer = sq.Column(sq.Unicode(64), nullable=True)
+	crew_supervisor = sq.Column(sq.Unicode(64), nullable=True)
+	crew_production_manager = sq.Column(sq.Unicode(64), nullable=True)
+
+	project_id     = sq.Column(sq.Integer)
+	timetracker_id = sq.Column(sq.Integer)#sq.deferred(sq.Column(sq.Integer))
+	#timetracker_active = sq.Column(sq.Boolean)#sq.deferred(sq.Column(sq.Integer))
+
+	path_root      = sq.Column(sq.Unicode(256), nullable=True)
+	path_movie     = sq.Column(sq.Unicode(256), nullable=True)
+	path_online    = sq.Column(sq.Unicode(256), nullable=True)
+	path_offline   = sq.Column(sq.Unicode(256), nullable=True)
+
+	path_root_exists    = sq.Column(sq.Boolean, nullable=True)
+	path_movie_exists   = sq.Column(sq.Boolean, nullable=True)
+	path_online_exists  = sq.Column(sq.Boolean, nullable=True)
+	path_offline_exists = sq.Column(sq.Boolean, nullable=True)
+	_thumbnail_source_exists = sq.Column(sq.Boolean, nullable=True)
+
+	online_verified=sq.Column(sq.Boolean, nullable=True)
+	tag_str        = sq.Column(sq.Unicode(512), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc=&#39;silly monkey fucker&#39;)
+
+	# still in use (Overview)
+	path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+
+	youtube        = sq.Column(sq.String(256),  nullable=True)
+	vimeo          = sq.Column(sq.String(256), nullable=True)
+
+
+##	def _set_id(self):
+##		self.ID = {&#39;type&#39;: self.__tablename__, &#39;id&#39;: self.id}
+##		#{u&#39;status&#39;: u&#39;Done&#39;, u&#39;code&#39;: u&#39;solan&#39;, u&#39;id&#39;: 213L, u&#39;project_type&#39;: u&#39;Feature Film&#39;, u&#39;name&#39;: u&#39;solan&#39;}
+##
+##		if &#39;code&#39; in self.columns():
+##			self.ID[&#39;code&#39;] = self.code
+##		elif &#39;name&#39; in self.columns():
+##			self.ID[&#39;name&#39;] = self.name
+
+<div class="viewcode-block" id="Project.seconds_worked"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Project.seconds_worked">[docs]</a>	def seconds_worked(self, *filters):
+		WorkEntry.query().filter(WorkEntry.project==self).filter(*filters).all()
+		query = WorkEntry.session.query(
+		                    sq.func.sum(WorkEntry.seconds).label(&#39;sum&#39;)
+		                    ).filter(WorkEntry.project==self)
+		if filters:
+			query = query.filter(*filters)
+		sum = query.one().sum
+		if sum is None:
+			return 0
+		return sum
+</div>
+<div class="viewcode-block" id="Project.days_worked"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Project.days_worked">[docs]</a>	def days_worked(self, *filters):
+		seconds = float(self.seconds_worked(*filters))
+		return round((seconds / 60.0 / 60 / 24), 1)
+
+# ==============================================================================
+</div></div>
+<div class="viewcode-block" id="User"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.User">[docs]</a>class User(EntityBase, DeclarativeBase):
+	__tablename__ =  whore(&#39;User&#39;)
+
+	#_lazy_load = [&#39;tasks&#39;]
+
+	created_by_str = sq.Column(sq.String(64), nullable=True)
+	updated_by_str = sq.Column(sq.String(64), nullable=True)
+
+	firstname     = sq.Column(sq.String(64), nullable=True)
+	lastname      = sq.Column(sq.Unicode(64), nullable=True)
+	shortname     = sq.Column(sq.Unicode(64), nullable=True)
+	login         = sq.deferred(sq.Column(sq.String(256), nullable=True))
+	name          = sq.Column(sq.Unicode(77), nullable=True)
+	active        = sq.Column(sq.Boolean, default=1)
+	email         = sq.Column(sq.String(64), nullable=True)
+	email_private = sq.Column(sq.String(64), nullable=True)
+	shotgun_status= sq.deferred(sq.Column(sq.String(16), nullable=True))
+	retired       = sq.Column(sq.Boolean, default=0)
+	info          = sq.Column(sq.String(256), nullable=True)
+	phone         = sq.Column(sq.String(16), nullable=True)
+	long_gone     = sq.Column(sq.Boolean, default=0)
+	timetracker_id = sq.deferred(sq.Column(sq.Integer))
+	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_read_notes     = sq.Column(sq.String(777), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+
+
+	@sq.orm.validates(&#39;firstname&#39;)
+	def _validate_firstname(self, key, value):
+		if not self.name and self.lastname:
+			self.name = value + &#39; &#39; + self.lastname
+		return value
+
+	@sq.orm.validates(&#39;lastname&#39;)
+	def _validate_lastname(self, key, value):
+		if not self.name and self.firstname:
+			self.name = self.firstname + &#39; &#39; + value
+		return value
+
+	@sq.orm.validates(&#39;name&#39;)
+	def _validate_name(self, key, value):
+		if not self.code:
+			self.code = _str_safe(value)
+		return value
+
+
+##	def extract(self, projects=True):
+##		data = {}
+##		for key in self.columns():
+##			data[key] = getattr(self, key)
+##		data[&#39;projects&#39;] = [p.extract(caller=self) for p in self.projects]
+##
+##		if data and &#39;id&#39; not in data:
+##			# Data may be incomplete if in the middle of a save:
+##			# Gotta figure out this - it&#39;s completely fucked up
+##			raise Exception(&#39;incomplete data %s %s&#39;%(self, id(self)))
+##			return self.extract(projects)
+##		return data
+
+# ==============================================================================
+
+</div>
+<div class="viewcode-block" id="Asset"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Asset">[docs]</a>class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	&quot;&quot;&quot;Assets are the individual entities that make up a shot; such as characters,
+props and sets.
+
+We kind&#39;a consider matte paintings, background plates and so on as elements,
+rather than assets. We do not have any definition or tracking of sub asset
+components, such as individdual Maya files and textures.
+
+All new assets must be initialized with a :class:`~qshot.sql.model.Project`
+link and a name (code). The name should preferably not have any spaces and
+none-standard characters, but this is not an absolute requirement.
+
+Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.
+
+The `type` property is used to distinguish between different asset types -
+such as *char, prop,set, vehicle* and *setdress*.
+&quot;&quot;&quot;
+
+	__tablename__ =  whore(&#39;Asset&#39;)
+
+	type        = sq.Column(sq.Unicode(256), nullable=True,
+	                        doc=(&#39;Distinguish between diferent asset categories, &#39;
+	                             &#39;such as *char, prop, set, vehicle* and *setdress*&#39;))
+	subtype     = sq.Column(sq.Unicode(2000), nullable=True,
+	                        doc=(&#39;This will  probably be decrepated in favour of using *tags*.&#39;))
+	projectname = sq.Column(sq.Unicode(64), nullable=True,
+	                        doc = &#39;Same as project.code&#39;)
+	technique   = sq.Column(sq.String(32), nullable=True,
+	                        doc=&#39;3d, 3d rig, stop motion, etc&#39;)
+
+	status      = sq.Column(sq.String(16), nullable=True,
+	                        doc = (&#39;Takes a standard list of ``status``es &#39;
+	                               &#39;(in Progress, To Approval, etc). Not in use in gui&#39;)),
+	#tag_str     = sq.Column(sq.Unicode(512), nullable=True)
+	int_ext     = sq.Column(sq.Unicode(16), nullable=True,
+	                        doc = &quot;Used on sets to denote if it&#39;s an interior or exterior set&quot;)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+	#parents     = sq.Column(sq.Unicode(64), nullable=True)
+	#sub_assets  = sq.Column(sq.Unicode(4000), nullable=True)
+
+	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_root      = sq.Column(sq.Unicode(256), nullable=True,
+	                           doc = &#39;The path to the main asset folder&#39;) # defer
+	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
+	                           doc =(&#39;The path to the main Maya scene that is &#39;
+	                                 &#39;referenced into animation scenes&#39;)) # defer
+	url            = sq.Column(sq.String(256), nullable=True,
+	                           doc=(&#39;Link to web page.&#39;)) # defer
+	_thumbnail     = sq.Column(sq.VARCHAR(2048), doc=&#39;Decrepating&#39;)
+	_path_meta     = sq.Column(sq.VARCHAR(2048), doc=&#39;Decrepating&#39;)
+
+<div class="viewcode-block" id="Asset.ppaths"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Asset.ppaths">[docs]</a>	def ppaths(self):
+		from qshot import Path
+		class AssetPath(object):
+			def __init__(self, asset):
+				if asset.project.code!=&#39;PIKKEN&#39;:
+					if asset.path_root:
+						self.root = Path(asset.path_root)
+					else:
+						if asset[&#39;type&#39;]:
+							self.root = Path(&#39;%s/asset/%s/%s&#39; \
+								% (asset.project.path_root, asset[&#39;type&#39;].lower(), asset[&#39;code&#39;]))
+						else:
+							self.root = &#39;&#39;
+					if asset.path_ref:
+						self.ref = Path(asset.path_ref)
+					else:
+						self.ref = Path(asset.code+&#39;.mb&#39;)
+				else:
+					if asset.path_root:
+						self.root = Path(asset.path_root)
+					if asset.path_root:
+						self.ref = Path(asset.path_ref)
+
+				if asset._path_meta:
+					self._meta = eval(asset._path_meta)
+				else:
+					self._meta = {&#39;root_exists&#39;: None,
+					              #&#39;root_is_default&#39;: None,
+					              &#39;ref_exists&#39;: None,
+					              #&#39;ref_is_default&#39;: None
+					              }
+				self.path_root_exists = self._meta.get(&#39;root_exists&#39;)
+				self.path_ref_exists = self._meta.get(&#39;ref_exists&#39;)
+
+				if self.root==&#39;-1&#39;:
+					self.root = None
+				if self.ref==&#39;-1&#39;:
+					self.ref = None
+		return AssetPath(self)
+</div>
+<div class="viewcode-block" id="Asset.extract"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Asset.extract">[docs]</a>	def extract(self):
+		data = super(Asset, self).extract()
+		data[&#39;ppaths&#39;] = self.ppaths()
+		if data[&#39;projectname&#39;]==&#39;knutsen&#39;:
+			# gonna remove path_root, path_ref
+			data[&#39;path_root&#39;] = data[&#39;ppaths&#39;].root
+			data[&#39;path_ref&#39;] = data[&#39;ppaths&#39;].ref
+		data[&#39;path_meta&#39;] = data[&#39;ppaths&#39;]._meta
+		return data
+</div>
+	@property
+<div class="viewcode-block" id="Asset.path_meta"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Asset.path_meta">[docs]</a>	def path_meta(self):
+		if self._path_meta:
+			return eval(self._path_meta)
+		return {&#39;root_exists&#39;: None, &#39;ref_exists&#39;: None}
+</div>
+<div class="viewcode-block" id="Asset.set_path_meta"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Asset.set_path_meta">[docs]</a>	def set_path_meta(self, path_root=None, path_ref=None):
+		path_root = path_root or self.path_root
+		path_ref = path_ref or self.path_ref
+
+		import os
+		meta = {&#39;root_exists&#39;: None,
+		        &#39;ref_exists&#39;: None}
+		try:
+			meta[&#39;root_exists&#39;] = os.path.exists(path_root)
+		except:
+			pass
+
+		try:
+			ref = (path_root + &#39;/&#39; + path_ref)
+			meta[&#39;ref_exists&#39;] = os.path.exists(ref)
+		except:
+			pass
+
+		self._path_meta = str(meta)
+		return meta
+</div>
+	@sq.orm.validates(&#39;path_root&#39;)
+	def _validate_path_root(self, key, value):
+		if not value:
+			self.set_path_meta(None)
+			return None
+		if value.endswith(&#39;/&#39;):
+			value = value[:-1]
+
+		if value.startswith(&#39;\\\\&#39;): # unc
+			return value
+
+		self.set_path_meta(value)
+		return value.replace(&#39;\\&#39;,&#39;/&#39;).replace(&#39;//&#39;,&#39;/&#39;)
+
+
+	@sq.orm.validates(&#39;path_ref&#39;)
+	def _validate_path_ref(self, key, value):
+		if not value:
+			self.set_path_meta(path_ref=None)
+			return None
+		import os
+		value = os.path.basename(value)
+		self.set_path_meta(path_ref=value)
+
+		return value
+
+
+# ==============================================================================
+
+</div>
+<div class="viewcode-block" id="Assetfile"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Assetfile">[docs]</a>class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  &#39;Assetfile&#39; # two caps! case sensitive pain
+	name           = sq.Column(sq.Unicode(256), nullable=True)
+	type           = sq.Column(sq.Unicode(256), nullable=True)
+	step           = sq.Column(sq.Unicode(16), nullable=True)
+	status         = sq.Column(sq.Unicode(16), nullable=True)
+	link_type      = sq.Column(sq.Unicode(32), nullable=True)
+	format         = sq.Column(sq.Unicode(8), nullable=True)
+	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True)
+	path           = sq.Column(sq.Unicode(256), nullable=True)
+	path_origin    = sq.Column(sq.Unicode(256), nullable=True)
+	#path_root      = sq.Column(sq.Unicode(256), nullable=True)
+	#path_base      = sq.Column(sq.Unicode(256), nullable=True)
+	file_created   = sq.Column(sq.DateTime, nullable=True)
+	file_modified  = sq.Column(sq.DateTime, nullable=True)
+	file_size      = sq.Column(sq.Integer, nullable=True)
+	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+<div class="viewcode-block" id="Assetfile.extract"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Assetfile.extract">[docs]</a>	def extract(self):
+		data = super(Assetfile, self).extract()
+		if data.get(&#39;asset&#39;):
+			data[&#39;asset&#39;] = self.asset.extract()
+		return data
+
+##	@sq.orm.validates(&#39;project&#39;)
+##	def _validate_project(self, key, value):
+##		self.projectname = value.code
+##		return value
+</div></div>
+Asset.files = sq.orm.relationship(whore(&#39;Assetfile&#39;),
+                                  back_populates = &#39;asset&#39;,
+                                  lazy=True,
+                                  doc = &#39;Relationship between and Asset.files and Assetfile.asset&#39;)
+Assetfile.asset = sq.orm.relationship(whore(&#39;Asset&#39;),
+                                      back_populates=&#39;files&#39;,
+                                      primaryjoin=&#39;Assetfile.asset_id==Asset.id&#39;,
+                                      lazy=False,
+                                      doc = &#39;Relationship between and Asset.files and Assetfile.asset&#39;)
+Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Asset.id&#39;)))
+
+
+##Project.files = sq.orm.relationship(whore(&#39;Assetfile&#39;),
+##                                  back_populates = &#39;asset&#39;,
+##                                  lazy=True)
+##Assetfile.asset = sq.orm.relationship(whore(&#39;Asset&#39;),
+##                                      back_populates=&#39;files&#39;,
+##                                      primaryjoin=&#39;Assetfile.asset_id==Asset.id&#39;,
+##                                      lazy=False)
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Asset.id&#39;)))
+
+# ==============================================================================
+
+
+<div class="viewcode-block" id="Element"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Element">[docs]</a>class Element(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore(&#39;Element&#39;)
+
+	type        = sq.Column(sq.Unicode(256), nullable=True)
+	filename   = sq.Column(sq.Unicode(256), nullable=True)
+	projectname = sq.Column(sq.Unicode(64), nullable=True)
+	status      = sq.Column(sq.String(16), nullable=True)
+	tag_str     = sq.Column(sq.Unicode(512), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+
+	#shots = sq.orm.project.id(&#39;Shot&#39;, backref=&#39;Sequence&#39;)
+
+
+# ==============================================================================
+</div>
+&quot;&quot;&quot;
+
+ALTER TABLE `qshot3`.`sequence` ADD COLUMN `int_ext` VARCHAR(16) NULL AFTER `seconds`;
+ALTER TABLE `qshot3`.`sequence` ADD COLUMN `movie_date` DATETIME NULL;
+ALTER TABLE `qshot3`.`sequence` ADD COLUMN `fps` VARCHAR(6666);
+ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
+
+
+&quot;&quot;&quot;
+<div class="viewcode-block" id="Sequence"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Sequence">[docs]</a>class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	&quot;&quot;&quot;Sequences are made up of shots, and (optionally) scenes.
+
+The Sequence table has only a limited number of unique attributes, including
+``screenplay`` and ``title``.
+
+It also has a number of attributes that *can* be set on a sequence basis,
+but where it may be preferable to set them on each individdual shot. These
+include ``time_of_day``, ``location``, and ``status``.
+
+Finally, each sequence has several summary attributes that are set automatically
+whenever the corresponding attributes are changed on any of the shots that
+belong to the sequence. These include ``shot_count`` and ``cut_duration`` (``length``).
+
+Note that depending on the workflow chosen, a sequence may be linked to
+several scenes, in addition to being linked to shots. If so, these scene
+records will also be linked to the same shots. We generally define scenes
+as the exact equivalents of Maya scene files, so if a sequence has 10 shots that
+are animated in 3 Maya scenes, the corresponding database record for that
+sequence will have 10 shots and 3 scenes.
+
+``Sequence`` must be initialized with ``code`` and ``project``.
+Shots may be added later. Each sequence must have unique names on a per project basis.
+
+``Sequence`` can be linked to ``Asset``, ``Shot``, ``Scene``, ``Version``,
+``Assetfile``, ``Task``
+&quot;&quot;&quot;
+
+	__tablename__ =  whore(&#39;Sequence&#39;)
+
+	title       = sq.Column(sq.Unicode(256), nullable=True)
+	description = sq.Column(sq.Unicode(4000), nullable=True)
+	projectname = sq.Column(sq.Unicode(64), nullable=True)
+	status      = sq.Column(sq.String(16), nullable=True)
+
+	location    = sq.Column(sq.String(64), nullable=True)
+	int_ext     = sq.Column(sq.String(12), nullable=True)
+	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+
+	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
+	shot_count  = sq.Column(sq.Integer, nullable=True)
+	cut_duration = sq.Column(sq.Integer, nullable=True)
+	seconds     = sq.Column(sq.Integer, nullable=True)
+	movie_date  = sq.Column(sq.Integer, nullable=True)
+
+	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+
+##	@sq.orm.validates(&#39;project&#39;)
+##	def _validate_project(self, key, value):
+##		self.projectname = value and value.code or None
+##		return value
+</div>
+Sequence.files = sq.orm.relationship(whore(&#39;Assetfile&#39;),
+                                     back_populates = &#39;sequence&#39;,
+                                     lazy=True)
+Assetfile.sequence = sq.orm.relationship(whore(&#39;Sequence&#39;),
+                                         back_populates=&#39;files&#39;,
+                                         primaryjoin=&#39;Assetfile.sequence_id==Sequence.id&#39;,
+                                         lazy=False)
+Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Sequence.id&#39;)))
+
+
+# ==============================================================================
+
+
+<div class="viewcode-block" id="Scene"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Scene">[docs]</a>class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore(&#39;Scene&#39;)
+
+	description = sq.Column(sq.Unicode(2000), nullable=True)
+	projectname = sq.Column(sq.String(64), nullable=True)
+	seqname = sq.Column(sq.String(64), nullable=True)
+	path_root  = sq.Column(sq.String(64))
+	path_base = sq.Column(sq.String(256))
+
+##	@sq.orm.validates(&#39;project&#39;)
+##	def _validate_sequence(self, key, value):
+##		self.seqname = value and value.code or None
+##		return value
+
+	@sq.orm.validates(&#39;sequence&#39;)
+	def _validate_sequence(self, key, value):
+		self.seqname = value and value.code or None
+		return value
+
+
+
+# Sequence &gt; Scene</div>
+Sequence.scenes = sq.orm.relationship(whore(&#39;Scene&#39;),   back_populates=&#39;sequence&#39;, lazy=&#39;select&#39;)
+Scene.sequence = sq.orm.relationship(whore(&#39;Sequence&#39;), back_populates=&#39;scenes&#39;, lazy=&#39;subquery&#39;)
+##                                     primaryjoin=&#39;Scene.sequence_id==Sequence.id&#39;,
+##                                      lazy=False)
+Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Sequence.id&#39;)))
+
+
+### Version/Shot
+##Asset.files = sq.orm.relationship(whore(&#39;Assetfile&#39;),
+##                                  back_populates = &#39;asset&#39;,
+##                                  lazy=True)
+##Assetfile.asset = sq.orm.relationship(whore(&#39;Asset&#39;),
+##                                      back_populates=&#39;files&#39;,
+##                                      primaryjoin=&#39;Assetfile.asset_id==Asset.id&#39;,
+##                                      lazy=False)
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Asset.id&#39;)))
+
+
+# ==============================================================================
+
+
+<div class="viewcode-block" id="Shot"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Shot">[docs]</a>class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	&quot;&quot;&quot;The class that enables the system to manage shot data.
+
+    The total of the handle attributes should not be bigger then duration-1, in
+    which results no frame for the real shot.
+
+    :param sequence: The :class:`~qshot.sql.model.Sequence`
+      instance that this Shot should belong to. The Sequence may not be created
+      yet. Skipping it or passing None will raise TypeError, and anything
+      other than a :class:`~qshot.sql.model.Sequence` will raise
+      a TypeError.
+
+    :param number: A string or integer holding the number of this shot. Can not
+      be None or can not be skipped, a TypeError will be raised either way. It
+      will be used to create the
+      :attr:`~qshot.sql.model.Shot.code` attribute.
+
+    :param start_frame: The start frame of this shot. Should be an integer, any
+      other type will raise TypeError. The default value is 1 and skipping it
+      will result the start_frame to be set to 1.
+
+    :param end_frame: The end frame of this shot. Should be an integer, any
+      other type will raise TypeError. The default value is 1 and skipping it
+      will result the end_frame to be set to 1.
+
+    :param description: A string holding the short description of this shot.
+      Can be skipped.
+	&quot;&quot;&quot;
+
+	__tablename__ =  whore(&#39;Shot&#39;)
+
+	#MOVIE_DATE  = sq.Column(sq.DateTime, nullable=True)
+
+	projectname = sq.Column(sq.String(64), nullable=True, info={&#39;abcde&#39;:1234})
+	seqname     = sq.Column(sq.String(64), nullable=True)
+	scenename   = sq.Column(sq.String(256), nullable=True)
+
+	title       = sq.Column(sq.String(256), nullable=True)
+	description = sq.Column(sq.Unicode(2000), nullable=True)
+	status      = sq.Column(sq.String(8), nullable=True)
+	priority    = sq.Column(sq.Integer, nullable=True)
+	#data        = sq.Column(sq.Unicode(6000), nullable=True)
+	#comments_cleanup = sq.Column(sq.Unicode(2000), nullable=True)
+	#comments_editorial = sq.Column(sq.Unicode(2000), nullable=True)
+
+	# solan
+	time_of_day = sq.Column(sq.String(64), nullable=True)
+	location    = sq.Column(sq.String(64), nullable=True)
+	int_ext     = sq.Column(sq.String(64), nullable=True)
+	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	movie_date  = sq.Column(sq.Date, nullable=True)
+
+	cut_duration = sq.Column(sq.Integer, nullable=True)
+	cut_in    = sq.Column(sq.Integer, nullable=True)
+	cut_order = sq.Column(sq.Integer, nullable=True)
+	cut_out   = sq.Column(sq.Integer, nullable=True)
+	edit_in   = sq.Column(sq.Integer, nullable=True)
+	edit_out  = sq.Column(sq.Integer, nullable=True)
+	fps       = sq.Column(sq.Integer, nullable=True)
+
+	aspect_ratio = sq.Column(sq.Float, nullable=True)
+	#scale        = sq.Column(sq.Float, nullable=True)
+	#published    = sq.Column(sq.String(128), nullable=True)
+	audio        = sq.Column(sq.String(128), nullable=True)
+	audio_offset = sq.Column(sq.Integer, nullable=True)
+
+	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
+	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
+	#rv_strings = sq.Column(sq.PickleType)
+	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
+	_thumbnail = sq.Column(sq.VARCHAR(2048))
+
+	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_set            = sq.Column(sq.Unicode(256), nullable=True)
+	sm_prop_anim      = sq.Column(sq.Unicode(256), nullable=True)
+	sm_prop_special   = sq.Column(sq.Unicode(256), nullable=True)
+	sm_puppet         = sq.Column(sq.Unicode(256), nullable=True)
+	sm_rig            = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_camera         = sq.Column(sq.Unicode(256), nullable=True)
+	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
+	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
+	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)
+	vfx_setextension  = sq.Column(sq.Boolean, nullable=True)
+	vfx_rigremoval    = sq.Column(sq.Boolean, nullable=True)
+	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
+	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
+	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
+
+##	@sq.orm.validates(&#39;project&#39;)
+##	def _validate_sequence(self, key, value):
+##		self.seqname = value and value.code or None
+##		return value
+
+	@sq.orm.validates(&#39;sequence&#39;)
+	def _validate_sequence(self, key, value):
+		self.seqname = value and value.code or None
+		return value
+
+	@sq.orm.validates(&#39;scene&#39;)
+	def _validate_scene(self, key, value):
+		self.scenename = value and value.code or None
+		return value
+
+	@sq.orm.validates(&#39;cut_in&#39;)
+	def _validate_cut_in(self, key, value):
+		self._set_duration(cut_in=value)
+		return value
+
+	@sq.orm.validates(&#39;cut_out&#39;)
+	def _validate_cut_out(self, key, value):
+		self._set_duration(cut_out=value)
+		return value
+
+	def _set_duration(self, cut_in=None, cut_out=None):
+		cut_in  = cut_in  or self.cut_in
+		cut_out = cut_out or self.cut_out
+
+		if cut_in is not None and cut_out is not None:
+			duration = cut_out - cut_in + 1
+			if self.cut_duration != duration:
+				self.cut_duration = duration
+		else:
+			self.cut_duration = None
+
+##	def get_latest_version(self, step):
+##		import qshot.entities.version.version as version
+##		latest = version.latest_version(self.versions)
+##		if latest:
+##			latest.path_full = latest.pathXX()
+##		return latest
+
+##	@property
+##	def version_latest(self):
+##		import qshot.entities.version.version as version
+##		latest = version.latest_version(self.versions)
+##		if latest:
+##			latest.path_full = latest.pathXX()
+##		return latest
+
+	@property
+<div class="viewcode-block" id="Shot.seconds"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Shot.seconds">[docs]</a>	def seconds(self):
+		if self.cut_duration not in (None, &#39;&#39;) and self.project:
+			fps = self.project.fps
+			import qshot.lib.helpers as h
+			return h.sec2str(float(self.cut_duration) / 24, shortname=True, decimals=1)
+		return &#39;&#39;
+</div>
+<div class="viewcode-block" id="Shot.extract"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Shot.extract">[docs]</a>	def extract(self):
+		data = super(Shot, self).extract()
+##		if self.__dict__.get(&#39;versions&#39;):
+##			data[&#39;version_latest&#39;] = self.version_latest
+##			if data[&#39;version_latest&#39;] is not None:
+##				data[&#39;version_latest&#39;] = data[&#39;version_latest&#39;].extract()
+##				data[&#39;version_latest&#39;][&#39;path_full&#39;] = self.version_latest.pathXX()
+		data[&#39;seconds&#39;] = self.seconds
+		return data
+
+
+
+# ==============================================================================
+
+</div></div>
+<div class="viewcode-block" id="Note"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Note">[docs]</a>class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore(&#39;Note&#39;)
+
+	author         = sq.Column(sq.String(64), nullable=True)
+	written_by     = sq.Column(sq.String(10), nullable=True)
+	status         = sq.Column(sq.String(16), nullable=True)
+	closed         = sq.Column(sq.Boolean, nullable=True)
+	type           = sq.Column(sq.String(16), nullable=True)
+	linked_entity_type = sq.Column(sq.String(16), nullable=True)
+	link_code      = sq.Column(sq.String(256), nullable=True)
+	step           = sq.Column(sq.String(16), nullable=True)
+	subject        = sq.Column(sq.String(256), nullable=True)
+	content        = sq.Column(sq.String(4444), nullable=True)
+	data           = sq.Column(sq.String(6000), nullable=True)
+	attachment     = sq.Column(sq.Text)
+
+<div class="viewcode-block" id="Note.link_tasks_to_note"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Note.link_tasks_to_note">[docs]</a>	def link_tasks_to_note(note, tasks, append=False):
+		if not tasks:
+			return None
+		#if not isinstance(tasks,
+		all_tasks = tasks
+		if append:
+			#all_tasks.extend(note.tasks)
+			all_tasks.extend([t for t in note.tasks if t not in tasks])
+
+		task_step = [t.step for t in all_tasks]
+		task_step = list(set(task_step))
+		if len(task_step) != 1:
+			raise Exception(&#39;tasks with different step&#39;)
+
+		task_entities = [t.get_linked() for t in all_tasks]
+		task_entities = list(set(task_entities))
+		task_entity_type = [t.__tablename__ for t in task_entities]
+		task_entity_type = list(set(task_entity_type))
+		if len(task_entity_type) != 1:
+			raise Exception(&#39;tasks connected to different types&#39;)
+
+		if not tasks:
+			raise Exception(&#39;no matching tasks&#39;)
+
+		if append:
+			note.tasks.extend([t for t in tasks if t not in note.tasks])
+		else:
+			note.tasks = tasks
+
+		note.linked_entity_type = task_entity_type[0]
+		note.step = task_step[0]
+
+		return True
+</div>
+<div class="viewcode-block" id="Note.set_task_step"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Note.set_task_step">[docs]</a>	def set_task_step(self, step, auto_create_tasks=False):
+		if not step:
+			self.tasks = []
+			self.step = None
+			return []
+		if self.linked_entity_type==&#39;Asset&#39;:
+			linked_ids = [x.id for x in self.assets]
+			tasks = Task.find(Task.asset_id.in_(linked_ids),
+			                  Task.step == step)
+		elif self.linked_entity_type==&#39;Shot&#39;:
+			linked_ids = [x.id for x in self.shots]
+			tasks = Task.find(Task.shot_id.in_(linked_ids),
+			                  Task.step == step)
+		else:
+			raise Exception(&#39;not implemented&#39;)
+		if not linked_ids:
+			raise Exception(&#39;linked&#39;)
+
+		self.tasks = tasks
+		self.step = step
+		return tasks
+
+
+##	@sq.orm.validates(&#39;step&#39;) #link
+##	def _validate_step(self, key, value):
+##		# setting step should only work as long note is linked to a single entity
+##		# AND a single task
+##
+##		# todo: fix linked_entity_type
+##		linked = self.assets
+##		if not linked:
+##			linked = self.shots
+##		tasks = [t for t in linked[0].tasks if t.step==value]
+##		# todo: remove old
+##		#current_tasks
+##		self.tasks = tasks
+##		#self.user_name = value.name
+##		#self.user_shortname = value.shortname
+##		return value
+
+
+
+
+# ==============================================================================
+
+</div></div>
+<div class="viewcode-block" id="Recipient"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Recipient">[docs]</a>class Recipient(DeclarativeBase):
+	__tablename__ =  whore(&#39;Recipient&#39;)
+
+	id = sq.Column(sq.Integer, primary_key=True)
+	user_name      = sq.Column(sq.String(256), nullable=True)
+	user_shortname = sq.Column(sq.String(256), nullable=True)
+	read           = sq.Column(sq.Boolean)
+	auto_linked    = sq.Column(sq.Boolean, nullable=True)
+
+	@sq.orm.validates(&#39;user&#39;) #link
+	def _validate_name(self, key, value):
+		self.user_name = value.name
+		self.user_shortname = value.shortname
+		return value
+
+### User &gt; Recipient
+##User.received_notes = sq.orm.relationship(whore(&#39;Recipient&#39;),
+##                                          back_populates = &#39;user&#39;,
+##                                          primaryjoin=&#39;Recipient.user_id==User.id&#39;,
+##                                          lazy=&#39;select&#39;)
+##Recipient.user = sq.orm.relationship(whore(&#39;User&#39;),
+##                                     back_populates=&#39;received_notes&#39;,
+##                                     primaryjoin=&#39;Recipient.user_id==User.id&#39;,
+##                                     lazy=&#39;select&#39;)
+##Recipient.user_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;User.id&#39;)))
+##
+##
+### Note &gt; Recipient
+##Note.recipients = sq.orm.relationship(whore(&#39;Recipient&#39;),
+##                                      #back_populates = &#39;note&#39;,
+##                                      primaryjoin=&#39;Recipient.note_id==Note.id&#39;,
+##                                      lazy=&#39;subquery&#39;)
+##Recipient.note = sq.orm.relationship(whore(&#39;Note&#39;),
+##                                     back_populates=&#39;recipients&#39;,
+##                                     primaryjoin=&#39;Recipient.note_id==Note.id&#39;,
+##                                     lazy=&#39;select&#39;)
+##Recipient.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Note.id&#39;)))
+
+
+
+# ==============================================================================
+
+</div>
+<div class="viewcode-block" id="Reply"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Reply">[docs]</a>class Reply(EntityBase, DeclarativeBase):
+	__tablename__ =  whore(&#39;Reply&#39;)
+
+	author         = sq.Column(sq.String(64), nullable=True)
+	written_by     = sq.Column(sq.String(10), nullable=True)
+	status         = sq.Column(sq.String(16), nullable=True)
+	content        = sq.Column(sq.String(4444), nullable=True)
+</div>
+Note.replies = sq.orm.relationship(whore(&#39;Reply&#39;),
+                                   back_populates = &#39;note&#39;,
+                                   lazy=False)
+Reply.note = sq.orm.relationship(whore(&#39;Note&#39;),
+                                 back_populates=&#39;replies&#39;,
+                                 primaryjoin=&#39;Reply.note_id==Note.id&#39;,
+                                 lazy=False)
+Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Note.id&#39;)))
+
+
+
+# ==============================================================================
+
+
+<div class="viewcode-block" id="Task"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Task">[docs]</a>class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore(&#39;Task&#39;)
+
+	def __init__(self, *args, **kwargs):
+		super(Task, self).__init__(*args, **kwargs)
+
+	step        = sq.Column(sq.String(32), nullable=False)
+	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+	# todo: is this really unicode
+	usernames   = sq.Column(sq.Unicode(128), nullable=False)
+	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
+	#comment_status = sq.Column(sq.String(16), nullable=True, default=&#39;open&#39;)
+	#comment_metadata = sq.Column(sq.PickleType, nullable=True)
+	start_date  = sq.Column(sq.Date, nullable=True)
+	due_date    = sq.Column(sq.Date, nullable=True)
+	duration    = sq.Column(sq.Float, nullable=True)
+	duration_str=sq.Column(sq.String(32))
+	#estimate_str=sq.Column(sq.String(32))
+	worked      = sq.Column(sq.Float, nullable=True)
+	#progress    = sq.Column(sq.Integer, default=0)
+	#meta       = sq.Column(sq.PickleType, nullable=True)
+	#priority   = sq.Column(sq.Integer, nullable=True)
+	link_type   = sq.Column(sq.String(32))
+	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_note_count = sq.Column(sq.Integer, nullable=True)
+	_metadata   = sq.Column(sq.VARCHAR(2048))
+
+	@property
+<div class="viewcode-block" id="Task.note_count"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Task.note_count">[docs]</a>	def note_count(self):
+		if self._note_count:
+			return eval(self._note_count)
+		else:
+			return {}
+
+	# TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]</div>
+	@sq.orm.validates(&#39;asset&#39;)
+	def _validate_asset(self, key, value):
+		self.link_type = (None,&#39;Asset&#39;)[value is not None]
+		return value
+
+	@sq.orm.validates(&#39;worked&#39;)
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and &#39;,&#39; in value:
+			return value.replace(&#39;,&#39;,&#39;.&#39;)
+		return value
+
+	@sq.orm.validates(&#39;shot&#39;)
+	def _validate_shot(self, key, value):
+		self.link_type = (None,&#39;Shot&#39;)[value is not None]
+		return value
+
+<div class="viewcode-block" id="Task.get_linked"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Task.get_linked">[docs]</a>	def get_linked(self, link_type=&#39;&#39;):
+		if link_type:
+			print &#39;Task.get_linked got link_type&#39;
+		link_type = link_type = link_type or self.link_type
+		if link_type in (&#39;asset&#39;,&#39;sequence&#39;):
+			print &#39;DEBUG: Task.link_type is lowercase&#39;
+		return getattr(self, link_type.lower())
+
+
+# ==============================================================================
+
+</div></div>
+<div class="viewcode-block" id="Tag"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Tag">[docs]</a>class Tag(Base, DeclarativeBase):
+	__tablename__ =  whore(&#39;Tag&#39;)
+	code = sq.Column(sq.Unicode(256), nullable=True)
+
+
+# ==============================================================================
+
+</div>
+<div class="viewcode-block" id="Media"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Media">[docs]</a>class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore(&#39;Media&#39;)
+
+	path_root  = sq.Column(sq.String(64))
+	path_base = sq.Column(sq.String(256))
+	type      = sq.Column(sq.String(16), nullable=False)
+	start     = sq.Column(sq.Integer)
+	end       = sq.Column(sq.Integer)
+	length    = sq.Column(sq.Integer)
+	padding   = sq.Column(sq.Integer)
+
+	#step      = sq.Column(sq.String(8))
+	status    = sq.Column(sq.String(16))
+
+	oldest    = sq.Column(sq.DateTime)
+	newest    = sq.Column(sq.DateTime)
+	workdays      = sq.Column(sq.Integer)
+	#checked   = sq.Column(sq.DateTime)
+	#changed   = sq.Column(sq.DateTime)
+	age_difference= sq.Column(sq.Integer) # timedelta
+
+	size      = sq.Column(sq.Integer)
+	path_full = sq.Column(sq.String(256))
+
+	missing_frameranges = sq.Column(sq.String(2048))
+	_errors         = sq.Column(sq.Unicode(512), info={&#39;join&#39;: &#39;\n&#39;})
+
+
+# Shot &gt; MattePaint &gt; Media
+# Shot.tasks = sq.orm.relationship(whore(&#39;Task&#39;), back_populates=whore(&#39;Shot&#39;), lazy=&#39;subquery&#39;)
+
+</div>
+Shot.media = sq.orm.relationship(whore(&#39;Media&#39;), back_populates=&#39;shot&#39;, lazy=_config.lazy_load[&#39;Shot.media&#39;])
+Media.shot = sq.orm.relationship(whore(&#39;Shot&#39;), back_populates=&#39;media&#39;, lazy=_config.lazy_load[&#39;Media.shot&#39;])
+Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Shot.id&#39;)))
+
+Version.media = sq.orm.relationship(whore(&#39;Media&#39;),
+                                    back_populates=&#39;version&#39;,
+                                    lazy=_config.lazy_load[&#39;Version.media&#39;],
+                                    cascade=&#39;delete&#39;)
+Media.version = sq.orm.relationship(whore(&#39;Version&#39;), back_populates=&#39;media&#39;, lazy=_config.lazy_load[&#39;Media.version&#39;])
+Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Version.id&#39;)))
+
+# Version/Shot
+Shot.versions = sq.orm.relationship(whore(&#39;Version&#39;), back_populates=&#39;shot&#39;, lazy=_config.lazy_load[&#39;Shot.versions&#39;])
+Version.shot = sq.orm.relationship(whore(&#39;Shot&#39;),
+                                   back_populates=&#39;versions&#39;,
+                                   lazy=_config.lazy_load[&#39;Version.shot&#39;])
+Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Shot.id&#39;)))
+
+# Version/Sequence
+Sequence.versions = sq.orm.relationship(whore(&#39;Version&#39;),
+                                        back_populates = &#39;sequence&#39;,
+                                        lazy =_config.lazy_load[&#39;Sequence.versions&#39;])
+Version.sequence = sq.orm.relationship(whore(&#39;Sequence&#39;),
+                                       back_populates=&#39;versions&#39;,
+                                        lazy =_config.lazy_load[&#39;Version.sequence&#39;])
+Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Sequence.id&#39;)))
+
+# ALTER TABLE `qshot3`.`version` ADD COLUMN `sequence_id` INT(11) NULL AFTER `path_thumbnail_source`;
+# ALTER TABLE `qshot3`.`version` ADD CONSTRAINT `fk_sequence` FOREIGN KEY (`sequence_id`) REFERENCES `qshot3`.`sequence`(`id`);
+
+
+# ==============================================================================
+
+
+##class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
+##	__tablename__ =  whore(&#39;Take&#39;)
+##
+##	askim_id = sq.Column(sq.Integer)
+##	code     = sq.Column(sq.String(64)) # name
+##	started  = sq.Column(sq.DateTime) # &#39;timeInserted&#39;,
+##	finished = sq.Column(sq.DateTime) # &#39;timeFinished&#39;,
+##	synced   = sq.Column(sq.DateTime)
+##	sequence = sq.Column(sq.String(32))
+##	shotname = sq.Column(sq.String(32))
+##	layer    = sq.Column(sq.String(32))
+##	take     = sq.Column(sq.String(32))
+##	status   = sq.Column(sq.String(32))
+##	frames   = sq.Column(sq.Integer) # &#39;cache_frameCount_total&#39;,
+##	animator = sq.Column(sq.Unicode(32))
+##	lighting_camera = sq.Column(sq.Unicode(32)) # &#39;lightingCameraman&#39;,
+##	camera_assistant = sq.Column(sq.Unicode(32)) # &#39;cameraAssistant&#39;,
+##	camera   = sq.Column(sq.String(32))
+##	lens     = sq.Column(sq.String(32))
+##	iso      = sq.Column(sq.String(32))
+##	aperture = sq.Column(sq.String(32))
+##	shutter  = sq.Column(sq.String(32)) # &#39;shutterSpeed&#39;,
+##	camera_motion = sq.Column(sq.String(32)) # &#39;cameraMotion&#39;,
+##	aspect   = sq.Column(sq.Float)
+##	pushin   = sq.Column(sq.Float) # &#39;pushIn&#39;,
+##	fps      = sq.Column(sq.Integer)
+##	omit     = sq.Column(sq.Integer)
+##	notes    = sq.Column(sq.Unicode(2048))
+##	audio    = sq.Column(sq.String(512)) # &#39;filePath_audio&#39;,
+##	path_thumbnail = sq.Column(sq.String(256))
+##	path_thumbnail_source = sq.Column(sq.String(256))
+##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+##
+##	# one to one: Take - TakeImseq
+##	#imseq = sq.orm.relationship(whore(&#39;TakeImseq&#39;), uselist=False, backref=&quot;Take&quot;, lazy=&#39;subquery&#39;)
+##
+##	@classmethod
+##	def find(cls, *args, **kwargs):
+##		import qshot.sql.find as find
+##		return find.find_takes(*args, **kwargs)
+
+
+# ==============================================================================
+
+if THUMBNAIL:
+	class Thumbnail(Base, DeclarativeBase):
+		__tablename__ =  whore(&#39;Thumbnail&#39;)
+
+		id       = sq.Column(sq.Integer, primary_key=True)
+		t_path   = sq.Column(sq.Unicode(256), nullable=True)
+		t_fit    = sq.Column(sq.Unicode(12), nullable=True)
+		_t_sizes = sq.Column(sq.Unicode(256), nullable=True)
+		t_source = sq.Column(sq.Unicode(256), nullable=True)
+		t_origin = sq.Column(sq.Unicode(256), nullable=True)
+		t_source_date    = sq.Column(sq.Unicode(256), nullable=True)
+		t_source_width   = sq.Column(sq.Integer, nullable=True)
+		t_source_height  = sq.Column(sq.Integer, nullable=True)
+		t_source_size_kb = sq.Column(sq.Unicode(32), nullable=True)
+
+
+		f_path     = sq.Column(sq.Unicode(256), nullable=True)
+		f_frames   = sq.Column(sq.Integer, nullable=True)
+		f_gap_size = sq.Column(sq.Integer, nullable=True)
+		f_sizes    = sq.Column(sq.Unicode(256), nullable=True)
+		f_source   = sq.Column(sq.Unicode(256), nullable=True)
+		f_source_date = sq.Column(sq.Unicode(256), nullable=True)
+
+	@property
+	def t_sizes(self):
+		if self._t_sizes:
+			return eval(self._t_sizes)
+		return []
+
+
+<div class="viewcode-block" id="Retired"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.Retired">[docs]</a>class Retired(EntityBase):
+	entity_type     = sq.Column(sq.String(16), nullable=False)
+	entity_int      = sq.Column(sq.Integer, nullable=False)
+	entity_code     = sq.Column(sq.Unicode(256), nullable=False)
+	data            = sq.Column(sq.PickleType, nullable=True)
+
+
+##	##Shot.media = sq.orm.relationship(whore(&#39;Media&#39;), back_populates=&#39;shot&#39;, lazy=_config.lazy_load[&#39;Shot.media&#39;])
+##	##Media.shot = sq.orm.relationship(whore(&#39;Shot&#39;), back_populates=&#39;media&#39;, lazy=_config.lazy_load[&#39;Media.shot&#39;])
+##	##Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore(&#39;Shot.id&#39;)))
+##
+##	for shot in (Project, User, Asset, Assetfile, Sequence, Shot, Task, Version):
+##		Name = shot.__tablename__
+##		name = shot.__tablename__.lower()
+##		shot._thumbnail2 = sq.orm.relationship(whore(&#39;Thumbnail&#39;),
+##			                                 back_populates = name,
+##			                                 uselist = False,
+##			                                 primaryjoin = &#39;Thumbnail.%s_id==%s.id&#39; % (name, Name),
+##			                                 lazy = &#39;subquery&#39;)
+##		setattr(Thumbnail, name,
+##			    sq.orm.relationship(whore(Name),
+##			                        back_populates=&#39;_thumbnail2&#39;,
+##			                        primaryjoin = &#39;Thumbnail.%s_id==%s.id&#39; % (name, Name),
+##			                        lazy=&#39;select&#39;))
+##		setattr(Thumbnail, name+&#39;_id&#39;,
+##			    sq.Column(sq.Integer, sq.ForeignKey(whore(Name+&#39;.id&#39;))))
+
+
+
+
+##class TakeImseq(_base.DeclarativeBase):
+##	__tablename__ =  whore(&#39;TakeImseq&#39;)
+##
+##	id  = sq.Column(sq.Integer, primary_key = True)
+##	code         = sq.Column(sq.String(256))
+##	takename     = sq.Column(sq.String(64))
+##	status       = sq.Column(sq.String(16))
+##	framecount   = sq.Column(sq.Integer)
+##	start        = sq.Column(sq.Integer)
+##	end          = sq.Column(sq.Integer)
+##	location     = sq.Column(sq.String(64))
+##	missing_frames = sq.Column(sq.String(2048))
+##	missing_frames_count = sq.Column(sq.Integer)
+##	modified     = sq.Column(sq.DateTime)
+##	updated      = sq.Column(sq.DateTime)
+##	path         = sq.Column(sq.String(256))
+##	take_num     = sq.Column(sq.Integer)
+##	layer        = sq.Column(sq.String(16))
+##	version      = sq.Column(sq.String(16))
+##	custom       = sq.Column(sq.String(8))
+##
+##	# one to one: Take - TakeImseq
+##	take_id = sq.Column(sq.Integer, sq.ForeignKey(&#39;Take.id&#39;))
+##
+##	@property
+##	def code(self):
+##		return self.path
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+##class WorkDay(EntityBase, DeclarativeBase):
+##	__tablename__ =  whore(&#39;WorkDay&#39;)
+##
+##	date     = sq.Column(sq.Date, nullable=False)
+##	username = sq.Column(sq.Unicode(64), nullable=True)
+##
+##	def __init__(self, date=None, user=None, **kwargs):
+##		kwargs[&#39;code&#39;] = &#39;%s/%s&#39; % (user.code, date)
+##		super(WorkDay, self).__init__(date=date, user=user, **kwargs)
+##
+##
+##
+##class WorkEntry(EntityBase, DeclarativeBase):
+##	__tablename__ =  whore(&#39;WorkEntry&#39;)
+##
+##	date         = sq.Column(sq.Date, nullable=True)
+##	projectname  = sq.Column(sq.Unicode(64), nullable=True)
+##	client       = sq.Column(sq.Unicode(64), nullable=True)
+##	taskname     = sq.Column(sq.Unicode(64), nullable=True)
+##	seconds      = sq.Column(sq.Integer)
+##	seconds_without_timer = sq.Column(sq.Integer)
+##	harvest_id   = sq.Column(sq.Integer)
+##	username     = sq.Column(sq.Unicode(64), nullable=True)
+##	timetracker_id = sq.Column(sq.Integer)
+##
+##	def __init__(self, date=None, project=None, user=None, **kwargs):
+##		projectname = kwargs.pop(&#39;projectname&#39;, None) \
+##		    or (project and project.code or &#39;&#39;)
+##		username = kwargs.pop(&#39;username&#39;, None) \
+##		    or (user and user.code or &#39;&#39;)
+##		code = &#39;%s/%s/%s&#39; % (projectname, username, date)
+##		super(WorkEntry, self).__init__(code=code,
+##		                               date=date,
+##		                               project=project,
+##		                               projectname=projectname,
+##		                               user=user,
+##		                               username=username,
+##		                               **kwargs)
+##
+##&quot;&quot;&quot;
+##WorkDay.work = sq.orm.relationship(&#39;WorkEntry&#39;, back_populates=&#39;day&#39;, lazy=&#39;subquery&#39;)
+##WorkEntry.day_id = sq.Column(sq.Integer, sq.ForeignKey(&#39;WorkDay.id&#39;))
+##WorkEntry.day    = sq.orm.relationship(&#39;WorkDay&#39;,
+##                                  #primaryjoin=&#39;WorkEntry.user_id==User.id&#39;,
+##                                  back_populates=&#39;work&#39;,
+##                                  lazy=&#39;subquery&#39;)
+##
+### ------------------------------------
+##
+### WorkEntry &lt; &gt; Project
+### Note: Project only relates to WorkEntry, not WorkDay, since you may work on
+### several projects in one day
+##
+##
+##Project.work = sq.orm.relationship(&#39;WorkEntry&#39;,
+##                                  primaryjoin=&#39;WorkEntry.project_id==project.id&#39;,
+##                                  back_populates=&#39;Project&#39;)
+##
+##WorkEntry.project_id = sq.Column(sq.Integer, sq.ForeignKey(&#39;project.id&#39;))
+##WorkEntry.project    = sq.orm.relationship(&#39;Project&#39;,
+##                                  primaryjoin=&#39;WorkEntry.project_id==project.id&#39;,
+##                                  back_populates=&#39;work&#39;,
+##                                  lazy=&#39;subquery&#39;)
+##
+### ------------------------------------# user relations
+##
+### WorkEntry &lt; &gt; User
+##User.work = sq.orm.relationship(&#39;WorkEntry&#39;,
+##                                primaryjoin=&#39;WorkEntry.user_id==User.id&#39;,
+##                                back_populates=&#39;User&#39;)
+##
+##WorkEntry.user_id = sq.Column(sq.Integer, sq.ForeignKey(&#39;User.id&#39;))
+##WorkEntry.user    = sq.orm.relationship(&#39;User&#39;,
+##                                        primaryjoin=&#39;WorkEntry.user_id==User.id&#39;,
+##                                        back_populates=&#39;work&#39;,
+##                                        lazy=&#39;subquery&#39;)
+##
+### WorkDay &lt; &gt; User
+##User.WorkDays = sq.orm.relationship(&#39;WorkDay&#39;,
+##                                    primaryjoin=&#39;WorkDay.user_id==User.id&#39;,
+##                                    back_populates=&#39;User&#39;)
+##WorkDay.user_id = sq.Column(sq.Integer, sq.ForeignKey(&#39;User.id&#39;))
+##WorkDay.user    = sq.orm.relationship(&#39;User&#39;,
+##                                      primaryjoin=&#39;WorkDay.user_id==User.id&#39;,
+##                                      back_populates=&#39;WorkDays&#39;,
+##                                      lazy=&#39;subquery&#39;)
+##&quot;&quot;&quot;
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------</div>
+def __many_to_many():pass
+
+##class x_Shot_Asset(DeclarativeBase):
+##	__tablename__ = &#39;x_Shot_Asset&#39;
+##	Shot_id = sq.Column(sq.Integer)
+##	Asset_id = sq.Column(sq.Integer)
+
+
+# whore whore whore
+x_Shot_Asset     = sqh.setup_many_to_many(Shot,     Asset,    lazy=&#39;select&#39;)
+#                                          jointable=x_Shot_Asset)
+x_Sequence_Shot  = sqh.setup_one_to_many(Sequence,  Shot)
+x_Scene_Shot     = sqh.setup_one_to_many(Scene,     Shot)
+x_Sequence_Asset = sqh.setup_many_to_many(Sequence, Asset,    lazy=&#39;select&#39;)
+x_Scene_Asset    = sqh.setup_many_to_many(Scene,    Asset,    lazy=&#39;select&#39;)
+x_Asset_Element  = sqh.setup_many_to_many(Asset,    Element,  lazy=&#39;select&#39;) # todo: not lazy on Element side
+x_Sequence_Element=sqh.setup_many_to_many(Sequence, Element,  lazy=&#39;select&#39;) # todo: not lazy on Element side
+x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy=&#39;select&#39;) # todo: not lazy on Element side
+x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy=&#39;select&#39;) # todo: not lazy on Element side
+x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy=&#39;select&#39;)
+x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first=&#39;subquery&#39;, lazy_second=&#39;select&#39;)
+#x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy=&#39;select&#39;)
+
+##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy=&#39;select&#39;)
+#x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy=&#39;subquery&#39;)
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy=&#39;select&#39;)
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy=&#39;select&#39;)
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy=&#39;select&#39;)
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy=&#39;select&#39;)
+x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy=&#39;select&#39;)
+#x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy=&#39;select&#39;)
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy=&#39;select&#39;)
+##x_Note_Recipients = sqh.setup_many_to_many(Note, User,
+##                                    first_attr = &#39;received_notes&#39;,
+##                                    second_attr = &#39;recipients&#39;,
+##                                    secondary_table_name = &#39;x_Note_Recipients&#39;,
+##                                    lazy_first = &#39;subquery&#39;,
+##                                    lazy_second = &#39;select&#39;,
+##                                    prnt=True)
+
+
+x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy=&#39;select&#39;)
+x_Tag_User       = sqh.setup_many_to_many(Tag,      User,     lazy=&#39;select&#39;)
+x_Tag_Asset      = sqh.setup_many_to_many(Tag,      Asset,    lazy=&#39;select&#39;)
+x_Tag_Assetfile  = sqh.setup_many_to_many(Tag,      Assetfile,lazy=&#39;select&#39;)
+x_Tag_Sequence   = sqh.setup_many_to_many(Tag,      Sequence, lazy=&#39;select&#39;)
+x_Tag_Scene      = sqh.setup_many_to_many(Tag,      Scene,    lazy=&#39;select&#39;)
+x_Tag_Shot       = sqh.setup_many_to_many(Tag,      Shot,     lazy=&#39;select&#39;)
+#x_Tag_Take       = sqh.setup_many_to_many(Tag,      Take,     lazy=&#39;select&#39;)
+x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy=&#39;select&#39;)
+#x_Tag_Version    = sqh.setup_many_to_many(Tag,      Version,  lazy=&#39;select&#39;)
+
+#x_Project_Crew = sqh.setup_many_to_many(Project, Crew,  lazy=&#39;select&#39;)
+
+##x_Project_Director = sqh.setup_many_to_many(Project, User,
+##                                    &#39;director&#39;, &#39;projects_director&#39;,
+##                                    &#39;x_Project_Director&#39;, lazy=&#39;select&#39;)
+##x_Project_ArtDirector = sqh.setup_many_to_many(Project, User,
+##                                    &#39;art_director&#39;, &#39;projects_art_director&#39;,
+##                                    &#39;x_Project_ArtDirector&#39;, lazy=&#39;select&#39;)
+##x_Project_ProductionManager = sqh.setup_many_to_many(Project, User,
+##                                            &#39;project_manager&#39;, &#39;projects_project_manager&#39;,
+##                                            &#39;x_Project_ProductionManager&#39;, lazy=&#39;select&#39;)
+
+# ------------------------------------------------------------------------------
+
+TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+# Project,
+for table in TASKABLE_ENTITIES:
+	#sqh.setup_one_to_many(Task, table)
+	Name = whore(table.__tablename__)
+	name = table.__tablename__.lower()
+	#lazy = (&#39;select&#39;,&#39;subquery&#39;)[name in (&#39;shot&#39;, &#39;asset&#39;)]
+	lazy = &#39;select&#39;
+	table.tasks = sq.orm.relationship(whore(&#39;Task&#39;), back_populates=name, lazy=lazy)
+	setattr(Task, name+&#39;_id&#39;, sq.Column(sq.Integer, sq.ForeignKey(Name+&#39;.id&#39;)))
+	setattr(Task, name,       sq.orm.relationship(Name, back_populates=&#39;tasks&#39;, lazy=lazy))
+
+### one to many
+##NOTABLE_ENTITIES = [Scene, Shot, Task]
+### Project,
+##for table in NOTABLE_ENTITIES:
+##	Name = whore(table.__tablename__)
+##	name = table.__tablename__.lower()
+##	lazy = &#39;select&#39;
+##	#if table==Task:
+##	#	lazy = &#39;subquery&#39;
+##	table.notes2 = sq.orm.relationship(whore(&#39;Note&#39;), back_populates=name+&#39;2&#39;, lazy=lazy)
+##	setattr(Note, name+&#39;_id2&#39;, sq.Column(sq.Integer, sq.ForeignKey(Name+&#39;.id&#39;)))
+##	setattr(Note, name+&#39;2&#39;,   sq.orm.relationship(Name, back_populates=&#39;notes2&#39;, lazy=lazy))
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+
+TABLES = {
+    &#39;Project&#39;: Project,
+    &#39;User&#39;: User,
+    #&#39;WorkDay&#39;: WorkDay,
+    #&#39;WorkEntry&#39;: WorkEntry,
+    &#39;Asset&#39;: Asset,
+    &#39;Assetfile&#39;: Assetfile,
+    &#39;Element&#39;: Element,
+    &#39;Note&#39;: Note,
+    &#39;Reply&#39;: Reply,
+    &#39;Recipient&#39;: Recipient,
+    &#39;Sequence&#39;: Sequence,
+    &#39;Scene&#39;: Scene,
+    &#39;Shot&#39;: Shot,
+    &#39;Task&#39;: Task,
+    &#39;Tag&#39;: Tag,
+    &#39;Media&#39;: Media,
+    &#39;Version&#39;: Version,
+    #&#39;Take&#39;: Take
+}
+
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, ProjectLink_mixin)]
+
+# HMMM, HOW TO NAME THESE
+&quot;&quot;&quot;
+THINGS THAT EXIST ON DISK:
+Project, Asset, Assetfile, Element, Sequence, Scene, Shot, Media, Version
+
+META SHIT:
+User, Note, Reply, Recipient, Tag, Task
+&quot;&quot;&quot;
+# ------------------------------------------------------------------------------
+
+# install events
+for cls in (TABLES.values()):
+	for k in cls.__table__._columns._data.keys():
+		sqlalchemy.event.listen(getattr(cls, k), &#39;set&#39;, _events.set,
+	                            retval=True, active_history=False, propagate=True)
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+
+<div class="viewcode-block" id="set_sqlite_session"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.set_sqlite_session">[docs]</a>def set_sqlite_session(database = &#39;sqlite&#39;,
+                       in_memory = True,
+                       dbpath = _config.SQLITE_PATH,
+                       echo = True,
+                       create = True,
+                       test_db = False,
+                       events = False):
+	&#39;&#39;&#39;Creates a new SqlALchemy session that will be used by all model classes.
+	This is mainly for unit testing.&#39;&#39;&#39;
+
+	if _config.PRINT_SESSION_ID:
+		print &#39;current&#39;, str(Project._SESSION).split(&#39; &#39;)[-1][:-1]
+
+	import qshot.sql.session
+	SESSION = qshot.sql.session.setup_database(
+	    database, in_memory, dbpath, echo, create, test_db)
+
+	if _config.PRINT_SESSION_ID:
+		print &#39;\n\nset&#39;, str(SESSION).split(&#39; &#39;)[-1][:-1]
+
+	for table in TABLES.values():
+		table._SESSION = [SESSION]
+
+	# EventLog usually has its own session, but use same session when testing with sqlite
+	# TODOTODOTODO: Events MUST work with sqlite unittesting
+	_events.NO_EVENTS = events
+
+	return SESSION
+
+</div>
+<div class="viewcode-block" id="unicode_hell"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.unicode_hell">[docs]</a>def unicode_hell():
+	X = Project
+
+	entities = X.query()
+	x = X(u&#39;æøåÆØÅü&#39;, name=u&#39;æøåÆØÅü&#39;)
+	x.session.add(x)
+	x.session.commit()
+
+	uuuu = X.find_columns([X.id, X.name, X.code], None, X.id)[-1]
+
+	import time
+	tm = time.time()
+	entities = X.query().all()
+	entities = dict((x[&#39;id&#39;], x.extract()) for x in entities)
+	print &#39;entities full query&#39;, round(time.time()-tm, 5)
+
+	tm
+</div>
+<div class="viewcode-block" id="basj"><a class="viewcode-back" href="../../../generated/packages/qshot.sql.html#qshot.sql.model.basj">[docs]</a>def basj():
+
+	#Task.find(Task.projectname==u&#39;solan&#39;, Task.step==&#39;comp&#39;)
+
+	lazyload = sq.orm.lazyload
+	joinedload = sq.orm.joinedload
+##	tm = time.time()
+##	projects = Project.query().all()
+##	projects = dict((e.code, e) for e in projects)
+##	prinxt &#39;%04d PROJECTS&#39;%len(projects), time.time()-tm
+
+##	tm = time.time()
+##	shots1 = Shot.find(Shot.project==projects[&#39;big_buck_bunny&#39;])
+##	prinxt &#39;%04d SHOTS bunny&#39;%len(shots1), time.time()-tm
+
+	tm = time.time()
+	shots2 = Shot.find(Shot.projectname==&#39;solan&#39;)
+	print &#39;%04d SHOTS solan&#39;%len(shots2), time.time()-tm
+	shots2x = [s.extract() for s in shots2]
+
+	tm = time.time()
+	shots3 = Shot.find(Shot.project==projects[&#39;pelle2&#39;])
+	print &#39;%04d SHOTs pelle&#39;%len(shots3), time.time()-tm
+
+	tm = time.time()
+	shots4 = Shot.find(Shot.project==projects[&#39;solan&#39;],
+	                   joinedload=[&#39;tasks&#39;,&#39;versions&#39;])
+	print &#39;%04d SHOTS solan +v&#39;%len(shots4), time.time()-tm
+
+
+
+	tm = time.time()
+	users_default = dict((u.name, u)  for u in User.query().all())
+	print &#39;%04d USERS&#39;%len(users_default), time.time()-tm
+	#users_default[&#39;Are Austnes&#39;].tasks
+
+	tm = time.time()
+	tasks1 = Task.query().filter(Task.projectname==u&#39;solan&#39;, Task.step==&#39;comp&#39;).all()
+	print &#39;%04d TASKS&#39;%len(tasks1), time.time()-tm
+
+
+##	tm = time.time()
+##	tasks2 = Task.query().filter(Task.projectname==u&#39;solan&#39;, Task.step==&#39;comp&#39;)\
+##	    .options(joinedload(&#39;users&#39;)).options(joinedload(&#39;Shot&#39;)).all()
+##	prinxt &#39;%04d TASKS&#39;%len(tasks1), time.time()-tm
+##	tm
+
+
+##	tasks2 = Task.query().filter(Task.projectname==&#39;solan&#39;, Task.step==&#39;comp&#39;)\
+##	    .options(joinedload(&#39;users&#39;)).all()
+##
+##	tasks = Task.find(Task.projectname==&#39;solan&#39;, Task.step==&#39;comp&#39;)
+##	userss = dict((u.name, u) for u in users)
+##	tasks = dict((u.name, u) for u in users)
+##	users
+</div>
+if __name__==&#39;__main__&#39;:
+	basj()
+	#users = User.find()
+##	Task.find(Task.projectname==&#39;big_buck_bunny&#39;)
+##	prj = Project.find_one(Project.code==&#39;pelle2&#39;)
+##	prjx = prj.extract()
+##	projects = Project.query().all()
+##	users = User.query().all()
+##
+##	U = User
+##	uuuu = User.find_columns([U.id, U.name, U.code], None, U.id)
+##
+##	projects = [x.extract() for x in projects]
+##	users = [x.extract() for x in users]
+##
+##	#from qshot.lib
+##	#filter(User.id==12)
+##
+##	u = User(u&#39;æøåÆØÅü&#39;, firstname=u&#39;sdsdsdd&#39;)
+##	u.session.add(u)
+##	u.session.commit()
+##
+##	uuuu = User.find_columns([U.id, U.name, U.code], None, U.id)
+##	uuuuuuuu = uuuu[-1]
+##
+##	import time
+##	tm = time.time()
+##	users = User.query().all()
+##	users = dict((u[&#39;id&#39;], u.extract()) for u in users)
+##	prinxt &#39;users full query&#39;, round(time.time()-tm, 5)
+##
+##	usr
+####	seq = Sequence(&#39;sq1&#39;)
+####	scn = Scene(&#39;sc1&#39;)
+####	scn.sequence = seq
+####	seq
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

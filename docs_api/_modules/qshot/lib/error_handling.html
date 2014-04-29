@@ -1,0 +1,660 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.lib.error_handling &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.lib.error_handling</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.lib.error_handling</h1><div class="highlight"><pre>
+&#39;&#39;&#39;
+Based on ``print_exc_plus()``
+
+http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
+
+Python&#39;s standard Exception traceback provides a lot of useful information about
+where and why an error occurred. However, it is possible to provide a lot more
+information, such as all the local values at each step in the stack - from the
+initial call to down through other functions until we reach the point where the
+actual error occurred.
+
+This is particularly usefil for use in bugreports. By including the stack values,
+you can analyze more closely what was going on when Python keeled over.
+
+For example ::
+
+	  from qlib.error_handling import *
+
+	  def myDef1(arg1, arg2):
+		  hello = 123
+		  raiseHell(arg1, arg2, hello)
+
+	  def myDef2(*args):
+		  someValue = 456
+		  raiseHell(*args)
+
+	  myDef1(&#39;a&#39;, &#39;b&#39;)
+
+This will result in an error, and print something like this: ::
+
+	  &quot;&quot;&quot;
+
+	  ---------------------------------------------------------------------------------------------------------------------
+	  Stack trace, innermost last:
+
+	  &lt;module&gt; in &lt;maya console&gt; at line 15
+	  locals()
+
+	  myDef1 in &lt;maya console&gt; at line 8
+						  arg1 =  a
+						  arg2 =  b
+						 hello =  123
+
+
+	  raiseHell in s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py at line 89
+						  args =  (&#39;a&#39;, &#39;b&#39;, 123)
+						kwargs =  {}
+
+
+	  # Error: global name &#39;thisStringDoesntExist&#39; is not defined
+	  # Traceback (most recent call last):
+	  #   File &quot;&lt;maya console&gt;&quot;, line 14, in &lt;module&gt;
+	  #   File &quot;s:\scripts\jjscripts_beta\qbrain\util\stacktrace.py&quot;, line 24, in wrapper
+	  #     raise TotalDeath, str(err)
+	  # TotalDeath: global name &#39;thisStringDoesntExist&#39; is not defined #
+	  &quot;&quot;
+&#39;&#39;&#39;
+import sys, os, time
+import datetime
+import traceback
+
+
+<div class="viewcode-block" id="error_handler"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.error_handler">[docs]</a>class error_handler(object):
+	&#39;&#39;&#39;
+	Decorator to handle errors. Default behaviour is to print
+	an error and mail a detailed traceback to the developers.
+
+	If global_usersetup is run from a development folder, the original
+	exception is raised.
+	&#39;&#39;&#39;
+
+	def __init__(self, error_level=&#39;strict&#39;, mail=True, mailto=&#39;jo@qvisten.no&#39;):
+		&quot;&quot;&quot;
+		Called when module is executed/imported. Sets the decorator arguments
+		&quot;&quot;&quot;
+		self.error_level = error_level
+		self.mail = mail
+		self.mailto = mailto
+
+	def __call__(self, func):
+		&quot;&quot;&quot;
+		If there are decorator arguments, __call__() is only called
+		once, as part of the decoration process! You can only give
+		it a single argument, which is the function object.
+		&quot;&quot;&quot;
+		def wrapped_f(*args, **kwargs):
+			try:
+				return func(*args, **kwargs)
+			except Exception as err:
+				if self.error_level:
+					ERROR(err,
+					      self.error_level,
+					      mail = self.mail,
+						  mailto = self.mailto)
+					return -666
+				else:
+					stack = stacktrace(err)
+					print &#39;\n&#39;.join(stack)
+					raise err
+
+		return wrapped_f</div>
+handle_errors = error_handler
+
+<div class="viewcode-block" id="ERROR"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.ERROR">[docs]</a>def ERROR(error, level=&#39;strict&#39;,
+          mail=True,
+          exception_type=Exception,
+          stack=None,
+          mailto=None,
+          message=&#39;&#39;):
+	&#39;&#39;&#39;Handle errors by passing silently, printing or raising exceptions.
+
+	:param str error:
+	   The message to print or use in exception - OR an actual exception instance to handle.
+	:param str level:
+	   How to handle the expressions. &#39;ignore&#39;, &#39;warn&#39;, &#39;strict&#39; or &#39;panic&#39;. See below.
+	:param str exception_object:
+	   Optional.
+	:param str exception_type:
+	   Optional. What type of exception to raise. Raises ``Exception`` if not specified.
+
+	The different levels for errors are:
+
+	============    ==============================================================================================
+	*ignore*        Does nothing.
+	*warn*          Print a warning.
+	*strict*        Raise an exception.
+	*trace*         Prints a detailed traceback *without* raising an exception.
+	*noisy*         Prints a detailed traceback *and* raises an exception.
+	*mail*          Mail the traceback.
+	============    ==============================================================================================
+
+	Note that the function name is upper case (very un-Pythonic) so that
+	it&#39;s easier to spot when reading the source code.
+	&#39;&#39;&#39;
+	if level==&#39;panic&#39;:
+		mail = True
+		level = &#39;noisy&#39;
+##	def mail_and_stack_shit(error):
+####		if stack:
+####			if mail:
+####				send_mail(text=&#39;\n&#39;.join(stack), mailto=&#39;jojurgens@gmail.com&#39;)
+####			return stack, None
+	if not isinstance(error, Exception):
+		try:
+			raise exception_type(error)
+		except Exception as error:
+			pass
+
+	stack  = stacktrace(error)
+
+	if mail:
+		if message:
+			text = &#39;%s\n\n%s&#39; % (message, &#39;\n&#39;.join(stack))
+		else:
+			text = &#39;\n&#39;.join(stack)
+		send_mail(message=text, recipients=mailto)
+
+	if level in (&#39;trace&#39;, &#39;noisy&#39;, &#39;strict&#39;, &#39;warn&#39;):
+		print &#39;\n&#39;.join(stack)
+
+	if level in (&#39;ignore&#39;, &#39;warn&#39;, &#39;trace&#39;):
+		return error
+
+	if level in (&#39;noisy&#39;, &#39;strict&#39;):
+		raise error
+	else:
+		return error, stack
+
+
+</div>
+<div class="viewcode-block" id="stacktrace"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.stacktrace">[docs]</a>def stacktrace(err, stack=None):
+	makeShits = []
+	errs = []
+	errs.append(&#39;\n&#39;+&#39;-&#39;*79)
+	errs.append(&#39;Stack trace, innermost last:\n&#39;)
+
+	if stack:
+		for frame in stack:
+			_stacktrace_doPrint(frame, makeShits, errs)
+	else:
+		# exc_info: Return information about the most recent exception caught
+		# by an except clause in the current stack frame or in an older stack frame.
+		tb = sys.exc_info()[2]
+		while 1:
+			if not tb.tb_next:
+				break
+			tb = tb.tb_next
+
+		stack = []
+		# The first stack frame represents the state at the point where we crashed,
+		# and contains all previous item in the call stack.
+		f = tb.tb_frame
+
+		# From there we step backwards in the stack, with each frame
+		# representing the state at that point.
+		while f:
+			stack.append(f)
+			f = f.f_back
+		stack.reverse()
+
+		text = []
+		for i, frame in enumerate(stack):
+			_stacktrace_doPrint(frame, makeShits, errs)
+
+	errs.append(&#39;-&#39;*79)
+	errs.extend(makeShits)
+	errs.append(&#39;&#39;)
+	errs.append(&#39;%s: %s&#39; % (err.__class__.__name__, err))
+	return errs
+</div>
+STACK = [] # huh?
+def _stacktrace_doPrint(frame, makeShits, errs):
+	global STACK
+	filename = frame.f_code.co_filename
+	if  any([f in filename for f in (&#39;Wing IDE&#39;, &#39;tserver&#39;, &#39;error_handling.py&#39;)]):
+		return
+
+	# Start each frame&#39;s section with the function/method name, filename, linenum
+	name = frame.f_code.co_name # module, class, function
+	filename = frame.f_code.co_filename
+	filename = os.name==&#39;nt&#39; and filename.replace(&#39;/&#39;, &#39;\\&#39;) or filename
+	linenum = frame.f_lineno
+	frame_locals = frame.f_locals
+
+	# try to get hold of class name (stupid hack)
+	if &#39;self&#39; in frame_locals.keys():
+		name = &#39;%s.%s&#39; % (frame_locals[&#39;self&#39;].__class__.__name__, name)
+
+	stack_num = len(makeShits)
+
+	if filename == &#39;wrapper&#39;: # skip decorators
+		errs.append(&quot;[%stack_num)s]: %(name)s in %(filename)s at line %(linenum)s (decorator; skipped)&quot; % locals())
+		return
+
+	# Start each frame&#39;s section with the function/method name, filenamem, linenum
+	# for example
+	# cmd_submitRender in s:\scripts\...\rendersubmit.pyw at line 598
+	errs.append(&quot;[%(stack_num)s]: %(name)s\n(%(filename)s - line %(linenum)s)&quot; % locals())
+
+	if name.startswith(&#39;&lt;module&gt;&#39;):
+		# The first item is the initial module that the call originated from
+		# we have no need for that, as it&#39;ll only show the globals
+		errs.append(&#39;...&#39;)
+		return
+
+	for key, value in frame_locals.items():
+		# Add the frame&#39;s locals (values passed to each function)
+		errs.append(u&quot;%20s = &quot; % key)
+		# Calling str() on an unknown object can cause an error. Errors are bad.
+		try:
+			if isinstance(value, basestring):
+				value = &quot;&#39;%s&#39;&quot; % value
+			errs[-1] = errs[-1] + unicode(value)
+		except Exception, err:
+			errs[-1] = errs[-1] + str(type(err)) + &#39; &#39; + err.__str__()
+
+	#makeShits.append(&#39;# STACK[%s]:  File &quot;%s&quot;, line %s, in %s&#39; % (len(STACK), frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	makeShits.append(&#39;# [%s]: &quot;%s&quot;, line %s, in %s&#39; % (stack_num, frame.f_code.co_filename, frame.f_lineno, frame.f_code.co_name))
+	errs.append(&#39;&#39;)
+
+
+<div class="viewcode-block" id="send_mail"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.send_mail">[docs]</a>def send_mail(subject=&#39;&#39;, message=&#39;&#39;, recipients=None,
+              mail_server=None, use_gmail=True):
+	tm = time.time()
+	from socket import gethostname
+	import qlib.mail.qmail as mail
+	import qscripts_config as config
+
+	recipients = recipients or config.mail[&#39;mail_to&#39;]
+
+	hostname = gethostname()
+	username = os.environ.get(&#39;USER&#39;, os.environ.get(&#39;USERNAME&#39;))
+	date = datetime.datetime.now().strftime(&#39;%Y-%m-%d %H.%M.%S&#39;)
+	subject = u&#39;Error on %(hostname)s, user %(username)s, at %(date)s.&#39;% locals()
+
+	if isinstance(message, (list, tuple)):
+		message = &#39;\n&#39;.join(message)
+
+	recipients = recipients or config.mail[&#39;mail_to&#39;]
+
+	if isinstance(recipients, basestring):
+		recipients = [recipients]
+	#recipients.append(&#39;automated.massage@gmail.com&#39;)
+
+	body = message
+	body_html = &#39;&lt;font size=2&gt;&lt;pre&gt;2%s&lt;/pre&gt;&lt;/font&gt;&#39; % message
+
+	mail = {
+	    &#39;recipient&#39;: &#39;jo@qvisten.no&#39;,
+	    &#39;author&#39;: os.getenv(&#39;USERNAME&#39;, os.getenv(&#39;USER&#39;)),
+	    &#39;subject&#39;: subject,
+	    &#39;text&#39;: &#39;&lt;span style=&quot;font-size:12px&quot;&gt;&lt;pre&gt;&#39;+body+&#39;&lt;/pre&gt;&lt;/span&gt;&#39;
+	}
+	import qshot
+	from qshot import Path
+	tempfile = Path().tempfile(suffix=&#39;.qshot_bug_report&#39;).write(mail, pickle=True)
+	import subprocess
+	#import qlib.mail
+	mail_py = Path(qshot.rootdir, &#39;lib/mail_command.py&#39;)
+	cmd = &#39;&quot;%s&quot; &quot;%s&quot;&#39;%(mail_py, tempfile)
+	#print cmd
+	#process = subprocess.Popen([&#39;&quot;%s\\qmail.py&quot;&#39;%qlib.mail.__path__[0], tempfile.str], shell=0)
+	#process.communicate()
+	bat = Path().tempfile(suffix=&#39;.bat&#39;).write(cmd)
+	#os.system(bat)
+	process = subprocess.Popen(&#39;c:/python26/python.exe &#39;+cmd, shell=1)
+	print bat
+
+##	#qlib.mail.send_gmail(recipients, &#39;qScripts&#39;, subject, html=body)
+##	mail.send_mail(to=recipients, sender=&#39;qScripts@qvisten.no&#39;,
+##	               subject=subject, text=body)
+##	print &#39;Mail:&#39;, (round(time.time()-tm, 3))
+
+
+
+
+</div>
+&#39;&#39;&#39;
+print &#39;frame.f_back         &#39;, frame.f_back
+print &#39;frame.f_builtins     &#39;, frame.f_builtins
+print &#39;frame.f_code         &#39;, frame.f_code
+print &#39;frame.f_exc_traceback&#39;, frame.f_exc_traceback
+print &#39;frame.f_exc_type     &#39;, frame.f_exc_type
+print &#39;frame.f_exc_value    &#39;, frame.f_exc_value
+print &#39;frame.f_globals      &#39;, frame.f_globals
+print &#39;frame.f_lasti        &#39;, frame.f_lasti
+print &#39;frame.f_lineno       &#39;, frame.f_lineno
+print &#39;frame.f_locals       &#39;, frame.f_locals
+print &#39;frame.f_restricted   &#39;, frame.f_restricted
+print &#39;frame.f_trace        &#39;, frame.f_trace
+
+print &#39;frame.f_code.co_cellvars    &#39;, frame.f_code.co_cellvars
+print &#39;frame.f_code.co_code        &#39;, frame.f_code.co_code
+print &#39;frame.f_code.co_consts      &#39;, frame.f_code.co_consts
+print &#39;frame.f_code.co_filename    &#39;, frame.f_code.co_filename
+print &#39;frame.f_code.co_firstlineno &#39;, frame.f_code.co_firstlineno
+print &#39;frame.f_code.co_flags       &#39;, frame.f_code.co_flags
+print &#39;frame.f_code.co_freevars    &#39;, frame.f_code.co_freevars
+print &#39;frame.f_code.co_lnotab      &#39;, frame.f_code.co_lnotab
+print &#39;frame.f_code.co_name        &#39;, frame.f_code.co_name
+print &#39;frame.f_code.co_names       &#39;, frame.f_code.co_names
+print &#39;frame.f_code.co_nlocals     &#39;, frame.f_code.co_nlocals
+print &#39;frame.f_code.co_stacksize   &#39;, frame.f_code.co_stacksize
+print &#39;frame.f_code.co_varnames    &#39;, frame.f_code.co_varnames
+&#39;&#39;&#39;
+<div class="viewcode-block" id="a"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.a">[docs]</a>def a(*args, **kwargs):
+	b(*args, **kwargs)
+</div>
+<div class="viewcode-block" id="b"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.b">[docs]</a>def b(*args, **kwargs):
+	raise_hell(*args, **kwargs)
+</div>
+@error_handler(&#39;warn&#39;, mail=False)
+<div class="viewcode-block" id="raise_hell"><a class="viewcode-back" href="../../../generated/packages/qshot.lib.html#qshot.lib.error_handling.raise_hell">[docs]</a>def raise_hell(*args, **kwargs):
+	&#39;&#39;&#39;This function raises a ``NameError``. Nothing more.&#39;&#39;&#39;
+	print thisStringDoesntExist
+</div>
+if __name__==&#39;__main__&#39;:
+	a(1,2,3,4, monkey=True)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

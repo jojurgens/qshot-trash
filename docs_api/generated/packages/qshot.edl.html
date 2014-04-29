@@ -1,0 +1,1405 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.edl &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+    <li>qshot.edl</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../../_sources/generated/packages/qshot.edl.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="qshot-edl">
+<h1>qshot.edl<a class="headerlink" href="#qshot-edl" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="module-qshot.edl.EDL">
+<span id="edl"></span><h2>EDL<a class="headerlink" href="#module-qshot.edl.EDL" title="Permalink to this headline">¶</a></h2>
+<p>Reads an edl and converts to list of separate edits, with in/out data etc.</p>
+<div class="admonition note">
+<p class="first admonition-title">Note</p>
+<p>Based on <tt class="docutils literal"><span class="pre">import_edl</span></tt> by Campbell Barton</p>
+<p>License: GPL - Copyright (C) 2009: Campbell Barton, <a class="reference external" href="mailto:ideasman42&#37;&#52;&#48;gmail&#46;com">ideasman42<span>&#64;</span>gmail<span>&#46;</span>com</a></p>
+<p>Original source: <a class="reference external" href="http://blenderartists.org/forum/showthread.php?t=147999">http://blenderartists.org/forum/showthread.php?t=147999</a></p>
+<p>Changes:</p>
+<blockquote class="last">
+<div><ul class="simple">
+<li>All Blender functionality has been removed.</li>
+<li>Moved TimeCode class to separate module and extended it in various ways.</li>
+<li>Refactored a lot of the parsing. M2 support is unverified.</li>
+</ul>
+</div></blockquote>
+</div>
+<p><strong>Example</strong></p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">edlFile</span> <span class="o">=</span> <span class="s">r&#39;S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\edl\_testfiles\knerten_new.edl&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span> <span class="o">=</span> <span class="n">EditList</span><span class="p">(</span><span class="n">edlFile</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">edit</span> <span class="ow">in</span> <span class="n">edl</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+<span class="gp">... </span>   <span class="k">print</span> <span class="n">edit</span><span class="o">.</span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">001  A004C003 V     C        16:58:14:15 16:58:20:15 10:00:23:23 10:00:29:23</span>
+<span class="go">002  A004C003 V     C        16:58:22:10 16:58:26:08 10:00:31:18 10:00:35:16</span>
+<span class="go">003  A110C060 V     C        16:28:31:19 16:28:37:05 10:00:49:16 10:00:55:02</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">edl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">edit_in</span><span class="p">,</span> <span class="n">edl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">edit_out</span>
+<span class="go">(u&#39;10:00:23:23&#39;, u&#39;10:00:29:23&#39;)</span>
+</pre></div>
+</div>
+<p>See xxx for an extended explanation with several examples.</p>
+<dl class="class">
+<dt id="qshot.edl.EDL.Cut">
+<em class="property">class </em><tt class="descclassname">qshot.edl.EDL.</tt><tt class="descname">Cut</tt><big>(</big><em>text=None</em>, <em>fps=24</em>, <em>subtract=True</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<p>Holds all data for a single edit.</p>
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.copy">
+<tt class="descname">copy</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.copy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.deepcopy">
+<tt class="descname">deepcopy</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.deepcopy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.get">
+<tt class="descname">get</tt><big>(</big><em>key</em>, <em>default=None</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.get" title="Permalink to this definition">¶</a></dt>
+<dd><p>Equivalent to <a href="#id1"><span class="problematic" id="id2">``</span></a>self.__dict__.get()</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.info">
+<tt class="descname">info</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.info" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.read">
+<tt class="descname">read</tt><big>(</big><em>line</em>, <em>fps</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.read" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.read_parse">
+<tt class="descname">read_parse</tt><big>(</big><em>line</em>, <em>index</em>, <em>fps</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.read_parse" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Cut.renumber">
+<tt class="descname">renumber</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Cut.renumber" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.EDL.EditList">
+<em class="property">class </em><tt class="descclassname">qshot.edl.EDL.</tt><tt class="descname">EditList</tt><big>(</big><em>edl_file=''</em>, <em>fps=24</em>, <em>edits=None</em>, <em>text=''</em>, <em>lazy=False</em>, <em>parser=None</em>, <em>pretty=None</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">UserList.UserList</span></tt></p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
+<li><strong>file</strong> (<em>str</em>) &#8211; Path to edl file.</li>
+<li><strong>fps</strong> (<em>int</em>) &#8211; Frames per second. Default is 24. STOOPID, it&#8217;s in the edl, dude</li>
+<li><strong>edits</strong> (<em>list</em>) &#8211; <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</li>
+<li><strong>lines</strong> (<em>list</em>) &#8211; Lines of text from edl file.</li>
+<li><strong>str</strong> (<em>text</em>) &#8211; Text from edl file.</li>
+<li><strong>bool</strong> (<em>lazy</em>) &#8211; Don&#8217;t evaluate passed edl. Use when instancing an empty <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>.</li>
+<li><strong>parser</strong> (<em>object</em>) &#8211; The class to use for extracting the edit data. By default, this is
+the <a href="#id3"><span class="problematic" id="id4">|Parser|</span></a> class, but the user may pass any class that returns a
+list of <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects. When converting a qBrain <tt class="xref py py-class docutils literal"><span class="pre">qbrain.core.entities.shotlist.ShotList</span></tt> to an edl,
+we pass the <a href="#id5"><span class="problematic" id="id6">|ShotListEdl|</span></a> class.</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Inherits from <tt class="docutils literal"><span class="pre">list</span></tt>, so all list methods (<tt class="docutils literal"><span class="pre">append</span></tt>, <tt class="docutils literal"><span class="pre">insert</span></tt>) and operators works.</p>
+<p><strong>REALLY FUCKING IMPORTANT:</strong></p>
+<p>start_frame = TimeCode(start).frame
+end_frame = TimeCode(end).frame - 1
+length = TimeCode(end) - TimeCode(start)</p>
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.append">
+<tt class="descname">append</tt><big>(</big><em>item</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.append" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.delete_black">
+<tt class="descname">delete_black</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.delete_black" title="Permalink to this definition">¶</a></dt>
+<dd><p>Removes any BL (black/empty) clips from <tt class="docutils literal"><span class="pre">self.data</span></tt>.</p>
+<p>This alters the list permanently. Returns number of clips that were removed.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.extract">
+<tt class="descname">extract</tt><big>(</big><em>edits</em>, <em>deepcopy=False</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.extract" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extract given edits to a new EditList.</p>
+<p><tt class="docutils literal"><span class="pre">edits</span></tt> may be a list of existing edits index numbers, or a
+list of <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</p>
+<p>If <tt class="docutils literal"><span class="pre">deepcopy</span></tt>, the new EditList will hold deep copies of passed
+edits, rather than just instances.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.extract_video">
+<tt class="descname">extract_video</tt><big>(</big><em>black=False</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.extract_video" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a new <tt class="docutils literal"><span class="pre">EditList</span></tt> containing only video clips (not audio, etc).
+If <tt class="docutils literal"><span class="pre">black</span></tt>, black clips (bl) are included.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.find_overlap">
+<tt class="descname">find_overlap</tt><big>(</big><em>cut</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.find_overlap" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a single cut, looks through list for other edits whose in or
+out frames overlap with given.</p>
+<p>As an example, here&#8217;s what we get when shot 2 intrudes on shot 3 by three frames:</p>
+<div class="highlight-python"><div class="highlight"><pre>[{&#39;amount&#39;: 2,
+      &#39;direction&#39;: &#39;next&#39;,
+      &#39;edit&#39;:          002  A110C060 V  C  16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10,
+      &#39;overlaps_with&#39;: 003  BL       V  C  00:00:00:00 00:00:03:06 00:00:28:08 00:00:31:21}]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.get_reels">
+<tt class="descname">get_reels</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.get_reels" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.insert">
+<tt class="descname">insert</tt><big>(</big><em>i</em>, <em>item</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.insert" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.read">
+<tt class="descname">read</tt><big>(</big><em>edl_file</em>, <em>fps=None</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.read" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.EditList.rekey">
+<tt class="descname">rekey</tt><big>(</big><em>keys</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.EditList.rekey" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns a dict with edits keyed by given key or list of keys.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="data">
+<dt id="qshot.edl.EDL.GLOBALS">
+<tt class="descclassname">qshot.edl.EDL.</tt><tt class="descname">GLOBALS</tt><em class="property"> = &lt;qshot.edl.EDL._globalSettings object at 0x06E97850&gt;</em><a class="headerlink" href="#qshot.edl.EDL.GLOBALS" title="Permalink to this definition">¶</a></dt>
+<dd><p>Most systems:
+Non-dropframe: 1:00:00:00 - colon in last position
+Dropframe: 1:00:00;00 - semicolon in last position
+PAL/SECAM: 1:00:00:00 - colon in last position</p>
+<p>SONY:
+Non-dropframe: 1:00:00.00 - period in last position
+Dropframe: 1:00:00,00 - comma in last position
+PAL/SECAM: 1:00:00.00 - period in last position</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.EDL.MINUS_ONE">
+<tt class="descclassname">qshot.edl.EDL.</tt><tt class="descname">MINUS_ONE</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.MINUS_ONE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.EDL.Parser">
+<em class="property">class </em><tt class="descclassname">qshot.edl.EDL.</tt><tt class="descname">Parser</tt><big>(</big><em>edl_file=''</em>, <em>text=''</em>, <em>fps=24</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Parser" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<p>Reads an edl and extracts data for each cut to <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.Cut</span></tt> objects.</p>
+<dl class="attribute">
+<dt id="qshot.edl.EDL.Parser.edl_lines">
+<tt class="descname">edl_lines</tt><a class="headerlink" href="#qshot.edl.EDL.Parser.edl_lines" title="Permalink to this definition">¶</a></dt>
+<dd><p>Property. The lines of text in the edl we&#8217;re parsing.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Parser.is_black">
+<tt class="descname">is_black</tt><big>(</big><em>line</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Parser.is_black" title="Permalink to this definition">¶</a></dt>
+<dd><p>BL indicates a gap in the timeline. Premiere writes these as separate clips, ie...:</p>
+<div class="highlight-python"><div class="highlight"><pre>002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
+* FROM CLIP NAME: liveaction_002
+
+003  BL       V     C        00:00:00:00 00:00:03:06 00:00:28:10 00:00:31:16
+
+004  A110C064 V     C        16:57:57:22 16:58:09:06 00:00:31:16 00:00:42:28
+* FROM CLIP NAME: liveaction_004
+</pre></div>
+</div>
+<p>Whereas FinalCut writes them to the same clip...</p>
+<div class="highlight-python"><div class="highlight"><pre>049        BL V     K B      00:00:00:00 00:00:02:20 01:03:16:05 01:03:19:01
+049  A109C005 V     K    000 14:44:55:13 14:44:55:13 01:03:16:05 01:03:16:05
+* KEY CLIP NAME:  A109_C005_1007T8.MOV
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Parser.is_clip_start">
+<tt class="descname">is_clip_start</tt><big>(</big><em>line</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Parser.is_clip_start" title="Permalink to this definition">¶</a></dt>
+<dd><p>True if line is the beginning of a new clip.:</p>
+<p>056  A110C006 V     K    000 15:43:48:18 15:43:48:18 01:03:40:10 ...</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Parser.is_timecode">
+<tt class="descname">is_timecode</tt><big>(</big><em>word</em><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Parser.is_timecode" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.EDL.Parser.main">
+<tt class="descname">main</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.EDL.Parser.main" title="Permalink to this definition">¶</a></dt>
+<dd><p>Does the magic stuff. Returns/sets <tt class="docutils literal"><span class="pre">self.edits</span></tt>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.timecode">
+<span id="timecode"></span><h2>timecode<a class="headerlink" href="#module-qshot.edl.timecode" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.edl.timecode.TimeCode">
+<em class="property">class </em><tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">TimeCode</tt><big>(</big><em>data</em>, <em>fps=24</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.TimeCode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<p>Simple timecode class. Also supports conversion from other time strings used by EDL</p>
+<p>TODO: convert between fps&#8217;es.</p>
+<p>To save some typing, you can pass an incomplete timecode string. This will be
+interpreted as being a timecode as long as there&#8217;s a colon or space in the
+string. A single numeric value - whether it&#8217;s passed as string or int, is
+interpreted as frames.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1&#39;</span><span class="p">)</span>
+<span class="go">u&#39;00:00:00:01&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">u&#39;00:00:00:01&#39;</span>
+</pre></div>
+</div>
+<p>Casting a <tt class="docutils literal"><span class="pre">TimeCode</span> <span class="pre">object</span> <span class="pre">to</span> <span class="pre">``int</span></tt> returns the frame number. The
+conversion depends on the frame rate (default is 24):</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">))</span>
+<span class="go">255</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="go">315</span>
+</pre></div>
+</div>
+<p>Any frame number is automatically converted to the equivalent timecode. The
+conversion depends on what fps is set to. Default is 24.:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="go">u&#39;00:00:01:00&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+<span class="go">u&#39;00:00:00:24&#39;</span>
+</pre></div>
+</div>
+<p>When the string <em>starts</em> with a colon, it is interpreted as being the <em>end</em>
+of a timecode string:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;:1:10&#39;</span><span class="p">)</span>
+<span class="go">u&#39;00:00:01:10&#39;</span>
+</pre></div>
+</div>
+<p>When string <em>ends</em> with a colon, it is interpreted as being the <em>start</em> of a timecode:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:3:2&#39;</span><span class="p">)</span>
+<span class="go">u&#39;00:03:02:00&#39;</span>
+</pre></div>
+</div>
+<p>Spaces work too:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1 2 3 4&#39;</span><span class="p">)</span>
+<span class="go">u&#39;01:02:03:04&#39;</span>
+</pre></div>
+</div>
+<p>You can do mathematical operations on  <tt class="docutils literal"><span class="pre">TimeCode</span></tt> objects.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span>
+<span class="go">u&#39;02:00:00:00&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:0:0:0&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:30&#39;</span><span class="p">)</span>
+<span class="go">u&#39;01:30:00:00&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span> <span class="o">+</span> <span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0:1&#39;</span><span class="p">)</span>
+<span class="go">u&#39;02:01:00:00&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;1:&#39;</span><span class="p">)</span><span class="o">-</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;0 15&#39;</span><span class="p">)</span>
+<span class="go">u&#39;00:45:00:00&#39;</span>
+</pre></div>
+</div>
+<dl class="attribute">
+<dt id="qshot.edl.timecode.TimeCode.frame">
+<tt class="descname">frame</tt><a class="headerlink" href="#qshot.edl.timecode.TimeCode.frame" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.timecode.TimeCode.framenum">
+<tt class="descname">framenum</tt><big>(</big><em>fps=24</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.TimeCode.framenum" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns timecode as frame number. Result depends on fps setting.
+This is the same as casting directly to int.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
+<span class="go">255</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">framenum</span><span class="p">()</span>
+<span class="go">315</span>
+
+<span class="go"># casting to int gives the same result</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">TimeCode</span><span class="p">(</span><span class="s">&#39;00:00:10:15&#39;</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="go">315</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.timecode.TimeCode.pad">
+<tt class="descname">pad</tt><big>(</big><em>pads</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.TimeCode.pad" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return timecode as padded numeric string.</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.timecode.TimeCode.str">
+<tt class="descname">str</tt><a class="headerlink" href="#qshot.edl.timecode.TimeCode.str" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.timecode.f2t">
+<tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">f2t</tt><big>(</big><em>frames</em>, <em>fps=24</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.f2t" title="Permalink to this definition">¶</a></dt>
+<dd><p>From frames to timecode.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.timecode.red_timecode">
+<tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">red_timecode</tt><big>(</big><em>path</em>, <em>FPS=24</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.red_timecode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extracts the meta data from a Red camera dpx frame. Unsupported.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.timecode.t2f">
+<tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">t2f</tt><big>(</big><em>timecode</em>, <em>fps=24</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.t2f" title="Permalink to this definition">¶</a></dt>
+<dd><p>This func calculates number of frames from timecode.
+It expects string like &#8216;00:00:00:00&#8217; or &#8216;123&#8217; which means:
+&#8216;00:00:01:23&#8217;</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.timecode.test">
+<tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">test</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.timecode.test" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.timecode.time_pretty">
+<tt class="descclassname">qshot.edl.timecode.</tt><tt class="descname">time_pretty</tt><big>(</big><em>duration</em><big>)</big><a class="headerlink" href="#qshot.edl.timecode.time_pretty" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.util">
+<span id="util"></span><h2>util<a class="headerlink" href="#module-qshot.edl.util" title="Permalink to this headline">¶</a></h2>
+<dl class="function">
+<dt id="qshot.edl.util.diff">
+<tt class="descclassname">qshot.edl.util.</tt><tt class="descname">diff</tt><big>(</big><em>first</em>, <em>second</em><big>)</big><a class="headerlink" href="#qshot.edl.util.diff" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compares two edl&#8217;s and returns dict of...</p>
+<ul class="simple">
+<li><strong>match</strong> -  Edits found in both first and second edl.
+(tuple of first edit, second edit)</li>
+<li><strong>diff_first</strong> - Edits found in first edl only.</li>
+<li><strong>diff_second</strong> - Edits found in second edl only.</li>
+</ul>
+<p>Input can be <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>, path to edl file, or edl text.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.util.diff_report">
+<tt class="descclassname">qshot.edl.util.</tt><tt class="descname">diff_report</tt><big>(</big><em>diff</em>, <em>name_first</em>, <em>name_second</em><big>)</big><a class="headerlink" href="#qshot.edl.util.diff_report" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.util.find">
+<tt class="descclassname">qshot.edl.util.</tt><tt class="descname">find</tt><big>(</big><em>shots</em>, <em>edit_in=None</em>, <em>edit_out=None</em>, <em>outside=False</em><big>)</big><a class="headerlink" href="#qshot.edl.util.find" title="Permalink to this definition">¶</a></dt>
+<dd><p>Find shots by position in edit.</p>
+<ul class="simple">
+<li>If only <tt class="docutils literal"><span class="pre">edit_in</span></tt> is given, returns all shots from that point and after.</li>
+<li>Same with <tt class="docutils literal"><span class="pre">edit_out</span></tt></li>
+<li>If <tt class="docutils literal"><span class="pre">outside</span></tt> is True, also returns shots where either start or end
+of shot is within given range.</li>
+</ul>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.util.merge">
+<tt class="descclassname">qshot.edl.util.</tt><tt class="descname">merge</tt><big>(</big><em>first</em>, <em>second</em><big>)</big><a class="headerlink" href="#qshot.edl.util.merge" title="Permalink to this definition">¶</a></dt>
+<dd><p>Merge two EDLs to a new <tt class="xref py py-class docutils literal"><span class="pre">edl.parse.EditList</span></tt>.</p>
+<p>Edits in <tt class="docutils literal"><span class="pre">first</span></tt> overrides edits in <tt class="docutils literal"><span class="pre">second</span></tt> when <tt class="docutils literal"><span class="pre">edit_in</span></tt>/<tt class="docutils literal"><span class="pre">edit_out</span></tt>
+match exactly. If there&#8217;s a mismatch, even by just a single frame, both cuts
+are included in the new EditList.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.util.prettykey">
+<tt class="descclassname">qshot.edl.util.</tt><tt class="descname">prettykey</tt><big>(</big><em>edits</em><big>)</big><a class="headerlink" href="#qshot.edl.util.prettykey" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.fcp">
+<span id="autodesk-fcp-xml-fcp"></span><h2>autodesk_fcp_xml.fcp<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.fcp" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp.</tt><tt class="descname">FCP</tt><big>(</big><em>fileName</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP" title="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP</span></tt></a></p>
+<p>Extensively modified version of AutoDesk Maya&#8217;s script for parsing
+FinalCut XML files. For copyright reasons, this only contains the modified
+methods - so the class will <em>not</em> work unless you have the original AutoDesk
+scripts as well. If  you do, just copy them from the Maya application dir to
+the autodesk folder in this package&#8217;s dir.</p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getClip">
+<tt class="descname">getClip</tt><big>(</big><em>clip_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getClip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a clip element or transition item (which is returned by getTrack),
+return a dictionary with the following information:
+id                      = id of the clip. Will be used for linking, referencing clips in the</p>
+<blockquote>
+<div>browser etc.</div></blockquote>
+<p>name            = name of the clip item
+duration        = in frames
+enabled         = True/False
+start/end       = define placement of clip in the sequence
+in/out          = define start/end frames of the clip in source media
+file            = eTree SubElement for the &lt;file&gt; tag. Use getFile method to read contents
+transition  = indicates if the clip is a transition, will be True is the clip is a transition item= True
+alignment       = define the placement of a transition, not present for clips</p>
+<blockquote>
+<div>according to FCP/XML doc, valid values are center, start, end, start-black and end-black</div></blockquote>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getClip_moreInfo">
+<tt class="descname">getClip_moreInfo</tt><big>(</big><em>clip_elem</em>, <em>clip_info</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getClip_moreInfo" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getFile">
+<tt class="descname">getFile</tt><big>(</big><em>file_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a file element (returned by getClip), return a dictionary with the following
+information:</p>
+<dl class="docutils">
+<dt>id                      = id of the clip. Can be used to reference a file that&#8217;s already been</dt>
+<dd>defined somewhere else</dd>
+</dl>
+<p>name            = name of file
+pathurl         = path to file (i.e. <a class="reference external" href="file://">file://</a>)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getMasterClips">
+<tt class="descname">getMasterClips</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getMasterClips" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read the &lt;bin&gt; tag and all master clip and file information. Will
+populate the self.master_clips dictionary.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getSequence">
+<tt class="descname">getSequence</tt><big>(</big><em>seq_index=0</em>, <em>seq_name=''</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getSequence" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read the sequence information from a Final Cut Pro XML hierarchy.
+Assumes that XML has already been parsed with readFromFile method.</p>
+<p>If there are multiple sequences in the original edit file, uses the
+one specified by seq_index (default 0)</p>
+<p>Returns dictionary containing the following:</p>
+<p>name                    = name of the sequence
+duration                = duration in frames
+framerate               = in frames per second
+timecode                = timecode string
+video_tracks    = list of video track SubElements. Use getTrack to</p>
+<blockquote>
+<div>read the contents</div></blockquote>
+<dl class="docutils">
+<dt>audio_tracks    = list of audio track SubElements. use getTrack to</dt>
+<dd>read the contents</dd>
+</dl>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getSequences_all">
+<tt class="descname">getSequences_all</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getSequences_all" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.getTrack">
+<tt class="descname">getTrack</tt><big>(</big><em>track_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.getTrack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a track element (which is returned by getSequence), read the
+relevant information.</p>
+<p>Returns dictionary containing the following:</p>
+<p>locked          = True/False
+enabled         = True/False
+width           = width in pixels (if specified)
+height          = height in pixels (if specified)</p>
+<dl class="docutils">
+<dt>clip_list       = list of clipitem SubElements that are a part of this track.</dt>
+<dd>To read data from the clips, use getClip</dd>
+</dl>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.log">
+<tt class="descname">log</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.log" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.log2">
+<tt class="descname">log2</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.log2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.log_indent">
+<tt class="descname">log_indent</tt><em class="property"> = 4</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.log_indent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.logging">
+<tt class="descname">logging</tt><em class="property"> = True</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.logging" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.FCP.readFromFile">
+<tt class="descname">readFromFile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.FCP.readFromFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reads XML file and populates an ElementTree hierarchy</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp.extract_all">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp.</tt><tt class="descname">extract_all</tt><big>(</big><em>item</em>, <em>result</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp.extract_all" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.fcp_read">
+<span id="autodesk-fcp-xml-fcp-read"></span><h2>autodesk_fcp_xml.fcp_read<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.fcp_read" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">Clip</tt><big>(</big><em>start</em>, <em>end</em>, <em>clip_info</em>, <em>translator</em>, <em>overrides</em>, <em>isVideo</em>, <em>in_adjustment</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip.get_fileInfo">
+<tt class="descname">get_fileInfo</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip.get_fileInfo" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip.get_name">
+<tt class="descname">get_name</tt><big>(</big><em>isVideo</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip.get_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip.iterkeys">
+<tt class="descname">iterkeys</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip.iterkeys" title="Permalink to this definition">¶</a></dt>
+<dd><p>An iterator over sorted keys. This skips private attributes
+(<tt class="docutils literal"><span class="pre">_clip_info</span></tt> and <tt class="docutils literal"><span class="pre">_overrides</span></tt>), so any dict-like functionality will
+not return those. For example, <tt class="docutils literal"><span class="pre">clip.values(),</span> <span class="pre">clip.items(),</span> <span class="pre">clip.keys()</span></tt>
+will only return the public data.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip.log">
+<tt class="descname">log</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip.log" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Clip.setAttr">
+<tt class="descname">setAttr</tt><big>(</big><em>k</em>, <em>v</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Clip.setAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">Importer</tt><big>(</big><em>maya=True</em>, <em>seq_index=0</em>, <em>imageplanes_create=True</em>, <em>overrides=None</em>, <em>class_clip=&lt;class 'qshot.edl.autodesk_fcp_xml.fcp_read.Clip'&gt;</em>, <em>class_mayaNode=&lt;class 'qshot.edl.autodesk_fcp_xml.mayaNodes.Node'&gt;</em>, <em>class_mayaShot=&lt;class 'qshot.edl.autodesk_fcp_xml.mayaNodes.Shot'&gt;</em>, <em>class_mayaAudio=&lt;class 'qshot.edl.autodesk_fcp_xml.mayaNodes.Audio'&gt;</em>, <em>class_mayaShotTrack=&lt;class 'qshot.edl.autodesk_fcp_xml.mayaNodes.ShotTrack'&gt;</em>, <em>class_mayaCmds=&lt;class 'qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds'&gt;</em>, <em>logging=True</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer" title="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.createShot">
+<tt class="descname">createShot</tt><big>(</big><em>CLIP</em>, <em>end</em>, <em>clip_info</em>, <em>overrides</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.createShot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.doIt">
+<tt class="descname">doIt</tt><big>(</big><em>fileName</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.doIt" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reads an XML file into Maya. Will generate shots, tracks and audio in Maya that
+corresponds to the tracks and clips in the XML.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.extract_data">
+<tt class="descname">extract_data</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.extract_data" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.log">
+<tt class="descname">log</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.log" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.log_indent">
+<tt class="descname">log_indent</tt><em class="property"> = 3</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.log_indent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_addClipElement">
+<tt class="descname">maya_addClipElement</tt><big>(</big><em>CLIP</em>, <em>clipNode</em>, <em>isVideo</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_addClipElement" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get path to source footage (movie used in editing project)</p>
+<p>Original Autodesk comment
+TODO: convert from pathurl to an abs path that Maya knows how to read
+Or, just use the file-name and assume it&#8217;s in the Maya project?
+self.config = {</p>
+<blockquote>
+<div>&#8216;imageplanes_create&#8217;: True,
+&#8216;imageplanes_checkVideo&#8217;: False,
+&#8216;imageplanes_use_movie&#8217;: False</div></blockquote>
+<p>}</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_applyFrameRate">
+<tt class="descname">maya_applyFrameRate</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_applyFrameRate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_applyLinks">
+<tt class="descname">maya_applyLinks</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_applyLinks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read the link information and associate audio clips to shots</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_cleanupNaming">
+<tt class="descname">maya_cleanupNaming</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_cleanupNaming" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createAudio">
+<tt class="descname">maya_createAudio</tt><big>(</big><em>CLIP</em>, <em>end</em>, <em>clipIn</em>, <em>clip_info</em>, <em>start</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createAudio" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createCamera">
+<tt class="descname">maya_createCamera</tt><big>(</big><em>clipNode</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createCamera" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createImagePlane_imseq">
+<tt class="descname">maya_createImagePlane_imseq</tt><big>(</big><em>CLIP</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createImagePlane_imseq" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createImagePlane_movie">
+<tt class="descname">maya_createImagePlane_movie</tt><big>(</big><em>CLIP</em>, <em>clipNode</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_createImagePlane_movie" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_setImagePlaneType">
+<tt class="descname">maya_setImagePlaneType</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_setImagePlaneType" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_setNamespace">
+<tt class="descname">maya_setNamespace</tt><big>(</big><em>CLIP</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.Importer.maya_setNamespace" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set namespace before creating any shot nodes</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.extract_data">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">extract_data</tt><big>(</big><em>shotlist</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.extract_data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Extracts the main data from an Importer object for use in guis etc.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.main">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">main</tt><big>(</big><em>fileName</em>, <em>startframe_global=None</em>, <em>startframe_local=None</em>, <em>maya=True</em>, <em>minimum_shot_offset=False</em>, <em>imageplanes_create=True</em>, <em>overrides=None</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.main" title="Permalink to this definition">¶</a></dt>
+<dd><p>Imports the specified file using the EDL Importer class.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.refresh">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">refresh</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.refresh" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.fcp_read.translate">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.fcp_read.</tt><tt class="descname">translate</tt><big>(</big><em>key</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.fcp_read.translate" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.mayaNodes">
+<span id="autodesk-fcp-xml-mayanodes"></span><h2>autodesk_fcp_xml.mayaNodes<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.mayaNodes" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Audio">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.mayaNodes.</tt><tt class="descname">Audio</tt><big>(</big><em>name</em>, <em>maya</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Audio" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node" title="qshot.edl.autodesk_fcp_xml.mayaNodes.Node"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.mayaNodes.Node</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Audio.type">
+<tt class="descname">type</tt><em class="property"> = 'audio'</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Audio.type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.mayaNodes.</tt><tt class="descname">MayaCmds</tt><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds.setAttr">
+<tt class="descname">setAttr</tt><big>(</big><em>name</em>, <em>value</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds.setAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds.shotTrack">
+<tt class="descname">shotTrack</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.MayaCmds.shotTrack" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.mayaNodes.</tt><tt class="descname">Node</tt><big>(</big><em>name</em>, <em>maya</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.edit">
+<tt class="descname">edit</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.edit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.keys">
+<tt class="descname">keys</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.keys" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log">
+<em class="property">classmethod </em><tt class="descname">log</tt><big>(</big><em>msg</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log" title="Permalink to this definition">¶</a></dt>
+<dd><p>Log &#8216;msg % args&#8217; with severity &#8216;DEBUG&#8217;.</p>
+<p>To pass exception information, use the keyword argument exc_info with
+a true value, e.g.</p>
+<p>logger.debug(&#8220;Houston, we have a %s&#8221;, &#8220;thorny problem&#8221;, exc_info=1)</p>
+</dd></dl>
+
+<dl class="classmethod">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log2">
+<em class="property">classmethod </em><tt class="descname">log2</tt><big>(</big><em>msg</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log2" title="Permalink to this definition">¶</a></dt>
+<dd><p>Log &#8216;msg % args&#8217; with severity &#8216;DEBUG&#8217;.</p>
+<p>To pass exception information, use the keyword argument exc_info with
+a true value, e.g.</p>
+<p>logger.debug(&#8220;Houston, we have a %s&#8221;, &#8220;thorny problem&#8221;, exc_info=1)</p>
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log_indent">
+<tt class="descname">log_indent</tt><em class="property"> = 5</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.log_indent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.logging">
+<tt class="descname">logging</tt><em class="property"> = True</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.logging" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.query">
+<tt class="descname">query</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.query" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.setAttr">
+<tt class="descname">setAttr</tt><big>(</big><em>attr</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.setAttr" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Node.update">
+<tt class="descname">update</tt><big>(</big><em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node.update" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Shot">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.mayaNodes.</tt><tt class="descname">Shot</tt><big>(</big><em>name</em>, <em>maya</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Shot" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node" title="qshot.edl.autodesk_fcp_xml.mayaNodes.Node"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.mayaNodes.Node</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.Shot.type">
+<tt class="descname">type</tt><em class="property"> = 'shot'</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Shot.type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.ShotTrack">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.mayaNodes.</tt><tt class="descname">ShotTrack</tt><big>(</big><em>name</em>, <em>maya</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.ShotTrack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.Node" title="qshot.edl.autodesk_fcp_xml.mayaNodes.Node"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.mayaNodes.Node</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.mayaNodes.ShotTrack.type">
+<tt class="descname">type</tt><em class="property"> = 'shotTrack'</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.mayaNodes.ShotTrack.type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.autodesk.fcp">
+<span id="autodesk-fcp-xml-autodesk-fcp"></span><h2>autodesk_fcp_xml.autodesk.fcp<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.autodesk.fcp" title="Permalink to this headline">¶</a></h2>
+<p>This class will allow the read/write of Final Cut Pro XML files.</p>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.fcp.</tt><tt class="descname">FCP</tt><big>(</big><em>fileName</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator" title="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.formatErrorElement">
+<tt class="descname">formatErrorElement</tt><big>(</big><em>cur_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.formatErrorElement" title="Permalink to this definition">¶</a></dt>
+<dd><p>Format information about the current element that will be used in an error message.
+So we want the type of element (ex: file, clip etc) and the name/id.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.getLinks">
+<tt class="descname">getLinks</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.getLinks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return a list of dictionaries that map ids to elements.
+Each dict is a link group</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log">
+<tt class="descname">log</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log2">
+<tt class="descname">log2</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log2" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log_indent">
+<tt class="descname">log_indent</tt><em class="property"> = 1</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.log_indent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.logging">
+<tt class="descname">logging</tt><em class="property"> = True</em><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.logging" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.readFromFile">
+<tt class="descname">readFromFile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.readFromFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Reads XML file and populates an ElementTree hierarchy</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeClip">
+<tt class="descname">writeClip</tt><big>(</big><em>track_elem</em>, <em>clip_info</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeClip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a clip to the specified track. clip_info must contain the following info:
+name            = name of the clip item
+duration        = in frames
+enabled         = True/False
+start/end       = define placement of clip in the sequence
+in/out          = define start/end frames of the clip in source media</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeFile">
+<tt class="descname">writeFile</tt><big>(</big><em>clip_elem</em>, <em>file_info</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a file to the specified clip. file_info must contain the following:</p>
+<p>id                                      = used for linking of audio/video
+name or pathurl         = file name or absolute path to the location
+duration                        = media length (sequence frames)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeFormat">
+<tt class="descname">writeFormat</tt><big>(</big><em>seq_elem</em>, <em>width</em>, <em>height</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeFormat" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a format element to the specified sequence.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeSequence">
+<tt class="descname">writeSequence</tt><big>(</big><em>seq_info</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeSequence" title="Permalink to this definition">¶</a></dt>
+<dd><p>Write the sequence. We expect seq_info to contain the following information:</p>
+<p>name                    = name of the sequence
+duration                = duration in frames
+framerate               = in frames per second
+timecode                = timecode of the sequence (optional)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeToFile">
+<tt class="descname">writeToFile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeToFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Write the XML file in memory to disk</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeTrack">
+<tt class="descname">writeTrack</tt><big>(</big><em>seq_elem</em>, <em>track_info</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.FCP.writeTrack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Add a track to the specified sequence. track_info must contain the following info:</p>
+<p>type            = &#8220;audio&#8221; or &#8220;video&#8221;
+name            = name of track
+locked          = True/False
+enabled         = True/False</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.XmlError">
+<em class="property">exception </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.fcp.</tt><tt class="descname">XmlError</tt><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.XmlError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.Exception</span></tt></p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.indent">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.fcp.</tt><tt class="descname">indent</tt><big>(</big><em>elem</em>, <em>level=0</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.indent" title="Permalink to this definition">¶</a></dt>
+<dd><p>This is from ElementTree&#8217;s Element Library. By default XML is written
+in the compact form, with no whitespace. So we need to do the indenting
+ourselves to get human-readable XML</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.fcp.main">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.fcp.</tt><tt class="descname">main</tt><big>(</big><em>xmlFile</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.fcp.main" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.autodesk.importExport">
+<span id="autodesk-fcp-xml-autodesk-importexport"></span><h2>autodesk_fcp_xml.autodesk.importExport<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.autodesk.importExport" title="Permalink to this headline">¶</a></h2>
+<p>Maya&#8217;s EDL Importer and Exporter. Reads data from a format-specific EDL
+translator and generates the appropriate shots and tracks in Maya. Or vice
+versa.</p>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">Exporter</tt><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport" title="qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter.doIt">
+<tt class="descname">doIt</tt><big>(</big><em>fileName</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter.doIt" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter.setAllowPlayblast">
+<tt class="descname">setAllowPlayblast</tt><big>(</big><em>allow</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Exporter.setAllowPlayblast" title="Permalink to this definition">¶</a></dt>
+<dd><p>If true, will re-playblast of all shots whose clips are out of date
+or non-existent.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">ImportExport</tt><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">Importer</tt><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport" title="qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport"><tt class="xref py py-class docutils literal"><span class="pre">qshot.edl.autodesk_fcp_xml.autodesk.importExport.ImportExport</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer.setStartFrameOverride">
+<tt class="descname">setStartFrameOverride</tt><big>(</big><em>frame</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.Importer.setStartFrameOverride" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.audioClipCompare">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">audioClipCompare</tt><big>(</big><em>a</em>, <em>b</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.audioClipCompare" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.doExport">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">doExport</tt><big>(</big><em>fileName</em>, <em>allowPlayblast</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.doExport" title="Permalink to this definition">¶</a></dt>
+<dd><p>Exports the Maya sequence using the EDL Exporter class.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.doImport">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">doImport</tt><big>(</big><em>fileName</em>, <em>useStartFrameOverride</em>, <em>startFrame</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.doImport" title="Permalink to this definition">¶</a></dt>
+<dd><p>Imports the specified file using the EDL Importer class.</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.getShotsResolution">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">getShotsResolution</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.getShotsResolution" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the video resolution of the sequencer if all the shots have the same resolution
+Otherwise it returns False, 0, 0</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.getTimeCode">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">getTimeCode</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.getTimeCode" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.importExport.videoClipCompare">
+<tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.importExport.</tt><tt class="descname">videoClipCompare</tt><big>(</big><em>a</em>, <em>b</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.importExport.videoClipCompare" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.edl.autodesk_fcp_xml.autodesk.translator">
+<span id="autodesk-fcp-xml-translator"></span><h2>autodesk_fcp_xml.translator<a class="headerlink" href="#module-qshot.edl.autodesk_fcp_xml.autodesk.translator" title="Permalink to this headline">¶</a></h2>
+<p>Base EDL Translator</p>
+<p>Used by Maya&#8217;s EDL Import/Export feature.
+Subclasses must return dictionaries with the appropriate data</p>
+<p>Should log errors of the following types:
+error = something we cannot recover from</p>
+<dl class="class">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator">
+<em class="property">class </em><tt class="descclassname">qshot.edl.autodesk_fcp_xml.autodesk.translator.</tt><tt class="descname">Translator</tt><big>(</big><em>fileName</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getClip">
+<tt class="descname">getClip</tt><big>(</big><em>clip_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getClip" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a clip element (which is returned b getTrack), return a dictionary
+with the following information:
+id                      = id of the clip. Will be used for linking
+name            = name of the clip
+duration        = in frames
+enabled         = true/false
+start/end       = defines placement of clip in the sequence
+in/out          = define start/end frames of the clip in source media
+file            = file sub element. Use getFile method to read contents</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getFile">
+<tt class="descname">getFile</tt><big>(</big><em>file_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a file element (returned by getClip), return a dictionary with the
+following information:</p>
+<dl class="docutils">
+<dt>id                      = id of the clip. Can be used to reference a file that&#8217;s</dt>
+<dd>already been defined somewhere else</dd>
+</dl>
+<p>name            = name of file
+pathurl         = path to file (i.e. <a class="reference external" href="file:///">file:///</a>)</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getSequence">
+<tt class="descname">getSequence</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getSequence" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read the sequence information from an EDL file.
+Assumes readFromFile has already been called</p>
+<p>Returns dictionary containing the following:</p>
+<p>name                    = name of the sequence
+duration                = duration in frames
+framerate               = in frames per second
+video_tracks    = list of video track sub elements. Use getTrack to</p>
+<blockquote>
+<div>read the contents</div></blockquote>
+<dl class="docutils">
+<dt>audio_tracks    = list of audio track SubElements. use getTrack to</dt>
+<dd>read the contents</dd>
+</dl>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getTimecode">
+<tt class="descname">getTimecode</tt><big>(</big><em>timecode_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getTimecode" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a timecode sub element (which is returned by getSequence or getClip or getFile),
+return the following information:</p>
+<p>framerate       = in frames per second
+format          = type of timecode. ex: &#8220;smpte&#8221;</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getTrack">
+<tt class="descname">getTrack</tt><big>(</big><em>track_elem</em><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.getTrack" title="Permalink to this definition">¶</a></dt>
+<dd><p>Given a track element (which is returned by getSequence), read the
+relevant track information.</p>
+<p>Returns dictionary containing the following:</p>
+<p>locked          = true/false
+enabled         = true/false
+width           = width in pixels (if specified)
+height          = height in pixels (if specified)</p>
+<dl class="docutils">
+<dt>clip_list       = list of clipitem sub elements that are a part of this track.</dt>
+<dd>To read data from the clips, use getClip</dd>
+</dl>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.readFromFile">
+<tt class="descname">readFromFile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.readFromFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Read the EDL file from disk into memory.</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.writeToFile">
+<tt class="descname">writeToFile</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.edl.autodesk_fcp_xml.autodesk.translator.Translator.writeToFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Write the in-memory EDL to disk</p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+</div>
+
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

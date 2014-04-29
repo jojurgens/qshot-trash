@@ -1,0 +1,958 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.projectpaths.assetpath &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.projectpaths.assetpath</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.projectpaths.assetpath</h1><div class="highlight"><pre>
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+from qshot import Path
+import qshot.programs.maya.scene as _scene
+
+_TEST = False
+
+<div class="viewcode-block" id="projectdir"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.projectdir">[docs]</a>def projectdir(project=None, project_type=&#39;&#39;, client=&#39;&#39;, **swallow):
+	projectname, root_dir, project_type, client = \
+	    _resolve_project_arguments(project, project_type, client)
+
+	if not project_type or not projectname or not client:
+		raise ArithmeticError(&#39;Must pass entity or project_type, projectname and client&#39;)
+
+	if _TEST:
+		return Path(&#39;C:/assetpath&#39;, projectname)
+	else:
+		if project_type in (&#39;commercial&#39;, &#39;pitch&#39;, &#39;promotion&#39;):
+			return Path(&#39;P:/&#39;, client, projectname)
+		else:
+			return Path(&#39;N:/&#39;, projectname)
+</div>
+get_projectdir = projectdir
+
+
+def _resolve_project_arguments(project, project_type, client):
+	if isinstance(project, basestring):
+		projectname = project
+		project = None
+		root_dir = None
+	else:
+		if not project[&#39;entity_type&#39;]==&#39;Project&#39;:
+			raise ArithmeticError(&#39;entity must be Project&#39;)
+		projectname = project[&#39;code&#39;]
+		root_dir = project.get(&#39;root_dir&#39;)
+		if not project_type:
+			project_type = project[&#39;project_type&#39;]
+		if not client:
+			client = project.get(&#39;client&#39;)
+
+
+	if project_type==&#39;feature&#39;:
+		client = -1
+
+	return projectname, root_dir, project_type, client
+
+
+class _AssetPathbase(Path):
+	TYPE = &#39;AssetPath&#39;
+	template = &#39;{projectdir}/asset/{asset_type}/{code}&#39;
+	#template_stepdir = &#39;{projectdir}/assets/{asset_type}/{code}/{stepdir}&#39;
+	#template_step = &#39;{projectdir}/assets/{asset_type}/{code}/{stepdir}&#39;
+	#template_devdir = &#39;{projectdir}/assets/{asset_type}/{code}/{stepdir}/dev&#39;
+	#template_devfile = &#39;{projectdir}/assets/{asset_type}/{code}/{stepdir}/dev/{code}_{step}.ma&#39;
+	#template_devfile = &#39;{devdir}/{code}_{step}_&#39;
+
+	def __new__(class_, **kwargs):
+		path, loc = class_._init(**kwargs)
+		return unicode.__new__(class_, unicode(path))
+
+	def __init__(self,
+	             projectname = &#39;&#39;,
+	             project_type = &#39;&#39;,
+	             project_client = &#39;&#39;,
+	             projectdir = &#39;&#39;,
+	             code = &#39;&#39;,
+	             asset_type = &#39;&#39;,
+	             root = &#39;&#39;,
+	             step = &#39;&#39;,
+	             stepdir = &#39;&#39;,
+	             master = &#39;&#39;,
+	             ASSET_ROOT = None
+	             ):
+		loc = locals().copy()
+		del(loc[&#39;self&#39;], loc[&#39;master&#39;])
+		path, loc = self._init(**loc)
+		self.__dict__ = loc
+		self._master = master
+		self.DICT = self.__dict__
+
+		if not isinstance(self.root, AssetPath):
+			self.root = self
+		self.ID = id(self.root)
+
+
+	@classmethod
+	def _init(class_, **kwargs):
+		if not kwargs.get(&#39;projectdir&#39;):
+			kwargs[&#39;projectdir&#39;] = get_projectdir(kwargs[&#39;projectname&#39;],
+			                                      kwargs[&#39;project_type&#39;],
+			                                      kwargs.get(&#39;project_client&#39;))
+
+
+##		if not kwargs.get(&#39;dev_dir&#39;):
+##			if kwargs.get(&#39;is_dev&#39;):
+##				if kwargs.get(&#39;step&#39;) in (&#39;design&#39;,&#39;output&#39;):
+##					kwargs[&#39;dev_dir&#39;] = &#39;&#39;
+##				else:
+##					kwargs[&#39;dev_dir&#39;] = &#39;/dev&#39;
+##			else:
+##				kwargs[&#39;dev_dir&#39;] = &#39;&#39;
+
+		kwargs[&#39;stepdir&#39;] = &#39;&#39;
+		step = kwargs.get(&#39;step&#39;)
+		if step:
+			if step in (&#39;fur&#39;,&#39;hair&#39;,&#39;cloth&#39;,&#39;sim&#39;,&#39;shading&#39;):
+				kwargs[&#39;stepdir&#39;] = &#39;/look&#39;
+			elif step==&#39;proxy&#39;:
+				kwargs[&#39;stepdir&#39;] = &#39;/model&#39;
+			elif step==&#39;skin&#39;:
+				kwargs[&#39;stepdir&#39;] = &#39;/rig&#39;
+			else:
+				kwargs[&#39;stepdir&#39;] = &#39;/&#39;+step
+
+		if kwargs.get(&#39;root&#39;) not in (None,&#39;&#39;,&#39;None&#39;):
+			path = str(kwargs[&#39;root&#39;])
+			#kwargs[&#39;root&#39;] = Path(kwargs[&#39;root&#39;])
+		else:
+			try:
+				#if kwargs[&#39;is_devdir&#39;]:
+				#	template = class_.template
+				kwargs[&#39;asset_type&#39;] = kwargs[&#39;asset_type&#39;].lower()
+				path = class_.template.format(**kwargs)
+				#kwargs[&#39;root&#39;] = path# Path(&#39;{projectdir}/assets/{asset_type}/{code}&#39;.format(**kwargs))
+			except KeyError as err:
+				raise KeyError(&quot;Could not format path template &#39;%s&#39;. Missing key %s&quot; % (class_.template, err))
+
+##		if kwargs.get(&#39;root&#39;):
+##			kwargs[&#39;root&#39;] = Path(kwargs[&#39;root&#39;])
+##		else:
+##			kwargs[&#39;root&#39;] = Path(&#39;{projectdir}/assets/{asset_type}/{code}&#39;.format(**kwargs))
+
+		if kwargs[&#39;stepdir&#39;]:
+			path += kwargs[&#39;stepdir&#39;]
+
+##		if _TEST:
+##			path = path.replace(&#39;N:&#39;, &#39;C:/assetpath_test&#39;)
+##			kwargs[&#39;projectdir&#39;] = kwargs[&#39;projectdir&#39;].replace(&#39;N:&#39;, &#39;C:/assetpath_test&#39;)
+##			kwargs[&#39;root&#39;] = kwargs[&#39;root&#39;].replace(&#39;N:&#39;, &#39;C:/assetpath_test&#39;)
+		return path, kwargs
+
+	def _apply_dict(self, paths):
+		if isinstance(paths, basestring):
+			paths.__dict__ = self.__dict__.copy()
+			return paths
+		for p in paths:
+			p.__dict__ = self.__dict__.copy()
+		return paths
+
+##	def __repr__(self):
+##		return &quot;%s(%s, project=&#39;%s&#39;, code=&#39;%s&#39;, type=&#39;%s&#39;)&quot; % (self.__class__.__name__, self,
+##		                                                       self.projectname, self.code, self.asset_type)
+
+<div class="viewcode-block" id="AssetPath"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath">[docs]</a>class AssetPath(_AssetPathbase):
+
+##	#@property
+##	def dev(self):
+##		return Path(self, &#39;dev&#39;)
+	def __getattr__(self, key):
+		if key==&#39;dev&#39;:
+			raise AttributeError(&#39;Asset root folders have no dev folder. You need to get a pipeline step folder first&#39;)
+		if key==&#39;master&#39;:
+			raise AttributeError(&#39;Asset root folders have no master file. You need to get a pipeline step folder first&#39;)
+		super(AssetPath, self).__getattr__(key)
+
+
+	# --------------------------------------------------------------------------
+<div class="viewcode-block" id="AssetPath.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.default_files">[docs]</a>	def default_files(self):
+		return []
+</div>
+<div class="viewcode-block" id="AssetPath.default_dirs"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.default_dirs">[docs]</a>	def default_dirs(self):
+		path = AssetStepDir(&#39;{root}/{step}&#39;.format(**self.__dict__))
+		path.__dict__ = self.__dict__.copy()
+</div>
+	def _template_file(self):
+		default_files_folder = Path(self.projectdir, &#39;asset/resources&#39;)
+		if not default_files_folder.exists():
+			default_files_folder = Path(__file__, &#39;resources&#39;)
+
+		for f in self.default_files():
+			f.parent.mkdir()
+			if f.ext==&#39;.mb&#39;:
+				fisk = default_files_folder / &#39;asset_startfile.mb&#39;
+				fisk.copy(f)
+			elif f.ext==&#39;.ma&#39;:
+				fisk = default_files_folder / &#39;asset_startfile.ma&#39;
+				fisk.copy(f)
+
+
+##	def mkdefault_files(self):
+##		default_files_folder = Path(self.projectdir, &#39;asset/resources&#39;)
+##		if not default_files_folder.exists():
+##			default_files_folder = Path(__file__, &#39;resources&#39;)
+##
+##		for f in self.default_files():
+##			f.parent.mkdir()
+##			if f.ext==&#39;.mb&#39;:
+##				fisk = default_files_folder / &#39;asset_startfile.mb&#39;
+##				fisk.copy(f)
+##			elif f.ext==&#39;.ma&#39;:
+##				fisk = default_files_folder / &#39;asset_startfile.ma&#39;
+##				fisk.copy(f)
+##
+##	def mkdefault_dirs(self):
+##		for f in self.default_dirs():
+##			f.mkdir()
+	# --------------------------------------------------------------------------
+
+	def _get_data(self, step):
+		kwargs = self.__dict__.copy()
+		del(kwargs[&#39;DICT&#39;], kwargs[&#39;ID&#39;])
+		kwargs[&#39;step&#39;] = step
+		kwargs.pop(&#39;_master&#39;, None)
+		#if not self.ASSET_ROOT:
+		#	kwargs[&#39;ASSET_ROOT&#39;] = self
+		return kwargs
+
+	# --------------------------------------------------------------------------
+
+	#@property
+<div class="viewcode-block" id="AssetPath.published"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.published">[docs]</a>	def published(self):
+		pth = Path(self, self.code + &#39;.mb&#39;)
+		return self._apply_dict(pth)
+</div>
+<div class="viewcode-block" id="AssetPath.get_step"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.get_step">[docs]</a>	def get_step(self, step):
+		if step==&#39;design&#39;:
+			return self.design()
+		elif step==&#39;sculpt&#39;:
+			return self.sculpt()
+		elif step==&#39;model&#39;:
+			return self.model()
+		elif step==&#39;proxy&#39;:
+			return self.proxy()
+		elif step==&#39;shapes&#39;:
+			return self.shapes()
+		elif step==&#39;texture&#39;:
+			return self.texture()
+		elif step==&#39;fur&#39;:
+			return self.fur()
+		elif step==&#39;hair&#39;:
+			return self.hair()
+		elif step==&#39;cloth&#39;:
+			return self.cloth()
+		elif step==&#39;shading&#39;:
+			return self.shading()
+		elif step==&#39;look&#39;:
+			return self.look()
+		elif step==&#39;sim&#39;:
+			return self.sim()
+		elif step==&#39;rig&#39;:
+			return self.rig()
+		elif step==&#39;skin&#39;:
+			return self.skin()
+		else:
+			raise ValueError(&quot;Unknown step: &#39;%s&#39;&quot; % step)
+
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.design"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.design">[docs]</a>	def design(self):
+		return AssetDesign(**self._get_data(&#39;design&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.sculpt"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.sculpt">[docs]</a>	def sculpt(self):
+		return AssetSculpt(**self._get_data(&#39;sculpt&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.model"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.model">[docs]</a>	def model(self):
+		return AssetModel(**self._get_data(&#39;model&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.proxy"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.proxy">[docs]</a>	def proxy(self):
+		return AssetModel(**self._get_data(&#39;proxy&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.shapes"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.shapes">[docs]</a>	def shapes(self):
+		return AssetShapes(**self._get_data(&#39;shapes&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.texture"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.texture">[docs]</a>	def texture(self):
+		return AssetTexture(**self._get_data(&#39;texture&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.fur"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.fur">[docs]</a>	def fur(self):
+		return AssetLook(**self._get_data(&#39;fur&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.hair"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.hair">[docs]</a>	def hair(self):
+		return AssetLook(**self._get_data(&#39;hair&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.cloth"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.cloth">[docs]</a>	def cloth(self):
+		return AssetLook(**self._get_data(&#39;cloth&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.shading"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.shading">[docs]</a>	def shading(self):
+		return AssetLook(**self._get_data(&#39;shading&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.look"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.look">[docs]</a>	def look(self):
+		return AssetLook(**self._get_data(&#39;look&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.sim"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.sim">[docs]</a>	def sim(self):
+		raise NotImplementedError
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.rig"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.rig">[docs]</a>	def rig(self):
+		return AssetRig(**self._get_data(&#39;rig&#39;))
+	#@property</div>
+<div class="viewcode-block" id="AssetPath.skin"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.skin">[docs]</a>	def skin(self):
+		return AssetRig(**self._get_data(&#39;skin&#39;))
+
+</div>
+	@property
+<div class="viewcode-block" id="AssetPath.parent"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.parent">[docs]</a>	def parent(self):
+		return Path(str(self)).parent
+</div>
+<div class="viewcode-block" id="AssetPath.replace"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetPath.replace">[docs]</a>	def replace(self, text):
+		path = unicode(self).replace
+
+</div></div>
+<div class="viewcode-block" id="AssetFile"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetFile">[docs]</a>class AssetFile(Path):
+
+##	@property
+##	def parent(self):
+##		return self._parent
+
+<div class="viewcode-block" id="AssetFile.create"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetFile.create">[docs]</a>	def create(self):
+		if self.exists():
+			raise OSError(&quot;%s already exists&quot; % self)
+		self.parent.mkdir()
+		return self.write(&#39;&#39;)
+</div></div>
+<div class="viewcode-block" id="Folder"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.Folder">[docs]</a>class Folder(Path):
+<div class="viewcode-block" id="Folder.create"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.Folder.create">[docs]</a>	def create(self):
+		return self.mkdir()
+</div>
+	@property
+<div class="viewcode-block" id="Folder.parent"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.Folder.parent">[docs]</a>	def parent(self):
+		return self._parent
+
+</div></div>
+<div class="viewcode-block" id="MayaScene"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.MayaScene">[docs]</a>class MayaScene(_scene.MayaScene):
+<div class="viewcode-block" id="MayaScene.create"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.MayaScene.create">[docs]</a>	def create(self):
+		if self.exists():
+			raise OSError(&quot;%s already exists&quot; % self)
+		default_files_folder = Path(self.projectdir, &#39;asset/resources&#39;)
+
+		if self.ext.lower()==&#39;.ma&#39;:
+			startfile = default_files_folder / &#39;asset_startfile.ma&#39;
+		else:
+			startfile = default_files_folder / &#39;asset_startfile.mb&#39;
+		startfile.copy(self)
+		try:
+			startfile.touch()
+		except:
+			pass
+		return self
+
+</div></div>
+<div class="viewcode-block" id="AssetStepDir"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir">[docs]</a>class AssetStepDir(_AssetPathbase):
+	#def __init__(self, *args, **kwargs):
+	#	super(AssetStepDir, self).__init__(*args, **kwargs)
+
+	def __getattr__(self, key):
+		if hasattr(AssetPath, key):
+			raise AttributeError(&quot;The attribute &#39;%s&#39; is only available on the AssetPath class (the asset root folder)&quot;%key)
+		raise AttributeError(&quot;class %s has no attribute &#39;%s&#39;&quot; % (self.__class__.__name__, key))
+
+<div class="viewcode-block" id="AssetStepDir.create"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.create">[docs]</a>	def create(self):
+		self.mkdir()
+
+	##@property</div>
+<div class="viewcode-block" id="AssetStepDir.dev"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.dev">[docs]</a>	def dev(self):
+		path = Folder(str(self) + &#39;/dev&#39;)
+		path.__dict__ = self.__dict__.copy()
+		path._parent = self
+		return path
+
+##	#@property
+##	def master(self):
+##		if self._master:
+##			if &#39;/&#39; not in self._master and &#39;\\&#39; not in self._master:
+##				return Path(self.root, self._master)
+##			else:
+##				return Path(self._master)
+##		return Path(self.root, self.code + &#39;.mb&#39;)
+
+	#@property</div>
+<div class="viewcode-block" id="AssetStepDir.master"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.master">[docs]</a>	def master(self):
+		path =  AssetFile(self.dev(),  (&#39;%s_%s.ma&#39; % (self.code, self.step)))
+		return self._apply_dict(path)
+
+	#@property</div>
+<div class="viewcode-block" id="AssetStepDir.published"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.published">[docs]</a>	def published(self):
+		path = AssetFile(str(self), &#39;%s_%s.mb&#39; % (self.code, self.step))
+		return self._apply_dict(path)
+</div>
+<div class="viewcode-block" id="AssetStepDir.ancestor"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.ancestor">[docs]</a>	def ancestor(self):
+		return &#39;model&#39;
+</div>
+<div class="viewcode-block" id="AssetStepDir.descendants"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.descendants">[docs]</a>	def descendants(self):
+		return self.root.rig(), &#39;skin&#39;
+</div>
+<div class="viewcode-block" id="AssetStepDir.default_dirs"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.default_dirs">[docs]</a>	def default_dirs(self):
+		files = [
+		    self,
+		    Folder(&#39;{root}/{step}/dev&#39;.format(**self.__dict__))]
+		#return files
+
+		if &#39;_master&#39; in self.__dict__:
+			KeyError(&#39;_master&#39;)
+
+		return self._apply_dict(files)
+</div>
+<div class="viewcode-block" id="AssetStepDir.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetStepDir.default_files">[docs]</a>	def default_files(self):
+		files = map(MayaScene, [
+		    &#39;{root}/{step}/dev/{code}_{step}.ma&#39;.format(**self.__dict__),
+		    &#39;{root}/{step}/{code}_{step}.mb&#39;.format(**self.__dict__)])
+		return self._apply_dict(files)
+
+</div></div>
+<div class="viewcode-block" id="AssetDesign"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetDesign">[docs]</a>class AssetDesign(AssetStepDir):
+	TYPE = &#39;AssetDesign&#39;
+
+<div class="viewcode-block" id="AssetDesign.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetDesign.default_files">[docs]</a>	def default_files(self):
+		return []
+</div>
+<div class="viewcode-block" id="AssetDesign.default_dirs"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetDesign.default_dirs">[docs]</a>	def default_dirs(self):
+##		dev = Folder(&#39;{root}/{step}/dev&#39;.format(**self.__dict__))
+##		dev.__dict__ = self.__dict__.copy()
+##		dev._parent = self
+		ref = Folder(str(self)+&#39;/reference&#39;)
+		ref.__dict__ = self.__dict__.copy()
+		ref._parent = self
+		return [self, ref]
+</div></div>
+<div class="viewcode-block" id="AssetModel"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetModel">[docs]</a>class AssetModel(AssetStepDir):
+	TYPE = &#39;AssetModel&#39;</div>
+<div class="viewcode-block" id="AssetProxy"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetProxy">[docs]</a>class AssetProxy(AssetStepDir):
+	TYPE = &#39;AssetProxy&#39;
+</div>
+<div class="viewcode-block" id="AssetSculpt"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetSculpt">[docs]</a>class AssetSculpt(AssetStepDir):
+	TYPE = &#39;AssetSculpt&#39;
+<div class="viewcode-block" id="AssetSculpt.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetSculpt.default_files">[docs]</a>	def default_files(self):
+		return []
+</div></div>
+class AssetShapes(AssetStepDir):
+	TYPE = &#39;AssetShapes&#39;
+<div class="viewcode-block" id="AssetShapes"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetShapes">[docs]</a>class AssetShapes(AssetStepDir):
+	TYPE = &#39;AssetShapes&#39;</div>
+<div class="viewcode-block" id="AssetTexture"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetTexture">[docs]</a>class AssetTexture(AssetStepDir):
+	TYPE = &#39;AssetTexture&#39;
+<div class="viewcode-block" id="AssetTexture.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetTexture.default_files">[docs]</a>	def default_files(self):
+		return []
+
+</div></div>
+<div class="viewcode-block" id="AssetLook"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetLook">[docs]</a>class AssetLook(AssetStepDir):
+	TYPE = &#39;AssetLook&#39;
+
+<div class="viewcode-block" id="AssetLook.default_files"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetLook.default_files">[docs]</a>	def default_files(self):
+		#return self.master() + self.published()
+		files = [
+		    AssetFile(&#39;{root}/look/dev/{code}_look__{code}.xgen&#39;.format(**self.__dict__)),
+		    MayaScene(&#39;{root}/look/dev/{code}_look.ma&#39;.format(**self.__dict__)),
+		    AssetFile(&#39;{root}/look/{code}_assignment.yaml&#39;.format(**self.__dict__)),
+		    AssetFile(&#39;{root}/look/{code}_{code}.xgen&#39;.format(**self.__dict__)),
+		    MayaScene(&#39;{root}/look/{code}_materials.mb&#39;.format(**self.__dict__)),
+		    AssetFile(&#39;{root}/look/{code}_pref.py&#39;.format(**self.__dict__))]
+		return self._apply_dict(files)
+</div>
+<div class="viewcode-block" id="AssetLook.default_dirs"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetLook.default_dirs">[docs]</a>	def default_dirs(self):
+		files = [
+		    self,
+		    Folder(&#39;{root}/look/dev&#39;.format(**self.__dict__))]
+		if &#39;_master&#39; in self.__dict__:
+			KeyError(&#39;_master&#39;)
+		return self._apply_dict(files)
+
+	#@property</div>
+<div class="viewcode-block" id="AssetLook.master"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetLook.master">[docs]</a>	def master(self):
+		f = MayaScene(&#39;{root}/look/dev/{code}_look.ma&#39;.format(**self.__dict__))
+		return self._apply_dict(f)
+
+	#@property</div>
+<div class="viewcode-block" id="AssetLook.published"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetLook.published">[docs]</a>	def published(self):
+		f = MayaScene(&#39;{root}/look/{code}_materials.ma&#39;.format(**self.__dict__))
+		return self._apply_dict(f)
+
+</div></div>
+<div class="viewcode-block" id="AssetShading"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetShading">[docs]</a>class AssetShading(AssetLook):
+	TYPE = &#39;AssetShading&#39;</div>
+<div class="viewcode-block" id="AssetRig"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.AssetRig">[docs]</a>class AssetRig(AssetStepDir):
+	TYPE = &#39;AssetRig&#39;
+
+
+</div>
+<div class="viewcode-block" id="assetdir"><a class="viewcode-back" href="../../../generated/packages/qshot.projectpaths.html#qshot.projectpaths.assetpath.assetdir">[docs]</a>def assetdir(*args, **kwargs):
+	&quot;&quot;&quot;
+	assetdir(&#39;project&#39;, &#39;asset&#39;)
+
+	projectname, project_type, project_client, projectdir, code, asset_type, root = &#39;&#39;,
+	step, stepdir, master
+	&quot;&quot;&quot;
+	ASSET_ROOT = None
+
+	if len(args)==1:
+		x, y, step = None, args[0], None
+	elif len(args)==2:
+		x, y, step = args[0], args[1], None
+	elif len(args)==3:
+		x, y, step = args
+	else:
+		raise ArithmeticError(&#39;Not enough arguments.&#39;)
+
+	records = kwargs.get(&#39;records&#39;, {})
+	if records:
+		if isinstance(kwargs.get(&#39;records&#39;), (list, tuple)):
+			records = dict((ass.code, ass) for ass in kwargs[&#39;records&#39;])
+
+	from qshot.sql.model import Asset
+	if isinstance(x, Asset):
+		project = x.project
+		asset = x
+	elif isinstance(y, Asset):
+		project = y.project
+		asset = y
+	else:
+		if not isinstance(x, (basestring, int, long)) \
+		   or not isinstance(y, (basestring, int, long)):
+			raise ValueError(&#39;Need project and asset name. How else am i gonna do my magic?&#39;)
+
+		if y in records:
+			asset = records[y]
+		else:
+			args = []
+			if isinstance(x, basestring):
+				args.append(Asset.projectname==x)
+			else:
+				args.append(Asset.project_id==x)
+			if isinstance(y, basestring):
+				args.append(Asset.code==y)
+			else:
+				args.append(Asset.id==y)
+
+			asset = Asset.find_one(*args)
+
+		project = asset.project
+
+	#if asset.rootdir:
+	projectdir = project.path_root
+	root = asset.path_root
+	if _TEST:
+		projectdir = str(projectdir).capitalize().replace(&#39;N:/&#39;, &#39;C:/assetpath/&#39;)
+		root = str(root).capitalize().replace(&#39;N:/&#39;, &#39;C:/assetpath/&#39;)
+
+	path = AssetPath(projectname = project.code,
+                     project_type = project.project_type,
+                     project_client = project.client,
+	                 projectdir = projectdir,
+	                 code = asset.code,
+	                 asset_type = asset.type,
+	                 root = root,
+	                 master = asset.path_ref)
+	step = step or kwargs.get(&#39;step&#39;)
+	if step:
+		path = path.get_step(step)
+	return path
+
+</div>
+if __name__==&#39;__main__&#39;:
+	assetdir(&#39;knutsen&#39;,&#39;knutsen&#39;)
+	ass1 = Asset.find(Asset.projectname==&#39;knutsen&#39;, Asset.code==&#39;knutsen&#39;)
+	assetdir(ass)
+	ass1 = AssetPath(projectname=&#39;knutsen&#39;,
+	                project_type=&#39;feature&#39;,
+	                code=&#39;knutsen&#39;,
+	                asset_type=&#39;char&#39;)
+	print ass
+##	print repr(ass)
+##	print repr(ass.design())
+##	print repr(ass.model())
+
+
+	PENIS = {
+	    &#39;asset&#39;:               ass,
+	    &#39;asset.default_files&#39;: ass.default_files(),
+	    &#39;asset.default_dirs&#39;:  ass.default_dirs(),
+	    #&#39;asset.dev()&#39;:           ass.dev(),
+	    #&#39;asset.master()&#39;:    ass.master(),
+	    &#39;asset.published()&#39;:      ass.published(),
+
+	    &#39;design&#39;:               ass.design(),
+	    &#39;design.default_files&#39;: ass.design().default_files(),
+	    &#39;design.default_dirs&#39;:  ass.design().default_dirs(),
+	    &#39;design.dev()&#39;:           ass.design().dev(),
+	    &#39;design.master()&#39;:        ass.design().master(),
+	    &#39;design.published()&#39;:     ass.design().published(),
+
+	    &#39;sculpt&#39;:               ass.sculpt(),
+	    &#39;sculpt.default_files&#39;: ass.sculpt().default_files(),
+	    &#39;sculpt.default_dirs&#39;:  ass.sculpt().default_dirs(),
+	    &#39;sculpt.dev()&#39;:           ass.sculpt().dev(),
+	    &#39;sculpt.master()&#39;:        ass.sculpt().master(),
+	    &#39;sculpt.published()&#39;:     ass.sculpt().published(),
+
+	    &#39;proxy&#39;:               ass.proxy(),
+	    &#39;proxy.default_files&#39;: ass.proxy().default_files(),
+	    &#39;proxy.default_dirs&#39;:  ass.proxy().default_dirs(),
+	    &#39;proxy.dev()&#39;:           ass.proxy().dev(),
+	    &#39;proxy.master()&#39;:        ass.proxy().master(),
+	    &#39;proxy.published()&#39;:     ass.proxy().published(),
+
+	    &#39;model&#39;:               ass.model(),
+	    &#39;model.default_files&#39;: ass.model().default_files(),
+	    &#39;model.default_dirs&#39;:  ass.model().default_dirs(),
+	    &#39;model.dev()&#39;:           ass.model().dev(),
+	    &#39;model.master()&#39;:        ass.model().master(),
+	    &#39;model.published()&#39;:     ass.model().published(),
+
+	    &#39;shapes&#39;:               ass.shapes(),
+	    &#39;shapes.default_files&#39;: ass.shapes().default_files(),
+	    &#39;shapes.default_dirs&#39;:  ass.shapes().default_dirs(),
+	    &#39;shapes.dev()&#39;:           ass.shapes().dev(),
+	    &#39;shapes.master()&#39;:        ass.shapes().master(),
+	    &#39;shapes.published()&#39;:     ass.shapes().published(),
+
+	    &#39;texture&#39;:               ass.texture(),
+	    &#39;texture.default_files&#39;: ass.texture().default_files(),
+	    &#39;texture.default_dirs&#39;:  ass.texture().default_dirs(),
+	    &#39;texture.dev()&#39;:           ass.texture().dev(),
+	    &#39;texture.master()&#39;:        ass.texture().master(),
+	    &#39;texture.published()&#39;:     ass.texture().published(),
+
+	    &#39;look&#39;:               ass.look(),
+	    &#39;look.default_files&#39;: ass.look().default_files(),
+	    &#39;look.default_dirs&#39;:  ass.look().default_dirs(),
+	    &#39;look.dev()&#39;:           ass.look().dev(),
+	    &#39;look.master()&#39;:        ass.look().master(),
+	    &#39;look.published()&#39;:     ass.look().published(),
+
+	    &#39;rig&#39;:               ass.rig(),
+	    &#39;rig.default_files&#39;: ass.rig().default_files(),
+	    &#39;rig.default_dirs&#39;:  ass.rig().default_dirs(),
+	    &#39;rig.dev()&#39;:           ass.rig().dev(),
+	    &#39;rig.master()&#39;:        ass.rig().master(),
+	    &#39;rig.published()&#39;:     ass.rig().published(),
+	}
+	typ = &#39;asset&#39;
+	data = []
+	for k in sorted(PENIS.keys()):
+		entry = {}
+		if k.split(&#39;.&#39;)[0]!=typ:
+			print
+		typ = k.split(&#39;.&#39;)[0]
+		try:
+			ID = PENIS[k].ID
+		except:
+			ID = None
+		if &#39;default&#39; in k and PENIS[k]:
+			entry[&#39;path&#39;] = [str(f.replace(f.root.parent, &#39;&#39;)) for f in (PENIS[k])]
+			#print &#39;        &#39;, k.ljust(20), [str(f.replace(f.root.parent, &#39;&#39;)) for f in (PENIS[k])]
+		else:
+			print ID, k.ljust(20), PENIS[k]
+			entry[&#39;path&#39;] = PENIS[k]
+		data.append(entry)
+	ass.look()
+	ass.look().model()
+	data
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

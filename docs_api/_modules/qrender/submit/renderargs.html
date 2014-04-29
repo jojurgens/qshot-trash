@@ -1,0 +1,1218 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qrender.submit.renderargs &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qrender.submit.renderargs</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qrender.submit.renderargs</h1><div class="highlight"><pre>
+import os, sys
+import pprint
+from socket import gethostname
+
+import apps.qube as qb
+
+import qrender
+import qrender.util as util
+import qrender.config as config
+
+from qrender._dependencies.qpath import Path
+from qrender._dependencies.dicts import sdict
+
+<div class="viewcode-block" id="refresh"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.refresh">[docs]</a>def refresh():
+	util.refresh(util, config, qb)#base,
+</div>
+USER = os.environ.get(&#39;USER&#39;, os.environ.get(&#39;USERNAME&#39;, &#39;unknown&#39;))
+DEBUG_NAME = &#39;&#39;
+rvio_defaults = sdict(
+    fps = 25,
+    codec = &#39;avc1&#39;,
+    quality = &#39;0.9&#39;
+)
+
+# ------------------------------------------------------------------------------
+
+&#39;&#39;&#39; TODO:
+Should type &#39;renderblast&#39; be changed to Maya?
+&#39;&#39;&#39;
+<div class="viewcode-block" id="RenderArgs"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs">[docs]</a>class RenderArgs(sdict):
+	_qube_args = [
+	    &#39;_blocked&#39;, &#39;_email_combo&#39;, &#39;_emailfailedframes_combo&#39;,
+	    &#39;_impersonate&#39;, &#39;account&#39;, &#39;agenda&#39;, &#39;agenda_timeout&#39;, &#39;callbacks&#39;,
+	    &#39;cluster&#39;, &#39;cpus&#39;, &#39;cwd&#39;, &#39;dependency&#39;, &#39;env&#39;, &#39;flagsstring&#39;, &#39;groups&#39;,
+	    &#39;hostorder&#39;, &#39;hosts&#39;, &#39;kind&#39;, &#39;label&#39;, &#39;mailaddress&#39;, &#39;name&#39;, &#39;notes&#39;,
+	    &#39;omitgroups&#39;, &#39;omithosts&#39;, &#39;package&#39;, &#39;pgrp&#39;, &#39;priority&#39;, &#39;prototype&#39;,
+	    &#39;range&#39;, &#39;requirements&#39;, &#39;reservations&#39;, &#39;restrictions&#39;, &#39;retrysubjob&#39;,
+	    &#39;retrywork&#39;, &#39;status&#39;, &#39;timeout&#39;, &#39;user&#39;, &#39;validate_fileMinSize&#39;]
+
+
+	def __init__(self,
+	             scene = &#39;&#39;,
+	             type = &#39;&#39;,
+	             #scene = &#39;&#39;,
+	             name  =&#39;&#39;,
+	             range = &#39;&#39;,
+
+	             renderdir = &#39;&#39;, # ?
+	             imageformat = &#39;&#39;,
+	             width = None,
+	             height = None,
+
+	             chunksize = &#39;&#39;,
+	             jobname = &#39;&#39;,
+	             project = &#39;&#39;,
+
+	             paths = None,
+	             package = None,
+	             metadata = &#39;&#39;,
+
+	             app_path = None, # make project/job specific
+	             app_version = None, # make project/job specific
+	             **kwargs):
+		if not type:
+			raise ValueError(&#39;Missing argument: type&#39;)
+
+		# We accept any argument that is used by Qube. Arguments that are specific
+		# to the render application must be passed as part of the package dict.
+		# Todo: Maybe raise
+		for k in kwargs:
+			if k not in self._qube_args\
+			   and not k.lower().startswith(&#39;qsubmit&#39;):
+				#raise KeyError(&quot;Unknown argument: &#39;%s&#39; (%s)&quot; % (k, kwargs[k]))
+				print(&quot;Unknown argument: &#39;%s&#39; (%s)&quot; % (k, kwargs[k]))
+
+
+		loc = locals().copy()
+		for k in &#39;self kwargs package paths&#39;.split(&#39; &#39;):
+			if k in loc:
+				del(loc[k])
+		self._args = loc
+		del(loc)
+
+		# raise if certain args have wrong value (only framerange for now)
+		validate(self._args)
+
+		if isinstance(paths, dict):
+			paths = sdict(paths)
+		self._paths = paths
+
+		self.package = package or {} # could be package_prerender/render/movie, decided by submit() MAYBE!
+
+		self.__dict__.update(kwargs)
+
+		# Set default Qube args
+		default_args = self.default_args()
+		keys = default_args.keys()
+		for k, v in default_args.iteritems():
+			if not kwargs.get(k):
+				self.__dict__[k] = v
+
+		self._package_obj = self.get_jobargs()
+		if self._package_obj != {}:
+			self.__dict__.update(self._package_obj.__dict__)
+
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setitem__(self, key, value):
+		self.__dict__[key]  = value
+
+
+	@property
+<div class="viewcode-block" id="RenderArgs.args"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.args">[docs]</a>	def args(self):
+		args = self.__dict__.copy()
+		args[&#39;package&#39;] = args[&#39;package&#39;].copy()
+
+		try:
+			meta = self._get_metadata()
+			args[&#39;package&#39;][&#39;.metadata&#39;] = meta
+		except Exception as err:
+			args[&#39;package&#39;][&#39;.metadata&#39;] = str(err)
+
+		for k in self.__dict__.keys():
+			if k.startswith(&#39;_&#39;) and k not in (&#39;_blocked&#39;, &#39;_impersonate&#39;):
+				del(args[k])
+
+		return args_clean(args)
+</div>
+	def _get_metadata(self):
+		&#39;&#39;&#39;Only called when shit is actually submitted.&#39;&#39;&#39;
+		meta = self.package.get(&#39;metadata&#39;, self.package.get(&#39;.metadata&#39;))
+		print &#39;metadata:&#39;, meta
+		if isinstance(meta, basestring):
+			meta = {&#39;qsubmit&#39;: meta}
+		elif not meta:
+			meta = {}
+
+		meta.update({
+		    &#39;qsubmit_version&#39;: qrender.__package_name__,
+		    &#39;qscripts_version&#39;: qrender.__qscripts_version__,
+			&#39;from_maya&#39;: &#39;maya&#39; in sys.executable,
+		    &#39;machine&#39;: gethostname().lower()
+		})
+		# qSubmit_gui is passed all the way down here, clumsy Submit.__dict__, RenderARgs.__dict__
+		if &#39;qSubmit_gui&#39; in self:
+			meta[&#39;submitted_from&#39;] = &#39;qSubmitGui&#39;
+		print &#39;metadata:&#39;, meta
+
+		return meta
+
+
+<div class="viewcode-block" id="RenderArgs.get_jobargs"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.get_jobargs">[docs]</a>	def get_jobargs(self):
+		typ = self._args[&#39;type&#39;].lower()
+		if typ.startswith(&#39;maya&#39;) or typ==&#39;renderblast&#39;:
+			return MayaJob(
+			           name = self.name,
+			           range = self.range,
+			           paths = self._paths,
+			           width = self._args[&#39;width&#39;],
+			           height = self._args[&#39;height&#39;],
+			           imageformat = self.imageformat,
+			           #renderdir = self._args[&#39;renderdir&#39;],
+			           app_path = self._args[&#39;app_path&#39;],
+			           app_version = self._args[&#39;app_version&#39;],
+			           package = self.package)
+
+		elif self._args[&#39;type&#39;]==&#39;rvio&#39;:
+			args = self._args.copy()
+			args.update(self.package)# TODO: IS THIS USED?
+
+			# oh my GOD, RenderArgs shouldnt have any idea about package_movie,
+			# package_render etc. OH MY GOD TWICE OVER! It doesnt, does it now?
+			try:
+				if &#39;package_movie&#39; in self:
+					args.update(self.package_movie)# hnggh
+			except:
+				print &#39;FAIL: args.update(self.package_movie)&#39;
+			return RvioJob(paths=self._paths, **args)
+
+		elif self._args[&#39;type&#39;]==&#39;movie&#39;:
+			raise ValueError(&quot;&#39;movie&#39; is not a valid render type. Please specify rvio&quot;)
+
+		else:
+			#raise ValueError(&quot;Unsupported render type, or type not specified: &#39;%s&#39;&quot; % self._args[&#39;type&#39;])
+			return {}
+		return self._job_object.__dict__
+</div>
+	@property
+<div class="viewcode-block" id="RenderArgs.name"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.name">[docs]</a>	def name(self):
+		if self._args[&#39;name&#39;]:
+			if self._args[&#39;name&#39;].endswith(DEBUG_NAME):
+				return self._args[&#39;name&#39;]
+			else:
+				return self._args[&#39;name&#39;] + DEBUG_NAME
+		else:
+			return self._paths[&#39;name&#39;] + DEBUG_NAME
+
+</div>
+	@property
+<div class="viewcode-block" id="RenderArgs.range"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.range">[docs]</a>	def range(self):
+		&#39;&#39;&#39;Decrepate&#39;&#39;&#39;
+		range = self._args[&#39;range&#39;]
+		if isinstance(range, (list, tuple)):
+			range = &#39;%s-%s&#39; % (range[0], range[1])
+		return range
+
+</div>
+	@property
+<div class="viewcode-block" id="RenderArgs.imageformat"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.imageformat">[docs]</a>	def imageformat(self):
+		&#39;&#39;&#39;(Property) - Returns the default image format for different render types.
+		Defaults are PNG for renderBlast; EXR for everything else.&#39;&#39;&#39;
+		if self._args[&#39;imageformat&#39;]:
+			return self._args[&#39;imageformat&#39;]
+		if self._args[&#39;type&#39;]==&#39;renderblast&#39;:
+			return &#39;png&#39;
+		else:
+			return &#39;exr&#39;
+
+</div>
+<div class="viewcode-block" id="RenderArgs.rendertype"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.rendertype">[docs]</a>	def rendertype(self, typ=&#39;&#39;, all=False):
+		&#39;&#39;&#39;These will line up real pretty in the gui&#39;&#39;&#39;
+		names = {
+			&#39;renderblast&#39;:    (&#39;rbl&#39;, &#39;rblast&#39;),
+			&#39;mayapy&#39;:         (&#39;mpy&#39;, &#39;mayapy&#39;),
+			&#39;mayabatch&#39;:      (&#39;mbt&#39;, &#39;mayabatch&#39;),
+			&#39;commandline&#39;:    (&#39;cmd&#39;, &#39;cmd&#39;),
+			&#39;commandrange&#39;:   (&#39;cmd&#39;, &#39;cmd_range&#39;),
+			&#39;arnold&#39;:         (&#39;arn&#39;, &#39;arnold&#39;),
+			&#39;arnold_ass&#39;:     (&#39;ass&#39;, &#39;ass&#39;),
+			&#39;maya_hardware&#39;:  (&#39;mhw&#39;, &#39;mayahw&#39;),
+			&#39;maya_software&#39;:  (&#39;msw&#39;, &#39;mayasw&#39;),
+			&#39;rvio&#39;:           (&#39;rvi&#39;, &#39;rvio&#39;), # hnggh
+			&#39;after_effects&#39;:  (&#39;afx&#39;, &#39;afx&#39;),
+			&#39;nuke&#39;:           (&#39;nuk&#39;, &#39;nuke&#39;),
+			&#39;mentalray&#39;:      (&#39;mr&#39;,  &#39;mentalray&#39;),
+			&#39;mi_export&#39;:      (&#39;mi&#39;,  &#39;mi_exp&#39;)
+		}
+		if all:
+			return names
+		typ = typ or self.Type
+		return names[typ.lower()][1]
+
+</div>
+<div class="viewcode-block" id="RenderArgs.get_agenda"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.get_agenda">[docs]</a>	def get_agenda(self, chunkSize=None, range=&#39;&#39;, binarySort=False):
+		&#39;&#39;&#39;Split job into separate chunks with *n* frames.
+
+		See ``qb.genchunks`` and ``qb.genframes``.
+		&#39;&#39;&#39;
+		#if self._args[&#39;type&#39;]==&#39;rvio&#39;:
+		#	qb.genframes(&#39;1&#39;, binarySort=binarySort)
+		#import qb.gui.submit
+		#qb.submit.generateAgenda
+
+		if chunkSize:
+			return qb.genchunks(chunkSize, range, binarySort=binarySort)
+		else:
+			return qb.genframes(range, binarySort=binarySort)
+
+</div>
+	def __generateAgenda(self, jobProps): # stolen from qube api
+		&#39;&#39;&#39;generate agenda list based on range properties.
+		The &quot;range&quot; property is also added to the package to preserve the value.
+		Note: the jobProps dict is modified in-place
+		&#39;&#39;&#39;
+		if jobProps.get(&#39;range&#39;, &#39;&#39;).strip() != &#39;&#39;:  # if range exists and not blank
+			pkg = jobProps.get(&#39;package&#39;, {})
+			pkg[&#39;range&#39;] = jobProps[&#39;range&#39;]   # preserve/store range in package
+			binarySort = (pkg.get(&#39;rangeOrdering&#39;, &#39;ascending&#39;) == &#39;binary&#39;)
+			if pkg.get(&#39;rangeChunkSize&#39;, None) != None:
+				agenda = qb.genchunks(pkg[&#39;rangeChunkSize&#39;], jobProps[&#39;range&#39;], binarySort=binarySort)
+			elif pkg.get(&#39;rangePartitions&#39;, None) != None:
+				if hasattr(qb, &#39;genpartitions&#39;):
+					agenda = qb.genpartitions(pkg[&#39;rangePartitions&#39;], jobProps[&#39;range&#39;], binarySort=binarySort)
+				else:
+					logging.warning(&#39;qb.genpartitions() function does not exist. Please update qb python module for this functionality&#39;)
+					agenda = qb.genframes(jobProps[&#39;range&#39;], binarySort=binarySort)
+			else:
+				agenda = qb.genframes(jobProps[&#39;range&#39;], binarySort=binarySort)
+			if (pkg.get(&#39;rangeOrdering&#39;, &#39;ascending&#39;) == &#39;descending&#39;):
+				agenda.reverse()  # reverse elements in-place
+			jobProps[&#39;agenda&#39;] = agenda
+		return jobProps
+
+
+<div class="viewcode-block" id="RenderArgs.get_jobname"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.get_jobname">[docs]</a>	def get_jobname(self): # not in use?
+		jobargs = {&#39;jobname&#39;: self._args.get(&#39;jobname&#39;)}
+		for key in (&#39;jobname&#39;, &#39;name&#39;, &#39;project&#39;, &#39;scene&#39;, &#39;type&#39;):
+			jobargs[key] = self._args.get(key) or self._paths.get(key)
+		return get_jobname(**jobargs)
+
+</div>
+<div class="viewcode-block" id="RenderArgs.default_args"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.default_args">[docs]</a>	def default_args(self):
+		defaults = config.get_qube_defaults(**self._args)
+		rtype = self._args[&#39;type&#39;]
+		default_args = {
+		    # Set default agenda. Note that this may be overriden by the
+		    # JobType class; for example RVIO is always just one chunk
+		   &#39;agenda&#39;: self.get_agenda(self._args[&#39;chunksize&#39;],
+		                             self._args[&#39;range&#39;]),
+
+##			&#39;_impersonate&#39;: &#39;&#39;,
+##			&#39;account&#39;: &#39;&#39;,
+##			&#39;_blocked&#39;: False,
+##			&#39;agenda_timeout&#39;: -1,
+##			&#39;cluster&#39;: &#39;&#39;,
+			# test: pass cpus, assert in self
+		    &#39;cpus&#39;: defaults[&#39;cpus&#39;],
+##			&#39;cwd&#39;: &#39;&#39;,
+			#&#39;dependency&#39;: None,
+			#&#39;env&#39;: {&#39;NUKE_PATH&#39;: &#39;S:\\scripts\\rkScripts\\rkScripts\\nuke&#39;,
+		    #       &#39;ARNOLD_LICENSE_SERVER&#39;: &#39;renderfarm&#39;},
+##			&#39;flagsstring&#39;: &#39;&#39;,
+
+			# If groups is &#39;&#39;, we&#39;ll use that. We only use the default group when
+		    # it&#39;s passed as None or not passed at all
+		    # NO FUCK, maybe set defaults based on type?
+			&#39;groups&#39;: get_groups(rtype),
+
+##			&#39;hostorder&#39;: &#39;&#39;,
+##			&#39;hosts&#39;: &#39;&#39;,
+			&#39;kind&#39;: self._args.get(&#39;kind&#39;, rtype),
+##			&#39;label&#39;: &#39;&#39;,
+##			&#39;mailaddress&#39;: &#39;jo&#39;,
+			&#39;name&#39;: self.get_jobname(),
+##			&#39;omitgroups&#39;: &#39;&#39;,
+##			&#39;omithosts&#39;: &#39;&#39;,
+##
+##			&#39;pgrp&#39;: &#39;&#39;,
+##			#&#39;priority&#39;: 9999,
+##			#&#39;prototype&#39;: &#39;cmdrange&#39;,
+##			#&#39;range&#39;: &#39;1200-1205&#39;,
+##			&#39;requirements&#39;: &#39;&#39;,
+##			&#39;reservations&#39;: &#39;&#39;,
+			# Get reservations (number of processors to use, number of licenses to consume etc.
+		    # Default is 1+ (use all available processors on render machine)
+			&#39;reservations&#39;: config.reservations.get(rtype, &#39;host.processors=1+&#39;),
+
+##			&#39;restrictions&#39;: &#39;&#39;,
+##			&#39;retrysubjob&#39;: -1,
+##			&#39;retrywork&#39;: -1,
+##			&#39;status&#39;: &#39;pending&#39;,
+##			&#39;timeout&#39;: -1,
+
+			&#39;priority&#39;: self._args.get(&#39;priority&#39;, defaults[&#39;retrysubjob&#39;]),
+		    &#39;kind&#39;: rtype,
+			&#39;user&#39;: self._args.get(&#39;user&#39;, USER),
+ 			&#39;retrysubjob&#39;: self._args.get(&#39;retrysubjob&#39;, defaults[&#39;retrysubjob&#39;]),
+ 			&#39;retrywork&#39;: self._args.get(&#39;retrywork&#39;, defaults[&#39;retrywork&#39;]),
+		    #&#39;agenda_timeout&#39;: 15,
+##		    &#39;callbacks&#39;: [{&#39;code&#39;: &#39;jo@qvisten.no&#39;, &#39;language&#39;: &#39;mail&#39;,
+##		                   &#39;triggers&#39;: &#39;failed-work-self-*&#39;},
+##		                  {&#39;code&#39;: &#39;jo@qvisten.no&#39;, &#39;language&#39;: &#39;mail&#39;,
+##		                   &#39;triggers&#39;: &#39;failed-subjob-self-*&#39;},
+##		                  {&#39;code&#39;: &#39;fail-work-self&#39;, &#39;language&#39;: &#39;qube&#39;,
+##		                   &#39;triggers&#39;: &#39;timeout-work-self-*&#39;}],
+
+##			&#39;dependency&#39;: &#39;&#39;
+		}
+
+		# Only add defaults if they arent set already
+		# If an arg is passed as None or &#39;&#39;, that overrides the defauklt as well
+		args = {}
+		for k, v in default_args.iteritems():
+			if not k in self.__dict__:
+				self.__dict__[k] = v
+
+		return args
+</div>
+<div class="viewcode-block" id="RenderArgs.print_command"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.print_command">[docs]</a>	def print_command(self, pretty=True):
+		cmd = self.package.get(&#39;cmdline&#39;, &#39;&#39;)
+		print pretty and (&#39;\n\t-&#39;.join(cmd.split(&#39; -&#39;))) or cmd
+</div>
+<div class="viewcode-block" id="RenderArgs.pprint"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.pprint">[docs]</a>	def pprint(self):
+		print pprint.pformat(self.args)
+</div>
+<div class="viewcode-block" id="RenderArgs.print_package"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.print_package">[docs]</a>	def print_package(self):
+		print pprint.pformat(self.package)
+</div>
+<div class="viewcode-block" id="RenderArgs.get_args_prejob"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RenderArgs.get_args_prejob">[docs]</a>	def get_args_prejob(self):# paths, initial_args,
+		pass
+
+</div></div>
+<div class="viewcode-block" id="MayaJob"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.MayaJob">[docs]</a>class MayaJob(sdict):
+	def __init__(self,
+	             name = &#39;&#39;,
+	             range = &#39;&#39;,
+	             paths = None,
+	             width = None,
+	             height = None,
+	             imageformat = &#39;&#39;,
+	             renderdir = &#39;&#39;,
+	             app_path = None,
+	             app_version = None,
+	             package=None):
+		args = locals().copy()
+		package = package or {}
+		app_version = app_version or {}
+
+		for arg, flag in (
+		    (&#39;width&#39;, &#39;x&#39;), (&#39;height&#39;, &#39;y&#39;),
+		    (&#39;imageformat&#39;, &#39;of&#39;),
+		    #(&#39;camera&#39;, &#39;cam&#39;),
+		    (&#39;name&#39;, &#39;im&#39;)):
+
+			if package.get(flag):
+				args[args] = package.pop(flag)
+			elif package.get(&#39;-&#39;+flag):
+				args[args] = package.pop(flag)
+
+		maya_exe = config.get_app(&#39;mayarender&#39;, app_path, app_version)
+		camera  = package.pop(&#39;cam&#39;, package.pop(&#39;camera&#39;, &#39;&#39;))
+
+		self.__dict__ = {
+			&#39;prototype&#39;: &#39;cmdrange&#39;,
+		    &#39;reservations&#39;: &#39;host.processors=1+&#39;,
+			&#39;package&#39;: {
+		        # these two attrs serve no purpose, except making the in/out
+		        # paths easy to see in Qube&#39;s property panel.
+		        &#39;--input&#39;: str(paths[&#39;scene&#39;]).replace(&#39;/&#39;, &#39;\\&#39;), # required path
+		        &#39;--output&#39;: str(paths[&#39;firstframe&#39;]).replace(&#39;/&#39;, &#39;\\&#39;), # required path
+
+				&#39;-cam&#39;: camera,
+				&#39;-im&#39;: args[&#39;name&#39;],
+				&#39;-pad&#39;: 4,
+				&#39;-renderer&#39;: &#39;sw&#39;,#RENDERERS[args.type][&#39;renderer&#39;][0], # sw
+
+				&#39;-keepMel&#39;: True,
+				&#39;-log&#39;: paths[&#39;logfile&#39;], # required path
+				&#39;-of&#39;: args[&#39;imageformat&#39;],
+				&#39;-proj&#39;: paths[&#39;projectdir&#39;], # required path
+				&#39;-rd&#39;: paths[&#39;renderdir&#39;],
+				&#39;-verb&#39;: True,
+
+		        &#39;-x&#39;: args[&#39;width&#39;],
+				&#39;-y&#39;: args[&#39;height&#39;],
+		        &#39;-fnc&#39;: &#39;name.#.ext&#39;,
+				&#39;-depth&#39;: &#39;0&#39;, # no zdepth files. Doesnt always work
+
+				&#39;cmdline&#39;: (&#39;&quot;%s&quot; &#39; % maya_exe +
+				            &#39;-s QB_FRAME_START -e QB_FRAME_END -b QB_FRAME_STEP &#39; +
+				            #&#39;-cam &quot;renderCam&quot; &#39;+
+				            &#39;-of &quot;%s&quot; &#39; % imageformat+
+				            &#39;-depth 0 &#39; +
+				            &#39;-renderer &quot;sw&quot; &#39; +
+				            #% RENDERERS[args.type][&#39;renderer&#39;][1] + # sw
+				            &#39;-cam &quot;%s&quot; &#39; % camera +
+				            &#39;-im &quot;%s&quot; &#39; % args[&#39;name&#39;] +
+				            &#39;-pad %s &#39; % package.pop(&#39;pad&#39;, 4) +
+				            &#39;-verb &#39; +
+				            &#39;-log &quot;%s&quot; &#39; % paths[&#39;logfile&#39;] +
+				            &#39;-x %s -y %s &#39; % (args[&#39;width&#39;], args[&#39;height&#39;]) +
+				            &#39;-rd &quot;%s&quot; &#39; % util.to_unc(paths[&#39;renderdir&#39;]) +
+				            &#39;-keepMel &#39;+
+				            &#39;-proj &quot;%s&quot; &#39; % util.to_unc(paths[&#39;projectdir&#39;]) +
+		                    &#39;-fnc name.#.ext &#39; +
+				            &#39;&quot;%s&quot;&#39; % util.to_unc(paths.scene)),
+
+				#&#39;mayaEnvCommand&#39;: &#39;&#39;,
+				&#39;mayaExe&#39;: maya_exe,
+				&#39;range&#39;: range,
+				&#39;scenefile&#39;: paths.scene,
+		        &#39;redirectStderrToStdout&#39;: 1,
+				&#39;suckyCmdType&#39;: config.rendertypes[&#39;maya_sw&#39;][&#39;renderer&#39;][0],
+				&#39;simpleCmdType&#39;: &#39;Maya BatchRender (file)&#39;,
+		        &#39;regex_highlights&#39;: config.regex_highlights[&#39;mayasw&#39;],
+		        &#39;regex_outputPaths&#39;: config.regex_outputPaths[&#39;mayasw&#39;]
+				}
+		}
+		self.package.update(package)
+</div>
+class _Paths_placeholder(sdict):
+	def __getattr__(self, key):
+		if key not in self.__dict__:
+			return &#39;&#39;
+	__getitem__ = __getattr__
+
+
+<div class="viewcode-block" id="RvioJob"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob">[docs]</a>class RvioJob(sdict):
+	__has_agenda = False
+	def __init__(self,
+	             INPUT = &#39;&#39;,  # first frame, or list of first frames
+	             OUTPUT = &#39;&#39;, # target movie
+	             AUDIO = &#39;&#39;,  # single audio file for all, or list of audio files;
+	             #              matching number of input sequences
+	             #name=&#39;&#39;,
+	             range = &#39;&#39;,
+	             paths = None,
+	             #project=&#39;&#39;,
+	             #fps = None,
+	             #quality = rvio_defaults.quality,
+	             #codec = rvio_defaults.codec,
+	             width = None,
+	             height = None,
+	             firstframe = &#39;&#39;,
+	             #package = None,
+
+	             AUDIO_OFFSET = None,
+	             AUDIO_OFFSET_FRAMES = None,
+	             AUDIO_STARTFRAME = None,
+	             frameburn = True,
+
+	             #overlay_framenumber = True,
+	             **kwargs):
+
+		self._paths = paths or _Paths_placeholder()
+		self._args = locals().copy()
+		self._args.pop(&#39;self&#39;)
+
+		self.input = self._get_input()
+		#self.movie = self._get_input()
+		self.output = self._get_output(unc=True)
+
+##		if kwargs.get(&#39;outfps&#39;) in (&#39;&#39;, None):
+##			kwargs[&#39;outfps&#39;] = rvio_defaults.fps
+##
+##		for k in (&#39;quality&#39;, &#39;codec&#39;):
+##			kwargs[k] = self._args[k]
+
+		#if kwargs.get(&#39;overlay&#39;, &#39;&#39;).startswith(&#39;-overlay &#39;):
+		#		kwargs[&#39;overlay&#39;] = package[&#39;overlay&#39;][9:]
+
+		qube_agenda_args = (&#39;executable&#39;, &#39;input&#39;, &#39;rangeExecution&#39;, &#39;simpleCmdType&#39;,
+		                    &#39;regex_errors&#39;, &#39;regex_highlights&#39;, &#39;regex_outputPaths&#39;)
+
+		codec   = kwargs.get(&#39;codec&#39;,   rvio_defaults.codec)
+		quality = kwargs.get(&#39;quality&#39;, rvio_defaults.quality)
+		outfps  = kwargs.get(&#39;outfps&#39;,  rvio_defaults.fps)
+
+		resize_string = &#39;&#39;
+		if width or height:
+			width = width or 0
+			height = height or 0
+			resize_string = &#39; -resize %i %i &#39; % (width, height)
+
+		# FUCK NO RVIO [ [] ] BUG
+		sourceSHITFUCK = self.input.replace(&#39;/&#39;, &#39;\\&#39;).replace(&#39;[&#39;,&#39;&#39;).replace(&#39;]&#39;,&#39;&#39;)
+		# if unc
+		sourceSHITFUCK = str(sourceSHITFUCK).strip()
+		self.__dict__.update({
+		    &#39;cpus&#39;: 1,
+		    &#39;groups&#39;: &#39;rvio&#39;, # yeah yeah watev
+		    &#39;prototype&#39;: &#39;cmdline&#39;,
+		    &#39;agenda&#39;:   None, # qb.genchunks(1, &#39;1&#39;), # dont split job
+			&#39;package&#39;: {&#39;--input&#39;:    sourceSHITFUCK.split(&#39; &#39;)[0],
+		                &#39;--output&#39;:   self._get_output(unc=False),
+		                &#39;--sound&#39;:    &#39;&quot;%s&quot;&#39; % self._get_audio(&#39;file&#39;, quote=False),
+			            &#39;-o&#39;:         self._get_output(unc=False),
+
+		                &#39;-codec&#39;:     codec,
+			            &#39;-quality&#39;:   quality,
+		                &#39;-outfps&#39;:    outfps,
+			            #&#39;-overlay&#39;:   self._get_overlay(frameburn),# temp hack
+
+			            &#39;-rthreads&#39;:  &#39;16&#39;,##
+			            &#39;-outgamma&#39;:  &#39;0.8&#39;,##
+		                #&#39;-resize&#39;: &#39;1280 0&#39;,
+		                &#39;-outres&#39;:    self._get_outres(),
+		                #&#39;-v&#39;: 1,  # verbose
+		                #&#39;-vv&#39;: 1, # very verbose
+			            &#39;cmdline&#39;: (
+		                    &#39; &quot;%s&quot; &#39;         % config.rvio_exe +      # path to rvio
+		                    r&#39; [ %s ] &#39;       %  sourceSHITFUCK + # [ source range audio ]
+
+		                    &#39; -codec &quot;%s&quot; &#39;  % codec +
+		                    &#39; -quality %s &#39;  % quality +
+		                    &#39; -outfps %s &#39;   % outfps +
+
+		                    &#39; -outgamma 0.8 &#39; +
+		                    &#39; -rthreads 16 &#39; +
+		                    # todo: Out o memory on big file when no resize flag
+		                    resize_string +
+		                    #self._get_outres(True) +
+		                    [&#39;&#39;, (&#39; -overlay %s &#39; % self._get_overlay())][frameburn] +
+		                    &#39; -v -vv &#39; +
+		                    &#39; -o &quot;%s&quot;&#39; %      self._get_output(unc=True)
+		                    ),
+			            &#39;executable&#39;:        config.rvio_exe,
+			            &#39;input&#39;:             firstframe,
+			            &#39;rangeExecution&#39;:    &#39;individual&#39;,
+			            &#39;simpleCmdType&#39;:     &#39;RV (rvio)&#39;,
+		                &#39;regex_errors&#39;:      config.get_regex_errors(&#39;rvio&#39;),
+		                &#39;regex_highlights&#39;:  config.regex_highlights[&#39;rvio&#39;],
+		                &#39;regex_outputPaths&#39;: config.regex_outputPaths[&#39;rvio&#39;]
+		            }})
+		# hacky
+		metadata = kwargs.get(&#39;metadata&#39;, kwargs.get(&#39;.metadata&#39;))
+		if metadata:
+			self.package.update({&#39;metadata&#39;:metadata})
+
+		if resize_string:
+			self.package[&#39;resize&#39;] = resize_string.strip().split(&#39; &#39;)[1]
+
+
+		if frameburn:
+			# no no no no no!
+			self.__dict__[&#39;-overlay&#39;] = self._get_overlay(kwargs)# temp hack
+
+##	def get_source_files(self):
+##		&#39;&#39;&#39;Returns path to image sequence with proper RV formatting; eg ``/imseq.#.png``. This only returns the first image sequence, and does not include audio&#39;&#39;&#39;
+
+
+	def _get_input(self, quotes=True):
+		INPUT = self._args[&#39;INPUT&#39;] or self._paths[&#39;frame&#39;]
+		if &#39;#&#39; not in INPUT:
+			INPUT = Path(INPUT).splitnum(&#39;#1&#39;, True)
+			# emp hack: we NEED backslahs
+			if INPUT[0]==&#39;/&#39;:
+				if INPUT[1]==&#39;/&#39;:
+					1
+
+		INPUT = &#39; &quot;%s&quot; %s &#39; % (util.to_unc(INPUT), self._args[&#39;range&#39;])
+
+		if self.has_audio():
+			audio = self._get_audio(&#39;file&#39;, quote=False)
+			offset = self._get_audio(&#39;offset&#39;, quote=False)
+			INPUT = &#39;%s &quot;%s&quot; %s&#39; % (INPUT, audio, offset)
+
+
+		return &#39;[ %s ] &#39; % INPUT
+
+
+	def _get_output(self, unc=False):
+		OUTPUT = self._args[&#39;OUTPUT&#39;] or str(self._paths[&#39;moviepath&#39;])
+		if os.name==&#39;nt&#39;:
+			OUTPUT = OUTPUT.replace(&#39;/&#39;, &#39;\\&#39;)
+		OUTPUT_UNC = util.to_unc(OUTPUT, config.drivemap)
+		return unc and unicode(OUTPUT_UNC) or unicode(OUTPUT)
+
+
+	def _get_audio(self, what, flag=True, quote=True):
+		&quot;&quot;&quot;
+		:param float AUDIO_OFFSET: Per-source audio offset in seconds
+		:param float volume: Per-source or global audio volume (default=1)
+		:param bool noMovieAudio: Disable source movie&#39;s baked-in audio
+		:param str audiocodec: Output audio codec (varies with file format)
+		:param int audiorate: Output audio sample rate (default from input)
+		:param whatev audiochannels: Output audio channels (default from input)
+		:param mixed audioformat: Output audio bits (8, 16, 32) and type (int, float)
+		:param int audioquality: Output audio quality (for lossy compression codecs) [0, 1] default = 0.5
+		&quot;&quot;&quot;
+		if what==&#39;file&#39;:
+			pth = self._args[&#39;AUDIO&#39;]#util.to_unc(self._args[&#39;AUDIO&#39;])
+			return quote and (&#39;&quot;%s&quot;&#39;%pth) or pth
+
+		elif what==&#39;offset&#39;:
+			# Stupid rv only takes audio offset in seconds, so convert from frame number to time
+			#if any([self._args[k] for k in (&#39;ao&#39;, &#39;AUDIO_OFFSET&#39;, &#39;AUDIO_OFFSET_FRAMES&#39;)]):
+			#	raise ValueError(&#39;Cannot pass both ao/audio_offset and audio_startframe&#39;)
+##			if &#39;AUDIO_STARTFRAME&#39; in self._args:
+##				offset = self._args[&#39;AUDIO_STARTFRAME&#39;] / self_args[&#39;fps&#39;]
+##				return flag and (&#39;-ao %s&#39; % ao) or ao
+##
+##			#elif self._args[&#39;AUDIO_OFFSET_FRAMES&#39;];
+##			#raise NotImplementedError(&#39;AUDIO_OFFSET_FRAMES&#39;)
+##
+##			#if &#39;ao&#39; in self._args and &#39;AUDIO_OFFSET&#39; in self._args:
+##			#	raise ValueError(&#39;Cannot pass both ao and audio_offset&#39;)
+
+			offset = self._args.get(&#39;ao&#39;, self._args[&#39;AUDIO_OFFSET&#39;])
+			if offset:
+				return flag and (&#39;-ao %s&#39; % offset) or offset
+		return &#39;&#39;
+
+	def _get_overlay(self, args=None):
+		# todo: farme_overlay True/false
+		args = args or self._args
+		#if args.get
+		if args.get(&#39;overlay&#39;): # temp hack
+			if args[&#39;overlay&#39;].startswith(&#39;-overlay &#39;):
+				overlay = args[&#39;overlay&#39;][9:]
+			else:
+				overlay = args[&#39;overlay&#39;]
+		else:
+			overlay = &#39;frameburn 1.0 1.0 27.0&#39;
+		return overlay
+
+
+	@property
+<div class="viewcode-block" id="RvioJob.cmd"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob.cmd">[docs]</a>	def cmd(self):
+		return self.package[&#39;cmdline&#39;]
+
+</div>
+<div class="viewcode-block" id="RvioJob.run"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob.run">[docs]</a>	def run(self):
+		&#39;&#39;&#39;Run job locally.&#39;&#39;&#39;
+		from qlib.process import process
+		tmp = Path().tempfile(suffix=&#39;.bat&#39;).write(self.cmd)
+		return os.system(tmp)
+
+</div>
+<div class="viewcode-block" id="RvioJob.play"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob.play">[docs]</a>	def play(self):
+		&#39;&#39;&#39;Extracts buncha rags and plays the fucker/&#39;&#39;&#39;
+		rv = config.rv64
+		input_string = self._get_input()
+		if not &#39;[&#39; in input_string:
+			input_string = &#39; [&#39; + self._get_input() + &#39; ]&#39;
+		fps = self._args[&#39;outfps&#39;]
+
+		cmd = &#39;&quot;%(rv)s&quot; %(input_string)s -fps %(fps)s -play&#39; % locals()
+		tmp = Path().tempfile(suffix=&#39;.bat&#39;).write(cmd)
+
+		print &#39;.&#39;*80
+		print tmp
+		print cmd
+		print &#39;.&#39;*80
+
+		return os.startfile(tmp)
+
+</div>
+<div class="viewcode-block" id="RvioJob.has_audio"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob.has_audio">[docs]</a>	def has_audio(self):
+		return self._args[&#39;AUDIO&#39;] not in (&#39;&#39;, None)
+
+</div>
+	def __setitem__(self, key, value):#x
+		self.__dict__[key] = value
+
+
+<div class="viewcode-block" id="RvioJob.has_key"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.RvioJob.has_key">[docs]</a>	def has_key(self, key):#x
+		return key in self.__dict__
+
+</div>
+	def _get_outres(self, flag=False):
+		if not self._args[&#39;width&#39;]:
+			return &#39;&#39;
+		outres = &#39;%s %s&#39; % (self._args[&#39;width&#39;], self._args[&#39;height&#39;])
+		if flag:
+			return &#39;-outres &#39; + outres
+		return outres
+</div>
+<div class="viewcode-block" id="args_clean"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.args_clean">[docs]</a>def args_clean(args):
+	&#39;&#39;&#39;Remove args Qube doesnt need, and recursively convert all unicode instances in dict to str.&#39;&#39;&#39;
+	#if &#39;hosts&#39; in args and &#39;groups&#39; in args:
+	# hm... hosts/omit or something. how was it
+	def stringify(dct):
+		cleaned = {}
+		for k, v in dct.iteritems():# extract
+			if k in (None, &#39;&#39;) or v in (None, &#39;&#39;):
+				continue
+			if isinstance(v, unicode):
+				cleaned[k] = str(v)
+			elif isinstance(v, (dict)):#, list, tuple
+				cleaned[k] = stringify(v)
+			else:
+				cleaned[k] = v
+		return cleaned
+
+	for k in &#39;_ARGS _cmd_args jobname layer project range start end type&#39;.split(&#39; &#39;):
+		if k in args:
+			del(args[k])
+
+	# convert all unicode instances rto str (stupid qube)
+	args = stringify(args)
+
+	if &#39;metadata&#39; in args[&#39;package&#39;] and &#39;.metadata&#39; in args[&#39;package&#39;]:
+		del(args[&#39;package&#39;][&#39;metadata&#39;])
+
+	return args
+</div>
+<div class="viewcode-block" id="get_jobname"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.get_jobname">[docs]</a>def get_jobname(jobname=&#39;&#39;, name=&#39;&#39;, project=&#39;&#39;, scene=&#39;&#39;, type=&#39;&#39;,
+                user=os.environ.get(&#39;USER&#39;, os.environ[&#39;USERNAME&#39;]), **args):
+	# Todo: clean this up
+	def project_shortname():
+		project_shortnames = {
+			&#39;knerten_03&#39;: &#39;kik&#39;,
+			&#39;cubus&#39;: &#39;cub&#39;,
+		    &#39;test_project&#39;: &#39;test&#39;
+		}
+		if name and project:
+			return project_shortnames.get(project, project)
+		elif scene:
+			for prj, shortn in project_shortnames.items():
+				if prj.lower() in scene.lower():
+					return shortn
+		elif project:
+			return project
+		else:
+			return name
+
+	if jobname:
+		name = jobname
+	else:
+		projectname = project_shortname()
+		if projectname and not name.startswith(projectname+&#39;:&#39;):
+			name = &#39;%s: %s&#39; % (projectname, name)
+
+	#if not name:
+	#	# Normally we should
+
+	if &#39;(&#39;+type not in name and user not in name:
+		name = &#39;%s (%s, %s)&#39; % (name, type, user)
+	elif type==&#39;&#39; and user not in name:
+		name = &#39;%s (%s)&#39; % (name, user)
+
+	return name
+</div>
+<div class="viewcode-block" id="get_project_prefix"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.get_project_prefix">[docs]</a>def get_project_prefix(name, args):
+	if &#39;package&#39; in args:
+		cmd = args[&#39;package&#39;][&#39;cmdline&#39;].lower()
+	else:
+		cmd = args[&#39;cmd&#39;].lower()
+
+	if &#39;knerten&#39; in cmd:
+		name = &#39;kik: &#39; + name
+	elif &#39;jotun&#39; in cmd:
+		name = &#39;jot: &#39; + name
+	elif &#39;pelle2&#39; in cmd:
+		name = &#39;p2: &#39; + name
+	elif &#39;solan&#39; in cmd:
+		name = &#39;sol: &#39; + name
+
+	return name
+</div>
+<div class="viewcode-block" id="get_groups"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.get_groups">[docs]</a>def get_groups(renderType, **kwargs):
+	&#39;&#39;&#39;Returns the default render group(s) for given render type.&#39;&#39;&#39;
+##	if kwargs.get(&#39;groups&#39;):
+##		# Note that if groups is &#39;&#39;, that&#39;s what we&#39;ll return.
+##		# We only return the default when it&#39;s not present in args or None
+##		return kwargs[&#39;groups&#39;]
+	# todo: maya2011/2012 groups
+	types = {
+	    &#39;ass&#39;: &#39;ass&#39;,
+	    &#39;arnold&#39;: &#39;arnold&#39;,
+	    &#39;geocache&#39;: &#39;geocache&#39;,
+	    &#39;comp&#39;: &#39;nuke&#39;,
+	    &#39;maya&#39;:&#39;maya&#39;,
+	    &#39;renderblast&#39;:&#39;maya&#39;,
+	    &#39;rvio&#39;: &#39;rvio&#39;
+	}
+	return types.get(renderType, &#39;&#39;)
+
+
+</div>
+<div class="viewcode-block" id="validate"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.validate">[docs]</a>def validate(args):
+	if args.get(&#39;range&#39;):
+		happy = basestring, &#39;1234567890 ,-&#39;
+		if not isinstance(args[&#39;range&#39;], happy[0]):
+			raise TypeError(&#39;range: Expected %s; got %s&#39; % (happy[0], type(args[&#39;range&#39;])))
+
+		if not all([x in happy[1] for x in args[&#39;range&#39;] ]):
+			raise ValueError(&quot;range: Range string may only contain &#39;%s&#39;; current value is &#39;%s&#39;&quot; % (happy[1], args[&#39;range&#39;]))
+
+</div>
+<div class="viewcode-block" id="test_rvio_frameburn"><a class="viewcode-back" href="../../../generated/packages/qshot.qrender.html#qrender.submit.renderargs.test_rvio_frameburn">[docs]</a>def test_rvio_frameburn():
+	from copy import deepcopy
+	ARGS = dict(
+	    name = &#39;happyRender&#39;,
+		type = &#39;rvio&#39;,
+	    package_movie = dict(
+	        INPUT =  r&quot;/myProject/render.jpg&quot;,
+	        OUTPUT = r&#39;/myProject/movie.mov&#39;,
+	        AUDIO =  r&quot;audio.wav&quot;
+	    ),
+	    paths = {},
+		range = &#39;1031-1040&#39;
+	)
+	renderargs1 = RenderArgs(**ARGS)
+	rargs1 = renderargs1.args
+
+
+	args = deepcopy(ARGS)
+	args[&#39;package_movie&#39;][&#39;frameburn&#39;] = False
+	renderargs2 = RenderArgs(**args)
+	rargs2 = renderargs2.args
+
+	assert rargs1[&#39;-overlay&#39;] == &#39;frameburn 1.0 1.0 27.0&#39;
+	assert &#39;-overlay&#39; not in rargs2
+
+</div>
+if __name__ == &#39;__main__&#39;:
+	test_rvio_frameburn()
+
+
+
+
+
+##if __name__==&#39;__main__&#39;:
+##	&#39;&#39;&#39;For jobs containing a single source file, you may pass source, audio
+##	and range separately&#39;&#39;&#39;
+##	RV = RvioJob(
+##		INPUT = r&#39;S:\pipeline\resources\universalCountingLeader_png\leader.0001.png&#39;,
+##		#AUDIO = r&#39;S:\pipeline\resources\sounds\annoyingSounds.wav&#39;,
+##		AUDIO = r&#39;S:\pipeline\qScripts\qScripts_current\resources\wav\jimmy.wav&#39;,
+##		OUTPUT = r&#39;S:\pipeline\resources\sounds\SKAPTISSER.mov&#39;,
+##		AUDIO_OFFSET = -1,
+##		range = &#39;1-100&#39;,
+##		#fps = 2
+##	)
+##	RV.play()
+##	&#39;&#39;&#39;
+##	audio start = 12
+##	maya start = 60
+##	&#39;&#39;&#39;
+
+##print RV.cmd
+##RV.run()
+##RV.movie.startfile()
+
+### NOT IMPLEMENTED:
+##&#39;&#39;&#39;When rendering a movie containing footage AND audio from multiple
+##sources (or separate bytess from the sound file for each shot), pass like
+##this:&#39;&#39;&#39;
+##RV = RvioJob(
+##    INPUT = [
+##        (r&#39;leader.0001.png&#39;, &#39;1-22&#39;, &#39;rocknroll.wav&#39;, 1.2),
+##        (r&#39;asdasd.0001.png&#39;, &#39;121-312&#39;, &#39;rocknroll.wav&#39;, 6.2)]
+##)
+##
+##&#39;&#39;&#39;for a multi shot movie with the same sound audio uused throught, go
+##fuck yourself like this.&#39;&#39;&#39;
+##V = RvioJob(
+##    INPUT = [
+##        (r&#39;leader.0001.png&#39;, &#39;1-22&#39;),
+##        (r&#39;asdasd.0001.png&#39;, &#39;121-312&#39;)],
+##    audio = &#39;adadada.mov&#39;
+##)
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

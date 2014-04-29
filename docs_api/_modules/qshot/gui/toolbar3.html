@@ -1,0 +1,846 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.gui.toolbar3 &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.gui.toolbar3</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.gui.toolbar3</h1><div class="highlight"><pre>
+import os
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.icons as qicons
+import qshot.qt.qthelpers as qth
+
+import qshot.loggers
+import qshot.config as CONFIG
+import qshot.config2 as config2
+
+button_stylesheet = &#39;&#39;&#39;
+        QPushButton:pressed {
+            background-color: #3c3c3c;
+        }
+        QPushButton::menu-indicator {
+            image: url(:ice.png);
+            subcontrol-origin: padding;
+            subcontrol-position: right bottom;
+            left: 6px;
+        }
+        QPushButton::menu-indicator:pressed, QPushButton::menu-indicator:open {
+            position: relative;
+            top: 12px; left: 12px; /* shift the arrow by 2 px */
+        }
+    &#39;&#39;&#39;
+
+
+
+<div class="viewcode-block" id="ToolBar"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ToolBar">[docs]</a>class ToolBar(QtGui.QToolBar):
+	signal_reload_grid = QtCore.pyqtSignal()
+	signal_open_dir = QtCore.pyqtSignal()
+	signal_create = QtCore.pyqtSignal()
+
+	def __init__(self, parent,
+	             page_type = &#39;&#39;,
+	             project = &#39;&#39;,
+	             DADDY_DECREPATE  =  None,
+	             config_global = None,
+	             config_page = None,
+	             view_controller = None):#, projectname_decrepate=&#39;&#39;):
+		super(ToolBar, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.view_controller = view_controller
+		self.page_type = page_type
+		self.config_global = config_global
+		self.config_page = config_page or {&#39;page_type&#39;:&#39;&#39;}
+		self.project = project
+		self.DADDY = DADDY_DECREPATE
+		#self.projectname = projectname_decrepate
+		try:
+			if width:
+				self.setFixedWidth(width)
+			if height:
+				self.setFixedHeight(height)
+			if color:
+				self.setStyleSheet(&quot;background-color: rgb(%i,%i,%i);&quot;%(color,color,color))
+		except:
+			pass
+
+		self.mainLayout = self
+		self.add_items()
+		self.add_spacer(1,1,True)
+		self.add_view_buttons()
+
+		for widget in self.__dict__.values():
+			if hasattr(widget, &#39;setFocusPolicy&#39;):
+				widget.setFocusPolicy(Qt.NoFocus)
+
+<div class="viewcode-block" id="ToolBar.add_spacer"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ToolBar.add_spacer">[docs]</a>	def add_spacer(self, width, height, expanding):
+		add_spacer(self.mainLayout, width, height, expanding)
+</div>
+<div class="viewcode-block" id="ToolBar.add_items"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ToolBar.add_items">[docs]</a>	def add_items(self):
+		self._add_create_button()
+		self._add_open_dir_button()
+</div>
+	def _add_create_button(self, force=False):
+		if force or self.config_page[&#39;page_type&#39;] in config2.pages[&#39;has_add_entity&#39;]:
+			butt = QtGui.QPushButton(&#39;&#39;)
+			butt.setFlat(True)
+			butt.setIcon(qicons.actions.new.getQIcon())
+			butt.clicked[bool].connect(self.signal_create)
+			self.mainLayout.addWidget(butt)
+
+	def _add_open_dir_button(self, force=False):
+		if force or self.config_page[&#39;page_type&#39;] in config2.pages[&#39;has_open_dir&#39;]:
+			butt = QtGui.QPushButton(&#39;&#39;)
+			butt.setFlat(True)
+			butt.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
+			butt.clicked[bool].connect(self.signal_open_dir)
+			self.mainLayout.addWidget(butt)
+
+##		if self.view_controller:
+##			self.add_spacer(1,1,True)
+##			self.add_view_buttons()
+
+
+<div class="viewcode-block" id="ToolBar.add_playback_menu"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ToolBar.add_playback_menu">[docs]</a>	def add_playback_menu(self):
+		self.playback_menu_button = butt = QtGui.QPushButton(&#39;Playback&#39;)
+		self.playback_menu_button.setMenu(PlaybackOptions(self, self.config_global))
+		self.mainLayout.addWidget(self.playback_menu_button)
+		return self.playback_menu_button
+</div>
+<div class="viewcode-block" id="ToolBar.add_view_buttons"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ToolBar.add_view_buttons">[docs]</a>	def add_view_buttons(self):
+		if not self.view_controller:
+			raise Exception(&#39;Cannot add view buttons unless view instance is passed to constructor&#39;)
+		self.add_spacer(1,1,True)
+
+		# ViewButtons dont need entity_type, config_global, do they?
+		# But shouldnt we set button visibility righ there? if so, tehy need PAGE config
+		#config_page_HACK = {&#39;viewLayout_card&#39;: TR}
+		self.view_buttons = ViewButtonRow(self)
+		self.mainLayout.addWidget(self.view_buttons)
+
+		BUTTONS = self.view_buttons.buttons # oh dear
+		self.view_controller.setupViewButtons(self,
+		    button_grid       = BUTTONS[&#39;setView_grid&#39;],
+		    button_thumbnails = BUTTONS[&#39;setviewLayout_box&#39;],
+		    button_cards      = BUTTONS[&#39;setView_cards&#39;],
+		    button_visibility = BUTTONS[&#39;setColumnVisibility&#39;],
+		    button_grouping   = BUTTONS[&#39;setGrouping&#39;],
+		    thumbSlider       = self.view_buttons.viewSlider_thumbnails)
+
+
+</div></div>
+FLAT = False
+ICON_SIZE = &#39;small&#39;
+<div class="viewcode-block" id="ViewButton"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ViewButton">[docs]</a>class ViewButton(QtGui.QPushButton):
+	def __init__(self, parent, icon, doc, flat=FLAT, size=ICON_SIZE):
+		super(ViewButton, self).__init__(parent)
+		if size==&#39;large&#39;:
+			if flat:
+				self.setMaximumSize(QtCore.QSize(20, 20))
+			else:
+				self.setMaximumSize(QtCore.QSize(25, 25))
+			self.setIconSize(QtCore.QSize(16, 16))
+		else:
+			if &#39;grouping&#39; in icon or &#39;columnVisibility&#39; in icon:
+				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(18, 10))
+			elif flat:
+				self.setMaximumSize(QtCore.QSize(20, 25))
+				self.setIconSize(QtCore.QSize(10, 10))
+			else:
+				self.setMaximumSize(QtCore.QSize(15, 25))
+				self.setIconSize(QtCore.QSize(10, 10))
+		self.setFlat(flat)
+
+		self.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.setCheckable(False)
+		self.setToolTip(doc)
+		self.setStatusTip(doc)
+		self.set_view_icon(self, icon)
+		self.setStyleSheet(button_stylesheet)
+
+		#self.setMouseTracking(True)
+		#self.setStyleSheet(stylesheet_button)
+
+<div class="viewcode-block" id="ViewButton.set_view_icon"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ViewButton.set_view_icon">[docs]</a>	def set_view_icon(self, button, icon_on, icon_disabled=&#39;&#39;, size=ICON_SIZE):
+		icondir = qshot.rootdir + &#39;/qgrid/icons/&#39; + (&#39;10/&#39;,&#39;16/&#39;)[size==&#39;large&#39;]
+		icon = qicons.Icon(icondir+icon_on)
+		if CONFIG.SCHEME==&#39;white&#39;:
+			image = icon.getQImage()
+			image.invertPixels(QtGui.QImage.InvertRgb)
+			pixmap = QtGui.QPixmap(image)
+			icon = QtGui.QIcon()
+			icon.addPixmap(pixmap)
+		else:
+			icon = icon.getQIcon(disabled = (icondir+icon_disabled))
+		button.setIcon(icon)
+
+##	def mouseEvent(self, event):
+##		pos = event.pos()
+##		posX, posY = pos.x(), pos.y()
+##		prinxt event, posX, posY
+
+
+##	def eventFilter(self, source, event):
+##		prinxt &#39;eventFilter&#39;, source, event
+##		if event.type() == QtCore.QEvent.MouseMove:
+##			if event.buttons() == QtCore.Qt.NoButton:
+##				pos = event.pos()
+##				prinxt(&#39;x: %d, y: %d&#39; % (pos.x(), pos.y()))
+##			else:
+##				pass # do other stuff
+##		return super(ViewButton, self).eventFilter(source, event)
+##
+##	def showPopupMessage(self, text, timeout=1000):
+##		from qshot.qt.gpl.message import PopupMessageWidget
+##
+##		if not getattr(self, &#39;popup&#39;, None):
+##			self.popup = PopupMessageWidget(self)
+##		self.popup.showMessage(&#39;FiskeFett&#39;, timeout=timeout)
+##
+##		left_pos = (self.width()/2) - (self.popup.width()/2)
+##		self.popup.updatePosition(QtCore.QPoint(left_pos, -20))
+##		return self.popup
+##
+##	def hide_info_popup(self):
+##		if getattr(self, &#39;popup&#39;):
+##			self.popup.hide()
+
+</div></div>
+utf = str
+<div class="viewcode-block" id="ViewButtonRow"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ViewButtonRow">[docs]</a>class ViewButtonRow(QtGui.QFrame):
+##	signal_setView_grid = QtCore.pyqtSignal()
+##	signal_setviewLayout_box = QtCore.pyqtSignal()
+##	signal_reload_grid = QtCore.pyqtSignal()
+
+	def __init__(self, parent, config=None, GROUPING_FIX_THIS=False):#, page_type, config):
+		super(ViewButtonRow, self).__init__(parent)
+		#self.page_type = page_type
+		self.config = config
+		self.setContentsMargins(0,0,0,0) # left top right bottom
+		#hore = QtGui.QVBoxLayout(self)
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		self.mainLayout.setContentsMargins(0,0,0,0)
+		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
+		#self.setMaximumWidth(380)
+
+		self.add_items()
+
+##	def hideEvent(self, event):
+##		#super(ViewButtonRow, self).hideEvent(event)
+##		prinxt &#39;ViewButtonRow hideEvent&#39;, self.width()
+
+#	def showEvent(self, event):
+#		super(ViewButtonRow, self).showEvent(event)
+
+<div class="viewcode-block" id="ViewButtonRow.add_items"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ViewButtonRow.add_items">[docs]</a>	def add_items(self):
+		self.buttons = add_view_buttons(self, self.mainLayout, self.config, self.GROUPING_FIX_THIS)
+
+		#self.button_setView_grid.setChecked(True)
+
+##		self.buttons[&#39;setView_grid&#39;].setShortcut(&#39;g&#39;)
+##		self.buttons[&#39;setviewLayout_box&#39;].setShortcut(&#39;b&#39;)
+
+		self.buttons[&#39;setView_grid&#39;].clicked[bool].connect(
+		    lambda x: self.viewSlider_thumbnails.hide())
+		self.buttons[&#39;setView_cards&#39;].clicked[bool].connect(
+		    lambda x: self.viewSlider_thumbnails.show())
+		self.buttons[&#39;setviewLayout_box&#39;].clicked[bool].connect(
+		    lambda x: self.viewSlider_thumbnails.show())
+
+		self.buttons[&#39;reload&#39;].clicked[bool].connect(lambda x: \
+		                                self.parent().signal_reload_grid.emit())
+
+##	def request_reload_WTF(self, *x):
+##		self.setCursor(Qt.BusyCursor)
+##		QtCore.QTimer.singleShot(500, lambda: self.setCursor(Qt.ArrowCursor))
+##		self.parent().signal_reload_grid.emit()
+
+
+</div>
+	def _addSlider(self):
+		slider = QtGui.QSlider(self)
+		slider.setFixedWidth(100)
+		#slider.setMaximumSize(QtCore.QSize(100, 15))
+		#slider.setMinimumSize(QtCore.QSize(50, 15))
+		slider.setMinimum(30)
+		slider.setMaximum(720)
+		slider.setPageStep(1)
+		slider.setValue(200)
+		slider.setOrientation(QtCore.Qt.Horizontal)
+		return slider
+
+<div class="viewcode-block" id="ViewButtonRow.set_view_state"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.ViewButtonRow.set_view_state">[docs]</a>	def set_view_state(self, state, blockSignals=True):
+		#self.__debug
+		button = {&#39;gridView&#39;: self.buttons[&#39;setView_grid&#39;],
+		          &#39;boxView&#39;: self.buttons[&#39;setviewLayout_box&#39;],
+		          &#39;cardView&#39;: self.buttons[&#39;setView_cards&#39;]}[state]
+		button.blockSignals(blockSignals)
+		button.setChecked(True)
+		button.blockSignals(False)
+
+
+</div></div>
+<div class="viewcode-block" id="add_view_buttons"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.add_view_buttons">[docs]</a>def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
+	slef.viewLabel = QtGui.QLabel(&#39;View:&#39;)
+	slef.viewLabel.setStyleSheet(&#39;color:rgb(175,175,175)&#39;)
+	layout.addWidget(slef.viewLabel)
+
+	slef.viewSlider_thumbnails = slef._addSlider()
+	layout.addWidget(slef.viewSlider_thumbnails)
+	add_spacer(slef.mainLayout, 1, 10, False)
+
+	buttonLayout = QtGui.QHBoxLayout()
+	buttonLayout.setSpacing(0)
+	layout.addLayout(buttonLayout)
+
+	buttons = {}
+	for objectName, icon, doc, flat, parentLayout, checkable in (
+        (&#39;setView_grid&#39;,       &#39;columns-darkbg.png&#39;,         &#39;Show grid view&#39;,                     False, buttonLayout, True),
+        (&#39;setviewLayout_box&#39;,  &#39;thumbnails-darkbg.png&#39;,      &#39;Show thumbnails view&#39;,               False, buttonLayout, True),
+        (&#39;setView_cards&#39;,      &#39;cards_darkbg.png&#39;,           &#39;Show card view (Thumbnail/Info boxes))&#39;, False, buttonLayout, True),
+        (&#39;setColumnVisibility&#39;,&#39;columnVisibility-darkbg-arrow.png&#39;,&#39;Set columns visibility&#39;,       True, layout, False),
+        (&#39;setGrouping&#39;,        &#39;grouping-darkbg-arrow.png&#39;,        &#39;Set grouping&#39;,                 True, layout, False),
+        (&#39;reload&#39;,             &#39;reload.png&#39;,                 &#39;Reload&#39;,                             True, layout, False),
+        ):
+##		if not config_page.get(&#39;viewLayout_card&#39;) and objectName==&#39;setView_cards&#39;:
+##			setattr(slef, &#39;button_&#39;+objectName, None)
+##			buttons[&#39;setView_cards&#39;] = None
+##			continue
+		butt = ViewButton(slef, icon, doc, flat=flat)
+		butt.setCheckable(checkable)
+		#setattr(slef, &#39;button_&#39;+objectName, butt)
+		buttons[objectName] = butt
+		parentLayout.addWidget(butt)
+
+		if not GROUPING_FIX_THIS and objectName==&#39;setGrouping&#39;:
+			butt.hide()
+
+	buttons[&#39;setviewLayout_box&#39;].setStyleSheet((
+	    &#39;{border-left: 1px solid transparent; &#39;
+	    &#39; border-right: 1px solid transparent; &#39;
+	    &#39; border-radius:0px;}&#39;))
+	buttons[&#39;setView_grid&#39;].setChecked(True)
+
+	buttong = QtGui.QButtonGroup(slef)
+	for i, butt in enumerate(
+	    [&#39;setView_grid&#39;, &#39;setviewLayout_box&#39;, &#39;setView_cards&#39;]):
+		buttong.addButton(buttons[butt])
+		radius = (
+		    &#39;border-top-left-radius: 4px;border-bottom-left-radius: 4px;&#39;,
+		    &#39;&#39;,
+		    &#39;border-top-right-radius: 4px;border-bottom-right-radius: 4px;&#39;)[i]
+
+		if CONFIG.SCHEME == &#39;white&#39;:
+			buttons[butt].setStyleSheet(&quot;&quot;&quot;
+			QPushButton {
+			     border: 1px solid rgb(150,150,150);
+			     %s
+			     min-width: 30px;
+			     min-height: 18px;
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
+			 }
+
+			   QPushButton:checked {
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
+			 }&quot;&quot;&quot; % radius)
+		else:
+			buttons[butt].setStyleSheet(&quot;&quot;&quot;
+			QPushButton {
+			     border: 1px solid rgb(50,50,50);
+			     %s
+			     min-width: 30px;
+			     min-height: 18px;
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
+			 }
+
+			   QPushButton:checked {
+			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
+			 }&quot;&quot;&quot; % radius)
+
+	return buttons
+
+</div>
+<div class="viewcode-block" id="add_spacer"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.add_spacer">[docs]</a>def add_spacer(parent, width, height, expanding):
+	#return qth.makeSpacer(parent, width, height, expanding)
+	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
+	if isinstance(parent, QtGui.QToolBar):
+		spacer = QtGui.QWidget()
+		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
+		parent.addWidget(spacer)
+	else:
+		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
+		parent.addItem(spacer)
+	return spacer
+
+</div>
+<div class="viewcode-block" id="make_iconbutton"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.make_iconbutton">[docs]</a>def make_iconbutton(owner, layout, text, iconPath, signal=None,
+                    flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip=&#39;&#39;,
+                    width=None, height=None, focusPolicy=Qt.NoFocus):
+	#self.__debug(&#39;&#39;)
+	button = QtGui.QPushButton(owner)
+	button.setText(text)
+
+	if iconPath:
+		button.setIcon(QtGui.QIcon(iconPath))
+		button.setIconSize(QtCore.QSize(iconWidth, iconHeight))
+
+	if layout is not None:
+		layout.addWidget(button)
+
+	if signal is not None:
+##			def iconbutton_emit(name, signal):
+##				self.__signal(&quot;button &#39;%s&#39; emit %s&quot; % (name, signal))
+##				signal.emit()
+##			button.clicked[bool].connect(lambda n=text,  sig=signal: iconbutton_emit(n, sig))
+		button.clicked[bool].connect(signal)
+
+	button.setFlat(flat)
+	button.setEnabled(enabled)
+
+	if width:
+		button.setMinimumWidth(width)
+		button.setMaximumWidth(width)
+	if height:
+		button.setMinimumHeight(height)
+		button.setMaximumHeight(height)
+
+	if tooltip:
+		button.setToolTip(tooltip)
+		button.setStatusTip(tooltip)
+
+	return button
+
+
+
+</div>
+<div class="viewcode-block" id="PlaybackOptions"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.PlaybackOptions">[docs]</a>class PlaybackOptions(QtGui.QMenu):
+
+	def __init__(self, parent, config_global):
+		super(PlaybackOptions, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.config_global = config_global
+
+		self.actions = {}
+		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_proxy_fullres.setExclusive(True)
+		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_rvpush.setExclusive(True)
+
+		def add_action(label, rv_options_key, action_group, callback, enabled=True, checked=False):
+			action = qth.makeAction(self, label, callback, checkable=True, checked=checked)
+			self.actions[rv_options_key] = action
+			if action_group:
+				action_group.addAction(action)
+			self.addAction(action)
+			action.setEnabled(enabled)
+			return action
+
+
+##		add_action(&#39;Play Fullscreen&#39;, &#39;fullscreen&#39;, None,
+##		           lambda x: self.set_rv_option(&#39;fullscreen&#39;, x),
+##		           enabled=True)
+		# audio
+		add_action(&#39;Load Audio&#39;, &#39;audio&#39;, None,
+		           lambda x: self.set_rv_option(&#39;audio&#39;, x))
+		qth.makeAction(self, &#39;Set Audio Offset...&#39;, self.set_audio_offset)
+		self.addSeparator()
+
+		# proxy
+		add_action(&#39;Use Proxy (jpg/png)&#39;,   &#39;proxy&#39;, actionGroup_proxy_fullres,
+		           lambda x: self.set_rv_option(&#39;format&#39;, &#39;proxy&#39;),
+		           checked=self.config_global[&#39;playback&#39;][&#39;format&#39;]!=&#39;fullres&#39;)
+
+		# fullres
+		add_action(&#39;Use Fullres (exr/dpx)&#39;, &#39;fullres&#39;, actionGroup_proxy_fullres,
+		           lambda x: self.set_rv_option(&#39;format&#39;, &#39;fullres&#39;),
+		           checked=self.config_global[&#39;playback&#39;][&#39;format&#39;]==&#39;fullres&#39;)
+		self.addSeparator()
+
+		# rvpush_new
+		add_action(&#39;Play in New Player&#39;, &#39;rvpush_new&#39;, actionGroup_rvpush,
+		           lambda x: self.set_rv_option(&#39;rvpush&#39;, &#39;&#39;))
+
+		# rvpush_replace
+		add_action(&#39;Replace in Current Player&#39;, &#39;rvpush_replace&#39;, actionGroup_rvpush,
+		           lambda x: self.set_rv_option(&#39;rvpush&#39;, &#39;set&#39;))
+
+		# rvpush_merge
+		add_action(&#39;Merge with Currently Playing&#39;, &#39;rvpush_merge&#39;, actionGroup_rvpush,
+		           lambda x: self.set_rv_option(&#39;rvpush&#39;, &#39;merge&#39;))
+		self.addSeparator()
+
+		# quicktime_in_rv
+		quicktime = add_action(&#39;Play Quicktimes in Rv&#39;, &#39;quicktime_in_rv&#39;, None,
+		                       lambda x: self.set_rv_option(&#39;quicktime_in_rv&#39;, x))
+		quicktime.setChecked(self.config_global[&#39;playback&#39;][&#39;quicktime_in_rv&#39;])
+
+		# session_beta
+		quicktime = add_action(&#39;Fancy Playback Beta&#39;, &#39;session_beta&#39;, None,
+		                       lambda x: self.set_rv_option(&#39;session_beta&#39;, x))
+		quicktime.setChecked(self.config_global[&#39;playback&#39;][&#39;session_beta&#39;])
+
+
+		if self.parent().config_page[&#39;projectname&#39;]==&#39;rulletrappen&#39;:
+			self._RULLETRAPPEN_play_movie()
+
+		if CONFIG.debug[&#39;show_menu_labels&#39;]:
+			qth.makeAction(self, &#39;m-2232&#39;)
+
+<div class="viewcode-block" id="PlaybackOptions.set_audio_offset"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.PlaybackOptions.set_audio_offset">[docs]</a>	def set_audio_offset(self, *x):
+		import qshot.gui.misc as misc
+		misc.audioPrompt(self)
+</div>
+	def _RULLETRAPPEN_play_movie(self):
+		self.addSeparator()
+		def play_rv_movie():
+			os.startfile(&#39;N:/rulletrappen/editorial/rv/rulletrappen_anim.rv&#39;)
+		def play_quicktime_movie():
+			from qshot import Path
+			files = sorted(Path(&#39;N:/rulletrappen/editorial&#39;).files(&#39;rulletrappen_*_2013*.mov&#39;))
+			os.startfile(files[-1])
+		qth.makeAction(self, &#39;Play Whole Movie (Rv)&#39;, play_rv_movie, qicons.apps.rv)
+		qth.makeAction(self, &#39;Play Whole Movie (Quciktime)&#39;, play_quicktime_movie, qicons.apps.quicktime)
+
+##		self.addSeparator()
+##
+##		qth.makeAction(self, &#39;Play Latest Approved&#39;)
+##		qth.makeAction(self, &#39;Play Newest&#39;)
+##		qth.makeAction(self, &#39;Play Newest - Including Unfinished&#39;)
+##		qth.makeAction(self, &#39;Play Last Alphabetically&#39;)
+##		qth.makeAction(self, &#39;Play All&#39;)
+##		qth.makeAction(self, &#39;Play All Stacked&#39;)
+
+
+<div class="viewcode-block" id="PlaybackOptions.set_rv_option"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.PlaybackOptions.set_rv_option">[docs]</a>	def set_rv_option(self, what, value, blockSignals=False):
+		self.config_global[&#39;playback&#39;][what] = value
+		if not blockSignals:
+			self.update()
+
+##	def update(self):
+##		import qshot.gui.toolbar_scratch as scratch
+##		reloax(scratch)
+##		scratch.update(self)</div>
+<div class="viewcode-block" id="PlaybackOptions.update"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.PlaybackOptions.update">[docs]</a>	def update(self):
+		options = self.config_global[&#39;playback&#39;]
+		#self.actions[&#39;fullscreen&#39;].setChecked(options[&#39;fullscreen&#39;]==&#39;fullscreen&#39;)
+		#self.actions[&#39;fullscreen&#39;].setEnabled(options[&#39;rvpush&#39;] in (None,&#39;&#39;))
+
+		self.actions[&#39;audio&#39;].setChecked(options[&#39;audio&#39;])
+		self.actions[&#39;audio&#39;].setDisabled(options[&#39;rvpush&#39;]==&#39;merge&#39;)
+##		if options[&#39;audio&#39;]:
+##			self.actions[&#39;rvpush_new&#39;].setChecked(True)
+##			self.actions[&#39;rvpush_replace&#39;].setDisabled(True)
+##			self.actions[&#39;rvpush_merge&#39;].setDisabled(True)
+##			self.set_rv_option(&#39;rvpush&#39;, &#39;&#39;, blockSignals=True)
+##		else:
+##			self.actions[&#39;rvpush_replace&#39;].setEnabled(True)
+##			self.actions[&#39;rvpush_merge&#39;].setEnabled(True)
+##			self.actions[&#39;rvpush_new&#39;].setChecked(options[&#39;rvpush&#39;]==&#39;&#39;)
+##			self.actions[&#39;rvpush_replace&#39;].setChecked(options[&#39;rvpush&#39;]==&#39;set&#39;)
+##			self.actions[&#39;rvpush_merge&#39;].setChecked(options[&#39;rvpush&#39;]==&#39;merge&#39;)
+
+		self.actions[&#39;proxy&#39;].setChecked(options[&#39;format&#39;]!=&#39;fullres&#39;)
+		self.actions[&#39;fullres&#39;].setChecked(options[&#39;format&#39;]==&#39;fullres&#39;)
+</div>
+<div class="viewcode-block" id="PlaybackOptions.showEvent"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.toolbar3.PlaybackOptions.showEvent">[docs]</a>	def showEvent(self, event):
+		self.update()</div></div>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

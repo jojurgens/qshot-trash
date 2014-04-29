@@ -1,0 +1,868 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.projectpaths &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../index.html"/>
+        <link rel="next" title="qshot.sql" href="qshot.sql.html"/>
+        <link rel="prev" title="qshot.programs.maya" href="qshot.programs.maya.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../index.html">Docs</a> &raquo;</li>
+      
+    <li>qshot.projectpaths</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../../_sources/generated/packages/qshot.projectpaths.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="module-qshot.projectpaths.__init__">
+<span id="qshot-projectpaths"></span><h1>qshot.projectpaths<a class="headerlink" href="#module-qshot.projectpaths.__init__" title="Permalink to this headline">¶</a></h1>
+<p><strong>Modules:</strong></p>
+<div class="toctree-wrapper compound">
+<ul class="simple">
+</ul>
+</div>
+<hr class="docutils" />
+<div class="section" id="module-qshot.projectpaths.assetpath">
+<span id="assetpath"></span><h2>assetpath<a class="headerlink" href="#module-qshot.projectpaths.assetpath" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetDesign">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetDesign</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetDesign"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetDesign" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetDesign.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetDesign'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetDesign.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetDesign.default_dirs">
+<tt class="descname">default_dirs</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetDesign.default_dirs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetDesign.default_dirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetDesign.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetDesign.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetDesign.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetFile">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetFile</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetFile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.Path" title="qshot.lib.qpath.qpath.Path"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.qpath.qpath.Path</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetFile.create">
+<tt class="descname">create</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetFile.create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetFile.create" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetLook">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetLook</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetLook"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetLook.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetLook'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetLook.default_dirs">
+<tt class="descname">default_dirs</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetLook.default_dirs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook.default_dirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetLook.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetLook.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetLook.master">
+<tt class="descname">master</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetLook.master"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook.master" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetLook.published">
+<tt class="descname">published</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetLook.published"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetLook.published" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetModel">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetModel</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetModel"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetModel" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetModel.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetModel'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetModel.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetPath">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetPath</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath._AssetPathbase</span></tt></p>
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.cloth">
+<tt class="descname">cloth</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.cloth"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.cloth" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.default_dirs">
+<tt class="descname">default_dirs</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.default_dirs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.default_dirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.design">
+<tt class="descname">design</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.design"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.design" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.fur">
+<tt class="descname">fur</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.fur"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.fur" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.get_step">
+<tt class="descname">get_step</tt><big>(</big><em>step</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.get_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.get_step" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.hair">
+<tt class="descname">hair</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.hair"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.hair" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.look">
+<tt class="descname">look</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.look"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.look" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.model">
+<tt class="descname">model</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.model"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.model" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetPath.parent">
+<tt class="descname">parent</tt><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.parent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.parent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.proxy">
+<tt class="descname">proxy</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.proxy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.proxy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.published">
+<tt class="descname">published</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.published"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.published" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.replace">
+<tt class="descname">replace</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.replace"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.replace" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.rig">
+<tt class="descname">rig</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.rig"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.rig" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.sculpt">
+<tt class="descname">sculpt</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.sculpt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.sculpt" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.shading">
+<tt class="descname">shading</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.shading"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.shading" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.shapes">
+<tt class="descname">shapes</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.shapes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.shapes" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.sim">
+<tt class="descname">sim</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.sim"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.sim" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.skin">
+<tt class="descname">skin</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.skin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.skin" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetPath.texture">
+<tt class="descname">texture</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetPath.texture"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetPath.texture" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetProxy">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetProxy</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetProxy"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetProxy" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetProxy.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetProxy'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetProxy.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetRig">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetRig</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetRig"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetRig" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetRig.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetRig'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetRig.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetSculpt">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetSculpt</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetSculpt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetSculpt" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetSculpt.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetSculpt'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetSculpt.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetSculpt.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetSculpt.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetSculpt.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetShading">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetShading</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetShading"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetShading" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetLook" title="qshot.projectpaths.assetpath.AssetLook"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetLook</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetShading.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetShading'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetShading.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetShapes">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetShapes</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetShapes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetShapes" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetShapes.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetShapes'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetShapes.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetStepDir</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath._AssetPathbase</span></tt></p>
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.ancestor">
+<tt class="descname">ancestor</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.ancestor"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.ancestor" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.create">
+<tt class="descname">create</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.create" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.default_dirs">
+<tt class="descname">default_dirs</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.default_dirs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.default_dirs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.descendants">
+<tt class="descname">descendants</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.descendants"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.descendants" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.dev">
+<tt class="descname">dev</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.dev"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.dev" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.master">
+<tt class="descname">master</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.master"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.master" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetStepDir.published">
+<tt class="descname">published</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetStepDir.published"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetStepDir.published" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.AssetTexture">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">AssetTexture</tt><big>(</big><em>projectname=''</em>, <em>project_type=''</em>, <em>project_client=''</em>, <em>projectdir=''</em>, <em>code=''</em>, <em>asset_type=''</em>, <em>root=''</em>, <em>step=''</em>, <em>stepdir=''</em>, <em>master=''</em>, <em>ASSET_ROOT=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetTexture"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetTexture" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.assetpath.AssetStepDir" title="qshot.projectpaths.assetpath.AssetStepDir"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.assetpath.AssetStepDir</span></tt></a></p>
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.AssetTexture.TYPE">
+<tt class="descname">TYPE</tt><em class="property"> = 'AssetTexture'</em><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetTexture.TYPE" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.AssetTexture.default_files">
+<tt class="descname">default_files</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#AssetTexture.default_files"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.AssetTexture.default_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.Folder">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">Folder</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#Folder"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.Folder" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.Path" title="qshot.lib.qpath.qpath.Path"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.qpath.qpath.Path</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.Folder.create">
+<tt class="descname">create</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#Folder.create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.Folder.create" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.assetpath.Folder.parent">
+<tt class="descname">parent</tt><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#Folder.parent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.Folder.parent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.assetpath.MayaScene">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">MayaScene</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#MayaScene"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.MayaScene" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.programs.maya.html#qshot.programs.maya.scene.MayaScene" title="qshot.programs.maya.scene.MayaScene"><tt class="xref py py-class docutils literal"><span class="pre">qshot.programs.maya.scene.MayaScene</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.projectpaths.assetpath.MayaScene.create">
+<tt class="descname">create</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#MayaScene.create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.MayaScene.create" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath.assetdir">
+<tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">assetdir</tt><big>(</big><em>'project'</em>, <em>'asset'</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#assetdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.assetdir" title="Permalink to this definition">¶</a></dt>
+<dd><p>projectname, project_type, project_client, projectdir, code, asset_type, root = &#8216;&#8217;,
+step, stepdir, master</p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath.get_projectdir">
+<tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">get_projectdir</tt><big>(</big><em>project=None</em>, <em>project_type=''</em>, <em>client=''</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.projectpaths.assetpath.get_projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.assetpath.projectdir">
+<tt class="descclassname">qshot.projectpaths.assetpath.</tt><tt class="descname">projectdir</tt><big>(</big><em>project=None</em>, <em>project_type=''</em>, <em>client=''</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/assetpath.html#projectdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.assetpath.projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.projectpaths.projectpaths">
+<span id="projectpaths"></span><h2>projectpaths<a class="headerlink" href="#module-qshot.projectpaths.projectpaths" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.projectpaths.projectpaths.CompFile">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.projectpaths.</tt><tt class="descname">CompFile</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#CompFile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.CompFile" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.qpath.html#qshot.lib.qpath.qpath.Path" title="qshot.lib.qpath.qpath.Path"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.qpath.qpath.Path</span></tt></a></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.projectpaths.</tt><tt class="descname">GetImageSequence</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em>, <em>cut_in=None</em>, <em>cut_out=None</em>, <em>local=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.projectpaths.projectpaths.ProjectPaths" title="qshot.projectpaths.projectpaths.ProjectPaths"><tt class="xref py py-class docutils literal"><span class="pre">qshot.projectpaths.projectpaths.ProjectPaths</span></tt></a></p>
+<p>Fairly hacky way of guessing image sequences based on file structure only.</p>
+<p>todods;
+getters for image sequence
+take self.seqname or passed seqname etc</p>
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_image_sequence">
+<tt class="descname">get_image_sequence</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em>, <em>cut_in=None</em>, <em>cut_out=None</em>, <em>latest_only=False</em>, <em>**discard</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_image_sequence"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_image_sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_latest_sucker">
+<tt class="descname">get_latest_sucker</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em>, <em>cut_in=None</em>, <em>cut_out=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_latest_sucker"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_latest_sucker" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_path_template">
+<tt class="descname">get_path_template</tt><big>(</big><em>seqname</em>, <em>shotname</em>, <em>step</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_path_template"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_path_template" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_placeholder">
+<tt class="descname">get_placeholder</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em>, <em>**discard</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_placeholder"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_placeholder" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_projectdir">
+<tt class="descname">get_projectdir</tt><big>(</big><em>local=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_projectdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_step_specific">
+<tt class="descname">get_step_specific</tt><big>(</big><em>seqname</em>, <em>shotname</em>, <em>step</em>, <em>version</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_step_specific"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_step_specific" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_thumbnail">
+<tt class="descname">get_thumbnail</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em>, <em>cut_in=None</em>, <em>cut_out=None</em>, <em>edit_in=None</em>, <em>edit_out=None</em>, <em>check_exists=True</em>, <em>size=64</em>, <em>get_source_file=False</em>, <em>return_orig_and_thumb=False</em>, <em>local=None</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_thumbnail"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_thumbnail" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.get_versions">
+<tt class="descname">get_versions</tt><big>(</big><em>imseq_tpl</em>, <em>latest_only</em>, <em>metadata=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.get_versions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.get_versions" title="Permalink to this definition">¶</a></dt>
+<dd><p>Fairly brute force way of finding rendered image sequences, where the
+only thing we know for certain is the main render output folder</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.is_version">
+<tt class="descname">is_version</tt><big>(</big><em>pth</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.is_version"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.is_version" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.GetImageSequence.set">
+<tt class="descname">set</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>step=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#GetImageSequence.set"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.GetImageSequence.set" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.projectpaths.</tt><tt class="descname">ProjectPaths</tt><big>(</big><em>projectname=''</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>assetname=''</em>, <em>step=''</em>, <em>version=''</em>, <em>asset_type=''</em>, <em>asset_category=''</em>, <em>size=None</em>, <em>unc=False</em>, <em>projectdir=''</em>, <em>project_type=''</em>, <em>template=None</em>, <em>classes=None</em>, <em>cut_in=0</em>, <em>shotdir=''</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.sdict" title="qshot.lib.dicts.sdict"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.sdict</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.GET">
+<tt class="descname">GET</tt><big>(</big><em>what</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>assetname=''</em>, <em>step=''</em>, <em>version=''</em>, <em>size=''</em>, <em>local=None</em>, <em>quiet=False</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.GET" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.comp_template">
+<tt class="descname">comp_template</tt><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.comp_template"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.comp_template" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get">
+<tt class="descname">get</tt><big>(</big><em>what</em>, <em>seqname=''</em>, <em>shotname=''</em>, <em>assetname=''</em>, <em>step=''</em>, <em>version=''</em>, <em>size=''</em>, <em>local=None</em>, <em>quiet=False</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_all">
+<tt class="descname">get_all</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>assetname=''</em>, <em>step=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_all" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_comp_template">
+<tt class="descname">get_comp_template</tt><big>(</big><em>seqname=''</em>, <em>what=''</em>, <em>**discard</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_comp_template"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_comp_template" title="Permalink to this definition">¶</a></dt>
+<dd><ul class="simple">
+<li>Returns the project template if <tt class="docutils literal"><span class="pre">what</span></tt> is <tt class="docutils literal"><span class="pre">'comp_template_project'</span></tt>.</li>
+<li>Returns the sequence template if <tt class="docutils literal"><span class="pre">what</span></tt> is <tt class="docutils literal"><span class="pre">'comp_template_seq'</span></tt>.</li>
+<li>If <tt class="docutils literal"><span class="pre">what</span></tt> isnt&#8217;t passed, returns the sequence template if it exists;
+otherwise the project template.</li>
+</ul>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_compfile">
+<tt class="descname">get_compfile</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>version='VERSION'</em>, <em>check_disk=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_compfile"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_compfile" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_dailies">
+<tt class="descname">get_dailies</tt><big>(</big><em>today=False</em>, <em>day=None</em>, <em>projectname=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_dailies"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_dailies" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_layer">
+<tt class="descname">get_layer</tt><big>(</big><em>seqname=''</em>, <em>shotname=''</em>, <em>layer='master'</em>, <em>renderpass='beauty'</em>, <em>version=None</em>, <em>framenum=None</em>, <em>custom1=''</em>, <em>format=''</em>, <em>**discard</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_layer"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_layer" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.get_projectdir">
+<tt class="descname">get_projectdir</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.get_projectdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.get_projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.image_sequence">
+<tt class="descname">image_sequence</tt><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.image_sequence"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.image_sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.movie_shot">
+<tt class="descname">movie_shot</tt><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.movie_shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.movie_shot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths.ProjectPaths.replace">
+<tt class="descname">replace</tt><big>(</big><em>values</em>, <em>return_dict=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#ProjectPaths.replace"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.ProjectPaths.replace" title="Permalink to this definition">¶</a></dt>
+<dd><p>This needs refactoring, more methods: set_seqname, set_shotname, set_projectname</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.projectpaths.find_versions">
+<tt class="descclassname">qshot.projectpaths.projectpaths.</tt><tt class="descname">find_versions</tt><big>(</big><em>shot</em>, <em>step</em>, <em>projectpaths=None</em>, <em>db_versions=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#find_versions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.find_versions" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.projectpaths.is_version">
+<tt class="descclassname">qshot.projectpaths.projectpaths.</tt><tt class="descname">is_version</tt><big>(</big><em>pth</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths.html#is_version"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths.is_version" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+<div class="section" id="module-qshot.projectpaths.projectpaths_template">
+<span id="projectpaths-template"></span><h2>projectpaths_template<a class="headerlink" href="#module-qshot.projectpaths.projectpaths_template" title="Permalink to this headline">¶</a></h2>
+<dl class="class">
+<dt id="qshot.projectpaths.projectpaths_template.Entry">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.projectpaths_template.</tt><tt class="descname">Entry</tt><big>(</big><em>value</em>, <em>type=''</em>, <em>doc=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#Entry"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Entry" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">unicode</span></tt></p>
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths_template.Entry.set_requires">
+<tt class="descname">set_requires</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#Entry.set_requires"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Entry.set_requires" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.projectpaths.projectpaths_template.Template">
+<em class="property">class </em><tt class="descclassname">qshot.projectpaths.projectpaths_template.</tt><tt class="descname">Template</tt><big>(</big><em>template=None</em>, <em>**overrides</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#Template"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths_template.Template.fix_slash">
+<tt class="descname">fix_slash</tt><big>(</big><em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#Template.fix_slash"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.fix_slash" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.projectpaths.projectpaths_template.Template.get_type">
+<tt class="descname">get_type</tt><big>(</big><em>type</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#Template.get_type"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.get_type" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.projectpaths.projectpaths_template.Template.types">
+<tt class="descname">types</tt><em class="property"> = ('project', 'sequence', 'shot', 'take', 'render', 'editorial', 'asset', 'publish')</em><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.Template.types" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.projectpaths_template.get_projectdir">
+<tt class="descclassname">qshot.projectpaths.projectpaths_template.</tt><tt class="descname">get_projectdir</tt><big>(</big><em>projectname</em>, <em>default</em>, <em>unc=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#get_projectdir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.get_projectdir" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.projectpaths.projectpaths_template.get_root">
+<tt class="descclassname">qshot.projectpaths.projectpaths_template.</tt><tt class="descname">get_root</tt><big>(</big><em>unc=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/projectpaths/projectpaths_template.html#get_root"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.projectpaths.projectpaths_template.get_root" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</div>
+</div>
+
+
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="qshot.sql.html" class="btn btn-neutral float-right" title="qshot.sql">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="qshot.programs.maya.html" class="btn btn-neutral" title="qshot.programs.maya"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

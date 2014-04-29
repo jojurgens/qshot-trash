@@ -1,0 +1,87 @@
+#wrapper {
+	margin: 0 20px 0 170px
+}
+.github-repo {
+	width: 600px
+}
+a {
+	color: #369
+}
+body {
+	font-size: 16px;
+	line-height: 24px;
+	font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+	margin: 0;
+	padding: 0
+}
+h1 {
+	font-size: 30px;
+	line-height: 80px;
+	margin-top: 14px;
+	margin-bottom: 48px
+}
+h2 {
+	font-size: 32px;
+	line-height: 48px;
+	margin-top: 36px;
+	margin-bottom: 24px
+}
+h3 {
+	font-size: 20px;
+	line-height: 48px;
+	margin-top: 24px;
+	margin-bottom: 0;
+	padding-left:12px
+}
+h1, h2, h3, #toc a {
+	font-family: 'Voces', sans-serif
+}
+p {
+	padding-left:32px
+}
+table {	
+	margin-left:32px}
+
+p, ul {
+	margin-top: 0;
+	margin-bottom: 24px
+}
+small, aside {
+	font-size: 10px
+}
+code {
+	word-wrap: break-word
+}
+.repo-stats iframe {
+	float: right;
+	margin-left: 5px
+}
+#toc {
+	top: 0;
+	left: 0;
+	height: 100%;
+	position: fixed;
+	background: #333;
+	box-shadow: inset -5px 0 5px 0 rgba(44, 44, 44, 0.3);
+	width: 250px;
+	padding-top: 20px;
+	color: #fff;
+	overflow: auto
+}
+#toc ul {
+	margin-left: 0;
+	padding: 0;
+}
+#toc li {
+	margin-left: 0;
+	padding: 2px 15px;
+	list-style: none
+}
+#toc a {
+	margin-left: 0;
+	margin-top: 0;
+	margin-right: 0;
+	color: #fff;
+	text-decoration: none;
+	display: block;
+}

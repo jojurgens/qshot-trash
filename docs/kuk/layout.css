@@ -1,0 +1,62 @@
+/*
+@font-face {
+  font-family: 'Voces';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Voces'), local('Voces-Regular'), url(http://themes.googleusercontent.com/static/fonts/voces/v2/ePr7eRI28zZaOtQ8CcT7rA.woff) format('woff');
+}
+*/
+
+body {
+	font-family: helvetica, arial, sans-serif;
+	width: 960px;
+	margin: 0 auto;
+	padding: 20px 0;
+	font-size: 11pt;
+}
+
+body p {
+	font-size: 12pt;
+	line-height: 14.4pt;
+}
+
+#header p {
+	font-size: 20pt;
+	line-height: 24pt;
+	font-weight: bold;
+}
+
+pre {
+	padding: 5px;
+	border: dotted 1px #aaa;
+	background: #e8e8e8;
+	font-family: monospace;
+	white-space: pre-wrap;
+	white-space: -moz-pre-wrap !important;
+	word-wrap: break-word;
+}
+
+#toc {
+	float: left;
+	font-size: 10pt;
+	padding: 220px 10px 10px 20px;
+	background: #efffb1;
+	border: solid 1px black;
+	margin: 12220 0 10px 15px;
+}
+
+#topHeader {
+
+    line-height: 0;
+    position: absolute;
+    top: 50%; 
+    left: 0;
+    margin: 0;
+    padding: 0;
+}
+
+#footer {
+	border-top: solid 5px #ddd;
+	margin: 10px 0 0 0;
+	padding: 10px 0 20px 0;
+}

@@ -1,0 +1,1009 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.programs.maya.commands &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../../index.html"/>
+        <link rel="up" title="Module code" href="../../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.programs.maya.commands</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.programs.maya.commands</h1><div class="highlight"><pre>
+<span class="kn">import</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">sys</span>
+<span class="kn">import</span> <span class="nn">pprint</span>
+
+<span class="k">if</span> <span class="s">&#39;maya&#39;</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">:</span>
+	<span class="kn">import</span> <span class="nn">pymel.all</span> <span class="kn">as</span> <span class="nn">p</span>
+	<span class="kn">import</span> <span class="nn">maya.cmds</span> <span class="kn">as</span> <span class="nn">m</span>
+<span class="k">else</span><span class="p">:</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya._fake_pymel.pymel.all</span> <span class="kn">as</span> <span class="nn">p</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya._fake_pymel.maya.cmds</span> <span class="kn">as</span> <span class="nn">m</span>
+
+<span class="kn">from</span> <span class="nn">qshot.lib.dicts</span> <span class="kn">import</span> <span class="n">odict</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="s">&#39;qPlayer_clipTransparency&#39;</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="p">:</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="p">[</span><span class="s">&#39;qPlayer_clipTransparency&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.999</span>
+
+
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd"># renumber shots</span>
+<span class="sd">import qshot.programs.maya.commands as qmc</span>
+<span class="sd">qmc.getShots()</span>
+
+<span class="sd">shots = p.sequenceManager(listShots=True)</span>
+<span class="sd">for i, s in enumerate(shots):</span>
+<span class="sd">	print i+1, s.shotName.get(), s.currentCamera.get()</span>
+<span class="sd">	s = s.rename(&#39;q029_5_s%03d_0&#39;%(i+1))</span>
+<span class="sd">	s.shotName.unlock()</span>
+<span class="sd">	s.shotName.set(&#39;q029.5_s%03d.0&#39;%(i+1))</span>
+<span class="sd">	s.shotName.lock()</span>
+<span class="sd">	s.currentCamera.get().rename(&#39;s%03d&#39;%(i+1))</span>
+
+
+<span class="sd">	1368</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">import imp</span>
+<span class="sd">from pprint import pformat</span>
+<span class="sd">from qshot.lib.qpath import Path</span>
+<span class="sd">from qshot.lib.dicts import sdict</span>
+<span class="sd">import qshot.programs.maya.commands as qcm</span>
+<span class="sd">shots = getShots()</span>
+<span class="sd">#prinxt getShotNames()</span>
+
+<span class="sd">fileName = str(Path(p.sceneName()).stem)</span>
+<span class="sd">seqname = fileName.split(&#39;_&#39;)[0]</span>
+<span class="sd">cache = Path(&#39;n:/pelle2/edit/publish/maya/%s.py&#39; % seqname)</span>
+
+<span class="sd">cached_shots = imp.load_source(&#39;shots&#39;, cache).SHOTS</span>
+<span class="sd">cached_shots = sdict(dict([(s[&#39;shotName&#39;],s) for s in cached_shots]))</span>
+<span class="sd">cached_shots.keys()</span>
+<span class="sd">shots = getShots()</span>
+<span class="sd">shots = sdict(dict([(s[&#39;shotName&#39;],s) for s in shots]))</span>
+<span class="sd">s.keys()</span>
+<span class="sd">prints = []</span>
+<span class="sd">for name, s in shots.items():</span>
+<span class="sd">	c = cached_shots.get(name)</span>
+<span class="sd">	prnt = name</span>
+<span class="sd">	if not c:</span>
+<span class="sd">		continue</span>
+<span class="sd">	for k in (&#39;startFrame&#39;, &#39;endFrame&#39;, &#39;sequenceStartFrame&#39;, &#39;sequenceEndFrame&#39;):</span>
+<span class="sd">		prnt += &#39; - %s: %i/%i&#39; % (k, c[k], s[k])</span>
+<span class="sd">		if c[k]!=s[k]:</span>
+<span class="sd">			print &#39;MISMATCH&#39;, name, k, &#39;%i/%i&#39; % (c[k], s[k])</span>
+<span class="sd">	prints.append(prnt)</span>
+<span class="sd">print &#39;\n&#39;.join(prints)</span>
+
+<span class="sd">#SHOTS = {}</span>
+<span class="sd">for s in shots:</span>
+<span class="sd">	#for k, v in s.items():</span>
+<span class="sd">	#if isinstance(s, p.PyNode):</span>
+<span class="sd">	s[&#39;clip&#39;] = str(s[&#39;clip&#39;])</span>
+<span class="sd">	s[&#39;currentCamera&#39;] = str(s[&#39;currentCamera&#39;])</span>
+<span class="sd">	s[&#39;message&#39;] = str(s[&#39;message&#39;])</span>
+<span class="sd">	s[&#39;shot&#39;] = str(s[&#39;shot&#39;])</span>
+
+<span class="sd">	s[&#39;scene&#39;] = fileName</span>
+
+<span class="sd">	SHOTS[s[&#39;shotName&#39;]] = s</span>
+
+
+<span class="sd">shots = sorted(SHOTS.values(), key=lambda s: s[&#39;shotName&#39;])</span>
+<span class="sd">print &#39;\n&#39;.join([ (s[&#39;shotName&#39;]+&#39; &#39;+s.get(&#39;scene&#39;,&#39;&#39;) + &#39;(%i, %i)&#39; % (s[&#39;startFrame&#39;],s[&#39;endFrame&#39;])) for s in shots])</span>
+<span class="sd">cache = Path(&#39;n:/pelle2/edit/publish/maya/%s.py&#39; % seqname)</span>
+<span class="sd">cache.write(pformat(shots))</span>
+<span class="sd">&#39;&#39;&#39;</span>
+
+<span class="kn">import</span> <span class="nn">UserList</span>
+<div class="viewcode-block" id="NodeList"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList">[docs]</a><span class="k">class</span> <span class="nc">NodeList</span><span class="p">(</span><span class="n">UserList</span><span class="o">.</span><span class="n">UserList</span><span class="p">):</span>
+	<span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initlist</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+		<span class="n">initlist</span> <span class="o">=</span> <span class="n">initlist</span> <span class="ow">or</span> <span class="p">[]</span>
+		<span class="nb">super</span><span class="p">(</span><span class="n">NodeList</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">initlist</span><span class="p">)</span>
+
+	<span class="nd">@classmethod</span>
+<div class="viewcode-block" id="NodeList.ls"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.ls">[docs]</a>	<span class="k">def</span> <span class="nf">ls</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">pymel</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+		<span class="n">nodes</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+		<span class="n">nodes</span> <span class="o">=</span> <span class="n">pymel</span> <span class="ow">and</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">]</span> <span class="ow">or</span> <span class="n">nodes</span>
+		<span class="k">return</span> <span class="n">cls</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+
+</div>
+	<span class="nd">@classmethod</span>
+<div class="viewcode-block" id="NodeList.sl"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.sl">[docs]</a>	<span class="k">def</span> <span class="nf">sl</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">pymel</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">cls</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">pymel</span><span class="o">=</span><span class="n">pymel</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</div>
+	<span class="nd">@classmethod</span>
+<div class="viewcode-block" id="NodeList.transforms"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.transforms">[docs]</a>	<span class="k">def</span> <span class="nf">transforms</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">pymel</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">cls</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">pymel</span><span class="o">=</span><span class="n">pymel</span><span class="p">,</span> <span class="n">transforms</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</div>
+	<span class="nd">@classmethod</span>
+<div class="viewcode-block" id="NodeList.joints"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.joints">[docs]</a>	<span class="k">def</span> <span class="nf">joints</span><span class="p">(</span><span class="n">cls</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">cls</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">pymel</span><span class="o">=</span><span class="n">pymel</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s">&#39;joint&#39;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</div>
+	<span class="nd">@property</span>
+<div class="viewcode-block" id="NodeList.selected"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.selected">[docs]</a>	<span class="k">def</span> <span class="nf">selected</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="sd">&#39;&#39;&#39;Return nodes in current list that are currently selected, in selection order&#39;&#39;&#39;</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">([</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">])</span>
+</div>
+	<span class="nd">@property</span>
+<div class="viewcode-block" id="NodeList.animated"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.animated">[docs]</a>	<span class="k">def</span> <span class="nf">animated</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="sd">&#39;&#39;&#39;Return nodes in current list that are animated.&#39;&#39;&#39;</span>
+		<span class="kn">import</span> <span class="nn">qshot.programs.maya.commands</span> <span class="kn">as</span> <span class="nn">anim</span>
+		<span class="n">animated</span> <span class="o">=</span> <span class="n">anim</span><span class="o">.</span><span class="n">getAnimated</span><span class="p">()</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">([</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">animated</span><span class="p">])</span>
+</div>
+<div class="viewcode-block" id="NodeList.filter_referenced"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.filter_referenced">[docs]</a>	<span class="k">def</span> <span class="nf">filter_referenced</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="o">=</span><span class="s">&#39;&#39;</span><span class="p">):</span>
+		<span class="k">pass</span>
+</div>
+<div class="viewcode-block" id="NodeList.filter_local"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.filter_local">[docs]</a>	<span class="k">def</span> <span class="nf">filter_local</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="k">pass</span>
+</div>
+<div class="viewcode-block" id="NodeList.by_namespace"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.by_namespace">[docs]</a>	<span class="k">def</span> <span class="nf">by_namespace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flat</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+		<span class="k">pass</span>
+</div>
+<div class="viewcode-block" id="NodeList.by_type"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.by_type">[docs]</a>	<span class="k">def</span> <span class="nf">by_type</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="k">pass</span>
+</div>
+<div class="viewcode-block" id="NodeList.print_"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.NodeList.print_">[docs]</a>	<span class="k">def</span> <span class="nf">print_</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s">&#39;print_&#39;</span><span class="p">)</span>
+<span class="c">##		import pprint</span>
+<span class="c">##		for i, x in enumerate(self):</span>
+<span class="c">##			print &#39;# %i&#39;i</span>
+<span class="c">##			print pprint.pformat(x)</span>
+
+</div></div>
+<div class="viewcode-block" id="getShots"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getShots">[docs]</a><span class="k">def</span> <span class="nf">getShots</span><span class="p">():</span>
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shots</span><span class="p">:</span>
+		<span class="k">return</span> <span class="p">[]</span>
+	<span class="k">return</span> <span class="p">[</span><span class="n">getShotData</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]</span></div>
+<span class="n">getAllShotData</span> <span class="o">=</span> <span class="n">getShots</span>
+
+
+<div class="viewcode-block" id="getShotNodes"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getShotNodes">[docs]</a><span class="k">def</span> <span class="nf">getShotNodes</span><span class="p">():</span>
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shots</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">NodeList</span><span class="p">()</span>
+	<span class="k">return</span> <span class="n">NodeList</span><span class="p">(</span><span class="n">shots</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="getSelectedShots"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getSelectedShots">[docs]</a><span class="k">def</span> <span class="nf">getSelectedShots</span><span class="p">():</span>
+	<span class="k">return</span> <span class="nb">map</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">getSelectedShots</span><span class="p">())</span>
+</div>
+<div class="viewcode-block" id="getShotData"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getShotData">[docs]</a><span class="k">def</span> <span class="nf">getShotData</span><span class="p">(</span><span class="n">shot</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Returns dict of all attr vakues on given shotNode&#39;&#39;&#39;</span>
+	<span class="n">shot</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">shot</span><span class="p">)</span>
+	<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s">&#39;shotNode&#39;</span><span class="p">:</span><span class="n">shot</span><span class="p">}</span>
+	<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">listAttr</span><span class="p">(</span><span class="n">shot</span><span class="p">):</span>
+		<span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s">u&#39;caching&#39;</span><span class="p">,</span>
+				     <span class="s">u&#39;isHistoricallyInteresting&#39;</span><span class="p">,</span>
+				     <span class="s">u&#39;nodeState&#39;</span><span class="p">]:</span>
+			<span class="n">data</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">getAttr</span><span class="p">(</span><span class="n">shot</span><span class="o">+</span><span class="s">&#39;.&#39;</span><span class="o">+</span><span class="n">k</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">data</span>
+
+</div>
+<span class="k">def</span> <span class="nf">getShotIndex</span><span class="p">(</span><span class="n">shot</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Returns list index for given shot, based on the list that is returned by getShots&#39;&#39;&#39;</span>
+	<span class="n">index</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">allShots</span><span class="p">)</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s">&#39;shot&#39;</span><span class="p">]</span><span class="o">==</span><span class="n">thisShot</span><span class="p">]</span>
+	<span class="k">return</span> <span class="n">index</span> <span class="ow">and</span> <span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="bp">None</span>
+
+
+<div class="viewcode-block" id="getShotsAtSeqTime"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getShotsAtSeqTime">[docs]</a><span class="k">def</span> <span class="nf">getShotsAtSeqTime</span><span class="p">(</span><span class="n">startFrame</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">track</span><span class="o">=-</span><span class="mi">1</span><span class="p">):</span> <span class="c"># getShotsAtSeqTime()</span>
+	<span class="sd">&#39;&#39;&#39;List the shots passed that start *exactly* on given frame.</span>
+
+<span class="sd">	:param int startFrame:</span>
+<span class="sd">	    The frame to look at. Default is sequenceManager&#39;s currentTime</span>
+<span class="sd">	:param list shots:</span>
+<span class="sd">	    Subset of shots to look at, Default is all shots.</span>
+<span class="sd">	:param int  track:</span>
+<span class="sd">	    Track to return shots from. Default is all tracks (-1). Count starts</span>
+<span class="sd">		from 1, top to bottom.</span>
+<span class="sd">	1. on track ``track``  (note: ``track`` &lt; 0 implies accepting all tracks)</span>
+<span class="sd">	2. beginning at time $time</span>
+<span class="sd">	3. not named ``exclude``</span>
+
+<span class="sd">	Exposes proc in ``C:\Program Files\Autodesk\Maya2012\scripts\others\sequenceEditorPanel.mel``.</span>
+<span class="sd">	Returns list of pymel Shot nodes.</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="c"># decrepate:</span>
+
+	<span class="k">def</span> <span class="nf">getShots</span><span class="p">():</span>
+		<span class="n">shots</span> <span class="o">=</span> <span class="n">odict</span><span class="p">()</span>
+		<span class="n">listShots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">listShots</span><span class="p">:</span>
+			<span class="n">shots</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="p">)]</span> <span class="o">=</span> <span class="n">getShotData</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">shots</span>
+
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">shots</span> <span class="ow">or</span> <span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+	<span class="n">startFrame</span> <span class="o">=</span> <span class="n">startFrame</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">result</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">getShotsAtSeqTime</span><span class="p">(</span><span class="n">shots</span><span class="p">,</span> <span class="n">startFrame</span><span class="p">,</span> <span class="n">track</span><span class="p">,</span> <span class="s">&#39;&#39;</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">NodeList</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">,</span> <span class="n">result</span><span class="p">))</span>
+
+</div>
+<div class="viewcode-block" id="getCurrentShots"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getCurrentShots">[docs]</a><span class="k">def</span> <span class="nf">getCurrentShots</span><span class="p">(</span><span class="n">sequenceTime</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">name_range</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">shots</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+                    <span class="n">include_handles</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span> <span class="c"># sequenceTime=True; frame=None</span>
+	<span class="sd">&#39;&#39;&#39;List shots at given time. Returns ``NodeList`` of PyMel ``Shot`` nodes.</span>
+
+<span class="sd">	This returns list of *all* shots on given frame; use getCurrentShot to only</span>
+<span class="sd">	return a single shot node.</span>
+
+<span class="sd">	:param bool sequenceTime:</span>
+<span class="sd">	   If True, returns shot at current frame in sequenceTime. If False (default)</span>
+<span class="sd">	   returns shot in standard Maya timeline.</span>
+<span class="sd">	:param int frame:</span>
+<span class="sd">	    The frame to look at. Default is currentTime - or CameraSequencer&#39;s</span>
+<span class="sd">		currentTime if ``sequenceTime`` is True.</span>
+<span class="sd">	:param bool name_range:</span>
+<span class="sd">	    Return list of dicts containing shot, startFrame and endFrame.</span>
+<span class="sd">		Default is returning ``NodeList``. Decrepate?</span>
+<span class="sd">	:param list shots:</span>
+<span class="sd">	    Subset of shots to look at, Default is all shots.</span>
+<span class="sd">	:param int  track:</span>
+<span class="sd">	    Not implemented. Track to return shots from. Default is all tracks (-1).</span>
+<span class="sd">		Count starts from 1, top to bottom.</span>
+<span class="sd">	:param bool include_handles:</span>
+<span class="sd">	    Include handles when figuring out if a certain frame (in the Maya timeline)</span>
+<span class="sd">		includes a certain shot.</span>
+
+<span class="sd">	Returns list of pymel Shot nodes (unless ``name_range`` is True).</span>
+<span class="sd">	&#39;&#39;&#39;</span>
+	<span class="k">if</span> <span class="n">shots</span><span class="p">:</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">Shot</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">]):</span>
+			<span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s">&#39;shots must be list of PyMel Shot objects&#39;</span><span class="p">)</span>
+
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span> <span class="ow">and</span> <span class="n">sequenceTime</span><span class="p">:</span>
+		<span class="n">frame</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="k">elif</span> <span class="ow">not</span> <span class="n">frame</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sequenceTime</span><span class="p">:</span>
+		<span class="n">frame</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+	<span class="n">handles</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">getHandles</span><span class="p">())[</span><span class="n">include_handles</span><span class="p">]</span>
+
+	<span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+	<span class="k">if</span> <span class="n">sequenceTime</span><span class="p">:</span>
+		<span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span> <span class="c"># shots = p.ls(sl=1)</span>
+			<span class="c">#prinxt shot, (shot.startFrame.get(), frame, shot.endFrame.get() &gt;= frame), (shot.startFrame.get() &lt;= frame, shot.endFrame.get() &gt;= frame)</span>
+			<span class="k">if</span> <span class="n">shot</span><span class="o">.</span><span class="n">sequenceStartFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="n">frame</span> \
+			   <span class="ow">and</span> <span class="n">shot</span><span class="o">.</span><span class="n">sequenceEndFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">frame</span><span class="p">:</span>
+				<span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shot</span><span class="p">)</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+			<span class="c">#prinxt frame, shot.startFrame.get(), shot.endFrame.get(), shot.startFrame.get() &lt;= frame, shot.endFrame.get() &gt;= frame</span>
+			<span class="k">if</span> <span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">startFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span><span class="o">-</span><span class="n">handles</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">frame</span>\
+			   <span class="ow">and</span> <span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">endFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span><span class="o">+</span><span class="n">handles</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">frame</span><span class="p">:</span>
+				<span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shot</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">name_range</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sequenceTime</span><span class="p">:</span>
+		<span class="k">return</span> <span class="p">[(</span><span class="n">s</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">startFrame</span><span class="o">.</span><span class="n">get</span><span class="p">(),</span> <span class="n">s</span><span class="o">.</span><span class="n">endFrame</span><span class="o">.</span><span class="n">get</span><span class="p">())</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+	<span class="k">elif</span> <span class="n">name_range</span> <span class="ow">and</span> <span class="n">sequenceTime</span><span class="p">:</span>
+		<span class="k">return</span> <span class="p">[(</span><span class="n">s</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">sequenceStartFrame</span><span class="o">.</span><span class="n">get</span><span class="p">(),</span> <span class="n">s</span><span class="o">.</span><span class="n">sequenceEndFrame</span><span class="o">.</span><span class="n">get</span><span class="p">())</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">result</span><span class="p">]</span>
+
+<span class="c">#	if pn:</span>
+<span class="c">#		result = [s[&#39;shot&#39;] for s in result]</span>
+	<span class="k">return</span> <span class="n">NodeList</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+<span class="c">##def getCurrentShots2(**kwargs):</span>
+<span class="c">##	kwargs[&#39;sequencer</span>
+
+<span class="c">##def getCurrentShot(**kwargs):</span>
+<span class="c">##	shot = getCurrentShots(**kwargs)</span>
+<span class="c">##	if shot:</span>
+<span class="c">##		return shot[0]</span>
+
+
+</div>
+<div class="viewcode-block" id="fixNames"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.fixNames">[docs]</a><span class="k">def</span> <span class="nf">fixNames</span><span class="p">():</span>
+	<span class="k">print</span> <span class="s">&#39;DECREPATED: qshot.programs.maya.commands.fixNames()&#39;</span>
+	<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+		<span class="n">namespace</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;:&#39;</span><span class="p">)</span>
+		<span class="n">camera</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">namespace</span><span class="o">+</span><span class="s">&#39;:camera&#39;</span><span class="p">)</span>
+		<span class="c">#prinxt name[7:]</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="n">n</span><span class="o">.</span><span class="n">shotName</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">namespace</span><span class="p">[</span><span class="mi">7</span><span class="p">:])</span>
+			<span class="n">n</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">namespace</span><span class="p">[</span><span class="mi">7</span><span class="p">:])</span>
+			<span class="n">camera</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s">&#39;c&#39;</span><span class="o">+</span><span class="n">namespace</span><span class="p">[</span><span class="mi">8</span><span class="p">:])</span>
+			<span class="c"># custom attr realShotName</span>
+		<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+			<span class="k">print</span> <span class="s">&#39;error&#39;</span><span class="p">,</span><span class="n">n</span><span class="p">,</span> <span class="n">err</span>
+</div>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">newNamespace = namespace[7:]</span>
+<span class="sd">	p.namespace(set=&#39;:&#39;)</span>
+<span class="sd">	if not p.namespace(ex=newNamespace):</span>
+<span class="sd">		p.namespace(add=newNamespace)</span>
+<span class="sd">	p.namespace(set=newNamespace)</span>
+<span class="sd">	for n in p.namepace(</span>
+
+<span class="sd">	n.rename(n.replace(&#39;:&#39;+splat[-1], &#39;:shot&#39;))</span>
+
+<span class="sd">for n in p.ls(sl=1):</span>
+<span class="sd">	print n</span>
+<span class="sd">	namespace, name = n.split(&#39;:&#39;)</span>
+<span class="sd">	newNamespace = namespace[7:]</span>
+<span class="sd">	p.namespace(set=&#39;:&#39;)</span>
+<span class="sd">	if not p.namespace(ex=newNamespace):</span>
+<span class="sd">		p.namespace(add=newNamespace)</span>
+<span class="sd">	p.namespace(set=newNamespace)</span>
+<span class="sd">	for n in p.namepace(</span>
+
+<span class="sd">	n.rename(n.replace(&#39;:&#39;+splat[-1], &#39;:shot&#39;))</span>
+
+<span class="sd">	p.namespaceInfo(&#39;q022_0_s001_0&#39;, ls=1)</span>
+
+
+
+<span class="sd"># ------------------------------------------------------------------------------</span>
+
+<span class="sd">shots = p.sequenceManager(listShots=1)</span>
+
+<span class="sd">for shot in shots:</span>
+<span class="sd">	name = shot.split(&#39;:&#39;)[0].split(&#39;_&#39;)</span>
+<span class="sd">	shotName = &#39;%s_%s&#39; % (name[2],name[3])</span>
+<span class="sd">	#shot.shotName.set(&#39;%s.%s_%s.%s&#39; % (name[0],name[1],name[2],name[3]))</span>
+<span class="sd">	shot.shotName.set(shotName)</span>
+
+<span class="sd">	ns = shot.split(&#39;:&#39;)[0]</span>
+<span class="sd">	cams = p.ls(ns+&#39;:*&#39;, type=&#39;camera&#39;)</span>
+<span class="sd">	shots = p.ls(ns+&#39;:*&#39;, type=&#39;shot&#39;)</span>
+<span class="sd">	print cams[0], &#39;&gt;&#39;, shotName+&#39;_cam&#39;</span>
+<span class="sd">	cams[0].getParent().rename(shotName+&#39;_cam&#39;)</span>
+<span class="sd">	cams[0].rename(shotName+&#39;_camShape&#39;)</span>
+<span class="sd">	shots[0].rename(shotName+&#39;_shot&#39;)</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<div class="viewcode-block" id="hasShots"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.hasShots">[docs]</a><span class="k">def</span> <span class="nf">hasShots</span><span class="p">():</span> <span class="c"># decrepate</span>
+	<span class="k">print</span> <span class="s">&#39;DECREPATED: qshot.programs.maya.commands.hasShots()&#39;</span>
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;shot&#39;</span><span class="p">)</span>
+	<span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span>
+</div>
+<div class="viewcode-block" id="setShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setShot">[docs]</a><span class="k">def</span> <span class="nf">setShot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">timeLineRange</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+	<span class="kn">import</span> <span class="nn">playlist</span> <span class="c"># avoid circular import</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="o">.</span><span class="n">initVar</span><span class="p">(</span><span class="s">&#39;string&#39;</span><span class="p">,</span> <span class="s">&#39;gPreferredCameraPanel&#39;</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="o">.</span><span class="n">initVar</span><span class="p">(</span><span class="s">&#39;string&#39;</span><span class="p">,</span> <span class="s">&#39;qPlaylist_currentShot&#39;</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;qPlaylist_currentShot&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">shotName</span>
+
+	<span class="n">preferredCameraPanel</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;gPreferredCameraPanel&#39;</span><span class="p">]</span>
+	<span class="k">if</span> <span class="n">preferredCameraPanel</span><span class="p">:</span>
+		<span class="n">currentPanelWithFocus</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">getPanel</span><span class="p">(</span><span class="n">wf</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">setFocus</span><span class="p">(</span><span class="n">preferredCameraPanel</span><span class="p">)</span>
+
+	<span class="n">playlist</span><span class="o">.</span><span class="n">_updateRightAway</span><span class="p">(</span><span class="n">shotName</span><span class="p">)</span>
+
+	<span class="n">shotNode</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">shotName</span><span class="p">)</span>
+	<span class="n">seqStart</span> <span class="o">=</span> <span class="n">shotNode</span><span class="o">.</span><span class="n">sequenceStartFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+
+	<span class="n">tempIsolateSelectNoneHack</span><span class="p">(</span><span class="bp">True</span><span class="p">)</span>
+
+	<span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">currentTime</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">seqStart</span><span class="p">))</span>
+	<span class="n">setTimelineRange</span><span class="p">(</span><span class="n">shotName</span><span class="p">)</span>
+
+	<span class="n">tempIsolateSelectNoneHack</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+
+	<span class="k">if</span> <span class="n">preferredCameraPanel</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">setFocus</span><span class="p">(</span><span class="n">currentPanelWithFocus</span><span class="p">)</span>
+
+	<span class="n">setShotAudio</span><span class="p">(</span><span class="n">shotNode</span><span class="p">)</span>
+
+
+</div>
+<div class="viewcode-block" id="setShotAudio"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setShotAudio">[docs]</a><span class="k">def</span> <span class="nf">setShotAudio</span><span class="p">(</span><span class="n">shotNode</span><span class="p">):</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">([(</span><span class="s">&#39;audioPath&#39;</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">getAllShotData</span><span class="p">()]):</span>
+		<span class="k">return</span>
+
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s">&#39;setSoundDisplay&#39;</span><span class="p">):</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="s">&#39;updateSoundMenu&#39;</span><span class="p">)</span>
+
+	<span class="n">audioNode</span> <span class="o">=</span> <span class="n">shotNode</span><span class="o">.</span><span class="n">audioPath</span><span class="o">.</span><span class="n">listConnections</span><span class="p">()</span>
+	<span class="k">if</span> <span class="n">audioNode</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">setSoundDisplay</span><span class="p">(</span><span class="n">audioNode</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="k">return</span> <span class="bp">None</span>
+	<span class="k">return</span> <span class="n">audioNode</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+</div>
+<div class="viewcode-block" id="setPreferredCameraPanel"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setPreferredCameraPanel">[docs]</a><span class="k">def</span> <span class="nf">setPreferredCameraPanel</span><span class="p">(</span><span class="n">panel</span><span class="o">=</span><span class="s">&#39;&#39;</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Tells the Sequencer which panel to use for playback. Click the desired panel first.&#39;&#39;&#39;</span>
+	<span class="n">panel</span> <span class="o">=</span> <span class="n">panel</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">getPanel</span><span class="p">(</span><span class="n">wf</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="o">.</span><span class="n">initVar</span><span class="p">(</span> <span class="s">&#39;string&#39;</span><span class="p">,</span> <span class="s">&#39;gPreferredCameraPanel&#39;</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;gPreferredCameraPanel&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">panel</span>
+	<span class="k">print</span> <span class="s">&quot;setPreferredCameraPanel(&#39;</span><span class="si">%s</span><span class="s">&#39;)&quot;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="n">panel</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="getHandles"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getHandles">[docs]</a><span class="k">def</span> <span class="nf">getHandles</span><span class="p">():</span>
+	<span class="sd">&#39;&#39;&#39;Returns user preference for handles in Timeline. If handles is 1, for</span>
+<span class="sd">	example, the Maya timeline will have been set to one frame before til one</span>
+<span class="sd">	frame after the selected shot.&#39;&#39;&#39;</span>
+	<span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s">&#39;qPlayer_timelineHandleSize&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="setTimelineRange"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setTimelineRange">[docs]</a><span class="k">def</span> <span class="nf">setTimelineRange</span><span class="p">(</span><span class="n">shotName</span><span class="p">):</span>
+	<span class="n">start</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">startTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">end</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">endTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s">&#39;qPlayer_timelineHandles&#39;</span><span class="p">):</span>
+		<span class="n">length</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s">&#39;qPlayer_timelineHandleSize&#39;</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+		<span class="n">start</span> <span class="o">-=</span> <span class="n">length</span>
+		<span class="n">end</span> <span class="o">+=</span> <span class="n">length</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">playbackOptions</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">ast</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">aet</span><span class="o">=</span><span class="n">end</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+
+</div>
+<span class="k">def</span> <span class="nf">__setTimelineRange_audioHack</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">shotNode</span><span class="p">,</span> <span class="n">audioHack</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+	<span class="n">setShotAudio</span><span class="p">(</span><span class="n">shotNode</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">setShotAudio</span><span class="p">(</span><span class="n">shotNode</span><span class="p">):</span>
+		<span class="n">start</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">startTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span>
+		<span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">playbackOptions</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">ast</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">aet</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">loop</span><span class="o">=</span><span class="s">&#39;once&#39;</span><span class="p">)</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">play</span><span class="p">(</span><span class="n">forward</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">start</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">startTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">end</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shot</span><span class="p">(</span><span class="n">shotName</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">endTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s">&#39;qPlayer_timelineHandles&#39;</span><span class="p">):</span>
+		<span class="n">length</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s">&#39;qPlayer_timelineHandleSize&#39;</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+		<span class="n">start</span> <span class="o">-=</span> <span class="n">length</span>
+		<span class="n">end</span> <span class="o">+=</span> <span class="n">length</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">playbackOptions</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">ast</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">aet</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">loop</span><span class="o">=</span><span class="s">&#39;continuous&#39;</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="setTimelineHandles"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setTimelineHandles">[docs]</a><span class="k">def</span> <span class="nf">setTimelineHandles</span><span class="p">(</span><span class="n">handleLength</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+	<span class="k">print</span> <span class="s">&#39;setTimelineHandles(handleLength=</span><span class="si">%s</span><span class="s">, state=</span><span class="si">%s</span><span class="s">)&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">handleLength</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">handleLength</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="p">[</span><span class="s">&#39;qPlayer_timelineHandleSize&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">handleLength</span>
+		<span class="k">print</span> <span class="s">&quot;p.optionVar[&#39;qPlayer_timelineHandleSize&#39;] =&quot;</span><span class="p">,</span> <span class="n">handleLength</span>
+	<span class="k">if</span> <span class="n">state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">optionVar</span><span class="p">[</span><span class="s">&#39;qPlayer_timelineHandles&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span>
+		<span class="k">print</span> <span class="s">&quot;p.optionVar[&#39;qPlayer_timelineHandles&#39;] =&quot;</span><span class="p">,</span> <span class="n">state</span>
+
+<span class="c">##def goToFrame(whichShot, startEnd):</span>
+<span class="c">##	#idx =</span>
+<span class="c">##	if whichShot==&#39;current&#39;:</span>
+<span class="c">##		start, end</span>
+<span class="c">##	if whichShot==&#39;previous&#39; and startEnd==1:</span>
+<span class="c">##		pass</span>
+<span class="c">##	elif whichShot==&#39;current&#39; and startEnd==0:</span>
+<span class="c">##		pass</span>
+<span class="c">##	elif whichShot==&#39;current&#39; and startEnd==1:</span>
+<span class="c">##		pass</span>
+<span class="c">##	elif whichShot==&#39;next&#39; and startEnd==1:</span>
+<span class="c">##		pass</span>
+<span class="c">##</span>
+<span class="c">##		string $goTo_1 = `button -l &quot;&gt;|&quot;   -ann &quot;Go to last frame of previous shot&quot; -c &quot;python \&quot;goToFrame(&#39;prev_shot_last_frame&#39;)\&quot;&quot;`;</span>
+<span class="c">##		string $goTo_2 = `button -l &quot;|&lt;&lt;&quot;  -ann &quot;Go to first frame of current shot&quot; -c &quot;python \&quot;goToFrame(&#39;curr_shot_first_frame&#39;)\&quot;&quot;`;</span>
+<span class="c">##		string $goTo_3 = `button -l &quot;&gt;&gt;|&quot;  -ann &quot;Go to last frame of current shot&quot;  -c &quot;python \&quot;goToFrame(&#39;curr_shot_last_frame&#39;)\&quot;&quot;`;</span>
+<span class="c">##		string $goTo_4 = `button -l &quot;|&lt;&quot;   -ann &quot;Go to first frame of next shot&quot;    -c &quot;python \&quot;goToFrame(&#39;next_shot_first_frame&#39;)\&quot;&quot;`;</span>
+<span class="c">##</span>
+</div>
+<div class="viewcode-block" id="setGlobalRange"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setGlobalRange">[docs]</a><span class="k">def</span> <span class="nf">setGlobalRange</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span> <span class="c"># start, end = 100, 200</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">clipEditor</span><span class="p">(</span><span class="s">&#39;sequenceEditorPanel1SequenceEditor&#39;</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>  <span class="n">fr</span><span class="o">=</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">))</span>
+	<span class="n">currentCurrentTime</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="c"># set currentTime to first frame if cirrent currentTime is outside range</span>
+	<span class="k">if</span> 	<span class="n">currentCurrentTime</span> <span class="o">&lt;</span> <span class="n">start</span> <span class="ow">or</span> <span class="n">currentCurrentTime</span> <span class="o">&gt;</span> <span class="n">end</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">currentTime</span><span class="o">=</span><span class="n">start</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="setLocalRange"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setLocalRange">[docs]</a><span class="k">def</span> <span class="nf">setLocalRange</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span> <span class="c"># start, end = 100, 200</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">playbackOptions</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">ast</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">aet</span><span class="o">=</span><span class="n">end</span><span class="p">)</span>
+	<span class="n">currentCurrentTime</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="c"># set currentTime to first frame if cirrent currentTime is outside range</span>
+	<span class="k">if</span> 	<span class="n">currentCurrentTime</span> <span class="o">&lt;</span> <span class="n">start</span> <span class="ow">or</span> <span class="n">currentCurrentTime</span> <span class="o">&gt;</span> <span class="n">end</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="findShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.findShot">[docs]</a><span class="k">def</span> <span class="nf">findShot</span><span class="p">(</span><span class="o">**</span><span class="n">filters</span><span class="p">):</span>
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">getShots</span><span class="p">()</span>
+	<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span> <span class="c"># s = shots[0]; filters={&#39;startFrame&#39;: 5601.0}</span>
+		<span class="k">if</span> <span class="nb">all</span><span class="p">([(</span><span class="n">s</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">==</span> <span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">attr</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">filters</span><span class="o">.</span><span class="n">items</span><span class="p">()]):</span>
+			<span class="k">return</span> <span class="n">s</span>
+<span class="c">#findShot(startFrame=p.currentTime(q=1))</span>
+
+</div>
+<div class="viewcode-block" id="getShotIndex"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getShotIndex">[docs]</a><span class="k">def</span> <span class="nf">getShotIndex</span><span class="p">(</span><span class="n">shot</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span> <span class="c"># newStyle</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shot</span><span class="p">:</span>
+		<span class="n">shot</span> <span class="o">=</span> <span class="n">findShot</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shot</span><span class="p">:</span>
+		<span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s">&#39;Cannot find shot&#39;</span><span class="p">)</span>
+
+	<span class="c">#prinxt shot</span>
+	<span class="c">#prinxt shot[&#39;shot&#39;], type(shot)</span>
+	<span class="c">#prinxt [(i, s[&#39;shot&#39;]) for i,s in enumerate(getShots())]</span>
+	<span class="n">index</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">getShotNodes</span><span class="p">())</span> <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">shot</span><span class="p">]</span>
+	<span class="c">#prinxt index</span>
+	<span class="c">#prinxt [(i, s[&#39;shot&#39;]) for i,s in enumerate(getShots())]</span>
+	<span class="k">return</span> <span class="n">index</span> <span class="ow">and</span> <span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="bp">None</span>
+<span class="c">#getShotIndex(shotName=&#39;q016.0_s005.0&#39;)</span>
+</div>
+<div class="viewcode-block" id="getPreviousShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getPreviousShot">[docs]</a><span class="k">def</span> <span class="nf">getPreviousShot</span><span class="p">(</span><span class="n">currentShot</span><span class="p">):</span>
+	<span class="n">currentShot</span> <span class="o">=</span> <span class="n">currentShot</span> <span class="ow">or</span> <span class="n">getCurrentShot</span><span class="p">()</span>
+	<span class="n">index</span> <span class="o">=</span> <span class="n">getShotIndex</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">index</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+		<span class="k">return</span> <span class="n">getShotNodes</span><span class="p">()[</span><span class="n">index</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</div>
+<div class="viewcode-block" id="getNextShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getNextShot">[docs]</a><span class="k">def</span> <span class="nf">getNextShot</span><span class="p">(</span><span class="n">currentShot</span><span class="p">):</span>
+	<span class="n">currentShot</span> <span class="o">=</span> <span class="n">currentShot</span> <span class="ow">or</span> <span class="n">getCurrentShot</span><span class="p">()</span>
+	<span class="n">index</span> <span class="o">=</span> <span class="n">getShotIndex</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">getShotNodes</span><span class="p">()</span>
+	<span class="k">if</span> <span class="n">index</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">shots</span><span class="p">):</span>
+		<span class="k">return</span> <span class="n">shots</span><span class="p">[</span><span class="n">index</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+</div>
+<div class="viewcode-block" id="goToShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.goToShot">[docs]</a><span class="k">def</span> <span class="nf">goToShot</span><span class="p">(</span><span class="n">whichShot</span><span class="p">,</span> <span class="n">startEnd</span><span class="p">,</span> <span class="n">blockScriptJobs</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Go to first or last frame of current shot, last frame o previous shot, or first frame of next.</span>
+<span class="sd">	Used by those buttons at the bottom of qPlayList.&#39;&#39;&#39;</span>
+	<span class="c"># TODO: Merge with setShot?</span>
+
+	<span class="k">def</span> <span class="nf">go</span><span class="p">(</span><span class="n">whichShot</span><span class="p">,</span> <span class="n">startEnd</span><span class="p">):</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="o">.</span><span class="n">initVar</span><span class="p">(</span><span class="s">&#39;string&#39;</span><span class="p">,</span> <span class="s">&#39;qPlaylist_currentShot&#39;</span><span class="p">)</span>
+		<span class="n">currentShot</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;qPlaylist_currentShot&#39;</span><span class="p">]</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">currentShot</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">objExists</span><span class="p">(</span><span class="n">currentShot</span><span class="p">):</span>
+			<span class="n">currentShot</span> <span class="o">=</span> <span class="n">getCurrentShot</span><span class="p">()</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">currentShot</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="n">whichShot</span><span class="o">==</span><span class="s">&#39;current&#39;</span><span class="p">:</span>
+			<span class="n">shot</span> <span class="o">=</span> <span class="n">currentShot</span>
+		<span class="k">elif</span> <span class="n">whichShot</span><span class="o">==</span><span class="s">&#39;previous&#39;</span><span class="p">:</span>
+			<span class="n">shot</span> <span class="o">=</span> <span class="n">getPreviousShot</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+		<span class="k">elif</span> <span class="n">whichShot</span><span class="o">==</span><span class="s">&#39;next&#39;</span><span class="p">:</span>
+			<span class="n">shot</span> <span class="o">=</span> <span class="n">getNextShot</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+		<span class="c">#elif isinstance(shot, int):</span>
+		<span class="c">#	# go to shot by index number</span>
+		<span class="c">#	pass</span>
+
+		<span class="k">if</span> <span class="n">shot</span><span class="p">:</span>
+			<span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">shot</span><span class="o">.</span><span class="n">startFrame</span><span class="o">.</span><span class="n">get</span><span class="p">(),</span> <span class="n">shot</span><span class="o">.</span><span class="n">endFrame</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+			<span class="k">if</span> <span class="n">startEnd</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span>
+				<span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+				<span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">currentTime</span> <span class="o">=</span> <span class="n">shot</span><span class="o">.</span><span class="n">sequenceStartFrame</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
+			<span class="k">else</span><span class="p">:</span>
+				<span class="n">p</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+				<span class="n">p</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">currentTime</span> <span class="o">=</span> <span class="n">shot</span><span class="o">.</span><span class="n">sequenceEndFrame</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="k">print</span> <span class="s">&#39;Could not figure out where to go, sorry&#39;</span>
+			<span class="k">print</span> <span class="nb">locals</span><span class="p">()</span>
+		<span class="k">return</span> <span class="n">shot</span>
+
+	<span class="k">if</span> <span class="n">blockScriptJobs</span><span class="p">:</span>
+		<span class="c"># dont know if this is used anywhere</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="o">.</span><span class="n">initVar</span><span class="p">(</span><span class="s">&#39;int&#39;</span><span class="p">,</span> <span class="s">&#39;gBlockScriptJobs&#39;</span><span class="p">)</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;gBlockScriptJobs&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+	<span class="c"># merge this with setShot</span>
+	<span class="n">selected</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="n">m</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">cl</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="n">preferredCameraPanel</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;gPreferredCameraPanel&#39;</span><span class="p">]</span>
+	<span class="n">currentPanelWithFocus</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">getPanel</span><span class="p">(</span><span class="n">wf</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">if</span> <span class="n">preferredCameraPanel</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">setFocus</span><span class="p">(</span><span class="n">preferredCameraPanel</span><span class="p">)</span>
+
+	<span class="n">tempIsolateSelectNoneHack</span><span class="p">(</span><span class="bp">True</span><span class="p">)</span>
+
+	<span class="k">try</span><span class="p">:</span>
+		<span class="n">result</span> <span class="o">=</span> <span class="n">go</span><span class="p">(</span><span class="n">whichShot</span><span class="p">,</span> <span class="n">startEnd</span><span class="p">)</span>
+		<span class="k">print</span> <span class="n">result</span>
+	<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+		<span class="k">print</span> <span class="n">err</span><span class="o">.</span><span class="n">__class__</span><span class="o">.</span><span class="n">__name__</span><span class="p">,</span> <span class="n">err</span>
+		<span class="n">result</span> <span class="o">=</span> <span class="bp">None</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">melGlobals</span><span class="p">[</span><span class="s">&#39;gBlockScriptJobs&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+	<span class="n">tempIsolateSelectNoneHack</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">setFocus</span><span class="p">(</span><span class="n">currentPanelWithFocus</span><span class="p">)</span>
+	<span class="k">return</span> <span class="n">result</span>
+</div>
+<div class="viewcode-block" id="tempIsolateSelectNoneHack"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.tempIsolateSelectNoneHack">[docs]</a><span class="k">def</span> <span class="nf">tempIsolateSelectNoneHack</span><span class="p">(</span><span class="n">onOff</span><span class="p">):</span>
+	<span class="n">panel</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">getPanel</span><span class="p">(</span><span class="n">wf</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="k">if</span> <span class="s">&#39;modelPanel&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">panel</span><span class="p">:</span>
+		<span class="k">return</span>
+
+	<span class="k">if</span> <span class="n">onOff</span><span class="p">:</span>
+		<span class="n">selected</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">sl</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="n">p</span><span class="o">.</span><span class="n">modelEditor</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">viewSelected</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+		<span class="k">except</span><span class="p">:</span>
+			<span class="k">pass</span>
+		<span class="k">if</span> <span class="n">selected</span><span class="p">:</span>
+			<span class="n">m</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">modelEditor</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">e</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">viewSelected</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="doShit"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.doShit">[docs]</a><span class="k">def</span> <span class="nf">doShit</span><span class="p">(</span><span class="n">cutData</span><span class="p">):</span> <span class="c"># decrepate</span>
+	<span class="k">print</span> <span class="s">&#39;DECREPATED: qshot.programs.maya.commands.doShit()&#39;</span>
+	<span class="k">print</span> <span class="n">pprint</span><span class="o">.</span><span class="n">pformat</span><span class="p">(</span><span class="n">cutData</span><span class="p">)</span>
+	<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;shot&#39;</span><span class="p">)):</span>
+		<span class="n">setGlobalRange</span><span class="p">(</span><span class="n">cutData</span><span class="p">[</span><span class="s">&#39;edit_in&#39;</span><span class="p">],</span> <span class="n">cutData</span><span class="p">[</span><span class="s">&#39;edit_out&#39;</span><span class="p">])</span>
+		<span class="n">setLocalRange</span><span class="p">(</span><span class="n">cutData</span><span class="p">[</span><span class="s">&#39;cut_in&#39;</span><span class="p">],</span> <span class="n">cutData</span><span class="p">[</span><span class="s">&#39;cut_out&#39;</span><span class="p">])</span>
+
+</div>
+<div class="viewcode-block" id="disableIsolate"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.disableIsolate">[docs]</a><span class="k">def</span> <span class="nf">disableIsolate</span><span class="p">():</span>
+	<span class="sd">&#39;&#39;&#39;Disable the unbelievably annoying feature in Maya, whereby isolate select</span>
+<span class="sd">	is turned on for each camera when imagePlanes are showing.&#39;&#39;&#39;</span>
+	<span class="k">for</span> <span class="n">imPlane</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;imagePlane&#39;</span><span class="p">):</span>
+		<span class="n">ns</span> <span class="o">=</span> <span class="n">imPlane</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;:&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="s">&#39;:&#39;</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">disconnectAttr</span><span class="p">(</span><span class="n">imPlane</span><span class="o">+</span><span class="s">&#39;.message&#39;</span><span class="p">,</span> <span class="n">ns</span> <span class="o">+</span> <span class="s">&#39;shot.clip&#39;</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="enableIsolate"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.enableIsolate">[docs]</a><span class="k">def</span> <span class="nf">enableIsolate</span><span class="p">():</span>
+	<span class="sd">&#39;&#39;&#39;Enable the unbelievably annoying feature in Maya, whereby isolate select</span>
+<span class="sd">	is turned on for each camera when imagePlanes are showing.&#39;&#39;&#39;</span>
+	<span class="k">for</span> <span class="n">imPlane</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;imagePlane&#39;</span><span class="p">):</span>
+		<span class="n">ns</span> <span class="o">=</span> <span class="n">imPlane</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;:&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="s">&#39;:&#39;</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">disconnectAttr</span><span class="p">(</span><span class="n">imPlane</span><span class="o">+</span><span class="s">&#39;.message&#39;</span><span class="p">,</span> <span class="n">ns</span> <span class="o">+</span> <span class="s">&#39;shot.clip&#39;</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="getClip"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getClip">[docs]</a><span class="k">def</span> <span class="nf">getClip</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+	<span class="sd">&#39;&#39;&#39;Returns imagePlane connected to given shot&#39;&#39;&#39;</span>
+	<span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">getShotsClip</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+</div>
+<div class="viewcode-block" id="getTimelineShot"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.getTimelineShot">[docs]</a><span class="k">def</span> <span class="nf">getTimelineShot</span><span class="p">(</span><span class="n">pymel</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+	<span class="n">mayaTime</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">currentTime</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="n">seqTime</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">currentTime</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+	<span class="n">shots</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">sequenceManager</span><span class="p">(</span><span class="n">listShots</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+	<span class="n">currentShot</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+	<span class="k">if</span> <span class="ow">not</span> <span class="n">shots</span><span class="p">:</span>
+		<span class="k">return</span> <span class="bp">None</span>
+	<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span> <span class="c"># s = shots[0]</span>
+		<span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">getAttr</span><span class="p">(</span><span class="n">s</span> <span class="o">+</span> <span class="s">&#39;.startFrame&#39;</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">mayaTime</span> \
+		   <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">getAttr</span><span class="p">(</span><span class="n">s</span> <span class="o">+</span> <span class="s">&#39;.endFrame&#39;</span><span class="p">)</span>  <span class="o">&gt;=</span> <span class="n">mayaTime</span><span class="p">:</span>
+			<span class="n">currentShot</span> <span class="o">=</span> <span class="n">s</span>
+			<span class="k">break</span>
+
+	<span class="k">if</span> <span class="n">currentShot</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">pymel</span><span class="p">:</span>
+			<span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">PyNode</span><span class="p">(</span><span class="n">currentShot</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">currentShot</span>
+	<span class="k">return</span> <span class="bp">None</span>
+
+</div>
+<div class="viewcode-block" id="refresh"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.refresh">[docs]</a><span class="k">def</span> <span class="nf">refresh</span><span class="p">(</span><span class="o">*</span><span class="n">modules</span><span class="p">):</span>
+	<span class="k">for</span> <span class="n">md</span> <span class="ow">in</span> <span class="n">modules</span><span class="p">:</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="nb">reload</span><span class="p">(</span><span class="n">md</span><span class="p">)</span>
+		<span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+			<span class="k">pass</span>
+
+		<span class="c"># Call the refresh methods in each module</span>
+		<span class="k">try</span><span class="p">:</span>
+			<span class="n">md</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
+		<span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+			<span class="k">pass</span>
+
+
+<span class="c">##def playblast(selected_only=False, shots=None):</span>
+<span class="c">##</span>
+<span class="c">##	import playblast as plb</span>
+<span class="c">##	reload(plb)</span>
+<span class="c">##	#shots = None</span>
+<span class="c">##	prinxt &#39;qcmd.playblast(%s)&#39; % selected_only</span>
+<span class="c">##	if not shots and selected_only:</span>
+<span class="c">##		shots = [getShotData(s) for s in getSelectedShots()]</span>
+<span class="c">##		if not shots:</span>
+<span class="c">##			p.confirmDialog(t=&#39;Error&#39;, m=&#39;No shots selected in Camera Sequencer&#39;, b=&#39;Oops&#39;)</span>
+<span class="c">##			raise RuntimeError(&#39;No shots selected in Camera Sequencer&#39;)</span>
+<span class="c">##	prinxt &#39;BLAST THIS&#39;, shots</span>
+<span class="c">##	plb.doBlast(shots)</span>
+</div>
+<div class="viewcode-block" id="sourceMel"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.sourceMel">[docs]</a><span class="k">def</span> <span class="nf">sourceMel</span><span class="p">(</span><span class="n">openWindow</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+	<span class="n">here</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\\</span><span class="s">&#39;</span><span class="p">,</span><span class="s">&#39;/&#39;</span><span class="p">)</span>
+	<span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">source</span><span class="p">(</span><span class="n">here</span> <span class="o">+</span> <span class="s">&#39;/shotPlaylistPanel.mel&#39;</span><span class="p">)</span>
+	<span class="k">print</span> <span class="s">&#39;source &quot;</span><span class="si">%s</span><span class="s">&quot;&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">here</span> <span class="o">+</span> <span class="s">&#39;/shotPlaylistPanel.mel&#39;</span><span class="p">)</span>
+	<span class="c">#p.mel.source(here + &#39;/sequencer.mel&#39;)</span>
+	<span class="k">if</span> <span class="n">openWindow</span><span class="p">:</span>
+		<span class="n">p</span><span class="o">.</span><span class="n">mel</span><span class="o">.</span><span class="n">qPlaylistWindow</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+
+
+<span class="c"># moved</span></div>
+<div class="viewcode-block" id="setImagePlaneCache"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setImagePlaneCache">[docs]</a><span class="k">def</span> <span class="nf">setImagePlaneCache</span><span class="p">():</span>
+	<span class="sd">&#39;&#39;&#39;Set the length of the frameCache for each imagePlane to the length of the corresponding shot.&#39;&#39;&#39;</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya.sequencer_setup</span> <span class="kn">as</span> <span class="nn">setup</span>
+	<span class="n">setup</span><span class="o">.</span><span class="n">setImagePlaneCache</span><span class="p">()</span>
+
+<span class="c"># moved</span></div>
+<div class="viewcode-block" id="clearImagePlaneCache"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.clearImagePlaneCache">[docs]</a><span class="k">def</span> <span class="nf">clearImagePlaneCache</span><span class="p">():</span>
+	<span class="sd">&#39;&#39;&#39;Set the length of the frameCache for each imagePlane to 0.&#39;&#39;&#39;</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya.sequencer_setup</span> <span class="kn">as</span> <span class="nn">setup</span>
+	<span class="n">setup</span><span class="o">.</span><span class="n">setImagePlaneCache</span><span class="p">()</span>
+
+
+<span class="c"># moved</span></div>
+<div class="viewcode-block" id="setClipTransparency"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setClipTransparency">[docs]</a><span class="k">def</span> <span class="nf">setClipTransparency</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span> <span class="c"># setClipTransparency()</span>
+	<span class="sd">&#39;&#39;&#39;Sets transparency to some value (default: 0.999). This stops Maya from</span>
+<span class="sd">	setting the active panel to isolateSelect when using the SequenceManager.&#39;&#39;&#39;</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya.sequencer_setup</span> <span class="kn">as</span> <span class="nn">setup</span>
+	<span class="n">setup</span><span class="o">.</span><span class="n">setClipTransparency</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+<span class="c"># moved</span></div>
+<div class="viewcode-block" id="setAspectRatio"><a class="viewcode-back" href="../../../../generated/packages/qshot.programs.maya.html#qshot.programs.maya.commands.setAspectRatio">[docs]</a><span class="k">def</span> <span class="nf">setAspectRatio</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mf">1.777777777</span><span class="p">):</span>  <span class="c"># setAspectRatio()</span>
+	<span class="sd">&#39;&#39;&#39;Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for</span>
+<span class="sd">	1:1.85 widescreen. Ask your mother about other aspect ratios.&#39;&#39;&#39;</span>
+	<span class="kn">import</span> <span class="nn">qshot.programs.maya.sequencer_setup</span> <span class="kn">as</span> <span class="nn">setup</span>
+	<span class="n">setup</span><span class="o">.</span><span class="n">setClipTransparency</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></div>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

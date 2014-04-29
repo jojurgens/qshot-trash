@@ -1,0 +1,560 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>qshot.gui.taskfilters &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../../../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../../../index.html"/>
+        <link rel="up" title="Module code" href="../../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../../../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/sql.html">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/sql.html#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../text/edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../text/edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../../../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../../index.html">Docs</a> &raquo;</li>
+      
+          <li><a href="../../index.html">Module code</a> &raquo;</li>
+      
+    <li>qshot.gui.taskfilters</li>
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <h1>Source code for qshot.gui.taskfilters</h1><div class="highlight"><pre>
+<span class="kn">from</span> <span class="nn">qshot.qt</span> <span class="kn">import</span> <span class="n">QtGui</span><span class="p">,</span> <span class="n">QtCore</span><span class="p">,</span> <span class="n">Qt</span>
+<span class="kn">import</span> <span class="nn">qshot.loggers</span>
+<span class="kn">import</span> <span class="nn">qshot.config_tasks</span>
+<span class="kn">import</span> <span class="nn">qshot.gui.widgets</span> <span class="kn">as</span> <span class="nn">widgets</span>
+<span class="kn">import</span> <span class="nn">qshot.gui.widgetss.statusCombo</span>
+
+
+
+<div class="viewcode-block" id="TaskFilters"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters">[docs]</a><span class="k">class</span> <span class="nc">TaskFilters</span><span class="p">(</span><span class="n">QtGui</span><span class="o">.</span><span class="n">QWidget</span><span class="p">):</span>
+	<span class="n">__debug</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">loggers</span><span class="o">.</span><span class="n">register_logger</span><span class="p">(</span><span class="s">&#39;qgui.taskfilters.TaskFilters&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">debug</span>
+	<span class="n">__signal</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">loggers</span><span class="o">.</span><span class="n">register_logger</span><span class="p">(</span><span class="s">&#39;qgui.taskfilters.TaskFilters.signals&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">debug</span>
+
+	<span class="n">taskfilters_changed</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">()</span> <span class="c"># decrepating</span>
+	<span class="n">signal_something_changed</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
+	<span class="n">signal_something_changed2</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
+
+	<span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent</span><span class="p">,</span> <span class="n">entity_type</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">projectname</span><span class="o">=</span><span class="s">&#39;&#39;</span><span class="p">,</span>
+	             <span class="n">useBoringCombo</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">(</span><span class="n">TaskFilters</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">DICT</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">projectname</span> <span class="o">=</span> <span class="n">projectname</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">entity_type</span> <span class="o">=</span> <span class="n">entity_type</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">steps</span> <span class="o">=</span> <span class="n">steps</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_steps</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">useBoringCombo</span> <span class="o">=</span> <span class="n">useBoringCombo</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QVBoxLayout</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">setMargin</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">lazy</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
+
+
+	<span class="k">def</span> <span class="nf">_get_things_from_db</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="kn">import</span> <span class="nn">qshot.api.task</span> <span class="kn">as</span> <span class="nn">api_task</span>
+		<span class="n">shit</span> <span class="o">=</span> <span class="n">api_task</span><span class="o">.</span><span class="n">get_user_task_count_by_step</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">entity_type</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">projectname</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">shit</span>
+
+
+<div class="viewcode-block" id="TaskFilters.build"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.build">[docs]</a>	<span class="k">def</span> <span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">users_per_step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_things_from_db</span><span class="p">()</span>
+
+		<span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">:</span>
+			<span class="n">row</span> <span class="o">=</span> <span class="n">TaskFilterRow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s">&#39;Shot&#39;</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">projectname</span><span class="p">,</span>
+			                    <span class="n">users</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">users_per_step</span><span class="p">[</span><span class="n">step</span><span class="p">],</span>
+			                    <span class="n">useBoringCombo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">useBoringCombo</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addWidget</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">[</span><span class="n">step</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
+
+			<span class="n">row</span><span class="o">.</span><span class="n">task_filters_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_emit_changed</span><span class="p">)</span>
+			<span class="n">row</span><span class="o">.</span><span class="n">signal_something_changed2</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_emit_changed_with_args</span><span class="p">)</span>
+
+		<span class="n">kuk</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QHBoxLayout</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addLayout</span><span class="p">(</span><span class="n">kuk</span><span class="p">)</span>
+		<span class="n">kuk</span><span class="o">.</span><span class="n">addItem</span><span class="p">(</span><span class="n">QtGui</span><span class="o">.</span><span class="n">QSpacerItem</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QSizePolicy</span><span class="o">.</span><span class="n">Expanding</span><span class="p">,</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QSizePolicy</span><span class="o">.</span><span class="n">Minimum</span><span class="p">))</span>
+
+</div>
+<div class="viewcode-block" id="TaskFilters.clear_selection"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.clear_selection">[docs]</a>	<span class="k">def</span> <span class="nf">clear_selection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+			<span class="n">row</span><span class="o">.</span><span class="n">artist_combo</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+			<span class="n">row</span><span class="o">.</span><span class="n">status_combo</span><span class="o">.</span><span class="n">setValues</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+			<span class="c">#row.status_combo.set_value(&#39;&#39;, blockSignals=True)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">blockSignals</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_emit_changed</span><span class="p">()</span>
+
+</div>
+	<span class="k">def</span> <span class="nf">_emit_changed</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="c"># decrepating, this has no args</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">taskfilters_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">()</span>
+
+	<span class="k">def</span> <span class="nf">_emit_changed_with_args</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">signal_something_changed2</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">what</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="TaskFilters.get_filters"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.get_filters">[docs]</a>	<span class="k">def</span> <span class="nf">get_filters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+		<span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+
+		<span class="n">conditions</span> <span class="o">=</span> <span class="p">[]</span>
+		<span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+			<span class="n">condition</span> <span class="o">=</span> <span class="p">[]</span>
+			<span class="n">ass</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">artist_combo</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+			<span class="n">status</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">status_combo</span><span class="o">.</span><span class="n">getCheckedData</span><span class="p">()</span>
+
+			<span class="k">if</span> <span class="n">ass</span><span class="p">:</span>
+				<span class="n">condition</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="s">&#39;task_assignees&#39;</span><span class="p">,</span> <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="p">[</span><span class="n">ass</span><span class="p">]])</span>
+
+			<span class="k">if</span> <span class="n">status</span><span class="p">:</span>
+				<span class="n">condition</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="s">&#39;status&#39;</span><span class="p">,</span> <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="n">status</span><span class="p">])</span>
+
+			<span class="k">if</span> <span class="n">condition</span><span class="p">:</span>
+				<span class="n">condition</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
+			        <span class="p">[</span><span class="s">&#39;step&#39;</span><span class="p">,</span>       <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="n">step</span><span class="p">],</span>
+			        <span class="c">#[&#39;project_id&#39;, &#39;is&#39;, 213],</span>
+				    <span class="p">[</span><span class="s">&#39;projectname&#39;</span><span class="p">,</span> <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">projectname</span><span class="p">],</span>
+			        <span class="p">[</span><span class="s">&#39;link_type&#39;</span><span class="p">,</span>  <span class="s">&#39;is&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">entity_type</span><span class="p">]])</span>
+				<span class="n">conditions</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+		            <span class="s">&#39;operator&#39;</span><span class="p">:</span> <span class="s">&#39;and&#39;</span><span class="p">,</span>
+		            <span class="s">&#39;conditions&#39;</span><span class="p">:</span> <span class="n">condition</span><span class="p">})</span>
+
+		<span class="k">if</span> <span class="n">conditions</span><span class="p">:</span>
+			<span class="c"># operator is OR, since we&#39;re looking for entities whose tasks</span>
+			<span class="c"># have value A or B or C etc</span>
+			<span class="k">return</span> <span class="p">{</span>
+			    <span class="s">&#39;operator&#39;</span><span class="p">:</span> <span class="s">&#39;or&#39;</span><span class="p">,</span>
+			    <span class="s">&#39;conditions&#39;</span><span class="p">:</span> <span class="n">conditions</span><span class="p">}</span>
+		<span class="k">return</span> <span class="p">{}</span>
+
+
+<span class="c">##	def get_values(self):</span>
+<span class="c">##		self.__debug(&#39;&#39;)</span>
+<span class="c">##		values = []</span>
+<span class="c">##		for row in self.rows.values():</span>
+<span class="c">##			values.append({</span>
+<span class="c">##			    &#39;step&#39;:     row.step,</span>
+<span class="c">##			    &#39;assignee&#39;: row.artist_combo.get_value(),</span>
+<span class="c">##			    &#39;status&#39;:   row.status_combo.getCheckedData()</span>
+<span class="c">##			})</span>
+<span class="c">##			self.__debug(str(values[-1]))</span>
+<span class="c">##		return values</span>
+</div>
+<div class="viewcode-block" id="TaskFilters.get_values"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.get_values">[docs]</a>	<span class="k">def</span> <span class="nf">get_values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_filters</span><span class="p">()</span>
+
+</div>
+<div class="viewcode-block" id="TaskFilters.clear"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.clear">[docs]</a>	<span class="k">def</span> <span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">True</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">__debug</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">)</span>
+		<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+			<span class="n">row</span><span class="o">.</span><span class="n">artist_combo</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+			<span class="n">row</span><span class="o">.</span><span class="n">status_combo</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="s">&#39;&#39;</span><span class="p">,</span> <span class="n">blockSignals</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+		<span class="k">if</span> <span class="ow">not</span> <span class="n">blockSignals</span><span class="p">:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">_emit_changed</span><span class="p">()</span>
+
+</div>
+<div class="viewcode-block" id="TaskFilters.get_steps"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilters.get_steps">[docs]</a>	<span class="k">def</span> <span class="nf">get_steps</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+		<span class="c">#steps1 = qshot.config_tasks.get_steps(self.entity_type, self.projectname)</span>
+		<span class="c">#steps2 = qshot.config_tasks.get_steps2(self.entity_type, self.projectname)</span>
+		<span class="n">steps3</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">config_tasks</span><span class="o">.</span><span class="n">get_steps3</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">entity_type</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">projectname</span><span class="p">)</span>
+		<span class="k">return</span> <span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">code</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">steps3</span><span class="p">]</span>
+
+
+</div></div>
+<div class="viewcode-block" id="TaskFilterRow"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.TaskFilterRow">[docs]</a><span class="k">class</span> <span class="nc">TaskFilterRow</span><span class="p">(</span><span class="n">QtGui</span><span class="o">.</span><span class="n">QWidget</span><span class="p">):</span>
+	<span class="n">task_filters_changed</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">()</span> <span class="c"># decrepating</span>
+	<span class="n">signal_something_changed</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
+	<span class="n">signal_something_changed2</span> <span class="o">=</span> <span class="n">QtCore</span><span class="o">.</span><span class="n">pyqtSignal</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
+
+
+	<span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent</span><span class="p">,</span> <span class="n">entity_type</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">projectname</span><span class="p">,</span> <span class="n">users</span><span class="p">,</span> <span class="n">useBoringCombo</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+		<span class="nb">super</span><span class="p">(</span><span class="n">TaskFilterRow</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">DICT</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__dict__</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">entity_type</span> <span class="o">=</span> <span class="n">entity_type</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">step</span> <span class="o">=</span> <span class="n">step</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">projectname</span> <span class="o">=</span> <span class="n">projectname</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">users</span> <span class="o">=</span> <span class="n">users</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">useBoringCombo</span> <span class="o">=</span> <span class="n">useBoringCombo</span>
+		<span class="c">#self.artists = self</span>
+		<span class="c">#self.statuses = statuses</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QHBoxLayout</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">setMargin</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">icon</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QLabel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">icon</span><span class="o">.</span><span class="n">setFixedSize</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>
+		<span class="n">img</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">config_tasks</span><span class="o">.</span><span class="n">get_step_icon</span><span class="p">(</span><span class="n">step</span><span class="p">)</span><span class="o">.</span><span class="n">getQPixmap</span><span class="p">()</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">icon</span><span class="o">.</span><span class="n">setPixmap</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addWidget</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">icon</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QLabel</span><span class="p">(</span><span class="s">&#39;</span><span class="si">%s</span><span class="s"> &#39;</span><span class="o">%</span><span class="n">step</span><span class="o">.</span><span class="n">capitalize</span><span class="p">())</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">setFixedSize</span><span class="p">(</span><span class="mi">41</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">setAlignment</span><span class="p">(</span><span class="n">Qt</span><span class="o">.</span><span class="n">AlignRight</span><span class="o">|</span><span class="n">Qt</span><span class="o">.</span><span class="n">AlignBottom</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addWidget</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">label</span><span class="p">)</span>
+
+		<span class="c"># task assignee combo</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">artist_combo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_artist_combo</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addWidget</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">artist_combo</span><span class="p">)</span>
+
+		<span class="bp">self</span><span class="o">.</span><span class="n">status_combo</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_status_combo</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">addWidget</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">status_combo</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">useBoringCombo</span><span class="p">:</span>
+			<span class="c">#self.status_combo.signal_combo_changed.connect(self._on_something_selected)</span>
+			<span class="c">#else:</span>
+			<span class="bp">self</span><span class="o">.</span><span class="n">status_combo</span><span class="o">.</span><span class="n">finishedEditing</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+			    <span class="k">lambda</span> <span class="n">thing</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_on_something_selected</span><span class="p">(</span><span class="s">&#39;user&#39;</span><span class="p">,</span> <span class="n">thing</span><span class="p">))</span>
+
+		<span class="n">enabled</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">setEnabled</span><span class="p">(</span><span class="n">enabled</span><span class="p">)</span>
+
+
+	<span class="k">def</span> <span class="nf">_add_status_combo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+		<span class="n">statuses</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">config_tasks</span><span class="o">.</span><span class="n">get_statuses</span><span class="p">(</span><span class="s">&#39;Shot&#39;</span><span class="p">,</span>
+		                                           <span class="bp">self</span><span class="o">.</span><span class="n">projectname</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+
+		<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">useBoringCombo</span><span class="p">:</span>
+			<span class="n">combo</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">gui</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">EntityCombo2</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">statuses</span><span class="p">,</span> <span class="s">&#39;code&#39;</span><span class="p">)</span>
+			<span class="n">combo</span><span class="o">.</span><span class="n">signal_combo_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+			    <span class="k">lambda</span> <span class="n">thing</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_on_something_selected</span><span class="p">(</span><span class="s">&#39;status&#39;</span><span class="p">,</span> <span class="n">thing</span><span class="p">))</span>
+		<span class="k">else</span><span class="p">:</span>
+			<span class="n">combo</span> <span class="o">=</span> <span class="n">qshot</span><span class="o">.</span><span class="n">gui</span><span class="o">.</span><span class="n">widgetss</span><span class="o">.</span><span class="n">statusCombo</span><span class="o">.</span><span class="n">IconCheckBoxCombo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">statuses</span><span class="p">)</span>
+			<span class="n">combo</span><span class="o">.</span><span class="n">finishedEditing</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+				        <span class="k">lambda</span> <span class="o">*</span><span class="n">x</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">task_filters_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">())</span>
+		<span class="c">#    self, &#39;Shot&#39;, self.projectname, step)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">setMinimumWidth</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">view</span><span class="p">()</span><span class="o">.</span><span class="n">setMinimumWidth</span><span class="p">(</span><span class="mi">140</span><span class="p">)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">view</span><span class="p">()</span><span class="o">.</span><span class="n">setMinimumHeight</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span><span class="o">*</span><span class="mi">16</span><span class="p">)</span>
+		<span class="c">#combo.setFocusPolicy(Qt.NoFocus)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">setEnabled</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span>
+		<span class="k">return</span> <span class="n">combo</span>
+
+
+	<span class="k">def</span> <span class="nf">_add_artist_combo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+		<span class="n">combo</span> <span class="o">=</span> <span class="n">widgets</span><span class="o">.</span><span class="n">ArtistCombo</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="p">)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">ARTISTS</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">users</span>
+
+		<span class="n">combo</span><span class="o">.</span><span class="n">setEnabled</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">setMinimumWidth</span><span class="p">(</span><span class="mi">70</span><span class="p">)</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">setMaxVisibleItems</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+
+		<span class="n">combo</span><span class="o">.</span><span class="n">signal_combo_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+		    <span class="k">lambda</span> <span class="o">*</span><span class="n">x</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">task_filters_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">())</span>
+		<span class="n">combo</span><span class="o">.</span><span class="n">signal_combo_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+		    <span class="k">lambda</span> <span class="n">thing</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_on_something_selected</span><span class="p">(</span><span class="s">&#39;artist&#39;</span><span class="p">,</span> <span class="n">thing</span><span class="p">))</span>
+		<span class="k">return</span> <span class="n">combo</span>
+
+	<span class="k">def</span> <span class="nf">_on_something_selected</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">thing</span><span class="p">):</span>
+		<span class="bp">self</span><span class="o">.</span><span class="n">signal_something_changed2</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">what</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">,</span> <span class="n">thing</span><span class="p">)</span>
+
+
+
+<span class="c">#import qshot.qgrid._dependencies.window2 as qtwindow</span>
+
+<span class="c">##class FistFuckPanel(QtGui.QDialog):</span>
+<span class="c">##	def __init__(self, parent, title=&#39;Task Filters&#39;):</span>
+<span class="c">##		super(FistFuckPanel, self).__init__(parent)</span>
+<span class="c">##		import qshot.gui.ui.task_search_scratch_ui as task_search</span>
+<span class="c">##		ui = task_search.Ui_Dialog()</span>
+<span class="c">##		ui.setupUi(self)</span>
+<span class="c">##		self.show()</span>
+
+</div>
+<div class="viewcode-block" id="FISTFUCKING"><a class="viewcode-back" href="../../../generated/packages/qshot.gui.html#qshot.gui.taskfilters.FISTFUCKING">[docs]</a><span class="k">def</span> <span class="nf">FISTFUCKING</span><span class="p">(</span><span class="n">parent</span><span class="p">):</span>
+	<span class="kn">import</span> <span class="nn">qshot.gui.ui.task_search_scratch_ui</span> <span class="kn">as</span> <span class="nn">task_search</span>
+	<span class="n">MainWindow</span> <span class="o">=</span> <span class="n">QtGui</span><span class="o">.</span><span class="n">QDialog</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+	<span class="n">ui</span> <span class="o">=</span> <span class="n">task_search</span><span class="o">.</span><span class="n">Ui_MainWindow</span><span class="p">()</span>
+	<span class="n">ui</span><span class="o">.</span><span class="n">setupUi</span><span class="p">(</span><span class="n">MainWindow</span><span class="p">)</span>
+	<span class="n">MainWindow</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+</div>
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">&#39;__main__&#39;</span><span class="p">:</span>
+	<span class="kn">from</span> <span class="nn">qshot.qgrid._dependencies.window2</span> <span class="kn">import</span> <span class="n">launch</span>
+	<span class="n">launch</span><span class="p">(</span><span class="n">TaskFilters</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="n">entity_type</span><span class="o">=</span><span class="s">&#39;Shot&#39;</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+	       <span class="n">projectname</span><span class="o">=</span><span class="s">&#39;pelle2&#39;</span><span class="p">,</span> <span class="n">dark</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">useBoringCombo</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+	<span class="c">#TaskFilters(None, &#39;Shot&#39;, None, (&#39;x&#39;, &#39;23ije&#39;), &#39;pelle2&#39;).show()</span>
+</pre></div>
+
+          </div>
+          <footer>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../../../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../../../_static/jquery.js"></script>
+      <script type="text/javascript" src="../../../_static/underscore.js"></script>
+      <script type="text/javascript" src="../../../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../../../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>

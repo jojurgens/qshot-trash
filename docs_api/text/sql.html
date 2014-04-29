@@ -1,0 +1,470 @@
+
+
+<!DOCTYPE html>
+<!--[if IE 8]><html class="no-js lt-ie9" lang="en" > <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>SQL &mdash; qShot 2.2 documentation</title>
+  
+
+  
+  
+
+  
+  <link href='https://fonts.googleapis.com/css?family=Lato:400,700|Roboto+Slab:400,700|Inconsolata:400,700' rel='stylesheet' type='text/css'>
+
+  
+  
+    
+
+  
+
+  
+  
+    <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  
+
+  
+    <link rel="top" title="qShot 2.2 documentation" href="../index.html"/>
+        <link rel="next" title="Database Model Classes" href="model.html"/>
+        <link rel="prev" title="qShot Documentation" href="../index.html"/> 
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.6.2/modernizr.min.js"></script>
+
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+
+    
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-nav-search">
+        <a href="../index.html" class="fa fa-home"> qShot</a>
+        <div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="main navigation">
+        
+        
+            <ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="">SQL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#querying">Querying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#loading">Loading</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="model.html#asset">Asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#assetfile">Assetfile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#media">Media</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#note">Note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#project">Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#reply">Reply</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#scene">Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#sequence">Sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#shot">Shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#task">Task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#user">User</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#version">Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html">Submitting Renders</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="submit_arnold.html#advanced">Advanced</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="submit_arnold.html#hoobi-boobi">Hoobi boobi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="edl.html">EDL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#api">API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="edl.html#solan-example">Solan example</a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query">query</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.query_condition">query_condition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.retire">retire</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.scratch">scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.sequence">sequence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.shot">shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.task">task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.user">user</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.version">version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html">qshot.apps.export_movie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.export">export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.gui">gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.outputlog_window">outputlog_window</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.output_paths">output_paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.export_movie.html#module-qshot.apps.export_movie.rvio_qthread">rvio_qthread</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.html">qshot.gui</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.create_entities">create_entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget">explorer_widget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.explorer_widget_scratch">explorer_widget_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.history">history</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main">main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.main_pages">main_pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.menus_scratch">menus_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.misc">misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.taskfilters">taskfilters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.toolbar3">toolbar3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.html#module-qshot.gui.widgets">widgets</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_page">entity_page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_tabs">entity_tabs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_layout">page_layout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.page_mixins">page_mixins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.sidebar">sidebar</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.html">qshot.lib</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.dicts">dicts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.error_handling">error_handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.image">image</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.qrender_util">qrender_util</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.timedate">timedate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.html#module-qshot.lib.video">video</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html">qshot.lib.qpath</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.imseq">imseq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.index_files">index_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.pathstr">pathstr</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.lib.qpath.html#module-qshot.lib.qpath.qpath">qpath</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.sequencer_setup">sequencer_setup</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html">qshot.projectpaths</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.assetpath">assetpath</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths">projectpaths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.projectpaths.html#module-qshot.projectpaths.projectpaths_template">projectpaths_template</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.sql.html">qshot.sql</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#base">base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#create">create</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
+</ul>
+</li>
+</ul>
+
+        
+      </div>
+      &nbsp;
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+
+      
+      <nav class="wy-nav-top" role="navigation" aria-label="top navigation">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="../index.html">qShot</a>
+      </nav>
+
+
+      
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../index.html">Docs</a> &raquo;</li>
+      
+    <li>SQL</li>
+      <li class="wy-breadcrumbs-aside">
+        
+          <a href="../_sources/text/sql.txt" rel="nofollow"> View page source</a>
+        
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main">
+            
+  <div class="section" id="sql">
+<h1>SQL<a class="headerlink" href="#sql" title="Permalink to this headline">¶</a></h1>
+<div class="section" id="introduction">
+<h2>Introduction<a class="headerlink" href="#introduction" title="Permalink to this headline">¶</a></h2>
+<p>This article covers working directly with qShot&#8217;s SqlAlchemy package. It assumes that you are already familiar with how SqlAlchemy works. For normal usage, it is recomended that you use the API.</p>
+<div class="section" id="a-note-about-sqlalchemy">
+<h3>A note about SqlALchemy<a class="headerlink" href="#a-note-about-sqlalchemy" title="Permalink to this headline">¶</a></h3>
+<p>SqlAlchemy allows us to write SQL quries in an object oriented manner. While this makes life a lot easier for a developer, it is also many times slower than using raw SQL queries. So you may find that it&#8217;s better to query the database directory in some caes.</p>
+<p>However, modifying records directly may cause inconsistencies. qShot&#8217;s SqlAlchemy classes perform a lot of &#8220;magic&#8221; when creating and updating records. For example, the EventLog depends on all changes being made through SqlALchemy.
+There are also a few &#8220;cache&#8221; columns - such as <tt class="docutils literal"><span class="pre">Sequence.shot_count</span></tt>, <tt class="docutils literal"><span class="pre">Task.note_count</span></tt> that are set automatically.</p>
+</div>
+<div class="section" id="using-sqllite-for-testing">
+<h3>Using SqlLite for testing<a class="headerlink" href="#using-sqllite-for-testing" title="Permalink to this headline">¶</a></h3>
+<p>By default, qshot will use a MySql server, but with these examples, we&#8217;ll use
+an in-memory SqLite database. This database only exists while the script is run,
+and is not saved to disk.</p>
+<p>The database connection is handled by qshot.sql.session. Usually, this is set up
+automatically, but to create an SqLite database, we need to do this manually at
+the very beginning of the script.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qshot.sql.config</span>
+<span class="n">qshot</span><span class="o">.</span><span class="n">sql</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">DATABASE</span> <span class="o">=</span> <span class="s">&#39;sqlite&#39;</span>
+<span class="n">qshot</span><span class="o">.</span><span class="n">sql</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">IN_MEMORY</span> <span class="o">=</span> <span class="bp">True</span>
+</pre></div>
+</div>
+<p>Note that if a connection to the MySql server has already been established, we cannot
+replace it.</p>
+</div>
+<div class="section" id="session-management">
+<h3>Session management<a class="headerlink" href="#session-management" title="Permalink to this headline">¶</a></h3>
+<p>qShot reuses the same session, wich may not be such a great idea.</p>
+<p>TODO: To use a separate session, you need to set scoped_session</p>
+</div>
+<div class="section" id="introspection">
+<h3>Introspection<a class="headerlink" href="#introspection" title="Permalink to this headline">¶</a></h3>
+<p>The qShot model classes provide basic introspection through the <tt class="docutils literal"><span class="pre">get_metadata</span></tt> helper method on each table class.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s">&#39;code&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;code&#39;, &#39;type&#39;: &#39;String&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s">&#39;description&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;description&#39;, &#39;type&#39;: &#39;Unicode&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s">&#39;shots&#39;</span><span class="p">)</span>
+<span class="go">{&#39;name&#39;: &#39;shots&#39;,</span>
+<span class="go"> &#39;primaryjoin&#39;: [&#39;Asset.id&#39;, &#39;x_Shot_Asset.Asset_id&#39;],</span>
+<span class="go"> &#39;type&#39;: &#39;many_to_many&#39;}</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="o">.</span><span class="n">Asset</span><span class="o">.</span><span class="n">get_metadata</span><span class="p">(</span><span class="s">&#39;shots&#39;</span><span class="p">,</span> <span class="n">detailed</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="go">{&#39;collection&#39;: &#39;list&#39;,</span>
+<span class="go"> &#39;default&#39;: None,</span>
+<span class="go"> &#39;many_to_many&#39;: True,</span>
+<span class="go"> &#39;name&#39;: &#39;shots&#39;,</span>
+<span class="go"> &#39;nullable&#39;: False,</span>
+<span class="go"> &#39;primaryjoin&#39;: [&#39;Asset.id&#39;, &#39;x_Shot_Asset.Asset_id&#39;],</span>
+<span class="go"> &#39;type&#39;: &#39;RelationshipProperty&#39;,</span>
+<span class="go"> &#39;uselist&#39;: True}</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="adding-records-to-the-session">
+<h3>Adding records to the session<a class="headerlink" href="#adding-records-to-the-session" title="Permalink to this headline">¶</a></h3>
+<p>Whereas the api adds new records to the session automatically, you must add
+them yourself when working with SqlAlchemy.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">import</span> <span class="nn">qshot.sql.model</span> <span class="kn">as</span> <span class="nn">m</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="s">&#39;my_project&#39;</span><span class="p">)</span> <span class="c"># etc</span>
+<span class="n">seq</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Sequence</span><span class="p">(</span><span class="s">&#39;seq1&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">10</span><span class="p">):</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">Shot</span><span class="p">(</span><span class="s">&#39;s</span><span class="si">%i</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">i</span><span class="p">,</span> <span class="n">sequence</span><span class="o">=</span><span class="n">seq</span><span class="p">,</span>  <span class="n">project</span><span class="o">=</span><span class="n">project</span><span class="p">)</span>
+
+<span class="c"># Add the project to the session. Since the shots and sequence</span>
+<span class="c"># are linked to the project, these will be added automatically</span>
+<span class="c">#along with the project</span>
+<span class="n">project</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+
+<span class="c"># or, using a helper method on the instance</span>
+<span class="n">project</span><span class="o">.</span><span class="n">add_to_session</span><span class="p">()</span>
+
+<span class="c"># Commit the session</span>
+<span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="section" id="querying">
+<h2>Querying<a class="headerlink" href="#querying" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="session-query-methods">
+<h3>Session query methods<a class="headerlink" href="#session-query-methods" title="Permalink to this headline">¶</a></h3>
+<p>The qShot SqlAlchemy session provides a couple of helper classes to make writing queries easier:</p>
+<blockquote>
+<div><p><strong>query()</strong></p>
+<p>Returns an SqlAlchemy <tt class="docutils literal"><span class="pre">Query</span></tt> instance. This function takes the same arguments as the standard query method, but in addition it takes:</p>
+<ul class="simple">
+<li><tt class="docutils literal"><span class="pre">scoped</span></tt>
+Opens a separate session to execute the query in. This is off by default. Use it when doing shit in threads.</li>
+<li><tt class="docutils literal"><span class="pre">retired</span></tt>
+Include retired records in query result</li>
+<li><tt class="docutils literal"><span class="pre">joined_load</span></tt>
+List of relation columns to include.</li>
+<li><tt class="docutils literal"><span class="pre">lazy_load</span></tt>
+Whatever</li>
+<li><tt class="docutils literal"><span class="pre">order_by</span></tt>
+Adds an <tt class="docutils literal"><span class="pre">order_by</span></tt> clause to the query</li>
+</ul>
+<p><strong>find()</strong></p>
+<p>Behaves just like the <tt class="docutils literal"><span class="pre">query</span></tt> method, but also extracts the result set by issuing <tt class="docutils literal"><span class="pre">all()</span></tt> on the query.</p>
+<p><strong>find_one()</strong></p>
+<p>Same as <tt class="docutils literal"><span class="pre">find</span></tt>, but raises an exception if the result isn&#8217;t extctly one reciord.</p>
+<p><strong>find_columns()</strong>
+Lalala</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span> <span class="o">=</span> <span class="n">Sequence</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span>
+<span class="gp">... </span>               <span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">[u&#39;08_a-team&#39;, u&#39;09_tree_trunk&#39;]</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Q</span><span class="o">.</span><span class="n">find_columns</span><span class="p">([</span><span class="n">Q</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">title</span><span class="p">],</span>
+<span class="gp">... </span>               <span class="p">[</span><span class="n">Q</span><span class="o">.</span><span class="n">projectname</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">,</span>
+<span class="go">                    Q.code.like(&#39;%08%&#39;)])</span>
+<span class="gp">...</span>
+<span class="go">[{&#39;code&#39;: u&#39;08_a-team&#39;, &#39;title&#39;: None}]</span>
+</pre></div>
+</div>
+</div></blockquote>
+</div>
+</div>
+<div class="section" id="loading">
+<h2>Loading<a class="headerlink" href="#loading" title="Permalink to this headline">¶</a></h2>
+<div class="section" id="lazy-loading">
+<h3>Lazy loading<a class="headerlink" href="#lazy-loading" title="Permalink to this headline">¶</a></h3>
+<p>By default, all relationships (except <tt class="docutils literal"><span class="pre">project</span></tt>) are lazy loading. The attribute associated with a relationship - such as <tt class="docutils literal"><span class="pre">Project.shots</span></tt>, <tt class="docutils literal"><span class="pre">Shot.tasks</span></tt>, etc - contains a trigger which fires the first time the attribute is accessed. This issues a SQL call in order to load the related object or objects:</p>
+<p>This makes loading data much faster, but has one major pitfall - since the related records are fetched when they&#8217;re first acessed, you may end up sending hundreds of database calls if you do things like acessing the lazy attributes inside a loop.</p>
+<p>For example:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">:</span>
+    <span class="k">print</span> <span class="n">s</span><span class="o">.</span><span class="n">assets</span>
+</pre></div>
+</div>
+<p>will make SqlAlchemy fetch the assets for one shot at at time.</p>
+<p>To specify what related columns to load, pass a list of attributes to fetch data for:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">,</span>
+                  <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>TODO:</strong> Or pass <tt class="docutils literal"><span class="pre">eager_load=True</span></tt> to feth <em>all</em> relations in one go.</p>
+<p><strong>TODO:</strong> You can also load relations that are more than one level deep. The following will load all assets on the returned shots, as well as the tasks on each asset.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">shots</span> <span class="o">=</span> <span class="n">Shot</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">Shot</span><span class="o">.</span><span class="n">project</span><span class="o">==</span><span class="s">&#39;my_project&#39;</span><span class="p">,</span>
+                  <span class="n">joinedload</span><span class="o">=</span><span class="p">[</span><span class="s">&#39;assets&#39;</span><span class="p">,</span> <span class="s">&#39;assets.tasks&#39;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html">http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html</a></p>
+</div>
+<div class="section" id="flushing-the-session">
+<h3>Flushing the session<a class="headerlink" href="#flushing-the-session" title="Permalink to this headline">¶</a></h3>
+<p>The following is a lot of shit:</p>
+<p>By default, SqlAlchemy keeps previously fetched records in memory and reuses them whenever they&#8217;re accessed later. Unfortunately, this means that we may not get the latest data from the database, if other users have made changes to those records. Use session.commit() - <em>OR IS IT flush()?</em> - before fetching data where you must be certain that you have the latest version of each record.</p>
+<p>This isn&#8217;t on by default, as there are a lot of situation where auto committing will result in hundreds or thousands of database queries being issued when looping through a previously fetched result set.</p>
+</div>
+</div>
+</div>
+
+
+          </div>
+          <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="model.html" class="btn btn-neutral float-right" title="Database Model Classes">Next <span class="fa fa-arrow-circle-right"></span></a>
+      
+      
+        <a href="../index.html" class="btn btn-neutral" title="qShot Documentation"><span class="fa fa-arrow-circle-left"></span> Previous</a>
+      
+    </div>
+  
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>
+        &copy; Copyright 2014, Jo Jurgens.
+    </p>
+  </div>
+
+  <a href="https://github.com/snide/sphinx_rtd_theme">Sphinx theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>
+</footer>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+  
+
+
+  
+
+    <script type="text/javascript">
+        var DOCUMENTATION_OPTIONS = {
+            URL_ROOT:'../',
+            VERSION:'2.2',
+            COLLAPSE_INDEX:false,
+            FILE_SUFFIX:'.html',
+            HAS_SOURCE:  true
+        };
+    </script>
+      <script type="text/javascript" src="../_static/jquery.js"></script>
+      <script type="text/javascript" src="../_static/underscore.js"></script>
+      <script type="text/javascript" src="../_static/doctools.js"></script>
+
+  
+
+  
+  
+    <script type="text/javascript" src="../_static/js/theme.js"></script>
+  
+
+  
+  
+  <script type="text/javascript">
+      jQuery(function () {
+          SphinxRtdTheme.StickyNav.enable();
+      });
+  </script>
+   
+
+</body>
+</html>
