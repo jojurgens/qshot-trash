@@ -95,15 +95,15 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
-	def __init__(self, *args, **kwargs):
-		if LOGGING:
-			self.__debug('')
-		super(VersionSummaryCell, self).__init__(*args, **kwargs)
+##	def __init__(self, *args, **kwargs):
+##		if LOGGING:
+##			self.__debug('')
+##		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
 		VERSION = self._rowSourceData['version_latest']
 		if VERSION=='deferred_load':
-			return '<font color=darkGrey>...</font>'
+			return ''
 
 		if VERSION in (None, []):
 			self.value, self.value_sort,  self.value_display = None, '',''
@@ -167,24 +167,11 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
-	def __init__(self, *args, **kwargs):
-		if LOGGING:
-			self.__debug('')
-		super(VersionErrorsCell, self).__init__(*args, **kwargs)
-
 	def set_data(self):
 		if self._rowSourceData['entity_type'] != 'Version':
 			VERSION = self._rowSourceData['version_latest']
-##			if self._rowSourceData['versions'] == 'deferred_load':
-##				return '<font color=darkGrey>...</font>'
-##			#if 'version_latest' in self._rowSourceData: # Shot
-##			version = self._rowSourceData['version_latest']
 		else:
 			VERSION = self._rowSourceData # Version
-##
-##		if version == 'deferred_load':
-##			return ''
 
 		if VERSION=='deferred_load':
 			return ''
@@ -195,18 +182,10 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 
 		self.value_sort = self.value_display = ''
 
-##		movie_date = self._rowSourceData['MOVIE_DATE']
-##		movie_older = False
-##		if version and movie_date:
-##			movie_older = version.newest > movie_date
-
 		self.value = None
-		if (VERSION is not None and VERSION['errors']):# or movie_older:
-			errors = VERSION['errors'] or []
-##			if movie_older:
-##				errors.append('#2:<font color=lightblue>Movie Older</font>;;')
-##			if not movie_date:
-##				errors.append('#1:Movie Missing;;')
+		if (VERSION is not None and VERSION['errors']):
+			errors = []
+
 			for i, e in enumerate(errors):
 				if not e.startswith('#'):
 					errors[i] = '#9:'+e
@@ -232,11 +211,11 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazy = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
-	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountCell').debug
-	def __init__(self, *args, **kwargs):
-		if LOGGING:
-			self.__debug('')
-		super(VersionCountCell, self).__init__(*args, **kwargs)
+##	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountCell').debug
+##	def __init__(self, *args, **kwargs):
+##		if LOGGING:
+##			self.__debug('')
+##		super(VersionCountCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
 		versions = self._rowSourceData['versions']

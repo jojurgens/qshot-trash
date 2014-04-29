@@ -27,17 +27,14 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.qt.icons as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot import odict
-#from qshot.entities.project.page.project_sidebar import PROJECT_TYPE_ICONS_also_used_elsewhere as TYPES
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers
-import qshot.gui.ui.task_date_ui as task_date_ui
 
 _LOGNAME = 'qgui.pages.asset.sidebar'
-#from qshot.entities.task.page import kPROJECTS, kUSERS, USERNAME, INCLUDE_BUNNY, MYTASKS_ONLY, ROW_HEIGHT
 
 import os
 MYTASKS_ONLY = True
@@ -49,7 +46,6 @@ ROW_HEIGHT = 17
 PEKKA = False
 NEW_STYLE_BOXES = False
 
-# keys oh my
 
 _projects = sqh.execute(
     """SELECT project.id, project.code, project.project_type

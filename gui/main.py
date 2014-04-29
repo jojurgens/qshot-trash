@@ -36,11 +36,7 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
-#import qshot.gui._imports
-if CONFIG.SCHEME=='white':
-	import qshot.gui.ui.qshot_white_ui as qshot_ui
-else:
-	import qshot.gui.ui.qshot7_ui as qshot_ui
+import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)
 from qshot.lib.qpath import Path
 SPLASH.showMessage('Loaded qpath', True)
@@ -58,6 +54,34 @@ _LOGNAME = get_logname(__file__)
 
 # ==============================================================================
 
+# qvisten hack
+_DEFAULT_PROJECTS = {
+    'knutsen': {
+        'code': 'knutsen',
+        'id': 408,
+        'name': 'Knutsen & Ludvigsen',
+        'project_type': 'Feature Film',
+        'status': 'Active'},
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'project_type': 'Feature Film',
+        'status': 'Active'},
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'project_type': 'Feature Film',
+        'status': 'Active'},
+    'big_buck_bunny': {
+        'code': 'big_buck_bunny',
+        'id': 98L,
+        'name': 'Big Buck Bunny',
+        'project_type': 'Commercial',
+        'status': 'Test'}
+}
+
 
 class QshotWindow(qtwindow.MainWindow):
 	_app_id = ('qScripts','qShot_%s%s' \
@@ -70,7 +94,8 @@ class QshotWindow(qtwindow.MainWindow):
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
 
-	# signals that are connected to and fired from children
+	# Signals that are connected to and fired from children
+	# this is crap and will be decrepated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
@@ -103,8 +128,12 @@ class QshotWindow(qtwindow.MainWindow):
 			print 'QshotWindow kwargs:', kwargs
 
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
-		# self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)#self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
+		# self.viewport().setAttribute(Qt.WA_AlwaysShowToolTips)
 
+		# various stuff that is setup by methods on this class
+		self._hotkeyActions = None
+
+		# DECREPATED
 		self.classes = classes or {}
 		self.no_chrome = no_chrome
 		sql_error = None#self._test_sql_connection() # empty if everything okay
@@ -141,22 +170,6 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self._stayin_alive_timer = QtCore.QTimer(self)
 ##		self._stayin_alive_timer.timeout.connect(do_that_thing)
 ##		self._stayin_alive_timer.start(10000)
-
-
-	def toggleMaximize(self, *x):
-		desktop = QtGui.QApplication.desktop()
-		geometry = desktop.screenGeometry(self.gui.widget)
-		availableGeometry = desktop.availableGeometry(self.gui.widget)
-
-		if self._unMaximisedSize:
-			siz = self._unMaximisedSize
-			self.move(siz[2], siz[3])
-			self.resize(siz[0], siz[1])
-			self._unMaximisedSize = None
-		else:
-			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
-			self.move(geometry.x(), geometry.y())
-			self.resize(availableGeometry.width(), availableGeometry.height())
 
 
 	def setupUi(self, parent):
@@ -223,7 +236,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-		self.pages.signal_set_url.connect(self.set_url)
+		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
@@ -238,7 +251,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __build(self): pass
 
 	def set_dirty(self, args):
-		# maybe move to main_pages?
+		# maybe move to main_pages? IS THIS IN USE? Maybe that seq thumbnail thing
 		page = self.pages.pages[args['page_type']].get(args['projectname'])
 		if page:
 			page.GRID.reload('set_dirty', busyCursor=False)
@@ -271,31 +284,6 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self._keep_alive_thread = KeepAliveThread(self)
 ##		self._keep_alive_thread.run()
 
-	if SHOW_DEBUG_TEXT:
-		# not in use - should decrepate, but maybe we'll decide to use it again
-		def set_debug_text(self, text=''):
-			if text:
-				self.debug_label.setText(text)
-			elif text is False:
-				self.debug_label.setText('')
-			else:
-				model = self.current_page().model()
-				self.debug_label.setText('sorting: %s, grouping: %s' \
-			                          % (model.modelSortConfig, model.modelGroupBy))
-				##		'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
-				##		                % (colname, model.modelSortBy[0],
-				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
-				##		                   model.modelSortBy[0],
-				##		                   model.modelSortConfig))
-	else:
-		def set_debug_text(self, text=''):
-			pass
-
-
-	def set_url(self, YEAH): # not implemented - keep for future use
-		if hasattr(self, 'url_field'):
-			self.url_field.setText(str(YEAH))
-			self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
 
 
 	def __slots(self): pass
@@ -316,30 +304,28 @@ class QshotWindow(qtwindow.MainWindow):
 				button.clicked[bool].connect(callback)
 
 		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
-		#self.gui.
-
-		# such ugly hackshit, haha
 
 
 		def _toggle_project(*x):
-			pelle = self.projectMenu.projects[324]
-			solan = self.projectMenu.projects[213]
-			if self.project['code'] not in ('solan','pelle2'):
-				self.set_project(pelle)
-			elif self.projectname=='solan':
-				self.set_project(pelle)
+			knutsen = _DEFAULT_PROJECTS['knutsen']
+			solan2 = _DEFAULT_PROJECTS['solan2']
+			if self.project['code'] not in ('solan2','knutsen'):
+				self.set_project(knutsen)
+			elif self.projectname=='solan2':
+				self.set_project(knutsen)
 			else:
-				self.set_project(solan)
+				self.set_project(solan2)
 		self.gui.logoButton.clicked[bool].connect(_toggle_project)
+		self.gui.logoButton.setStyleSheet('background-color: transparent')
 
-		self.initHotkeys()
+		self._setupHotkeys()
 
-		# signals connected and received from children
+		# signals connected and received from children. Decrepating
 		self._sig_rcv_show_info_popup.connect(self.show_info_popup)
 		self._sig_rcv_hide_info_popup.connect(self.hide_info_popup)
 
 
-	def hide_shitstuff(self):
+	def _hideThings(self):
 		if not hasattr(self, 'parts_of_gui_hidden'):
 			self.parts_of_gui_hidden = False
 		page_layout = self.current_page().page_layout
@@ -355,7 +341,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.parts_of_gui_hidden = not self.parts_of_gui_hidden
 
 
-	def initHotkeys(self):
+	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
 			from qshot import Path
@@ -379,12 +365,12 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page().GRID.CONTROLLER.clearSelection(True)
 
 
-		self.hotkey_actions = (
+		self._hotkeyActions = (
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
-		    ('`',      lambda: self.hide_shitstuff(),   'Only show shit'),
-		    ('|',      lambda: self.hide_shitstuff(),   'Only show shit'), # same as ` on Norwegian keyboards
+		    ('`',      lambda: self._hideThings(),   'Only show shit'),
+		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
 		    ('Ctrl+Left',  lambda: self.current_page().set_sequence_prev(), 'Go to previous sequence (left arrow button)'),
 		    ('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
@@ -429,7 +415,7 @@ class QshotWindow(qtwindow.MainWindow):
 		)
 
 		# hotkey actions
-		for hotkey, callback, x in self.hotkey_actions:
+		for hotkey, callback, x in self._hotkeyActions:
 			if hotkey=='-' or callback is None:
 				continue
 			action = QtGui.QAction(self)
@@ -547,6 +533,24 @@ class QshotWindow(qtwindow.MainWindow):
 			sys.exit(0)
 
 
+	def toggleMaximize(self, *x):
+		"""Maximize window; taking Windows taskbar into account."""
+		# TODO: move to qt.window
+		desktop = QtGui.QApplication.desktop()
+		geometry = desktop.screenGeometry(self.gui.widget)
+		availableGeometry = desktop.availableGeometry(self.gui.widget)
+
+		if self._unMaximisedSize:
+			siz = self._unMaximisedSize
+			self.move(siz[2], siz[3])
+			self.resize(siz[0], siz[1])
+			self._unMaximisedSize = None
+		else:
+			self._unMaximisedSize = self.width(), self.height(), self.x(), self.y()
+			self.move(geometry.x(), geometry.y())
+			self.resize(availableGeometry.width(), availableGeometry.height())
+
+
 	def settingsWrite(self):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``. QSettings are handled
 		by Config, which is called directly from closeEvent'''
@@ -636,7 +640,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def show_help(self, *x):
 		self.__debug('')
 		html = '<b>HotKeys:</b><br><table>'
-		for hotkey, x, text in self.hotkey_actions:
+		for hotkey, x, text in self._hotkeyActions:
 			if hotkey=='-':
 				html += '</table><hr color=grey><table>'
 				#html += '</table><table style="color: grey" width=100%><tr><td></td></tr><table>'
@@ -649,7 +653,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def on_view_selection_changedXXX(self, page, view, selected):
 		self.__debug('on_view_selection_changedXXX()')
 		self.statusbar_contents.set_info('', page) #
-		self.set_debug_text()
+		self.__set_debug_text()
 
 	#---------------------------------------------------------------------------
 
@@ -666,6 +670,32 @@ class QshotWindow(qtwindow.MainWindow):
 			print '%s pages do not support playback'%page.page_type
 
 
+	def __set_debug_text(self, text=''):
+		# not in use - should decrepate, but maybe we'll decide to use it again
+		if not SHOW_DEBUG_TEXT:
+			return
+		else:
+			if text:
+				self.debug_label.setText(text)
+			elif text is False:
+				self.debug_label.setText('')
+			else:
+				model = self.current_page().model()
+				self.debug_label.setText('sorting: %s, grouping: %s' \
+			                          % (model.modelSortConfig, model.modelGroupBy))
+				##		'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
+				##		                % (colname, model.modelSortBy[0],
+				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
+				##		                   model.modelSortBy[0],
+				##		                   model.modelSortConfig))
+
+
+	def __set_url(self, YEAH): # not implemented - keep for future use
+		if hasattr(self, 'url_field'):
+			self.url_field.setText(str(YEAH))
+			self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
+
+
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 class Config(DictMixin):
@@ -675,6 +705,7 @@ class Config(DictMixin):
 	_defaults = {
         'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
+	    'fast_load': True,
 	    'widgets': {},
         'main_window': {
             'geometry': None,
@@ -799,6 +830,8 @@ class Config(DictMixin):
 		self.playback['quicktime']['auto_load'] = False
 		if 'play_audio' not in self.playback['quicktime']:
 			self.playback['quicktime']['play_audio'] = True
+
+
 	def save(self):
 		self.__debug('')
 		tm = time.time()
@@ -835,7 +868,7 @@ class Config(DictMixin):
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
-		qsettings.setValue('live_dangerously',
+		qsettings.setValue('fast_load',
 		                   self._parent.gui.live_dangerously.isChecked())
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
@@ -1132,27 +1165,30 @@ class Header(qshot_ui.Ui_MainWindow):
 			warning += ' - Using test database'
 			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
 
-		if 1:
-			self.test_db_warning.setText(warning)
-			#if hasattr(self, 'live_dangerously')
-			danger = self._parent.config_global.get('live_dangerously', True)
-			if isinstance(danger, basestring):
-				danger = danger == 'true'
-			self.live_dangerously.setChecked(danger)
-			def jkkk(checked):
-				CONFIG.INJECT = checked
-			self.live_dangerously.clicked.connect(jkkk)
-			self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-			self.live_dangerously.setToolTip(
-			    'Enable beta features that MAY cause crashing.\n'
-			    'When on, saving tasks and editing other values\n'
-			    'will be significantly faster.')
-			self.live_dangerously.hide()
 
-			CONFIG.INJECT = danger
+		self.test_db_warning.setText(warning)
+		#if hasattr(self, 'live_dangerously')
+		danger = self._parent.config_global.get('fast_load', True)
+		if isinstance(danger, basestring):
+			danger = danger == 'true'
+		self.live_dangerously.setChecked(danger)
 
-		else:
-			self.gui.live_dangerously.hide()
+		def enable_fastload(state, reloadPage=True):
+			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
+			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
+			CONFIG.LOAD_SETTINGS['tasks'] = state
+			if reloadPage:
+				self.parent().reload_page()
+		enable_fastload(danger, reloadPage=False)
+
+		self.live_dangerously.clicked.connect(enable_fastload)
+		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		self.live_dangerously.setToolTip(
+	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
+	        'When on, loading data will be faster, but there will be a slight\n'
+	        'delay before each row is shown when scrolling.')
+		self.live_dangerously.setText('Enable faster loading (beta)')
+		self.live_dangerously.setStyleSheet('color:yellow')
 
 
 	def _add_projectMenu(self):
@@ -1381,7 +1417,6 @@ class StatusBarContents(object):
 
 
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		#self.__debug('')
 		tm = time.time()
 ##		try:
 ##			from wmi import WMI
@@ -1411,8 +1446,6 @@ class StatusBarContents(object):
 				return
 			info = page.get_info()
 		self.info_thingy.setText(info+'  ')
-
-
 
 _INSTANCE = None
 def main():

@@ -9,9 +9,9 @@ import qshot
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
 import qshot.qt.icons as qicons
-import qshot.gui.ui.create_user_ui as create_user_ui
-import qshot.gui.ui.create_asset_ui as create_asset_ui
-import qshot.gui.ui.create_thing_ui as create_thing_ui
+import qshot.ui.create.create_user_ui as create_user_ui
+import qshot.ui.create.create_asset_ui as create_asset_ui
+import qshot.ui.create.create_thing_ui as create_thing_ui
 
 import qshot.config as CONFIG
 

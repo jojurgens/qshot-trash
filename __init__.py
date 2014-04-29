@@ -4,7 +4,7 @@ from qshot.api import *
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.2'
-__version__ = '2.2'
+__version__ = '2.2.1'
 __version_code__ = '2020' # decrepate
 __version_letter__ = '2.2'
 __version_string__ = '%s' % __version__
@@ -41,25 +41,27 @@ del(opd)
 
 # ------------------------------------------------------------------------------
 
-##if 'jj' in __file__:
-##	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
-##	_sys.path.insert(0, os.path.dirname(__file__)+'/external/Python27-32')
-##
-####	_sys.path.insert(0, os.path.dirname(__file__)+'/external')
-
+# STARTUP PATHS
 try:
 	import qconfig.environment as qenv
 except:
 	_sys.path.append(rootdir_qscripts)
 	_sys.path.append(rootdir_qscripts+'/packages')
-	import qconfig.environment as qenv
+	try:
+		# temp git hack
+		import qconfig.environment as qenv
+	except:
+		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
+			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
+		else:
+			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qconfig.environment as qenv
 
 try:
 	from qshot.lib.qpath import Path, PathStr
 except:
 	_sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 	from qshot.lib.qpath import Path, PathStr
-
 
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict

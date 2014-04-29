@@ -706,6 +706,50 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 # ==============================================================================
 
+class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Take')
+
+	code     = sq.Column(sq.String(64)) # name
+	#started  = sq.Column(sq.DateTime) # 'timeInserted',
+	finished = sq.Column(sq.DateTime) # 'timeFinished',
+	#synced   = sq.Column(sq.DateTime)
+	#sequence = sq.Column(sq.String(32))
+	shotname = sq.Column(sq.String(32))
+	layer    = sq.Column(sq.String(32))
+	take     = sq.Column(sq.String(32))
+	exposure = sq.Column(sq.String(32))
+	status   = sq.Column(sq.String(32))
+	length   = sq.Column(sq.Integer) # 'cache_frameCount_total',
+	animator = sq.Column(sq.Unicode(32))
+	lighting_camera = sq.Column(sq.Unicode(32)) # 'lightingCameraman',
+	camera_assistant = sq.Column(sq.Unicode(32)) # 'cameraAssistant',
+	camera   = sq.Column(sq.String(32))
+	lens     = sq.Column(sq.String(32))
+	iso      = sq.Column(sq.String(32))
+	aperture = sq.Column(sq.String(32))
+	shutter  = sq.Column(sq.String(32)) # 'shutterSpeed',
+	camera_motion = sq.Column(sq.String(32)) # 'cameraMotion',
+	aspect   = sq.Column(sq.Float)
+	#pushin   = sq.Column(sq.Float) # 'pushIn',
+	#fps      = sq.Column(sq.Integer)
+	#omit     = sq.Column(sq.Integer)
+	notes    = sq.Column(sq.Unicode(2048))
+	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
+	#path_thumbnail = sq.Column(sq.String(256))
+	#path_thumbnail_source = sq.Column(sq.String(256))
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+	# one to one: Take - TakeImseq
+	#imseq = sq.orm.relationship(whore('TakeImseq'), uselist=False, backref="Take", lazy='subquery')
+
+##	@classmethod
+##	def find(cls, *args, **kwargs):
+##		import qshot.sql.find as find
+##		return find.find_takes(*args, **kwargs)
+
+
+# ==============================================================================
+
 
 class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Task')
@@ -866,7 +910,7 @@ x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # t
 x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # todo: not lazy on Element side
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
-##x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
+x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')

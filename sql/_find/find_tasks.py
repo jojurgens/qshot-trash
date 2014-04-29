@@ -155,11 +155,16 @@ def _find_shots_by_task__aw_yeah(entity_type, shot_query, task_filters):
 		alias = aliased(m.Task)
 		ffilters = ff.do_condition(alias, group_of_clauses_except_user)
 		shot_query = shot_query.join(alias, table.tasks).filter(ffilters) # what if we want left outer and stuff like that
+
 		if user_clause:
-			user_alias = aliased(m.User)
-			user_id = user_clause[2][0]['id']
-			shot_query = shot_query.join(user_alias, alias.users)\
-		        .filter(user_alias.id==user_id)
+			if isinstance(user_clause[2][0]['id'], str):
+				# solan breakdown hack 986598
+				shot_query = shot_query.filter(alias.usernames==user_clause[2][0]['id'])
+			else:
+				user_alias = aliased(m.User)
+				user_id = user_clause[2][0]['id']
+				shot_query = shot_query.join(user_alias, alias.users)\
+				                                 .filter(user_alias.id==user_id)
 	#	raise Exception, 'KUKEN'
 
 	#task_query = ff.fancy_find(m.Task, task_filters)

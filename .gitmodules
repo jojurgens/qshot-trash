@@ -1,0 +1,3 @@
+[submodule "programs/shotgun/shotgun_api3"]
+	path = programs/shotgun/shotgun_api3
+	url = https://github.com/shotgunsoftware/python-api.git
