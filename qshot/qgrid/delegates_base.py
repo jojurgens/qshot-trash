@@ -393,7 +393,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		else:
 			fontColor = QtGui.QColor(*self.colors['text'].rgb)
 
-		if data._rowSourceData.get('entity_type')=='Note':
+		if data._rowSourceData.get('entity_type')=='Note'\
+		   and 'new_value' not in data._rowSourceData: # EventLog
 			if data._rowSourceData['closed']:
 				# closed notes textColor hack
 				fontColor = QtGui.QColor(133,133,133)

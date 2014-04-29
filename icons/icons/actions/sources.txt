@@ -1,0 +1,2 @@
+icons/action/rename: bulkrenameutility
+icons/action/refresh: gtk
