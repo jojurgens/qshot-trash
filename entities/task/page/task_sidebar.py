@@ -34,7 +34,7 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.loggers
-import qshot.gui.ui.task_date_ui as task_date_ui
+import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
 _LOGNAME = 'qgui.pages.task.task_sidebar.'
 
@@ -434,7 +434,7 @@ class DateBox(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(DateBox, self).__init__(parent)
-		self.gui = task_date_ui.Ui_Form()
+		self.gui = sidebar_task_date_ui.Ui_Form()
 		self.gui.setupUi(self)
 
 		layout = QtGui.QHBoxLayout(self)
