@@ -745,10 +745,10 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	# one to one: Take - TakeImseq
 	#imseq = sq.orm.relationship(whore('TakeImseq'), uselist=False, backref="Take", lazy='subquery')
 
-	@classmethod
-	def find(cls, *args, **kwargs):
-		import qshot.sql.find as find
-		return find.find_takes(*args, **kwargs)
+##	@classmethod
+##	def find(cls, *args, **kwargs):
+##		import qshot.sql.find as find
+##		return find.find_takes(*args, **kwargs)
 
 
 # ==============================================================================
