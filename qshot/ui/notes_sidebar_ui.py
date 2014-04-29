@@ -363,7 +363,7 @@ class Ui_Form(object):
 		self.checkBox_showClosedNotes.setObjectName(_fromUtf8("checkBox_showClosedNotes"))
 
 		self.verticalLayout_2.addWidget(self.checkBox_showClosedNotes)
-		self.f_subject = QtGui.QLineEdit(Form)
+		self.f_subject = ClearableLineEdit(Form)
 		self.f_subject.setObjectName(_fromUtf8("f_subject"))
 
 		self.verticalLayout_2.addWidget(self.f_subject)

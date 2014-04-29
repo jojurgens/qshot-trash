@@ -42,6 +42,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		super(ClearableLineEdit, self).__init__(parent)
 		self.defaultText = ''
 		self._setupClearButton()
+		self.textEdited.connect(self.onTextEdited)
 
 
 	def setDelay(self, delay):
@@ -49,7 +50,6 @@ class ClearableLineEdit(QtGui.QLineEdit):
 			raise TypeError('delay must be a number')
 		from qtlib.delayedSignalProxy import SignalProxy
 
-		self.textEdited.connect(self.onTextEdited)
 
 		self._signalProxy_textEdited = \
 	        SignalProxy(self.textEdited, delay=delay,
@@ -87,8 +87,9 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			self.clear()
-		if event.key() == Qt.Key_Enter:
+		if event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.textEditedUndelayed.emit(self.text())
+			self.pressedEnter.emit(self.text())
 			self.clearFocus()
 		return super(ClearableLineEdit, self).keyPressEvent(event)
 

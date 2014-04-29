@@ -40,13 +40,25 @@ COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.co
 `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`
 '''.replace('\n',' ')
 
+def equals_or_like(shitbang, value):
+	if '%' in value:
+		return  "AND %s LIKE '%s'\n" % (shitbang, value)
+	else:
+		return  "AND %s = '%s'\n" % (shitbang, value)
+
+
+
+
 def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False):
 	filters = filters or self.get_filters()
 	filters = filters.copy()
 	for k in ['active_projects', 'project', 'all', 'tasks', 'closed', 'text_search',
-	          'step', 'author', 'type', 'link_code']:
+	          'step', 'author', 'type', 'link_code', 'subject']:
 		if k not in filters:
 			filters[k] = None
+
+		if isinstance(filters[k], basestring) and '*' in filters[k]:
+			filters[k] = filters[k].replace('*','%')
 
 	user = qshot.LoggedInUser.name
 
@@ -76,17 +88,26 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 		#if filters['author'] and filters['tasks']:
 		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
 	if filters['author']:
-		query += "\tAND Note.author='%s'\n" % filters['author']
+		query += equals_or_like('Note.author', filters['author'])
+		#query += "\tAND Note.author='%s'\n" % filters['author']
 	elif filters['tasks']:
 		query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
 	if filters['link_code']:
-		#filters['link_code'].replace('*', '%')
-		query += "\tAND `note`.link_code LIKE '%{0}%'\n".format(filters['link_code'])
+		query += equals_or_like('Note.link_code', filters['link_code'])
+		#query += "\tAND `note`.link_code LIKE '%{0}%'\n".format(filters['link_code'])
+
+	if filters['subject']:
+		query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
 
 	if filters['step']:
-		#filters['link_code'].replace('*', '%')
-		query += "\tAND `Note`.step = '{0}'\n".format(filters['step'])
+		query += equals_or_like('Note.step', filters['step'])
+		#query += "\tAND `Note`.step = '{0}'\n".format(filters['step'])
+
+	if filters['project']:
+		query += equals_or_like('Note.projectname', filters['project'])
+		#if '%'
+		#query += "\tAND `Note`.projectname = '{0}'\n".format(filters['step'])
 
 	if filters['type'] == 'info':
 		query += "\tAND `note`.type IN ('info','comment')\n"
@@ -136,6 +157,9 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 		rec['entity_type'] = 'Note'
 	if self:
 		self.GRID._on_data_loaded(result)
+
+	#if not scoped_session and not result and filters['project']=='solan':
+
 	return result
 ##	def __init__(self, *args, **kwargs):
 ##		super(Page, self).__init__(*args, **kwargs)

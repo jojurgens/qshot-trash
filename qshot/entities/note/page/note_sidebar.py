@@ -189,7 +189,7 @@ class SideBar(sidebar.SideBar):
 		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
 			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
 
-		for lineEdit in (self.gui.f_author, self.gui.f_project,
+		for lineEdit in (self.gui.f_subject, self.gui.f_author, self.gui.f_project,
 		                 self.gui.f_link_code, self.gui.f_step):
 			lineEdit.setDelay(0.5)
 			lineEdit.pressedEnter.connect(lambda x: self.sidebar_filters_changed.emit())
@@ -267,6 +267,7 @@ class SideBar(sidebar.SideBar):
 		    'link_code':       self.gui.f_link_code.text(),
 		    'step':            self.gui.f_step.text(),
 		    'project':         self.gui.f_project.text(),
+		    'subject':         self.gui.f_subject.text(),
 		}
 
 		""" 'author': self.f_author.isChecked(),

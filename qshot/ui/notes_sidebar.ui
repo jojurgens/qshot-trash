@@ -797,7 +797,7 @@ QPushButton::checked {
     </widget>
    </item>
    <item>
-    <widget class="QLineEdit" name="f_subject">
+    <widget class="ClearableLineEdit" name="f_subject">
      <property name="toolTip">
       <string>Subject/Content</string>
      </property>
