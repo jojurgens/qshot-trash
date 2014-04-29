@@ -120,7 +120,6 @@ class Box(QtGui.QFrame):
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
 
-
 	def build(self):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.mainLayout.setContentsMargins(5,10,5,10) # l t r b
@@ -129,7 +128,6 @@ class Box(QtGui.QFrame):
 class Box_TaskFilters(Box):
 	def build(self):
 		super(Box_TaskFilters, self).build()
-
 		self.content = taskfilters.TaskFilters(self, self._entity_type, None,
 		                                       self._projectname)
 		self.mainLayout.addWidget(self.content)
@@ -382,6 +380,9 @@ class FilterBox2(QtGui.QFrame):
 				self.records.append(x)
 
 		self._load_data_in_grid()
+		q = self.querybuilder.query_new
+		if CONFIG.debug['show_request_as_tooltip']:
+			self.setToolTip('%s\n%s' % (q.time,q.print_(print_=False)))
 
 
 	def _load_data_in_grid(self):

@@ -89,11 +89,9 @@ class ProjectButtonMenu(QtGui.QMenu):
 		main_projects = []
 		more_projects = []
 		for p in projects1:
-			if p['code'] in ('fjordland_alver', 'rulletrappen',
-			                 'solan2', 'new_energy_noettebar',
-			                 'hakkebakke_pilot', 'kongsberg',
-			                  'knutsen', 'solan2_animatic','solan2_animatic2',
-			                 'knutsen_animatic'):
+			if p['code'] in ('knutsen',
+			                 'rulletrappen',
+			                 'solan2'):
 				main_projects.append(p)
 			else:
 				more_projects.append(p)
@@ -160,6 +158,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 
 			ac = qth.makeAction(parent, name, callback, icon)
+##			if name in ('knutsen','solan2'):
+##				project_subMenu = QtGui.QMenu(self)
+##				project_subMenu.setTearOffEnabled(True)
+##				project_subMenu.setTitle(name + 'Pages')
+
 
 			ac._DATA = prj
 		#self.addSeparator()
@@ -297,6 +300,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Show Rulletrappen Shot Status',
 		           lambda: show_tasks_status('Shot', 'rulletrappen'),
 		           icon=qicons.view.columnChart)
+		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()
 
@@ -454,6 +458,11 @@ def show_tasks_status(entity_type, projectname):
 	pyfile = qshot.rootdir + '/apps/task_status.pyw'
 	subprocess.Popen('%s %s %s' % (pyfile, entity_type, projectname),shell=True)
 
+
+def export_solan_shotlist():
+	import qshot.projects.solan2.export_breakdown_shotlist as ex
+	reload(ex)
+	ex.gui(standalone=False)
 
 def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:

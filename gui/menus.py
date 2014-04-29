@@ -21,6 +21,7 @@ class ViewContextMenu(QtGui.QMenu):
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()
+	signal_command = QtCore.pyqtSignal(str, dict)
 
 	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)

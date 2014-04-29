@@ -79,10 +79,15 @@ class _Icons(sdict):
 
 HERE = os.path.dirname(__file__).replace('\\', '/')
 ROOT = HERE.split('/packages/')[0]
+
+# STARTUP PATHS
+if 'qvisten_pipeline' in ROOT:
+	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
+		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
+	else:
+		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
 ICONS = Icon(ROOT + '/packages/gui/resources/')
 del(HERE)
-
-
 
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')

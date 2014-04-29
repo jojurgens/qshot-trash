@@ -114,7 +114,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	show_panel = pyqtSignal(str)
 	model_sorted = pyqtSignal(int, int, str)
 
-	set_debug_text = QtCore.pyqtSignal(str)
+	#set_debug_text = QtCore.pyqtSignal(str)
 
 	switch_to = QtCore.pyqtSignal(str, list)
 
@@ -690,6 +690,7 @@ class EntityPage(object):
 			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
 			self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
+			self.CONTROLLER.signal_command.connect(self._command_delegator)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
@@ -854,6 +855,7 @@ class EntityPage(object):
 
 		import qshot.api.task as task
 		kwargs = {str(key): value}
+		reload(task)
 		tasks = task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
@@ -1155,7 +1157,7 @@ class EntityPage(object):
 		This may be used to synchronize selection/entities between pages.'''
 		self.__debug('')
 
-		self.widget.set_debug_text.emit('')
+		#self.widget.set_debug_text.emit('')
 
 		if not self.widget.children():
 			# TODO: DO WE WANT TO CALL BUILD HERE OR FROM SELF.ADD_PAGE
@@ -1287,6 +1289,14 @@ class EntityPage(object):
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
 		SPLASH.showMessage('Loading settings')
+
+	def __commands():pass
+
+	def _command_delegator(self, what, args):
+		if what=='save_multiple':
+			import qshot.gui.pages.details_scratch as scratch
+			reload(scratch)
+			scratch.save_MULTI_SHITBANG(self, **args)
 
 
 	def cmd_refresh_thumbnails(self, fit=None):

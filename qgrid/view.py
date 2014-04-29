@@ -128,6 +128,7 @@ class DragDropMixin(QtCore.QObject):
 				selected = [indexAt]
 			else:
 				self.__debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
+			# 2014-04-14 self._setDragState(mouseDown=True, 	indexAt=indexAt, isDragging=False)
 			self._drag = {
 				'mouseDown': True,
 				'indexAt': indexAt,
@@ -244,7 +245,7 @@ class DragDropMixin(QtCore.QObject):
 		#self.is_dragging = True
 
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
-##		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
+		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
 ##
 ##		if self.gridConfig['enableDrag']:
 ##			# and (event.button() in (Qt.MiddleButton, Qt.MiddleButton) or altKeyDown):
@@ -729,12 +730,22 @@ class ViewBase(DragDropMixin):
 
 	def mouseReleaseEvent(self, event):
 		self.__class__.mouseReleaseEvent(self, event)
-		self.____mouseReleaseEvent(event)
+		self.____mouseReleaseEvent(event) # knut 14 apr removed
 
-	def ____mouseReleaseEvent(self, event):
+	def ____mouseReleaseEvent(self, event): # knut 14 apr removed
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
 		if selected != self.selectedRowsOnMouseDown:
 			self._emit_AFTER_selectionChanged()
+	"""
+	knut 14 apr removed
+	def _setDragState(self, mouseDown=-1, indexAt=-1, isDragging=-1):
+		if mouseDown != -1:
+			self._drag['mouseDown'] = mouseDown
+		if indexAt != -1:
+			self._drag['indexAt'] = indexAt
+		if isDragging != -1:
+			self._drag['isDragging'] = isDragging
+	"""
 
 	def eventFilter(self, widget, event):
 		if widget is self\
@@ -997,7 +1008,6 @@ class ViewBase(DragDropMixin):
 				import qshot.entities.task.page.task_cell as cell
 				import qshot.entities.task.page.task_menu as task_menu
 
-				task_menu
 				code = first.columnConfig.code
 				show_task_history = False
 				if code=='status':
@@ -1012,12 +1022,16 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				try:
-					menu = first.columnConfig.cellContextMenu(self, position, selected,
-					                                          columnConfig=first.columnConfig)
-				except:
-					menu = first.columnConfig.cellContextMenu(self)
-					
+				if 'jj' in __file__:
+					menu = first.columnConfig.cellContextMenu(self, position,
+					                        selected, columnConfig=first.columnConfig)
+				else:
+					try:
+						menu = first.columnConfig.cellContextMenu(self, position,
+					                        selected, columnConfig=first.columnConfig)
+					except TypeError:
+						menu = first.columnConfig.cellContextMenu(self)
+
 
 		elif self.classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1045,6 +1059,9 @@ class ViewBase(DragDropMixin):
 			globalPosition = self.viewport().mapToGlobal(position)
 
 		self.emit_signal(self.showingContextMenu, menu)
+
+		if hasattr(menu, 'signal_command'):
+			menu.signal_command.connect(self.signal_command)
 
 		menu.exec_(globalPosition)
 
@@ -1103,6 +1120,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+
+	signal_command = QtCore.pyqtSignal(str, dict)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
@@ -1744,6 +1763,7 @@ class ListView(QtGui.QListView, ViewBase):
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	signal_command = QtCore.pyqtSignal(str, dict)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)

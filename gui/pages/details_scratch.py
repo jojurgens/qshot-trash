@@ -13,9 +13,20 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 
+
+import qshot.config as CONFIG
+RELOAD = CONFIG.debug['reload_details_scratch']
+
 def add_puppet(self, widget):
 	'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
-	name = widget.whatsThis()
+	if isinstance(widget, QtGui.QComboBox):
+		name = qth.getValue(widget)
+		widget.blockSignals(True)
+		widget.setCurrentIndex(0)
+		widget.blockSignals(False)
+	else:
+		name = widget.whatsThis()
+
 	text = self.gui.f_sm_puppet.toPlainText()
 	field = self.gui.f_sm_puppet
 
@@ -171,6 +182,17 @@ def set_values(self, rows):
 		self.show_webview(rows)
 	else:
 		self._show_filmstrip() # always hide webview when loading new entity
+
+	_set_dialogue_radioButtons(self, rows)
+
+def _set_dialogue_radioButtons(self, rows):
+	dialogue = rows[0]['has_dialogue']
+	if dialogue is None:
+		self.gui.rb_dialogueUnknown.setChecked(True)
+	elif dialogue:
+		self.gui.rb_dialogueYes.setChecked(True)
+	else:
+		self.gui.rb_dialogueNo.setChecked(True)
 
 
 def update_grid(self, rows):
@@ -376,7 +398,7 @@ def save(self, widget, key, value):
 	                              'entity_type': 'Shot',
 	                              'id': int(self.gui.f_id.text())},
 	                          value = value,
-	                          bugfixwhore = None #[key, value]
+	                          bugfixwhore = None
 	                          )
 	name = ''
 	config = cnf.CONFIG.get('f_'+key, cnf.CONFIG.get('vfx_'+key))
@@ -397,10 +419,32 @@ def save(self, widget, key, value):
 		print 'unicode error'
 	self.setCursor(Qt.ArrowCursor)
 
+	if key=='time_of_day' and value not in cnf.TIME_OF_DAY:
+		cnf.TIME_OF_DAY.append(value)
+
+
+def save_MULTI_SHITBANG(self, colname, ids, value):
+	data = []
+	for id in ids:
+		data.append({'entity_type': 'Shot', 'id': id})
+
+	self.GRID._on_data_edited(column = {'code':colname},
+	                          rowdata = data,
+	                          value = value,
+	                          bugfixwhore = None,
+	                          MULTI_SAVE = True)
+	name = self.GRID.CONTROLLER.COLUMNS[colname]['nicename']
+	if len(ids)==1:
+		show_message(self, ['Saved %s on 1 shot' % name])
+	else:
+		show_message(self, ['Saved %s on %i shots' % (name, len(ids))])
+
 
 def show_message(self, lines, timeout=1000):
 	LOG('')
 	from qshot.qt.gpl.message import PopupMessageWidget
+	if not hasattr(self, '_saved_popupmessage'):
+		return
 	if self._saved_popupmessage:
 		self._saved_popupmessage.hide()
 	w = self.gui.widget
@@ -538,22 +582,35 @@ def wheelEvent(self, event):
 
 def menu_add_items(self):
 	code = self.first.columnConfig.code
-	if code=='sm_puppet':
-		for x in [x for x in cnf.assets if x['type'].lower()=='char']:
-			self.makeAction(x['code'])
+##	if code=='sm_puppet':
+##		for x in [x for x in cnf.assets if x['type'].lower()=='char']:
+##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
 
-	elif code=='location':
-		for x in [x for x in cnf.assets if x['type'].lower()=='set']:
-			self.makeAction(x['code'])
+	if code=='location':
+		for entry in [x for x in cnf.assets if x['type'].lower()=='set']:
+			callback = lambda x, value=entry['code']:\
+			    self.save_MULTI_SHITBANG('location', value)
+			self.makeAction(entry['code'], callback)
 
-	elif code in ('sm_prop_anim', 'sm_prop_special'):
-		for x in [x for x in cnf.assets if x['type'].lower()=='prop']:
-			self.makeAction(x['code'])
+	cheese = cnf.CHEESE[:]
+	cheese.insert(0,'')
+	if code=='sm_cheese':
+		for entry in cheese:
+			callback = lambda x, value=entry:\
+		        self.save_MULTI_SHITBANG('sm_cheese', value)
+			self.makeAction(entry, callback)
 
-	elif code =='time_of_day':
-		for x in cnf.TIME_OF_DAY:
-			self.makeAction(x)
+##	elif code in ('sm_prop_anim', 'sm_prop_special'):
+##		for x in [x for x in cnf.assets if x['type'].lower()=='prop']:
+##			self.makeAction(x['code'], self.save_multi_shit)
+
+	if code =='time_of_day':
+		for entry in cnf.TIME_OF_DAY:
+			callback = lambda x, value=entry: \
+			    self.save_MULTI_SHITBANG('time_of_day', value)
+			self.makeAction(entry, callback)
 
 	self.addSeparator()
-	self.makeAction('Clear')
+	self.makeAction('Clear', callback = \
+	                lambda *x: self.save_MULTI_SHITBANG(code, None))
 	self.addSeparator()

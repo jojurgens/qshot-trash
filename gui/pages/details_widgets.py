@@ -94,7 +94,6 @@ class ComboBox(QtGui.QComboBox):
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
 
 
-
 	def onIndexChanged(self, *x):
 		print 'onIndexChanged',x,self.lineEdit().text()
 		#self.setStyleSheet('')

@@ -229,20 +229,31 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		if path:
 			return _qpath.Path(path).parent or ''
 
-	def extract(self):
-		data = super(Version, self).extract()
+	def extract(self, extract_thumbnails=True):
+		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
 		    'path_fullres': self.pathXX(True), # hmm
 		    'path_proxy':   self.pathXX(False),
-		    'parent':       self.parent,
-		    'filetypes':    self.filetypes,
+		    #'parent':       self.parent,
+		    'filetypes':    self._filetypes and self._filetypes.split(',') or [],
 		    'errors':       self.errors,
-		    'id_passes':    self.id_passes,
+		    'id_passes':    self._id_passes and self._id_passes.split(',') or [],
 		    '__i3oi230j':   '2jseikwj',
-		    'render_passes':self.passes})
+		    'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data
 
 ##		data['filetypes'] = data.pop('filetypes')
 ##		data['errors'] = data.pop('_errors')
 ##		data['id_passes'] = data.pop('_id_passes')
 ##		data['render_passes'] = data.pop('_id_passes')
+##import time
+##from qshot import Path
+##def a(x):
+##	p = Path('x')
+##	return x + 1
+##tm = time.time()
+##x = 0
+##for i in range(1000):
+##	for y in range(6):
+##		x = a(x)
+##print time.time()-tm

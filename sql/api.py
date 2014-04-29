@@ -73,7 +73,7 @@ def create_project(code, name='', commit=True, **kwargs):
 	entity = m.Project(**kwargs)
 	return entity
 
-@_auto_session
+#@_auto_session
 def create_user(firstname, lastname='', code='', commit=True, **kwargs):
 	#kwargs.update(locals())
 	#kwargs.pop('kwargs')
@@ -95,13 +95,24 @@ def create_user(firstname, lastname='', code='', commit=True, **kwargs):
 		shortname += '.'+lastname[0].lower()
 		if U.find(U.shortname==shortname):
 			shortname = '%s_%s' % (firstname, lastname)
+			if U.find(U.shortname==shortname):
+				raise UniqueNameError("A user with the shortname '%s' already exists" % code)
+
 
 	entity = m.User(firstname = firstname,
 	                lastname = lastname,
 	                name = name,
 	                code = code,
-	                shortname = shortname,
+	                shortname = shortname.capitalize(),
 	                **kwargs)
+
+	entity.add_to_session()
+	if commit:
+		entity.commit()
+
+		import qshot.entities.user.find as usrfind
+		usrfind.CachedQueries().clear()
+
 	return entity
 
 @_auto_session

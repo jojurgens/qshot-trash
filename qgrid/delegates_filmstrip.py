@@ -18,13 +18,20 @@ if 1:
 			item = index.internalPointer()
 			data = item.getCell('thumbnail')#_rowSourceData['thumbnail']
 
+			if data.value == 'deferred':
+				# todo: this should all have been handled by cell data class, but shit on that
+				data.set_data()
 			if not data.value:
 				return
+
 			value = data.value
 	##		if isinstance(data.value, basestring):
 	##			filmstrip = None
 	##			thumbnail = {'path': data.value}
 	##		else:
+##			if data.value=='deferred':
+##				# todo: this should all have been handled by cell data class, but shit on that
+##				data.set_data()
 			filmstrip = data.value.get('filmstrip', {})
 			thumbnail = data.value.get('thumbnail', {})
 

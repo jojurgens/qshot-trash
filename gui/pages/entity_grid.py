@@ -126,8 +126,13 @@ class Grid(object):
 			CONFIG.debug['load_time_total'] = time.time()
 
 		if self.page_type=='Shot':
+			CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 			tm = TM = time.time()
+			time_load = 0
+			time_build = 0
 			entity_list = self.GET_FUCKSHIT(filters, joinedload=-1)
+			tm, time_load = self._print_timing('fetched %i tasks'
+			                        % len(entity_list), tm, time_load=time_load)
 
 			# Tasks are USUALLY loaded after main entity data, but if user is
 			# sorting or grouping by a task column, we need it right away
@@ -137,9 +142,15 @@ class Grid(object):
 				tasks = read._fetch_linked_tasks('Shot', entity_list[:])
 				for e in entity_list:
 					e['tasks'] =  tasks.get(e['id'])
-				tm = self._print_timing	('Grid.load: fetched %i tasks' % len(tasks), tm)
+				tm, time_load = self._print_timing	('fetched %i tasks'
+				                            % len(tasks), tm, time_load=time_load)
 
 			self._on_data_loaded(entity_list)
+			skrekk = self._print_timing	('build %i rows'
+			                        % len(entity_list), tm, time_build=time_build)
+			if len(skrekk)==1:
+				skrekk
+			tm, time_build = skrekk
 
 			# Load tasks and versions AFTER loading shots (unless sorting or
 			# grouping by a task column), to speed up the initial load.
@@ -149,17 +160,31 @@ class Grid(object):
 					tm = time.time()
 					tasks = read._fetch_linked_tasks('Shot', entity_list[:])
 
-					tm = self._print_timing	('Grid.load: fetched %i tasks' % len(tasks), tm)
+					tm, time_load = self._print_timing('fetch %i tasks'
+					                    % len(tasks), tm, time_load=time_load)
 
 					# inject tasks
 					self.inject_column('tasks', tasks)
+					QtGui.QApplication.processEvents()
+					tm, time_build = self._print_timing	('inject %i tasks'
+					                        % len(tasks), tm, time_build=time_build)
 
 				if CONFIG.debug['reload_reader']: reload(read)
 
 				versions = read._add_master_version_to_shot(entity_list, self.DADDY.step)
-				self.inject_column('version_latest', versions)
+				tm, time_load = self._print_timing	('fetch %i versions'
+				                        % len(versions), tm, time_load=time_load)
 
-				tm = self._print_timing	('Grid.load - SHOT TOTAL QUERY', tm)
+				self.inject_column('version_latest', versions)
+				tm, time_build = self._print_timing	('inject %i versions'
+				                        % len(versions), tm, time_build=time_build)
+
+				print 'SHOT TOTAL', time.time()-TM
+				print '      load', time_load
+				print '     build', time_build
+				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+
+
 
 			if CONFIG.debug['print_query_timing']:
 				print ('-'*80) + '# 8788','\n'
@@ -171,20 +196,36 @@ class Grid(object):
 			                     emit_selection_changed=emit_selection_changed)
 
 		elif self.page_type == 'Task':
+			tm = time.time()
 			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
+			tm, xx = self._print_timing	('Grid.load: fetched %i tasks' % len(entity_list2), tm)
 			self._on_data_loaded(entity_list2,
 			                     emit_selection_changed=emit_selection_changed)
+			self._print_timing	('Grid.load: loaded %i tasks' % len(entity_list2), tm)
 		else:
 			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
 			self._on_data_loaded(entity_list2,
 			                     emit_selection_changed=emit_selection_changed)
 
-	def _print_timing(self, text, tm):
+	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
+		if bugfix:
+			bugfix
+		time_passed = round(time.time()-tm,3)
+		if time_build is not None:
+			time_build += time_passed
+		if time_load is not None:
+			time_load += time_passed
 		if CONFIG.debug['print_query_timing']:
 			timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 			timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
 			print '%s / %s - %s' % (timed1, timed2, text)
-		return time.time()
+
+		if time_build:
+			return time.time(), time_build
+		elif time_load:
+			return time.time(), time_load
+		else:
+			return time.time(), 0
 
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
@@ -197,8 +238,6 @@ class Grid(object):
 		if self.page_type=='Shot':
 			if CONFIG.debug['reload_reader']: reload(read)
 
-			#if 'conditions' in filters:
-			#	conditions =
 			self.__debug(str(filters))
 			result = read.find_shots(project = self.projectname,
 						             joinedload = joinedload,
@@ -209,8 +248,7 @@ class Grid(object):
 			if CONFIG.debug['reload_reader']: reload(read)
 
 			self.__debug(str(filters))
-			result = read.find_versions(project=self.projectname,
-						                **filters)
+			result = read.find_versions(project=self.projectname, **filters)
 
 		elif self.page_type=='Project':
 			import qshot.entities.project.find as f
@@ -219,23 +257,23 @@ class Grid(object):
 			result = f.find(filters)
 
 		else:
-			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-			if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
-
+# TASKS ------------------------------------------------------------
 			if self.page_type=='Task':
-				import qshot.api.task as api_task
-				if CONFIG.debug['reload_reader']: reload(api_task)
+				# NEW STYLE RAW QUERY:
+				import qshot.reader2 as reader2
+				reload(reader2)
+				if CONFIG.LOAD_SETTINGS['tasks']:
+					#or (hasattr(self.DADDY.toolBar, 'new_load')
+					#    and self.DADDY.toolBar.new_load.isChecked()):
+					result = reader2.find_tasks_new(self, filters)
+				else:
+					result = reader2.find_tasks_old(self, filters)
 
-				filters = {
-				    'conditions': filters['conditions'],
-				    'dates': filters.get('dates'),
-				    'text_search': filters.get('text_search')
-				}
-				self.__debug(str(filters))
-				query = api_task.find(caller='Main Grid.load',
-				                                **filters)
-				result = query.extract()
 			else:
+# OTHERS ------------------------------------------------------------
+				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
+
 				self.__debug(str(filters))
 				if isinstance(filters, int):
 					print 'WARNING: filtes in int'
@@ -244,11 +282,22 @@ class Grid(object):
 				                                   project = self.projectname,
 				                                   joinedload = joinedload,
 				                                   **filters)
-
 				db_entities = queryset.query.all()
 
-
+##				try:
+##					import qshot.sql.helpers as sqh
+##					tm = time.time()
+##					raw = sqh.execute(sqh.format_query(queryset.query))
+##					print 'RAW QUERY  ', round(time.time()-tm, 3)
+##				except:
+##					pass
+##
+##				tm = time.time()
+				db_entities = queryset.query.all()
+##				print 'SQA QUERY  ', round(time.time()-tm, 3)
+##				tm = time.time()
 				result = [e.extract() for e in db_entities]
+##				print 'SQA EXTRACT', round(time.time()-tm, 3)
 
 				# temp hack here, haha
 				for i, e in enumerate(result):
@@ -343,7 +392,7 @@ class Grid(object):
 		self.__critical('%s._on_data_loaded() - %s entities' \
 				        % (self.__class__.__name__, len(entitylist)))
 		self.view().setEnabled(True)
-		tm = time.time()
+##		tm = time.time()
 
 		if hasattr(self.DADDY, 'current_load_id') and load_id:
 			if load_id != self.DADDY.current_load_id:
@@ -359,7 +408,7 @@ class Grid(object):
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-		tm = self._print_timing	('Grid._on_data_loaded - update entity_list', tm)
+##		tm, xx = self._print_timing	('1 - Grid._on_data_loaded - update entity_list', tm)
 
 		# ======================================================================
 		# UPDATE VIEW data
@@ -370,29 +419,30 @@ class Grid(object):
 		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
 			print 'WARNING 9856: Controller data mismatch'
 
-		tm = self._print_timing	('Grid._on_data_loaded - called controller.updateView', tm)
+##		tm, xx = self._print_timing	('2 - Grid._on_data_loaded - called controller.updateView', tm)
 
 		# ======================================================================
 
 		# this doesnt work on Page, UserPage
 		if hasattr(self.DADDY, 'widget'):
 			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
+##		#tm, xx = self._print_timing	('3 - Grid._on_data_loaded - called controller.updateView', tm)
 
 
 		if self._selected_rows:
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
-			tm = self._print_timing	('Grid._on_data_loaded - select_rows_by_id', tm)
+			tm, xx = self._print_timing	('4 - Grid._on_data_loaded - select_rows_by_id', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
-		print 'QtGui.QApplication.processEvents()'
+##		print 'QtGui.QApplication.processEvents()'
 		QtGui.QApplication.processEvents()
-		tm = self._print_timing	('PROCESS EVENTS', tm)
+##		tm, xx = self._print_timing	('PROCESS EVENTS', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
-		self._print_timing	('Grid._on_data_loaded - LOADED %s %s'\
+		self._print_timing	('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                       %(len(entitylist), self.page_type.lower()), tm)
 
 
@@ -410,8 +460,9 @@ class Grid(object):
 				indexes.append(index)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)
 
+	def __save(): pass
 
-	def _on_data_edited(self, column, rowdata, value, bugfixwhore):
+	def _on_data_edited(self, column, rowdata, value, bugfixwhore, MULTI_SAVE=False):
 		if self.page_type=='Asset' and column.code=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or it exists in any of\n'
@@ -448,13 +499,20 @@ class Grid(object):
 		except:
 			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
-		changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
-	                                               rowdata['id'],
-	                                               column['code'],
-	                                               value)
-
+		if MULTI_SAVE:
+			reload(qshot.sql.save)
+			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
+			                                                 [d['id'] for d in rowdata],
+			                                                 column['code'],
+			                                                 value)
+		else:
+			changed_records = qshot.sql.save.set_value(rowdata['entity_type'],
+				                                       rowdata['id'],
+				                                       column['code'],
+				                                       value)
+			changed_records = [changed_records]
 		if CONFIG.INJECT:
-			self._after_data_changed(column['code'], value, [changed_records])
+			self._after_data_changed(column['code'], value, changed_records)
 		else:
 			self.reload('_on_data_edited')
 
@@ -559,6 +617,7 @@ class Grid(object):
 			entity_page_scratch.inject_update_records(self, colname, changed_records)
 		self._emit_layoutChanged()
 
+	def __misc(): pass
 
 	def _emit_layoutChanged(self):
 		self.__debug('')

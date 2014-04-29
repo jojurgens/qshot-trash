@@ -28,11 +28,6 @@ GROUP BY
 ORDER BY
   `Task`.`code`
 """
-##try:
-##	import sqlalchemy
-##except:
-##	sys.path.append(r'c:\python26\lib\site-packages')
-##	import sqlalchemy
 
 
 

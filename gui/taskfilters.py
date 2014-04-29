@@ -5,7 +5,6 @@ import qshot.gui.widgets as widgets
 import qshot.gui.widgetss.statusCombo
 
 
-
 class TaskFilters(QtGui.QWidget):
 	__debug = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters').debug
 	__signal = qshot.loggers.register_logger('qgui.taskfilters.TaskFilters.signals').debug
@@ -35,7 +34,8 @@ class TaskFilters(QtGui.QWidget):
 
 	def _get_things_from_db(self):
 		import qshot.api.task as api_task
-		shit = api_task.get_user_task_count_by_step(self.entity_type, self.projectname)
+		shit = api_task.get_user_task_count_by_step(self.entity_type,
+		                                            self.projectname)
 		return shit
 
 
@@ -44,6 +44,8 @@ class TaskFilters(QtGui.QWidget):
 		self.users_per_step = self._get_things_from_db()
 
 		for step in self.steps:
+			if self.projectname=='solan2' and step=='animatic2':
+				continue
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 			                    users = self.users_per_step[step],
 			                    useBoringCombo = self.useBoringCombo)
@@ -55,7 +57,8 @@ class TaskFilters(QtGui.QWidget):
 
 		kuk = QtGui.QHBoxLayout()
 		self.layout.addLayout(kuk)
-		kuk.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		kuk.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                              QtGui.QSizePolicy.Minimum))
 
 
 	def clear_selection(self, blockSignals=False):
@@ -63,7 +66,6 @@ class TaskFilters(QtGui.QWidget):
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
 			row.status_combo.setValues('', blockSignals=True)
-			#row.status_combo.set_value('', blockSignals=True)
 		if not blockSignals:
 			self._emit_changed()
 
@@ -111,18 +113,6 @@ class TaskFilters(QtGui.QWidget):
 		return {}
 
 
-##	def get_values(self):
-##		self.__debug('')
-##		values = []
-##		for row in self.rows.values():
-##			values.append({
-##			    'step':     row.step,
-##			    'assignee': row.artist_combo.get_value(),
-##			    'status':   row.status_combo.getCheckedData()
-##			})
-##			self.__debug(str(values[-1]))
-##		return values
-
 	def get_values(self):
 		return self.get_filters()
 
@@ -137,11 +127,8 @@ class TaskFilters(QtGui.QWidget):
 
 
 	def get_steps(self):
-		#steps1 = qshot.config_tasks.get_steps(self.entity_type, self.projectname)
-		#steps2 = qshot.config_tasks.get_steps2(self.entity_type, self.projectname)
 		steps3 = qshot.config_tasks.get_steps3(self.entity_type, self.projectname)
 		return [st.code for st in steps3]
-
 
 
 class TaskFilterRow(QtGui.QWidget):
@@ -158,8 +145,6 @@ class TaskFilterRow(QtGui.QWidget):
 		self.projectname = projectname
 		self.users = users
 		self.useBoringCombo = useBoringCombo
-		#self.artists = self
-		#self.statuses = statuses
 
 		self.layout = QtGui.QHBoxLayout(self)
 		self.layout.setMargin(0)
@@ -183,13 +168,11 @@ class TaskFilterRow(QtGui.QWidget):
 		self.layout.addWidget(self.status_combo)
 
 		if not self.useBoringCombo:
-			#self.status_combo.signal_combo_changed.connect(self._on_something_selected)
-			#else:
 			self.status_combo.finishedEditing.connect(
 			    lambda thing: self._on_something_selected('user', thing))
 
-		enabled = len(self.users)>0
-		self.setEnabled(enabled)
+		#enabled = len(self.users) > 0  # hmm, tasks with status but no users
+		#self.setEnabled(enabled)
 
 
 	def _add_status_combo(self, step):
@@ -204,20 +187,25 @@ class TaskFilterRow(QtGui.QWidget):
 			combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, statuses)
 			combo.finishedEditing.connect(
 				        lambda *x: self.task_filters_changed.emit())
-		#    self, 'Shot', self.projectname, step)
 		combo.setMinimumWidth(40)
 		combo.view().setMinimumWidth(140)
 		combo.view().setMinimumHeight(len(statuses)*16)
-		#combo.setFocusPolicy(Qt.NoFocus)
-		combo.setEnabled(len(self.users)>0)
+		combo.setEnabled(len(statuses)>0)
 		return combo
 
 
 	def _add_artist_combo(self, step):
-		combo = widgets.ArtistCombo(self, self.users)
+		users = self.users
+		if step=='breakdown':
+			users = []
+			for i in range(1,40):
+				day = 'Day %i' % i
+				users.append({'code':day, 'name':day, 'shortname':day, 'id':day, 'icon':''})
+
+		combo = widgets.ArtistCombo(self, users)
 		combo.ARTISTS = self.users
 
-		combo.setEnabled(len(self.users)>0)
+		combo.setEnabled(len(users)>0)
 		combo.setMinimumWidth(70)
 		combo.setMaxVisibleItems(40)
 
@@ -229,27 +217,6 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.signal_something_changed2.emit(what, self.step, thing)
-
-
-
-#import qshot.qgrid._dependencies.window2 as qtwindow
-
-##class FistFuckPanel(QtGui.QDialog):
-##	def __init__(self, parent, title='Task Filters'):
-##		super(FistFuckPanel, self).__init__(parent)
-##		import qshot.gui.ui.task_search_scratch_ui as task_search
-##		ui = task_search.Ui_Dialog()
-##		ui.setupUi(self)
-##		self.show()
-
-
-def FISTFUCKING(parent):
-	import qshot.gui.ui.task_search_scratch_ui as task_search
-	MainWindow = QtGui.QDialog(parent)
-	ui = task_search.Ui_MainWindow()
-	ui.setupUi(MainWindow)
-	MainWindow.show()
-
 
 if __name__ == '__main__':
 	from qshot.qgrid._dependencies.window2 import launch

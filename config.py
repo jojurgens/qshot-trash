@@ -18,6 +18,17 @@ process_events = False
 
 SCOPED_SESSION = True
 
+LOAD_SETTINGS = {
+    'defer_thumbs': False,
+    'defer_paint': False,
+    'extract_thumbs': 0,
+    'tasks': False,
+    'task_thumbnails': {
+        'defer': 'all'
+        }
+    }
+
+
 EMIT_DATA = True # decr
 DEMO = False
 GUI_DEBUG = False
@@ -34,6 +45,7 @@ SCHEME = 'dark'
 SHOT_TOOLBAR_SEQCOMBO = False
 
 BETA_DELAYED_BUILD = False
+BETA_DELAYED_THUMBNAIL_DECODE = False
 #RUN_QUBE_THREAD = False
 
 #IMSEQ_BETA = False
@@ -58,11 +70,11 @@ debug = {
     'load_asset_sidebar': True,
     'build_subtabs': True,
 
-    'print_query_timing':  True,
-    'print_build_timing':  True,
-    'print_load_time':     True,
-    
-    'reload_details_scratch': True,    
+    'print_query_timing':  False,
+    'print_build_timing':  False,
+    'print_load_time':     False,
+
+    'reload_details_scratch': False,
     'reload_notes':        False,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
@@ -78,7 +90,9 @@ debug = {
     'show_menu_labels':  False,
     'show_imseq_info_tooltip':   False,
     'show_tooltip_cell_pformat': False,
-    'joinload_entities_with_notes': False
+    'joinload_entities_with_notes': False,
+
+    'show_request_as_tooltip': False
 }
 if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'

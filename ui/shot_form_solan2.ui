@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1388</width>
-    <height>846</height>
+    <height>920</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -46,7 +46,7 @@
         <x>0</x>
         <y>0</y>
         <width>1368</width>
-        <height>826</height>
+        <height>900</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -88,7 +88,7 @@
             <x>0</x>
             <y>0</y>
             <width>583</width>
-            <height>826</height>
+            <height>900</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -166,6 +166,12 @@
                 </item>
                 <item>
                  <widget class="QLineEdit" name="f_id">
+                  <property name="maximumSize">
+                   <size>
+                    <width>66</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
                   </property>
@@ -177,110 +183,6 @@
                   </property>
                   <property name="readOnly">
                    <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButton">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>64</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="toolTip">
-                   <string>Duplicate the current shot, including all data</string>
-                  </property>
-                  <property name="statusTip">
-                   <string>Duplicate the current shot, including all data</string>
-                  </property>
-                  <property name="text">
-                   <string>Duplicate</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButton_5">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>64</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>9</pointsize>
-                   </font>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="toolTip">
-                   <string>Copy all data (except notes) from current shot</string>
-                  </property>
-                  <property name="statusTip">
-                   <string>Copy all data (except notes) from current shot</string>
-                  </property>
-                  <property name="text">
-                   <string>Copy</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButton_4">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>64</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="font">
-                   <font>
-                    <pointsize>9</pointsize>
-                   </font>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="toolTip">
-                   <string>Paste all data (except notes) from another shot</string>
-                  </property>
-                  <property name="statusTip">
-                   <string>Paste all data (except notes) from another shot</string>
-                  </property>
-                  <property name="text">
-                   <string>Paste</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="pushButton_2">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>64</width>
-                    <height>16777215</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="text">
-                   <string>New</string>
                   </property>
                  </widget>
                 </item>
@@ -816,185 +718,53 @@
                  <item>
                   <layout class="QVBoxLayout" name="verticalLayout_18">
                    <item>
-                    <widget class="QGroupBox" name="groupBox">
-                     <property name="enabled">
-                      <bool>false</bool>
+                    <widget class="QLabel" name="label_7">
+                     <property name="font">
+                      <font>
+                       <weight>75</weight>
+                       <bold>true</bold>
+                      </font>
                      </property>
+                     <property name="text">
+                      <string>Passes</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="CompletionTextEdit" name="f_sm_passes">
                      <property name="minimumSize">
                       <size>
-                       <width>217</width>
-                       <height>0</height>
+                       <width>0</width>
+                       <height>71</height>
                       </size>
                      </property>
                      <property name="maximumSize">
                       <size>
-                       <width>16666</width>
-                       <height>16666</height>
+                       <width>16777215</width>
+                       <height>16777215</height>
                       </size>
                      </property>
-                     <property name="title">
-                      <string>Passes to Shoot</string>
+                     <property name="font">
+                      <font>
+                       <pointsize>10</pointsize>
+                      </font>
                      </property>
-                     <layout class="QVBoxLayout" name="verticalLayout">
-                      <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_10">
-                        <item>
-                         <layout class="QVBoxLayout" name="verticalLayout_7">
-                          <item>
-                           <widget class="QComboBox" name="comboBox_2">
-                            <property name="maximumSize">
-                             <size>
-                              <width>78</width>
-                              <height>16777215</height>
-                             </size>
-                            </property>
-                            <property name="font">
-                             <font>
-                              <pointsize>9</pointsize>
-                             </font>
-                            </property>
-                            <property name="focusPolicy">
-                             <enum>Qt::NoFocus</enum>
-                            </property>
-                            <item>
-                             <property name="text">
-                              <string>Beauty</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>Element</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>Pass</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>P. out pass</string>
-                             </property>
-                            </item>
-                           </widget>
-                          </item>
-                         </layout>
-                        </item>
-                        <item>
-                         <widget class="QPlainTextEdit" name="plainTextEdit">
-                          <property name="minimumSize">
-                           <size>
-                            <width>99</width>
-                            <height>20</height>
-                           </size>
-                          </property>
-                          <property name="maximumSize">
-                           <size>
-                            <width>16777215</width>
-                            <height>20</height>
-                           </size>
-                          </property>
-                          <property name="font">
-                           <font>
-                            <pointsize>9</pointsize>
-                           </font>
-                          </property>
-                          <property name="focusPolicy">
-                           <enum>Qt::NoFocus</enum>
-                          </property>
-                          <property name="verticalScrollBarPolicy">
-                           <enum>Qt::ScrollBarAlwaysOff</enum>
-                          </property>
-                          <property name="plainText">
-                           <string>animation + checkerboard if not on chroma</string>
-                          </property>
-                         </widget>
-                        </item>
-                       </layout>
-                      </item>
-                      <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_11">
-                        <item>
-                         <layout class="QVBoxLayout" name="verticalLayout_15">
-                          <item>
-                           <widget class="QComboBox" name="comboBox_3">
-                            <property name="maximumSize">
-                             <size>
-                              <width>78</width>
-                              <height>16777215</height>
-                             </size>
-                            </property>
-                            <property name="font">
-                             <font>
-                              <pointsize>9</pointsize>
-                             </font>
-                            </property>
-                            <property name="focusPolicy">
-                             <enum>Qt::NoFocus</enum>
-                            </property>
-                            <property name="currentIndex">
-                             <number>3</number>
-                            </property>
-                            <item>
-                             <property name="text">
-                              <string>Beauty</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>Element</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>Pass</string>
-                             </property>
-                            </item>
-                            <item>
-                             <property name="text">
-                              <string>P. out pass</string>
-                             </property>
-                            </item>
-                           </widget>
-                          </item>
-                         </layout>
-                        </item>
-                        <item>
-                         <widget class="QPlainTextEdit" name="plainTextEdit_2">
-                          <property name="minimumSize">
-                           <size>
-                            <width>99</width>
-                            <height>20</height>
-                           </size>
-                          </property>
-                          <property name="maximumSize">
-                           <size>
-                            <width>16777215</width>
-                            <height>20</height>
-                           </size>
-                          </property>
-                          <property name="font">
-                           <font>
-                            <pointsize>9</pointsize>
-                           </font>
-                          </property>
-                          <property name="focusPolicy">
-                           <enum>Qt::NoFocus</enum>
-                          </property>
-                          <property name="verticalScrollBarPolicy">
-                           <enum>Qt::ScrollBarAlwaysOff</enum>
-                          </property>
-                          <property name="horizontalScrollBarPolicy">
-                           <enum>Qt::ScrollBarAlwaysOff</enum>
-                          </property>
-                          <property name="plainText">
-                           <string>Ext Reodorhouse</string>
-                          </property>
-                         </widget>
-                        </item>
-                       </layout>
-                      </item>
-                     </layout>
+                     <property name="focusPolicy">
+                      <enum>Qt::StrongFocus</enum>
+                     </property>
+                     <property name="statusTip">
+                      <string/>
+                     </property>
+                     <property name="tabChangesFocus">
+                      <bool>false</bool>
+                     </property>
+                     <property name="html">
+                      <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_passes&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                     </property>
                     </widget>
                    </item>
                    <item>
@@ -1003,6 +773,12 @@
                       <layout class="QHBoxLayout" name="horizontalLayout_9">
                        <item>
                         <widget class="QLabel" name="label_2">
+                         <property name="font">
+                          <font>
+                           <weight>75</weight>
+                           <bold>true</bold>
+                          </font>
+                         </property>
                          <property name="text">
                           <string>Animation</string>
                          </property>
@@ -1280,10 +1056,10 @@ p, li { white-space: pre-wrap; }
                           </font>
                          </property>
                          <property name="focusPolicy">
-                          <enum>Qt::TabFocus</enum>
+                          <enum>Qt::NoFocus</enum>
                          </property>
                          <property name="editable">
-                          <bool>true</bool>
+                          <bool>false</bool>
                          </property>
                          <property name="currentIndex">
                           <number>0</number>
@@ -2199,7 +1975,159 @@ p, li { white-space: pre-wrap; }
                       </spacer>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="comboBox">
+                      <widget class="QLabel" name="cheeseLabel">
+                       <property name="text">
+                        <string/>
+                       </property>
+                       <property name="pixmap">
+                        <pixmap>icons/cheese.png</pixmap>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="ComboBox" name="f_sm_cheese">
+                       <property name="maximumSize">
+                        <size>
+                         <width>150</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="font">
+                        <font>
+                         <pointsize>9</pointsize>
+                        </font>
+                       </property>
+                       <property name="focusPolicy">
+                        <enum>Qt::ClickFocus</enum>
+                       </property>
+                       <property name="editable">
+                        <bool>true</bool>
+                       </property>
+                       <property name="maxVisibleItems">
+                        <number>50</number>
+                       </property>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>None</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Solan</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Ludvig</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Reodor Felgen</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Emanuel Desperados</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Frimand Plosen</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Melvind Snerken</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Olvar Kleppvold</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Olram Slaapen</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Builder</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>coffeseller/shop lady</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>cow</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Goat</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Lumberjack</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Old Man</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Oliana</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Postmann</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Vusvol</string>
+                        </property>
+                       </item>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="label_12">
+                       <property name="text">
+                        <string>    P:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="puppet_combo">
+                       <property name="maximumSize">
+                        <size>
+                         <width>66</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
                        <property name="font">
                         <font>
                          <pointsize>9</pointsize>
@@ -2223,37 +2151,12 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <property name="text">
-                         <string>Solan (sitting legs)</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
                          <string>Ludvig</string>
                         </property>
                        </item>
                        <item>
                         <property name="text">
-                         <string>Ludvig (no hat, no backpack)</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Ludvig (no hat)</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Ludvig (no backpack)</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
                          <string>Reodor Felgen</string>
-                        </property>
-                       </item>
-                       <item>
-                        <property name="text">
-                         <string>Reodor Felgen (no hat)</string>
                         </property>
                        </item>
                        <item>
@@ -2472,6 +2375,16 @@ p, li { white-space: pre-wrap; }
                       </widget>
                      </item>
                      <item>
+                      <widget class="QCheckBox" name="f_vfx_roto">
+                       <property name="focusPolicy">
+                        <enum>Qt::NoFocus</enum>
+                       </property>
+                       <property name="text">
+                        <string>Roto</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <widget class="QCheckBox" name="f_vfx_tracking">
                        <property name="focusPolicy">
                         <enum>Qt::NoFocus</enum>
@@ -2686,7 +2599,7 @@ p, li { white-space: pre-wrap; }
                <x>0</x>
                <y>0</y>
                <width>753</width>
-               <height>383</height>
+               <height>420</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_21">
@@ -2889,10 +2802,26 @@ p, li { white-space: pre-wrap; }
    <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>f_title</tabstop>
+  <tabstop>f_sm_passes</tabstop>
+  <tabstop>f_sm_anim</tabstop>
+  <tabstop>f_sm_notes</tabstop>
+  <tabstop>f_sm_set</tabstop>
+  <tabstop>f_sm_prop_anim</tabstop>
+  <tabstop>f_sm_prop_special</tabstop>
+  <tabstop>f_sm_camera</tabstop>
+  <tabstop>f_time_of_day</tabstop>
+  <tabstop>f_sm_moco</tabstop>
+  <tabstop>f_sm_puppet</tabstop>
+  <tabstop>f_sm_cheese</tabstop>
+  <tabstop>f_sm_rig</tabstop>
+  <tabstop>f_sm_vfx</tabstop>
+ </tabstops>
  <resources/>
  <connections>
   <connection>
-   <sender>comboBox</sender>
+   <sender>puppet_combo</sender>
    <signal>currentIndexChanged(int)</signal>
    <receiver>f_sm_puppet</receiver>
    <slot>setFocus()</slot>

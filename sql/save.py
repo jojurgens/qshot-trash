@@ -17,6 +17,23 @@ def set_value(entity_type, entity_id, key, value):
 	entity.commit()
 	return entity.extract()
 
+def set_multi_value(entity_type, ids, key, value, append=False, separator=''):
+	"""Sets given value on matching entity/entities. ``ids`` can be a single int,
+	in which case only a single record is updated, or a list of entities to update.
+
+	If column type is string and ``append`` is True, given value is added to each record's valueSets given ``value`` on ``column`` on table of ``entity_type`` matching ``id``
+	given ``value`` on ``entity_type``'s table *same* value on several records at once.
+	If ``append`` adds to string or adds entities etc"""
+	__debug('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+	import qshot.sql.model as model
+	cls = model.TABLES[entity_type]
+	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
+	records = cls.find(cls.id.in_(ids))
+	for rec in records:
+		setattr(rec, key, value)
+	cls.commit()
+	return [r.extract() for r in records]
+
 
 def _check_records(records):
 	if not records:

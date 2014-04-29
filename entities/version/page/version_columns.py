@@ -10,13 +10,13 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, projectname='', **swallow):
+	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 		_columns_config = [
 		    # code            name           type        editable  hidden   html   config
 			('hack',          '.',           'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 
-		    FilmStripColumn(width=320),
+		    FilmStripColumn(gridConfig=gridConfig, width=320),
 		    ('id',            'id',          'id',       False,   {'hidden': True}),
 
 
@@ -72,7 +72,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    #('updated_at',     'Database Updated','str',     False,    {}),
 		]
 		if 'jj' in __file__:
-			_columns_config.insert(12, VersionErrorsColumn('errors',  'Render Errors', {'hidden': True}))
+			_columns_config.insert(12, VersionErrorsColumn('errors',
+			                                               'Render Errors',
+			                                               {'hidden': True},
+			                                               gridConfig=gridConfig))
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,
@@ -139,11 +142,16 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 def CODE_setDATA(self):
 	data = self._rowSourceData
-	shotname = data['shot']['code']
+	#shotname = data['shot']['code']
 	layer    = data['layer']
 	step    = data['step']
 	version  = data['name']
 	text = self.value
+	# temp hack while we're lazy loading shots
+	if 'shot' not in data:
+		shotname = data['code'].split('_'+step)[0]
+	else:
+		shotname = data['shot']['code']
 	#text = '<font color=grey>'+self.value+'</font>'
 
 

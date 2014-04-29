@@ -10,12 +10,12 @@ IS_DEV = 'jj' in __file__
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, **swallow):
+	def __init__(self, gridConfig=None, **swallow):
 		self.__debug('')
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(),
+			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            'Database id',  'id',   False,    {'hidden': not IS_DEV}),
 			('sg',            'Shotgun id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 			('timetracker_id','Harvest id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),

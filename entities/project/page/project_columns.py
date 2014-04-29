@@ -12,23 +12,23 @@ IS_DEV = False
 EDIT = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, projectname='', **swallow):
+	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 		_columns_config = [
 		    # code            name           type        editable  hidden   html   config
 			('hack',          '  .',           'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(width=30),
+			ThumbnailColumn(gridConfig=gridConfig, width=30),
 			('id',            'Database id', 'id',       False,   {'hidden': not IS_DEV}),
 			('sg',            'Shotgun id',  'int',      False,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
 			('project_id',    'Project id',  'int',      True,   None),
 			('timetracker_id','Harvest id',  'int',      True,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
 
-		    ProjectTypeColumn(), # project_type
+		    ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',        'Product', 'str',   EDIT,    None),
 			('agency',        '',            'str',      EDIT,    None),
 			('name',          'Name',        'str',      EDIT,    None),
-		    ProjectTechniqueColumn(), # technique
-		    ProjectStatusColumn(),    # status
+		    ProjectTechniqueColumn(gridConfig=gridConfig), # technique
+		    ProjectStatusColumn(gridConfig=gridConfig),    # status
 			('code',          'Code',        'str',      EDIT,    None),
 			('year',          '',            'str',      EDIT,    None),
 

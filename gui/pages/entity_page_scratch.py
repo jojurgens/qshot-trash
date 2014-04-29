@@ -1,3 +1,4 @@
+
 if 1:
 	def inject_task(self, saved_tasks, step, key, value):
 		task_records = []
@@ -9,7 +10,7 @@ if 1:
 			updated = []
 			saved_tasks = dict((t['id'], t) for t in saved_tasks)
 			highlight = len(saved_tasks)>1
-			for e in self.ENTITY_LIST2:
+			for e in self.CONTROLLER.sourceData():
 				# if updating more than one row, color highlight the cells
 				for t in e['tasks']:
 					if t['id'] in saved_tasks:

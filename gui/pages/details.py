@@ -3,7 +3,7 @@
 import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.qt.qthelpers as qth
-#from qshot.lib.qpath import Path
+from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 #import qshot.sql.model as m
 import qtlib.delayedSignalProxy
@@ -97,6 +97,7 @@ class Details(QtGui.QWidget):
 		self.gui.helpButton.clicked.connect(lambda *x: scratch.show_help(self))
 
 		for previous, current, next in [
+		    [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
 		    [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_prop_special],
 		    [self.gui.f_sm_prop_anim, self.gui.f_sm_prop_special, self.gui.f_sm_camera],
 		    [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
@@ -148,12 +149,18 @@ class Details(QtGui.QWidget):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: self.save(w, x))
 
-			elif isinstance(widget, (QtGui.QRadioButton)):
-				widget.toggled[bool].connect(lambda x, w=widget: self.save(w, x))
+##			elif isinstance(widget, (QtGui.QRadioButton)):
+##				widget.toggled[bool].connect(lambda x, w=widget: self.save(w, x))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 				                % (name, str(widget)))
+
+		for rb, value in [(self.gui.rb_dialogueUnknown, None),
+	                      (self.gui.rb_dialogueNo, False),
+	                      (self.gui.rb_dialogueYes, True)]:
+			rb.clicked.connect(lambda w=rb, v=value, *x:
+				                   scratch.save(self, w, 'has_dialogue', v))
 
 		def add_puppet(widget):
 			if RELOAD: reload(scratch)
@@ -162,6 +169,12 @@ class Details(QtGui.QWidget):
 		for name, widget in self.gui.__dict__.items():
 			if name.startswith('add_puppet_'):
 				widget.clicked[bool].connect(lambda x, w=widget: add_puppet(w))
+
+		self.gui.puppet_combo.currentIndexChanged.connect(
+		    lambda *x: add_puppet(self.gui.puppet_combo))
+
+		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
+		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
 	def widgets(self):
 		return dict((name[2:], widget) \
@@ -229,6 +242,8 @@ class Details(QtGui.QWidget):
 		self.gui.f_sm_notes.setCompleter(
 		              details_widgets.DictionaryCompleter(self, cnf.NOTE+puppet_names+cnf.PROP))
 
+		self.gui.f_sm_passes.setCompleter(
+		              details_widgets.DictionaryCompleter(self, cnf.PASSES))
 		self.gui.f_sm_prop_anim.setCompleter(
 		              details_widgets.DictionaryCompleter(self, cnf.PROP))
 		self.gui.f_sm_prop_special.setCompleter(
@@ -300,6 +315,7 @@ class Details(QtGui.QWidget):
 		self.entity_page = shot_page.Page(self, **args)
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
+		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
 		views = self.GRID.CONTROLLER.views
 		#views.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.GRID.STEPSTEPSTEP = 'animatic2'
@@ -319,6 +335,8 @@ class Details(QtGui.QWidget):
 	        self._after_grid_selection_changed)
 		self.GRID.CONTROLLER.signal_selectionChanged.connect(
 	        self._on_grid_selection_changed2)
+
+		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
 
 
 	def showEvent(self, event):
@@ -418,6 +436,11 @@ class Details(QtGui.QWidget):
 		if entity['thumbnail']:
 			#self.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
 			#                               entity['thumbnail']['filmstrip'])
+			if entity['thumbnail'] == 'deferred':
+				# this shouldnt happen here, thats a bug, sir
+				import qshot.sql.base as sql
+				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
+
 			self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
 		                                    entity['thumbnail']['filmstrip'],
 		                                    entity['thumbnail'].get('movie'))
@@ -468,6 +491,8 @@ class Details(QtGui.QWidget):
 
 	def save(self, widget, value):
 		self.__debug('')
+		if self.setting_initial_values:
+			return
 		if RELOAD: reload(scratch)
 		scratch.save(self, widget, widget.objectName().replace('f_',''), value)
 ##		if self.page_type=='Shot':
@@ -573,6 +598,12 @@ class Details(QtGui.QWidget):
 
 	def __gui_misc(): pass
 
+	def _receive_command_from_view(self, what, kwargs):
+		print what, kwargs
+
+		if RELOAD: reload(scratch)
+		scratch.save_MULTI_SHITBANG(self, **kwargs)
+
 	def show_help(self, *x):
 		if RELOAD: reload(scratch)
 		scratch.show_help(self)
@@ -604,6 +635,11 @@ class Details(QtGui.QWidget):
 	def _resize_thumb_webview(self, parent_widget):
 		if RELOAD: reload(scratch)
 		return scratch._resize_thumb_webview(self, parent_widget)
+
+	def _command_delegator(self, what, args):
+		if what=='save_multiple':
+			reload(scratch)
+			scratch.save_MULTI_SHITBANG(self, **args)
 
 DetailsTab = Details
 
@@ -656,6 +692,7 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 
 import qshot.gui.menus
 class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
+
 	def add_items(self):
 		if RELOAD: reload(scratch)
 		scratch.menu_add_items(self)
@@ -667,3 +704,9 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 	def add_items_last(self):
 		pass
+
+	def save_MULTI_SHITBANG(self, colname, value):
+		ids = [x.sourcedata['id'] for x in self.selected]
+		self.signal_command.emit('save_multiple', {'colname':colname,
+		                                           'ids':ids,
+		                                           'value':value})

@@ -50,15 +50,15 @@ class SideBar(sidebar.SideBar):
 		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-		if self.config_page['projectname'] in ('solan','solan2'):
-			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
-			accordions['sm'] = add('Search', boxes['sm'], False)
+##		if self.config_page['projectname'] in ('solan','solan2'):
+##			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
+##			accordions['sm'] = add('Search', boxes['sm'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
 
-		if self.config_page['projectname'] in ('solan','solan2'):
-			accordions['tasks'].hide()
+##		if self.config_page['projectname'] in ('solan','solan2'):
+##			accordions['tasks'].hide()
 
 		for name in ('seqlist', 'tasks'):
 			accordions[name].clear_selection.connect(
@@ -91,6 +91,7 @@ class SideBar(sidebar.SideBar):
 		return filters
 
 	def _on_clear_taskfilters(self, *x):
+		self.__debug('')
 		self.taskfilters.clear()
 		self.sidebar_filters_changed.emit()
 
@@ -123,7 +124,9 @@ class SideBar(sidebar.SideBar):
 
 
 class Box_SeqList(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
 	def build(self):
+		self.__debug('')
 		super(Box_SeqList, self).build()
 		if NEW_THANHG:
 			self.content = setupView(self)
@@ -132,16 +135,21 @@ class Box_SeqList(sidebar.Box):
 		self.mainLayout.addWidget(self.content)
 
 	def set_value(self, seqs, blockSignals=True):
+		self.__debug('')
 		self.content.select_items(seqs, blockSignals)
 
 	def get_sequences(self):
+		self.__debug('')
 		return self.content.sequences
 
 	def select_all(self):
+		self.__debug('')
 		self.content.selectAll()
 
 class Box_Sm(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_Sm').debug
 	def build(self):
+		self.__debug('')
 		super(Box_Sm, self).build()
 		import qshot.ui.shot_form_sm_search_ui as ui
 
@@ -151,7 +159,9 @@ class Box_Sm(sidebar.Box):
 		ui.setupUi(Frame)
 
 class Box_VersionFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
 	def build(self):
+		self.__debug('')
 		super(Box_VersionFilters, self).build()
 		import qshot.gui.ui.scratch.filter_versions_ui as v_ui
 
@@ -162,6 +172,7 @@ class Box_VersionFilters(sidebar.Box):
 
 
 class Box_TakeFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
 	def build(self):
 		super(Box_TakeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
@@ -173,6 +184,7 @@ class Box_TakeFilters(sidebar.Box):
 
 
 class Box_QubeFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
 	def build(self):
 		super(Box_QubeFilters, self).build()
 		import qshot.gui.ui.scratch.filter_qube_ui as v_ui

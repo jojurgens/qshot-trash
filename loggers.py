@@ -4,7 +4,7 @@ import logging, logging.handlers
 
 LOGGING = False
 LOCALS = False
-LOG_TO_STDOUT = False
+LOG_TO_STDOUT = True
 
 DEFAULT = False
 THREADS = True
@@ -95,26 +95,26 @@ def register_logger(name):
 logging.Logger._log = Logger__log
 rootLogger = logging.getLogger('')
 
-##if (LOGGING and ('jj' in __file__ \
-##                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju')\
-##                 or 'c:' in __file__.lower())):# and 'maya' not in sys.executable:
-##	print 'START LOGGING'
-##	rootLogger.setLevel(logging.DEBUG)
-##	if LOG_TO_STDOUT:
-##		ch = logging.StreamHandler(sys.stdout)
-##		ch.setLevel(logging.DEBUG)
-##		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-##		ch.setFormatter(formatter)
-##		rootLogger.addHandler(ch)
-##
-##	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
-##	rootLogger.addHandler(socketHandler)
-##
-##	LOGGING = True
-##elif 'maya' in sys.executable:
-##	rootLogger.setLevel(logging.ERROR)
-##else:
-rootLogger.setLevel(logging.INFO)
+if (LOGGING and ('jj' in __file__ \
+                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju')\
+                 or 'c:' in __file__.lower())):# and 'maya' not in sys.executable:
+	print 'START LOGGING'
+	rootLogger.setLevel(logging.DEBUG)
+	if LOG_TO_STDOUT:
+		ch = logging.StreamHandler(sys.stdout)
+		ch.setLevel(logging.DEBUG)
+		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+		ch.setFormatter(formatter)
+		rootLogger.addHandler(ch)
+
+	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
+	rootLogger.addHandler(socketHandler)
+
+	LOGGING = True
+elif 'maya' in sys.executable:
+	rootLogger.setLevel(logging.ERROR)
+else:
+	rootLogger.setLevel(logging.INFO)
 
 
 

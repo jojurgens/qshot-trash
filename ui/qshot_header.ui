@@ -151,6 +151,9 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
+               <property name="styleSheet">
+                <string notr="true">background-color: transparent</string>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -3639,7 +3642,7 @@ QPushButton:hover{color:orange;}</string>
              <string/>
             </property>
             <property name="icon">
-             <iconset resource="qrc.qrc">
+             <iconset>
               <normaloff>:/gui/icons/previous.png</normaloff>:/gui/icons/previous.png</iconset>
             </property>
             <property name="flat">
@@ -3665,7 +3668,7 @@ QPushButton:hover{color:orange;}</string>
              <string/>
             </property>
             <property name="icon">
-             <iconset resource="qrc.qrc">
+             <iconset>
               <normaloff>:/gui/icons/next.png</normaloff>:/gui/icons/next.png</iconset>
             </property>
             <property name="flat">

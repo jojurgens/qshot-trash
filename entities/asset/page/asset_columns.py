@@ -94,11 +94,11 @@ class PathCell(qshot.qgrid.data.Cell):
 
 class ColumnConfig(object):
 
-	def __init__(self, projectname='', **swallow):
+	def __init__(self, projectname='', gridConfig=None, **swallow):
 
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(),
+			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': not IS_DEV}),
 			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
 
@@ -174,6 +174,7 @@ class ColumnConfig(object):
 			                                editable = False,
 			                                width = 70,
 			                                step = step.code,
+			                                gridConfig = gridConfig,
 			                                headerIcon = headerIcon)
 			_columns_config.insert(insert+y, task_column)
 

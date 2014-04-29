@@ -120,9 +120,8 @@ def submit_rvio(jobname,
 	                   #'edit_out': 131,
 	                   'image_sequence': source,
 	                   'output_dir': output_dir,
-	                   'output_name': output_name}]
-	        #'submit_qube': True
-	        }
+	                   'output_name': output_name}],
+	        'submit_qube': True}
 
 	import qshot.apps.export_movie.export as export
 	exporter = export.ExportMovies(**ARGS)

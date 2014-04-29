@@ -32,19 +32,20 @@ class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 import qshot.qt.icons as qicons
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
 		#self.gridConfig = gridConfig
 
 		SOLAN = 'solan' in projectname
+		SOLAN2 = 'solan2' in projectname
 		SOLAN12 = projectname in ('solan','solan2')
 		SOLAN_PROJ = projectname in ('solan','solan2')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			FilmStripColumn(width=128),
+			FilmStripColumn(gridConfig=gridConfig, width=128),
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
@@ -53,12 +54,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('title',          '',         'str',      True   , {'hidden': not SOLAN12, 'wordwrap': 1}),
 			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
-			('time_of_day',    '',         'str',      True   , {'hidden': not SOLAN}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
 			('description',    '',         'str',      edit   , {'hidden': not SOLAN, 'width':50, 'showTooltip': True}),
 			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2', 'private': projectname!='solan2_animatic2',
 				                                                 'width':50, 'showTooltip': True,
 				                                                 'cellDelegateClass': PriorityColorDelegate}),
-
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
 
@@ -66,31 +66,36 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False, 'wordwrap': True}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False,     'wordwrap': True}),
 			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
-			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True, 'wordwrap': True}),
+			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True,      'wordwrap': True}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
-			('screenplay',      '',         'str',     edit,  {'hidden':not SOLAN, 'width':250, 'showTooltip': True}),
+			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic' not in projectname,
+		                                                         'private': 'solan2_animatic' not in projectname,
+		                                                         'width':250, 'showTooltip': True}),
 
-		    ('audio',         'Audio',         'str',  True,   {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
-		    ('audio_offset',  'Audio Offset',  'int',  True,   {'hidden':True}),
-		    ('aspect_ratio',  'Aspect Ratio',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
+		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
+		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
+		    ('has_dialogue',  '',              'bool',  True,   {'hidden': not SOLAN2}),
+		   # ('aspect_ratio',  'Aspect Ratio',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
+		    ('created_at',    'Created',       'str',  False,   {'wordwrap': 1, 'hidden': True}),
+		    ('updated_at',    'Updated',       'str',  False,   {'wordwrap': 1, 'hidden': True}),
 		    #('data',  '',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #VersionCountColumn('version_count', 'Count'),
-		    VersionColumn('version_latest',  'Latest Version', hidden=SOLAN),
-		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True),
+		    VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
+		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		    #('MOVIE_DATE',  'Movie Date', 'str', False, {}),
 		]
-		
+
 		if SOLAN_PROJ:
-			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet '
-						 'sm_rig sm_camera sm_moco sm_vfx vfx_chromakey vfx_mattepainting '
+			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
+						 'sm_rig sm_camera sm_moco sm_cheese sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg').split(' '):
 				name = code.replace('sm_', '').replace('_', ' ').capitalize()
 				type = ['str','bool'][code.startswith('vfx_')]
@@ -167,16 +172,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 	            }
 		self.insert_task_columns(insert_after='scenename')
 		self.do_that_thing()
-		
-		if SOLAN_PROJ and 'jj' in __file__:			
+
+		if SOLAN_PROJ:# and 'jj' in __file__:
 			import qshot.gui.pages.details as det
 			contextmenus = {
-	            'sm_puppet': det.AssetContextMenu , 
-	            'location': det.AssetContextMenu , 
-	            'time_of_day': det.AssetContextMenu , 
-	            'sm_prop_anim': det.AssetContextMenu,
-	            'sm_prop_special': det.AssetContextMenu
-	        }			
+	            #'sm_puppet':       det.AssetContextMenu ,
+	            'location':        det.AssetContextMenu ,
+	            'time_of_day':     det.AssetContextMenu ,
+			    'sm_cheese':       det.AssetContextMenu ,
+	            #'sm_prop_anim':    det.AssetContextMenu,
+	            #'sm_prop_special': det.AssetContextMenu
+	        }
 
 			for code, col in self.columns_by_name.items():
 				if not self.columns_by_name[code].get('cellContextMenu')\
@@ -195,7 +201,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 						                    editable = False,
 						                    width = 66,
 						                    step = step,
-						                    #hidden = step in ('block','layout'),
+						                    hidden = step == 'animatic2',
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			if self.projectname=='knutsen' and step not in ('layout','block','anim'):
 				task_column.hidden = True

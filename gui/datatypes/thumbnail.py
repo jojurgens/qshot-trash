@@ -1,11 +1,11 @@
 import os, datetime
 from qshot.qt import QtCore, QtGui
-
+import qshot.config as CONFIG
 import qshot.qgrid.columns
 import qshot.qgrid.data
 import qshot.qgrid.delegates
 from qshot.gui.thumbnail import thumbnail_path
-
+import qshot.sql.base as base
 
 
 class FilmStripColumn(qshot.qgrid.columns.Column):
@@ -22,13 +22,42 @@ class FilmStripColumn(qshot.qgrid.columns.Column):
 ThumbnailColumn = FilmStripColumn
 
 class FilmStripCell(qshot.qgrid.data.Cell):
-	_lazy = False # todo - doesnt work with FilmStripDelegate
+	_lazy = False
+	def __init__(self, *args, **kwargs):
+		super(FilmStripCell, self).__init__(*args, **kwargs)
+		try:
+			viewType = self.controller.viewManager.currentViewType
+		except:
+			viewType = 'error'
+
+		if self.value == 'deferred' \
+		   and self._rowSourceData.get('entity_type') != 'Task':
+			del(self.value)
+
+		# this whole lazy loading is too much trouble right now
+##		if self.isLazy() and len(self.sourceData)>50 and viewType=='gridView':
+##			# lazy eval hack
+##			del(self.value)
+
+##	def isLazy(self):
+##		if
+##		lazy = super(FilmStripCell, self).isLazy()
+##		if CONF
+
+
+	def __getattr__(self, key):
+		if key=='value':
+			return self.set_data()
+		raise AttributeError(key)
 
 	def set_data(self):
-		value = self._row_sourcedata.get('thumbnail')
+		value = self._row_sourcedata.get('_thumbnail')
 		if not value:
-			self.value, self.value_display, self.value_sort = '','',''
-			return ''# super(FilmStripCell, self).set_data()
+			self.value, self.value_display, self.value_sort = {},'',''
+			return {}# super(FilmStripCell, self).set_data()
+		else:
+			self.value = value = base.extract_thumbnail(value, force=True)
+
 		#if value:
 ##		if isinstance(value, basestring):
 ##			value = eval(value.replace('Path(','('))
@@ -58,7 +87,11 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 ##		value['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 ##	                              for k,v in value.items() if k.startswith('thumbnail_') and ')
 		self.value = value
+		#print value['thumbnail_path']
 		self.friendly_sort_hack()
+		if self.isLazy():
+			self.requestRefreshCallback()
+			#QtGui.QApplication.processEvents() # no no, crash
 
 ##		else:
 ##			value = None

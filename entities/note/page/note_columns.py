@@ -51,7 +51,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	def set_data(self):
 		code = self._columnConfig.code
 		data = self._rowSourceData.get(code)
-		self.value =  self.value_sort = self.value_displaydata = data or ''
+		self.value =  self.value_sort = self.value_display = data or ''
 		img = None
 		if code=='status' and self._rowSourceData['closed']:
 			img = _ICONS['status']['closed']
@@ -142,7 +142,7 @@ class ColumnConfig(object):
 			('shots',      '',    'str',    False,    {'hidden':True}),
 			('tasks',      '',    'str',    False,    {'hidden':True}),
 
-		    task_columns.TaskStepColumn(width=(60,20)[junior]),
+		    task_columns.TaskStepColumn(gridConfig=666, width=(60,20)[junior]),
 
 			('status',        '',          'str',    False,    {'hidden': False,
 		                                                        'cellClass': NoteIconCell,

@@ -184,4 +184,4 @@ if __name__=='__main__':
 			continue
 		print seq
 		get_paths(seq)
-		import_sequence(seq)
+		#import_sequence(seq)

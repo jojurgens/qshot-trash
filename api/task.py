@@ -233,7 +233,12 @@ def update(tasks,
 
 	#if artist:
 	# TODO 2014-01
-	if artist not in ([],None,'', -1):
+	breakdown_hack = ''
+	if isinstance(artist, str) and 'Day' in artist:
+		# solan breakdown hack 986598
+		breakdown_hack = artist
+		artist = -1
+	elif artist not in ([],None,'', -1):
 		artist_record = base.resolve_entity('User', artist, records=user_records)
 	else:
 		artist_record = artist
@@ -252,6 +257,11 @@ def update(tasks,
 ##	del(user_records)
 
 	for task in tasks:
+		if breakdown_hack:
+			# solan breakdown hack 986598
+			task.usernames = breakdown_hack
+			updated.append(task)
+
 		if artist != -1:
 			if artist:
 				if task.users == [artist_record]:
@@ -311,6 +321,14 @@ def update(tasks,
 
 def set_task_duration(task, commit=True):
 	import qshot.lib.helpers as h
+	import datetime as dt
+
+	# probably redundant; model already asserts that all dates are datetime, not date
+	if isinstance(task.start_date, dt.date):
+		task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+	if isinstance(task.due_date, dt.date):
+		task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+
 	if task.start_date > task.due_date:
 		return
 	if task.start_date == task.due_date:

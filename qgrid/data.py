@@ -41,8 +41,23 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 	_required_keys = ('backgroundColor','foregroundColor')
 	pixmaps = {}
 
-	def __init__(self, rowNum, key, rowSourceData, columnConfig, requestRefreshCallback=None):
+	def __init__(self,
+	             rowNum,
+	             key,
+	             rowSourceData,
+	             columnConfig,
+	             requestRefreshCallback = None,
+	             gridConfig = None,
+	             sourceData = None,
+	             controller = None):
 		self.requestRefreshCallback = requestRefreshCallback
+		self.gridConfig = gridConfig
+		self.controller = controller
+		if not controller:
+			controller
+		self.sourceData = sourceData
+		self.colName = key
+
 		for k in self._inherit_from_columnConfig:
 			self.__dict__[k] = columnConfig.get(k)
 
@@ -69,8 +84,25 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 ##		if key != 'code':
 ##			self._lazy = True
-		if not self._lazy:
+
+		if not self.isLazy():
+			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
+			##		   and (sourceData and len(sourceData)>500 and key!='code'):
+			##			pass
+			##		elif self.value == 'deferred' or (self._lazy and key!='code'):
+			##			pass
+			##		else:
 			self.set_data()
+
+	def isLazy(self):
+		defer = qshotConfig.LOAD_SETTINGS['defer_paint']
+		if not defer:
+			return False
+		if (len(self.sourceData) >= defer and self.colName!='code')\
+		   or self.value == 'deferred' \
+		   or (self._lazy and self.colName != 'code'):
+			return True
+		return False
 
 	def __repr__(self):
 		return "%s('%s')" % (self.__class__.__name__, self._columnConfig['code'])
@@ -119,9 +151,11 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		if key =='_row_sourcedata':
 			return self._row_sourcedata
 
-		if key in ('tooltip',  'value_display'):
-			return getattr(self, key)
-		return self.__dict__[key]
+		if key == 'tooltip':
+			self.tooltip = self.get_tooltip()
+			return self.tooltip
+
+		return getattr(self, key) # must use getattr, in case we need to init lazy values
 
 
 	def inject(self, value, model, highlight=False):
@@ -156,9 +190,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 
 	def set_data(self):
-		# huh
-##		if self._columnConfig['cellClass'] is not None:
-##			prinxt self, self._columnConfig['cellClass']
 		self.value_edit = self.value
 
 		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
@@ -215,10 +246,6 @@ class DisplayData(QtCore.QObject):
 	example, there is no need to figure out the font or text color of a cell
 	every time it is refreshed by ``Model.data``; we might as well set that here
 	while parsing the data that will be displayed.
-
-	:param str idField:
-	  Name of a field containing a unique value, used to identify each row.
-	  For example the primary key for a database record. Optional. BOLLSHIT
 	'''
 	__debug = register_logger(_LOGNAME+'.DisplayData').debug
 	emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
@@ -231,7 +258,8 @@ class DisplayData(QtCore.QObject):
 	# cache all QColor instances, to avoid creating the same colors over and over again
 	colors = {}
 
-	def __init__(self, data, columns, idField='', requestRefreshCallback=None, **kwargs):
+	def __init__(self, data, columns, controller, requestRefreshCallback=None,
+	             gridConfig=None, **kwargs):
 		super(DisplayData, self).__init__(None)
 		self.__debug('')
 		self.timing = {
@@ -245,7 +273,9 @@ class DisplayData(QtCore.QObject):
 		    'timecodes': []
 		}
 		self.DIE = False
+		self.controller = controller
 		self.requestRefreshCallback = requestRefreshCallback
+		self.gridConfig = gridConfig
 
 		data = data or []
 		for i, d in enumerate(data):
@@ -387,6 +417,7 @@ class DisplayData(QtCore.QObject):
 		rowdata = rowdata
 		row = rowdata.copy()
 		# why? hm, not to mess with entity, i guess
+
 ##		except: # sqlalchemy hack
 ##			row = rowdata.__dict__.copy()
 ##			for k in ('DATA', '_sa_instance_state'):
@@ -419,7 +450,11 @@ class DisplayData(QtCore.QObject):
 ##			# ------------------------------------------------------------------
 
 			cellClass = columnConfig.cellClass or Cell
-			row[cn] = cellClass(i, cn, rowdata, columnConfig, self.requestRefreshCallback)
+			row[cn] = cellClass(i, cn, rowdata, columnConfig,
+			                    gridConfig = self.gridConfig,
+			                    requestRefreshCallback = self.requestRefreshCallback,
+			                    sourceData = self.sourceData,
+			                    controller = self.controller)
 
 		for v in rowdata.values():
 				if isinstance(v, Cell):

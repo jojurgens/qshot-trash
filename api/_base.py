@@ -49,7 +49,7 @@ class UniqueNameError(BaseException):
 	pass
 class FindOneError(BaseException):
 	pass
-class FoundNothing(BaseException):
+class FindNothing(BaseException):
 	pass
 class IntegrityError(BaseException):
 	pass
@@ -89,6 +89,16 @@ def resolve(entity_type, argument, project=None, records=None):
 		return entities[0]
 
 def resolve_table(table):
+	'''When given a qshot model class or instance, or the name of one,
+	returns the corresponding class.
+	::
+
+	  >>> project = m.Project.find_one(m.Project.code=='big_buck_bunny')
+	  >>> resolve_table(project)
+	  <class 'qshot.sql.model.Project'>
+	  >>> resolve_table('Asset')
+	  <class 'qshot.sql.model.Asset'>
+	'''
 	if callable(table) and hasattr(table, '__tablename__'):
 		return table
 	elif isinstance(table, m.Base):
@@ -99,13 +109,24 @@ def resolve_table(table):
 		else:
 			raise KeyError("No database table named '%s' exists")
 	else:
-		raise TypeError('table')
+		raise TypeError('could not resolve %s' % table)
 
 
 def resolve_columns(table, fields):
 	'''Takes a column or list of columns - either actual
 	:sqlalchemy.orm.attributes.InstrumentedAttribute: istances or the column names.
-	Returns InstrumentedAttribute(s).'''
+	Returns InstrumentedAttribute(s).
+	::
+
+	   >>> resolve_columns(m.Project, 'code')
+	   <sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>
+	   >>> print resolve_columns(m.Project, 'code')
+	   Project.code
+	   >>>
+	   >>> resolve_columns(m.Project, ['code', 'id'])
+	   [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0>,
+		<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB2F0>]
+'''
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 	table = resolve_table(table)
 	table = table
@@ -130,17 +151,15 @@ def resolve_columns(table, fields):
 
 def resolve_entity(entity_type, argument, project=None, records=None):
 	"""
-	Resolve a single entity. See ``reolsve_entities`` for more.
+	Resolve a single entity.
+
+
 
 	:param mixed project:
 	   Restrict search to passed ``project`` when resolving
 	   entities by name. For example, resolving shot *'seq1_shot1'* may yield
 	   multiple shots from different projects with the same name, whereas asking
 	   a shot of that name on *'MyMovie'* will result in just one shot.
-	:param mixed records:
-	  NOT IMPLEMENTED!
-	  Try to find entity in a previously fetched list of entities.
-	  This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
 
 	if argument in (None, '', -1):
@@ -158,11 +177,60 @@ def resolve_entity(entity_type, argument, project=None, records=None):
 
 
 
-def resolve_entities(entity_type, things, project=None, records=None):
-	if things is None:
+def resolve_entities(entity_type, patterns, project=None, records=None):
+	"""
+	Get database records for a list of entities, by record instance, name, or id.
+
+	``patterns`` can be an entity's *code* or *id*. For convenience, if ``patterns``
+	is an SqlAlchemy instance, the same instance is returned.
+	::
+
+	   >>> prj = resolve_entity('Project', 'big_buck_bunny')
+	   >>> prj
+	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+	   >>> resolve_entity('Project', 98)
+	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+	   >>> resolve_entity('Project', prj)
+	   Project(name='Big Buck Bunny', code='big_buck_bunny', id=98)
+
+	If more than one matching record is found, raises ``FindOneError``.
+	If you're trying to resolve an entity that is guaranteed to be uniquely named
+	*within* each project - such as Shot, Sequence, and Asset - but
+	where multiple entities belonging to different projects have that same name,
+	pass ``project`` as an extra argument.
+
+	   >>> resolve_entity('Asset', 'rabbit')
+	   Traceback (most recent call last):
+	   qshot.api._base.FindOneError: Found more than one record matching clause Asset.code==rabbit
+	   >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
+	   Asset(code='rabbit', id=1367)
+	   >>>
+	   >>> resolve_entity('Asset', 1367)
+	   Asset(code='rabbit', id=1367)
+	   >>>
+	   >>> resolve_entity('Task', 'rabbit_model')
+	   Task(code='rabbit_model', id=3426)
+
+	User can be resolved by *code, name* and *email* (no, that's a
+	lie; email isn't implemented yet.
+	::
+
+	   >>> resolve_entity('User', 'jo')
+	   User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
+	   >>> resolve_entity('User', 'jo jurgens')
+	   User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
+	   >>> resolve_entity('User', 'jo@qvisten.no')
+	   qshot.api._base.FindOneError: No user named 'jo@qvisten.no' could be found
+
+	:param mixed records:
+	  NOT IMPLEMENTED!
+	  Try to find entity in a previously fetched list of entities.
+	  This will raise an Exception if no match is found in list; the database is *not* queried.
+	"""
+	if patterns is None:
 		return []
-	if not isinstance(things, (list, tuple)):
-		things = [things]
+	if not isinstance(patterns, (list, tuple)):
+		patterns = [patterns]
 	resolved = []
 	table = m.TABLES[entity_type]
 
@@ -185,71 +253,100 @@ def resolve_entities(entity_type, things, project=None, records=None):
 			if project_id:
 				clauses = 's %s, %s.project_id=%s' % (clauses, table.__tablename__, project_id)
 			if len(result) == 0:
-				raise FoundNothing('Found no records matching clause' + clauses)
+				raise FindNothing ('Found no records matching clause' + clauses)
 			elif len(result) > 1:
 				raise FindOneError('Found more than one record matching clause ' + clauses)
 		return result[0]
 
-	# todo: do one query to get everything, not for each thing
-	for thing in things:
-		if isinstance(thing, m.Base):
-			resolved.append(thing)
+	# todo: do one query to get everything, not for each pattern
+	for pattern in patterns:
+		if isinstance(pattern, m.Base):
+			resolved.append(pattern)
 
-		elif isinstance(thing, (int, long)):
-			resolved.append( find_one(table, table.id, thing, project_id) )
+		elif isinstance(pattern, (int, long)):
+			resolved.append( find_one(table, table.id, pattern, project_id) )
 
-		elif isinstance(thing, dict):
-			if thing['entity_type'] != entity_type:
-				raise ValueError("thing['entity_type'] != entity_type")
-			# handle FoundNothing, FindOneError
-			resolved.append( find_one(table, table.id, thing['id'], project_id) )
+		elif isinstance(pattern, dict):
+			if pattern['entity_type'] != entity_type:
+				raise ValueError("pattern['entity_type'] != entity_type")
+			# handle FindNothing, FindOneError
+			resolved.append( find_one(table, table.id, pattern['id'], project_id) )
 
-		elif isinstance(thing, basestring):
+		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
 				if records:
 					records_by_name = dict((r.name, r) for r in records)
 					records_by_code = dict((r.code, r) for r in records)
 					records_by_shortname = dict((r.shortname, r) for r in records)
-					if thing in records_by_code:
-						resolved.append(records_by_code[thing])
-					elif thing in records_by_shortname:
-						resolved.append(records_by_shortname[thing])
-					elif thing in records_by_name:
-						resolved.append(records_by_name[thing])
+					if pattern in records_by_code:
+						resolved.append(records_by_code[pattern])
+					elif pattern in records_by_shortname:
+						resolved.append(records_by_shortname[pattern])
+					elif pattern in records_by_name:
+						resolved.append(records_by_name[pattern])
 					else:
-						raise Exception("User %s not found in given list of records"%thing)
+						raise Exception("User %s not found in given list of records"%pattern)
 				else:
 					try:
-						user = find_one(table, table.name, thing, project_id)
+						user = find_one(table, table.name, pattern, project_id)
 					except:
 						try:
-							user = find_one(table, table.shortname, thing, project_id)
+							user = find_one(table, table.shortname, pattern, project_id)
 						except:
-							raise FindOneError("No user named '%s' could be found"%thing)
+							raise FindOneError("No user named '%s' could be found"%pattern)
 					resolved.append(user)
 			else:
-				resolved.append( find_one(table, table.code, thing, project_id) )
+				resolved.append( find_one(table, table.code, pattern, project_id) )
 
 
 		else:
-			raise TypeError('thing')
+			raise TypeError('pattern')
 
 	return resolved
 
 
 
+from qshot.lib.helpers import assert_raises
+
+def _test_resolve_entity():
+	prj1 = resolve_entity('Project', 'big_buck_bunny')
+	prj2 = resolve_entity('Project', prj1.id)
+	prj3 = resolve_entity('Project', prj1)
+
+	assert prj1 is prj2 is prj2
+
+	assert_raises(FindNothing, resolve_entity, 'Asset', 'rabbitXXX')
+	assert_raises(FindOneError, resolve_entity, 'Asset', 'rabbit')
+	resolve_entity('Asset', 'rabbit', 'big_buck_bunny')
+
+	usr1 = resolve_entity('User', 'jo')
+	usr2 = resolve_entity('User', 'jo jurgens')
+	assert usr1 is usr2
+
+
 def _test_resolve_table():
-	from qshot.lib.helpers import assert_raises
+	'''Assert that calling resolve_table with a class, instance or string
+	(equivalent to Class.__tablename__) all resolve the correct class'''
 
 	assert resolve_table(m.Asset) == m.Asset
 	assert resolve_table(m.Asset(code='xxx')) == m.Asset
 	assert resolve_table('Asset')== m.Asset
+
+	class Monkey1(object):
+		pass
+	class Monkey2(object):
+		__tablename__ = 'Monkey2'
+
+
+	assert_raises(TypeError, resolve_table, Monkey1)
+	resolve_table(Monkey2)
 
 	assert_raises(KeyError, resolve_table, 'Skakk')
 	assert_raises(TypeError, resolve_table, 123)
 
 
 def _test_resolve_columns():
+	"""Assert that resolve_columns retirns an InstrumentedAttribute"""
 	a = resolve_columns(m.Shot, 'code')
 	assert a.key == 'code'
 
@@ -264,11 +361,13 @@ def _test_resolve_columns():
 
 	c = resolve_columns(m.Shot, m.Shot.code)
 	assert c.key=='code'
+	c
 
 
 def _run_tests(mysql=False):
 	_test_resolve_table()
 	_test_resolve_columns()
+	_test_resolve_entity()
 
 if __name__=='__main__':
 	_run_tests()

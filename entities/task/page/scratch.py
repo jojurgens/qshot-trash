@@ -40,7 +40,6 @@ def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
 
 def create_shitbang(parent, rows):
-
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
 	assetdirs = []
@@ -371,7 +370,8 @@ if 1:
 		# draw the date, man
 		#if (due or duration) and status not in ('fin','omt'):
 		if show_time_range or not task_display_options['show_time_range']:
-			_paint_dates(self, painter, option, index, r, duration, status, due)
+			_paint_dates(self, painter, option, index, r,
+			             data.value.get('step'), duration, status, due)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
@@ -413,7 +413,7 @@ if 1:
 
 
 
-def _paint_dates(self, painter, option, index, r, duration, status, due):
+def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 	#text = ''
 ##	if not DURATION_STR:
 ##		if duration:
@@ -472,7 +472,7 @@ def _paint_dates(self, painter, option, index, r, duration, status, due):
 			elif is_this_week(due):
 				date_color = (249,227,107)
 
-	if not date_color:
+	if not date_color or step=='breakdown':
 		date_color = (160,160,160)
 
 
@@ -499,3 +499,72 @@ def _paint_dates(self, painter, option, index, r, duration, status, due):
 ##		QtGui.QToolTip.showText(pos, task, self.parent())
 ##	except Exception as err:
 ##		prinxt err
+
+##def set_breakdown_date(rows):
+##	import datetime.datetime as dt
+##	self.signal_set_task_multiple_values.emit(values)
+
+
+def add_BREAKDOWN_days_fucketi(self):
+	# solan breakdown hack 986598
+	from qshot.qt import QtGui
+	import qshot.qt.qthelpers as qth
+
+	self.parent_menu.addSeparator()
+	active_users_subMenu = QtGui.QMenu(self.parent_menu)
+	active_users_subMenu.setTitle('Breakdown Day')
+	active_users_subMenu.setIcon(qicons.view.calendar.getQIcon())
+	self.parent_menu.addMenu(active_users_subMenu)
+
+	for i in range(1,40):
+		qth.makeAction(active_users_subMenu,
+	                   'Day %i' % i,
+	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
+
+
+def _build_datewidget(self):
+	from qshot.entities.task.page.task_menu import Ui_Form
+
+	def on_set_date(x):
+		self.close()
+		self.emit_signal(None, None, x)
+	submenu = QtGui.QMenu(self)
+	submenu.setTitle("Dates")
+	submenu.setIcon(qicons.view.calendar.getQIcon())
+	self.addMenu(submenu)
+
+	if self.data['entity_type']=='Task':
+		self.form = Ui_Form(submenu, **self.data)
+	elif self.columnConfig.step=='breakdown':
+		import qshot.entities.task.page.task_menu as task_menu
+		reload(task_menu)
+
+		try:
+			kwargs = dict((str(k), v) for k,v in self.data.items())
+			self.form = task_menu.Ui_Form__SOLAN_BREAKDOWN(submenu, **kwargs)
+		except:
+			print 'Failed to build breakdown date widget'
+	else:
+		#start_date, due_date = None, None
+
+		if len(self.selected)==1:
+			step = self.columnConfig.step
+			tasks = [t for t in self.data['tasks'] if t['step']==step]
+			if tasks:
+				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
+				data = dict((str(k),v) for k, v in tasks[0].items())
+				self.form = Ui_Form(submenu, **data)
+			else:
+				self.form = Ui_Form(submenu)
+				submenu.setDisabled(True)
+		else:
+			self.form = Ui_Form(submenu)
+		# todo: assert that tasks exist, dim if not
+
+	self.form.signal_set_task_multiple_values.connect(on_set_date)
+	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
+
+	wac=QtGui.QWidgetAction(submenu)
+	wac.setDefaultWidget(self.form)
+	submenu.addAction(wac)
+	self.parent_menu.addSeparator()

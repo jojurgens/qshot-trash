@@ -29,6 +29,10 @@ class Controller(QtCore.QObject):
 	__signal = lambda *x: x
 	__error  = lambda *x: x
 
+	signal_command = QtCore.pyqtSignal(str, dict)
+	'''Any kind of command that may be emitted from a context menu. Use this to
+	semnd arbitrary signals from view contect menus to any parent gui widget.'''
+
 	signal_dataLoaded = QtCore.pyqtSignal(list)
 	'''Emitted whenever new data has been loaded into the model'''
 
@@ -238,7 +242,8 @@ class Controller(QtCore.QObject):
 			raise TypeError('ColumnConfig')
 
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
-				                                self.savedSettings.get('columnOrder'))
+				                                self.savedSettings.get('columnOrder'),
+		                                        gridConfig = self.gridConfig)
 		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
 
 
@@ -318,6 +323,9 @@ class Controller(QtCore.QObject):
 		#	lambda x: self.signal_doubleClick.emit(vm.boxView, x))
 		self.mainLayout = self.views.mainLayout
 
+		for view in self.viewManager.views():
+			view.signal_command.connect(self.signal_command)
+
 
 	def onSelectionChanged(self, which, indexes):
 		self.__debug('')
@@ -341,15 +349,18 @@ class Controller(QtCore.QObject):
 		else:
 			data_class = self._classes['Data']
 
-			self.DATA = data_class(data, columns = self.COLUMNS,
-						           requestRefreshCallback=self.onCellRequestRefresh)
+			self.DATA = data_class(data,
+			                       columns = self.COLUMNS,
+			                       gridConfig = self.gridConfig,
+						           requestRefreshCallback = self.onCellRequestRefresh,
+			                       controller = self)
 
 		return self.DATA
 
 
 	def onCellRequestRefresh(self, *x):
 		'''Called from lazy cell classes when display value has been set.
-		TODO: use indexChnaged or whatever'''
+		TODO: use indexChanged or whatever'''
 		self.MODEL.layoutChanged.emit()
 
 
@@ -466,7 +477,6 @@ class Controller(QtCore.QObject):
 	def _qsettings(self):
 		settings = QtCore.QSettings(*qshot.__id__)
 		settings.beginGroup('views:'+self._name)
-		print 'SAVE SETTI*NGS ON','views:'+self._name
 		return settings
 
 

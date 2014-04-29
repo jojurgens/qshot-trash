@@ -47,14 +47,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'hidden':True, 'private':True}),
 			('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
-			TaskThumbnailColumn(width=defaultWidths['thumbnail']),
+			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
+		                        gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': True}),
 
 		    ('projectname',   'Project',   'str',      False  , {}),
-		    TaskStepColumn(),
-		    TaskCodeColumn(),
-		    TaskStatusColumn(),
-		    TaskUserColumn(),
+		    TaskStepColumn(gridConfig=gridConfig),
+		    TaskCodeColumn(gridConfig=gridConfig),
+		    TaskStatusColumn(gridConfig=gridConfig),
+		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('duration',   'Estimated Days',   'float',      True,
 		     {'cellContextMenu': task_menu.TaskDateMenu,

@@ -110,7 +110,8 @@ STATUSES = Statuses()
 class GalleryStatuses(Statuses):
 	_statuses = [
 		('rev',  'To Approval'),
-		('vwd',  'Viewed'),
+	    ('view', 'View'),
+	    ('vwd',  'Viewed'),
 		('apr',  'Approved'),
 		('rej',  'Rejected'),
 		('ign',  'Ignore'),
@@ -127,7 +128,8 @@ GALLERY_STATUSES = GalleryStatuses()
 _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _solan_task_statuses_2 = {'clean': _status_defaults[:]}
+_t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
+                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 
@@ -196,7 +198,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2',),
+                Shot = ('animatic2','breakdown'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -300,6 +302,7 @@ def get_step_icon(step): # decrepate this
 	    'john_wright':   qicons.qshot.john_wright,
 	    'pedri':         qicons.qshot.pedri,
 	    'semafor':       qicons.qshot.semafor,
+	    'breakdown':       qicons.qshot.breakdown,
 
 	}
 	return icons.get(step, qicons.shotgun.Task)
@@ -528,7 +531,7 @@ def get_artists(entity_type, projectname, step):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
 def get_statuses(entity_type, projectname, step):
-	if projectname not in ('pelle2','solan'):
+	if projectname not in ('pelle2','solan','solan2'):
 		codes = CONFIG.tasks.default.status
 		return STATUSES.get_statuses(codes)
 

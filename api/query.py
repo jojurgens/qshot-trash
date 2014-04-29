@@ -112,6 +112,7 @@ decrepated from __init__
 
 """
 
+PRINT = False
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -148,9 +149,8 @@ class QuerySet(object):
 		self._result, self._rows, self._size_total, self._size = None, None, None, None,
 
 		tm = time.time()
-		#print 'QuerySet(**%s)#2921' % pprint.pformat(self.args, width=666)
 
-		if CONFIG2.print_calls['api.query/args']:
+		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'qshot.api.query.QuerySet(**%s)' % pprint.pformat(self.args)
 
 		conditions = conditions or {}
@@ -197,7 +197,6 @@ class QuerySet(object):
 			self.query = self.query.filter(self.do_condition(
 			    self.table, conditions))
 
-
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
 				group_by = [group_by]
@@ -210,12 +209,11 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
-		if print_query:
+		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'
 			sqh.print_query(self.query)
 			print '-'*80
-		self
 
 
 	def __iter__(self):
@@ -305,10 +303,14 @@ class QuerySet(object):
 			                                            self.query, linked['Task'])
 
 
-	def print_(self, separator=''):
-		if separator:
-			print ('-'*80) + '# 23452'
-		sqh.print_query(self.query)
+	def print_(self, separator='', print_=True):
+		formatted = sqh.format_query(self.query)
+		if print_:
+			if separator:
+				print ('-'*80) + '# 23452'
+			print formatted
+		return formatted
+
 
 	#def all(self):
 	#	return self.query.all()

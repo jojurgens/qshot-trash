@@ -14,6 +14,7 @@ def create(
        code        = '',
        assert_unique = True,
        commit = True,
+       project = None,
        **kwargs):
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 

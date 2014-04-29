@@ -49,7 +49,7 @@ class ComboView(QtGui.QListView):
 	if LOGGING:
 		__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
 	else:
-		__debug = lambda x: x
+		__debug = lambda *x: x
 
 
 	def event(self, event):

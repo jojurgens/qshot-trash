@@ -170,7 +170,7 @@ class Base(object):
 		return self.__tablename__
 
 
-	def extract(self):
+	def extract(self, extract_thumbnails=True):
 		'''Attempt to extract all data to a dict containg no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy.'''
 		# ERROR: Version.render_passes > str
@@ -184,18 +184,18 @@ class Base(object):
 				#prinxt 'A', k
 				data[k] = []
 				for linked_entity in self.__dict__[k]:
-					data[k].append(linked_entity.extract())
+					linked_extracted = linked_entity.extract(extract_thumbnails=extract_thumbnails)
+					data[k].append(linked_extracted)
 
 			elif k not in ('DATA', '_sa_instance_state', '_cached_data'):
-
 				if isinstance(self.__dict__[k], long):
 					data[k] = int(self.__dict__[k])
 				else:
 					data[k] = self.__dict__[k]
 		del(keys, k)
 
-		if '_thumbnail' in data:
-			data['thumbnail'] = self.thumbnail
+		if '_thumbnail' in data and extract_thumbnails:
+			data['thumbnail'] = extract_thumbnail(self._thumbnail)
 			#del(data['_thumbnail'])
 
 		if '_note_count' in data:
@@ -206,7 +206,7 @@ class Base(object):
 			del(data['_note_count'])
 
 		if data.get('project_id') and self.__tablename__!='Project':
-			data['project'] = self.project.extract()
+			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 			return data
 		return data
 
@@ -300,10 +300,14 @@ class Base(object):
 	def query(cls, *args, **kwargs):
 		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
 		#if cls._SESSION and kwargs.get('precommit') is not False:
-		if cls._SESSION and kwargs.get('precommit') is not False and not kwargs.get('scoped'):
+		if cls._SESSION \
+		   and kwargs.get('precommit') is not False \
+		   and not kwargs.get('scoped'):
 			"""
 			Use session.commit() - OR IS IT flush()? - before fetching data where
 			you must be certain that you have the latest version of each record.
+
+			This is currently the default, but should be changed to optional.
 			"""
 			tm = time.time()
 			cls._SESSION[0].commit()
@@ -579,23 +583,47 @@ class EntityBase(Base):
 
 	@property
 	def thumbnail(self):
-		import datetime
-		from qshot import Path # CLEN THIS!
-		#if not hasattr(self, '_thumbnail_decoded'):
-		if not self._thumbnail:
-			return {}
-			#self._thumbnail_decoded = None
-		else:
-			data = eval(self._thumbnail)
-			if ',' in data.get('thumbnail_sizes', ''):
-				data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+		return extract_thumbnail(self._thumbnail)
+##		import datetime
+##		from qshot import Path # CLEN THIS!
+##		#if not hasattr(self, '_thumbnail_decoded'):
+##		if not self._thumbnail:
+##			return {}
+##			#self._thumbnail_decoded = None
+##		else:
+##			data = eval(self._thumbnail)
+##			if ',' in data.get('thumbnail_sizes', ''):
+##				data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+##
+##			data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+##									 for k,v in data.items() if k.startswith('filmstrip_'))
+##			data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+##									 for k,v in data.items() if k.startswith('thumbnail_'))
+##			return data
 
-			data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-									 for k,v in data.items() if k.startswith('filmstrip_'))
-			data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-									 for k,v in data.items() if k.startswith('thumbnail_'))
-			return data
+import qshot.config as qconfig
+def extract_thumbnail(thumbnail_string, force=False):
+	tm = time.time()
+##	if qconfig.LOAD_SETTINGS['defer_thumbs'] and not force:
+##		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
+##		return 'deferred'
+	import datetime
+	from qshot import Path
 
+	if not thumbnail_string:
+		return {}
+	else:
+		data = eval(thumbnail_string)
+		if ',' in data.get('thumbnail_sizes', ''):
+			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
+
+		data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
+	                             for k,v in data.items() if k.startswith('filmstrip_'))
+		data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
+	                             for k,v in data.items() if k.startswith('thumbnail_'))
+		qconfig.LOAD_SETTINGS['extract_thumbs'] += time.time()-tm
+		#print data['thumbnail']['path']
+		return data
 
 
 

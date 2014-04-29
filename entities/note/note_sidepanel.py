@@ -39,9 +39,11 @@ class NoteWidget(QtGui.QWidget):
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
 	def showEvent(self, event):
+		self.__debug('')
 		super(NoteWidget, self).showEvent(event)
 
 	def __init__(self, parent, config_page, DEMO=False):
+		self.__critical('')
 		super(NoteWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -70,6 +72,7 @@ class NoteWidget(QtGui.QWidget):
 		self.build()
 
 	def build(self):
+		self.__debug('')
 		#if page_module
 		self._build_grid()
 		#self.main_layout.addWidget(self.GRID.CONTROLLER.gridView)
@@ -119,6 +122,7 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _build_header(self):
+		self.__debug('')
 		self.title_label = QtGui.QLabel(self)
 		self.title_label.setText(' ')
 		self.title_label.setFixedHeight(30)
@@ -131,6 +135,7 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _build_grid(self):
+		self.__debug('')
 		grid_config = self.config_page['gridConfig'].copy()
 		grid_config['showGridLines'] = False
 		grid_config['fiskeFett'] = 38383
@@ -173,7 +178,8 @@ class NoteWidget(QtGui.QWidget):
 
 
 	def _build_open_close_buttons(self):
-		title_layout = QtGui.QHBoxLayout(self)
+		self.__debug('')
+		title_layout = QtGui.QHBoxLayout()
 		spacer = QtGui.QSpacerItem(1, 1,
 				                   QtGui.QSizePolicy.Expanding,
 				                   QtGui.QSizePolicy.Fixed)
@@ -290,7 +296,7 @@ class NoteWidget(QtGui.QWidget):
 
 	def _add_bottom_shit(self):
 		self.__debug('')
-		horizontalLayout = QtGui.QHBoxLayout(self)
+		horizontalLayout = QtGui.QHBoxLayout()
 		self.main_layout.addLayout(horizontalLayout)
 
 		spacerItem = QtGui.QSpacerItem(137, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)

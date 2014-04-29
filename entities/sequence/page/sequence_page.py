@@ -7,10 +7,10 @@ class Page(shot_page.Page):
 	    'config': {
 	        'auto_load': True,
 	        'has_sidebar': False,
-	        'has_subtabs': True
-	    },
-	    'gridConfig': {
-	        'thumbnailRatio': 1.77777777
+	        'has_subtabs': True,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
 	    }
 	}
 

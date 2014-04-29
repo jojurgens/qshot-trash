@@ -1,7 +1,0 @@
-                 PRODUCT/documents
-                 PRODUCT/promotion_presentation
-client_from      PRODUCT/PROJECT/client_from
-client_to        PRODUCT/PROJECT/client_to
-design           PRODUCT/PROJECT/design
-online           PRODUCT/PROJECT/final
-asset            PRODUCT/PROJECT/asset

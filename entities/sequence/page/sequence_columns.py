@@ -11,11 +11,11 @@ import qshot.qt.icons as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
-	def __init__(self, projectname='', **swallow):
+	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SOLAN = 'solan2' in projectname
 		_columns_config = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
-			ThumbnailColumn(),
+			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
 
 			('code',          'Name',      'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),

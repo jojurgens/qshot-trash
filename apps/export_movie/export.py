@@ -51,11 +51,7 @@ class ExportMovies(object):
 	             ):
 		self.__debug('')
 		if swallow:
-			try:
-				print 'unexpected argument to ExportMovies', swallow
-			except:
-				print 'unexpected argument to ExportMovies'
-
+			print 'unexpected argument to ExportMovies'
 		self.thread_parent_widget = thread_parent_widget
 		args = locals().copy()
 		del(args['self'], args['thread_parent_widget'])

@@ -1,6 +1,11 @@
 import qshot.sql.helpers as sqh
 
 CONFIG = {
+    'f_sm_passes':{
+        'hotkey': 'Alt+S',
+        'name': 'Passes to shoot',
+        'help': u'Required passes - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
+    },
     'f_sm_anim':{
         'hotkey': 'Alt+A',
         'name': 'Animation comments',
@@ -37,6 +42,11 @@ CONFIG = {
         'hotkey': 'Alt+P',
         'name': 'Puppet list',
         'help': 'List of puppets and puppet properties. - This will be converted into a proper list of Assets.',
+    },
+    'f_sm_cheese':{
+        'hotkey': 'Alt+H',
+        'name': 'Cheese Carrier',
+        'help': 'The most important thing of all:<br>WHO\'S CARRYING THE CHEESE?',
     },
     'f_sm_rig':{
         'hotkey': 'Alt+R',
@@ -105,7 +115,9 @@ CONFIG = {
 ##               'handles, so the real starting frame is always 7.'),
 }
 
+
 TIME_OF_DAY = ['Dawn',
+               'Soft Sunrise',
                'Sunrise',
                'Morning',
                'Noon',
@@ -113,15 +125,23 @@ TIME_OF_DAY = ['Dawn',
                'Day, sunshine',
                'Day, cloudy',
                'Day, dark',
+               'Low Sun',
                'Afternoon',
                'Sunset',
                'Evening',
                'Night']
+tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
+                          "AND time_of_day NOT IN %s GROUP BY time_of_day" % str(tuple(TIME_OF_DAY)))
+TIME_OF_DAY.extend([x['time_of_day'] for x in tits_of_day])
 
-assets =sqh.execute(("SELECT code, type FROM Asset "
+
+
+assets = sqh.execute(("SELECT code, type FROM Asset "
                      "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
+assets = [a for a in assets if a['type']]
 
-SETS = [a['code'] for a in assets if a['type'].lower()=='set']
+
+SETS = [a['code'] for a in assets if a and a['type'] and a['type'].lower()=='set']
 
 PUPPET = '''
 Solan
@@ -165,6 +185,28 @@ for a in assets:
 	if a['code'] not in PUPPET and a['type'].lower()=='char':
 		PUPPET.append(a['code'])
 
+CHEESE = '''
+None
+Solan
+Ludvig
+Reodor Felgen
+Frimand Plosen
+Melvind Snerken
+Emanuel Desperados
+Olram Slaapen
+Olvar Kleppvold
+
+Builder
+coffeseller/shop lady
+cow
+
+Goat
+Lumberjack
+Old Man
+Oliana
+Postmann
+Vusvol'''.split('\n')
+CHEESE = [w for w in CHEESE if w]
 
 PROP = '''
 code
@@ -259,3 +301,5 @@ pan-tilt
 track
 zoom'''.split('\n')
 MOCO = [w for w in MOCO if w]
+
+PASSES = ['foreground', 'background', 'checkerboard']

@@ -143,10 +143,18 @@ class Column(DictMixin):
 
 	_defaults = {}
 
-	def __init__(self, code=None, nicename=-1, datatype=-1, editable=-1, **kwargs):
+	def __init__(self,
+	             code=None,
+	             nicename=-1,
+	             datatype=-1,
+	             editable=-1,
+	             gridConfig=None,
+	             **kwargs):
 		args = dict((k,v) for k,v in locals().items() \
-		            if v!=-1 and k in ('code', 'nicename', 'datatype', 'editable')) #  backw comp cunt
+		            if v!=-1 and k in ('code', 'nicename', 'datatype',
+		                               'editable', 'gridConfig'))
 		kwargs.update(args)
+		self.gridConfig = gridConfig
 
 		if not nicename:
 			kwargs['nicename'] = self._get_nicename(code)
@@ -154,7 +162,7 @@ class Column(DictMixin):
 		self.__dict__ = self._global_defaults.copy()
 		self.__dict__.update(self._defaults.copy())
 		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), cause passed callables
+			# cant do self.__dict__.update(kwargs), because passed callables
 			# aren't included for some reason
 			setattr(self, k, v)
 
@@ -175,8 +183,10 @@ class ColumnList(DictMixin):
 	__logname = 'qgrid.columns.Columns'
 	__debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, columns=None, data=None, columnOrder=None):
+	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self.__debug('')
+		self.gridConfig = gridConfig
+
 		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
 		columns = columns or []
 		if data:
@@ -186,7 +196,7 @@ class ColumnList(DictMixin):
 		self._columns_ = []#columns
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
-				c = Column(**c)
+				c = Column(gridConfig=gridConfig, **c)
 				c.FANCY_NEW = False
 			else:
 				c.FANCY_NEW = True

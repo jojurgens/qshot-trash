@@ -11,24 +11,33 @@ class CachedQueries(object):
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
 		if not self.__shared_state__:
-			#tm = time.time()
-			query = "SELECT id, name, active, shortname FROM User ORDER BY code"
-			users = sqh.execute(query, print_query=CONFIG2.print_calls['startup'],
+			self.get_users()
+
+	def get_users(self):
+		#tm = time.time()
+		query = "SELECT id, name, active, shortname FROM User ORDER BY code"
+		users = sqh.execute(query, print_query=CONFIG2.print_calls['startup'],
 			                    caller='user.find.CachedQueries')
 
-			#if CONFIG2.print_calls['startup']:
-			#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
+		#if CONFIG2.print_calls['startup']:
+		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
 
-			for usr in users:
-				usr['entity_type'] = 'User'
+		for usr in users:
+			usr['entity_type'] = 'User'
 
-			self.users, self.active, self.inactive = [],[],[]
-			for usr in users:
-				self.users.append(usr)
-				if usr['active']:
-					self.active.append(usr)
-				else:
-					self.inactive.append(usr)
+		self.users, self.active, self.inactive = [],[],[]
+		for usr in users:
+			self.users.append(usr)
+			if usr['active']:
+				self.active.append(usr)
+			else:
+				self.inactive.append(usr)
+
+	def clear(self):
+		self.active[:] = []
+		self.inactive[:] = []
+		self.get_users()
+
 
 
 def get_step_users(entity_type='', projectname='', step='', count=False,

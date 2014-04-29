@@ -34,59 +34,88 @@ class _TaskSummaryMenu_base(object):
 		file_operations_menu(self, parent_menu)
 		self.addSeparator()
 
-		self._build_datewidget()
-		self._add_statuses(False)
-		self._add_users(False)
+		step = self.columnConfig.step
+
+		if step!='breakdown':
+			self._build_datewidget()
+			self._add_statuses(False)
+			self._add_users(False)
+		else:
+			self._add_statuses(False)
+			import qshot.entities.task.page.scratch as scratch
+			reload(scratch)
+			scratch.add_BREAKDOWN_days_fucketi(self)
+			#self._build_datewidget()
 
 		self.parent_menu.addSeparator()
 
 		qth.makeAction(self.parent_menu,
 		               'Clear Status',
 		               lambda x: self.emit_signal('status', ''))
-		qth.makeAction(self.parent_menu,
-		               'Clear User',
-		               lambda x: self.emit_signal('artist', []))
+
+		if step!='breakdown':
+			qth.makeAction(self.parent_menu,
+				           'Clear User',
+				           lambda x: self.emit_signal('artist', []))
 		self.addSeparator()
+
+##		if step=='breakdown':
+##			def set_breakdown_date(*x):
+##				import qshot.entities.task.page.scratch as scratch
+##				reload(scratch)
+##				scratch.set_breakdown_date(self.selected)
+##			qth.makeAction(self,
+##	                       'Set breakdown date to today',
+##	                       set_breakdown_date,
+##	                       qicons.view.calendar)
 
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
 		print('showed menu in %s'%round(time.time()-tm, 4))
 
+	def _build_solan_breakdown_date(self):
+		1
+
 	def _build_datewidget(self):
-		def on_set_date(x):
-			self.close()
-			self.emit_signal(None, None, x)
-		submenu = QtGui.QMenu(self)
-		submenu.setTitle("Dates")
-		self.addMenu(submenu)
+		import qshot.entities.task.page.scratch as scratch
+		reload(scratch)
+		scratch._build_datewidget(self)
 
-		if self.data['entity_type']=='Task':
-			self.form = Ui_Form(submenu, **self.data)
-		else:
-			#start_date, due_date = None, None
-
-			if len(self.selected)==1:
-				step = self.columnConfig.step
-				tasks = [t for t in self.data['tasks'] if t['step']==step]
-				if tasks:
-					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
-					data = dict((str(k),v) for k, v in tasks[0].items())
-					self.form = Ui_Form(submenu, **data)
-				else:
-					self.form = Ui_Form(submenu)
-					submenu.setDisabled(True)
-			else:
-				self.form = Ui_Form(submenu)
-				# todo: assert that tasks exist, dim if not
-
-
-		self.form.signal_set_task_multiple_values.connect(on_set_date)
-		#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
-
-		wac=QtGui.QWidgetAction(submenu)
-		wac.setDefaultWidget(self.form)
-		submenu.addAction(wac)
-		self.parent_menu.addSeparator()
+##		def on_set_date(x):
+##			self.close()
+##			self.emit_signal(None, None, x)
+##		submenu = QtGui.QMenu(self)
+##		submenu.setTitle("Dates")
+##		submenu.setIcon(qicons.view.calendar.getQIcon())
+##		self.addMenu(submenu)
+##
+##		if self.data['entity_type']=='Task':
+##			self.form = Ui_Form(submenu, **self.data)
+##		else:
+##			#start_date, due_date = None, None
+##
+##			if len(self.selected)==1:
+##				step = self.columnConfig.step
+##				tasks = [t for t in self.data['tasks'] if t['step']==step]
+##				if tasks:
+##					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
+##					data = dict((str(k),v) for k, v in tasks[0].items())
+##					self.form = Ui_Form(submenu, **data)
+##				else:
+##					self.form = Ui_Form(submenu)
+##					submenu.setDisabled(True)
+##			else:
+##				self.form = Ui_Form(submenu)
+##				# todo: assert that tasks exist, dim if not
+##
+##
+##		self.form.signal_set_task_multiple_values.connect(on_set_date)
+##		#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
+##
+##		wac=QtGui.QWidgetAction(submenu)
+##		wac.setDefaultWidget(self.form)
+##		submenu.addAction(wac)
+##		self.parent_menu.addSeparator()
 
 ##	def add_header_icon(self):
 ##		headerIcon = self.first.columnConfig.get('headerIcon')
@@ -500,3 +529,15 @@ class Ui_Form(QtGui.QWidget):
 		self.deadlineLabel.setText(QtGui.QApplication.translate("Form", "Deadline:", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
 
+
+class Ui_Form__SOLAN_BREAKDOWN(Ui_Form):
+	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
+
+	def __init__(self, parent, *args, **kwargs):
+		super(Ui_Form__SOLAN_BREAKDOWN, self).__init__(parent, *args, **kwargs)
+
+		self.startDateLabel.hide()
+		self.f_start_date.hide()
+		self.deadlineLabel.hide()
+		self.f_start_date.hide()
+		self.f_due_date.setEnabled(True)

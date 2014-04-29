@@ -20,6 +20,10 @@ class ViewManager(object):
 
 	#doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
 
+##	signal_command = QtCore.pyqtSignal(str, dict)
+##	'''Any kind of command that may be emitted from a context menu. Use this to
+##	semnd arbitrary signals from view contect menus to any parent gui widget.'''
+
 	def __init__(self,
 	             parent = None,
 	             classes=None,
@@ -89,6 +93,9 @@ class ViewManager(object):
 		                                         classes = self.classes,
 		                                         gridConfig = self.gridConfig)
 		self.boxView.setModel(self.model)
+
+##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+##		self.boxView.signal_command.connect(lambda *x: self.signal_command.emit(*x))
 
 
 	def parent(self):

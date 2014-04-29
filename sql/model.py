@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import os, time
+import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -516,6 +517,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	path_root  = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail = sq.Column(sq.VARCHAR(2048))
 
+	sm_passes         = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_notes          = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_anim           = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_set            = sq.Column(sq.Unicode(256), nullable=True)
@@ -526,6 +528,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	sm_camera         = sq.Column(sq.Unicode(256), nullable=True)
 	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
+	sm_cheese         = sq.Column(sq.Unicode(256), nullable=True)
 	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
 	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)
 	vfx_setextension  = sq.Column(sq.Boolean, nullable=True)
@@ -578,8 +581,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 			return h.sec2str(float(self.cut_duration) / 24, shortname=True, decimals=1)
 		return ''
 
-	def extract(self):
-		data = super(Shot, self).extract()
+	def extract(self, extract_thumbnails=True):
+		data = super(Shot, self).extract(extract_thumbnails=extract_thumbnails)
 		data['seconds'] = self.seconds
 		return data
 
@@ -802,6 +805,20 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		self.link_type = (None,'Shot')[value is not None]
 		return value
 
+
+	def _validate_date(self, key, value):
+		if isinstance(value, dt.date):
+			return dt.datetime.combine(value, dt.datetime.min.time())
+		return value
+
+	@sq.orm.validates('start_date')
+	def _validate_start_date(self, key, value):
+		return self._validate_date(key, value)
+	@sq.orm.validates('due_date')
+	def _validate_start_date(self, key, value):
+		return self._validate_date(key, value)
+
+
 	def get_linked(self, link_type=''):
 		if link_type:
 			print 'Task.get_linked got link_type'
@@ -822,48 +839,48 @@ class Tag(Base, DeclarativeBase):
 # ==============================================================================
 
 
-class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Media')
-
-	path_root  = sq.Column(sq.String(64))
-	path_base = sq.Column(sq.String(256))
-	type      = sq.Column(sq.String(16), nullable=False)
-	start     = sq.Column(sq.Integer)
-	end       = sq.Column(sq.Integer)
-	length    = sq.Column(sq.Integer)
-	padding   = sq.Column(sq.Integer)
-
-	#step      = sq.Column(sq.String(8))
-	status    = sq.Column(sq.String(16))
-
-	oldest    = sq.Column(sq.DateTime)
-	newest    = sq.Column(sq.DateTime)
-	workdays      = sq.Column(sq.Integer)
-	#checked   = sq.Column(sq.DateTime)
-	#changed   = sq.Column(sq.DateTime)
-	age_difference= sq.Column(sq.Integer) # timedelta
-
-	size      = sq.Column(sq.Integer)
-	path_full = sq.Column(sq.String(256))
-
-	missing_frameranges = sq.Column(sq.String(2048))
-	_errors         = sq.Column(sq.Unicode(512), info={'join': '\n'})
-
-
-# Shot > MattePaint > Media
-# Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
-
-
-Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
-Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
-Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
-
-Version.media = sq.orm.relationship(whore('Media'),
-                                    back_populates='version',
-                                    lazy=_config.lazy_load['Version.media'],
-                                    cascade='delete')
-Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
-Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
+##class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
+##	__tablename__ =  whore('Media')
+##
+##	path_root  = sq.Column(sq.String(64))
+##	path_base = sq.Column(sq.String(256))
+##	type      = sq.Column(sq.String(16), nullable=False)
+##	start     = sq.Column(sq.Integer)
+##	end       = sq.Column(sq.Integer)
+##	length    = sq.Column(sq.Integer)
+##	padding   = sq.Column(sq.Integer)
+##
+##	#step      = sq.Column(sq.String(8))
+##	status    = sq.Column(sq.String(16))
+##
+##	oldest    = sq.Column(sq.DateTime)
+##	newest    = sq.Column(sq.DateTime)
+##	workdays      = sq.Column(sq.Integer)
+##	#checked   = sq.Column(sq.DateTime)
+##	#changed   = sq.Column(sq.DateTime)
+##	age_difference= sq.Column(sq.Integer) # timedelta
+##
+##	size      = sq.Column(sq.Integer)
+##	path_full = sq.Column(sq.String(256))
+##
+##	missing_frameranges = sq.Column(sq.String(2048))
+##	_errors         = sq.Column(sq.Unicode(512), info={'join': '\n'})
+##
+##
+### Shot > MattePaint > Media
+### Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
+##
+##
+##Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+##Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+##Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+##
+##Version.media = sq.orm.relationship(whore('Media'),
+##                                    back_populates='version',
+##                                    lazy=_config.lazy_load['Version.media'],
+##                                    cascade='delete')
+##Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+##Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
 
 # Version/Shot
 Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
@@ -883,10 +900,11 @@ Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
 
 
 
-class Retired(EntityBase):
+class Retired(EntityBase, DeclarativeBase):
+	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
-	entity_int      = sq.Column(sq.Integer, nullable=False)
-	entity_code     = sq.Column(sq.Unicode(256), nullable=False)
+	entity_id       = sq.Column(sq.Integer, nullable=False)
+	code            = sq.Column(sq.Unicode(256), nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
 
 
@@ -965,7 +983,7 @@ TABLES = {
     'Shot': Shot,
     'Task': Task,
     'Tag': Tag,
-    'Media': Media,
+    #'Media': Media,
     'Version': Version,
     #'Take': Take
 }

@@ -175,7 +175,7 @@ def setValue(widget, value, blockSignals=False):#, errors='strict'):
 		widget.blockSignals(True)
 
 	def to_str(value):
-		if isinstance(value, (int, float)):
+		if isinstance(value, (int, float, long)):
 			value = unicode(value)
 		if value is None:
 			value = ''

@@ -10,6 +10,9 @@ FFMPEG = qenv.getenv('ffmpeg') + '/bin/ffmpeg.exe'
 MEDIAINFO = r"S:\pipeline\programfiles\video\MediaInfo_CLI_0.7.67\MediaInfo.exe"
 # Failed to convert time to seconds/frames: 750ms
 
+
+# ffmpeg -y -loop 1 -r 10 -i image.jpg -i audio.flac -c:v libx264 -crf 22 -profile:v high -c:a aac -strict experimental -b:a 192k -shortest video.mp4
+
 class MediaInfo(sdict):
 	'''Returns dict of info about video file.
 

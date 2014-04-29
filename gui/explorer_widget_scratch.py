@@ -117,14 +117,15 @@ if 1:
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
 		if projectname=='solan2':
-			if self.toolbar.buttons['editorial'].isChecked():
-				result = self.chdir('N:/solan2_animatic/editorial/sequences/%s'%shotname)
-				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
-
-			else:
-				result = self.chdir('N:/solan2_animatic/footage/%s/anim'%shotname)
-				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
-				#setCheckState(self.toolbar, 'anim', True)
+			result = self.chdir('N:/solan2/editorial/sequences/%s'%seqname)
+##			if self.toolbar.buttons['editorial'].isChecked():
+##				result = self.chdir('N:/solan2_animatic/editorial/sequences/%s'%shotname)
+##				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
+##
+##			else:
+##				result = self.chdir('N:/solan2_animatic/footage/%s/anim'%shotname)
+##				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
+##				#setCheckState(self.toolbar, 'anim', True)
 			return result
 
 

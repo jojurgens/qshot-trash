@@ -2,13 +2,11 @@ import qshot.sql.model as m
 from qshot import Path
 if __name__=='__main__':
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-	                    m.Shot.seqname=='q002.5',
+	                    m.Shot.seqname=='q004.0',
 	                    joinedload='versions')
 	# WHER JOIN VERSIONS.step != animatic
 
 	for s in shots:
-		if s.audio!='-1':
-			continue
 		audio_file = "N:/knutsen/editorial/sequences/%s/audio/%s_v00%i.wav" % (s.seqname,s.seqname,5)
 		if not Path(audio_file).exists():
 			audio_file = "N:/knutsen/editorial/sequences/%s/audio/%s_v00%i.wav" % (s.seqname,s.seqname,4)

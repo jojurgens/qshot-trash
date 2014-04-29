@@ -9,6 +9,40 @@ kPROJECTS = 'project'
 kUSERS = 'users'
 ROW_HEIGHT = 17
 
+"""
+def add_BREAKDOWN_days_fucketi(self):
+	# solan breakdown hack 986598
+	from qshot.qt import QtGui
+	import qshot.qt.qthelpers as qth
+
+	self.parent_menu.addSeparator()
+	active_users_subMenu = QtGui.QMenu(self.parent_menu)
+	active_users_subMenu.setTitle('Breakdown Day')
+	self.parent_menu.addMenu(active_users_subMenu)
+
+
+	def save_day(i):
+		import qshot.sql.save as save
+		ids = []
+##		for row in self.selected:
+##			task = [t for t in row['sourcedata']['tasks'] if t['step'] == 'breakdown']
+##			if task:
+##		ids = [row['sourcedata']['id'] for row in self.selected]
+##		reload(save)
+##		#save.set_multi_value('Task', ids, key, value)
+
+	#  lambda x, y=i: save_day(y),
+
+	for i in range(1,40):
+		qth.makeAction(active_users_subMenu,
+	                   'Day %i' % i,
+	                   lambda x, d=i: self.emit_signal('artist', 'Day %i'%d))
+
+#	self.parent_menu.addSeparator()
+
+##	qth.makeAction(self.parent_menu, 'Clear User',
+##               lambda x: self.emit_signal('artist', None))
+"""
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -223,7 +257,7 @@ class BuildBoxQuery(object):
 		#self.query_old = find_shots.find_tasks(**args)
 		self.query_new = api_task.find(**args)
 
-		if self._debug_printing:
+		if self._debug_printing:# or self.what == 'users':
 			self.query_new.print_(separator=None)
 
 		self.records = self.query_new.extract()

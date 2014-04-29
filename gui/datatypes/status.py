@@ -33,11 +33,8 @@ class StatusCell(Cell):
 	_icons = qicons.StatusIcons()
 	#pixmaps = {}
 
-	def __init__(self, *args, **kwargs):
-		super(StatusCell, self).__init__(*args, **kwargs)
-##		self.pixmap = ''
-##		if cell:
-##			self.__dict__.update(cell)
+##	def __init__(self, *args, **kwargs):
+##		super(StatusCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
 		data = self._celldata
