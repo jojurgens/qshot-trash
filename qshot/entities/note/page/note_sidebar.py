@@ -255,11 +255,12 @@ class SideBar(sidebar.SideBar):
 		if self.gui.pushButton_type_todo.isChecked():
 			type = 'todo'
 
+		#sent = self.gui.button_sentNotes.isChecked()
 		filters = {
 		    'text_search':     self.SEARCH_FIELD_UGLY_HACK.text(),
 		    'closed':          self.gui.checkBox_showClosedNotes.isChecked(),
 		    'active_projects': self.gui.checkBox_activeProjectsOnly.isChecked(),
-		    'author':          self.gui.button_sentNotes.isChecked(),
+		    'sent':            self.gui.button_sentNotes.isChecked(),
 		    'tasks':           True,
 		    'all':             self.gui.button_allNotes.isChecked(),
 		    'type':            type,

@@ -96,7 +96,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if SOLAN_PROJ:
 			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_vfx vfx_chromakey vfx_mattepainting '
-						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg').split(' '):
+						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('_', ' ').capitalize()
 				type = ['str','bool'][code.startswith('vfx_')]
 

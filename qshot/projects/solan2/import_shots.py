@@ -1,7 +1,18 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 import datetime as dt
 from random import randint
-from qshot.edl.EDL import EditList
+from qshot.lib.edl.EDL import EditList
 from qshot.sql.helpers import execute
 
 def get_paths(seqname, version_name='v001'):
@@ -184,4 +195,4 @@ if __name__=='__main__':
 			continue
 		print seq
 		get_paths(seq)
-		#import_sequence(seq)
+		import_sequence(seq)

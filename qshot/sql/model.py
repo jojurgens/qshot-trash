@@ -536,6 +536,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
 	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
+	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):

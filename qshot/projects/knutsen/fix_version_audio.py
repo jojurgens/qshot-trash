@@ -2,7 +2,7 @@ import qshot.sql.model as m
 from qshot import Path
 if __name__=='__main__':
 	shots = m.Shot.find(m.Shot.projectname=='knutsen',
-	                    m.Shot.seqname=='q004.0',
+	                    m.Shot.seqname=='q012.0',
 	                    joinedload='versions')
 	# WHER JOIN VERSIONS.step != animatic
 

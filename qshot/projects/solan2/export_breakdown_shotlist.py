@@ -116,7 +116,7 @@ def write(write_all=False):
 	if not write_all:
 		new_seqs = []
 		for q in seqs:
-			if not Path(OUT_DIR+'/%s.html' % q.code).exists():
+			if not Path(OUT_DIR+'/old/%s.html' % q.code).exists():
 				new_seqs.append(q)
 
 		#seqs = [q for q in seqs if not Path(OUT_DIR+'%s.html' % q.code).exists()]
@@ -149,7 +149,7 @@ def write(write_all=False):
 
 		outfile = Path(OUT_DIR+'/%s.html' % seq.code)
 		if not write_all:
-			if outfile.exists():
+			if Path(OUT_DIR+'/old/%s.html' % seq.code).exists():
 				print 'Already exists:',outfile.name
 				exist.append(outfile.name)
 				continue
@@ -169,7 +169,7 @@ def gui(parent=None, standalone=True):
 	folder = Path(OUT_DIR)
 	def do_it(what):
 		new, exist, errors = write(what)
-		Path(r"N:\solan2\breakdown_meetings\shotlist_printout").startfile()
+		Path(OUT_DIR).startfile()
 
 		if errors:
 			QtGui.QMessageBox.warning(wid, 'Something went wrong',
@@ -205,4 +205,4 @@ def gui(parent=None, standalone=True):
 
 
 if __name__=='__main__':
-	write()
+	gui()

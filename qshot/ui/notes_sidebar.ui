@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>217</width>
-    <height>347</height>
+    <height>384</height>
    </rect>
   </property>
   <property name="palette">
@@ -886,7 +886,56 @@ QPushButton::checked {
  <resources>
   <include location="S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/qrc.qrc"/>
  </resources>
- <connections/>
+ <connections>
+  <connection>
+   <sender>button_sentNotes</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_author</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>56</x>
+     <y>111</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>75</x>
+     <y>277</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>button_inBox</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_author</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>113</x>
+     <y>79</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>270</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>button_allNotes</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_author</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>162</x>
+     <y>151</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>144</x>
+     <y>279</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
  <buttongroups>
   <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_2"/>

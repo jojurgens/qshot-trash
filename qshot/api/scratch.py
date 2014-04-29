@@ -3,21 +3,25 @@ import qshot.sql.model as m
 
 
 def expand_shotname(text):
-	chunks = text.split('%')
-	for i, chunk in enumerate(chunks): # chunk = chunks[0] # and ('q' in chunk or 's' in chunk)\
-		if all([x in 'qs.0123456789' for x in chunk])\
-	       and len([x for x in re.finditer(chunk, 'q')]) <= 1\
-	       and len([x for x in re.finditer(chunk, 's')]) <=1\
-	       and any([x in '01234567890' for x in chunk]):
+	try:
+		chunks = text.split('%')
+		for i, chunk in enumerate(chunks): # chunk = chunks[0] # and ('q' in chunk or 's' in chunk)\
+			if all([x in 'qs.0123456789' for x in chunk])\
+			   and len([x for x in re.finditer(chunk, 'q')]) <= 1\
+			   and len([x for x in re.finditer(chunk, 's')]) <=1\
+			   and any([x in '01234567890' for x in chunk]):
 
-			if 'q' in chunk and 's' in chunk and chunk.startswith('q'):
-				seq = chunk.split('q')[1].split('s')[0]
-				shot = chunk.split('s')[1]
-				chunks[i] = 'q%03d.0_s%03d.0' % (int(seq), int(shot))
-			elif chunk.startswith('q'):
-				chunks[i] = 'q%03d.0' % (int(chunk[1:]))
-			elif chunk.startswith('s'):
-				chunks[i] = 's%03d.0' % (int(chunk[1:]))
+				if 'q' in chunk and 's' in chunk and chunk.startswith('q'):
+					seq = chunk.split('q')[1].split('s')[0]
+					shot = chunk.split('s')[1]
+					chunks[i] = 'q%03d.0_s%03d.0' % (int(seq), int(shot))
+				elif chunk.startswith('q'):
+					chunks[i] = 'q%03d.0' % (int(chunk[1:]))
+				elif chunk.startswith('s'):
+					chunks[i] = 's%03d.0' % (int(chunk[1:]))
+	except Exception as err:
+		print 'Error: expand_shotname -', err
+		return text
 
 	return '%'.join(chunks)
 

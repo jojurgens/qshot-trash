@@ -1,5 +1,5 @@
 from qshot import sdict
-import qshot.edl.EDL as edl
+import qshot.lib.edl.EDL as edl
 cuts = edl.EditList(r"N:\telle_merge.edl")
 lengths = {}
 for cut in cuts:

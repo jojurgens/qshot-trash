@@ -53,7 +53,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 	filters = filters or self.get_filters()
 	filters = filters.copy()
 	for k in ['active_projects', 'project', 'all', 'tasks', 'closed', 'text_search',
-	          'step', 'author', 'type', 'link_code', 'subject']:
+	          'step', 'author', 'type', 'link_code', 'subject', 'sent']:
 		if k not in filters:
 			filters[k] = None
 
@@ -65,7 +65,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 	if not scoped_session:
 		LOG('LOAD VERSIONS (vanilla sql)')
 
-	if filters['author'] or filters['all']:
+	if filters['sent'] or filters['all']:
 		filters['tasks'] = False
 
 	if not filters['tasks']:
@@ -87,27 +87,25 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 	#if not filters['all']:
 		#if filters['author'] and filters['tasks']:
 		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
-	if filters['author']:
+	if filters['sent']:
+		#query += "AND Note.author='%s')\n" % user
+		query += equals_or_like('Note.author', user)
+	elif filters['author']:
 		query += equals_or_like('Note.author', filters['author'])
-		#query += "\tAND Note.author='%s'\n" % filters['author']
 	elif filters['tasks']:
 		query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
 	if filters['link_code']:
 		query += equals_or_like('Note.link_code', filters['link_code'])
-		#query += "\tAND `note`.link_code LIKE '%{0}%'\n".format(filters['link_code'])
 
 	if filters['subject']:
 		query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
 
 	if filters['step']:
 		query += equals_or_like('Note.step', filters['step'])
-		#query += "\tAND `Note`.step = '{0}'\n".format(filters['step'])
 
 	if filters['project']:
 		query += equals_or_like('Note.projectname', filters['project'])
-		#if '%'
-		#query += "\tAND `Note`.projectname = '{0}'\n".format(filters['step'])
 
 	if filters['type'] == 'info':
 		query += "\tAND `note`.type IN ('info','comment')\n"
@@ -132,6 +130,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 		          "OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
 
 	query += 'GROUP BY Note.id'
+
 	if not scoped_session:
 		LOG(query)
 	if print_:

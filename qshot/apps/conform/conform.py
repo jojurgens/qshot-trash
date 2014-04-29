@@ -3,7 +3,7 @@ import time
 import datetime as dt
 from qshot.lib.qpath import Path
 import qshot.lib.helpers as h
-import qshot.edl.EDL as edl
+import qshot.lib.edl.EDL as edl
 import qshot.sql.find as find
 #import qshot.shotlist as shotlist
 tm = time.time()
