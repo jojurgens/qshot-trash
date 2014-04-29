@@ -1,0 +1,297 @@
+# -*- coding: utf-8-*-
+import time
+import pprint
+import datetime as dt
+
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.icons as qicons
+import qshot.lib.timedate as timedate
+import qshot.lib.helpers as h
+import qshot.qgrid.columns
+#import qshot.qgrid.data
+import qshot.gui.datatypes.status
+import qshot.gui.datatypes.thumbnail
+import qshot.entities.qgrid
+import qshot.entities.task.page.task_menu as task_menu
+import qshot.config as QCONFIG
+import qshot.config2 as QCONFIG2
+import qshot.config_tasks as config_tasks
+import qshot.qgrid.config as QGRID_CONFIG2
+COLORS = QGRID_CONFIG2.colors
+
+import qshot.loggers
+_LOGNAME = qshot.loggers.get_logname(__file__)
+
+
+class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
+	"""
+	Data class for the task summary cells that are shown in grids for Shot, Asset, etc.
+	This provides a summary of the task, with status, user name, duration and deadline.
+
+	Summary cells are rendered by ``TaskSummaryDelegate``.
+
+	By default summary cells will only show deadlines if the start and/or due date
+	is in the current week or the next, *or* the task is overdue.
+	"""
+	_lazy = False
+	pixmaps = {}
+
+	if qshot.loggers.annoying_logging['Model.sort']:
+		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
+	else:
+		__debug = unicode
+
+	def __init__(self, *args, **kwargs):
+		super(TaskSummaryCell, self).__init__(*args, **kwargs)
+		tasks = self._rowSourceData.get('tasks')
+
+		"""Tasks are usually loaded separately, after the main entities.
+		If entity.tasks is set to 'deferred_load', that means we're still waiting
+		for the task data to arrive."""
+		if tasks != 'deferred_load':
+			step = self._columnConfig.step
+			tasks_by_step = dict((t['step'], t) for t in tasks)
+			task = tasks_by_step.get(step)
+			self.value = task
+			self.set_data(task)
+
+
+	def set_data(self, task=None):
+		if not task:
+			if not self._rowSourceData['tasks']:
+				self.value = None
+				return
+		self.value = task
+		if not task:
+			return
+		if task['status']:
+			status_icon = self.get_icon(task['status'])
+			self.PIXMAP(status_icon)
+		else:
+			self.pixmap = None
+
+		self.set_tooltip(task)
+
+	def set_tooltip(self, task):
+		if not task:
+			return ''
+		data = task.copy()
+		if data['start_date']:
+			datestr, icon = pretty_date(data['start_date'], '%b %d')
+			datestr = datestr.replace('\n', '<br>')
+			data['start_date_pretty'] = datestr
+		else:
+			data['start_date_pretty'] = ''
+
+		if data['due_date']:
+			datestr, icon = pretty_date(data['due_date'], '%b %d')
+			datestr = datestr.replace('\n', '<br>')
+			data['due_date_pretty'] = datestr
+
+		else:
+			data['due_date_pretty'] = ''
+
+		data['duration_str'] = data['duration_str'] or ''
+
+		import qshot.qgrid.delegates_scratch as delegates_scratch
+		data.update(delegates_scratch.TAGS)
+
+		html = u'''
+	        <table border="0">
+	            <tr>
+	              <!-- TITLE -->
+	              <td valign ="top" colspan=2>
+	                  <!-- <img src="[ icon_url_status " width="14" height="14" />
+	                  {status}-->
+	                  <strong><font size="+1">{code}</strong></font>
+	              </td>
+	            </tr>
+	                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}
+	                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
+	                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
+	                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
+	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	        </table>
+	    '''
+		if 'jj' in __file__:
+			html = html.split('</table>')
+			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+
+		self.tooltip = html.format(**data)
+		return html
+
+
+	def get_sort_value(self, what, default=''):
+		if not self.value:
+			return default
+		if what=='assignees':
+			what = 'usernames'
+			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
+			if self.value['usernames']:
+				return self.value['usernames']#[0]['name']
+			return default
+
+		elif what=='status':
+			if self.value['status']:
+				return '%02d' % config_tasks.STATUSES[self.value['status']].weight
+			else:
+				return '666' # show last
+		else:
+			raise KeyError(what)
+
+SHOW_ALL_TASKS = True
+SHOW_ASSIGNED_WAITING = False
+SHOW_UNASSIGNED_WAITING = False
+SHOW_ASSIGNED_OMIT = False
+SHOW_UNASSIGNED_OMIT = False
+SHOW_TIME_RANGE = True
+
+
+class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
+
+	def createEditor(self, parent, option, index):
+		self.__debug('')
+		return
+
+	def paint(self, painter, option, index):
+		'''Paints an icon on the left of the text'''
+		import qshot.entities.task.page.scratch as scratch
+		if QCONFIG.debug['reload_paint_task']:
+			reload(scratch)
+
+		task_display_options_HACK_HACK_HACK = {
+		    'show_all_tasks': SHOW_ALL_TASKS,
+		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
+		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
+	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
+		    'show_unassigned_omit': SHOW_UNASSIGNED_OMIT,
+	        'show_time_range': SHOW_TIME_RANGE}
+		scratch.paint(self, painter, option, index, task_display_options_HACK_HACK_HACK)
+
+	def helpEvent(self, event):
+		event
+		
+
+
+
+class StatusCell(qshot.qgrid.data.Cell):
+	_listOfShit = dict((st.code, st) \
+	                 for st in qshot.config_tasks.get_statuses('', '',  ''))
+	_pixmaps = {}
+
+	def set_data(self):
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = data and data or ''
+		if self.value in self._listOfShit:
+			self.value_display = self._listOfShit[self.value].name
+			self.value_sort = self._listOfShit[self.value].weight
+		else:
+			self.value_display = self.value
+
+		img = self._listOfShit.get(self.value)
+		entity = self._listOfShit.get(self.value)
+		if entity:
+			self.pixmap = self.PIXMAP(entity['icon'])
+		else:
+			self.pixmap = ''
+
+	def PIXMAP(self, icon):
+		if str(icon) not in self._pixmaps:
+			self._pixmaps[str(icon)] = icon.getQPixmap()
+		return self._pixmaps[str(icon)]
+
+
+
+class StepCell(StatusCell):
+	_listOfShit = dict((st.code, st) \
+	                 for st in qshot.config_tasks.get_steps('', '',  ''))
+	_pixmaps = {}
+
+
+
+class TaskCodeCell(StatusCell):
+	_pixmaps = {}
+	_icons = {
+        'Asset': qicons.shotgun.Asset,
+        'Shot': qicons.shotgun.Shot,
+        'Sequence': qicons.shotgun.Sequence
+    }
+
+	def set_data(self):
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = data and data or ''
+		self.value_sort = self.value
+		self.value_display = self.value
+
+		img = self._icons.get(self._rowSourceData['link_type'])
+		if img:
+			self.pixmap = self.PIXMAP(img)
+		else:
+			self.pixmap = ''
+
+
+class TaskDateCell(qshot.qgrid.data.Cell):
+	lazy = True
+
+	def set_data(self):
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		self.value_display, icon = pretty_date(self.value)
+		if icon:
+			self.pixmap = icon.getQPixmap()
+		return self.value_display
+
+def pretty_date(date, date_format='%B %d'):
+	if not date:
+		return '', None
+	# TASK DATETIME SCHEMA
+	try:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.date.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.date.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+	except:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.datetime.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.datetime.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+
+	return date_display, icon
+
+
+class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
+	def paint(self, painter, option, index):
+		super(TaskCodeDelegate, self).paint(painter, option, index)
+		data = index.internalPointer().itemData[index.column()]
+		note_count = data._rowSourceData['note_count']
+		if note_count:
+			if note_count['open']:
+				if note_count['open_todo']:
+					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					note_icon = qicons.qshot.note_10.getQPixmap()
+
+				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+				                   option.rect.y()+3,  note_icon)
+
+
+class TaskSummaryColumn(qshot.qgrid.columns.Column):
+	_defaults = {
+	    'datatype': 'task',
+	    'name': 'task',
+	    'editable': False,
+	    'nicename': 'task',
+	    'cellClass': TaskSummaryCell,
+	    'cellDelegateClass': TaskSummaryDelegate,
+	    'cellContextMenu': task_menu.TaskSummaryMenu,
+	    'showMenuOnDoubleClick': True
+	}

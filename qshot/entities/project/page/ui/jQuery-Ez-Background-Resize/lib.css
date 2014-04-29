@@ -1,0 +1,24 @@
+body {
+	font-family: "Arial", sans-serif;
+	font-size: 25px;
+	color: white;
+	padding: 0px;
+	margin: 0px;
+}
+h1 {
+	color: white;
+	text-decoration: none;
+	left: 20px;
+	z-index: 5000;
+	line-height: 270px;
+	#-webkit-text-stroke-width: 2px;
+	#-webkit-text-stroke-color: black;
+
+}
+#container {
+	margin-left: 10px;
+	width: 100%;
+	text-align: left;
+	padding: 10px;
+	background-color: transparent;
+}

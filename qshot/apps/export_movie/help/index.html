@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
+<title>Untitled 1</title>
+</head>
+
+<body>
+<div style="width:850px">
+
+<h2>MovieDrop</h2>
+<p>MovieDrop is a small program that finds image sequences inside folders, that 
+can then be played in Rv, or converted to Quicktime movies with Rvio.&nbsp;</p>
+<p><img height="505" src="screengrab_800.png" width="800" /></p>
+<p>To load footage, drag some folders (not files) into the window. At the 
+moment, MovieDrop will only detect one image sequence per folder, so if there's 
+more than one, only the first one will show up in the window.</p>
+<h3><br />
+Scan Folders options</h3>
+<p>The Scan Folders box provides a number of options for which image sequences 
+to show:</p>
+<p><img height="71" src="scan_folders.png" width="834" /></p>
+<ol>
+	<li><strong>All</strong> - Show all png, jpg, exr and dpx image sequences</li>
+	<li><strong>Merge </strong>- If both a fullres (exr/dpx) and a proxy 
+	(jpg/png) image sequence with the same name exist in the same folder, show 
+	the proxy version.</li>
+	<li><strong>Fullres</strong> - only show exr/dpx</li>
+	<li><strong>Proxy</strong> - only show jpg and png</li>
+	<li><strong>Movies </strong>- Not implemented</li>
+	<li><strong>Minimum Length</strong> of image sequence</li>
+	<li><strong>Clear</strong> list of image sequence</li>
+	<li><strong>Refresh</strong> - Scan the previously dropped folders over 
+	again</li>
+</ol>
+<p>&nbsp;</p>
+<h3>Movie output options&nbsp;</h3>
+<p>
+<table style="width: 100%">
+	<tr>
+		<td valign="top">
+		<img height="229" src="output_options.png" width="305" /></td>
+		<td>
+		<p>The <strong>Output Folder</strong> box decides where the Quicktime 
+		movie will be saved.</p>
+		<p><strong>Same Folder</strong> - The movie is saved to the same folder 
+		as the image sequence</p>
+		<p><strong>Parent Folder</strong> - The movie is saved in the folder 
+		above the one containing the image sequence</p>
+		<p><strong>Common Parent</strong> - When loading image sequences from 
+		multiple folders, the common parent is the first folder that they're all 
+		a child of. <br />
+		For example, if you load x:/myProject/shots/shot1&nbsp; and 
+		x:/myProject/shots/shot2, the common parent is the shot folder. Note 
+		that this won;t work i you load image sequences from different drives.</p>
+		</td>
+	</tr>
+</table>
+</p>
+		<p><strong>Custom</strong> - Supply a custom output folder. You can type 
+		the path into the text field, use the browse button or simply drag and 
+		drop a folder from Windows into the text field.</p>
+		<p>
+		&nbsp;Additionally, you can set a prefix for each file name, and a subfolder 
+		to save the movie to.
+</p>
+	<h3>
+	&nbsp;</h3>
+	<h3>
+	Movie Settings</h3>
+	<table style="width: 100%">
+		<tr>
+			<td style="width: 163px" valign="top">
+			<img height="200" src="movie_settings.png" width="159" /></td>
+			<td>The movie settings box is for setting a few Rvio options:<br />
+			<br />
+			<strong>FPS</strong> - The frame rate<br />
+			<br />
+			<strong>Quality</strong> - The compression quality. 0.8 or 0.9 is 
+			generally fine. Maximum is 1.0.<br />
+			<br />
+			<strong>Gamma</strong> - Adjust he brightness/contrast of the movie. 
+			Should generally be set to 0.8. There is no way to ge this 
+			absolutely correct with Quicktime in any case.<br />
+			<br />
+			<strong>Max Size</strong> - The maximum size of the movie. Image 
+			sequences that are lartger than this will be scaled down; image 
+			sequences that are smaller will be not be changed.<br />
+			<br />
+			<strong>Threads</strong> - How many processor cores to use for 
+			rendering the movie. 6 should be fine<br />
+			</td>
+		</tr>
+	</table>
+	<p>
+	&nbsp;</p>
+</div>
+</body>
+
+</html>

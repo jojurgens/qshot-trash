@@ -1,0 +1,296 @@
+# -*- coding: utf-8-*-
+
+from qshot.qt import Qt
+from qshot.lib.dicts import sdict
+import qshot.loggers
+import qshot.config_tasks as config_tasks
+
+
+if 1:
+	def setupModelData(self):#, data, parent):
+
+		if not self.DATA:
+			return
+
+		parent = self.rootItem # rootItem = header
+		parents = [self.rootItem]
+		columnNames = self.COLUMNS.getColumnNames()
+		assert columnNames == parent.itemData
+
+		sortedRows = sdict()
+		if self.modelGroupBy and self.groupable:
+##			self.__debug('grouping by '+self.modelGroupBy)
+			for row in self.DATA:
+				if 'task:' in self.modelGroupBy:
+					# the step columns are keyed as task:step in the DisplayData
+					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
+					step, what = self.modelGroupBy.split(':')[1].split('/')
+					if 'task:'+step not in row.keys():
+						groupValue = 'No Task'
+						continue
+
+					step, what = self.modelGroupBy.split(':')[1].split('/')
+					task = row['task:'+step].value
+					if not task:
+						groupValue = 'No Task'
+					elif what=='artist':
+						#tasks_by_s
+						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+						groupValue = task['usernames'].split(' ')[0]
+##						if groupValue:
+##							groupValue = groupValue[0]
+						#else:
+						#	groupValue = 'none'
+					else:
+						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+						groupValue = task[what]
+
+				else:
+					colConfig = self.COLUMNS[self.modelGroupBy]
+
+					if colConfig['datatype'] == 'entitylist':
+						groupValue = sorted([e['name'] \
+						                     for e in row[self.modelGroupBy]['value']])
+						groupValue = ', '.join(groupValue)
+
+					elif colConfig['datatype'] == 'entity':
+						groupValue = ', '.join([e['name'] for e in groupValue])
+
+					else:
+						groupValue = row[self.modelGroupBy].get('value_grouping',
+						                 row[self.modelGroupBy]['value_display'])
+
+				if not groupValue:
+					groupValue = 'none'
+
+				sortedRows.setdefault(groupValue, [])
+				sortedRows[groupValue].append(row)
+
+			for key, rows in sortedRows.items():
+				parent = self.setupModelData_addGroupRow(key, len(rows),
+				                                         columnNames, parents)
+				for row in rows:
+					self.setupModelData_addRow(
+							    rowData = row,
+							    parent = parent,
+							    columnNames = columnNames,
+							    isGroupingRow=False)
+		else:
+			for row in self.DATA:
+				# Add a standard row. If grouping is on, this will be child of the last added groupRow
+				child = self.setupModelData_addRow(
+			                rowData = row,
+			                parent = parent,
+			                columnNames = columnNames,
+			                isGroupingRow=False)
+
+
+	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
+		#self.log2()
+		#groupValue = entry[self.modelGroupBy].get('value_grouping',
+		#                                          entry[self.modelGroupBy].get('value_display'))
+		#self.__nag('')
+		#colConfig = self.COLUMNS[self.modelGroupBy]
+##		if 'type' in self.DATA.data[0]
+##		itemType = self.DATA.data[0].get('type', 'item')
+##		if not itemType:
+##			itemType = self.DATA.data[0].get('entity_type', 'item')
+##		itemType = str_plural(itemType)
+		itemType = 'item'
+		if groupValue not in self.rows:
+			# create top level node (ie project, when showing project/seq/shot
+			if 'task:' in self.modelGroupBy:
+				step, what = self.modelGroupBy.split(':')[1].split('/')
+				icon = self.COLUMNS['task:'+step]['headerIcon'].path
+
+				status_icon = ''
+				if what=='status':
+					import qshot.config_tasks
+					st_icon_path = qshot.config_tasks.STATUSES.get(groupValue).icon
+					if st_icon_path:
+						status_icon = '<img src="%s"> ' % st_icon_path
+
+				groupText = icon and ('<img src="%s"> '%icon) or ''
+				groupText += '%(step)s %(what)s: %(status_icon)s<b>%(value)s</b> (%(count)s %(type)s)' \
+				    % {
+				        'status_icon': status_icon,
+				        'step': step.capitalize(),
+				        'what': what.capitalize(),
+				        'value': groupValue,
+				        'count': count,
+				        'type': itemType}
+			else:
+				groupText = '%s: <b>%s</b> (%s items)' % (self.modelGroupBy, groupValue, count)
+
+			# add the row
+			groupCellData = {
+		            'isGroupingRow': True,
+		            'name': groupText,
+			        # mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
+			        # todo: implement ALL data thats found on normal rows
+			        '_column': {'datatype': None, 'singleClick':False},
+		            'value': groupText,
+		            'value_display': groupText,
+		            'value_edit': groupText,
+		            'editable': False,
+		            'font': {'bold': True},
+		            #'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
+		            'tooltip': groupText,
+##		            'backgroundColor': [(QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray'])),
+##		                                (QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray']))],
+		            'textColor': None,
+		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
+		    }
+			rowData = {}
+
+			for col in columnNames:
+				rowData[col] = groupCellData
+
+			row = self.setupModelData_addRow(
+		                        rowData = rowData,
+		                        parent = parents[-1],
+		                        columnNames = columnNames,
+		                        isGroupingRow=True)
+
+			self.rows[groupValue] = row
+
+			del(groupText, groupCellData, rowData, row, col)
+
+		# Make subsequent rows children of the group row
+		parent = self.rows[groupValue]
+		return parent
+
+	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
+		'''Called by setupModelData. Called with data dict for row and parent
+		TreeNode. Data may be string (if grouping row) or dict.'''
+
+##		if qshot.loggers.annoying_logging['Model.setupModelData_addRow']:
+##			self.__nag(self._call_counter['setupModelData_addRow'])
+##			self._call_counter['setupModelData_addRow'] += 1
+
+		len_rowData     = rowData and len(rowData) or 0
+		len_columnNames = columnNames and len(columnNames) or 0
+		#self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
+
+		colConfig = None
+		#if key:
+		#	colConfig = self.COLUMNS[key]
+		parent.insertChildren(position = parent.childCount(),
+				              count = 1,
+				              columnCount = self.rootItem.columnCount())
+		child = parent.lastChild()
+
+		for num, key in enumerate(columnNames):# include hidden
+			# Set data on the child that was just added
+			# ie self.rootItems[0].childData = [Data, Data]
+			data = rowData.get(key)
+			child.setData(num, data)
+
+		child.isGroupingRow = isGroupingRow
+		return child
+
+
+
+	def sortySort(self, items, numcol, direction, is_summary_column):
+		sortedItems = {}
+		column = self.COLUMNS.get(numcol)
+
+		for i, item in enumerate(items):
+			data = item.itemData
+			# todo: sort value getter function
+			if is_summary_column:
+				# task sort TODO: improve this
+				if self.modelSortConfig.get('taskSort') in (None, 'artist', 'assignees'):
+					value = data[numcol].get_sort_value('assignees', '')
+				else:
+					value = data[numcol].get_sort_value('status', '')
+			else:
+				value = data[numcol].get('value_sort', data[numcol]['value'])
+
+				if column['name'] == 'version_latest' and value is None: # hach hack hack
+					value = ''
+
+				#data[numcol]['value'])
+
+			# todo: list of ok datatypes, html fields need datatype too
+			if isinstance(value, basestring):
+				# sort strings lowercase
+				value = value.lower()
+			elif value in ([],{},()):
+				value = ''
+			elif isinstance(value, (list, dict, tuple)):
+				#value = str(value)  # nononono
+				pass
+			elif isinstance(value, (int, float, long)):
+				pass
+##			elif isinstance(value, (dt.date, dt.datetime)):
+##				pass
+##				#value = str(value)  # nononono
+			elif value is None:
+				pass
+			else:
+				value = str(value)
+				#raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
+			#if value in ('',None):
+			#	value = u'ååååååå'
+
+			sortedItems[value, i] = item
+
+		keys = sorted(sortedItems.keys())
+
+		if direction == Qt.DescendingOrder:
+			keys.reverse()
+
+		sortedList = []
+		sortedList_None = []
+
+		if column['datatype'] in('task','task2')\
+		   and self.modelSortConfig.get('taskSort')=='status':
+			# hacky status sorting
+			for i, (key, num) in enumerate(keys):
+				if key in config_tasks.STATUSES.keys():
+					keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
+				else:
+					keys[i] = ((666, key, num))
+
+			keys = sorted(keys)
+			if direction == Qt.DescendingOrder:
+				keys.reverse()
+
+			for k in keys:
+				if k[1] in (None, ''):
+					# push rows with no value to bottom
+					sortedList_None.append(sortedItems[(k[1],k[2])])
+				else:
+					sortedList.append(sortedItems[(k[1],k[2])])
+
+		else:
+			for k in keys:
+				if k[0] in (None, ''):
+					# push rows with value to bottom
+					sortedList_None.append(sortedItems[k])
+				else:
+					sortedList.append(sortedItems[k])
+
+		sortedList.extend(sortedList_None)
+
+		# push empty values last
+		#for x in sortedList
+
+		return sortedList
+
+	def _doSort(self, parent, numcol, direction, is_summary_column=False):
+		'''Sort a parent.
+
+		Todo: What if sort key value is None
+		Todo: Recursive
+		Todo: sort value getter function
+		'''
+
+		items = parent.childItems # recurse here
+		sortedItems = {}
+
+		sortedList = sortySort(self, items, numcol, direction, is_summary_column)
+
+		# Overwrite the parent's existing childItems with the sorted list
+		parent.childItems = sortedList

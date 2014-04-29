@@ -1,0 +1,218 @@
+#! C:/Program Files/Nuke6.3v8/Nuke6.3.exe -nx
+version 6.3 v8
+define_window_layout_xml {<?xml version="1.0" encoding="UTF-8"?>
+<layout version="1.0">
+    <window x="0" y="0" w="1580" h="1165" screen="0">
+        <splitter orientation="1">
+            <split size="1113"/>
+            <splitter orientation="1">
+                <split size="42"/>
+                <dock id="" hideTitles="1" activePageId="Toolbar.1">
+                    <page id="Toolbar.1"/>
+                </dock>
+                <split size="1067"/>
+                <splitter orientation="2">
+                    <split size="564"/>
+                    <splitter orientation="1">
+                        <split size="532"/>
+                        <dock id="" activePageId="Viewer.1">
+                            <page id="Viewer.1"/>
+                        </dock>
+                        <split size="531"/>
+                        <dock id="" activePageId="DAG.1">
+                            <page id="DAG.1"/>
+                        </dock>
+                    </splitter>
+                    <split size="536"/>
+                    <dock id="" activePageId="Script Editor.1">
+                        <page id="Script Editor.1"/>
+                        <page id="Error Console.1"/>
+                    </dock>
+                </splitter>
+            </splitter>
+            <split size="447"/>
+            <splitter orientation="2">
+                <split size="873"/>
+                <dock id="" activePageId="Properties.1">
+                    <page id="Properties.1"/>
+                </dock>
+                <split size="227"/>
+                <dock id="" activePageId="Error Console.2">
+                    <page id="Error Console.2"/>
+                </dock>
+            </splitter>
+        </splitter>
+    </window>
+</layout>
+}
+Root {
+ inputs 0
+ name N:/pelle2/footage/templates/comp_template.nk
+ frame 7001
+ last_frame 1
+ format "2048 1556 0 0 2048 1556 1 2K_Super_35(full-ap)"
+ proxy_type scale
+ proxy_format "1024 778 0 0 1024 778 1 1K_Super_35(full-ap)"
+ addUserKnob {20 rvSettings_RVstart l RV}
+ addUserKnob {2 rvSettings_sessionDir l "Session Directory" t "Root directory of RV session data.  Should be unique to this Nuke script"}
+ addUserKnob {4 rvSettings_outputFileFormat l "Render File Format" t "File format for renders, usual 'rgb' or 'exr'." M {rgb exr dpx jpg}}
+ addUserKnob {20 rvSettings_syncOptionsStart l "Sync Options" n 1}
+ addUserKnob {6 rvSettings_syncSelection l "Nuke Node Selection  ->  RV Current View" t "Sync RV current view to Nuke node selection." +STARTLINE}
+ addUserKnob {6 rvSettings_syncFrameChange l "Nuke Frame  ->  RV Frame" t "Sync RV frame to Nuke's frame." +STARTLINE}
+ addUserKnob {6 rvSettings_syncReadChanges l "Nuke Read/Write Node Changes  ->  RV Sources" t "Sync creation/deletion/modification of Read and Write nodes to corresponding sources in RV." +STARTLINE}
+ addUserKnob {20 rvSettings_syncOptionsEnd l "Sync Options" n -1}
+ addUserKnob {26 RvRenderPrefs l "Rv Render Panel Preferences" +HIDDEN T "\nname PanelNode\noutputNode ColorCorrect2\nuseSelected true\nfirstFrame 1201\nlastFrame 1251"}
+}
+BackdropNode {
+ inputs 0
+ name qReads
+ xpos -432
+ ypos -231
+ bdwidth 381
+ bdheight 234
+}
+BackdropNode {
+ inputs 0
+ name Render_Info
+ note_font_size 9
+ xpos -685
+ ypos -231
+ bdwidth 210
+ bdheight 282
+}
+qRead {
+ inputs 0
+ name qRead_zdepth
+ xpos -170
+ ypos -81
+ postage_stamp false
+ file ""
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy ""
+ proxy_format 0
+ last 1
+ frame ""
+ origlast 1
+ q_layer ""
+ q_renderpass zdepth
+ q_version ""
+ q_custom ""
+}
+qRead {
+ inputs 0
+ name qRead_environment
+ xpos -175
+ ypos -205
+ postage_stamp false
+ file ""
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy ""
+ proxy_format 0
+ last 1
+ frame ""
+ origlast 1
+ q_layer ""
+ q_renderpass environment
+ q_version ""
+ q_custom ""
+}
+qRead {
+ inputs 0
+ name qRead_p
+ gl_color 0x4017a3ff
+ note_font_color 0xff
+ xpos -405
+ ypos -210
+ postage_stamp false
+ file ""
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy ""
+ proxy_format 0
+ last 1
+ frame ""
+ origlast 1
+ q_layer ""
+ q_renderpass p
+ q_version ""
+ q_custom ""
+}
+qRead {
+ inputs 0
+ name qRead_master
+ xpos -289
+ ypos -105
+ cached true
+ postage_stamp false
+ file ""
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy ""
+ proxy_format 0
+ last 1
+ frame ""
+ origlast 1
+ q_layer ""
+ q_renderpass beauty
+ q_version ""
+ q_custom ""
+}
+qRead {
+ inputs 0
+ name qRead_background
+ xpos -409
+ ypos -78
+ postage_stamp false
+ file ""
+ format "2103 1401 0 0 2103 1401 1 solan"
+ proxy ""
+ proxy_format 0
+ last 1
+ frame ""
+ origlast 1
+ q_layer ""
+ q_renderpass background
+ q_version ""
+ q_custom ""
+}
+Dot {
+ name Dot2
+ xpos -375
+ ypos 131
+}
+Merge2 {
+ inputs 2
+ name Merge1
+ xpos -289
+ ypos 128
+}
+set Nbd12360 [stack 0]
+Viewer {
+ input_process false
+ name Viewer2
+ xpos -206
+ ypos 206
+}
+push $Nbd12360
+Dot {
+ name Dot3
+ xpos -255
+ ypos 476
+}
+Write {
+ file_type exr
+ name qWrite_master
+ xpos -356
+ ypos 549
+}
+push $Nbd12360
+Dot {
+ name Dot1
+ xpos -255
+ ypos 478
+}
+Write {
+ file_type exr
+ name qWrite_lowres
+ selected true
+ xpos -241
+ ypos 547
+}

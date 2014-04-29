@@ -1,0 +1,151 @@
+import re
+import qshot.sql.model as m
+
+
+def expand_shotname(text):
+	chunks = text.split('%')
+	for i, chunk in enumerate(chunks): # chunk = chunks[0] # and ('q' in chunk or 's' in chunk)\
+		if all([x in 'qs.0123456789' for x in chunk])\
+	       and len([x for x in re.finditer(chunk, 'q')]) <= 1\
+	       and len([x for x in re.finditer(chunk, 's')]) <=1\
+	       and any([x in '01234567890' for x in chunk]):
+
+			if 'q' in chunk and 's' in chunk and chunk.startswith('q'):
+				seq = chunk.split('q')[1].split('s')[0]
+				shot = chunk.split('s')[1]
+				chunks[i] = 'q%03d.0_s%03d.0' % (int(seq), int(shot))
+			elif chunk.startswith('q'):
+				chunks[i] = 'q%03d.0' % (int(chunk[1:]))
+			elif chunk.startswith('s'):
+				chunks[i] = 's%03d.0' % (int(chunk[1:]))
+
+	return '%'.join(chunks)
+
+
+def text_search(self, entity_type, text):
+	q = self.query
+	text = text.replace('*', '%').replace(' ', '%')
+
+	if entity_type=='Asset':
+		if all([x.isdigit() for x in text]):
+			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
+		else:
+			if len(text) < 3:
+				text = text+'%'
+			else:
+				text = '%'+text+'%'
+
+			q = q.filter(m.or_(
+			    m.Asset.code.like(text),
+			    m.Asset.description.like(text)))
+
+	elif entity_type=='Task':
+		# ADDED AFTER API!!!
+		text = text.replace('*','%')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+		q = q.filter(m.Task.code.like(text))
+
+	elif entity_type=='Shot':
+		text = text.replace('*','%').replace('%%','%')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+
+		#if text.startswith('f:') or text.startswith('frames:'):
+
+		# print 'TEXT SEARCH', text, (m.Shot.code.like(text))
+		q = q.filter(m.or_(
+		    m.Shot.code.like(text),
+		    m.Shot.title.like(text),
+		    m.Shot.description.like(text),
+		    m.Shot.location.like(text),
+		    m.Shot.time_of_day.like(text)))
+
+
+	elif entity_type=='Version':
+		text = text.replace('*','%').replace('%%','%').replace('\\','/')
+		text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+
+		q = q.filter(m.or_(m.Version.code.like(text),
+		                   m.Version.name.like(text),
+		                   m.Version._errors.like(text),
+		                   m.Version.comment.like(text),
+		                   m.Version.path_root.like(text)))
+
+	return q
+
+
+
+import qshot.api._base as api_base
+def make_project_clause(table, project):
+	'''Constructs a  a project clause. This assumes that given table
+	is linked to :sql.model.Project:, using project_id as foreign key.
+
+	``table`` may be the actual sqlalchemy table class, or just its name.
+
+	Project argument may be ``id``, ``code``, an instance of :sql.model.Project:
+	or an ID dict.
+
+	   prj = m.Project.find(code='my_project', id=1234)
+
+	   clause = make_project_clause('Asset', prj)
+	   # or
+	   clause = make_project_clause('Asset', 'my_project'))
+	   # or
+	   clause = make_project_clause('Asset', 1234)
+
+	   query = m.Asset.query(m.Asset.id).filter(clause)
+
+	   # result:
+	   # SELECT (...) FROM "Asset" WHERE "Asset".project_id = 1234
+		'''
+	condition = None
+	table = api_base.resolve_table(table)
+
+	cls__project_id = getattr(table, 'project_id')
+
+	if isinstance(project, (int,long)):
+		condition = cls__project_id == project
+	elif isinstance(project, (basestring)):
+		# todo: cache project names - NO, just pass the project id you sucker
+		project = m.Project.query().filter(m.Project.code == project).one()
+		condition = cls__project_id == project.id
+	elif isinstance(project, m.Project):
+		condition = cls__project_id == project.id
+	elif isinstance(project, dict) and 'id' in project:
+		condition = cls__project_id == project['id']
+	else:
+		raise TypeError("'project' argument must be id, code or Project instance")
+
+	return condition
+
+
+def _test_make_project_clause():
+
+	m.set_sqlite_session('sqlite', in_memory=True)
+	pr1 = m.Project('prj1', id=9392)
+	pr2 = m.Project('prj2', id=3929)
+
+	m.Project.session.add_all([pr1,pr2])
+	m.Project.session.commit()
+
+	a = make_project_clause(m.Asset, pr1)
+	a = make_project_clause('Asset', pr1)
+	a = make_project_clause(m.Asset('x'), pr1)
+	b = make_project_clause(m.Asset, pr1.id)
+	c = make_project_clause(m.Asset, pr1.code)
+	d = make_project_clause(m.Asset, pr2)
+	e = make_project_clause(m.Asset, pr2.id)
+	f = make_project_clause(m.Asset, pr2.code)
+
+	a.right.value == b.right.value == c.right.value == 9329
+	d.right.value == e.right.value == f.right.value == 3929
+
+
+if __name__=='__main__':
+	_test_make_project_clause()
+	assert 1

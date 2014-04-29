@@ -1,0 +1,301 @@
+"""
+http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
+"""
+from qshot.qt import QtGui, QtCore, Qt
+
+STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
+'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
+QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
+
+STARTTEXT = ''
+MINIMUM_LENGTH = 2
+HIGHLIGHT_COLOR = 119, 148, 174
+
+
+
+
+##class CheckBox(object):
+##	valueChanged = QtCore.pyqtSignal(object, unicode)
+##
+##	def __init__(self, parent):
+##		super(CheckBox, self).__init__(parent)
+##		self._defaultValue = None
+##
+##	def setChecked(self, value):
+##		super(CheckBox, self).setChecked(value)
+##		self._defaultValue = value
+##
+##	def clicked(self, value):
+##		self._defaultValue = value
+##
+##	def afterSave(self, value):
+##		self._defaultValue = value
+
+
+
+
+class LineEdit(QtGui.QLineEdit):
+	valueChanged = QtCore.pyqtSignal(object, unicode)
+	looseFocus = QtCore.pyqtSignal(object, unicode)
+
+	def __init__(self, parent):
+		super(LineEdit, self).__init__(parent)
+		self._defaultValue = None
+		self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
+
+	def setText(self, *x):
+		raise Exception('dont call setText, use setValue')
+
+	def setValue(self, text, blockSignals=True):
+		self.blockSignals(blockSignals)
+		super(LineEdit, self).setText(text)
+		self._defaultValue = text
+		self.blockSignals(False)
+		#if not text:
+		self.setDirty(False)
+
+	def focusOutEvent(self, event):
+		super(self.__class__, self).focusOutEvent(event)
+		print 'focusOutEvent', self.objectName()
+		self.looseFocus.emit(self, self.text())
+
+	def setDirty(self, onOff):
+		if onOff:
+			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
+		else:
+			self.setStyleSheet('border: 2px solid transparent')
+		self.dirty = onOff
+		if not self._defaultValue:
+			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
+
+	def afterSave(self, value):
+		self._defaultValue = value
+		self.setDirty(False)
+
+	def _onTextChanged(self, *x):
+		self.valueChanged.emit(self, self.toPlainText())
+		self.setDirty(True)
+
+	def keyPressEvent(self, event):
+		if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+			self.looseFocus.emit(self, self.text())
+			self.setDirty(False)
+		else:
+			super(LineEdit, self).keyPressEvent(event)
+
+
+class ComboBox(QtGui.QComboBox):
+	valueChanged = QtCore.pyqtSignal(object, unicode)
+	def __init__(self, parent):
+		super(ComboBox, self).__init__(parent)
+		self.setLineEdit(QtGui.QLineEdit(self))
+		self.lineEdit().editingFinished.connect(self.onEditingFinished)
+		#self.lineEdit().textChanged.connect(self.onTextChanged)
+		self.currentIndexChanged[str].connect(self.onIndexChanged)
+
+
+	def onIndexChanged(self, *x):
+		print 'onIndexChanged',x,self.lineEdit().text()
+		#self.setStyleSheet('')
+		self.valueChanged.emit(self, self.lineEdit().text())
+
+##	def onTextChanged(self, *x):
+##		print 'onTextChanged',x
+##		self.setStyleSheet('color:orange')
+
+	def onEditingFinished(self, *x):
+		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
+		print 'onEditingFinished',x,self.lineEdit().text()
+		print self.getItems()
+		if self.lineEdit().text() not in self.getItems():
+			#self.setStyleShe	et('')
+			self.valueChanged.emit(self, self.lineEdit().text())
+
+	def getItems(self):
+		m = self.model()
+		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
+
+
+
+
+class DictionaryCompleter(QtGui.QCompleter):
+	def __init__(self, parent, words):
+##        words = []
+##        try:
+##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
+##            for word in f:
+##                words.append(word.strip())
+##            f.close()
+##        except IOError:
+##            print "dictionary not in anticipated location"
+		QtGui.QCompleter.__init__(self, words, parent)
+
+class CompletionTextEdit(QtGui.QTextEdit):
+	valueChanged = QtCore.pyqtSignal(object, unicode)
+	looseFocus = QtCore.pyqtSignal(object, unicode)
+	focusPrevious = QtCore.pyqtSignal()
+	focusNext = QtCore.pyqtSignal()
+
+	def __init__(self, parent=None):
+		super(CompletionTextEdit, self).__init__(parent)
+		#self.setCompleter(DictionaryCompleter())
+		#self.moveCursor(QtGui.QTextCursor.End)
+		self.completer = None
+		self._defaultValue = ''
+		self.textChanged.connect(self._onTextChanged)
+
+	def focusOutEvent(self, event):
+		super(self.__class__, self).focusOutEvent(event)
+		#print 'focusOutEvent', self.objectName()
+		self.looseFocus.emit(self, self.toPlainText())
+
+	def setDirty(self, onOff=None):
+		#print 'setDirty', onOff, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
+		if onOff is None:
+			currentText = self.toPlainText()
+			if currentText in (None, '') and self._defaultValue in (None, ''):
+				onOff = False
+			else:
+				onOff = currentText != self._defaultValue
+		if onOff:
+			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
+		else:
+			self.setStyleSheet('')
+		self.dirty = onOff
+
+	def afterSave(self, value):
+		self._defaultValue = value
+		self.setDirty(False)
+
+	def _onTextChanged(self, *x):
+		self.valueChanged.emit(self, self.toPlainText())
+		self.setDirty()
+
+	def setText(self, *x):
+		raise Exception('dont call setText, use setValue')
+	def setPlainText(self, *x):
+		raise Exception('dont call setPlainText, use setValue')
+
+	def setValue(self, text, blockSignals=True):
+		self._defaultValue = text
+		self.blockSignals(blockSignals)
+		super(CompletionTextEdit, self).setText(text)
+		self.blockSignals(False)
+
+	def setCompleter(self, completer):
+		if self.completer:
+			self.disconnect(self.completer, 0, self, 0)
+
+		completer.setWidget(self)
+		completer.setCompletionMode(QtGui.QCompleter.PopupCompletion)
+		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+		self.completer = completer
+		self.connect(self.completer,
+				     QtCore.SIGNAL("activated(const QString&)"), self.insertCompletion)
+
+	def insertCompletion(self, completion):
+		#print 'insertCompletion', completion
+		tc = self.textCursor()
+		extra = (len(completion) - len(self.completer.completionPrefix()))
+		tc.movePosition(QtGui.QTextCursor.Left)
+		tc.movePosition(QtGui.QTextCursor.EndOfWord)
+##		for i in (1,2,3,4,5,6,7):
+##			tc.movePosition(QtGui.QTextCursor.StartOfWord)
+##			tc.deleteChar()
+		tc.insertText(completion[len(self.completer.completionPrefix()):])#.right(extra)
+		self.setTextCursor(tc)
+
+	def textUnderCursor(self):
+		tc = self.textCursor()
+		tc.select(QtGui.QTextCursor.WordUnderCursor)
+		return tc.selectedText()
+
+	def focusInEvent(self, event):
+		if self.completer:
+			self.completer.setWidget(self);
+		QtGui.QTextEdit.focusInEvent(self, event)
+
+	def keyPressEvent(self, event):
+		if event.modifiers() == Qt.ControlModifier\
+		   and event.key() in (Qt.Key_Return,Qt.Key_Enter):
+			self.looseFocus.emit(self, self.toPlainText())
+			return
+
+##		if self.toPlainText() == self._defaultValue:
+##			self.setDirty(False)
+
+		if self.completer is None:
+			return super(CompletionTextEdit, self).keyPressEvent(event)
+
+		completionKeyPressed = False
+##		print ('keyPressEvent',
+##		       ' tab:', event.key() == QtCore.Qt.Key_Tab,
+##		       ' popup:', self.completer.popup().isVisible())
+
+		if self.completer is not None and self.completer.popup().isVisible():
+			if event.key() in (
+		        QtCore.Qt.Key_Enter,
+		        QtCore.Qt.Key_Return,
+		        QtCore.Qt.Key_Escape,
+		        QtCore.Qt.Key_Tab,
+		        QtCore.Qt.Key_Backtab):
+				event.ignore()
+				return
+
+		if event.key() == QtCore.Qt.Key_Tab:
+			self.focusNext.emit()
+			return
+		elif event.key() == QtCore.Qt.Key_Backtab:
+			self.focusPrevious.emit()
+			return
+
+		## has ctrl-E been pressed??
+		isShortcut = (event.modifiers() == QtCore.Qt.ControlModifier and
+	                  event.key() == QtCore.Qt.Key_E)
+		if (not self.completer or not isShortcut):
+			QtGui.QTextEdit.keyPressEvent(self, event)
+
+		## ctrl or shift key on it's own??
+		ctrlOrShift = event.modifiers() in (QtCore.Qt.ControlModifier ,
+	                                        QtCore.Qt.ShiftModifier)
+		if ctrlOrShift and not event.text():
+			# ctrl or shift key on it's own
+			return
+
+		eow = QtCore.QString("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
+
+		hasModifier = ((event.modifiers() != QtCore.Qt.NoModifier) and
+	                   not ctrlOrShift)
+
+		completionPrefix = self.textUnderCursor()
+
+##        if (not isShortcut and (hasModifier or event.text().isEmpty() or
+##                                completionPrefix.length() < MINIMUM_LENGTH or
+##                                eow.contains(event.text().right(1)))):
+		if not isShortcut \
+	       and (hasModifier \
+	            or not event.text() \
+	            or len(completionPrefix) < MINIMUM_LENGTH \
+	            or event.text()[-1] in eow):
+			self.completer.popup().hide()
+			return
+
+		if (completionPrefix != self.completer.completionPrefix()):
+			self.completer.setCompletionPrefix(completionPrefix)
+			popup = self.completer.popup()
+			popup.setCurrentIndex(
+		        self.completer.completionModel().index(0,0))
+
+		cr = self.cursorRect()
+		cr.setWidth(self.completer.popup().sizeHintForColumn(0)
+	                + self.completer.popup().verticalScrollBar().sizeHint().width())
+		self.completer.complete(cr) ## popup it up!
+
+if __name__ == "__main__":
+
+	app = QtGui.QApplication([])
+	completer = DictionaryCompleter()
+	te = CompletionTextEdit()
+	te.setCompleter(completer)
+	te.show()
+	app.exec_()
