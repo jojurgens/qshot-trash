@@ -13,7 +13,6 @@ import qshot.qt.icons as qicons
 import qshot.qgrid.controller
 
 import qshot.gui.menus
-import qshot.gui.threads as threads
 import qshot.gui.toolbar3 as toolbar
 from qshot.gui.pages.entity_page import EntityPage
 
