@@ -451,6 +451,24 @@
          <height>16777215</height>
         </size>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+       </property>
        <property name="text">
         <string>All</string>
        </property>
@@ -482,12 +500,30 @@
          <height>16777215</height>
         </size>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+       </property>
        <property name="text">
         <string/>
        </property>
        <property name="icon">
         <iconset>
-         <normaloff>todo.png</normaloff>todo.png</iconset>
+         <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png</iconset>
        </property>
        <property name="checkable">
         <bool>true</bool>
@@ -514,12 +550,30 @@
          <height>16777215</height>
         </size>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+       </property>
        <property name="text">
         <string/>
        </property>
        <property name="icon">
         <iconset>
-         <normaloff>info.png</normaloff>info.png</iconset>
+         <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png</iconset>
        </property>
        <property name="checkable">
         <bool>true</bool>
@@ -546,12 +600,30 @@
          <height>16777215</height>
         </size>
        </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+       </property>
        <property name="text">
         <string/>
        </property>
        <property name="icon">
         <iconset>
-         <normaloff>sticky.png</normaloff>sticky.png</iconset>
+         <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png</iconset>
        </property>
        <property name="checkable">
         <bool>true</bool>
@@ -740,7 +812,7 @@ QPushButton::checked {
   </layout>
  </widget>
  <resources>
-  <include location="qrc.qrc"/>
+  <include location="S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/qrc.qrc"/>
  </resources>
  <connections/>
  <buttongroups>

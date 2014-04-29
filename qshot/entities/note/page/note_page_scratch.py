@@ -12,6 +12,25 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
+"""SLIGHT MISMATCH
+
+SELECT COUNT(Note.id)
+FROM Note
+LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
+LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
+WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)
+	AND (Note.subject LIKE '%rune%' OR Note.content LIKE '%rune%' OR Note.projectname LIKE '%rune%' OR Note.author LIKE '%rune%' OR Reply_1.content LIKE '%rune%')
+
+GROUP BY Note.id
+
+SELECT COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.code AS `Note_code`, `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`, `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`, `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`, `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`, `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`, `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`  FROM Note
+LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
+LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
+WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)
+	AND (Note.subject LIKE '%rune%' OR Note.content LIKE '%rune%' OR Note.projectname LIKE '%rune%' OR Note.author LIKE '%rune%' OR Reply_1.content LIKE '%rune%')
+GROUP BY Note.id
+"""
+
 COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.code AS `Note_code`,
 `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`,
 `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`,
@@ -51,25 +70,32 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 		#if filters['author'] and filters['tasks']:
 		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
 	if filters['author']:
-		query += "AND Note.author='%s'\n" % user
+		query += "\tAND Note.author='%s'\n" % user
 	elif filters['tasks']:
-		query += "AND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+		query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+
+
+	if filters['type'] == 'info':
+		query += "\tAND `note`.type IN ('info','comment')\n"
+	elif filters['type'] != 'all':
+		query += "\tAND `note`.type='%s'\n" % filters['type']
 
 	if not filters['closed']:
-		query += 'AND (Note.closed = 0 OR Note.closed IS NULL)\n'
+		query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
 	if filters['active_projects']:
-		query += "AND Project_1.status = 'active'\n"
+		query += "\tAND Project_1.status = 'active'\n"
 
 	if filters['text_search']:
 		import qshot.sql._find.fancy_find as fancy_find
 		text = filters['text_search'].replace('*','%')
 		text = fancy_find.expand_shotname(text)
 
-		query += ("AND (Note.subject LIKE '%{text}%' "
+		query += ("\tAND (Note.subject LIKE '%{text}%' "
 		          "OR Note.content LIKE '%{text}%' "
-		          "OR Reply_1.content LIKE '%{text}%') ").format(text=text)
-
+		          "OR Note.projectname LIKE '%{text}%' "
+		          "OR Note.author LIKE '%{text}%' "
+		          "OR Reply_1.content LIKE '%{text}%')\n").format(text=text)
 
 	query += 'GROUP BY Note.id'
 	if not scoped_session:
@@ -82,7 +108,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 	tm = time.time()
 
 	if not scoped_session and 'jj' in __file__:
-		print query
+		print '\n'+query
 	result = sqh.execute(query, scoped_session=scoped_session)
 
 ##	print '-'*80
@@ -114,6 +140,7 @@ def get_user_note_count(mark_as_read=False):
 	              'all': False,
 	              'tasks': True,
 	              'closed': False,
+	              'type': 'all',
 	              'text_search': u''},
 	             scoped_session=True)
 	user = qshot.LoggedInUser

@@ -159,6 +159,22 @@ class Ui_Form(object):
 		self.pushButton_type_all.setEnabled(True)
 		self.pushButton_type_all.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_all.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_all.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
 		self.pushButton_type_all.setCheckable(True)
 		self.pushButton_type_all.setChecked(True)
 		self.pushButton_type_all.setObjectName(_fromUtf8("pushButton_type_all"))
@@ -172,9 +188,25 @@ class Ui_Form(object):
 		self.pushButton_type_todo.setEnabled(True)
 		self.pushButton_type_todo.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_todo.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_todo.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
 		self.pushButton_type_todo.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_todo.setIcon(icon)
 		self.pushButton_type_todo.setCheckable(True)
 		self.pushButton_type_todo.setObjectName(_fromUtf8("pushButton_type_todo"))
@@ -185,9 +217,25 @@ class Ui_Form(object):
 		self.pushButton_type_info.setEnabled(True)
 		self.pushButton_type_info.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_info.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_info.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
 		self.pushButton_type_info.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_info.setIcon(icon1)
 		self.pushButton_type_info.setCheckable(True)
 		self.pushButton_type_info.setObjectName(_fromUtf8("pushButton_type_info"))
@@ -198,9 +246,25 @@ class Ui_Form(object):
 		self.pushButton_type_sticky.setEnabled(True)
 		self.pushButton_type_sticky.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_sticky.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_sticky.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
 		self.pushButton_type_sticky.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_type_sticky.setIcon(icon2)
 		self.pushButton_type_sticky.setCheckable(True)
 		self.pushButton_type_sticky.setObjectName(_fromUtf8("pushButton_type_sticky"))

@@ -185,8 +185,8 @@ class SideBar(sidebar.SideBar):
 ##			layout.addWidget(Form)
 
 		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
-		             self.gui.checkBox_showClosedNotes, self.gui.pushButton_type_todo,
-		             self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
+		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
+		             self.gui.pushButton_type_todo, self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
 			butt.clicked.connect(lambda: self.sidebar_filters_changed.emit())
 
 ##		self.gui.button_inBox.clicked.connect(lambda: self.sidebar_filters_changed.emit())
@@ -239,6 +239,13 @@ class SideBar(sidebar.SideBar):
 
 
 	def get_filters(self, prnt=1):
+		type = 'all'
+		if self.gui.pushButton_type_info.isChecked():
+			type = 'info'
+		if self.gui.pushButton_type_sticky.isChecked():
+			type = 'sticky'
+		if self.gui.pushButton_type_todo.isChecked():
+			type = 'todo'
 
 		filters = {
 		    'text_search': self.SEARCH_FIELD_UGLY_HACK.text(),
@@ -246,7 +253,8 @@ class SideBar(sidebar.SideBar):
 		    'active_projects': self.gui.checkBox_activeProjectsOnly.isChecked(),
 		    'author': self.gui.button_sentNotes.isChecked(),
 		    'tasks':  True,
-		    'all': self.gui.button_allNotes.isChecked()
+		    'all': self.gui.button_allNotes.isChecked(),
+		    'type': type
 		}
 
 		""" 'author': self.f_author.isChecked(),
