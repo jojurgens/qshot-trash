@@ -112,6 +112,7 @@ class DragDropMixin(QtCore.QObject):
 
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
+		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in self.getSelectedIndexes()]
 
 		if self.isDraggable(event, indexAt, itemAt):
 			#        or event.button() == Qt.MiddleButton):
@@ -707,6 +708,8 @@ class ViewBase(DragDropMixin):
 		self._popupMessage = None
 		self.resizingColumns = None
 		self.gridConfig = gridConfig
+		self.selectedRowsOnMouseDown = []
+		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = []
 
 		self.setAcceptDrops(gridConfig['acceptDropXXX'])
 		self._drag = {
@@ -734,7 +737,9 @@ class ViewBase(DragDropMixin):
 
 	def ____mouseReleaseEvent(self, event): # knut 14 apr removed
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
-		if selected != self.selectedRowsOnMouseDown:
+		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
+		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
 	"""
 	knut 14 apr removed
@@ -1176,7 +1181,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.CONTROLLER = controller
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
-		self.selectedRowsOnMouseDown = []
 		#self.is_dragging = False
 ##		self._drag = {
 ##			    'mouseDown': False,
