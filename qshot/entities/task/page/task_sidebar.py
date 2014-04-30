@@ -3,7 +3,10 @@
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
+RELOAD = 'jj' in __file__
 RELOAD = False
+if RELOAD:
+	print 'RELOADING TASK_SIDEBAR'
 import os, sys
 import datetime as dt
 import itertools
@@ -109,7 +112,7 @@ class SideBar(sidebar.SideBar):
 		self.loading = False
 		add = self.accordion_widget.addItem
 
-		self._add_box('project2', 'Projects2')
+		self._add_box('project2', 'Projects')
 		self._add_box(kUSERS, 'Assignees', 200, False)
 		self._add_box('status2', 'Status')
 		self._add_box('date', 'Date')

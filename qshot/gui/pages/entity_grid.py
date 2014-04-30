@@ -89,6 +89,7 @@ class Grid(object):
 		     maintain_selection=True, clear_subtabs=True, _caller='',
 	         select_rows=None, emit_selection_changed=False):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		ffilters = filters
 
 		if self.auto_load and not filters:
@@ -184,8 +185,6 @@ class Grid(object):
 				print '     build', time_build
 				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
 
-
-
 			if CONFIG.debug['print_query_timing']:
 				print ('-'*80) + '# 8788','\n'
 
@@ -261,7 +260,7 @@ class Grid(object):
 			if self.page_type=='Task':
 				# NEW STYLE RAW QUERY:
 				import qshot.reader2 as reader2
-				reload(reader2)
+
 				if CONFIG.LOAD_SETTINGS['tasks']:
 					#or (hasattr(self.DADDY.toolBar, 'new_load')
 					#    and self.DADDY.toolBar.new_load.isChecked()):
@@ -545,8 +544,12 @@ class Grid(object):
 		for ID, key, value in changed:
 			if not isinstance(ID, (int, long)):
 				ID = ID['id']
-			data = entities_by_id[ID]
-			data[key] = value
+			row_sourceData = entities_by_id[ID]
+			# thumbnail temp hack here
+			if key=='thumbnail':
+				row_sourceData['_thumbnail'] = value
+			else:
+				row_sourceData[key] = value
 ##			if key=='path_thumbnail':
 ##				key = 'thumbnail'
 			row  = rows_by_id[int(ID)]

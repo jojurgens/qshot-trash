@@ -8,6 +8,7 @@ QtCore, QtGui = Qc, Qu
 
 import qshot
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
@@ -30,6 +31,7 @@ class ViewContextMenu(QtGui.QMenu):
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
 
 	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
+	signal_thumbnail_command = QtCore.pyqtSignal(str)
 	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
@@ -225,6 +227,11 @@ class ViewContextMenu(QtGui.QMenu):
 				        qicons.gui.thumbnail_refresh,
 		                enabled=True)
 
+		self.makeAction('Clear Thumbnail',
+		                lambda x: self.signal_thumbnail_command.emit('clear'),
+		                qicons2.actions.kill,
+		                enabled=True)
+
 		"""self.makeAction('Remove Thumbnail',
 		                lambda x: self.signal_remove_thumbnails.emit(None),
 				        qicons.gui.thumbnail_refresh,
@@ -241,17 +248,17 @@ class ViewContextMenu(QtGui.QMenu):
 		self.makeAction('Thumbnail: Fit All',
 		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
 				        qicons.gui.thumbnail_fit_square,
-		                enabled=True)
+		                enabled=0)
 
 		self.makeAction('Thumbnail: Fit Width',
 		                lambda x: self.signal_refresh_thumbnails.emit('width'),
 				        qicons.gui.thumbnail_fit_width,
-		                enabled=True)
+		                enabled=0)
 
 		self.makeAction('Thumbnail: Fit Height',
 		                lambda x: self.signal_refresh_thumbnails.emit('height'),
 				        qicons.gui.thumbnail_fit_height,
-		                enabled=True)
+		                enabled=0)
 		self.addSeparator()
 
 

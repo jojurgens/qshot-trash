@@ -482,8 +482,10 @@ class EntityPage(object):
 		module = self._get_module(self.projectname, 'sidebar')
 		if not module:
 			return None
+		tm = time.time()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
+		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
 
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
 		if self.page_type=='Task':
@@ -992,6 +994,9 @@ class EntityPage(object):
 
 		if hasattr(menu, 'signal_refresh_thumbnails'):
 			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
+		if hasattr(menu, 'signal_thumbnail_command'):
+			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
+
 
 		if hasattr(menu, 'signal_set_dirty'):
 			menu.signal_set_dirty.connect(lambda x: self.widget.signal_set_dirty.emit(x))
@@ -1305,6 +1310,18 @@ class EntityPage(object):
 		print 'RELOAD thumbnail_scratch'
 		reload(thumbnail_scratch)
 		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+
+
+	def cmd_thumbnail_command(self, what):
+		if what=='clear':
+			entities = self.get_selected_entities()
+			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
+			print 'RELOAD thumbnail_scratch'
+			reload(thumbnail_scratch)
+			thumbnail_scratch.clear_thumbnails(self, entities)
+
+		elif what=='refresh':
+			self.cmd_refresh_thumbnails()
 
 
 	def cmd_open_dir(self, paths=''):

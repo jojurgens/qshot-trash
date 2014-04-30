@@ -735,7 +735,7 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 	# do in caller
 	if self is not None and hasattr(self, 'GRID'):
 		self.GRID.inject2(
-		    [[ENTITY.ID, 'thumbnail', thumbnail_data]])
+		    [[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
 ##		# hacky: inject directly if this in dropped into grid; emit signal if
 ##		# this is dropped on thumbnail box in details pane
 ##		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
