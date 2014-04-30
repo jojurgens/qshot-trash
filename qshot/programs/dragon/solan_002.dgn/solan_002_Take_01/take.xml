@@ -1,0 +1,332 @@
+<scen:scene videoCompressionLevel="100" stereoExposureR="1" maskPushInEnabled="true" tvOverlayTitleSafe="false" aspectMaskShow="true" cameraOperator="" aspectMaskCrosshairs="false" aspectMaskText="false" maskPushIn="0.025" tvOverlayHD="true" aspectMaskOpacity="0.25" tvOverlayActionSafe="false" gridVerticalSections="5" gridHorizontalSections="5" stereoExposureL="1" aspectMask="1.85" xmlns:scen="http://caliri.com/motion/scene">
+  <scen:captureSource>Canon EOS 700D</scen:captureSource>
+  <scen:videoSource>Canon EOS 700D</scen:videoSource>
+  <scen:pass color="-13092808" automatic="true" name="X1" dmx="">
+    <scen:cameraSettings camera="Canon EOS 700D" exposureValue="24">
+      <scen:setting value="Off" property="External Flash"/>
+      <scen:setting value="0" property="Exposure Preview Offset"/>
+      <scen:setting value="5.6" property="Aperture"/>
+      <scen:setting value="1/15" property="Shutter Speed"/>
+      <scen:setting value="100" property="ISO"/>
+      <scen:setting value="Standard" property="Picture Style"/>
+      <scen:setting value="JPG Small2" property="Image Quality"/>
+      <scen:setting value="Tungsten" property="White Balance"/>
+    </scen:cameraSettings>
+  </scen:pass>
+  <scen:xnote name="NOTES"/>
+  <scen:edl>
+    <scen:vframe file="1" vframe="1"/>
+    <scen:vframe file="2" vframe="2"/>
+  </scen:edl>
+  <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" underslung="false" p3Enabled="false" p1Enabled="true" p2Enabled="false"/>
+  <scen:dmx3Setup soundLevel="0" liveViewWidth="0" logicIn="OFF" liveViewX="0" liveViewY="0" relayEvent="OFF" logicOut="OFF">
+    <scen:programs name="Global">
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+    </scen:programs>
+    <scen:programs name="Bash" bash="true">
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+    </scen:programs>
+    <scen:programs exposure="0" name="Program" parent="0">
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+      <scen:channels locationX="0" locationY="0" light="0" name="LIGHT" expanded="false" showBadge="false"/>
+    </scen:programs>
+  </scen:dmx3Setup>
+  <scen:mocoSetup simpleProtocol="" simplePort="" gomoEnabled="false" dmxPort="" flairPort="" stereoPort="" descPort="" kuperPort="" stereoPort2="" stereoPort3="" stereoPort4=""/>
+  <scen:xsheetColumn type="6" columnWidth="60" subType="0"/>
+  <scen:xsheetColumn type="0" columnWidth="100" subType="0"/>
+  <scen:xsheetColumn type="1" columnWidth="100" subType="0"/>
+  <scen:xsheetColumn type="5" columnWidth="100" subType="0"/>
+</scen:scene>

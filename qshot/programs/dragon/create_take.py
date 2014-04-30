@@ -1,3 +1,5 @@
+from qshot import Path
+
 XML = """\
 <scen:scene
         aspectMask="1.85"
@@ -50,7 +52,62 @@ XML = """\
     	clipOffset="0"
     	microsecondOffset="0"/>
   </scen:audio>
-""".format(
-	   endFrame = 99,
-       soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-       clipLength = 4124999)
+"""
+##.format(
+##	   endFrame = 99,
+##       soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
+##       clipLength = 4124999)
+
+DESKTOP_INI_scene = '''\
+[.ShellClassInfo]
+IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
+IconIndex=0
+ConfirmFileOp=0'''
+
+DESKTOP_INI_take = '''\
+[.ShellClassInfo]
+IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
+IconIndex=0
+ConfirmFileOp=0'''
+
+
+FILES = """\
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / Desktop.ini
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_backup
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_backup / take.xml
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_feed
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_feed / hq
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_X1
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_X1 / Desktop.ini
+{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / take.xml
+{rootdir} / {project}_{shotnum}.dgn / Tests
+{rootdir} / {project}_{shotnum}.dgn / Desktop.ini
+""".split('\n')
+
+FILES
+
+def create_rootdir(rootdir, project, shotnum, takenum, soundFile, endFrame, clipLength):
+	args = locals().copy()
+	files = []
+	for f in FILES:
+		f = Path(f.replace(' / ','/').format(**args))
+		files.append(f)
+		if 'Desktop.ini' in f:
+			print 'skip ', f
+			continue
+		elif f.endswith('.xml'):
+			print 'write', f
+			f.write(XML.format(**args))
+		else:
+			print 'mkdir', f
+			f.mkdir()
+	return files
+
+if __name__=='__main__':
+	create_rootdir(rootdir = r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\programs\dragon',
+	               project = 'solan',
+	               shotnum = '003',
+	               takenum = '02',
+	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
+	               endFrame = 99,
+	               clipLength = 4124999)
