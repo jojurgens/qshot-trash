@@ -309,7 +309,11 @@ class QuerySet(object):
 			if separator:
 				print ('-'*80) + '# 23452'
 			print formatted
-		return formatted
+	print_query = print_
+
+
+	def format_query(self):
+		return sqh.format_query(self.query)
 
 
 	#def all(self):
