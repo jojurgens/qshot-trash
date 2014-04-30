@@ -390,7 +390,7 @@ if 1:
 
 
 				if r.height() < notes_new_line:
-					painter.drawPixmap((r.x()+option.rect.width() - 10),
+					painter.drawPixmap((r.x()+option.rect.width() - 5),
 						               option.rect.y()+3, note_icon)
 
 	##

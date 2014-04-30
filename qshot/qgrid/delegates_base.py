@@ -223,9 +223,12 @@ class EditDelegate_mixin(object):
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
-		#import qshot.qt.qthelpers as qth
-		#value = qth.getValue(editor)
 		value = self.eeditor.getValue()
+		if not value and self.columnSingle.code == 'code':
+			# temp bugfix when accidentally showing edtor on code column
+			# todo: have validators and shit
+			print 'Cannot set code to nada'
+			return
 		model.setData(index, value, QtCore.Qt.EditRole)
 		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 

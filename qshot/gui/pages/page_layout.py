@@ -91,8 +91,9 @@ class PageLayout(qWidget):
 			_COLORS['color_index'] = 1
 
 		self.DICT = self.__dict__
-		self.main_area_tabs = config_page.get('main_area_tabs')
-		# or (config_page['page_type'] == 'Task' and 'jj' in __file__)
+
+		self.main_area_tabs = config_page.get('main_area_tabs') \
+		    and config_page['projectname'] in ('solan','solan2','hakkebakke_pilot')
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):

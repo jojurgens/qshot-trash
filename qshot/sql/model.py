@@ -742,6 +742,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
+
 # ==============================================================================
 
 

@@ -278,9 +278,10 @@ def find_tasks_new(self, filters):
 
 	statement = statement.split('\nFROM ')[1]
 
-	import pprint
-	self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
-                                    % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
+	if CONFIG.debug['show_request_as_tooltip']:
+		import pprint
+		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
+		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
 
 	return result
 

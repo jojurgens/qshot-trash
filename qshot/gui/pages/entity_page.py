@@ -293,7 +293,8 @@ class EntityPage(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
-		if self.config_page.get('main_area_tabs'):
+		if self.config_page.get('main_area_tabs')\
+		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
 			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
