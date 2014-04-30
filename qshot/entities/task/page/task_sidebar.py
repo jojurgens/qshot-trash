@@ -77,6 +77,7 @@ class SideBar(sidebar.SideBar):
 	def build(self):
 		super(SideBar, self).build()
 		self.__debug('after super')
+
 		#filters = self.get_filters('TaskSideBar.build')
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters')
 		if saved_settings:
@@ -252,6 +253,8 @@ class SideBar(sidebar.SideBar):
 		# update the filter boxes
 		# MEGA TODO: Use thread
 		for k in self.boxes.keys():
+			if getattr(self, '_BUILDING', False):
+				return
 			if isinstance(self.boxes[k], sidebar.FilterBox2)\
 			   and not self.accordions[k].isCollapsed()\
 			   and called_from != k:
