@@ -31,7 +31,9 @@ class SideBar(stateful.StatefulScrollArea):
 		self.accordions = {}
 		self._debug_printing = False
 
+		self._BUILDING = True
 		self.build()
+		self._BUILDING = False
 
 
 	def leaveEvent(self, event):
