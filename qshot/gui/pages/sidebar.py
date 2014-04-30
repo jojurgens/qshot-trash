@@ -397,12 +397,17 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def get_selected_text(self): # move to daddy
+		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
 		text = []
 		#if not hasattr(
 		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
 			data = row.sourcedata
 			#assert all([x.isalpha() for x in data['id']])# temp sort by code hack
-			text.append(data['code'])
+			if data['code'] == 'none':
+				text.append('')
+			else:
+				text.append(data['code'])
+
 		return text
 
 
