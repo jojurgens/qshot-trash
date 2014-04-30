@@ -6,8 +6,9 @@
 #      by: PyQt4 UI code generator 4.7.4
 #
 # WARNING! All changes made in this file will be lost!
+import sys
+from _qt import QtCore, QtGui
 
-from qt import QtCore, QtGui
 
 class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
@@ -23,12 +24,12 @@ class Ui_MainWindow(object):
 		self.layoutWidget = QtGui.QWidget(self.cSplit)
 		self.layoutWidget.setObjectName("layoutWidget")
 		self.verticalLayout = QtGui.QVBoxLayout(self.layoutWidget)
-		self.verticalLayout.setMargin(0)
+		self.verticalLayout.setContentsMargins(0, 0, 0, 0)
 		self.verticalLayout.setObjectName("verticalLayout")
 		self.tbtree = QtGui.QWidget(self.layoutWidget)
 		self.tbtree.setObjectName("tbtree")
 		self.horizontalLayout = QtGui.QHBoxLayout(self.tbtree)
-		self.horizontalLayout.setMargin(0)
+		self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
 		self.horizontalLayout.setObjectName("horizontalLayout")
 		self.toolButton = QtGui.QToolButton(self.tbtree)
 		self.toolButton.setObjectName("toolButton")
@@ -49,13 +50,13 @@ class Ui_MainWindow(object):
 		self.layoutWidget1 = QtGui.QWidget(self.mSplit)
 		self.layoutWidget1.setObjectName("layoutWidget1")
 		self.verticalLayout_2 = QtGui.QVBoxLayout(self.layoutWidget1)
-		self.verticalLayout_2.setMargin(0)
+		self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
 		self.verticalLayout_2.setObjectName("verticalLayout_2")
 		self.tbmaster = QtGui.QWidget(self.layoutWidget1)
 		self.tbmaster.setEnabled(True)
 		self.tbmaster.setObjectName("tbmaster")
 		self.gridLayout = QtGui.QGridLayout(self.tbmaster)
-		self.gridLayout.setMargin(0)
+		self.gridLayout.setContentsMargins(0, 0, 0, 0)
 		self.gridLayout.setObjectName("gridLayout")
 		self.wantDebug = QtGui.QCheckBox(self.tbmaster)
 		self.wantDebug.setChecked(True)
@@ -128,9 +129,26 @@ class Ui_MainWindow(object):
 		self.master.setObjectName("master")
 		self.verticalLayout_2.addWidget(self.master)
 		self.verticalLayout_2.setStretch(1, 1)
+
 		self.detail = DetailTable(self.mSplit)
 		self.detail.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
 		self.detail.setObjectName("detail")
+
+		# jj fix: use tabwidget and add pcef editor
+		bottomTabs = QtGui.QTabWidget(self.mSplit)
+
+		#try:
+
+		sys.path.append(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\external\pcef')
+		from pcef.core import QGenericCodeEdit
+		self.editor = QGenericCodeEdit()
+		#except:
+		#	self.editor = QtGui.QPlainTextEdit()
+
+		bottomTabs.addTab(self.editor, 'Code')
+		bottomTabs.addTab(self.detail, 'Details')
+
+
 		self.verticalLayout_3.addWidget(self.cSplit)
 		MainWindow.setCentralWidget(self.centralwidget)
 		self.menubar = QtGui.QMenuBar(MainWindow)
@@ -187,3 +205,13 @@ class Ui_MainWindow(object):
 
 from splitters import Splitter
 from tables import DetailTable, MasterTable, LoggerTree
+
+if __name__=='__main__':
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	#app.setStyle("Plastique")
+	MainWindow = QtGui.QMainWindow()
+	ui = Ui_MainWindow()
+	ui.setupUi(MainWindow)
+	MainWindow.show()
+	sys.exit(app.exec_())

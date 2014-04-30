@@ -69,7 +69,7 @@ class LoggerModel(QtCore.QAbstractItemModel):
 		super(LoggerModel, self).__init__(parent)
 		self._root = TreeNode(None, '')
 		self._registry = {
-		    '': self._root,
+			'': self._root,
 		}
 
 	def columnCount(self, parent):
@@ -159,20 +159,20 @@ class Column(object):
 class LogRecordModel(QtCore.QAbstractTableModel):
 
 	foreground_map = {
-	    logging.ERROR: QtGui.QColor(255, 0, 0),
-	    logging.CRITICAL: QtGui.QColor(255, 255, 255),
+		logging.ERROR: QtGui.QColor(255, 0, 0),
+		logging.CRITICAL: QtGui.QColor(255, 255, 255),
 	}
 
 	background_map = {
-	    logging.DEBUG: QtGui.QColor(192, 255, 255),
-	    logging.WARNING: QtGui.QColor(255, 255, 192),
-	    #logging.ERROR: QtGui.QColor(255, 192, 192),
-	    logging.CRITICAL: QtGui.QColor(255, 0, 0),
+		logging.DEBUG: QtGui.QColor(192, 255, 255),
+		logging.WARNING: QtGui.QColor(255, 255, 192),
+		#logging.ERROR: QtGui.QColor(255, 192, 192),
+		logging.CRITICAL: QtGui.QColor(255, 0, 0),
 	}
 
 	style_map = {
-	    logging.ERROR: 'bold',
-	    logging.CRITICAL: 'bold',
+		logging.ERROR: 'bold',
+		logging.CRITICAL: 'bold',
 	}
 
 	def __init__(self, parent, records, columns, capacity=0):
@@ -286,6 +286,8 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 		super(PropertySheetModel, self).__init__(parent)
 		self.record = record
 
+
+
 	def _get_record(self):
 		return self._record
 
@@ -300,7 +302,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 	record = property(_get_record, _set_record)
 
 	def columnCount(self, index):
-		return 3
+		return 2
 
 	def rowCount(self, index):
 		return len(self._keys)
@@ -309,7 +311,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 		result = None
 		if orientation == Qt.Horizontal and role == Qt.DisplayRole:
 			try:
-				result = ('Name', 'Value', '')[section]
+				result = ('Name', 'Value')[section]
 			except IndexError:
 				pass
 		return result
@@ -354,7 +356,7 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 		super(FilterModel, self).__init__(parent)
 		self.tree = parent.tree
 		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
-		                   logging.ERROR, logging.CRITICAL])
+				           logging.ERROR, logging.CRITICAL])
 
 	def filterAcceptsRow(self, row, pindex):
 		result = True
@@ -386,19 +388,19 @@ def get_addr(s, default_port):
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 	DEFAULT_COLUMNS = [
-	    Column('asctime', 'Creation time'),
-	    Column('name', 'Logger name'),
-	    Column('levelname', 'Level'),
-	    Column('message', 'Message'),
-	    Column('funcName', 'Function', False),
-	    Column('pathname', 'Path name', False),
-	    Column('filename', 'File name', False),
-	    Column('lineno', 'Line no.', False),
-	    Column('module', 'Module', False),
-	    Column('process', 'Process ID', False),
-	    Column('processName', 'Process name', False),
-	    Column('thread', 'Thread ID', False),
-	    Column('threadName', 'Thread name', False),
+		Column('asctime', 'Creation time'),
+		Column('name', 'Logger name'),
+		Column('levelname', 'Level'),
+		Column('message', 'Message'),
+		Column('funcName', 'Function', False),
+		Column('pathname', 'Path name', False),
+		Column('filename', 'File name', False),
+		Column('lineno', 'Line no.', False),
+		Column('module', 'Module', False),
+		Column('process', 'Process ID', False),
+		Column('processName', 'Process name', False),
+		Column('thread', 'Thread ID', False),
+		Column('threadName', 'Thread name', False),
 	]
 
 	def __init__(self, options=None):
@@ -436,7 +438,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			if options:
 				self.zmq_addr = options.zmqhost
 			s = listeners.LoggingZMQServer('tcp://%s' % self.zmq_addr,
-			                               self.on_record, 0.5)
+						                   self.on_record, 0.5)
 			self.zmq_server = s
 			self.zmq_thread = t = threading.Thread(target=s.serve_until_stopped)
 			t.setDaemon(True)
@@ -468,7 +470,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		else:
 			capacity = self.options.capacity
 		self.lmodel = lmodel = LogRecordModel(self, self.records, self.columns,
-		                                      capacity)
+				                              capacity)
 		if self.background_map:
 			lmodel.background_map = self.background_map
 		if self.foreground_map:
@@ -480,14 +482,22 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.master.setModel(m)
 		self.pmodel = PropertySheetModel(self)
 		self.detail.setModel(self.pmodel)
-		h = self.stretch_last(self.master)
+
+		h = self.stretch_last(self.detail)
 		h.setMovable(True)
-		h = self.detail.horizontalHeader()
-		h.setResizeMode(1, QHeaderView.Stretch)
-		h.setResizeMode(2, QHeaderView.Fixed)
-		h.resizeSection(2, 30)
-		h.resizeSection(0, 120)
-		#self.tbmaster.hide()
+
+##		h = self.detail.horizontalHeader()
+##		h.setResizeMode(1, QHeaderView.Stretch)
+##		h.setResizeMode(2, QHeaderView.Fixed)
+##		h.resizeSection(2, 30)
+##		h.resizeSection(0, 120)
+##		#self.tbmaster.hide()
+
+
+		h = self.stretch_last(self.detail)
+		h.setMovable(True)
+
+
 		self.tbtree.hide()
 
 		self.connect(self.master.selectionModel(), SIGNAL('selectionChanged(QItemSelection,QItemSelection)'), self.on_master_selection_changed)
@@ -778,7 +788,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		sender = self.sender()
 		if sender is self.wantAll:
 			buttons = (self.wantDebug, self.wantInfo, self.wantWarning,
-			           self.wantError, self.wantCritical)
+					   self.wantError, self.wantCritical)
 			if state:
 				state = Qt.Checked
 			else:
@@ -804,8 +814,8 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def on_clear(self, checked=False):
 		QMessageBox = QtGui.QMessageBox
 		dlg = QMessageBox(QMessageBox.Question, 'Clear All Records?',
-		                  'Are you sure you want to clear all %d collected records?' % len(self.records),
-		                  QMessageBox.Yes | QMessageBox.No)
+				          'Are you sure you want to clear all %d collected records?' % len(self.records),
+				          QMessageBox.Yes | QMessageBox.No)
 		dlg.setInformativeText('This action cannot be undone.')
 		rc = dlg.exec_()
 		if rc == QMessageBox.Yes:
@@ -890,13 +900,13 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 def main():
 	parser = optparse.OptionParser()
 	parser.add_option('-c', '--capacity', default=0, type='int', dest='capacity',
-	                  help='Maximum number of messages to hold')
+		              help='Maximum number of messages to hold')
 	parser.add_option('-t', '--tcp', default='0.0.0.0', dest='tcphost',
-	                  help='Where to listen for TCP traffic (host[:port])')
+		              help='Where to listen for TCP traffic (host[:port])')
 	parser.add_option('-u', '--udp', default='0.0.0.0', dest='udphost',
-	                  help='Where to listen for UDP traffic (host[:port])')
+		              help='Where to listen for UDP traffic (host[:port])')
 	parser.add_option('-z', '--zmq', default='localhost:9024', dest='zmqhost',
-	                  help='Where to listen for UDP traffic (host[:port])')
+		              help='Where to listen for UDP traffic (host[:port])')
 
 	# On a packaged OS X system, a '-psn' argument is passed which we
 	# don't care about
