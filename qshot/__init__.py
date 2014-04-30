@@ -60,7 +60,7 @@ except:
 try:
 	from qshot.lib.qpath import Path, PathStr
 except:
-	_sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+	_sys.path.insert(0, _os.path.dirname(_os.path.dirname(__file__)))
 	from qshot.lib.qpath import Path, PathStr
 
 import qshot.lib.helpers as helpers

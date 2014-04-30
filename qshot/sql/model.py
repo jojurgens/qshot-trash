@@ -709,7 +709,7 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 
 # ==============================================================================
-"""
+
 class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Take')
 
@@ -739,18 +739,8 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#omit     = sq.Column(sq.Integer)
 	notes    = sq.Column(sq.Unicode(2048))
 	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
-	#path_thumbnail = sq.Column(sq.String(256))
-	#path_thumbnail_source = sq.Column(sq.String(256))
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
-	# one to one: Take - TakeImseq
-	#imseq = sq.orm.relationship(whore('TakeImseq'), uselist=False, backref="Take", lazy='subquery')
-
-##	@classmethod
-##	def find(cls, *args, **kwargs):
-##		import qshot.sql.find as find
-##		return find.find_takes(*args, **kwargs)
-"""
 
 # ==============================================================================
 
@@ -929,7 +919,7 @@ x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # t
 x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # todo: not lazy on Element side
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
-##x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
+x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
