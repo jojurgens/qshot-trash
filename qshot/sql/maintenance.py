@@ -146,6 +146,7 @@ def task_set_thumbnail__asset(projectname=''):
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	                      m.Asset.code == 'fish_box',
 	                      joinedload=['tasks'],
 	                      precommit=False)
 	for ass in assets:
@@ -452,17 +453,17 @@ def shot_set_thumbnail_from_version(projectnames=None):
 	qshot.sql.events.NO_EVENTS = False
 
 if __name__=='__main__':
-	cleanup_task_users()
-	cleanup_projectname()
-	task_set_note_count()
-	for prj in ('rulletrappen', 'solan2', 'knutsen'): #  'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-		update_sequence_summaries(prj)
-
-	note_set_links()
+##	cleanup_task_users()
+##	cleanup_projectname()
+##	task_set_note_count()
+##	for prj in ('rulletrappen', 'solan2', 'knutsen'): #  'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+##		update_sequence_summaries(prj)
+##
+##	note_set_links()
 	task_set_thumbnail__asset()
-	task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+##	task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 	cleanup_files('knutsen')
-	cleanup_files('rulletrappen')
+	#cleanup_files('rulletrappen')
 
 	print '-'*80
 	for k, v in TIMING.items():

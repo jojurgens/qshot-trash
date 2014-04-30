@@ -1193,41 +1193,43 @@ if __name__=='__main__':
 	query_str = ('SELECT * FROM `pelle2_footage` LIMIT 1000  OFFSET %i')
 	#s.add(id=1, title='Lucene in Action', author='x')
 	s = SolrConnection('http://knut/solr/collection1')
+	s.co
 	tm = time.time()
-	response = s.query('title:bloopers')
+	response = s.query('title:8271', per_page=100)
 	print time.time()-tm
+	print len(response.results)
 	for hit in response.results:
 		print hit['title']
 
-	for i in range(1000):
-		files = sqh.execute(query_str % (i*1000))
-		tm = time.time()
-		if not files:
-			break
-		for f in files:
-			f['full_path'] = u'{drive}/{root}/{dirs}/{name}.{ext}'.format(**f)
-##			for k,v in f.items():
-##				#print k
-##				f[str(k)] = v
-			s.add(id = f['id']+1,
-			      title = u'{drive}/{root}/{dirs}/{name}.{ext}'.format(**f)),
-##			      size     = f['size'])
-####			      drive    = f['drive'],
-####			      root     = f['root'],
-####			      dirs     = f['dirs'],
-####			      name     = f['name'],
-####			      ext      = f['ext'],
-####			      #created  = f['created'],
-####			      #modified = f['modified'],
-####			      #logged   = f['logged'],
-##			      size     = f['size'],
-##			      bytes    = f['bytes'])
-		s.commit()
-		print time.time()-tm
-		#break
-
-	# do a search
-	response = s.query('title:lucene')
-	for hit in response.results:
-		print hit['title']
-	hit
+##	for i in range(1000):
+##		files = sqh.execute(query_str % (i*1000))
+##		tm = time.time()
+##		if not files:
+##			break
+##		for f in files:
+##			f['full_path'] = u'{drive}/{root}/{dirs}/{name}.{ext}'.format(**f)
+####			for k,v in f.items():
+####				#print k
+####				f[str(k)] = v
+##			s.add(id = f['id']+1,
+##			      title = u'{drive}/{root}/{dirs}/{name}.{ext}'.format(**f)),
+####			      size     = f['size'])
+######			      drive    = f['drive'],
+######			      root     = f['root'],
+######			      dirs     = f['dirs'],
+######			      name     = f['name'],
+######			      ext      = f['ext'],
+######			      #created  = f['created'],
+######			      #modified = f['modified'],
+######			      #logged   = f['logged'],
+####			      size     = f['size'],
+####			      bytes    = f['bytes'])
+##		s.commit()
+##		print time.time()-tm
+##		#break
+##
+##	# do a search
+##	response = s.query('title:lucene')
+##	for hit in response.results:
+##		print hit['title']
+##	hit
