@@ -140,8 +140,8 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 
 	tm = time.time()
 
-	if not scoped_session and 'jj' in __file__:
-		print '\n'+query
+##	if not scoped_session and 'jj' in __file__:
+##		print '\n'+query
 	result = sqh.execute(query, scoped_session=scoped_session)
 
 ##	print '-'*80
