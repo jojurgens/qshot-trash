@@ -37,7 +37,7 @@ sqlalchemy.exc.InvalidRequestError: This transaction is inactive
 import sqlalchemy
 import sqlalchemy.orm
 import qshot.sql.config as config
-import qscripts_config as qsconfig
+import database_config
 
 DB_NUM = '3'
 TEST_DB = False
@@ -173,7 +173,7 @@ def init(database = config.DATABASE,
 			#	create = True # create .db file with all tables if it doesnt exist
 
 	else:
-		mysql_url = qsconfig.mysql_url
+		mysql_url = database_config.mysql_url
 		if test_db:
 			mysql_url = mysql_url.replace('qshot', 'testdb')
 		elif 'qshot%s'%DB_NUM not in mysql_url:

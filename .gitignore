@@ -6,4 +6,10 @@
 /docs/images/illustrator cock.ai
 /docs/images/resources - Shortcut.lnk
 /docs/qshot1.ai
+*.pyc
 *.psd
+*.wpr
+*.log
+*.wpu
+/external/logview-orig
+/qshot/Splits a string by its name part and number.py

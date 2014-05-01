@@ -6,7 +6,7 @@ import datetime as dt
 import MySQLdb
 from qpath import Path
 import qlib.helpers as h
-import qscripts_config as qsconfig
+import database_config as qsconfig
 
 
 '''

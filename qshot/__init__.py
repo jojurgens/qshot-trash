@@ -125,7 +125,7 @@ def get_environment():
 	import qshot.qt
 	import MySQLdb
 	import sqlalchemy
-	import qscripts_config
+	import database_config
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '%s {pysideqt_version} (Qt {qt_version})\n'
@@ -145,7 +145,7 @@ def get_environment():
 	                pyqt_path = _os.path.dirname(str(qt.PyQt_or_PySide).split("'")[3]),
 	                mysqldb_path = _os.path.dirname(str(MySQLdb).split("'")[3]),
 	                sqlalchemy_path = _os.path.dirname(str(sqlalchemy).split("'")[3]),
-	                mysql_host = qscripts_config.mysql_hostname)
+	                mysql_host = database_config.mysql_hostname)
 	if qshot.qt.QtGui.PYSIDE:
 		message = message % 'PySide'
 	else:

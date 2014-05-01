@@ -7,7 +7,7 @@ from qshot.solan.solan_projectpaths import SolanProjectPaths
 USERNAME = os.getenv('USER', os.getenv('USERNAME'))
 
 import qconfig.render as qrender_config
-import qscripts_config as qsconfig
+import database_config as qsconfig
 reload(qsconfig)
 
 

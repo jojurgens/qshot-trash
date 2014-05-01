@@ -48,7 +48,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	def setDelay(self, delay):
 		if not isinstance(delay, (int, float)):
 			raise TypeError('delay must be a number')
-		from qtlib.delayedSignalProxy import SignalProxy
+		from qshot.qt.delayedSignalProxy import SignalProxy
 
 
 		self._signalProxy_textEdited = \

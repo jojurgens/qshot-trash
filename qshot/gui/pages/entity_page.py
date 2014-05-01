@@ -768,7 +768,7 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 		if _caller=='_on_sidebar_filters_changed' \
-		   and hasattr(self, 'tab_details')\
+		   and self.page_layout.main_area_tabs \
 		   and self.page_layout.shitTab.currentIndex()==1:
 			self.tab_details.set_entity(self.ENTITY_LIST2[0])
 			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])

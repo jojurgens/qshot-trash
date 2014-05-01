@@ -1,6 +1,6 @@
 import os, sys
 from qpath import Path
-import qscripts_config as qsconfig
+import database_config as qsconfig
 import apps.qube as qb
 #from qrender.config import priorities
 

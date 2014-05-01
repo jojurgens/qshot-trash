@@ -263,7 +263,7 @@ def send_mail(subject='', message='', recipients=None,
 	tm = time.time()
 	from socket import gethostname
 	import qlib.mail.qmail as mail
-	import qscripts_config as config
+	import database_config as config
 
 	recipients = recipients or config.mail['mail_to']
 

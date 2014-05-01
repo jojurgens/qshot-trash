@@ -34,7 +34,7 @@ SG_SCHEMA = apps.shotgun.schema.ShotgunSchema()
 
 from qshot.lib.helpers import str_safe, strip_silly
 from qshot.lib.qpath import Path
-from qscripts_config import cachedir
+from database_config import cachedir
 import qshot.loggers
 qshot.loggers.LOGGING = True
 

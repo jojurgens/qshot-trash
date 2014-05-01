@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 #import qshot.sql.model as m
-import qtlib.delayedSignalProxy
+import qshot.qt.delayedSignalProxy
 #import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.pages.details_widgets as details_widgets
@@ -61,7 +61,7 @@ class Details(QtGui.QWidget):
 		self._saved_popupmessage = None
 
 		self._signalProxy_resized = \
-	        qtlib.delayedSignalProxy.SignalProxy(self._resized,
+	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
 		                                         delay=0.2,
 		                                         slot=self._delayed_resizeEvent)
 

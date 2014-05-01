@@ -1151,7 +1151,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _add_test_db_warning(self):
-		import qscripts_config
+		import database_config
 		warning = 'qShot 2.2 '
 
 		self.test_db_warning.setStyleSheet('color:lightBlue; font-size:18;font-weight:bold')
@@ -1159,7 +1159,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		if qshot.__qscripts_version__ != 'release':
 			warning += qshot.__qscripts_version__.upper()
 
-		if qscripts_config.mysql_test_database:
+		if database_config.mysql_test_database:
 			warning += ' - Using test database'
 			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
 

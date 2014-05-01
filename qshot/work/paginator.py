@@ -135,7 +135,7 @@ if __name__=='__main__':
     import solr, time
     s = solr.SolrConnection('http://knut/solr/collection1')
     tm = time.time()
-    response = s.query('title:hair_tests', per_page=100)
+    response = s.query('title:brun', per_page=100)
     print len(response.results)
     #for hit in response.results:
     #	print hit['title']

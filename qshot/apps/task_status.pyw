@@ -14,7 +14,7 @@ del(imp, startup)
 import MySQLdb
 import MySQLdb.cursors
 
-import qscripts_config as qsconfig
+import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 

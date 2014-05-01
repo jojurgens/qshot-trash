@@ -4,7 +4,7 @@ try:
 except:
 	import dummy_nuke as nuke
 
-import qscripts_config as qsconfig
+import database_config as qsconfig
 
 from qshot.loggers import register_logger
 LOGGER = register_logger('apps.nuke.qnuke.main')

@@ -878,7 +878,7 @@ class HelpPage(QtGui.QWidget):
 ##def show_updates(parent=None, shitbanana=False):
 ##	from qshot.qgrid._dependencies.window2 import Dialog
 ##	from qshot.lib.qpath import Path
-##	import qscripts_config as qsconfig
+##	import database_config as qsconfig
 ##	reloax(qsconfig)
 ##	changelog = Path(qsconfig.scriptdir_current, 'packages/qshot/changelog.txt')
 ##	text = changelog.read()

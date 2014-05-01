@@ -145,8 +145,8 @@ class ChangeList(QtGui.QMainWindow):
 		layout.addWidget(self.f_text)
 		layout.addWidget(self.b_search)
 
-		import qscripts_config
-		if qscripts_config.mysql_test_database:
+		import database_config
+		if database_config.mysql_test_database:
 			label = QtGui.QLabel('  Using test database')
 			label.setStyleSheet('color: orange')
 			layout.addWidget(label)
