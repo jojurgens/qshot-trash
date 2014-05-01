@@ -7,7 +7,6 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path

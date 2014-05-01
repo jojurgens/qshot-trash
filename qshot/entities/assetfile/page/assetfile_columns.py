@@ -5,9 +5,8 @@ import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-
-import qshot.qt.icons as qicons
 IS_DEV = False
+
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):

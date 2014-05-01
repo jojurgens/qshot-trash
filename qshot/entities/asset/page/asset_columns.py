@@ -10,7 +10,6 @@ import qshot.api.asset as api_asset
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
-import qshot.qt.icons as qicons
 IS_DEV = False#'jj' in __file__
 
 
@@ -54,12 +53,6 @@ def fitteflesk(self):
 
 from qshot.qt.color import Color2
 class PathCell(qshot.qgrid.data.Cell):
-##	_pixmaps = {}
-##	_icons = {
-##        'Asset': qicons.shotgun.Asset,
-##        'Shot': qicons.shotgun.Shot,
-##        'Sequence': qicons.shotgun.Sequence
-##    }
 
 	def set_data(self):
 		import qshot.entities.asset.page.asset_columns as ass

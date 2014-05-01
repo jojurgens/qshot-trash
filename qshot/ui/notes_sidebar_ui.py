@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(217, 347)
+		Form.resize(217, 384)
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
 		brush.setStyle(QtCore.Qt.SolidPattern)
@@ -152,6 +152,85 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
+		spacerItem = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_2.addItem(spacerItem)
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setSpacing(10)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.button_inBox = QtGui.QPushButton(Form)
+		self.button_inBox.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
+		self.button_inBox.setCheckable(True)
+		self.button_inBox.setChecked(True)
+		self.button_inBox.setFlat(False)
+		self.button_inBox.setObjectName(_fromUtf8("button_inBox"))
+
+		self.buttonGroup = QtGui.QButtonGroup(Form)
+		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
+
+		self.buttonGroup.addButton(self.button_inBox)
+		self.verticalLayout.addWidget(self.button_inBox)
+		self.button_sentNotes = QtGui.QPushButton(Form)
+		self.button_sentNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
+		self.button_sentNotes.setCheckable(True)
+		self.button_sentNotes.setFlat(False)
+		self.button_sentNotes.setObjectName(_fromUtf8("button_sentNotes"))
+
+		self.buttonGroup.addButton(self.button_sentNotes)
+		self.verticalLayout.addWidget(self.button_sentNotes)
+		self.button_allNotes = QtGui.QPushButton(Form)
+		self.button_allNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
+		self.button_allNotes.setCheckable(True)
+		self.button_allNotes.setFlat(False)
+		self.button_allNotes.setObjectName(_fromUtf8("button_allNotes"))
+
+		self.buttonGroup.addButton(self.button_allNotes)
+		self.verticalLayout.addWidget(self.button_allNotes)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -271,86 +350,7 @@ class Ui_Form(object):
 
 		self.buttonGroup_2.addButton(self.pushButton_type_sticky)
 		self.horizontalLayout.addWidget(self.pushButton_type_sticky)
-		self.verticalLayout_2.addLayout(self.horizontalLayout)
-		spacerItem = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_2.addItem(spacerItem)
-		self.verticalLayout = QtGui.QVBoxLayout()
-		self.verticalLayout.setSpacing(10)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-
-		self.button_inBox = QtGui.QPushButton(Form)
-		self.button_inBox.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.button_inBox.setCheckable(True)
-		self.button_inBox.setChecked(True)
-		self.button_inBox.setFlat(False)
-		self.button_inBox.setObjectName(_fromUtf8("button_inBox"))
-
-		self.buttonGroup = QtGui.QButtonGroup(Form)
-		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
-
-		self.buttonGroup.addButton(self.button_inBox)
-		self.verticalLayout.addWidget(self.button_inBox)
-		self.button_sentNotes = QtGui.QPushButton(Form)
-		self.button_sentNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.button_sentNotes.setCheckable(True)
-		self.button_sentNotes.setFlat(False)
-		self.button_sentNotes.setObjectName(_fromUtf8("button_sentNotes"))
-
-		self.buttonGroup.addButton(self.button_sentNotes)
-		self.verticalLayout.addWidget(self.button_sentNotes)
-		self.button_allNotes = QtGui.QPushButton(Form)
-		self.button_allNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: #4479BA;\n"
-"	color: white;\n"
-" }"))
-		self.button_allNotes.setCheckable(True)
-		self.button_allNotes.setFlat(False)
-		self.button_allNotes.setObjectName(_fromUtf8("button_allNotes"))
-
-		self.buttonGroup.addButton(self.button_allNotes)
-		self.verticalLayout.addWidget(self.button_allNotes)
+		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.verticalLayout_2.addLayout(self.verticalLayout)
 		spacerItem1 = QtGui.QSpacerItem(20, 10, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
 		self.verticalLayout_2.addItem(spacerItem1)
@@ -387,14 +387,31 @@ class Ui_Form(object):
 		self.verticalLayout_2.addItem(spacerItem2)
 
 		self.retranslateUi(Form)
+		QtCore.QObject.connect(self.button_sentNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setDisabled)
+		QtCore.QObject.connect(self.button_inBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
+		QtCore.QObject.connect(self.button_allNotes, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_author.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_type_all.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_inBox.setToolTip(QtGui.QApplication.translate("Form", "Show notes on my tasks", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_inBox.setStatusTip(QtGui.QApplication.translate("Form", "Show notes on my tasks", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_inBox.setText(QtGui.QApplication.translate("Form", "InBox", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_sentNotes.setToolTip(QtGui.QApplication.translate("Form", "Show notes I\'ve written", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_sentNotes.setStatusTip(QtGui.QApplication.translate("Form", "Show notes I\'ve written", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_sentNotes.setText(QtGui.QApplication.translate("Form", "Sent Notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_allNotes.setToolTip(QtGui.QApplication.translate("Form", "Show all notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_allNotes.setStatusTip(QtGui.QApplication.translate("Form", "Show all notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_allNotes.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_all.setToolTip(QtGui.QApplication.translate("Form", "Show all note types", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_all.setStatusTip(QtGui.QApplication.translate("Form", "Show all note types", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_all.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_todo.setToolTip(QtGui.QApplication.translate("Form", "Show todo notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_todo.setStatusTip(QtGui.QApplication.translate("Form", "Show todo notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_info.setToolTip(QtGui.QApplication.translate("Form", "Show info notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_info.setStatusTip(QtGui.QApplication.translate("Form", "Show info notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_sticky.setToolTip(QtGui.QApplication.translate("Form", "Show sticky notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_type_sticky.setStatusTip(QtGui.QApplication.translate("Form", "Show sticky notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_activeProjectsOnly.setText(QtGui.QApplication.translate("Form", "Active Projects Only", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_showClosedNotes.setText(QtGui.QApplication.translate("Form", "Show Closed Notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_subject.setToolTip(QtGui.QApplication.translate("Form", "Subject/Content", None, QtGui.QApplication.UnicodeUTF8))

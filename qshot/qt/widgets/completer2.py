@@ -372,7 +372,6 @@ class CompleterWidget(QtGui.QWidget):
 	def buildMenu(self):
 		if IN_MENU:
 			menu = QtGui.QMenu(self)
-			import qshot.qt.icons as qicons
 
 			wac = QtGui.QWidgetAction(menu)
 			wac.setDefaultWidget(self.things)

@@ -214,7 +214,7 @@ class Details(QtGui.QWidget):
 
 		try:
 			#self.gui.solan_demoFrame.hide()
-			self.gui.tearOff.setIcon(qicons.gui.open_in_new_window.getQIcon())
+			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
 			self.gui.tearOff.hide()
 		except:
 			pass

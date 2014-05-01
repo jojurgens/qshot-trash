@@ -377,7 +377,7 @@ class ConfigMenu(QtGui.QMenu):
 				    qicons.actions.undo_blue_16)
 		qth.makeAction(self,
 				    'Restart qShot',
-				    restart_command)
+				    lambda *x: restart_command(self))
 		#qicons.actions.close_circle)
 
 
@@ -468,8 +468,9 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-def restart_command():
-	pyfile = qshot.rootdir + r"/MAIN.pyw"
+def restart_command(menu):
+	menu.owner.config_global.save()
+	pyfile = qshot.rootdir + "/MAIN.pyw"
 	os.startfile(pyfile)
 	sys.exit()
 

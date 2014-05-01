@@ -46,7 +46,7 @@ else:
 
 			self.__info(message+' - '+time_passed)
 
-	_splash_pix = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/qshot_2.2.png')
+	_splash_pix = QtGui.QPixmap(qshot.parentdir + '/splash/qshot_2.2.png')
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 
 	SPLASH = Splash(_splash_pix)

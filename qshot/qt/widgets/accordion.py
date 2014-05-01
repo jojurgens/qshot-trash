@@ -86,17 +86,17 @@ class AccordionItem(QGroupBox):
 		self._clear = QPixmap( os.path.split( __file__ )[0] + '/icons/clear.png' )
 		self._config = QPixmap( os.path.split( __file__ )[0] + '/icons/config10.png' )
 
-		import qshot.qt.icons as qicons
+		import qshot.icons2 as qicons2
 		if title=='Sequences':
-			self._pixmap = qicons.shotgun.Sequence_dark.getQPixmap()
+			self._pixmap = qicons2.shotgun.Sequence_dark.getQPixmap()
 		elif title=='Tasks':
-			self._pixmap = qicons.shotgun.Task.getQPixmap()
+			self._pixmap = qicons2.shotgun.Task.getQPixmap()
 		elif title=='Versions':
-			self._pixmap = qicons.shotgun.Element.getQPixmap()
+			self._pixmap = qicons2.shotgun.Element.getQPixmap()
 		elif title=='Takes':
-			self._pixmap = qicons.shotgun.MocapPass.getQPixmap()
+			self._pixmap = qicons2.shotgun.MocapPass.getQPixmap()
 		elif title=='Qube':
-			self._pixmap = qicons.apps.qube_grey.getQPixmap()
+			self._pixmap = qicons2.apps.qube_grey.getQPixmap()
 
 		self.custom_icon = self._pixmap != self._default_close_icon
 

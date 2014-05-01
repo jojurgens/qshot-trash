@@ -35,6 +35,7 @@ else:
 
 opd = _os.path.dirname
 rootdir = opd(__file__).replace('\\','/')
+parentdir = opd(rootdir)
 rootdir_qshot_releases = opd(opd(rootdir))
 rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 del(opd)

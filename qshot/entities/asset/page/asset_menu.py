@@ -1,5 +1,5 @@
 import os
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.gui.menus
 
 
@@ -37,12 +37,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#if data.get('entity_type')=='Asset' and data['path_root']:
 		self.makeAction('Open Root Folder',
 		                self.doOpenaba,
-	                    qicons.filetype_folder_open,
+	                    qicons2.filetype_folder_open,
 		                enabled = any([d['path_root'] not in ('',None) for d in data]))
 
 ##		self.makeAction('Create Maya Reference',
 ##		                self.doMAyarefDoodDah,
-##	                    qicons.filetypes.mb.getQIcon(),
+##	                    qicons2.filetypes.mb.getQIcon(),
 ##	                    enabled = any([d['path_ref'] not in ('',None) for d in data]))
 
 

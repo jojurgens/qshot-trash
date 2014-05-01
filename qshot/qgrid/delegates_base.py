@@ -13,7 +13,6 @@ from qshot.qgrid._import_modules import *
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
-import qshot.qt.icons as qicons
 import qshot.qgrid.editors
 from qshot.qgrid.config import colors as COLORS
 

@@ -1284,9 +1284,9 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _hide_stuff(self):
-		#self.pageLink_Home.hide()
+		self.pageLink_Home.hide()
 		#self.pageLink_MyTasks.setText('Tasks')
-		#self.pageLinkSep_Home.hide()
+		self.pageLinkSep_Home.hide()
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 		self.pageLink_Cut.hide()

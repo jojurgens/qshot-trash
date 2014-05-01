@@ -5,6 +5,13 @@ if 'Maya2014' in sys.executable:
 		sys.path.insert(0, r'C:\Users\joju\SkyDrive\python\site-packages-py27-64')
 	else:
 		sys.path.insert(0, r'S:\pipeline\external\python\site-packages-py27-64')
+else:
+	import qshot
+	if not any(['external/sqlalchemy' in x.replace('\\','/') for x in sys.path]):
+		if os.name=='nt':
+			sys.path.insert(0, (qshot.parentdir+'/external/sqlalchemy').replace('/','\\'))
+		else:
+			sys.path.insert(0, (qshot.parentdir+'/external/sqlalchemy'))
 
 
 def whore(x):

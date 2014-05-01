@@ -18,7 +18,6 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.qt.icons as qicons
 import qshot.config as CONFIG
 import qshot.config2 as config2
 import qshot.config_tasks as config_tasks

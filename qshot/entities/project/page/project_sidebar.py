@@ -28,9 +28,12 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 GRID = False
 
 
+import qshot
 
-ICONS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/'
-PROJECT_ICONS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/entities/project/page/'
+
+ICONS = qshot.parentdir+'/icons/'
+PROJECT_ICONS = os.path.dirname(__file__)+'/'
+
 STATUS = [
         #('Pitch',        ICONS + "icons/monkey128.png"),
         ('Active',       ICONS + "shotgun/status/icon_ip.png"),

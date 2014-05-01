@@ -18,7 +18,7 @@ RELOAD_THUMB = False
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
-	_minimumWrapHeight = 28
+	_minimumWrapHeight = 30
 
 	def paintText(self, painter, option, index, fontColor, data, text):
 		rect = option.rect
