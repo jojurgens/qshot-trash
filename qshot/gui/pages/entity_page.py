@@ -906,6 +906,13 @@ class EntityPage(object):
 
 		if self._built:
 			self.views().clear()
+			self.view2().setCursor(Qt.ArrowCursor)
+
+			if hasattr(self, 'clear_subtabs'):
+				try:
+					self.clear_subtabs()
+				except Exception as err:
+					print 'ERROR: self.clear_subtabs', err
 			self.widget.signal_set_window_title.emit('') # todo: not if subtab
 
 			if CONFIG.process_events:

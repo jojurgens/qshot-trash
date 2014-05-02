@@ -146,6 +146,11 @@ class Grid(object):
 				tm, time_load = self._print_timing	('fetched %i tasks'
 				                            % len(tasks), tm, time_load=time_load)
 
+			if not entity_list:
+				print '386734 No result - clear grid'
+				self.DADDY.clear()
+				return
+
 			self._on_data_loaded(entity_list)
 			skrekk = self._print_timing	('build %i rows'
 			                        % len(entity_list), tm, time_build=time_build)
@@ -438,8 +443,6 @@ class Grid(object):
 ##		print 'QtGui.QApplication.processEvents()'
 		QtGui.QApplication.processEvents()
 ##		tm, xx = self._print_timing	('PROCESS EVENTS', tm)
-
-		self.view2().setCursor(Qt.ArrowCursor)
 
 		self._print_timing	('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                       %(len(entitylist), self.page_type.lower()), tm)

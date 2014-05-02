@@ -1187,6 +1187,7 @@ class Header(qshot_ui.Ui_MainWindow):
 	        'delay before each row is shown when scrolling.')
 		self.live_dangerously.setText('Enable faster loading (beta)')
 		self.live_dangerously.setStyleSheet('color:yellow')
+		self.live_dangerously.hide()
 
 
 	def _add_projectMenu(self):

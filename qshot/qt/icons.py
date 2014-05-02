@@ -145,6 +145,7 @@ class Qshot(_Icons):
 
 qshot = Qshot()
 
+# this needs to be decrepated SO BAD
 class StatusIcons(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/status'):
 		for ic in [ic for ic in os.listdir(rootpath) if ic.endswith('.png')]:
@@ -155,6 +156,7 @@ class StatusIcons(_Icons):
 		self.tfix = qshot.techFix
 		self.ign = shotgun.omt
 		self.vwd = qshot.green_check12
+		self.view = qshot.green_check12
 
 # ------------------------------------------------------------------------------
 

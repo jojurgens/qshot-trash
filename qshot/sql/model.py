@@ -831,48 +831,48 @@ class Tag(Base, DeclarativeBase):
 # ==============================================================================
 
 
-##class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
-##	__tablename__ =  whore('Media')
-##
-##	path_root  = sq.Column(sq.String(64))
-##	path_base = sq.Column(sq.String(256))
-##	type      = sq.Column(sq.String(16), nullable=False)
-##	start     = sq.Column(sq.Integer)
-##	end       = sq.Column(sq.Integer)
-##	length    = sq.Column(sq.Integer)
-##	padding   = sq.Column(sq.Integer)
-##
-##	#step      = sq.Column(sq.String(8))
-##	status    = sq.Column(sq.String(16))
-##
-##	oldest    = sq.Column(sq.DateTime)
-##	newest    = sq.Column(sq.DateTime)
-##	workdays      = sq.Column(sq.Integer)
-##	#checked   = sq.Column(sq.DateTime)
-##	#changed   = sq.Column(sq.DateTime)
-##	age_difference= sq.Column(sq.Integer) # timedelta
-##
-##	size      = sq.Column(sq.Integer)
-##	path_full = sq.Column(sq.String(256))
-##
-##	missing_frameranges = sq.Column(sq.String(2048))
-##	_errors         = sq.Column(sq.Unicode(512), info={'join': '\n'})
-##
-##
-### Shot > MattePaint > Media
-### Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
-##
-##
-##Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
-##Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
-##Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
-##
-##Version.media = sq.orm.relationship(whore('Media'),
-##                                    back_populates='version',
-##                                    lazy=_config.lazy_load['Version.media'],
-##                                    cascade='delete')
-##Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
-##Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
+class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Media')
+
+	path_root  = sq.Column(sq.String(64))
+	path_base = sq.Column(sq.String(256))
+	type      = sq.Column(sq.String(16), nullable=False)
+	start     = sq.Column(sq.Integer)
+	end       = sq.Column(sq.Integer)
+	length    = sq.Column(sq.Integer)
+	padding   = sq.Column(sq.Integer)
+
+	#step      = sq.Column(sq.String(8))
+	status    = sq.Column(sq.String(16))
+
+	oldest    = sq.Column(sq.DateTime)
+	newest    = sq.Column(sq.DateTime)
+	workdays      = sq.Column(sq.Integer)
+	#checked   = sq.Column(sq.DateTime)
+	#changed   = sq.Column(sq.DateTime)
+	age_difference= sq.Column(sq.Integer) # timedelta
+
+	size      = sq.Column(sq.Integer)
+	path_full = sq.Column(sq.String(256))
+
+	missing_frameranges = sq.Column(sq.String(2048))
+	_errors         = sq.Column(sq.Unicode(512), info={'join': '\n'})
+
+
+# Shot > MattePaint > Media
+# Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
+
+
+Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+
+Version.media = sq.orm.relationship(whore('Media'),
+                                    back_populates='version',
+                                    lazy=_config.lazy_load['Version.media'],
+                                    cascade='delete')
+Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
 
 # Version/Shot
 Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
@@ -975,7 +975,7 @@ TABLES = {
     'Shot': Shot,
     'Task': Task,
     'Tag': Tag,
-    #'Media': Media,
+    'Media': Media,
     'Version': Version,
     #'Take': Take
 }

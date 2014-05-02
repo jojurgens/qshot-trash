@@ -9,7 +9,7 @@ if os.name=='nt' and os.getenv('USERDOMAIN', '') != 'QVISTEN': # joju at home
 	mysql_user = 'root'
 	mysql_password = 'a'
 	mysql_port = 3306
-elif os.getenv('USER', os.getenv('USERNAME'))!='jo' \
+elif os.getenv('USER', os.getenv('USERNAME'))!='joXXXX' \
      and socket.gethostname().lower()=='stasjon70':
 	mysql_hostname = 'qman.qvisten.no'
 	mysql_user = 'root'
