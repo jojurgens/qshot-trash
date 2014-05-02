@@ -868,7 +868,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.rootdir_qshot_releases + '/doc/index.html'
+		url = qshot.parentdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 ##if __name__=='__main__':

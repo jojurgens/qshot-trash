@@ -2,7 +2,7 @@ import sys, os
 #import qshot.config
 import logging, logging.handlers
 
-LOGGING = 'jj' in __file__
+LOGGING = True
 LOCALS = False
 LOG_TO_STDOUT = False
 
