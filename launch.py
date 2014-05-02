@@ -14,7 +14,7 @@ def get_version(path):
 # where to look for things and stuff
 LOCATIONS = [
     'C:/qvisten_pipeline/qshot',
-    'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
+    'C:/XXXX   Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
     r'S:\pipeline\qscripts\qscripts_%s\qscripts\packages\qshot\qshot_2_2',
 ]
 

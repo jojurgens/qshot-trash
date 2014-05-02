@@ -2,9 +2,9 @@ import sys, os
 #import qshot.config
 import logging, logging.handlers
 
-LOGGING = False
+LOGGING = 'jj' in __file__
 LOCALS = False
-LOG_TO_STDOUT = True
+LOG_TO_STDOUT = False
 
 DEFAULT = False
 THREADS = True
@@ -96,8 +96,7 @@ logging.Logger._log = Logger__log
 rootLogger = logging.getLogger('')
 
 if (LOGGING and ('jj' in __file__ \
-                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju')\
-                 or 'c:' in __file__.lower())):# and 'maya' not in sys.executable:
+                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju'))):# and 'maya' not in sys.executable:
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
 	if LOG_TO_STDOUT:
