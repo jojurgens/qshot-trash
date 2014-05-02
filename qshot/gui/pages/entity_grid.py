@@ -206,9 +206,6 @@ class Grid(object):
 			elif self.page_type == 'Asset':
 				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
-##			elif self.page_type == 'Task':
-##				entity_list2 = self.GET_FUCKSHIT(filters)
-
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
 
@@ -220,6 +217,7 @@ class Grid(object):
 		                         emit_selection_changed=emit_selection_changed)
 			self._print_timing	('Grid.load: loaded %i %ss'
 			                            % (len(entity_list2), self.page_type.lower()), tm)
+
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
 		if bugfix:
