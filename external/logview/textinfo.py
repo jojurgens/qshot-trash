@@ -5,6 +5,7 @@ from ui_textinfo import Ui_TextInfoDialog
 
 class TextInfoDialog(QtGui.QDialog, Ui_TextInfoDialog):
     def __init__(self, parent, info):
+        # QtGui.QDialog.__init__(self, parent)
         super(TextInfoDialog, self).__init__(parent)
         self.info = info
         self.setupUi(self)

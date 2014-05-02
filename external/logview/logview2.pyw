@@ -500,7 +500,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 	record = property(_get_record, _set_record)
 
 	def columnCount(self, index):
-		return 3
+		return 2
 
 	def rowCount(self, index):
 		return len(self._keys)
@@ -1067,11 +1067,16 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			record = None
 		self.pmodel.record = record
 		if record:
+			self.pathLineEdit.setText(record.pathname_full)
+			self.openDirButton.clicked.connect(self._pathLineEditClicked)
 			self.editor.openFile(record.pathname_full)
 			self.editor.gotoLine(record.lineno)
 
 		currentVerticalValue = self.editor.verticalScrollBar().value();
 		self.editor.verticalScrollBar().setValue(currentVerticalValue + self.SCROLL_PAST)
+
+	def _pathLineEditClicked(self, *x):
+		os.startfile(os.path.dirname(self.pathLineEdit.text()))
 
 	SCROLL_PAST = 10
 
@@ -1167,7 +1172,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		col1 = model.data(model.index(index.row(), 0))
 		col2 = model.data(model.index(index.row(), 1))
 		#if '\n' in str(col2) and index.column() == 2:
-		dlg = textinfo.TextInfoDialog(self, col2)
+		dlg = textinfo.TextInfoDialog(self.centralwidget, col2)
 		dlg.exec_()
 
 	def on_master_range(self, min, max):

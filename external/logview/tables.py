@@ -71,8 +71,9 @@ class MasterTable(BaseTable):
 		menu.exec_(event.globalPos())
 
 
-class DetailTable(BaseTable):
-	pass
+class DetailTable(BaseTable): # uses PropertySheetModel
+	def setupUi(self, w):
+		self.horizontalHeader().setStretchLastSection(True)
 
 class LoggerTree(QtGui.QTreeView):
 	def contextMenuEvent(self, event):

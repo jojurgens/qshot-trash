@@ -137,15 +137,11 @@ class Ui_MainWindow(object):
 		# jj fix: use tabwidget and add pcef editor
 		bottomTabs = QtGui.QTabWidget(self.mSplit)
 
-		#try:
-
-		sys.path.append(r'S:\pipeline\qscripts\qscripts_jj2\qscripts\external\pcef')
-		from pcef.core import QGenericCodeEdit
-		self.editor = QGenericCodeEdit()
+		editorWidget = self.setupEditor()
 		#except:
 		#	self.editor = QtGui.QPlainTextEdit()
 
-		bottomTabs.addTab(self.editor, 'Code')
+		bottomTabs.addTab(editorWidget, 'Code')
 		bottomTabs.addTab(self.detail, 'Details')
 
 
@@ -183,6 +179,26 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.useRegexp, self.search)
 		MainWindow.setTabOrder(self.search, self.master)
 		MainWindow.setTabOrder(self.master, self.detail)
+
+	def setupEditor(self):
+		import os
+		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'/pcef')
+		from pcef.core import QGenericCodeEdit
+		self.editor = QGenericCodeEdit()
+		self.pathLineEdit = QtGui.QLineEdit(self)
+		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+
+		layout1 = QtGui.QHBoxLayout()
+		layout1.addWidget(self.pathLineEdit)
+		layout1.addWidget(self.openDirButton)
+
+		editorWidget = QtGui.QWidget(self)
+
+		layout = QtGui.QVBoxLayout(self)
+		layout.addLayout(layout1)
+		layout.addWidget(self.editor)
+		editorWidget.setLayout(layout)
+		return editorWidget
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "Python Log Viewer", None, QtGui.QApplication.UnicodeUTF8))
