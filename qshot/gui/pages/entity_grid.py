@@ -193,8 +193,16 @@ class Grid(object):
 			if CONFIG.debug['print_query_timing']:
 				print ('-'*80) + '# 8788','\n'
 
+		elif self.page_type == 'Sequence':
+			if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul', 'knutsen',
+			                        'kutoppen', 'pelle2', 'pelle2_animatic1', 'slipphaminn'):
+				# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
+				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+			else:
+				entity_list2 = self.GET_FUCKSHIT(filters)
 
-		elif self.page_type in ('Sequence','Asset'):
+		elif self.page_type == 'Asset':
+
 			entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 			self._on_data_loaded(entity_list2,
 			                     emit_selection_changed=emit_selection_changed)
@@ -286,8 +294,9 @@ class Grid(object):
 				                                   project = self.projectname,
 				                                   joinedload = joinedload,
 				                                   **filters)
+				tm = time.time()
 				db_entities = queryset.query.all()
-
+				print 'DO OLD QUERY', round(time.time()-tm, 3)
 ##				try:
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
