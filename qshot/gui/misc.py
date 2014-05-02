@@ -272,7 +272,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qicons.ROOT + '/external/logview/logview2.pyw')
+		os.startfile(qshot.parentdir+ '/external/logview/logview2.pyw')
 
 
 	def add_items(self):
@@ -868,7 +868,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.rootdir_qshot_releases + '/doc/index.html'
+		url = qshot.parentdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 ##if __name__=='__main__':
