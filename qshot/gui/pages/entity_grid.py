@@ -306,7 +306,7 @@ class Grid(object):
 ##					pass
 ##
 ##				tm = time.time()
-				db_entities = queryset.query.all()
+				#db_entities = queryset.query.all()
 ##				print 'SQA QUERY  ', round(time.time()-tm, 3)
 ##				tm = time.time()
 				result = [e.extract() for e in db_entities]

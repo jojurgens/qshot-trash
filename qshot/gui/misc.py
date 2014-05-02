@@ -272,7 +272,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.parentdir+ '/external/logview/logview2.pyw')
+		os.startfile(qicons.ROOT + '/external/logview/logview2.pyw')
 
 
 	def add_items(self):

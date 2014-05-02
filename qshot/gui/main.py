@@ -1152,7 +1152,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _add_test_db_warning(self):
 		import database_config
-		warning = ''
+		warning = 'qShot 2.2 '
 
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
