@@ -1204,6 +1204,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
+		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 
 		self.toolMenu.show_database_connections.connect(
 	        lambda: misc.show_database_connections(self._parent))

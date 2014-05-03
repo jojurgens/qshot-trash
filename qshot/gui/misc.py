@@ -3,6 +3,7 @@ import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import icons as qicons
+import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
@@ -231,6 +232,7 @@ class LoginMenu(QtGui.QMenu):
 class ConfigMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(str)
 	signal_restore_defaults = QtCore.pyqtSignal()
+	signal_save_settings = QtCore.pyqtSignal()
 	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
 	#export_csv = QtCore.pyqtSignal()
 	#set_shotpage_version = QtCore.pyqtSignal(str)
@@ -377,6 +379,11 @@ class ConfigMenu(QtGui.QMenu):
 				    qicons.actions.undo_blue_16)
 
 		qth.makeAction(self,
+				    'Save Settings',
+				    lambda x: self._emit_save_settings(),
+				    qicons2.actions.save)
+
+		qth.makeAction(self,
 				    'Restart qShot',
 				    lambda *x: restart_command(self))
 
@@ -397,6 +404,11 @@ class ConfigMenu(QtGui.QMenu):
 	def _emit_restore_defaults(self):
 		self.__debug('')
 		self.signal_restore_defaults.emit()
+
+	def _emit_save_settings(self):
+		self.__debug('')
+		self.signal_save_settings.emit()
+
 
 	def resize_window(self, width, height):
 		self.owner.resize(width, height)
