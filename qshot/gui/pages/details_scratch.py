@@ -185,13 +185,13 @@ def load_form(self, sourcedata):
 
 	_set_dialogue_radioButtons(self, sourcedata)
 
-def load_grid(self, currentRows=None):
+def load_grid(self, currentRows=None, force=True):
 	LOG('')
 	main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 	this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
-	if main_grid_data == this_grid_data:
-		# so, do we need this?
-		main_grid_data
+	if not force and main_grid_data == this_grid_data:
+		# so, do we need this, yes we do. gotta fix reload though?
+		return
 
 	sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 	#self.GRID.CONTROLLER.updateView(sourcedata)
