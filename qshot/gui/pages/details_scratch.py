@@ -125,44 +125,44 @@ def show_help(self, force=False):
 
 
 
-def set_values(self, rows):
-	LOG('set values on %i rows'%len(rows))
+def load_form(self, sourcedata):
+	LOG('set values on %i sourcedata'%len(sourcedata))
 	# 38738739
 
-	self.set_dirty(False, 'set_values')
+	self.set_dirty(False, 'load_form')
 	self._sig_hide_info_popup.emit()
 	self.setting_initial_values = True # dont signal set_dirty while setting values
 
 	# shot page
-	if not rows:
-		self.clear()
+	if not sourcedata:
+		self.clearForm()
 		return
 
 	self.setCursor(Qt.BusyCursor)
-	rows = [rows[0]]
-	self.__CURRENT_ENTITY = rows[0]['id'] # huh, why only id?
+	sourcedata = [sourcedata[0]]
+	self.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
 
 	if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-		self.show_webview(rows)
+		self.show_webview(sourcedata)
 	else:
 		self._show_filmstrip() # always hide webview when loading new entity
 
-	self.multi_selected = len(rows)>1 # decrepate
-	self.initial_values = rows
+	self.multi_selected = len(sourcedata)>1 # decrepate
+	self.initial_values = sourcedata
 
 	# 03039039
 	editWidgets = self.widgets()
 
 	for name, widget in editWidgets.items():
-		set_widget_value(self, name, widget, rows)
+		set_widget_value(self, name, widget, sourcedata)
 
 	# 393983897
-	## self._set_title(rows)
-	ent = rows[0]
-	if rows[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
+	## self._set_title(sourcedata)
+	ent = sourcedata[0]
+	if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 		self.gui.label_length.show()
 		self.gui.label_length.setText(
-		    '{cut_duration} frames / {seconds}'.format(**rows[0]))
+		    '{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
 	else:
 		self.gui.label_length.hide()
 
@@ -174,16 +174,44 @@ def set_values(self, rows):
 	if CONFIG.process_events:
 		QtGui.QApplication.processEvents() # hm, messes w notes?
 
-	if hasattr(self, 'GRID') and not self._standalone:
-		LOG('call update_grid')
-		update_grid(self, rows)
+##	if hasattr(self, 'GRID') and not self._standalone:
+##		LOG('call load_grid')
+##		self.load_grid(sourcedata)
 
 	if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-		self.show_webview(rows)
+		self.show_webview(sourcedata)
 	else:
 		self._show_filmstrip() # always hide webview when loading new entity
 
-	_set_dialogue_radioButtons(self, rows)
+	_set_dialogue_radioButtons(self, sourcedata)
+
+def load_grid(self, currentRows=None):
+	LOG('')
+	main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
+	this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
+	if main_grid_data == this_grid_data:
+		# so, do we need this?
+		main_grid_data
+
+	sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
+	self.GRID.CONTROLLER.updateView(sourcedata)
+
+	views = self.GRID.views()
+
+	#self.GRID.select_rows_by_id([ent['id']], emit_selection_changed=False)
+	view = self.GRID.views().boxView
+	for index in view.getRows(indexes=True):
+		item = index.internalPointer()
+		id = item.get('id')['value']
+		if id == currentRows[0]['id']:
+			#view.selectRows([index], blockSignals=True)
+			view.setCurrentIndex(index)
+			view.visualRect(index).y()
+			#if index not in view.getVisibleRows():
+			#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+			view.setAutoScroll(True)
+			view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
+
 
 def _set_dialogue_radioButtons(self, rows):
 	dialogue = rows[0]['has_dialogue']
@@ -194,30 +222,6 @@ def _set_dialogue_radioButtons(self, rows):
 	else:
 		self.gui.rb_dialogueNo.setChecked(True)
 
-
-def update_grid(self, rows):
-	LOG('')
-	main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
-	this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
-	if main_grid_data != this_grid_data:
-		sourceData = self.DADDY.GRID.CONTROLLER.sourceData()
-		self.GRID.CONTROLLER.updateView(sourceData)
-
-	views = self.GRID.views()
-
-	#self.GRID.select_rows_by_id([ent['id']], emit_selection_changed=False)
-	view = self.GRID.views().boxView
-	for index in view.getRows(indexes=True):
-		item = index.internalPointer()
-		id = item.get('id')['value']
-		if id == rows[0]['id']:
-			#view.selectRows([index], blockSignals=True)
-			view.setCurrentIndex(index)
-			view.visualRect(index).y()
-			#if index not in view.getVisibleRows():
-			#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
-			view.setAutoScroll(True)
-			view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
 
 def set_webviewBABY(self, rows):
 	LOG('')

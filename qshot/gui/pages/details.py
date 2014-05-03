@@ -290,26 +290,11 @@ class Details(QtGui.QWidget):
 		})
 
 		args = dict(
-		        #DADDY = self,
-	            #page_type      = self.config_page['page_type'],
 	            projectname    = self.config_page['projectname'],
 	            app_id         = self.config_page['app_id'],
-	            #parent_widget  = self,
-	            #classes        = self.config_page['classes2'],
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,
-##	            gridConfig = {
-##		            'I DONTTHINK THIS IS USED WHEN NOT PASSED THROUGH CONFIG PAGE': True,
-##		            'enableDragXXX': False,
-##		            'acceptDropXXX': True,
-##		            'thumbnailRatio': 1.7777777,
-##		            'initialView': 'boxView',
-##		            # oh fuck this; clean up how gridConfig is passed
-##		            'alwaysHideColumns': ['task:anim', 'task:cleanup',
-##		                                  'task:comp', 'task:light',
-##		                                  'version_latest','version_latest']
-##		            },
-##	            auto_load      = True
+		        parentPage     = self.DADDY
 	            )
 
 		self.entity_page = shot_page.Page(self, **args)
@@ -369,22 +354,29 @@ class Details(QtGui.QWidget):
 		print 'set_entity', entity['code']
 		self.__critical('set_entity: '+entity['code'])
 
-		# Todo: Some loads go directly to set_values, not through here
+		# Todo: Some loads go directly to load_form, not through here
 		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
 
-		self.set_values([entity])
+		self.load_form([entity])
 
 		if hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def set_values(self, rows, check_for_unsaved_changes=True):
-		if RELOAD: reload(scratch)
-		scratch.set_values(self, rows)
+	def load_form(self, rows):
+		reload(scratch)
+		print 'load_form'
+		self.load_grid(rows, 'load_form')
+		scratch.load_form(self, rows)
 		self.setting_initial_values = False
 		# 545454231
+
+	def load_grid(self, sourcedata, caller=''):
+		print 'load_form - called from', caller
+		reload(scratch)
+		scratch.load_grid(self, sourcedata)
 
 
 	def show_webview(self, rows):
@@ -446,9 +438,9 @@ class Details(QtGui.QWidget):
 		                                    entity['thumbnail'].get('movie'))
 
 
-	def clear(self): # from messy home version. test this!
-		self.__debug('DetailsTab.clear')
-		super(DetailsTab, self).clear()
+	def clearForm(self): # from messy home version. test this!
+		self.__debug('DetailsTab.clearForm')
+		#super(DetailsTab, self).clear()
 
 		self.__debug('DetailsTab.clear clear webview')
 		if hasattr(self.gui, 'webView'):
@@ -462,6 +454,7 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(details_scratch)
 		details_scratch.on_taskbox_something_changed(self, what, step, data)
 
+
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug('')
 		if not rows:
@@ -470,6 +463,7 @@ class Details(QtGui.QWidget):
 		ent = rows[-1].sourcedata
 		#if ent['id'] != self.gui.f_id
 		self.set_entity(ent)
+
 
 	def _on_grid_selection_changed2(self, view, rows):
 		self.__debug('')
