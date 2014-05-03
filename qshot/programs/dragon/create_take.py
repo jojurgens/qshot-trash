@@ -72,21 +72,21 @@ ConfirmFileOp=0'''
 
 
 FILES = """\
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / Desktop.ini
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_backup
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_backup / take.xml
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_feed
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_feed / hq
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_X1
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / {project}_{shotnum}_{takenum}_X1 / Desktop.ini
-{rootdir} / {project}_{shotnum}.dgn / {project}_{shotnum}_Take_{takenum} / take.xml
-{rootdir} / {project}_{shotnum}.dgn / Tests
-{rootdir} / {project}_{shotnum}.dgn / Desktop.ini
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / Desktop.ini
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup / take.xml
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed / hq
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1 / Desktop.ini
+{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / take.xml
+{rootdir} / {seqname}_{shotname}.dgn / Tests
+{rootdir} / {seqname}_{shotname}.dgn / Desktop.ini
 """.split('\n')
 
 FILES
 
-def create_rootdir(rootdir, project, shotnum, takenum, soundFile, endFrame, clipLength):
+def create(rootdir, seqname, shotname, layer, takenum, soundFile, endFrame, clipLength):
 	args = locals().copy()
 	files = []
 	for f in FILES:
@@ -104,10 +104,20 @@ def create_rootdir(rootdir, project, shotnum, takenum, soundFile, endFrame, clip
 	return files
 
 if __name__=='__main__':
-	create_rootdir(rootdir = r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\programs\dragon',
-	               project = 'solan',
-	               shotnum = '003',
-	               takenum = '02',
+	create(rootdir = r'N:/solan2/footage/q001.0/takes',
+	               seqname = 'q001-0',
+	               shotname = 's001-0',
+	               takenum = '01',
+	               layer = 'anim',
+	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
+	               endFrame = 99,
+	               clipLength = 4124999)
+
+	create(rootdir = r'N:/solan2/footage/q001.0/takes',
+	               seqname = 'q001-0',
+	               shotname = 's001-0',
+	               takenum = '01',
+	               layer = 'clean',
 	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
 	               endFrame = 99,
 	               clipLength = 4124999)
