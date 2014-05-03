@@ -301,6 +301,7 @@ class Details(QtGui.QWidget):
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
 		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
+		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(self._on_parent_grid_injected_column)
 		views = self.GRID.CONTROLLER.views
 		#views.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.GRID.STEPSTEPSTEP = 'animatic2'
@@ -473,6 +474,9 @@ class Details(QtGui.QWidget):
 ##		ent = rows[-1].sourcedata
 ##		#if ent['id'] != self.gui.f_id
 ##		self.set_entity(ent)
+
+	def _on_parent_grid_injected_column(self, colname, data):
+		self.GRID.inject_column(colname, data)
 
 	def __edit():pass
 

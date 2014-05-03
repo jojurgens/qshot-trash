@@ -194,7 +194,8 @@ def load_grid(self, currentRows=None):
 		main_grid_data
 
 	sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
-	self.GRID.CONTROLLER.updateView(sourcedata)
+	#self.GRID.CONTROLLER.updateView(sourcedata)
+	self.GRID._on_data_loaded(sourcedata)
 
 	views = self.GRID.views()
 

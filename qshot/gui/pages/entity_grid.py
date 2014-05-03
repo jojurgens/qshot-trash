@@ -92,6 +92,7 @@ class Grid(object):
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		ffilters = filters
 
+
 		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed
 			# signals are fired multiple times
@@ -120,7 +121,6 @@ class Grid(object):
 
 		if filters==-1:
 			filters = {}
-
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
@@ -217,7 +217,7 @@ class Grid(object):
 		                         emit_selection_changed=emit_selection_changed)
 			self._print_timing	('Grid.load: loaded %i %ss'
 			                       % (len(entity_list2), self.page_type.lower()), tm)
-			self
+
 
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
@@ -422,12 +422,12 @@ class Grid(object):
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
-##		print 'QtGui.QApplication.processEvents()'
 		QtGui.QApplication.processEvents()
-##		tm, xx = self._print_timing	('PROCESS EVENTS', tm)
 
 		self._print_timing	('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                       %(len(entitylist), self.page_type.lower()), tm)
+
+		#self.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
 
 	def select_rows_by_id(self, ids, emit_selection_changed=False):
@@ -571,6 +571,7 @@ class Grid(object):
 						FITTA.append(taskcell)
 
 		self._emit_layoutChanged()
+		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 
 	def INJECT_NEW_PROJECT_LALALA(self, new):

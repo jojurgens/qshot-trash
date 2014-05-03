@@ -61,6 +61,8 @@ class Controller(QtCore.QObject):
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
+	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
+
 	def __init__(self,
 		         parent=None,
 		         classes = None,
@@ -414,11 +416,11 @@ class Controller(QtCore.QObject):
 		self.DATA.ROWS = []
 		self.MODEL.clear()
 
-	def clearSelection(self, fousedOnly=False):
+	def clearSelection(self, focusedOnly=False):
 		self.__debug('')
-		if not fousedOnly or self.viewManager.gridView.hasFocus():
+		if not focusedOnly or self.viewManager.gridView.hasFocus():
 			self.viewManager.gridView.clearSelection()
-		if not fousedOnly or self.viewManager.boxView.hasFocus():
+		if not focusedOnly or self.viewManager.boxView.hasFocus():
 			self.viewManager.boxView.clearSelection()
 
 
