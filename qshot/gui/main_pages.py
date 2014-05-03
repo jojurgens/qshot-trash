@@ -92,7 +92,6 @@ class PageManager(QtGui.QWidget):
 		self.emptyWidget.projectname = 'hacky schmacky'
 		self.stackedLayout.addWidget(self.emptyWidget)
 
-
 		if config2.look['colors']['fuckShot']:
 			self.setStyleSheet(config2.look['colors']['fuckShot'])
 		butt = QtGui.QPushButton
