@@ -19,19 +19,15 @@ __window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
-if 'jj' in __file__:
+
+__qscripts_version__ = 'release'
+_pth = __file__.lower()
+if 'jj' in __file__ \
+   or ('c:' in _pth and 'qvisten_pipeline' not in _pth)\
+   or 'qshot_dev' in _pth:
 	__qscripts_version__ = 'alpha'
-elif 'beta' in __file__:
+elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'
-elif 'current' in __file__ or 'qvisten_pipeline' in __file__:
-	__qscripts_version__ = 'release'
-elif 'c:' in __file__:
-	__qscripts_version__ = 'local'
-else:
-	try:
-		__qscripts_version__ = __file__.replace('\\','/').lower().split('/qscripts_')[1].split('/')[0]
-	except:
-		__qscripts_version__ = '' # buggy inside Maya?
 
 opd = _os.path.dirname
 rootdir = opd(__file__).replace('\\','/')

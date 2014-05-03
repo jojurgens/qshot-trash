@@ -218,8 +218,6 @@ class Details(QtGui.QWidget):
 
 		def clear_thumbnail():
 			data = self.current_entity
-			self.gui.f_path_thumbnail_source.setText('')
-			self.gui.f_path_thumbnail.setText('')
 			thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)
 			self._set_thumbnail(self.initial_values)
 
@@ -266,8 +264,6 @@ class Details(QtGui.QWidget):
 			return
 
 		self.thumbnail.setImage(thumb['thumbnail_path'])
-		self.gui.f_path_thumbnail_source.setText(thumb['thumbnail_origin'])
-		self.gui.f_path_thumbnail.setText(thumb['thumbnail_path'])
 		self.initial_values[0]['path_thumbnail'] = thumb
 		self.initial_values[0]['path_thumbnail_source'] = path
 
@@ -288,8 +284,6 @@ class Details(QtGui.QWidget):
 		elif self.page_type=='Asset':
 			1
 		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
-		self.gui.f_path_thumbnail.setText('')
-		self.gui.f_path_thumbnail_source.setText('')
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
 
