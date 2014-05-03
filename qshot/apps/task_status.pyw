@@ -18,7 +18,7 @@ import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 
-from qshot.edl.timecode import time_pretty
+from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow

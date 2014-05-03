@@ -5,7 +5,7 @@
 ##SEQ = m.Sequence.find_one(m.Sequence.code=='q001.0', m.Sequence.project==PROJECT)
 ######m.Sequence.add_to_session(SEQ)
 ##
-##from qshot.edl import EDL as edl
+##from qshot.lib.edl import EDL as edl
 ##cuts = edl.EditList(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\projects\hakke\hakke.edl")
 ##
 ##i = 1
@@ -32,7 +32,7 @@
 import qshot.sql.model as m
 SHOTS = m.Shot.find(m.Shot.projectname=='hakkebakke_pilot')
 SHOTS = dict((s.code, s) for s in SHOTS)
-from qshot.edl import EDL as edl
+from qshot.lib.edl import EDL as edl
 cuts = edl.EditList(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\projects\hakke\hakke.edl")
 
 i = 1

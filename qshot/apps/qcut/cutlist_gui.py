@@ -724,20 +724,20 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 
 	def setWindowTitle(self, rows, filePath=''):
-		where = Path(__file__.lower()).replace('\\', '/').splitstr('/qscripts/')[1].splitstr('_')[1]
-
+		#where = Path(__file__.lower()).replace('\\', '/').splitstr('/qscripts/')[1].splitstr('_')[1]
+		#where = ''
 		filePath = Path(filePath)
 		date = filePath.exists() and filePath.created().format('%A %b %d, %Y - %H:%M') or ''
 
 		Path.created
 		self.window.setWindowTitle(
-			'%(name)s: %(file)s (%(rows)s shots) - %(date)s - qCut %(version)s, %(where)s' \
+			'%(name)s: %(file)s (%(rows)s shots) - %(date)s - qCut %(version)s' \
 			% {'name': 'qCut',
 			   'file':filePath.name,
 			   'rows': rows,
 			   'date': date,
 			   'version': _init.__version__,
-			   'where': where
+			   #'where': where
 			   })
 
 	def showCutsAsText(self):

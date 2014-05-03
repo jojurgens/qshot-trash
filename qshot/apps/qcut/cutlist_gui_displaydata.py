@@ -5,7 +5,7 @@ from treeview._import_modules import _QBrush, _QColor
 
 here = os.path.dirname(os.path.dirname(__file__))
 sys.path.append(here)
-from qshot.edl.timecode import f2t
+from qshot.lib.edl.timecode import f2t
 del(sys.path[-1], here)
 
 

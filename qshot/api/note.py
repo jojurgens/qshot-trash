@@ -99,7 +99,7 @@ def create(
 				raise ValueError('Unable to resolve linked entity')
 
 	if not any([ticket, assets, shots, tasks]):
-		CONFIG.IS_DEV:
+		if CONFIG.IS_DEV:
 			raise ValueError(u'Note must be linked to an entity')
 		else:
 			print ValueError(u'Note must be linked to an entity')
