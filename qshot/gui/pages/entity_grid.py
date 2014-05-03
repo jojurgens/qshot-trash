@@ -193,23 +193,31 @@ class Grid(object):
 			if CONFIG.debug['print_query_timing']:
 				print ('-'*80) + '# 8788','\n'
 
-
-		elif self.page_type in ('Sequence','Asset'):
-			entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
-			self._on_data_loaded(entity_list2,
-			                     emit_selection_changed=emit_selection_changed)
-
-		elif self.page_type == 'Task':
-			tm = time.time()
-			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
-			tm, xx = self._print_timing	('Grid.load: fetched %i tasks' % len(entity_list2), tm)
-			self._on_data_loaded(entity_list2,
-			                     emit_selection_changed=emit_selection_changed)
-			self._print_timing	('Grid.load: loaded %i tasks' % len(entity_list2), tm)
 		else:
-			entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
+			tm = time.time()
+			if self.page_type == 'Sequence':
+				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul', 'knutsen',
+					                    'kutoppen', 'pelle2', 'pelle2_animatic1', 'slipphaminn'):
+					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
+					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
+				else:
+					entity_list2 = self.GET_FUCKSHIT(filters)
+
+			elif self.page_type == 'Asset':
+				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
+
+			else:
+				entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
+
+			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
+			                            % (len(entity_list2), self.page_type.lower()), tm)
+
+			# Load search results in grid
 			self._on_data_loaded(entity_list2,
-			                     emit_selection_changed=emit_selection_changed)
+		                         emit_selection_changed=emit_selection_changed)
+			self._print_timing	('Grid.load: loaded %i %ss'
+			                            % (len(entity_list2), self.page_type.lower()), tm)
+
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
 		if bugfix:
@@ -286,8 +294,9 @@ class Grid(object):
 				                                   project = self.projectname,
 				                                   joinedload = joinedload,
 				                                   **filters)
+				tm = time.time()
 				db_entities = queryset.query.all()
-
+				print 'DO OLD QUERY', round(time.time()-tm, 3)
 ##				try:
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
@@ -297,7 +306,7 @@ class Grid(object):
 ##					pass
 ##
 ##				tm = time.time()
-				db_entities = queryset.query.all()
+				#db_entities = queryset.query.all()
 ##				print 'SQA QUERY  ', round(time.time()-tm, 3)
 ##				tm = time.time()
 				result = [e.extract() for e in db_entities]

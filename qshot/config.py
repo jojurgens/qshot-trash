@@ -41,38 +41,20 @@ SPLIT_TAB_WIDGET = False
 
 SCHEME = 'dark'
 
-#SIDEBAR_DARK = False
 SHOT_TOOLBAR_SEQCOMBO = False
 
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
-#RUN_QUBE_THREAD = False
-
-#IMSEQ_BETA = False
-#_SKIP_THUMBNAILS = False
-#_SKIP_IMSEQS = False
 
 VIEW_GROUPING = True
-#QUBE_GROUPSHIT = False
-#UPDATEVIEW_MODEL_SORT__probably_decrepated = False
-#PERSIST_MODEL = False
-#SHOTGUN_GROUPSHIT = True
-#DEEPCOPY_DATA = False
-#IMSEQ_THREAD = True
-#THUMBNAIL_THREAD = True
-#FETCH_SHOT_TAKES = True
-
-#INCREMENTAL_SHOTGUN_LOAD = False
-#DOUBLE_TOOLBAR = False
-#SQL3 = True#'jj' in __file__
 
 debug = {
     'load_asset_sidebar': True,
     'build_subtabs': True,
 
-    'print_query_timing':  False,
-    'print_build_timing':  False,
-    'print_load_time':     False,
+    'print_query_timing':  True,
+    'print_build_timing':  True,
+    'print_load_time':     True,
 
     'reload_details_scratch': False,
     'reload_notes':        False,

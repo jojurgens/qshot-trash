@@ -375,9 +375,14 @@ class ConfigMenu(QtGui.QMenu):
 				    'Restore Defaults',
 				    lambda x: self._emit_restore_defaults(),
 				    qicons.actions.undo_blue_16)
+
 		qth.makeAction(self,
 				    'Restart qShot',
 				    lambda *x: restart_command(self))
+
+		qth.makeAction(self, 'About QShot',
+	                lambda x: self.show_about_qshot.emit(),
+	                qicons.film.clapper_blue)
 		#qicons.actions.close_circle)
 
 
@@ -422,10 +427,6 @@ class ConfigMenu(QtGui.QMenu):
 	                lambda x: self.resize_window(1366,768))
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: self.resize_window(1680,1050))
-
-		qth.makeAction(submenu, 'About QShot',
-	                lambda x: self.show_about_qshot.emit(),
-	                qicons.film.clapper_blue)
 
 		if CONFIG.ENABLE_TICKETS:
 			qth.makeAction(self,
@@ -867,7 +868,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.rootdir_qshot_releases + '/doc/index.html'
+		url = qshot.parentdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 ##if __name__=='__main__':

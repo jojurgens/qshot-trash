@@ -19,14 +19,14 @@ __window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
-if 'c:' in __file__.lower():
-	__qscripts_version__ = 'local'
-elif 'jj' in __file__:
+if 'jj' in __file__:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in __file__:
 	__qscripts_version__ = 'beta'
-elif 'current' in __file__:
+elif 'current' in __file__ or 'qvisten_pipeline' in __file__:
 	__qscripts_version__ = 'release'
+elif 'c:' in __file__:
+	__qscripts_version__ = 'local'
 else:
 	try:
 		__qscripts_version__ = __file__.replace('\\','/').lower().split('/qscripts_')[1].split('/')[0]
