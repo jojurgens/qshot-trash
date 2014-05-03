@@ -168,6 +168,7 @@ class EntityPage(object):
 ##	             hide_details = False,
 ##	             hide_subtabs = False,
 	             widget_name = '',
+	             parentPage = None, # PARENT GRID HACK
 	             is_subtab = False,
 	             **swallow):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
@@ -203,6 +204,7 @@ class EntityPage(object):
 		self._beta = beta
 		self.note_widget = None
 		self._is_loading = False
+		self._parentPage = parentPage
 
 		self._app_id = app_id
 		self.project = project
@@ -614,8 +616,15 @@ class EntityPage(object):
 		if hasattr(toolbar, 'view_buttons'):
 			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
 			                                    blockSignals=True)
-		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.GRID.reload(_caller='button', busyCursor=False))
+
+		# PARENT GRID HACK
+		# if this has a parent grid, reroute requests for refresh to the parent
+		if self._parentPage:
+			toolbar.signal_reload_grid.connect(lambda: \
+			                    self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+		else:
+			toolbar.signal_reload_grid.connect(lambda: \
+				                self.GRID.reload(_caller='button', busyCursor=False))
 		toolbar.signal_open_dir.connect(self.cmd_open_dir)
 		toolbar.signal_create.connect(self.cmd_create)
 		return toolbar
@@ -649,6 +658,7 @@ class EntityPage(object):
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.CONTROLLER = self.GRID.CONTROLLER
+		self.CONTROLLER.signal_dataLoaded.connect(self._onDataLoaded)
 
 
 	def _after_build(self): # signal?
@@ -767,8 +777,14 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-		if _caller=='_on_sidebar_filters_changed' \
-		   and self.page_layout.main_area_tabs \
+##		if _caller=='_on_sidebar_filters_changed' \
+##		   and self.page_layout.main_area_tabs \
+##		   and self.page_layout.shitTab.currentIndex()==1:
+##			self.tab_details.set_entity(self.ENTITY_LIST2[0])
+##			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
+
+	def _onDataLoaded(self, sourceData):
+		if self.page_layout.main_area_tabs \
 		   and self.page_layout.shitTab.currentIndex()==1:
 			self.tab_details.set_entity(self.ENTITY_LIST2[0])
 			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
