@@ -162,9 +162,6 @@ class DragDropMixin(QtCore.QObject):
 		OR show ForbiddenCursor.'''
 		# This is pointless until we know for sure if file exists
 		import qshot.qgrid.view_drag_scratch as scratch
-##		if 'jj' in __file__:
-##			print "reload('scratch._startDragging')"
-##			reload(scratch)
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			scratch._startDragging(self, event)
 			self._drag['isDragging'] = True
@@ -1027,7 +1024,7 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				if 'jj' in __file__:
+				if QCONFIG.IS_DEV:
 					menu = first.columnConfig.cellContextMenu(self, position,
 					                        selected, columnConfig=first.columnConfig)
 				else:

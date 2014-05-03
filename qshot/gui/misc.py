@@ -428,11 +428,10 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: self.resize_window(1680,1050))
 
-		if CONFIG.ENABLE_TICKETS:
-			qth.makeAction(self,
-			               'Report Bug',
-			               self.report_bug,
-			               qicons.firebug.getQIcon())
+		qth.makeAction(self,
+	                   'Report Bug',
+	                   self.report_bug,
+	                   qicons.firebug.getQIcon())
 
 	def report_bug(self):
 		import qshot.apps.bug_report.bug_report as bug_report

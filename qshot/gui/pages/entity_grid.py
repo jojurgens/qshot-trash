@@ -49,7 +49,7 @@ class Grid(object):
 		self.__debug('')
 		columnconfig_module = qshot._get_page_module(self.page_type,
 				                                     self.projectname, 'columns')
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			columnconfig = columnconfig_module.ColumnConfig(
 			                                    projectname=self.projectname,
 			                                    gridConfig = self.gridConfig,
@@ -216,7 +216,8 @@ class Grid(object):
 			self._on_data_loaded(entity_list2,
 		                         emit_selection_changed=emit_selection_changed)
 			self._print_timing	('Grid.load: loaded %i %ss'
-			                            % (len(entity_list2), self.page_type.lower()), tm)
+			                       % (len(entity_list2), self.page_type.lower()), tm)
+			self
 
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
@@ -297,17 +298,11 @@ class Grid(object):
 				tm = time.time()
 				db_entities = queryset.query.all()
 				print 'DO OLD QUERY', round(time.time()-tm, 3)
-##				try:
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
 ##					raw = sqh.execute(sqh.format_query(queryset.query))
 ##					print 'RAW QUERY  ', round(time.time()-tm, 3)
-##				except:
-##					pass
-##
-##				tm = time.time()
-				#db_entities = queryset.query.all()
-##				print 'SQA QUERY  ', round(time.time()-tm, 3)
+
 ##				tm = time.time()
 				result = [e.extract() for e in db_entities]
 ##				print 'SQA EXTRACT', round(time.time()-tm, 3)
@@ -317,28 +312,6 @@ class Grid(object):
 					for k, v in e.items():
 						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 							e[k] = v.replace('\\','/')
-#limit returned result
-##				import qshot.sql.helpers as sqh
-##				sqh.print_query(queryset.query)
-##
-##				MAXIMUM = 500
-##
-##				count = queryset.query.count()
-##				if count > MAXIMUM:
-##					queryset.query = queryset.query.limit(MAXIMUM)
-##
-##				db_entities = queryset.query.all()
-##
-##				##		message = ('found %i entities in %s seconds' \
-##				##			       % (len(db_entities), round(time.time()-tm, 3)))
-##				##		__debug(message)
-##
-##				result = [e.extract() for e in db_entities]
-##
-##				if count > MAXIMUM:
-##					self.show_info_popup(
-##						['Found %i matching %ss. Showing first %i' \
-##						 % (count,self.page_type.lower(),MAXIMUM)])
 
 		return result
 

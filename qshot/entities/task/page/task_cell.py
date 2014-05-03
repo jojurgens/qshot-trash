@@ -9,6 +9,7 @@ import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
 import qshot.qgrid.columns
 #import qshot.qgrid.data
+import qshot.config as CONFIG
 import qshot.gui.datatypes.status
 import qshot.gui.datatypes.thumbnail
 import qshot.entities.qgrid
@@ -113,7 +114,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
 	        </table>
 	    '''
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			html = html.split('</table>')
 			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
 
@@ -171,7 +172,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def helpEvent(self, event):
 		event
-		
+
 
 
 

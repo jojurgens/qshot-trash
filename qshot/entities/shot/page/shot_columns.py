@@ -1,5 +1,5 @@
 import sys
-edit = True#'jj' in __file__
+EDIT = True
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config_tasks as config_tasks
@@ -55,15 +55,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
-			('description',    '',         'str',      edit   , {'hidden': not SOLAN, 'width':50, 'showTooltip': True}),
-			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2', 'private': projectname!='solan2_animatic2',
+			('description',    '',         'str',      EDIT   , {'hidden': not SOLAN, 'width':50, 'showTooltip': True}),
+			('priority',       '',         'int',      EDIT   , {'hidden': projectname!='solan2_animatic2', 'private': projectname!='solan2_animatic2',
 				                                                 'width':50, 'showTooltip': True,
 				                                                 'cellDelegateClass': PriorityColorDelegate}),
-			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
-			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
+			('cut_in',        'Cut In',    'int',      EDIT   , {'hidden': not _MAYA}),
+			('cut_out',       'Cut Out',   'int',      EDIT   , {'hidden': not _MAYA}),
 
-			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA}),
-			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
+			('edit_in',       'Edit In',   'int',      EDIT   , {'hidden': not _MAYA}),
+			('edit_out',      'Edit Out',  'int',      EDIT   , {'hidden': not _MAYA}),
 
 			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False,     'wordwrap': True}),
@@ -74,7 +74,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
-			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic' not in projectname,
+			('screenplay',      '',         'str',     EDIT,    {'hidden':  'solan2_animatic' not in projectname,
 		                                                         'private': 'solan2_animatic' not in projectname,
 		                                                         'width':250, 'showTooltip': True}),
 
@@ -173,7 +173,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.insert_task_columns(insert_after='scenename')
 		self.do_that_thing()
 
-		if SOLAN_PROJ:# and 'jj' in __file__:
+		if SOLAN_PROJ:
 			import qshot.gui.pages.details as det
 			contextmenus = {
 	            #'sm_puppet':       det.AssetContextMenu ,
@@ -268,7 +268,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if 'cut_in' in self.columns_by_name:
 			_tip = '''\
 The in/out point of the shot in the Maya timeline. These are usually
-different than the frame numbers in the final edit (Premiere/FinalCut)
+different than the frame numbers in the final EDIT (Premiere/FinalCut)
 and Maya's Camera Sequencer. They are usually the same as the frame
 numbers that are used when rendering.'''
 			self.columns_by_name['cut_in']['tooltip'] = _tip

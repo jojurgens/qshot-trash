@@ -6,7 +6,6 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
-IS_DEV = 'jj' in __file__
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug

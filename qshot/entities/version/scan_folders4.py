@@ -27,7 +27,7 @@ import database_config as qsconfig
 import qshot.entities.version.version as qversion
 import qshot.sql.model as m
 
-TEST_ON_LOCAL_DIRS = False#'jj' in __file__
+TEST_ON_LOCAL_DIRS = False
 
 import qshot.sql.model as m
 from qshot.sql.model import Version
@@ -567,7 +567,6 @@ def scan_shot(project,
 	if create_thumbnails or refresh_thumbnail:
 		# todo: this needs some cleanimg. Only refresh if outdated
 		import qshot.gui.thumbnail.filmstrip as filmstrip
-		if 'jj' in __file__: reload(filmstrip)
 		filmstrip.do_filmstrip_lalala(project,
 		                              refresh=refresh_thumbnail,
 		                              versions=db_versions,

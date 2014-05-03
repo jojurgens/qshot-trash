@@ -24,7 +24,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_details': False,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
-	        #'main_area_tabs': False,#'jj' in __file__,
+	        #'main_area_tabs': False,
 	        'fiksbolle': 30903903993,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
@@ -44,18 +44,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		     maintain_selection=True, _caller='MyTasks-page'):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		filters = filters or self.get_filters()
-##		if 'jj' in __file__:
-##			# debug breakpointarooni
-##			ffilters = filters or self.get_filters()
-##		filters = filters or self.get_filters()
-##		filters = {
-##		    'conditions': {
-##		        'operator': 'and',
-##		        'conditions': [
-##		            ['usernames', 'is',USERNAME],
-##		            ['status', 'is',['apr','cmpt','hld','ip','rdy','rej','rev']]
-##		        ]}
-##		    }
+
 		self.GRID.load(filters,
 		               clear=clear,
 		               force=force,

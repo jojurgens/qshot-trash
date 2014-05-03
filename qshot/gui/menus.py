@@ -232,15 +232,10 @@ class ViewContextMenu(QtGui.QMenu):
 		                qicons2.actions.kill,
 		                enabled=True)
 
-		"""self.makeAction('Remove Thumbnail',
-		                lambda x: self.signal_remove_thumbnails.emit(None),
-				        qicons.gui.thumbnail_refresh,
-		                enabled=True)"""
-		if 'jj' in __file__:
-			self.makeAction('Open Thumbnail Folder',
-				            open_thumbnail_parent,
-				            qicons.folder_open,
-				            enabled=True)
+		self.makeAction('Open Thumbnail Folder',
+	                    open_thumbnail_parent,
+	                    qicons.folder_open,
+	                    enabled=True)
 
 
 		self.addSeparator()

@@ -262,7 +262,7 @@ def format_query(statement, bind=None):
 		compiler = LiteralCompiler(dialect, statement)
 		text = compiler.process(statement)
 
-##	if 'jj' in __file__:
+##	if 'jxj' in __file__:
 ##		rootLogger.setLevel(logging.DEBUG)
 ##		socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 ##		rootLogger.addHandler(socketHandler)

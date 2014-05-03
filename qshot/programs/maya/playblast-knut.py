@@ -473,7 +473,7 @@ class PlayBlast(object):
 		if self.config['updateQshot']:
 			import qshot.entities.version.scan_folders3 as scan_folders3
 			import qshot.lib.error_handling as error_handling
-			if 'jj' in __file__:
+			if CO:
 				reload(scan_folders3)
 				scan_folders3.scan_shot('knutsen', self.step, shotName,
 					                    refresh_thumbnail=self.config['updateThumbnails'])

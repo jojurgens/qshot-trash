@@ -37,7 +37,7 @@ import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
-RELOAD = True#'jj' in __file__
+RELOAD = False
 
 from qshot import loggers
 LOG_ALL = True
@@ -907,7 +907,7 @@ class ExportMovieWindow(MainWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG._is_dev:
+		if CONFIG.IS_DEV:
 			print 'settings_save:'
 			pprint.pprint(settings)
 

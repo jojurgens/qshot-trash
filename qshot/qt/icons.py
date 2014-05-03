@@ -221,14 +221,15 @@ def icon(pth):
 
 
 def get_qvisten_icon():
-	if 'c:' in __file__.lower():
+	pth = __file__.lower()
+	if 'c:' in pth and 'qvisten_pipeline' not in pth:
 		systray_icon = qvistenIcons.qvistenBlue
-	elif 'beta' in __file__:
+	elif 'beta' in pth:
 		systray_icon = qvistenIcons.qvistenYellow
-	elif 'jj' in __file__:
-		systray_icon = qvistenIcons.qvistenRed
 	else:
 		systray_icon = qvistenIcons.qvistenGreen
+	if 'jj' in pth or '_dev' in pth:
+		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
 
 

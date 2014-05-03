@@ -13,12 +13,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 SHOW_EXTRA_SHIT = True
 
 def file_operations_menu(self, parent_menu=None, task_specific=True):
-
 	import qshot.programs.maya.maya_overrides as maya_overrides
-	if 'jj' in __file__:
-		print 'reload(maya_overrides)'
-		reload(maya_overrides)
-
 	maya_overrides.file_operations_menu(self, parent_menu)
 
 

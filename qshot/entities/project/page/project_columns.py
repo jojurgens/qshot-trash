@@ -7,7 +7,6 @@ from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColum
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
-IS_DEV = 'jj' in __file__
 IS_DEV = False
 EDIT = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate

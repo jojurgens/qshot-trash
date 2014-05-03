@@ -1,5 +1,6 @@
 from qshot.api._base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
+import qshot.config as CONFIG
 
 @_auto_session
 def create(code='', name='', commit=True, **kwargs):
@@ -25,7 +26,7 @@ class ProjectCache(object):
 	def get_active_projects(self, refresh=False):
 		assert refresh in (True,False,None)
 		if not self._active_projects or refresh:
-			_INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunnyXXXXX')['jj' in __file__]
+			_INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunnyXXXXX')[CONFIG.IS_DEV]
 			self._active_projects = sqh.execute(
 			    """SELECT %s
 			    FROM project

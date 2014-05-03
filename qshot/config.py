@@ -1,5 +1,9 @@
 import time, os
 
+import socket as _socket
+HOSTNAME = _socket.gethostname()
+IS_DEV = HOSTNAME in ('knut', 'stasjon70')
+
 class ArgumentError(Exception):
 	pass
 
@@ -34,8 +38,6 @@ DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False
 LAZY_DATA_INIT     = False
-IS_DEV = 'jj' in __file__
-ENABLE_TICKETS = 1
 INJECT = True
 SPLIT_TAB_WIDGET = False
 
@@ -51,6 +53,7 @@ VIEW_GROUPING = True
 debug = {
     'load_asset_sidebar': True,
     'build_subtabs': True,
+    'hello': 39239309,
 
     'print_query_timing':  True,
     'print_build_timing':  True,
@@ -109,7 +112,6 @@ fps = 24
 thumbnail_sizes = (64, 128, 240, 320, 512, 720)
 
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
-_is_dev = _username in ('jo','jo') and 'jj' in __file__
 cachedir = 'S:/pipeline/qscripts/db'
 
 default_project =  {'type': 'Project',
@@ -120,7 +122,7 @@ default_project =  {'type': 'Project',
                     'id': 408}
 
 def _set_tooltip(widget, text):
-	if GUI_TIPS and text and 'jj' in __file__:
+	if GUI_TIPS and text and IS_DEV:
 		widget.setToolTip(text)
 		widget.setStatusTip(text)
 

@@ -12,7 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
@@ -89,7 +89,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		self.pathWidget2 = pathWidget2.PathWidget(groupBox,
 		                                          fileMode='ExistingFile')
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			self.pathWidget2.setText(TESTFILE)
 
 		#self.entity_type = QtGui.QComboBox()

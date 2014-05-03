@@ -249,7 +249,7 @@ class PlaybackMixin(object):
 ##
 ##		#kwargs.update(self.config_global['playback'])
 ##
-##		if 'jj' in __file__:
+##		if 'jjx' in __file__:
 ##			playing = self.FAEN.play(shots, **kwargs)
 ##		else:
 ##			try:
@@ -480,7 +480,7 @@ class SeqShotPage_Base(EntityPage):
 ####
 ####		#kwargs.update(self.config_global['playback'])
 ####
-####		if 'jj' in __file__:
+####		if 'jjx' in __file__:
 ####			playing = self.FAEN.play(shots, **kwargs)
 ####		else:
 ####			try:

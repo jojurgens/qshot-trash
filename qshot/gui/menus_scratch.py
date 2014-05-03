@@ -59,8 +59,6 @@ def setup_menu(self):
 				self.addSeparator()
 			else:
 				if name == 'Anim': # seq based
-					#if 'jj' in __file__:
-					#	name = '%s (%s)' % (name, path)
 					do_doggy2(self, name, path, enabled=seqname not in (None, ''))
 				else:
 					#name = '%s (%s)' % (name, path)

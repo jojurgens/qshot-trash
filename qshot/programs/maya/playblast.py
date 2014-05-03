@@ -19,6 +19,7 @@ else:
 from qshot.lib.qpath import Path
 
 import qshot
+import qshot.config as CONFIG
 import apps.maya.scene.sceneState as sceneState
 import apps.maya.scene.reference as reference
 import qshot.programs.maya.hud as qhud
@@ -381,7 +382,7 @@ class PlayBlast(object):
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			reload(scan_folders3)
 			scan_folders3.scan_shot('knutsen', self.step, shotName,
 		                            refresh_thumbnail=self.config['updateThumbnails'])

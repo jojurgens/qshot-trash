@@ -1,11 +1,12 @@
 import sys
-edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+
 IS_DEV = False
+edit = True
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 

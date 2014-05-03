@@ -946,7 +946,7 @@ class NoteCountThread(QtCore.QThread):
 ##			print "Stayin' alive", self.count
 ##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
 ##			self.count += 1
-##			if 'jj' in __file__:
+##			if 'jxj' in __file__:
 ##				time.sleep(10)
 ##			else:
 ##				time.sleep(60)
@@ -984,10 +984,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
-##		qth.makeAction(MENU, 'Qvisten Assets',
-##		               lambda: self._parent.set_page('All', 'Asset'))
-##		qth.makeAction(MENU, 'Blender Assets',
-##		               lambda: self._parent.set_page('assetlib_demo', 'Asset'))
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
@@ -996,10 +992,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
 		                                              'name':'Blender Assets'}, 'Asset'))
 
-
-		if CONFIG.ENABLE_TICKETS:
-			qth.makeAction(MENU, 'Bug Reports',
-				           lambda: self._parent.set_page(None, 'Ticket'))
+		qth.makeAction(MENU, 'Bug Reports',
+	                   lambda: self._parent.set_page(None, 'Ticket'))
 
 		qth.makeAction(MENU, 'Help',
 		               lambda: self._parent.set_page(None, 'Help'))
@@ -1081,8 +1075,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.login_button.setMenu(self.loginMenu)
 		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
-		#if 'jj' not in __file__:
-		#self.login_button.hide()
 		self._on_user_selected(self.loginMenu.user, True)
 
 
@@ -1121,7 +1113,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		if self.no_chrome:
 			#self._parent.setFrameless()
 			restartButtn = misc.setup_restart_button(__file__)
-			if 'jj' not in __file__ and 'beta' not in __file__:
+			if not CONFIG.IS_DEV and 'beta' not in __file__:
 				restartButtn.hide()
 			self.horizontalLayout_3.insertWidget(1, restartButtn)
 
@@ -1381,36 +1373,43 @@ class StatusBarContents(object):
 		    "QStatusBar::item { border: 0px solid black; }");
 
 		self.info_thingy = QtGui.QLabel('')
-		self.info_thingy.setMinimumWidth(180)
+		self.info_thingy.setMinimumWidth(44)
 		#self.info_thingy.setMaximumWidth(180)
 		self.info_thingy.setStyleSheet('border: 0px solid black')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('')
-		self.memory_thingy.setStyleSheet('border: 0px solid black')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		self.memory_thingy.setMinimumWidth(130)
-		self.memory_thingy.setMaximumWidth(130)
+##		self.memory_thingy = QtGui.QLabel('')
+##		self.memory_thingy.setStyleSheet('border: 0px solid black')
+##		self.memory_thingy.setAlignment(Qt.AlignRight)
+##		self.memory_thingy.setMinimumWidth(130)
+##		self.memory_thingy.setMaximumWidth(130)
 
-		versionstr = 'qshot %s (%s) - X %s/%s' \
-		    % (qshot.__version_string__, qshot.__qscripts_version__,
-		       qshot.qt.__version__[0], qshot.qt.__version__[1])
+		self.qt_version = QtGui.QLabel('')
+		self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
 
-		if QtCore.PYSIDE:
-			versionstr = versionstr.replace('X', 'PySide')
-		else:
-			versionstr = versionstr.replace('X', 'PyQt')
+		qtqtqt = False
+		if qtqtqt :
+			versionstr = 'qshot %s (%s) - X %s/%s' \
+				% (qshot.__version_string__, qshot.__qscripts_version__,
+				   qshot.qt.__version__[0], qshot.qt.__version__[1])
+			if QtCore.PYSIDE:
+				versionstr = versionstr.replace('X', 'PySide')
+			else:
+				versionstr = versionstr.replace('X', 'PyQt')
 
-		if 'jj' in __file__:
-			self.qt_version = QtGui.QLabel(versionstr)
-			self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
 			self.qt_version.setMinimumWidth(240)
 			self.qt_version.setMaximumWidth(240)
+		else:
+			versionstr = 'qshot %s (%s)' % (qshot.__version_string__, qshot.__qscripts_version__)
+			self.qt_version.setMinimumWidth(100)
+			self.qt_version.setMaximumWidth(100)
 
-			self.statusbar.addPermanentWidget(self.qt_version)
-			self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
+		self.qt_version.setText(versionstr)
 
-		self.statusbar.addPermanentWidget(self.memory_thingy)
+		self.statusbar.addPermanentWidget(self.qt_version)
+		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
+
+##		self.statusbar.addPermanentWidget(self.memory_thingy)
 		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 		self.statusbar.addPermanentWidget(self.info_thingy)
 		self.statusbar.setSizeGripEnabled(False)
@@ -1434,7 +1433,7 @@ class StatusBarContents(object):
 ##			result = str(round(result, 2))
 ##			self.memory_thingy.setText(
 ##				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			if not 'jj' in __file__:
+##			if not 'jxj' in __file__:
 ##				self.memory_thingy.hide()
 ##			#prinxt 'wmi:', round(time.time()-tm, 4)
 ##		except:

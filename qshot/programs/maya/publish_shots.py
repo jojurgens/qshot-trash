@@ -15,7 +15,7 @@ if 'maya' not in sys.executable.lower():
 	startup.startup()
 	del(startup)
 # ------------------------------------------------------------------------------
-
+import qshot.config as CONFIG
 import qshot.loggers
 reload(qshot.loggers)
 from qshot.loggers import get_logname, register_logger
@@ -782,7 +782,7 @@ def mayaPublish():
 		cachefile = publish.cachefile
 		project = 'knutsen'
 		seqName = publish.seqName
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			cutlist = maya_cache_to_cutlist(cachefile)
 			Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 		else:

@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.api._base as base
 Note = m.Note
@@ -99,7 +99,7 @@ def create(
 				raise ValueError('Unable to resolve linked entity')
 
 	if not any([ticket, assets, shots, tasks]):
-		if 'jj' in __file__:
+		CONFIG.IS_DEV:
 			raise ValueError(u'Note must be linked to an entity')
 		else:
 			print ValueError(u'Note must be linked to an entity')

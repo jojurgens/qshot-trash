@@ -36,11 +36,6 @@ pages = {
     'has_details_tabXXX': ['Shot'],
     'main_area_tabs': ['Shot']
 }
-##if 'jj' in __file__:
-##	pages['has_details_tabXXX'].append('Asset')
-##	pages['has_details_tabXXX'].append('Task')
-##	pages['has_add_entity'].append('Shot')
-##	pages['has_open_dir'].append('Shot')
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version'],
@@ -55,7 +50,7 @@ grids = {
 _USR = os.getenv('USER', os.getenv('USERNAME'))
 permissions = sdict(
     edit = sdict(**{
-        'Task.code': _USR in ('jo','georg','hege')
+        'Task.code': _USR in ('jo','joju','sylvia','georg','hege')
     }))
 
 # http://web.njit.edu/~kevin/rgb.txt.html

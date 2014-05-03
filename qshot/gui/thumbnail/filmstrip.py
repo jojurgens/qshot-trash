@@ -1,5 +1,6 @@
 import os, subprocess, time, datetime
 from qshot import Path
+import qshot.config as CONFIG
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
@@ -153,7 +154,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[0])
 				else:
 					source = Path(frames[int(len(frames)/2)])
-				if 'jj' in __file__:
+				if CONFIG.IS_DEV:
 					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
 					                                source_width=1280, source_height=720,
 					                                target_width=w, target_height=h)
@@ -215,7 +216,7 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False)
 		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
 		if ' ' in v.path_base:
 			continue
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
 		else:
 			try:

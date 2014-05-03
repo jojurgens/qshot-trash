@@ -27,6 +27,7 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.qt.icons as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot import odict
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -40,7 +41,7 @@ import os
 MYTASKS_ONLY = True
 kPROJECTS = 'project'
 kUSERS = 'users'
-INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunny')['jj' in __file__]
+INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunny')[CONFIG.IS_DEV]
 ROW_HEIGHT = 17
 
 PEKKA = False
@@ -163,12 +164,7 @@ class SideBar(sidebar.SideBar):
 		from qshot.qt.widgets.separator import Separator
 		layout = QtGui.QVBoxLayout(self)
 		self.mainLayout.insertLayout(0, layout)
-		#layout1 = QtGui.QHBoxLayout()
-		#layout1.setMargin(5)
-		#self.f_show_all   = QtGui.QRadioButton('Show All ')
-		#self.f_filter     = QtGui.QRadioButton('Restrict to notes:')
 
-		#if 'jj' in __file__:
 		Form = QtGui.QWidget()
 		import qshot.ui.notes_sidebar_ui as ui
 		self.gui = ui.Ui_Form()
@@ -177,12 +173,6 @@ class SideBar(sidebar.SideBar):
 		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
 		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
 		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
-
-##		else:
-##			Form = QtGui.QWidget()
-##			self.gui = Ui_Form()
-##			self.gui.setupUi(Form)
-##			layout.addWidget(Form)
 
 		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
 		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,

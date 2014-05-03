@@ -1,6 +1,26 @@
 import os as _os
 import sys as _sys
-from qshot.api import *
+import socket as _socket
+HOSTNAME = _socket.gethostname()
+
+"""
+MOVE ACROSS to 2.2.1
+
+
+def get_qvisten_icon():
+	pth = __file__.lower()
+	if 'c:' in pth and 'qvisten_pipeline' not in pth:
+		systray_icon = qvistenIcons.qvistenBlue
+	elif 'beta' in pth:
+		systray_icon = qvistenIcons.qvistenYellow
+	else:
+		systray_icon = qvistenIcons.qvistenGreen
+	if 'jj' in pth or '_dev' in pth:
+		systray_icon = qvistenIcons.qvistenRed
+	return systray_icon
+"""	
+
+from qshot.api import * # decrepate
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.2'
@@ -19,19 +39,15 @@ __window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
-if 'jj' in __file__:
+
+__qscripts_version__ = 'release'
+_pth = __file__.lower()
+if 'jj' in __file__ \
+   or ('c:' in _pth and 'qvisten_pipeline' not in _pth)\
+   or 'qshot_dev' in _pth:
 	__qscripts_version__ = 'alpha'
-elif 'beta' in __file__:
+elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'
-elif 'current' in __file__ or 'qvisten_pipeline' in __file__:
-	__qscripts_version__ = 'release'
-elif 'c:' in __file__:
-	__qscripts_version__ = 'local'
-else:
-	try:
-		__qscripts_version__ = __file__.replace('\\','/').lower().split('/qscripts_')[1].split('/')[0]
-	except:
-		__qscripts_version__ = '' # buggy inside Maya?
 
 opd = _os.path.dirname
 rootdir = opd(__file__).replace('\\','/')

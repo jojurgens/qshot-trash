@@ -71,11 +71,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('path_base',      '',            'str',     False,    {'wordwrap': True, 'hidden': False}),
 		    #('updated_at',     'Database Updated','str',     False,    {}),
 		]
-		if 'jj' in __file__:
-			_columns_config.insert(12, VersionErrorsColumn('errors',
-			                                               'Render Errors',
-			                                               {'hidden': True},
-			                                               gridConfig=gridConfig))
+##		if 'jj' in __file__:
+##			_columns_config.insert(12, VersionErrorsColumn('errors',
+##			                                               'Render Errors',
+##			                                               {'hidden': True},
+##			                                               gridConfig=gridConfig))
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,

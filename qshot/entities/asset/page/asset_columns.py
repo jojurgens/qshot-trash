@@ -1,5 +1,4 @@
 import sys
-edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
@@ -10,7 +9,8 @@ import qshot.api.asset as api_asset
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
-IS_DEV = False#'jj' in __file__
+IS_DEV = False
+EDIT = True
 
 
 
@@ -93,7 +93,7 @@ class ColumnConfig(object):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': not IS_DEV}),
-			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
+			('projectname',   'Project',   'str',      EDIT , {'wordwrap': True, 'hidden': projectname != 'All'}),
 
 			('code',          'Name',      'str',      True  , {'wordwrap': 1}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
@@ -134,10 +134,10 @@ class ColumnConfig(object):
 		        'hidden': True
 		    }),
 
-##			('tag_str',       'Tags',        'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('sequences',     '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##		    ('scenes',        '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('shots',         '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('tag_str',       'Tags',        'str',        EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True, 'html':True,
 		                                                           'cellClass': PathCell}),

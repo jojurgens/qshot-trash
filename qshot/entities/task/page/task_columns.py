@@ -1,6 +1,5 @@
 import sys
-edit = True#'jj' in __file__
-_MAYA = False#'maya' in sys.executable
+edit = True
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.qgrid

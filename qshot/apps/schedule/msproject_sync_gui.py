@@ -20,7 +20,7 @@ from qshot.qgrid.controller import Controller
 from qshot.gui.history import TaskHistory
 import qshot.apps.schedule.msproject_sync as msproject_sync
 
-#TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jj' in __file__]
+#TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
 class ChangeList(QtGui.QMainWindow):
 	def __init__(self, parent=None, standalone=True, lazy=False):
