@@ -4,6 +4,7 @@ import pprint
 #from qshot.gui.pages.page_mixins import *
 from qshot.qt import QtCore
 import qshot
+import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.page_mixins
 import qshot.entities.shot.page.shot_menu as shot_menu
@@ -99,11 +100,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		page_settings = self.config_global.pages['Shot']
 		page_settings = page_settings.get(self.projectname)
+		#
+
 		if page_settings:
-			step = page_settings['step']
+			if self.projectname=='solan2' and page_settings['step']=='anim':
+				self.set_step('animatic2')
+			else:
+				self.set_step(page_settings['step'])
 		else:
-			step = 'anim'
-		self.set_step(step)
+			steps = config_tasks.get_steps3('Shot', self.projectname, playable=True)
+			if steps:
+				self.set_step(steps[0])
+
 
 # DECREPATED
 ##		# set the sequence if it has been stored in settings for current project.
