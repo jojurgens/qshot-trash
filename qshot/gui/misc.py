@@ -91,6 +91,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 		for p in projects1:
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
+			                 'solan2_animatic3',
 			                 'solan2'):
 				main_projects.append(p)
 			else:

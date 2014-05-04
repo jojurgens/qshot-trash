@@ -186,10 +186,12 @@ def setAspectRatio(value=1.777777777):  # setAspectRatio()
 
 
 def setImagePlaneCache():
-	'''Set the length of the frameCache for each imagePlane to the length of the corresponding shot.'''
+	'''Set the length of the frameCache for each imagePlane to the length of the
+	corresponding shot.'''
+	import qshot.programs.maya.commands as qcmd
 	yeah = []
 	for s in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
+		imPlane = qcmd.getClip(s)
 		shotLength = s.endFrame.get() - s.startFrame.get() + 1
 		yeah.append('setAttr "%s" %s;' % (imPlane, shotLength))
 		imPlane.frameCache.set(shotLength)
@@ -198,9 +200,10 @@ def setImagePlaneCache():
 
 def clearImagePlaneCache():
 	'''Set the length of the frameCache for each imagePlane to 0.'''
+	import qshot.programs.maya.commands as qcmd
 	yeah = []
 	for s in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
+		imPlane = qcmd.getClip(s)
 		imPlane.frameCache.set(0)
 		yeah.append('setAttr "%s" %s;' % (imPlane, 0))
 	print '\n'.join(yeah)
@@ -209,12 +212,11 @@ def clearImagePlaneCache():
 def setClipTransparency(value=None): # setClipTransparency()
 	'''Sets transparency to some value (default: 0.999). This stops Maya from
 	setting the active panel to isolateSelect when using the SequenceManager.'''
+	import qshot.programs.maya.commands as qcmd
 	value = value or p.optionVar.get('qPlayer_clipTransparency')
 	for s  in p.sequenceManager(listShots=1):
-		imPlane = getClip(s)
+		imPlane = qcmd.getClip(s)
 		imPlane.alphaGain.set(value)
-
-
 
 
 def hasAttr(node, attr):

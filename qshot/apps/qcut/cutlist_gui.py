@@ -45,11 +45,10 @@ class ProjectShit(object):
 
 	def getSequences(self, projectname):
 		self.sequences = []
-		#CONFIG.xml_dir = ('n:/%s/edit/xml' % projectname)
-		CONFIG.xml_dir = Path(CONFIG.xml_dir % projectname)
-		if not Path(CONFIG.xml_dir).exists():
+		xml_dir = Path(CONFIG.xml_dir % projectname)
+		if not xml_dir.exists():
 			return self.sequences
-		for xml in Path(CONFIG.xml_dir).files('*.xml'):
+		for xml in xml_dir.files('*.xml'):
 			self.sequences.append(str(xml.stem))
 		self.sequences.insert(0, '')
 		return self.sequences
@@ -74,6 +73,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 	def _get_class(self, name):
 		if name=='CutList':
+			print 'DECREPATED - _get_class()'
 			return cutlist.CutList
 		if name=='DisplayData':
 			return displaydata.DisplayData
@@ -110,13 +110,11 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 			# second run
 			overrides = self.CUTLIST.get_overrides()
 
-		# get the CutList class. Default is cutlist.CutList, but that may be overridden
-		CLASS = self._get_class('CutList')
 		empty = False
 		if not xmlFile:
 			empty = True
-		return CLASS(xmlFile, maya=maya, overrides=overrides,
-				     projectname=self.projectname, empty=empty, **options)
+		return cutlist.CutList(xmlFile, maya=maya, overrides=overrides,
+		                       projectname=self.projectname, empty=empty, **options)
 
 
 	def _getData_(self, data=None):
@@ -173,7 +171,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 		err = None
 		#result = func(*args, **kwargs)
 
-		if os.environ['USERNAME'] in ('jo', 'jo'):
+		if os.environ['USERNAME'] in ('jo', 'joju'):
 			# Unless this is a dev computer, try/except whole thing,  to ensure
 			# window is reenabled when done, even if theres an error.
 			result = func(*args, **kwargs)
@@ -799,7 +797,7 @@ class RvBox(object):
 		time.sleep(1)
 
 
-def main(projectname='knutsen', demo=0, fps=25, **kwargs):
+def main(projectname='knutsen', demo=0, fps=24, **kwargs):
 	CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 

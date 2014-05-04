@@ -100,6 +100,8 @@ class CutList(object):
 		# because ..orig stufff is tupid, do that  better
 		if not self.is_empty(): # TEMP HACK
 			self.apply_overrides()#offset_global_apply, offset_global_value)
+			if maya:
+				self.apply_final_maya_cleanup_2014()
 
 	def _get_class(self, name):
 		if name=='Importer':
@@ -118,13 +120,20 @@ class CutList(object):
 			self.set_startframe_local()#**self.args)
 			self.rename_shots() # hmmm
 
-
 		# if solan and blah blah blah
 		# auto override banana galore
 		self.set_image_sequence('imseq', args['imageplanes_create'],
 		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
 
 		self.overrides = self.get_overrides()
+
+	def apply_final_maya_cleanup_2014(self):
+		import qshot.apps.qcut.wip as wip
+		wip.fixCameras()
+		wip.lockShit()
+		wip.setCameraSettings()
+		seqname = self.seqname or self[0]['name'].split('_')[0]
+		wip.saveScene(self.projectname, seqname)
 
 	def init_data(self, data_file, **kwargs):
 		tm = time.time()

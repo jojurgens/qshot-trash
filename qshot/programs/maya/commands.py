@@ -725,4 +725,4 @@ def setAspectRatio(value=1.777777777):  # setAspectRatio()
 	'''Sets the aspect ratio. 1.7777 is the correct setting for 16:9; 1.85 for
 	1:1.85 widescreen. Ask your mother about other aspect ratios.'''
 	import qshot.programs.maya.sequencer_setup as setup
-	setup.setClipTransparency(value)
+	setup.setAspectRatio(value)

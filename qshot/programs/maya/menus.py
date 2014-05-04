@@ -141,11 +141,11 @@ class qPlayerMenu(object): # junior = 1
 		p.setParent(self.menu, menu=True)
 		p.menuItem(d=1)
 
-		# ----------------------------------------------------------------------
-
-		item = p.menuItem(l = "Publish ShotList",
-			              ann = 'Save shotlist to text file. Used for Rv playback.',
-			              c = self.shotlist_publish)
+##		# ----------------------------------------------------------------------
+##
+##		item = p.menuItem(l = "Publish ShotList",
+##			              ann = 'Save shotlist to text file. Used for Rv playback.',
+##			              c = self.shotlist_publish)
 ##		item = p.menuItem(l = "Submit ShotList to Shotgun",
 ##			              ann = 'Save shotlist to Shotgun',
 ##			              c = self.shotlist_submit_shotgun)
@@ -153,9 +153,9 @@ class qPlayerMenu(object): # junior = 1
 
 		# ----------------------------------------------------------------------
 
-		item = p.menuItem(l = "Fix Pelle Audio Bug",
-		                  c = self.fixAudioBug,
-		                  ann = 'Try this if sound isn\'t playing')
+##		item = p.menuItem(l = "Fix Pelle Audio Bug",
+##		                  c = self.fixAudioBug,
+##		                  ann = 'Try this if sound isn\'t playing')
 
 		p.menuItem(d=1)
 		item = p.menuItem(l = "Reload qPlayer scripts",
