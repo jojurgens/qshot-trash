@@ -67,6 +67,7 @@ class JinPaths(object):
 		for k in self._template_default['paths'].keys():
 			if k not in self._template_default['paths']:
 				raise KeyError("'%s' missing from template definition" % k)
+
 	def get_headers(self, which=None):
 		text = []
 		tpl_vars = self._template['variables']

@@ -292,7 +292,8 @@ class ToolbarTop(object):
 		else:
 			#xml = 'n:/%s/edit/xml/%s.xml' % (self.projectname, self.sequences[x])
 			import cutlist_gui
-			xml = '%s/%s.xml' % (CONFIG.xml_dir, self.sequences[x])
+			xml_dir = CONFIG.xml_dir % self.projectname
+			xml = '%s/%s.xml' % (xml_dir, self.sequences[x])
 			self.main.loadXml(xml) # signal
 
 	def filterMenuButton(self, parent, toolBar):

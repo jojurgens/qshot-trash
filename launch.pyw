@@ -17,14 +17,19 @@ LOCATIONS = [
     'C:/XXXX   Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
     r'S:\pipeline\qscripts\qscripts_%s\qscripts\packages\qshot\qshot_2_2',
 ]
+BRANCH = 'current'
+if 'qscripts_beta' in __file__:
+	BRANCH = 'beta'
+if 'qscripts_jj2' in __file__:
+	BRANCH = 'jj2'
 
-def launch(branch='current'):
+def launch(branch=BRANCH):
 	locations = LOCATIONS[:]
 	for i, loc in enumerate(locations):
 		if '%s' in loc:
 			locations[i] = loc % branch
 
-	all_versions = map(get_version, LOCATIONS)
+	all_versions = map(get_version, locations)
 	all_versions = [v for v in all_versions if v]
 	all_versions = sorted(all_versions, key=lambda x: LooseVersion(x[0]))
 	versions_by_num = {}

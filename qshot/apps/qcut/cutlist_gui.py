@@ -45,11 +45,10 @@ class ProjectShit(object):
 
 	def getSequences(self, projectname):
 		self.sequences = []
-		#CONFIG.xml_dir = ('n:/%s/edit/xml' % projectname)
-		CONFIG.xml_dir = Path(CONFIG.xml_dir)
-		if not Path(CONFIG.xml_dir).exists():
+		xml_dir = Path(CONFIG.xml_dir % projectname)
+		if not xml_dir.exists():
 			return self.sequences
-		for xml in Path(CONFIG.xml_dir).files('*.xml'):
+		for xml in xml_dir.files('*.xml'):
 			self.sequences.append(str(xml.stem))
 		self.sequences.insert(0, '')
 		return self.sequences
@@ -74,6 +73,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 	def _get_class(self, name):
 		if name=='CutList':
+			print 'DECREPATED - _get_class()'
 			return cutlist.CutList
 		if name=='DisplayData':
 			return displaydata.DisplayData
@@ -110,17 +110,11 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 			# second run
 			overrides = self.CUTLIST.get_overrides()
 
-		# get the CutList class. Default is cutlist.CutList, but that may be overridden
-		CLASS = self._get_class('CutList')
-
-
-			#audioFile = None,
-		#instance CutList
 		empty = False
 		if not xmlFile:
 			empty = True
-		return CLASS(xmlFile, maya=maya, overrides=overrides,
-				     projectname=self.projectname, empty=empty, **options)
+		return cutlist.CutList(xmlFile, maya=maya, overrides=overrides,
+		                       projectname=self.projectname, empty=empty, **options)
 
 
 	def _getData_(self, data=None):
@@ -177,7 +171,7 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 		err = None
 		#result = func(*args, **kwargs)
 
-		if os.environ['USERNAME'] in ('jo', 'jo'):
+		if os.environ['USERNAME'] in ('jo', 'joju'):
 			# Unless this is a dev computer, try/except whole thing,  to ensure
 			# window is reenabled when done, even if theres an error.
 			result = func(*args, **kwargs)
@@ -281,10 +275,9 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 		shots = self.get_rv_shotdata(selectedOnly, audioOffset)
 
-		if self.projectname=='knutsen':
-			# TEMP HACK 2013
-			audio = r'N:\knutsen\editorial\sequences\SEQ\audio\SEQ_v001.wav'
-			audio = audio.replace('SEQ', seqname)
+		# TEMP HACK 2013
+		audio = r'N:\%s\editorial\sequences\SEQ\audio\SEQ_v001.wav' % self.projectname
+		audio = audio.replace('SEQ', seqname)
 
 		for s in shots:
 			s['audio'] = audio
@@ -553,8 +546,6 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		self.__makeAccordions()
 
 	def show(self, *x):
-
-
 		# oh but what the fuck
 		self.options__offset_global_value.setProperty("value", 1001)
 		self.options__offset_value.setProperty("value", 1001)
@@ -806,11 +797,11 @@ class RvBox(object):
 		time.sleep(1)
 
 
-def main(projectname='knutsen', demo=0, fps=25, **kwargs):
-	CutListGui.launch(projectname='knutsen', dark='maya' not in sys.executable)
+def main(projectname='knutsen', demo=0, fps=24, **kwargs):
+	CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 
 if __name__=='__main__':
 	from qshot.qt.launch import launch
-	launch(CutListGui, projectname='knutsen', dark=True)
+	launch(CutListGui, projectname='solan2', dark=True)
 

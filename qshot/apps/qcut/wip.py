@@ -1,3 +1,8 @@
+try:
+	import pymel.all as p
+except:
+	p = None
+
 def fuckYeah(shots): # q20 gap 50 WHATHE FUCK
 
 	gap_before = 0
@@ -35,3 +40,80 @@ def fuckYeah(shots): # q20 gap 50 WHATHE FUCK
 	#for s in shots:
 	#	print s['duration_summary']
 	return shots
+
+def fixCameras():
+	try:
+		camGroup = p.ls('_CAMERAS')
+		if camGroup:
+			camGroup = camGroup[0]
+		else:
+			camGroup = p.group(em=True, name='_CAMERAS')
+
+		for cam in p.ls(type='camera'):
+			cam = cam.getParent()
+			if str(cam) not in ('top','persp','front','side'):
+				cam.setParent(camGroup)
+				cam.rename(cam[7:11])
+	except:
+		print 'Camera Shot Failed'
+
+
+def lockShit():
+	for node in p.ls(type='shot'):
+		try:
+			node.shotName.lock()
+			node.sequenceStartFrame.lock()
+			node.startFrame.lock()
+			node.endFrame.lock()
+			node.scale.lock()
+			node.preHold.lock()
+			node.postHold.lock()
+		except Exception as err:
+			print 'Error on %s: %s' % (node, str(err))
+
+
+def setCameraSettings():
+	import qshot.programs.maya.commands as qcmd
+	import qshot.programs.maya.sequencer_setup as setup
+	import apps.maya.scene.sceneState as sceneState
+
+	sceneState.setupCameras()
+	setup.setAspectRatio(1.85)
+	setup.setClipTransparency(0.99)
+	setup.setImagePlaneCache()
+
+
+def saveScene(projectName, seqName):
+	if projectName=='solan2':
+		projectName = 'solan2_animatic3'
+
+	from qshot import Path
+
+	audio = Path('N:/%s/editorial/sequences/%s/audio/%s_v001.wav'
+	             % (projectName, seqName, seqName))
+	if audio.exists():
+		p.sequenceManager(addSequencerAudio=str(audio))
+
+	filePath = Path('N:/%s/footage/%s/anim/%s_anim.ma' %
+	                (projectName, seqName, seqName))
+
+	if filePath.exists():
+		p.confirmDialog(t='Error',
+		                m=('A file named %s already exists. '
+		                   'Please save the scene manually')%filePath)
+		return
+	filePath.parent.mkdir()
+	p.mel.eval('file -rename "%s"' % filePath)
+	p.mel.eval('file -f -save  -options "v=0" -type "mayaAscii";')
+	filePath.parent.startfile()
+
+	import qshot
+	svn_py = qshot.rootdir +  r"/programs/subversion/svn.py"
+	cmd = '%s "Qshot add" %s' % (svn_py, filePath)
+
+	bat = Path().tempfile(suffix='.bat').write(cmd)
+	print bat
+	print cmd
+	bat.startfile()
+
+
