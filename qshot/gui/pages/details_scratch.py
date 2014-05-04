@@ -125,11 +125,11 @@ def show_help(self, force=False):
 
 
 
-def load_form(self, sourcedata):
+def _load_form(self, sourcedata):
 	LOG('set values on %i sourcedata'%len(sourcedata))
 	# 38738739
 
-	self.set_dirty(False, 'load_form')
+	self.set_dirty(False, '_load_form')
 	self._sig_hide_info_popup.emit()
 	self.setting_initial_values = True # dont signal set_dirty while setting values
 
@@ -175,8 +175,8 @@ def load_form(self, sourcedata):
 		QtGui.QApplication.processEvents() # hm, messes w notes?
 
 ##	if hasattr(self, 'GRID') and not self._standalone:
-##		LOG('call load_grid')
-##		self.load_grid(sourcedata)
+##		LOG('call _load_shot_grid')
+##		self._load_shot_grid(sourcedata)
 
 	if self.DADDY.config_global['playback']['quicktime']['auto_load']:
 		self.show_webview(sourcedata)
@@ -185,7 +185,7 @@ def load_form(self, sourcedata):
 
 	_set_dialogue_radioButtons(self, sourcedata)
 
-def load_grid(self, currentRows=None, force=True):
+def _load_shot_grid(self, currentRows=None, force=True):
 	LOG('')
 	main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 	this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
@@ -212,6 +212,10 @@ def load_grid(self, currentRows=None, force=True):
 			#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 			view.setAutoScroll(True)
 			view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
+
+	if self.gui.tabWidget.currentIndex()==1:
+		self.gui.tab_takes.load(sourcedata)
+		return
 
 
 def _set_dialogue_radioButtons(self, rows):

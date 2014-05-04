@@ -108,22 +108,12 @@ class Details(QtGui.QWidget):
 			current.focusPrevious.connect(previous.setFocus)
 			current.focusNext.connect(next.setFocus)
 
-##		self.gui.f_sm_notes.focusPrevious.connect(lambda: self.gui.f_sm_anim.setFocus())
-##		self.gui.f_sm_notes.focusNext.connect(lambda: self.gui.f_sm_set.setFocus())
-##
-##		self.gui.f_sm_puppet.focusPrevious.connect(lambda: self.gui.f_time_of_day.setFocus())
-##		self.gui.f_sm_puppet.focusNext.connect(lambda: self.gui.f_sm_rig.setFocus())
-
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		# todo: make a single helper function for all this
 		for name, widget in fields.items():
 			if 'thumbnail' in name:
 				continue
 			hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
-##			if '(' in str(qth.getValue(widget)):
-##				hotkey = qth.getValue(widget).split('(')[1].split(')')[0]
-##			else:
-##				hotkey = widget.whatsThis()
 
 			if hotkey:
 				def focusBunny(widget):
@@ -148,9 +138,6 @@ class Details(QtGui.QWidget):
 
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: self.save(w, x))
-
-##			elif isinstance(widget, (QtGui.QRadioButton)):
-##				widget.toggled[bool].connect(lambda x, w=widget: self.save(w, x))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
@@ -235,6 +222,7 @@ class Details(QtGui.QWidget):
 
 		#self._add_grid()
 		self._build_entity_subpage()
+		self._build_takes_tab()
 
 		puppet_names = []
 		for pu in cnf.PUPPET:
@@ -303,7 +291,7 @@ class Details(QtGui.QWidget):
 		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
 		self.DADDY.GRID.CONTROLLER.signal_injectedColumn.connect(self._on_parent_grid_injected_column)
 		views = self.GRID.CONTROLLER.views
-		#views.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
+
 		self.GRID.STEPSTEPSTEP = 'animatic2'
 
 		layout = self.gui.verticalLayout_20
@@ -319,10 +307,25 @@ class Details(QtGui.QWidget):
 
 		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
 	        self._after_grid_selection_changed)
-		self.GRID.CONTROLLER.signal_selectionChanged.connect(
-	        self._on_grid_selection_changed2)
 
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
+
+	def _build_takes_tab(self):
+		import qshot.gui.pages.entity_tabs as entity_tabs
+
+		config_page = self.config_page.copy()
+		config_page.update({
+		    'has_details': False,
+		    'name':  self.config_page['page_type']+'/DetailsPage-TakesTab-LALALA',
+		    'has_notes': False,
+		    'has_sidebar': False,
+		    'has_subtabs': False,
+		    'main_area_tabs': False
+		})
+
+		self.gui.tab_takes = entity_tabs.LinkedTakesTab(self, config_page=config_page)
+		self.gui.tabWidget.addTab(self.gui.tab_takes, 'Piss i Akvariet')
+
 
 
 	def showEvent(self, event):
@@ -348,36 +351,35 @@ class Details(QtGui.QWidget):
 
 	def __load(): pass
 
-
 	def set_entity(self, entity):
+		self.__debug('SET ENTITY')
 		if self.__CURRENT_ENTITY == entity['id']:
 			return
 		print 'set_entity', entity['code']
 		self.__critical('set_entity: '+entity['code'])
 
-		# Todo: Some loads go directly to load_form, not through here
+		# Todo: Some loads go directly to _load_form, not through here
 		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
 
-		self.load_form([entity])
+		self._load_shot_grid([entity], 'set_entity', force=False)
+		self._load_form([entity])
 
 		if hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self.__debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def load_form(self, rows):
+	def _load_form(self, rows):
 		reload(scratch)
-		print 'load_form'
-		self.load_grid(rows, 'load_form')
-		scratch.load_form(self, rows)
+		scratch._load_form(self, rows)
 		self.setting_initial_values = False
 		# 545454231
 
-	def load_grid(self, sourcedata, caller=''):
-		print 'load_form - called from', caller
+	def _load_shot_grid(self, sourcedata, caller='', force=True):
+		print '_load_form - called from', caller
 		reload(scratch)
-		scratch.load_grid(self, sourcedata)
+		scratch._load_shot_grid(self, sourcedata, force=force)
 
 
 	def show_webview(self, rows):
@@ -459,21 +461,16 @@ class Details(QtGui.QWidget):
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug('')
 		if not rows:
-			print '_on_grid_selection_changed2 called withno rows'
+			print '_after_grid_selection_changed called with no rows'
 			return
 		ent = rows[-1].sourcedata
 		#if ent['id'] != self.gui.f_id
 		self.set_entity(ent)
+		self
 
 
-	def _on_grid_selection_changed2(self, view, rows):
-		self.__debug('')
-##		if not rows:
-##			print '_on_grid_selection_changed2 called withno rows'
-##			return
-##		ent = rows[-1].sourcedata
-##		#if ent['id'] != self.gui.f_id
-##		self.set_entity(ent)
+##	def _on_grid_selection_changed2(self, view, rows):
+##		pass
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		self.GRID.inject_column(colname, data)

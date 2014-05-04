@@ -737,7 +737,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#pushin   = sq.Column(sq.Float) # 'pushIn',
 	#fps      = sq.Column(sq.Integer)
 	#omit     = sq.Column(sq.Integer)
-	notes    = sq.Column(sq.Unicode(2048))
+	#shoot_notes    = sq.Column(sq.Unicode(2048))
 	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 

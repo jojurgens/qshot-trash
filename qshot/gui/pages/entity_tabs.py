@@ -583,30 +583,17 @@ class AssetfileTab(EntityTab):
 class LinkedAssetsTab(EntityTab):
 	_widget_namex = 'LinkedAssetsTab'
 
-	def __init__(self, parent, config_page, link_type):
+	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
-		#self.link_type = link_type
-		#self.content.link_type = link_type # hack hack hack
 		import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(LinkedAssetsTab, self).__init__(parent, 'Asset', config_page,
 		                                      initialView='gridView',
 		                                      toolbar_module = module)
 
-##	def build(self):
-##		import qshot.entities.asset.page.linked_assets_toolbar as module
-##		self.args['config_page']['classes2'] = {'toolbar': module}
-##		super(LinkedAssetsTab, self).build()
-
 	def load(self, data):
 		ids = [d['id'] for d in data]
 		from qshot.sql.model import Asset,Shot
 
-##		sess.query(Document).\
-##                filter(Document.tags.any(Tag.id.in_([t.id for t in tag_list])).\
-##                filter(~Document.tags.any(~Tag.id.in_([t.id for t in tag_list]))
-
-		# ['Asset.shots.path.Shot', 'in', [1,2,3]]
-		# ['Asset.shots.Shot', 'in', [1,2,3]]
 		assets = Asset.query(joinedload=['tasks'])\
 		    .filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
@@ -615,13 +602,27 @@ class LinkedAssetsTab(EntityTab):
 		self.content.GRID._on_data_loaded(assets)
 
 
-		##		alice_bob_books = Book.query.filter(Book.author.in_(all_authors)).all()
-##		# NotImplementedError: in_() not yet supported for relationships.
-##        For a simple many-to-one, use in_() against the set of foreign key values.
-##
-##		alice_bob_books = Book.query.filter(
-##		Book.author_id.in_([ i.id for i in all_authors ])).all()  #Works.
-##		http://paste.pound-python.org/show/3308/
+class LinkedTakesTab(EntityTab):
+	_widget_namex = 'LinkedTakesTab'
+
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
+		#import qshot.entities.asset.page.linked_assets_toolbar as module
+		super(LinkedTakesTab, self).__init__(parent, 'Take', config_page,
+		                                      initialView='gridView',
+		                                      toolbar_module = None)
+
+	def load(self, data):
+		ids = [d['id'] for d in data]
+		from qshot.sql.model import Take,Shot
+
+		takes = Take.query().filter(Take.shots.any(Shot.id.in_(ids))).all()
+		takes = [t.extract() for t in takes]
+		for t in takes:
+			t['shotname'] = t['code'][:13]
+
+		self.content.GRID._on_data_loaded(takes)
+
 
 
 
