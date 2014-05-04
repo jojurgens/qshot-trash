@@ -78,8 +78,10 @@ HTML = {
 	<td valign ="top" colspan=2>
       <strong><font size="+1">{code}</strong></font>
 	</tr>
+    {shot_title}
     <tr><td><b> {c}Length:{/c} </b></td> <td>{cut_duration} frames</td></tr>
     TASK_ROWS
+    {solan}
 </table>
 ''',
 
@@ -117,7 +119,7 @@ HTML = {
                         <strong><font size="+1">{code}</strong></font>
                         <br>
                         -------------------------------------------------------
-                        <img src="{black}" width="{title_width}" height=1>
+                        <img src="{black_1pix}" width="{title_width}" height=1>
                     </td>
                 </tr>
             </table>
@@ -298,8 +300,8 @@ def _paintCardText(self, img, index, doc):
 	if not self._icons['transparent']:
 		self._icons['transparent'] = qicons.gui.transparent
 	data['transparent'] = self._icons['transparent'].url
-	data['grey'] = self._icons['grey'].url
-	data['black'] = self._icons['grey'].url
+	#data['grey'] = self._icons['grey'].url
+	data['black_1pix'] = self._icons['black_1pix'].url
 	data['c'] = '<font color=grey>'
 	data['/c'] = '</font>'
 	data['tag_str'] = 'tag_str'
@@ -334,7 +336,19 @@ def _paintCardText(self, img, index, doc):
 			data['asset'] = data['asset']['code']
 		if data['entity_type']=='Version':
 			data['shotname'] = data['shot']['code']
+		if  data['entity_type']=='Shot':
+			if data['projectname']=='solan2':
+				data['sm_notes'] = data['sm_notes'] or ''
+				data['solan'] = '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
+			else:
+				data['solan'] = ''
+			if data['title']:
+				data['shot_title'] = '<tr><td>%s</td></tr>' % data['title']
+			else:
+				data['shot_title'] = ''
+
 		html = HTML[data['entity_type']].format(**data)
+
 	if tasks_html:
 		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
 	return doc, html

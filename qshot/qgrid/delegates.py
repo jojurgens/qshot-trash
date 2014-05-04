@@ -12,6 +12,7 @@ from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 RELOAD_THUMB = False
@@ -485,7 +486,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		               'project_type':{None: transparent, '':transparent},  # project specific
 		               'technique':{None: transparent, '':transparent},    # project specific
 		               'transparent': transparent,
-		               'grey': qicons.gui.grey128}
+		               'black_1pix': qicons2.gui.black_1pix}
 
 
 	def setDimensions(self, imageWidth):
