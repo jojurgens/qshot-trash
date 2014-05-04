@@ -159,6 +159,7 @@ class Ui_Form(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.button_inBox = QtGui.QPushButton(Form)
+		self.button_inBox.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_inBox.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -186,6 +187,7 @@ class Ui_Form(object):
 		self.buttonGroup.addButton(self.button_inBox)
 		self.verticalLayout.addWidget(self.button_inBox)
 		self.button_sentNotes = QtGui.QPushButton(Form)
+		self.button_sentNotes.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_sentNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -209,6 +211,7 @@ class Ui_Form(object):
 		self.buttonGroup.addButton(self.button_sentNotes)
 		self.verticalLayout.addWidget(self.button_sentNotes)
 		self.button_allNotes = QtGui.QPushButton(Form)
+		self.button_allNotes.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_allNotes.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -238,6 +241,7 @@ class Ui_Form(object):
 		self.pushButton_type_all.setEnabled(True)
 		self.pushButton_type_all.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_all.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_all.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pushButton_type_all.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -267,6 +271,7 @@ class Ui_Form(object):
 		self.pushButton_type_todo.setEnabled(True)
 		self.pushButton_type_todo.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_todo.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_todo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pushButton_type_todo.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -296,6 +301,7 @@ class Ui_Form(object):
 		self.pushButton_type_info.setEnabled(True)
 		self.pushButton_type_info.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_info.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_info.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pushButton_type_info.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -325,6 +331,7 @@ class Ui_Form(object):
 		self.pushButton_type_sticky.setEnabled(True)
 		self.pushButton_type_sticky.setMinimumSize(QtCore.QSize(35, 0))
 		self.pushButton_type_sticky.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.pushButton_type_sticky.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pushButton_type_sticky.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"

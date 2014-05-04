@@ -115,7 +115,6 @@ class PageLayout(qWidget):
 
 	def build(self):
 		self.__debug('')
-		#self.main_frame, self.main_layoutX = _silly_frame(self, 'main_layout',
 		self.main_layoutX = qHBoxLayout(self, objectName='main_layoutX')#.main_layoutX
 
 		if self.main_area_tabs:

@@ -1,8 +1,9 @@
 import sys, os
 #import qshot.config
 import logging, logging.handlers
+import qshot.config as CONFIG
 
-LOGGING = True
+LOGGING = False
 LOCALS = False
 LOG_TO_STDOUT = False
 
@@ -95,8 +96,7 @@ def register_logger(name):
 logging.Logger._log = Logger__log
 rootLogger = logging.getLogger('')
 
-if (LOGGING and ('jj' in __file__ \
-                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju'))):# and 'maya' not in sys.executable:
+if LOGGING and CONFIG.IS_DEV:# and 'maya' not in sys.executable:
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
 	if LOG_TO_STDOUT:

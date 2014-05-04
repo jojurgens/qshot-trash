@@ -192,10 +192,6 @@ class EntityPage(object):
 		    'project':      project,
 		    'projectname':  projectname,
 		    'config_global':config_global,
-##		    'hide_toolbar': hide_toolbar,
-##		    'hide_sidebar': hide_sidebar,
-##		    'hide_details': hide_details,
-##		    'hide_subtabs': hide_subtabs,
 		    'initialView': initialView,
 		    'is_subtab':   is_subtab
 		})
@@ -219,11 +215,12 @@ class EntityPage(object):
 		self._set_config(config_global, config_page)
 
 		self.widget = EntityPage_mainWidget(parent, self)
-		self.widget.setContentsMargins(0,0,0,0)
+		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+
 
 	def _set_config(self, config_global, config_page):
 		if config_global:
