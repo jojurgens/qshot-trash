@@ -84,13 +84,15 @@ def setCameraSettings():
 
 
 def saveScene(projectName, seqName):
-	if projectName=='solan2':
-		projectName = 'solan2_animatic3'
 
 	from qshot import Path
 
 	audio = Path('N:/%s/editorial/sequences/%s/audio/%s_v001.wav'
 	             % (projectName, seqName, seqName))
+
+	if projectName=='solan2':
+		projectName = 'solan2_animatic3'
+
 	if audio.exists():
 		p.sequenceManager(addSequencerAudio=str(audio))
 

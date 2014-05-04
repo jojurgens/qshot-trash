@@ -738,49 +738,49 @@ def seq_from_path(path=''):
 	else:
 		raise Exception('Cannot extract sequence name from filepath: '+sceneName)
 
-"""
-SELECT * FROM Shot WHERE CODE IN ('q005.0_s005.0','q005.0_s006.0', 'q005.0_s012.0', 'q005.0_s013.0',
-	'q005.0_s023.0', 'q005.0_s025.0', 'q005.0_s026.0')
- AND projectname='knutsen'
 
-"""
-
-def batch_publish():
-	def cachefile(seqname):
-		files = Path(r"N:/knutsen/footage/%s/.config"%seqname).files('*.py')
-		assert files == sorted(files)
-		return files[-1]
-
-	# 'q001.0', 'q002.5',
-	for seq in ('q005.0',):# 'q007.0', 'q010.0', 'q006.0', 'q015.5', 'q016.0', 'q016.5','q086.0'):
-		cache = cachefile(seq)
-		cutlist = maya_cache_to_cutlist(cache)
-		print '\n'.join(['%s - %s'%(cut.code, cut.sceneName) for cut in cutlist])
-		cutlist2qshot = Cutlist_to_Qshot('knutsen', seq, cutlist, commit=True)
-
-		#for seq in ('q007.0', 'q010.0'):
-		shots = cutlist2qshot.shots
-		for name, (cut, shot) in shots.items():
-			start, end = shot.cut_in, shot.cut_out
-			seq = shot.seqname
-			code = shot.code
-			print
-			for i in range(shot.edit_in, shot.edit_out+1):
-				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
-				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
-				print name, path.exists(), path
-				print name, dest, '\n'
-				path.copy(dest)
+##def batch_publish():
+##	def cachefile(seqname):
+##		files = Path(r"N:/knutsen/footage/%s/.config"%seqname).files('*.py')
+##		assert files == sorted(files)
+##		return files[-1]
+##
+##	# 'q001.0', 'q002.5',
+##	for seq in ('q005.0',):# 'q007.0', 'q010.0', 'q006.0', 'q015.5', 'q016.0', 'q016.5','q086.0'):
+##		cache = cachefile(seq)
+##		cutlist = maya_cache_to_cutlist(cache)
+##		print '\n'.join(['%s - %s'%(cut.code, cut.sceneName) for cut in cutlist])
+##		cutlist2qshot = Cutlist_to_Qshot('knutsen', seq, cutlist, commit=True)
+##
+##		#for seq in ('q007.0', 'q010.0'):
+##		shots = cutlist2qshot.shots
+##		for name, (cut, shot) in shots.items():
+##			start, end = shot.cut_in, shot.cut_out
+##			seq = shot.seqname
+##			code = shot.code
+##			print
+##			for i in range(shot.edit_in, shot.edit_out+1):
+##				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
+##				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
+##				print name, path.exists(), path
+##				print name, dest, '\n'
+##				path.copy(dest)
 
 def mayaPublish():
 	publish = MayaPublish()
-	if 'n:/knutsen' not in publish.scenePath.lower():
+	project = -666
+	pth = publish.scenePath.lower()
+	if 'n:/knutsen' in pth:
+		project = 'solan2_animatic3'
+	elif 'solan2_animatic3' in pth:
+		project = 'solan2_animatic3'
+	else:
 		p.confirmDialog(t = 'Not Implemented',
-		                m = 'Automatic publishing to qShot only works with Knutsen')
+		                m = 'Automatic publishing to qShot only works with Knutsen and Solan animatic 3')
 		return
+
 	if publish.published:
 		cachefile = publish.cachefile
-		project = 'knutsen'
 		seqName = publish.seqName
 		if CONFIG.IS_DEV:
 			cutlist = maya_cache_to_cutlist(cachefile)
