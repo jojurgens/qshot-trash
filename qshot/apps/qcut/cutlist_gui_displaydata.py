@@ -5,7 +5,7 @@ from treeview._import_modules import _QBrush, _QColor
 
 here = os.path.dirname(os.path.dirname(__file__))
 sys.path.append(here)
-from qshot.edl.timecode import f2t
+from qshot.lib.edl.timecode import f2t
 del(sys.path[-1], here)
 
 
@@ -43,17 +43,6 @@ class DisplayData(treeview.data.DisplayData):
 			row['name']['font'] ={
 	            'bold': True
 	        }
-
-##		# debug: make list 100 times longer
-##		datas = self.data[:]
-##		for i in range(1000):
-##			if i == 4000:
-##				break
-##			for d in datas:
-##				self.data.append(d.copy())
-##		for i, d in enumerate(self.data):
-##			d['cut_order'] = d['cut_order'].copy()
-##			d['cut_order']['value_display'] = i
 
 
 	def setText(self, key, row):
@@ -98,34 +87,7 @@ class DisplayData(treeview.data.DisplayData):
 		if not os.path.exists(thumbnail): # fullres
 			#thumbnail = row['thumbnail'][TEXTKEY]
 
-			thumbnail = Path(row['thumbnail'][TEXTKEY]) # seq_shot.jpg
-##			return str(src)
-##			if src.exists() or src.newer(thumbnail):
-##				try:
-##					src.copy(thumbnail.replace('/128/', '/full/'))
-##					print 'copy', src, thumbnail.replace('/128/', '/full/')
-##					thumbnail = src
-##				except:
-##					pass
-##
-##			# lowres, seq_framenum.jpg
-##			thumbnail2 = Path(Path(self._args['thumbdir']),
-##			                  Path(row['thumbnail'][TEXTKEY]).name)
-##
-##			if not os.path.exists(thumbnail2):
-##				src = Path(row['thumbnail'][TEXTKEY]) # seq_shot.jpg
-##				if src.exists() or src.newer(thumbnail2):
-##					try:
-##						print src, '->', thumbnail2
-##						src.copy(thumbnail2.replace('/128/', '/full/'))
-##						print 'copy', src, thumbnail2.replace('/128/', '/full/')
-##						thumbnail2 = src
-##					except:
-##						pass
-##
-##				if not hasattr(self, '_thumbnailWarning'):
-##					print 'No thumbnails found. Using fullres'
-##					self._thumbnailWarning = True
+			thumbnail = Path(row['thumbnail'][TEXTKEY])
 
 		icon = QtGui.QIcon()
 		pixMap = QtGui.QPixmap(thumbnail)#, QtCore.QSize(360, 220))
@@ -177,12 +139,6 @@ class DisplayData(treeview.data.DisplayData):
 				except:
 					row['name']['textColor'] = red
 
-##			if row[0]['cut_in'][TEXTKEY] < 1001:
-##				# set all cut in/out to red if first shot starts at less than 1001
-##				# AND NOT solan
-##				for k in ('cut_in', 'cut_out'):
-##					row[k]['textColor'] = red
-
 			# Highlight duratiom if cut and edit length dont match
 			v = TEXTKEY
 			if all([(val is not None) for val in (row['cut_out'][v], row['cut_in'][v])]):
@@ -198,25 +154,6 @@ class DisplayData(treeview.data.DisplayData):
 						'Difference: %s frames' % (duration_edit-duration_cut)))
 
 		self.timing['setTextColor'] += time.time()-tm
-
-	'''
-			# light row > windows theme / maya theme
-			if s['name']['value_display'] == 'MISSING':
-
-				s['name'][bg] = (
-					[(55, 55, 255), (55, 55, 255)],
-					[(55, 55, 255), (55, 55, 255)])
-			s['cut_in'][bg] = s['cut_out'][bg] = (
-				[(228, 228, 240), (36,42,51)],
-				# dark row > windows theme / maya theme
-				[(222, 222, 240), (31,37,44)])
-			s['edit_in'][bg] = s['edit_out'][bg] = (
-				[(242, 227, 225), (36,50,38)],
-				[(237, 219, 216), (33,45,32)])
-			s['duration'][bg] = (
-				[(228,242,225), (50,36,48)],
-				[(219,237,216), (44,32,45)])
-	'''
 
 	def setBackgroundColor(self, row):
 		def _colors(first, second):

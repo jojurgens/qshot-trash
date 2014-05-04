@@ -116,7 +116,6 @@ class CutList(object):
 
 		if not self.projectname=='solan':
 			self.set_startframe_local()#**self.args)
-
 			self.rename_shots() # hmmm
 
 
@@ -277,7 +276,6 @@ class CutList(object):
 			    step = 'animatic',
 			    imseq_separator = '_',
 			)
-
 			log('   Got edit paths in %s seconds' % round(time.time()-tm, 4))
 
 		a = self.edit_paths.replace([('SEQ_NAME',seqname),
@@ -335,11 +333,21 @@ class CutList(object):
 			for s in self.shots:
 				clip = Path(s['clip'])
 				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
-				s[key] = edit_paths['image_sequence']
-				s['image_sequence'] = edit_paths['image_sequence']
-				s['clip'] = edit_paths['image_sequence']
-				s['clip_orig'] = edit_paths['image_sequence']
-				s['thumbnail'] = edit_paths['image_sequence']
+
+				if self.projectname=='solan2':
+					seqname = s['name'].split('_')[0]
+					shotname = s['name']
+					num = s['edit_in']
+					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
+					imseq = imseq.format(**locals())
+				else:
+					imseq = edit_paths['image_sequence']
+
+				s[key] = imseq
+				s['image_sequence'] = imseq
+				s['clip'] = imseq
+				s['clip_orig'] = imseq
+				s['thumbnail'] = imseq
 
 
 		self.overrides = self.get_overrides()
