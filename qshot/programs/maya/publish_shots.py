@@ -771,7 +771,7 @@ def mayaPublish():
 	project = -666
 	pth = publish.scenePath.lower()
 	if 'n:/knutsen' in pth:
-		project = 'solan2_animatic3'
+		project = 'knutsen'
 	elif 'solan2_animatic3' in pth:
 		project = 'solan2_animatic3'
 	else:
