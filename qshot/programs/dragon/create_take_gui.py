@@ -1,6 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.darkscheme import applyScheme
-
+import create_take
 
 class TakeWindow(QtGui.QMainWindow):
 	def __init__(self, parent=None):
@@ -23,63 +23,101 @@ class TakeWindow(QtGui.QMainWindow):
 		layout.addWidget(QtGui.QLabel(''))
 
 		self.rows = {}
-		for takeType in ('Anim', 'Anim2', '-', 'CleanPlate', '-', 'Foreground', 'Foreground2',
-		                 'Background', 'Background2', '-', 'CheckerBoard','-',
-		                 'Other 1', 'Other 2', 'Other 3'):
-			if takeType=='-':
+		for entry in [('anim',  'Anim',        '', 1),
+		              ('anim2', 'Anim2',       '', 1), '-',
+		              ('clean', 'CleanPlate',  '', 1), '-',
+		              ('fg',    'Foreground',  '', 1),
+		              ('fg2',   'Foreground2', '', 1),
+		              ('bg',    'Background',  '', 1),
+		              ('bg2',   'Background2', '', 1), '-',
+		              ('chck',  'CheckerBoard','', 1), '-']:
+			if entry=='-':
 				layout.addWidget(QtGui.QLabel(''))
 			else:
-				self.rows[takeType] = TakeRow(self, takeType)
-				layout.addWidget(self.rows[takeType])
+				code, name, comment, num_takes = entry
+				self.rows[code] = TakeRow(self, code, name, comment, num_takes)
+				layout.addWidget(self.rows[code])
 
-		self.rows['Anim'].checkBox.setChecked(True)
-		self.rows['CleanPlate'].checkBox.setChecked(True)
+		self.rows['anim'].checkBox.setChecked(True)
+		self.rows['clean'].checkBox.setChecked(True)
 
 		self.button = QtGui.QPushButton('Create Takes')
 		layout.addWidget(self.button)
 
 		self.button.clicked.connect(self.createTakes)
 
+	def getValues(self):
+		values = {
+		    'projectname': 'solan2',
+		    'seqname': 'q001.0_s001.0',
+		    'shotname': self.shot.text(),
+		    'layers': []
+		}
+		for layer, row in self.rows.items():
+			if row.checkBox.isChecked():
+				values['layers'].append(row.getValues())
+		return values
+
+
 	def createTakes(self, *x):
-		for tak in ('Anim', 'CleanPlate'):
-			import create_take
-			args = dict(rootdir = r'N:/solan2/footage/q001.0/takes',
-			            project = 'solan',
-			            shotnum = '626',
-			            layer = tak,
-			            takenum = '01',
-			            soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-			            endFrame = 99,
+		values = self.getValues()
+		import pprint
+		print pprint.pformat(values)
+		return
+
+		#dragon_shotname = values['shotname'].replce(
+		for layer in values['takes']:
+			args = dict(rootdir = 'N:/solan2/footage/%s/takes' % values['seqname'],
+			            project = values['projectname'],
+			            shotname = values['shotname'],
+			            layers = values['takes'],
+			            #num_takes = values['take'],
+			            audio = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
+			            audio_offset = 0,
+			            cut_out = 99,
+			            head = 10,
+			            tail = 10,
 			            clipLength = 4124999)
 
 			create_take.create(**args)
 
+
 class TakeRow(QtGui.QWidget):
-	def __init__(self, parent, takeType):
+	def __init__(self, parent, code, name, comment, num_takes):
 		super(TakeRow, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
-		self.takeType = takeType
+		self.code = code
+		self.name = name
 
 		layout = QtGui.QHBoxLayout(self)
 		layout.setMargin(0)
 		self.setLayout(layout)
 
 		self.checkBox = QtGui.QCheckBox(self)
-		self.checkBox.setText(takeType)
+		self.checkBox.setText(name)
 		self.checkBox.setMinimumWidth(90)
 
 		self.comment = QtGui.QLineEdit(self)
-		self.takeNum = QtGui.QLineEdit()
-		self.takeNum.setText('1')
-		self.takeNum.setMaximumWidth(20)
+		self.comment.setText(comment)
+		self.num_takes = QtGui.QLineEdit()
+		self.num_takes.setText(str(num_takes))
+		self.num_takes.setMaximumWidth(20)
 
 		self.addTake = QtGui.QPushButton('+')
 		self.addTake.setMaximumWidth(20)
 
 		layout.addWidget(self.checkBox)
 		layout.addWidget(self.comment)
-		layout.addWidget(self.takeNum)
+		layout.addWidget(self.num_takes)
 		layout.addWidget(self.addTake)
+
+	def getValues(self):
+		return {
+		    'code': self.code,
+		    'name': self.name,
+		    'comment': self.comment.text(),
+		    'num_takes': int(self.num_takes.text())
+		    }
 
 
 

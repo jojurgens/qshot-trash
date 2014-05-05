@@ -13,3 +13,7 @@
 *.wpu
 /external/logview-orig
 /qshot/Splits a string by its name part and number.py
+/.SyncArchive
+/.SyncID
+/.SyncIgnore
+/qshot/no_pyc.py
