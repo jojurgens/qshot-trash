@@ -703,7 +703,7 @@ class Config(DictMixin):
 	_defaults = {
         'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
-	    'fast_load': True,
+	    #'fast_load': True,
 	    'widgets': {},
         'main_window': {
             'geometry': None,
@@ -866,8 +866,8 @@ class Config(DictMixin):
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
-		qsettings.setValue('fast_load',
-		                   self._parent.gui.live_dangerously.isChecked())
+##		qsettings.setValue('fast_load',
+##		                   self._parent.gui.live_dangerously.isChecked())
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 
@@ -1144,7 +1144,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _add_test_db_warning(self):
 		import database_config
-		warning = 'qShot 2.2 '
+		warning = ' '
 
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
@@ -1156,30 +1156,29 @@ class Header(qshot_ui.Ui_MainWindow):
 			warning += ' - Using test database'
 			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
 
-
 		self.test_db_warning.setText(warning)
-		#if hasattr(self, 'live_dangerously')
-		danger = self._parent.config_global.get('fast_load', True)
-		if isinstance(danger, basestring):
-			danger = danger == 'true'
-		self.live_dangerously.setChecked(danger)
-
-		def enable_fastload(state, reloadPage=True):
-			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
-			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
-			CONFIG.LOAD_SETTINGS['tasks'] = state
-			if reloadPage:
-				self.parent().reload_page()
-		enable_fastload(danger, reloadPage=False)
-
-		self.live_dangerously.clicked.connect(enable_fastload)
-		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-		self.live_dangerously.setToolTip(
-	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
-	        'When on, loading data will be faster, but there will be a slight\n'
-	        'delay before each row is shown when scrolling.')
-		self.live_dangerously.setText('Enable faster loading (beta)')
-		self.live_dangerously.setStyleSheet('color:yellow')
+##		#if hasattr(self, 'live_dangerously')
+####		danger = self._parent.config_global.get('fast_load', True)
+####		if isinstance(danger, basestring):
+####			danger = danger == 'true'
+##		self.live_dangerously.setChecked(True)
+##
+##		def enable_fastload(state, reloadPage=True):
+##			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
+##			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
+##			CONFIG.LOAD_SETTINGS['tasks'] = state
+##			if reloadPage:
+##				self.parent().reload_page()
+##		enable_fastload(danger, reloadPage=False)
+##
+##		self.live_dangerously.clicked.connect(enable_fastload)
+##		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+##		self.live_dangerously.setToolTip(
+##	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
+##	        'When on, loading data will be faster, but there will be a slight\n'
+##	        'delay before each row is shown when scrolling.')
+##		self.live_dangerously.setText('Enable faster loading (beta)')
+##		self.live_dangerously.setStyleSheet('color:yellow')
 		self.live_dangerously.hide()
 
 
