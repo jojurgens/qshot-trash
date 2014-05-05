@@ -7,7 +7,7 @@ def get_version(path):
 		path += '/'
 	if os.path.exists(path):
 		FILE = open(path+'version.txt', 'r')
-		version = FILE.readline()
+		version = FILE.readline().strip()
 		FILE.close()
 		return version, path
 
@@ -15,7 +15,7 @@ def get_version(path):
 LOCATIONS = [
     'C:/qvisten_pipeline/qshot',
     'C:/XXXX   Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
-    r'S:\pipeline\qscripts\qscripts_%s\qscripts\packages\qshot\qshot_2_2',
+    r'S:\pipeline\qscripts\qscripts_{BRANCH}\qscripts\packages\qshot\qshot_2_2',
 ]
 BRANCH = 'current'
 if 'qscripts_beta' in __file__:
@@ -26,8 +26,8 @@ if 'qscripts_jj2' in __file__:
 def launch(branch=BRANCH):
 	locations = LOCATIONS[:]
 	for i, loc in enumerate(locations):
-		if '%s' in loc:
-			locations[i] = loc % branch
+		if '{' in loc:
+			locations[i] = loc.format(BRANCH=BRANCH)
 
 	all_versions = map(get_version, locations)
 	all_versions = [v for v in all_versions if v]

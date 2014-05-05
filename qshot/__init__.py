@@ -1,10 +1,22 @@
 import os as _os
 import sys as _sys
+opd = _os.path.dirname
+
 from qshot.api import *
+
+_version = opd(opd(__file__)) + '/version.txt'
+try:
+	_FILE = open(_version, 'r')
+	_text = _FILE.read().split('\n')
+	_FILE.close()
+	__version__	 = _text[0]
+	__git__ = _text[1]
+except:
+	__version__ = '2.2.1'
+	__git__ = 'unknown'
 
 __packagename__ = 'qShot'
 __previous_version__ = '2.2'
-__version__ = '2.2.1'
 __version_code__ = '2020' # decrepate
 __version_letter__ = '2.2.1' # decrepate
 __version_string__ = '%s' % __version__
@@ -28,8 +40,13 @@ if 'jj' in __file__ \
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'
+##else:
+##	if 'qvisten_pipeline' in _pth and 'qshot_dev' not in _pth:
+##		__qscripts_version__ += ' (local)'
+##	else:
+##		__qscripts_version__ += ' (server)'
 
-opd = _os.path.dirname
+
 rootdir = opd(__file__).replace('\\','/')
 parentdir = opd(rootdir)
 rootdir_qshot_releases = opd(opd(rootdir))
@@ -125,6 +142,7 @@ def get_environment():
 	import database_config
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
+	           '{git}\n\n'
 	           '%s {pysideqt_version} (Qt {qt_version})\n'
 	           'Python {python_version}\n\n'
 	           '{qshot_path}\n'
@@ -135,6 +153,7 @@ def get_environment():
 	           )\
 	        .format(qshot_version_string = __version_string__,
 	                qscripts_version = __qscripts_version__,
+	                git = __git__,
 	                pysideqt_version = qt.__version__[0],
 	                qt_version = qt.__version__[1],
 	                python_version = _sys.version,

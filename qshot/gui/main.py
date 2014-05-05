@@ -1381,39 +1381,41 @@ class StatusBarContents(object):
 		    "QStatusBar::item { border: 0px solid black; }");
 
 		self.info_thingy = QtGui.QLabel('')
-		self.info_thingy.setMinimumWidth(180)
-		#self.info_thingy.setMaximumWidth(180)
+		self.info_thingy.setMinimumWidth(99)
 		self.info_thingy.setStyleSheet('border: 0px solid black')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
 		self.memory_thingy = QtGui.QLabel('')
 		self.memory_thingy.setStyleSheet('border: 0px solid black')
 		self.memory_thingy.setAlignment(Qt.AlignRight)
-		self.memory_thingy.setMinimumWidth(130)
-		self.memory_thingy.setMaximumWidth(130)
+		self.memory_thingy.setMinimumWidth(1)
+		self.memory_thingy.setMaximumWidth(1)
 
-		versionstr = 'qshot %s (%s) - X %s/%s' \
-		    % (qshot.__version_string__, qshot.__qscripts_version__,
-		       qshot.qt.__version__[0], qshot.qt.__version__[1])
+##		versionstr = 'qshot %s (%s) - X %s/%s' \
+##		    % (qshot.__version_string__, qshot.__qscripts_version__,
+##		       qshot.qt.__version__[0], qshot.qt.__version__[1])
+##
+##		if QtCore.PYSIDE:
+##			versionstr = versionstr.replace('X', 'PySide')
+##		else:
+##			versionstr = versionstr.replace('X', 'PyQt')
 
-		if QtCore.PYSIDE:
-			versionstr = versionstr.replace('X', 'PySide')
-		else:
-			versionstr = versionstr.replace('X', 'PyQt')
+##		if 'jj' in __file__:
+		versionstr = ('qshot %s (%s)' \
+		              % (qshot.__version_string__, qshot.__qscripts_version__))
 
-		if 'jj' in __file__:
-			self.qt_version = QtGui.QLabel(versionstr)
-			self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
-			self.qt_version.setMinimumWidth(240)
-			self.qt_version.setMaximumWidth(240)
+		self.qt_version = QtGui.QLabel(versionstr)
+		self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
+		self.qt_version.setMinimumWidth(100)
+		self.qt_version.setMaximumWidth(100)
 
-			self.statusbar.addPermanentWidget(self.qt_version)
-			self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
+		self.statusbar.addPermanentWidget(self.qt_version)
+		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 
 		self.statusbar.addPermanentWidget(self.memory_thingy)
 		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 		self.statusbar.addPermanentWidget(self.info_thingy)
-		self.statusbar.setSizeGripEnabled(False)
+		self.statusbar.setSizeGripEnabled(True)
 
 
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
