@@ -46,7 +46,8 @@ def blastSetup(panel=None,
                textures=False,
                lights=False,
                loadReferences=True,
-               **swallow): # blastSetup()
+               resolution = None,
+               **swallow):
 	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
 	LOG('')
 	p.select(cl=True)
@@ -55,7 +56,6 @@ def blastSetup(panel=None,
 	# save scene state (visibility settings, viewport rendererer etc)
 	# we'll apply a lot of changes before blasting, then use the sceneState
 	# instance to reset afterwards
-	#reload(sceneState)
 	state = sceneState.SceneState()
 	state.get()
 
@@ -71,8 +71,9 @@ def blastSetup(panel=None,
 	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat)
 
 	# set blast res
-	p.SCENE.defaultResolution.width.set(1332) # make config
-	p.SCENE.defaultResolution.height.set(720)
+	resolution = resolution or (1332, 720) # make config
+	p.SCENE.defaultResolution.width.set(resolution[0])
+	p.SCENE.defaultResolution.height.set(resolution[1])
 
 	# set shading
 	p.modelEditor(panel, e=1,
@@ -80,7 +81,7 @@ def blastSetup(panel=None,
 	              displayTextures = textures,
 	              displayLights = ['default','all'][lights])
 
-	# set OpenGl quality
+	# set OpenGL quality
 	p.setFocus(panel)
 	p.mel.setRendererInModelPanel(quality, panel)
 
@@ -122,10 +123,6 @@ def blastSetup(panel=None,
 	if loadReferences:
 		reference.loadAllReferences(filePrompt=False)
 
-##	pelleRenderPrep()
-##	if smoothing:
-##		setSmoothing(3, True)
-
 	p.mel.eval('doSwitchPanes(1, {"single", "%s"})' % panel)
 
 
@@ -137,8 +134,6 @@ def blastRestore(unloadReferences=True):
 		p.deleteUI('PlayblastDiedWarning')
 
 	p.window('MayaWindow', e=1, t='Autodesk Maya x64: '+p.sceneName())
-	#setSmoothing(1, True)
-##	pelleRenderRestore()
 	huds = qhud.qHuds()
 	huds.remove()
 
@@ -194,6 +189,9 @@ class PlayBlast(object):
 			self.projectname = 'rulletrappen'
 		elif 'knutsen' in p.sceneName():
 			self.projectname = 'knutsen'
+		elif 'solan2_animatic3' in p.sceneName():
+			self.projectname = 'solan2_animatic3'
+			self.step = 'anim'
 		else:
 			raise Exception('Unknown project')
 
@@ -216,7 +214,7 @@ class PlayBlast(object):
 
 		self.blasts = []
 
-		# sanity check
+		# sanity check - what a useless comment (may 2014)
 		if not loadReferences:
 			unloadReferences = False
 
@@ -233,6 +231,7 @@ class PlayBlast(object):
 		    'rvPlayAfter':      rvPlayAfter,
 		    'updateQshot':      updateQshot,
 		    'updateThumbnails': updateThumbnails,
+		    'resolution':       [(1280,720),(1332,720)][self.projectname=='knutsen']
 		}
 
 		# temp hack
@@ -334,11 +333,11 @@ class PlayBlast(object):
 				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio='', audioOffset=None)
 
 			if self.config['movie']:
-				self.submitQube(shot, seqname, shotName, start, end, self.step,
-				                version, blasted)
+				self.submitQube(self.projectname, shot, seqname, shotName,
+				                start, end, self.step, version, blasted)
 
 			if self.config['updateQshot']:
-				self.updateQshot(shotName)
+				self.updateQshot(self.projectname, shotName)
 
 		p.mel.trace('blast done - call blastRestore')
 		blastRestore(unloadReferences=False)#$self.config['unloadReferences'])
@@ -373,7 +372,7 @@ class PlayBlast(object):
 		return BLAST
 
 
-	def updateQshot(self, shotName):
+	def updateQshot(self, projectname, shotName):
 		print ("PlayBlast.updateQshot('%s')") % shotName
 		import qshot.entities.version.scan_folders3 as scan_folders3
 		import qshot.lib.error_handling as error_handling
@@ -383,12 +382,12 @@ class PlayBlast(object):
 
 		if 'jj' in __file__:
 			reload(scan_folders3)
-			scan_folders3.scan_shot('knutsen', self.step, shotName,
+			scan_folders3.scan_shot(projectname, self.step, shotName,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
 			try:
 				reload(scan_folders3)
-				scan_folders3.scan_shot('knutsen', self.step, shotName,
+				scan_folders3.scan_shot(projectname, self.step, shotName,
 			                            create_thumbnails=self.config['updateThumbnails'])
 			except Exception as err:
 				try:
@@ -400,13 +399,11 @@ class PlayBlast(object):
 		print '-'*80
 
 
-	def submitQube(self, shot, seqname, shotName, start, end, step, version, blasted):
-		print ("PlayBlast.doBlast(SHOT, '{seqname}', '{shotName}', "
+	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
+		print ("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
 		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
 
 		version_name = '{shotName}_{step}_{version}'.format(**locals())
-##				movie_path = ('N:/knutsen/editorial/sequences/{seqname}/shots/'
-##				              '{step}/{shotName}_{step}_{version}.mov')
 		reload(playblast_qube)
 		audio = shot.get('audioPath')
 		audioOffset = None
@@ -420,25 +417,28 @@ class PlayBlast(object):
 
 		print '-'*80
 		print 'SUBMIT MOVIE'
-		playblast_qube.submit_rvio(
-	        jobname     = 'playblast ' + version_name,
-	        source      = blasted,
-	        output_dir  = 'N:/knutsen/editorial/sequences/%s/shots/%s' % (seqname, step),
-	        output_name = version_name + '.mov',
-	        cut_in      = start,
-	        cut_out     = end,
-	        audio       = audio,
-	        audio_offset= audioOffset)
+		args = dict(
+		    jobname     = projectname + ': playblast ' + version_name,
+		    source      = blasted,
+		    output_dir  = ('N:/%s/editorial/sequences/%s/shots/%s'
+		                   % (projectname, seqname, step)),
+		    output_name = version_name + '.mov',
+		    cut_in      = start,
+		    cut_out     = end,
+		    audio       = audio,
+		    audio_offset= audioOffset)
+		playblast_qube.submit_rvio(**args)
 		print 'SUBMIT MOVIE DONE'
 		print '-'*80
 
 
 	def onCancel(self, shitfuckerReturnedNada=False):
+		"""
+		Blast may have been been cancelled by user, but may also have been
+		cancelled by accident. Ask if user wants to resubmit remaining shots
+		(including current, cancelled one).
+		"""
 		self.__debug('')
-
-		# Blast may have been been cancelled by user, but may also have been
-		# cancelled by accident. Ask if user wants to resubmit remaining shots
-		# (including current, cancelled one).
 		num_blasted_so_far = len(self.blasts)
 		remaining_shots = self.shots[num_blasted_so_far:]
 
@@ -488,6 +488,7 @@ class PlayBlast(object):
 	def getBlastCommand(self, start, end, output, imgformat):
 		self.__debug('')
 		padding = [4,5][self.projectname!='rulletrappen']
+		x, y = 1280, 720
 		return ('''
 		playblast
 		    -format iff
@@ -500,7 +501,7 @@ class PlayBlast(object):
 		    -clearCache 1
 		    -showOrnaments 1
 			-percent 100
-			-wh 1280 720
+			-wh %(x)s %(y)s
 			-offScreen
 			-viewer 0
 			-fp %(padding)s
