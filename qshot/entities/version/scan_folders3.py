@@ -551,7 +551,7 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleanimg. Only refresh if outdated
+		# todo: this needs some cleaning. Only refresh if outdated
 		import qshot.gui.thumbnail.filmstrip as filmstrip
 		filmstrip.do_filmstrip_lalala(project,
 		                              refresh=refresh_thumbnail,
