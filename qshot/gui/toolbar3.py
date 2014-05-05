@@ -45,7 +45,7 @@ class ToolBar(QtGui.QToolBar):
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
 		self.DADDY = DADDY_DECREPATE
-		#self.projectname = projectname_decrepate
+
 		try:
 			if width:
 				self.setFixedWidth(width)
@@ -88,10 +88,6 @@ class ToolBar(QtGui.QToolBar):
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
-##		if self.view_controller:
-##			self.add_spacer(1,1,True)
-##			self.add_view_buttons()
-
 
 	def add_playback_menu(self):
 		self.playback_menu_button = butt = QtGui.QPushButton('Playback')
@@ -104,9 +100,6 @@ class ToolBar(QtGui.QToolBar):
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
 
-		# ViewButtons dont need entity_type, config_global, do they?
-		# But shouldnt we set button visibility righ there? if so, tehy need PAGE config
-		#config_page_HACK = {'viewLayout_card': TR}
 		self.view_buttons = ViewButtonRow(self)
 		self.mainLayout.addWidget(self.view_buttons)
 
@@ -150,9 +143,6 @@ class ViewButton(QtGui.QPushButton):
 		self.setStatusTip(doc)
 		self.set_view_icon(self, icon)
 		self.setStyleSheet(button_stylesheet)
-
-		#self.setMouseTracking(True)
-		#self.setStyleSheet(stylesheet_button)
 
 	def set_view_icon(self, button, icon_on, icon_disabled='', size=ICON_SIZE):
 		icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
@@ -201,27 +191,20 @@ class ViewButton(QtGui.QPushButton):
 
 utf = str
 class ViewButtonRow(QtGui.QFrame):
-##	signal_setView_grid = QtCore.pyqtSignal()
-##	signal_setviewLayout_box = QtCore.pyqtSignal()
-##	signal_reload_grid = QtCore.pyqtSignal()
 
 	def __init__(self, parent, config=None, GROUPING_FIX_THIS=False):#, page_type, config):
 		super(ViewButtonRow, self).__init__(parent)
-		#self.page_type = page_type
 		self.config = config
-		self.setContentsMargins(0,0,0,0) # left top right bottom
-		#hore = QtGui.QVBoxLayout(self)
+		self.setContentsMargins(0,0,0,0) # ltrb
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
-		#self.setMaximumWidth(380)
 
 		self.add_items()
 
-##	def hideEvent(self, event):
-##		#super(ViewButtonRow, self).hideEvent(event)
-##		prinxt 'ViewButtonRow hideEvent', self.width()
+	def hideEvent(self, event):
+		super(ViewButtonRow, self).hideEvent(event)
 
 #	def showEvent(self, event):
 #		super(ViewButtonRow, self).showEvent(event)
@@ -244,18 +227,10 @@ class ViewButtonRow(QtGui.QFrame):
 		self.buttons['reload'].clicked[bool].connect(lambda x: \
 		                                self.parent().signal_reload_grid.emit())
 
-##	def request_reload_WTF(self, *x):
-##		self.setCursor(Qt.BusyCursor)
-##		QtCore.QTimer.singleShot(500, lambda: self.setCursor(Qt.ArrowCursor))
-##		self.parent().signal_reload_grid.emit()
-
-
 
 	def _addSlider(self):
 		slider = QtGui.QSlider(self)
 		slider.setFixedWidth(100)
-		#slider.setMaximumSize(QtCore.QSize(100, 15))
-		#slider.setMinimumSize(QtCore.QSize(50, 15))
 		slider.setMinimum(30)
 		slider.setMaximum(720)
 		slider.setPageStep(1)
@@ -296,13 +271,9 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
         ('setGrouping',        'grouping-darkbg-arrow.png',        'Set grouping',                 True, layout, False),
         ('reload',             'reload.png',                 'Reload',                             True, layout, False),
         ):
-##		if not config_page.get('viewLayout_card') and objectName=='setView_cards':
-##			setattr(slef, 'button_'+objectName, None)
-##			buttons['setView_cards'] = None
-##			continue
+
 		butt = ViewButton(slef, icon, doc, flat=flat)
 		butt.setCheckable(checkable)
-		#setattr(slef, 'button_'+objectName, butt)
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
 
@@ -386,10 +357,6 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		layout.addWidget(button)
 
 	if signal is not None:
-##			def iconbutton_emit(name, signal):
-##				self.__signal("button '%s' emit %s" % (name, signal))
-##				signal.emit()
-##			button.clicked[bool].connect(lambda n=text,  sig=signal: iconbutton_emit(n, sig))
 		button.clicked[bool].connect(signal)
 
 	button.setFlat(flat)
@@ -477,10 +444,6 @@ class PlaybackOptions(QtGui.QMenu):
 		                       lambda x: self.set_rv_option('session_beta', x))
 		quicktime.setChecked(self.config_global['playback']['session_beta'])
 
-
-		if self.parent().config_page['projectname']=='rulletrappen':
-			self._RULLETRAPPEN_play_movie()
-
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
 
@@ -488,36 +451,11 @@ class PlaybackOptions(QtGui.QMenu):
 		import qshot.gui.misc as misc
 		misc.audioPrompt(self)
 
-	def _RULLETRAPPEN_play_movie(self):
-		self.addSeparator()
-		def play_rv_movie():
-			os.startfile('N:/rulletrappen/editorial/rv/rulletrappen_anim.rv')
-		def play_quicktime_movie():
-			from qshot import Path
-			files = sorted(Path('N:/rulletrappen/editorial').files('rulletrappen_*_2013*.mov'))
-			os.startfile(files[-1])
-		qth.makeAction(self, 'Play Whole Movie (Rv)', play_rv_movie, qicons.apps.rv)
-		qth.makeAction(self, 'Play Whole Movie (Quciktime)', play_quicktime_movie, qicons.apps.quicktime)
-
-##		self.addSeparator()
-##
-##		qth.makeAction(self, 'Play Latest Approved')
-##		qth.makeAction(self, 'Play Newest')
-##		qth.makeAction(self, 'Play Newest - Including Unfinished')
-##		qth.makeAction(self, 'Play Last Alphabetically')
-##		qth.makeAction(self, 'Play All')
-##		qth.makeAction(self, 'Play All Stacked')
-
-
 	def set_rv_option(self, what, value, blockSignals=False):
 		self.config_global['playback'][what] = value
 		if not blockSignals:
 			self.update()
 
-##	def update(self):
-##		import qshot.gui.toolbar_scratch as scratch
-##		reloax(scratch)
-##		scratch.update(self)
 	def update(self):
 		options = self.config_global['playback']
 		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
