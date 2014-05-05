@@ -366,11 +366,15 @@ class MayaPublish(object):
 		#self.__debug('updateShot '+s['shotName'])
 		for k in ('clip', 'currentCamera', 'message', 'shotNode'):
 			s[k] = str(s[k])
+		# should include shotNode
+		#shotNode = p.PyNode(s['shotNode'])
+		#cam = p.PyNode(shotNode.getCurrentCamera())
 
 		s[self.step + '_scene'] = p.sceneName()
 		s['sceneName'] = path_to_sceneName(p.sceneName())
 		s['scenePath'] = p.sceneName() # fix that
 		#s['scene_path'] = self.sceneName
+		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
 		s['published']     = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 		s['svnRevision']  = scene.get_svn_revision()
 		s['qshotVersion'] = qshot.__version__+' '+qshot.__qscripts_version__
@@ -454,6 +458,7 @@ def maya_cache_to_cutlist(cachefile):
         ('currentCamera','camera'),
         ('startFrame',   'cut_in'),
         ('endFrame',     'cut_out'),
+        ('ratio',        'aspect_ratio'),
         ('shotName',     'shotName'),
         ('sceneName',    'sceneName'),
         ('hResolution',  'height'),
@@ -628,6 +633,8 @@ class Cutlist_to_Qshot(object):
 			if cut.audio:
 				shot.audio = cut.audio
 				shot.audio_offset = cut.audio_offset
+
+			shot.aspect_ratio = cut.aspect_ratio
 
 			if shot.sequence.code != self.sequence.code:
 				# seriously, we dont actually want to change the seq, do we?
