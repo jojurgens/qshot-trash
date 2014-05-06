@@ -227,6 +227,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def set_step(self, step):
 		self.__debug(step)
+		if '{' in step:
+			# some srange bug that suddenly appeared 2014-05-06
+			try:
+				step = eval(step)
+				step = step['code']
+			except:
+				step = 'anim'
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
