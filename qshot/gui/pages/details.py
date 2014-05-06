@@ -98,8 +98,8 @@ class Details(QtGui.QWidget):
 
 		for previous, current, next in [
 		    [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
-		    [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_prop_special],
-		    [self.gui.f_sm_prop_anim, self.gui.f_sm_prop_special, self.gui.f_sm_camera],
+		    [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
+		    #[self.gui.f_sm_prop_anim, self.gui.f_sm_prop_special, self.gui.f_sm_camera],
 		    [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
 			[self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
 		    [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
@@ -246,8 +246,8 @@ class Details(QtGui.QWidget):
 		              details_widgets.DictionaryCompleter(self, cnf.PASSES))
 		self.gui.f_sm_prop_anim.setCompleter(
 		              details_widgets.DictionaryCompleter(self, cnf.PROP))
-		self.gui.f_sm_prop_special.setCompleter(
-		              details_widgets.DictionaryCompleter(self, cnf.PROP))
+##		self.gui.f_sm_prop_special.setCompleter(
+##		              details_widgets.DictionaryCompleter(self, cnf.PROP))
 		self.gui.f_sm_puppet.setCompleter(
 		              details_widgets.DictionaryCompleter(self, cnf.PUPPET))
 		self.gui.f_sm_moco.setCompleter(

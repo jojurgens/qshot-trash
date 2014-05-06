@@ -477,7 +477,7 @@ class Ui_Form(object):
 		self.verticalLayout_3.addWidget(self.label_5)
 		self.f_sm_prop_anim = CompletionTextEdit(self.frame_4)
 		self.f_sm_prop_anim.setMinimumSize(QtCore.QSize(0, 0))
-		self.f_sm_prop_anim.setMaximumSize(QtCore.QSize(16777215, 93))
+		self.f_sm_prop_anim.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.f_sm_prop_anim.setFont(font)
@@ -486,25 +486,6 @@ class Ui_Form(object):
 		self.f_sm_prop_anim.setObjectName(_fromUtf8("f_sm_prop_anim"))
 
 		self.verticalLayout_3.addWidget(self.f_sm_prop_anim)
-		self.label_8 = QtGui.QLabel(self.frame_4)
-		font = QtGui.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		self.label_8.setFont(font)
-		self.label_8.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
-		self.label_8.setObjectName(_fromUtf8("label_8"))
-
-		self.verticalLayout_3.addWidget(self.label_8)
-		self.f_sm_prop_special = CompletionTextEdit(self.frame_4)
-		self.f_sm_prop_special.setMaximumSize(QtCore.QSize(16777215, 60))
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		self.f_sm_prop_special.setFont(font)
-		self.f_sm_prop_special.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_sm_prop_special.setTabChangesFocus(False)
-		self.f_sm_prop_special.setObjectName(_fromUtf8("f_sm_prop_special"))
-
-		self.verticalLayout_3.addWidget(self.f_sm_prop_special)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_3)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_2)
 		self.horizontalLayout_7.addWidget(self.frame_4)
@@ -1076,8 +1057,7 @@ class Ui_Form(object):
 		Form.setTabOrder(self.f_sm_anim, self.f_sm_notes)
 		Form.setTabOrder(self.f_sm_notes, self.f_sm_set)
 		Form.setTabOrder(self.f_sm_set, self.f_sm_prop_anim)
-		Form.setTabOrder(self.f_sm_prop_anim, self.f_sm_prop_special)
-		Form.setTabOrder(self.f_sm_prop_special, self.f_sm_camera)
+		Form.setTabOrder(self.f_sm_prop_anim, self.f_sm_camera)
 		Form.setTabOrder(self.f_sm_camera, self.f_time_of_day)
 		Form.setTabOrder(self.f_time_of_day, self.f_sm_moco)
 		Form.setTabOrder(self.f_sm_moco, self.f_sm_puppet)
@@ -1140,20 +1120,13 @@ class Ui_Form(object):
 		self.f_location.setItemText(16, QtGui.QApplication.translate("Form", "Farm ext", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_location.setItemText(17, QtGui.QApplication.translate("Form", "Cabin_gorge", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_location.setItemText(18, QtGui.QApplication.translate("Form", "Cabin int", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_5.setText(QtGui.QApplication.translate("Form", "Animatable Props", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_5.setText(QtGui.QApplication.translate("Form", "Props", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_prop_anim.setStatusTip(QtGui.QApplication.translate("Form", "Alt+O - General props", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_prop_anim.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:10pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">f_sm_prop_anim (Alt+O)</p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_8.setText(QtGui.QApplication.translate("Form", "Special Props", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_prop_special.setStatusTip(QtGui.QApplication.translate("Form", "Alt+L - Expensive props", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_prop_special.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:10pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">sm_prop_special (Alt+L)</p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_3.setText(QtGui.QApplication.translate("Form", "Camera", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_15.setText(QtGui.QApplication.translate("Form", "Camera/Light", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_camera.setStatusTip(QtGui.QApplication.translate("Form", "Alt+C - Notes for the camera crew", None, QtGui.QApplication.UnicodeUTF8))

@@ -1180,7 +1180,7 @@ p, li { white-space: pre-wrap; }
                           </font>
                          </property>
                          <property name="text">
-                          <string>Animatable Props</string>
+                          <string>Props</string>
                          </property>
                          <property name="alignment">
                           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -1198,7 +1198,7 @@ p, li { white-space: pre-wrap; }
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
-                           <height>93</height>
+                           <height>16777215</height>
                           </size>
                          </property>
                          <property name="font">
@@ -1221,53 +1221,6 @@ p, li { white-space: pre-wrap; }
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;f_sm_prop_anim (Alt+O)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="QLabel" name="label_8">
-                         <property name="font">
-                          <font>
-                           <weight>75</weight>
-                           <bold>true</bold>
-                          </font>
-                         </property>
-                         <property name="text">
-                          <string>Special Props</string>
-                         </property>
-                         <property name="alignment">
-                          <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-                        <widget class="CompletionTextEdit" name="f_sm_prop_special">
-                         <property name="maximumSize">
-                          <size>
-                           <width>16777215</width>
-                           <height>60</height>
-                          </size>
-                         </property>
-                         <property name="font">
-                          <font>
-                           <pointsize>10</pointsize>
-                          </font>
-                         </property>
-                         <property name="focusPolicy">
-                          <enum>Qt::StrongFocus</enum>
-                         </property>
-                         <property name="statusTip">
-                          <string>Alt+L - Expensive props</string>
-                         </property>
-                         <property name="tabChangesFocus">
-                          <bool>false</bool>
-                         </property>
-                         <property name="html">
-                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;sm_prop_special (Alt+L)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                          </property>
                         </widget>
                        </item>
@@ -2809,7 +2762,6 @@ p, li { white-space: pre-wrap; }
   <tabstop>f_sm_notes</tabstop>
   <tabstop>f_sm_set</tabstop>
   <tabstop>f_sm_prop_anim</tabstop>
-  <tabstop>f_sm_prop_special</tabstop>
   <tabstop>f_sm_camera</tabstop>
   <tabstop>f_time_of_day</tabstop>
   <tabstop>f_sm_moco</tabstop>
