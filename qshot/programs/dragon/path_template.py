@@ -51,10 +51,6 @@ XML = """\
     	microsecondOffset="0"/>
   </scen:audio>
 """
-##.format(
-##	   endFrame = 99,
-##       soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-##       clipLength = 4124999)
 
 DESKTOP_INI_scene = '''\
 [.ShellClassInfo]
@@ -68,16 +64,18 @@ IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 
+SCENE_ROOT = """\
+{rootdir}/{seq}_{shot}.dgn
+{rootdir}/{seq}_{shot}.dgn/{seq}_{shot}_Take_{layer}_t{takenum}/Desktop.ini
+{rootdir}/{seq}_{shot}.dgn/Tests
+{rootdir}/{seq}_{shot}.dgn/Desktop.ini""".split('\n')
 
 FILES = """\
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / Desktop.ini
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup / take.xml
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed / hq
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1 / Desktop.ini
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / take.xml
-{rootdir} / {seqname}_{shotname}.dgn / Tests
-{rootdir} / {seqname}_{shotname}.dgn / Desktop.ini
-""".split('\n')
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/Desktop.ini
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_backup
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_backup/take.xml
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_feed
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_feed/hq
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_X1
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_X1/Desktop.ini
+{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/take.xml""".split('\n')

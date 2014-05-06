@@ -1,12 +1,40 @@
 from qshot import Path
+from qshot.api._base import resolve_entity
+import qshot.programs.dragon.path_template as tpl
 
-def create_take(projectname, seqname, shotname, layers, audio, audio_offset):
+def create_take(project, shot, layers):
+	#project = resolve_entity(project)
+	#shot = resolve_entity(shot. project=project)
+	project = {'code': project}
+	shot = {'code': shot, 'seqname': shot.split('_')[0]}
+	length = 99
+	audio_length = 4124999
+	audio = 'kumbaya.wav'
+
+	rootdir = 'N:/%s/footage/%s/takes' % (project['code'], shot['code'])
+
+	for layer in layers:
+		setup_dragon_scene(rootdir,
+		                   shot['code'],
+		                   layer,
+		                   length,
+		                   audio)
 	pass
 
-def create(rootdir, seqname, shotname, layer, takenum, soundFile, endFrame, clipLength):
-	args = locals().copy()
+def setup_dragon_scene(rootdir, shotname, layer, endFrame, soundFile):
+	args = {
+	    'rootdir': rootdir,
+	    'seq': shotname.split('_')[0].replace('.','-'),
+	    'shot': shotname.split('_')[1].replace('.','-'),
+	    'takenum': layer['num_takes'],
+	    'layer': layer['code']
+	    }
+
+	file_template = tpl.SCENE_ROOT + tpl.FILES
+
+	args['scene_dir'] = tpl.SCENE_ROOT[0].format(**args)
 	files = []
-	for f in FILES:
+	for f in file_template:
 		f = Path(f.replace(' / ','/').format(**args))
 		files.append(f)
 		if 'Desktop.ini' in f:
@@ -14,27 +42,21 @@ def create(rootdir, seqname, shotname, layer, takenum, soundFile, endFrame, clip
 			continue
 		elif f.endswith('.xml'):
 			print 'write', f
-			f.write(XML.format(**args))
+			f.write(tpl.XML.format(**args))
 		else:
 			print 'mkdir', f
 			f.mkdir()
+	print '\n'.join(files)
 	return files
 
 if __name__=='__main__':
-	setup_dragon_project(rootdir = r'N:/solan2/footage/q001.0/takes',
-	               seqname = 'q001-0',
-	               shotname = 's001-0',
-	               takenum = '01',
-	               layer = 'anim',
-	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-	               endFrame = 99,
-	               clipLength = 4124999)
-
-	setup_dragon_project(rootdir = r'N:/solan2/footage/q001.0/takes',
-	               seqname = 'q001-0',
-	               shotname = 's001-0',
-	               takenum = '01',
-	               layer = 'clean',
-	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-	               endFrame = 99,
-	               clipLength = 4124999)
+	create_take(project = 'solan2',
+	            shot = 'q001.0_s001.0',
+	            layers = [{'code': 'anim',
+	                       'comment': u'',
+	                       'name': 'Anim',
+	                       'num_takes': 1},
+	                      {'code': 'clean',
+	                       'comment': u'',
+	                       'name': 'CleanPlate',
+	                       'num_takes': 1}])
