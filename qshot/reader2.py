@@ -105,6 +105,8 @@ def _add_master_version_to_shot(shots, step, inject=False):
 
 
 def _fetch_linked_tasks(entity_type, entity_list):
+	if not entity_list:
+		return []
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
