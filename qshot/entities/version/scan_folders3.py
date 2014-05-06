@@ -560,4 +560,4 @@ def scan_shot(project,
 		                              print_=True)
 
 if __name__=='__main__':
-	scan_shot('knutsen', 'layout', 'q010.0_s010.0', None, True, True)
+	scan_shot('solan2_animatic3', 'anim', 'q148.0_s001.0', None, True, True)
