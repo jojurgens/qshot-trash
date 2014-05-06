@@ -81,10 +81,10 @@ def session(cutlist, write=True, path=''):
 				if k not in cut or cut[k] is None:
 					cut[k] = ''
 
-			if cut.get('audio_offset_seconds') in ('',None):
+			if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
 				cut['audio_offset_seconds'] = 0
 
-			if cut.get('audio') in ('',None):
+			if cut.get('audio') in ('',None, '-1',-1):
 				cut['audio'] = ''
 
 			if not cut['source']:
