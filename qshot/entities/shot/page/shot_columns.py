@@ -74,8 +74,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
-			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic' not in projectname,
-		                                                         'private': 'solan2_animatic' not in projectname,
+			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
+		                                                         'private': 'solan2_animatic2' not in projectname,
 		                                                         'width':250, 'showTooltip': True}),
 
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),

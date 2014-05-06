@@ -50,6 +50,15 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 def _add_master_version_to_shot(shots, step, inject=False):
+	##	if isinstance(step, dict):
+	##		# oh what the fuck
+	##		# todo: solve this!
+	##		if 'code' in step:
+	##			step = step['code']
+	##		else:
+	##			print 'qshot.reader - step what the fuck'
+	##			return
+
 	PRINT = False
 	tm = time.time()
 	if FLUSH:
