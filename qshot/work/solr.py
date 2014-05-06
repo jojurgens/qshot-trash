@@ -1193,7 +1193,7 @@ if __name__=='__main__':
 	query_str = ('SELECT * FROM `pelle2_footage` LIMIT 1000  OFFSET %i')
 	#s.add(id=1, title='Lucene in Action', author='x')
 	s = SolrConnection('http://knut/solr/collection1')
-	s.co
+	"""
 	tm = time.time()
 	response = s.query('title:8271', per_page=100)
 	print time.time()-tm

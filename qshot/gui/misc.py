@@ -26,6 +26,7 @@ def scan_versions(rows):
 	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command.py"
 	command = '"'+pyfile+'" %s layout,block,anim,render,comp %s' % (project, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
+	print command
 	bat.startfile()
 
 
@@ -98,17 +99,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 			else:
 				more_projects.append(p)
 
-##		for i, p in enumerate(projects2):
-##			if p['code'] in ( 'rulletrappen',
-##			                  'knutsen',
-##			                 'knutsen_animatic'):
-##				main_projects.append(p)
-##				projects2[i] = None
-
-##		self.add_project_actions(self, [{u'status': u'Active',
-##		                                u'code': u'All', u'id': -1,
-##		                                u'project_type': u'test',
-##		                                u'name': u'All'}])
 		self.addSeparator()
 
 		self.add_project_actions(self, main_projects)
@@ -134,13 +124,13 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.add_project_actions(submenu_test_projects,
 		                         [p for p in projects2 if p and p['status'] == 'Test'])
 		self.addSeparator()
+
 		self.add_project_actions(self, [
 		    {u'code': u'solan',
 		     u'id': 213L,
 		     u'name': u'Solan & Ludvig - Jul i Fl\xe5klypa',
 		     u'project_type': u'Feature Film',
 		     u'status': u'Done'}])
-
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9735')

@@ -71,11 +71,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _on_sidebar_filters_changed(self):
 		self.__debug('')
+		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+		# reset this, in case something goes wrong.
+		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self._is_loading:
 			return
 		self._is_loading = True
-		#seqlist = self.sidebar.boxes['seqlist']
-		#seqlist.blockSignals(True)
+		def self_loading_false():
+			self._is_loading = False
+		QtCore.QTimer.singleShot(1000, self_loading_false)
+
 		super(Page, self)._on_sidebar_filters_changed()
 		self._is_loading = False
 
@@ -227,6 +232,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def set_step(self, step):
 		self.__debug(step)
+		if '{' in step:
+			# some srange bug that suddenly appeared 2014-05-06
+			try:
+				step = eval(step)
+				step = step['code']
+			except:
+				step = 'anim'
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):

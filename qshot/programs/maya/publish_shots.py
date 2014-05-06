@@ -386,6 +386,13 @@ class MayaPublish(object):
 		else:
 			s['ratio'] = -1
 
+		audioNodes = p.sequenceManager(listSequencerAudio=True)
+		if audioNodes:
+			s['audio_path'] = audioNodes[0].filename.get()
+			s['qshot_audio_offset'] = s['sequenceStartFrame']
+
+		s
+
 
 	def prnt(self, shots):
 		print '\n'.join([ '%s %s - %i, %i (r%s, %s)' \
@@ -464,8 +471,8 @@ def maya_cache_to_cutlist(cachefile):
         ('hResolution',  'height'),
         ('shotName',     'code'),
         ('svnRevision',  'animfile_svn_revision'),
-        ('audioPath',    'audio'), # audio_file
-        ('audioStart',   'audio_offset') # audio_start
+        ('audio_path',    'audio'), # decrepate audioPath
+        ('qshot_audio_offset', 'audio_offset') # audio_start
     ]
 
 	if not Path(cachefile).exists():

@@ -147,7 +147,7 @@ class PlaybackMixin(object):
 		self.__debug('PLAY')
 		import qshot.programs.rv.rv as rv
 
-		if 'solan2_animatic' in self.projectname \
+		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 		   and not self.config_global['playback'].get('quicktime_in_rv'):
 			print 'SOLAN HACK: Playing Quicktimes'
 			entities = self.get_selected_entities()
@@ -189,7 +189,7 @@ class PlaybackMixin(object):
 ##				self.show_error(message, 'No footage found')
 ##				return
 
-			if 'solan2_animatic' in self.projectname: # solan quicktime hack
+			if self.projectname in ('solan2_animatic','solan2_animatic2'): # solan quicktime hack
 				options, playlist =\
 				    rv.get_playlist_from_shotlist(self, entities,
 				                                  quicktime_TEMP_HACK=True)
@@ -206,7 +206,7 @@ class PlaybackMixin(object):
 			else:
 				options, playlist = rv.get_playlist_from_shotlist(self, entities)
 
-			if 'solan2_animatic' not in self.projectname:
+			if self.projectname not in ('solan2_animatic','solan2_animatic2'):
 				if not playlist and self.page_type == 'Sequence':
 					self.show_error('None of the selected sequences appear to have any shots.')
 					return
