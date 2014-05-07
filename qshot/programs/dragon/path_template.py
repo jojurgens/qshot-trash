@@ -11,7 +11,7 @@ XML = """\
         maskPushIn="0.025"
         maskPushInEnabled="true"
         xmlns:scen="http://caliri.com/motion/scene"
-        endFrame="99"
+        endFrame="{endFrame}"
         gridHorizontalSections="5"
         cameraOperator=""
         tvOverlayHD="true"
@@ -46,36 +46,38 @@ XML = """\
   	soundFileRelative="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav"
   	soundFile="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav">
     <scen:segment
-    	clipLength="4124999"
+    	clipLength="{clipLength}"
     	clipOffset="0"
     	microsecondOffset="0"/>
   </scen:audio>
 """
 
-DESKTOP_INI_scene = '''\
+DESKTOP_INI_SCENE = '''\
 [.ShellClassInfo]
 IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 
-DESKTOP_INI_take = '''\
+DESKTOP_INI_TAKE = '''\
 [.ShellClassInfo]
-IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
+IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\TakeFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 
 SCENE_ROOT = """\
-{rootdir}/{seq}_{shot}.dgn
-{rootdir}/{seq}_{shot}.dgn/{seq}_{shot}_Take_{layer}_t{takenum}/Desktop.ini
-{rootdir}/{seq}_{shot}.dgn/Tests
-{rootdir}/{seq}_{shot}.dgn/Desktop.ini""".split('\n')
+{rootdir}/{scene}.dgn
+{rootdir}/{scene}.dgn/DESKTOP_INI_SCENE""".split('\n')
+# {rootdir}/{scene}.dgn/Tests
 
 FILES = """\
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/Desktop.ini
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_backup
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_backup/take.xml
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_feed
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_feed/hq
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_X1
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/{seq}_{shot}_t{takenum}_X1/Desktop.ini
-{scene_dir}/{seq}_{shot}_Take_{layer}_t{takenum}/take.xml""".split('\n')
+{rootdir}/{scene}.dgn/{scene}_Take_{take}/take.xml
+{rootdir}/{scene}.dgn/{scene}_Take_{take}/DESKTOP_INI_TAKE""".split('\n')
+
+FRAME ='{rootdir}/{scene}.dgn/{scene}_Take_{take}/{scene}_{take}_X1/{scene}_{take}_X1_%04d.%s'
+
+##{scene_dir}/{take}/{scene}_t{takenum}_X1/DESKTOP_INI_TAKE
+##{scene_dir}/{take}/{scene}_t{takenum}_backup
+##{scene_dir}/{take}/{scene}_t{takenum}_backup/take.xml
+##{scene_dir}/{take}/{scene}_t{takenum}_feed
+##{scene_dir}/{take}/{scene}_t{takenum}_feed/hq
+##{scene_dir}/{take}/{scene}_t{takenum}_X1

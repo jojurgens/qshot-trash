@@ -1,0 +1,2 @@
+::RV
+C:\Windows\SysWOW64\Robocopy.exe "S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2" "C:\qvisten_pipeline\qshot" /E /DCOPY:T /xo /purge /XF *.p *.git *.wpr *.wpu *.pyc *.ai /XD .git *docs_api_build docs_api
