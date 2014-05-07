@@ -256,6 +256,12 @@ class Grid(object):
 						             joinedload = joinedload,
 						             step = self.STEPSTEPSTEP,
 						             **filters)
+		elif self.page_type=='Take':
+			if CONFIG.debug['reload_reader']: 1
+			reload(read)
+
+			self.__debug(str(filters))
+			result = read.find_takes(project = self.projectname, **filters)
 
 		elif self.page_type=='Version':
 			if CONFIG.debug['reload_reader']: reload(read)

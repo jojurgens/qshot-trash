@@ -164,6 +164,12 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	return versions
 
+def find_takes(conditions=None, project=None, sequences=None, linked=None,
+               text_search='', joinedload=-1, **kwargs):
+	from qshot.sql.model import Take
+	query = Take.find(Take.seqname.in_([q['code'] for q in sequences]))
+	return [q.extract() for q in query]
+
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
                text_search='', joinedload=-1, **kwargs):
