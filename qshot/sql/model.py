@@ -714,6 +714,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Take')
 
 	code     = sq.Column(sq.String(64)) # name
+	name     = sq.Column(sq.String(64)) # name
 	#started  = sq.Column(sq.DateTime) # 'timeInserted',
 	finished = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced   = sq.Column(sq.DateTime)
@@ -725,6 +726,8 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	exposure = sq.Column(sq.String(32))
 	status   = sq.Column(sq.String(32))
 	length   = sq.Column(sq.Integer) # 'cache_frameCount_total',
+	head     = sq.Column(sq.Integer)
+	tail     = sq.Column(sq.Integer)
 	animator = sq.Column(sq.Unicode(32))
 	lighting_camera = sq.Column(sq.Unicode(32)) # 'lightingCameraman',
 	camera_assistant = sq.Column(sq.Unicode(32)) # 'cameraAssistant',
@@ -739,7 +742,8 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#fps      = sq.Column(sq.Integer)
 	#omit     = sq.Column(sq.Integer)
 	#shoot_notes    = sq.Column(sq.Unicode(2048))
-	audio    = sq.Column(sq.String(512)) # 'filePath_audio',
+	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
+	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
@@ -798,19 +802,17 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		self.link_type = (None,'Shot')[value is not None]
 		return value
 
-
+	@sq.orm.validates('start_date', 'due_date')
 	def _validate_date(self, key, value):
 		if isinstance(value, dt.date):
 			return dt.datetime.combine(value, dt.datetime.min.time())
 		return value
 
-	@sq.orm.validates('start_date')
-	def _validate_start_date(self, key, value):
-		return self._validate_date(key, value)
-	@sq.orm.validates('due_date')
-	def _validate_start_date(self, key, value):
-		return self._validate_date(key, value)
-
+	@sq.orm.validates('usernames', 'status')
+	def _validate_notnull(self, key, value):
+		if value is None:
+			return ''
+		return value
 
 	def get_linked(self, link_type=''):
 		if link_type:

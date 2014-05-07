@@ -40,6 +40,15 @@ def test_task_note_count():
 	assert taskX.note_count['open'] == 1
 
 
+def test_task_note_count__when_step_is_changed():
+	p = m.Project.find_one(m.Project.code=='test_project')
+	task = m.Task(code=str(i), project=p)
+	note = m.Note(code='xx', project=p), (0,1,3))
+
+	task1,task2,task3 = map(lambda i: m.Task(code=str(i), step='anim', project=p), (0,1,3))
+	note1,note2,note3 = map(lambda i: m.Note(code=str(i), project=p), (0,1,3))
+
+
 
 
 

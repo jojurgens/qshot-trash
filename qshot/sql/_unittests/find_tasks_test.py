@@ -1,5 +1,15 @@
+import qshot.sql.config as config
+import qshot.sql.model as m
+if config.UNITTEST_SQLITE:
+	m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 
-
+def test_validator_notnull():
+	tsk = m.Task('s1_anim', step='anim')
+	tsk.add_to_session()
+	tsk.commit()
+	assert tsk.usernames == ''
+	assert tsk.status == ''
+test_validator_notnull()
 
 ##if __name__=='__main__':
 ##	E = m.Task
@@ -43,8 +53,6 @@ SQLITE = True
 #config.AUTO_COMMIT = False
 name = 'unittest_%04d' % randint(0,9999)
 
-if config.UNITTEST_SQLITE:
-	m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 
 
 project = api.create_project('prj_'+name)
