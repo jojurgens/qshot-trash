@@ -718,6 +718,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	finished = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced   = sq.Column(sq.DateTime)
 	#sequence = sq.Column(sq.String(32))
+	seqname = sq.Column(sq.String(32))
 	shotname = sq.Column(sq.String(32))
 	layer    = sq.Column(sq.String(32))
 	take     = sq.Column(sq.String(32))
@@ -977,7 +978,7 @@ TABLES = {
     'Tag': Tag,
     'Media': Media,
     'Version': Version,
-    #'Take': Take
+    'Take': Take
 }
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, ProjectLink_mixin)]
