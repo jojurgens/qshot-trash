@@ -30,8 +30,7 @@ def splitnum(path, numstring='', join=False):
 	  >>> p.splitnum('%', join=True)
 	  Path(u'P:/1881/plate/borre_hand/hand001_%07d.png')
 
-	Note that when passing ``'%'``, a numerical place holder that can be read by
-	ffmpeg and other programs is used.
+	Note that when passing ``'%'``, a numerical format string is used.
 
 	Whenever numstring is passed, the result is a *new* ``Path`` object, unless
 	``join`` is False.
@@ -39,9 +38,8 @@ def splitnum(path, numstring='', join=False):
 	If ``numstring`` is None, result is a list of three elements, [path, number,
 	extension], where the path chunk is a ``Path`` object.
 
-	TODO: Refactor '#'
-
-	TODO: Replace number with same padding (like in cutList)
+	* TODO: Refactor '#'
+	* TODO: Replace number with same padding (like in cutList)
 	'''
 	# Split out the frame number by reading the file name backwards,
 	# up to the first non digit character

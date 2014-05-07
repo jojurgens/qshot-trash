@@ -659,7 +659,7 @@ class PathStr(_base):
 			return self.__class__(splat)
 		return [self.__class__(splat[0]), splat[1], splat[2]]
 
-	#splitnum.__doc__ = pathstr.splitnum.__doc__
+	splitnum.__doc__ = pathstr.splitnum.__doc__
 
 ##		'''
 ##		Splits a path by path, file number, extension.
@@ -3082,56 +3082,6 @@ def test_mkfile():
 		raise Exception('This should have raised')
 	except:
 		pass
-
-
-
-if __name__=='__main__':
-	this = Path(__file__)
-	here = this.parent
-	for dir in (
-	    r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qpath\qpath',
-	    r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies'):
-		if here==dir:
-			continue
-		this.copy(dir + '/qpath.py', overwrite=True)
-
-##	e = Path.environ
-##
-##	ff = Path('c:/windows').files(subdirs=True)
-##
-##	assert Path('a:/\\/asaa//sas\\\\assa/').winpath() == r'a:\asaa\sas\assa'
-##	assert Path(r'\\server\projects\myProject\file').splitroot() == [Path('\\\\server\\projects'), Path('\\myProject\\file')]
-##	p = Path('a/b/c')
-##	assert p.splitroot() == [Path('a/'), Path('b/c')] # huh, is it r is it not / on root
-##
-##	f = Path('abc.py')
-##	f.splitstr('c')
-##	f.splitpath()
-##	assert Path('abc.py').fnmatch('.py')
-##	if os.name=='nt':
-##		# Windows is case insensitive. How bout Mac?
-##		assert Path('abc.PY').fnmatch('.py')
-##		assert Path('abc.PY').fnmatch('.py')
-##	else:
-##		assert not Path('abc.PY').fnmatch('.py', case=True)
-##
-##	assert Path('abc.py').fnmatch(['.py','.pyc','.pyw','.pyd'])
-##	assert not Path('abc.py').fnmatch(['.pyx','.pycx','.pywx','.pydx'])
-##
-##	assert Path('xxx.jpg').fnmatch('', img=True)
-##	assert Path('xxx.hngggh').fnmatch('.hngggh', img=True)
-##	assert Path('xxx.mov').fnmatch('', vid=True)
-##	assert Path('xxx.hngggh').fnmatch('.hngggh', img=True)
-##
-##	Path('.')
-##	Path(None, None)
-##	Path(r'a/b/c').splitroot()
-##	Path(r'//server/projects/myProject/file').splitroot()
-##	Path(r'P://server/projects/myProject/file').splitroot()
-##
-##	import doctest
-##	doctest.testmod(verbose=False)
-##	pass
 
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
