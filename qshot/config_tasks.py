@@ -175,7 +175,8 @@ CONFIG = _(
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp')
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                Take     = ('anim', 'render', CLEAN)
             )
         ),
         default = _(
@@ -406,8 +407,9 @@ class Steps3(Steps):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
 		self['Sequence'] = odict()
+		self['Take'] = odict()
 
-		for entity_type in ('Asset', 'Sequence', 'Shot'):
+		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):
 			for i, code in enumerate(CONFIG.tasks['all']['steps'][entity_type]):
 				step = Step(code)
 				step.used_in = entity_type

@@ -59,6 +59,7 @@ class PageManager(QtGui.QWidget):
 	signal_set_dirty              = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
+	#signal_show_takes		      = QtCore.pyqtSignal(bool)
 
 	#show_panel             = QtCore.pyqtSignal(str)
 	#switch_to              = QtCore.pyqtSignal(str, list)
@@ -216,6 +217,11 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True):
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
+		if page_type=='Take' and project['code'] != 'solan':
+			page_type = 'Shot'
+			#self.signal_show_takes.emit(False)
+
 		self.__debug('')
 		if add_to_history:
 			if self.history_current != -1:

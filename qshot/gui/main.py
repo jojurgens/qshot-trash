@@ -234,6 +234,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
+		#self.pages.signal_show_takes.connect(self.gui.show_takes)
 		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
@@ -451,6 +452,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
+		self.gui.show_takes(project['code']=='solan')
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
@@ -473,6 +475,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if hasattr(self, 'url_field'):
 			self.url_field.setText('p=%s'%project['id'])
+
+		if self.projectname=='solan':
+			self.gui.pageLink_Take.show()
+			self.gui.pageLinkSep_Take.show()
 
 		self.signal_project_changed.emit(project)
 
@@ -1070,6 +1076,11 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.set_note_count(all_notes, new_notes)
 
 
+	def show_takes(self, state):
+		self.pageLink_Take.setVisible(state)
+		self.pageLinkSep_Take.setVisible(state)
+
+
 	def _setup_login_button(self):
 		self.loginMenu = misc.LoginMenu(self.centralwidget)
 		self.login_button.setMenu(self.loginMenu)
@@ -1279,8 +1290,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _hide_stuff(self):
 		self.pageLink_Home.hide()
-		#self.pageLink_MyTasks.setText('Tasks')
 		self.pageLinkSep_Home.hide()
+		self.pageLink_Take.hide()
+		self.pageLinkSep_Take.hide()
+		#self.pageLink_MyTasks.setText('Tasks')
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 		self.pageLink_Cut.hide()
