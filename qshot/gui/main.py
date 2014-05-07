@@ -41,6 +41,7 @@ SPLASH.showMessage('Loaded qpath', True)
 import qshot.qt.window as qtwindow
 SPLASH.showMessage('Loaded qtwindow', True)
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 SPLASH.showMessage('Loaded qicons', True)
 import qshot.gui.main_pages
 SPLASH.showMessage('Loaded main_pages', True)
@@ -452,7 +453,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
-		self.gui.show_takes(project['code']=='solan')
+		self.gui.show_takes(project['code'] in ('solan','solan2'))
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
@@ -1017,6 +1018,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.history_menu = HistoryMenu(self._parent)
 		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 
 	def set_note_count(self, all_notes=None, new_notes=None):

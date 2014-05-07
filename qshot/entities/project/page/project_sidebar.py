@@ -31,7 +31,7 @@ GRID = False
 import qshot
 
 
-ICONS = qshot.parentdir+'/icons/'
+ICONS = qshot.PARENTDIR+'/icons/'
 PROJECT_ICONS = os.path.dirname(__file__)+'/'
 
 STATUS = [

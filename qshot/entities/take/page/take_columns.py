@@ -20,16 +20,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
-			('code',          'Name',      'str',      False   , {'wordwrap': True, 'delegate': 'shot'}),
+			('code',          '',          'str',      False   , {}),
+			('name',          '',          'str',      False   , {}),
+			('status',        '',          'str',      False   , {}),
 
-			('shotname',      'Shot',      'str',      True   , {'hidden': True, 'wordwrap': 1}),
-		    ('take',          '',          'str',      True   , {'hidden': True}),
-			('layer',         '',          'str',      True   , {'hidden': True}),
-			('exposure',      '',          'str',      True   , {'hidden': True}),
+			('shotname',      'Shot',      'str',      True    , {'hidden': True, 'wordwrap': 1}),
+		    ('take',          '',          'str',      True    , {'hidden': True}),
+			('layer',         '',          'str',      True    , {'hidden': True}),
+			('exposure',      'Exposures', 'str',      True    , {'hidden': True}),
 
-			('animator',        'Animator',       'str', True , {'hidden': True}),
-		    ('lighting_camera', 'Cinematography', 'str', True , {'hidden': True}),
-			('camera_assistant','Cam Asst',       'str', True , {'hidden': True}),
+			('animator',        'Animator',       'str', True  , {'hidden': True}),
+		    ('lighting_camera', 'Cinematography', 'str', True  , {'hidden': True}),
+			('camera_assistant','Cam Asst',       'str', True  , {'hidden': True}),
 
 			('camera',         '',          'str',      True   , {}),
 		    ('lens',           '',          'str',      True   , {}),
@@ -38,7 +40,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('shutter',        '',          'str',      True   , {}),
 			('aspect',         '',          'str',      True   , {'hidden':True}),
 			('notes',          '',          'str',      True   , {}),
-			('audio',          '',          'str',      True   , {'hidden':True})
+			('audio',          '',          'str',      True   , {'hidden':True}),
+		    ('path_root',     'Path',       'str',      False  , {'wordwrap': True}),
 		]
 		self.args = {
 	                'gridConfig': gridConfig or {},

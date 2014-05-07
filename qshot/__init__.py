@@ -19,7 +19,7 @@ def get_qvisten_icon():
 	if 'jj' in pth or '_dev' in pth:
 		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
-"""	
+"""
 
 opd = _os.path.dirname
 from qshot.api import *
@@ -70,6 +70,7 @@ elif 'beta' in _pth:
 
 rootdir = opd(__file__).replace('\\','/')
 parentdir = opd(rootdir)
+PARENTDIR = parentdir
 rootdir_qshot_releases = opd(opd(rootdir))
 rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 del(opd)

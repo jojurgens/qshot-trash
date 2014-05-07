@@ -2752,6 +2752,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Take.setFlat(True)
 		self.pageLink_Take.setObjectName(_fromUtf8("pageLink_Take"))
 
+		self.buttonGroup.addButton(self.pageLink_Take)
 		self.horizontalLayout.addWidget(self.pageLink_Take)
 		self.pageLinkSep_Take = QtGui.QPushButton(self.frame)
 		self.pageLinkSep_Take.setMaximumSize(QtCore.QSize(10, 16777215))

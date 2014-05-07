@@ -80,7 +80,7 @@ def cleanup_projectname():
 
 
 
-@timing
+#@timing
 def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
 	qshot.sql.events.NO_EVENTS = no_events #m.not_(m.Projectj
 	tasks = tasks or m.Task.find(joinedload=['notes'])#m.Task.projectname=='knutsen', m.Task.code=='amanda_rig',
@@ -111,7 +111,7 @@ def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
 		# [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 
 		t._note_count = str(count)
-		print repr(t), t._note_count
+		#print repr(t), t._note_count
 ##		if prnt:
 ##			try:
 ##				prinxt t, count
@@ -456,7 +456,7 @@ if __name__=='__main__':
 	cleanup_task_users()
 	cleanup_projectname()
 	task_set_note_count()
-	for prj in ('rulletrappen', 'solan2', 'knutsen'): #  'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
 		update_sequence_summaries(prj)
 
 	note_set_links()

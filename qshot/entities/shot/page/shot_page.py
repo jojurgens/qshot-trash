@@ -232,6 +232,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def set_step(self, step):
 		self.__debug(step)
+		if not step:
+			step = 'anim'
 		if '{' in step:
 			# some srange bug that suddenly appeared 2014-05-06
 			try:

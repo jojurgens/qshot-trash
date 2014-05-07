@@ -9,9 +9,9 @@ else:
 	import qshot
 	if not any(['external/sqlalchemy' in x.replace('\\','/') for x in sys.path]):
 		if os.name=='nt':
-			sys.path.insert(0, (qshot.parentdir+'/external/sqlalchemy').replace('/','\\'))
+			sys.path.insert(0, (qshot.PARENTDIR+'/external/sqlalchemy').replace('/','\\'))
 		else:
-			sys.path.insert(0, (qshot.parentdir+'/external/sqlalchemy'))
+			sys.path.insert(0, (qshot.PARENTDIR+'/external/sqlalchemy'))
 
 
 def whore(x):

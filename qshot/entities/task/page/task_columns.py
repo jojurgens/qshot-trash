@@ -101,6 +101,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('updated_by_str','Updated By',  'str',        False, {'wordwrap': True, 'hidden': True}),
 			('updated_at',    'Updated On',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 			('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
+			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 

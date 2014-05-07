@@ -3517,6 +3517,9 @@ QPushButton:focus:pressed {
                    <height>0</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
 	color:rgb(240,0,0);
@@ -3550,6 +3553,9 @@ QPushButton:hover{color:orange;}</string>
                    <width>67</width>
                    <height>16777215</height>
                   </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -3638,6 +3644,9 @@ QPushButton:hover{color:orange;}</string>
               <height>16777215</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -3663,6 +3672,9 @@ QPushButton:hover{color:orange;}</string>
               <width>20</width>
               <height>16777215</height>
              </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
              <string/>
@@ -7630,6 +7642,9 @@ QPushButton:focus:pressed {
                <property name="flat">
                 <bool>true</bool>
                </property>
+               <attribute name="buttonGroup">
+                <string>buttonGroup</string>
+               </attribute>
               </widget>
              </item>
              <item>
@@ -8177,6 +8192,9 @@ QPushButton:focus:pressed {
               <weight>75</weight>
               <bold>true</bold>
              </font>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
              <string>Knutsen og Ludvigsen</string>

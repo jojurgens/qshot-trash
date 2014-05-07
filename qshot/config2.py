@@ -28,10 +28,10 @@ default_page_config = {
 }
 
 pages = {
-	'has_notes': ['Asset', 'Task', 'Shot'],
+	'has_notes': ['Asset', 'Task', 'Shot', 'Take'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-    'has_add_entity': ['User','Asset','Sequence'],
-    'has_open_dir':   ['Asset','Sequence'],
+    'has_add_entity': ['User','Asset','Sequence','Take'],
+    'has_open_dir':   ['Asset','Sequence','Take'],
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
     'main_area_tabs': ['Shot']

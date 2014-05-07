@@ -116,7 +116,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		self.__debug('')
 		self._DICT = self.__dict__
-		#qshot.qt.widgets.stateful.StatefulWidget.__init__(self, None, name)
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		super(EntityTabWidget, self).__init__(parent)
@@ -147,7 +146,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		ADD_TAB = self.addTab
 
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task'):
+		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -252,14 +251,11 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Shot'].load(data)
 			self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
 
-
 		def load_exploretab(page_type, dev=False):
 			self.__info('ExploreTab.load start')
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
-
-
 
 		if page_type in ('Asset','Shot','Task'):
 			if visible_tab._widget_namex=='Task':
@@ -267,6 +263,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				return
 
 		tm = time.time()
+
 		if page_type=='Project':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Project')
@@ -285,6 +282,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			else:
 				_load_assetfile()
 
+			return
+
+		elif page_type=='Take':
+			load_exploretab('Take')
 			return
 
 		elif page_type=='Task':

@@ -128,7 +128,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_step_combo(self, owner, layout):
 		self.__debug('')
 		import qshot.config_tasks
-		steps = qshot.config_tasks.get_steps('Shot', self.project['code'],
+		steps = qshot.config_tasks.get_steps(self.page_type, self.project['code'],
 		                                     playable=True)
 		if self.project['code']=='rulletrappen' and 'light' in steps:
 			steps.pop(steps.index('layout'))

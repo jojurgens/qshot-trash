@@ -659,7 +659,7 @@ class PathStr(_base):
 			return self.__class__(splat)
 		return [self.__class__(splat[0]), splat[1], splat[2]]
 
-	splitnum.__doc__ = pathstr.splitnum.__doc__
+	splitnum.__doc__ = _pathstr.splitnum.__doc__
 
 ##		'''
 ##		Splits a path by path, file number, extension.

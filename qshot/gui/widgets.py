@@ -401,6 +401,7 @@ class StepCombo(QtGui.QComboBox):
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
+		self.DICT = self.__dict__
 		self.__debug('')
 		self.page_type = page_type
 
