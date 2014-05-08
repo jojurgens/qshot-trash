@@ -256,7 +256,7 @@ class ExplorerWidget(QtGui.QWidget):
 		#prinxt paths[0]
 		if paths:
 			if self.sub_panel.currentIndex() == 0:
-				self.tab_fileinfo.load(paths[0])
+				ok = self.tab_fileinfo.load(paths[0])
 			else:
 				self.tab_svn.load(paths[0])
 
@@ -883,7 +883,16 @@ class FileInfoTab(QtGui.QWidget):
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
-		if any ([path.lower().endswith(x) for x in TEXTFILES]):
+		if path.endswith('take.xml'):
+			import qshot.programs.dragon.untangle_xml as untangle
+			#reload(untangle)
+			data = untangle.extract(path)
+			import pprint
+			text = pprint.pformat(data)
+			self.text.setText(text)
+			self.showWidget('text')
+
+		elif any ([path.lower().endswith(x) for x in TEXTFILES]):
 			self.text.setText(Path(path).read())
 			self.showWidget('text')
 
@@ -925,6 +934,7 @@ class FileInfoTab(QtGui.QWidget):
 				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
+				return False
 
 		elif path.split('/')[-2] == 'output_comp':
 			files = Path(path).files(fast=True, guess=True)
@@ -942,9 +952,20 @@ class FileInfoTab(QtGui.QWidget):
 				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
+				return False
 
 		else:
+			# cheap solan hack
+			pth = Path(path)
+			if '/takes/' in path:
+				if Path(pth, 'take.xml').exists():
+					return self.load(pth/'take.xml')
+				elif Path(pth.parent, 'take.xml').exists():
+					return self.load(pth.parent/'take.xml')
 			self.showWidget('nada')
+			return False
+
+		return True
 
 
 	def set_maya_info(self, path):

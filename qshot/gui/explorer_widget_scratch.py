@@ -50,6 +50,8 @@ if 1:
 			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
+		elif entity_type=='Take':
+			set_thing = set_take(self, what, data, step=step, **kwargs)
 
 		if set_thing:
 			self.treewidget.show()
@@ -110,6 +112,10 @@ if 1:
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
 		d = data[0]
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
+		return self.chdir(path)
+
+	def set_take(self, what, data, step=''):
+		path = data[0]['path_root']
 		return self.chdir(path)
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
