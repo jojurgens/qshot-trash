@@ -2,6 +2,7 @@ import os
 from qshot import Path
 from qshot.api._base import resolve_entity
 import qshot.programs.dragon.path_template as tpl
+import qshot.sql.helpers as sqh
 from qshot.sql.model import Take
 
 DESKTOP_INI = 1
@@ -12,13 +13,13 @@ def get_solan_audio(projectname, seqname, shotname):
 	       % (projectname, seqname, shotname)
 
 def create_take(project, shot, layers):
+	sqh.execute("DELETE FROM Take WHERE projectname='solan2'")
 	project = resolve_entity('Project', project)
 	shot = resolve_entity('Shot', shot, project=project)
 	takes = dict((t.code,t) for t in shot.takes)
 	audio_length = 4124999
 	audio = shot.audio or get_solan_audio(project.code, shot.seqname, shot.code)
 	head, tail = 10,10
-
 
 	rootdir = 'N:/%s/footage/%s/takes' % (project.code, shot.seqname)
 	scene = '{seq}_{shot}'.format(seq=shot.seqname, shot=shot.code.split('_')[1])
@@ -40,16 +41,22 @@ def create_take(project, shot, layers):
 			            name = take_name,
 			            project = project,
 			            shots = [shot],
-			            seqname = shot.seqname)
+			            take = layer['code'],
+			            layer = layer['num_takes'],
+			            exposure = 'X1',
+			            seqname = shot.seqname,
+			            shotname = shot.code)
 		else:
-			take = takes[take.code]
+			take = takes[take_code]
 
 		take.length = shot.cut_duration + head + tail
 		take.head = head
 		take.tail = tail
 		take.status = 'created'
-		take.path_root = files[0]
+		take.path_root = files[-1].parent
 		take.add_to_session()
+		take._thumbnail = tpl.THUMBNAIL
+		take.commit()
 		#take.path_xml = files[-1]
 
 

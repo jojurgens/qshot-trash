@@ -81,3 +81,12 @@ FRAME ='{rootdir}/{scene}.dgn/{scene}_Take_{take}/{scene}_{take}_X1/{scene}_{tak
 ##{scene_dir}/{take}/{scene}_t{takenum}_feed
 ##{scene_dir}/{take}/{scene}_t{takenum}_feed/hq
 ##{scene_dir}/{take}/{scene}_t{takenum}_X1
+
+
+
+THUMBNAIL = ("{'filmstrip_sizes': '320', 'thumbnail_sizes': '64,128,240,320,512,720', "
+             "'version_id': 7574L, 'step': 'comp', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Version/5865//q002.0_s001.0_thumbnail_%i.jpg', "
+             "'source_out': 59L, 'created_at': datetime.datetime(2014, 3, 9, 4, 20, 44, 349000), "
+             "'filmstrip_path': u'S:/pipeline/qshot_storage/thumbnails/Version/5865//q002.0_s001.0_filmstrip_%i.jpg', 'source_in': 1L,"
+             "'thumbnail_sourceframe': 31, 'source': Path(u'N:/solan/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.%04d.%s'), "
+             "'ext': u'jpeg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 20, 'shot_id': 7574L}")

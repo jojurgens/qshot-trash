@@ -1,0 +1,10 @@
+import time
+from qshot import Path
+current_text = ''
+while 1:
+	text = Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').read()
+	if text != current_text:
+		print '-'*80
+		print text
+		current_text = text
+		time.sleep(1)
