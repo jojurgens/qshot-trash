@@ -169,7 +169,8 @@ def is_url(string):
 
 def extract(xmlfile):
     from qshot import Path
-    text = Path(xmlfile).read()
+    xmlfile = Path(xmlfile)
+    text = xmlfile.read()
     tree = parse(text)
 
     def extract_node(node, data):
@@ -181,21 +182,25 @@ def extract(xmlfile):
                         'scen_dmx3Setup', 'scen_mocoSetup'):
                 continue
             if name=='scen_edl':
-                data['scen_edl'] = []
+                data['edl'] = []
                 for c in child.children:
-                    data['scen_edl'].append([int(c['file']), int(c['vframe'])])
+                    data['edl'].append([int(c['file']), int(c['vframe'])])
                 continue
 
             if name == 'scen_cameraSettings' and child._attributes['camera']==u"UScreenCapture":
                 continue
             #    name = 'cameraSettings (%s)' % child._attributes['camera']
             if name == 'scen_pass':
-                name = 'scen_pass (%s)' % child._attributes['name']
+                name = child._attributes['name']#'scen_pass (%s)' % child._attributes['name']
+            if name=='scen_edl':
+                name = 'edl'
             if name in data:
                 used_names.setdefault(name, 0)
                 used_names[name] += 1
                 name = '%s (%i)' % (name, used_names[name])
+
             extracted = extract_node(child, {})
+
             if not extracted:
                 continue
             if sorted(extracted.keys()) == [u'property', u'value']:
@@ -228,6 +233,8 @@ def extract(xmlfile):
                 item[k] = False
             elif isinstance(v, dict):
                 item[k] = clean(v)
+            elif isinstance(v, list):
+                item[k] = v
             elif v and isinstance(v, basestring):
                 if all([x.isdigit() for x in v]):
                     item[k] = int(v)
@@ -239,7 +246,14 @@ def extract(xmlfile):
 ##                    item[k] = round(float(v), len(v.split('.')[1]))
         return item
 
-    return clean(data)
+    data = clean(data)
+    data['xml'] = {
+        'path': xmlfile.str,
+        'created': xmlfile.created().str,
+        'modified': xmlfile.modified().str,
+        'text': text
+    }
+    return data
 
 
 
