@@ -129,7 +129,7 @@ if not take:
             seqname = shot.seqname,
             shotname = shot.code)
 take
-take.length_full = shot.cut_duration + HEAD + tail
+take.length_full = shot.cut_duration + 0 + 0
 take.length_real = len(takedata['files_fullres'])
 take.status = ['created','shooting'][take.length_real > 0]
 take.path_root = takedata['takedir']

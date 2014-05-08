@@ -36,7 +36,6 @@ class CachedQueries(object):
 		if not self.active_projects or refresh:
 			query = (('SELECT id, name, code, project_type, status FROM %s '
 			          'WHERE  status="active" '
-			          'OR Code in ("Rulletrappen", "hakkebakkeskogen_pilot", "solan2_animatic", "solan2_animatic2") '
 			          ' ORDER BY name') % whore('Project'))
 			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
 			                                   caller='project.CachedQueries.get_active_projects')
@@ -47,6 +46,7 @@ class CachedQueries(object):
 		if not self.more_projects_hack or refresh:
 			query = '''SELECT  id, name, code, status, project_type FROM %s
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
+			              'rulletrappen', 'hakkebakke_pilot', 'solan2_animatic', 'solan2_animatic2',
 			              'knerten_03', 'big_buck_bunny', 'sintel', 'EXTW_rigs', 'assetlib')
 			ORDER BY Name''' % whore('Project')
 			self.more_projects_hack =\

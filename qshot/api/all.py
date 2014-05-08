@@ -1,7 +1,10 @@
-import project
-import asset
-import note
-import sequence
-import shot
-import task
-import user
+from qshot.api._base import *
+from qshot.api.query import *
+import qshot.api.asset as asset
+import qshot.api.note as note
+import qshot.api.project as project
+import qshot.api.sequence as sequence
+import qshot.api.shot as shot
+import qshot.api.task as task
+import qshot.api.user as user
+import qshot.api.version as version

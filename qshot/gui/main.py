@@ -453,7 +453,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
-		self.gui.show_takes(project['code'] in ('solan','solan2'))
+		self.gui.show_takes(project['code'] in ('solan','solan2', 'hakkebakke_pilot'))
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))

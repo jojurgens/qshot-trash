@@ -90,6 +90,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		main_projects = []
 		more_projects = []
+		show_last = []
 		for p in projects1:
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
@@ -98,6 +99,12 @@ class ProjectButtonMenu(QtGui.QMenu):
 				main_projects.append(p)
 			else:
 				more_projects.append(p)
+
+		for p in projects2:
+			if p['code'] in ('rulletrappen',
+			                'solan',
+			                'hakkebakke_pilot'):
+				show_last.append(p)
 
 		self.addSeparator()
 
@@ -125,12 +132,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 		                         [p for p in projects2 if p and p['status'] == 'Test'])
 		self.addSeparator()
 
-		self.add_project_actions(self, [
-		    {u'code': u'solan',
-		     u'id': 213L,
-		     u'name': u'Solan & Ludvig - Jul i Fl\xe5klypa',
-		     u'project_type': u'Feature Film',
-		     u'status': u'Done'}])
+		for x in sorted(show_last, key=lambda x: x['code']):
+			self.add_project_actions(self, [x])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9735')

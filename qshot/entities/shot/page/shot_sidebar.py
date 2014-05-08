@@ -39,9 +39,9 @@ class SideBar(sidebar.SideBar):
 	def add_items(self, seqlist_height=120):
 		# very ugly code: gonna refactor this, baby
 		self.__debug2('')
-		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
-		                                       'knerten3','kurt','kutoppen','knutsen'):
-			seqlist_height = 250
+##		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
+##		                                       'knerten3','kurt','kutoppen','knutsen'):
+		seqlist_height = 250
 
 		add = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions

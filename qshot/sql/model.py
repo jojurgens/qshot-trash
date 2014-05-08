@@ -724,8 +724,10 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	layer    = sq.Column(sq.String(32))
 	take     = sq.Column(sq.String(32))
 	exposure = sq.Column(sq.String(32))
+	image_quality = sq.Column(sq.String(16))
 	status   = sq.Column(sq.String(32))
-	length   = sq.Column(sq.Integer) # 'cache_frameCount_total',
+	length_full = sq.Column(sq.Integer) # 'cache_frameCount_total',
+	length_real = sq.Column(sq.Integer)
 	head     = sq.Column(sq.Integer)
 	tail     = sq.Column(sq.Integer)
 	animator = sq.Column(sq.Unicode(32))
@@ -745,6 +747,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	xml       = sq.Column(sq.PickleType)
 
 
 

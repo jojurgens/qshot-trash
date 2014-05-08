@@ -218,7 +218,7 @@ class PageManager(QtGui.QWidget):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
-		if page_type=='Take' and project['code'] not in ('solan','solan2'):
+		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
 			page_type = 'Shot'
 			#self.signal_show_takes.emit(False)
 
