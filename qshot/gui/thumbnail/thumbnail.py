@@ -282,9 +282,9 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		# SAVE MOVIE
 		if filetype == 'movie':
 			#extract an image from original quicktime, then pretend thats the Assetfile
-			from qshot.lib.video import video_thumbnail
+			from qshot.lib.video import create_video_thumbnail
 			import tempfile
-			movie_image = video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
+			movie_image = create_video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
 		else:
 			movie_image = None
 

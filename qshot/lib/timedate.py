@@ -1,5 +1,6 @@
 import time
-from datetime import *
+import os
+#from datetime import *
 import datetime as dt
 
 PRINT = False
@@ -137,25 +138,24 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
              suffix_past='ago', suffix_future='from now'):
 	'''Returns a ``datetime.timedelta`` as days, hours, minutes, seconds.'''
 	# todo: days in the future
-	import datetime as dt
 	import qshot.lib.helpers as hlp
 	now = now or dt.datetime.now()
 
 	if isinstance(when, basestring):
-		when = datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
+		when = dt.datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
 		delta = now - when
 
 	elif type(when) is int:
-		delta = now - datetime.fromtimestamp(when)
+		delta = now - dt.datetime.fromtimestamp(when)
 
 	elif isinstance(when, dt.date):
 		when = dt.datetime.fromordinal(when.toordinal())
 		delta = now - when
 
-	elif isinstance(when,dt.datetime):
+	elif isinstance(when, dt.datetime):
 		delta = now - when
 
-	elif isinstance(when, timedelta):
+	elif isinstance(when, dt.timedelta):
 		delta = when
 
 	elif not when:
@@ -223,12 +223,12 @@ def get_days_in_week(year=None, week=None, offset=0):
 	def get_week_days(year, week):
 		d = dt.datetime(year,1,1)
 		if(d.weekday()>3):
-			d = d+timedelta(7-d.weekday())
+			d = d+dt.timedelta(7-d.weekday())
 		else:
-			d = d - timedelta(d.weekday())
-		dlt = timedelta(days = (week-1)*7)
+			d = d - dt.timedelta(d.weekday())
+		dlt = dt.timedelta(days = (week-1)*7)
 		days = [d + dlt]
-		return d + dlt,  d + dlt + timedelta(days=6)
+		return d + dlt,  d + dlt + dt.timedelta(days=6)
 
 	year = year or dt.date.today().isocalendar()[0]
 	week = week or dt.date.today().isocalendar()[1]
@@ -302,9 +302,9 @@ if __name__=='__main__':
 today = dt.date.today()
 
 # this week
-monday = today - dt.timedelta(days=today.weekday())
-sunday = monday + dt.timedelta(days=6)
-next_monday = today + dt.timedelta(days=-today.weekday(), weeks=1)
+monday = today - dt.dt.timedelta(days=today.weekday())
+sunday = monday + dt.dt.timedelta(days=6)
+next_monday = today + dt.dt.timedelta(days=-today.weekday(), weeks=1)
 
 print 'MONDAY', monday.strftime('%a, %B %d, %Y')
 print 'SUNDAY', sunday.strftime('%a, %B %d, %Y')

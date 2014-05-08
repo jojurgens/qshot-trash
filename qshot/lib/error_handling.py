@@ -342,16 +342,16 @@ print 'frame.f_code.co_nlocals     ', frame.f_code.co_nlocals
 print 'frame.f_code.co_stacksize   ', frame.f_code.co_stacksize
 print 'frame.f_code.co_varnames    ', frame.f_code.co_varnames
 '''
-def a(*args, **kwargs):
-	b(*args, **kwargs)
-
-def b(*args, **kwargs):
-	raise_hell(*args, **kwargs)
-
-@error_handler('warn', mail=False)
-def raise_hell(*args, **kwargs):
-	'''This function raises a ``NameError``. Nothing more.'''
-	print thisStringDoesntExist
-
-if __name__=='__main__':
-	a(1,2,3,4, monkey=True)
+##def a(*args, **kwargs):
+##	b(*args, **kwargs)
+##
+##def b(*args, **kwargs):
+##	raise_hell(*args, **kwargs)
+##
+##@error_handler('warn', mail=False)
+##def raise_hell(*args, **kwargs):
+##	'''This function raises a ``NameError``. Nothing more.'''
+##	print thisStringDoesntExist
+##
+##if __name__=='__main__':
+##	a(1,2,3,4, monkey=True)

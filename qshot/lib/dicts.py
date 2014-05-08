@@ -635,29 +635,29 @@ class odict(sdict):
 
 
 
-def rekey(key,data):
-	'''Returns new dict keyed by value of given key in each item.'''
-	returnData={}
-	for d in data:
-		if key in data[d]:
-			returnData[data[d][key]]=data[d]
-	return returnData
-
-def fromlist(key, data):
-	'''Given a list or tuple of dicts, returns dict with items keyed by given key.
-
-	Decrepated; ``group_by`` does the same thing with more bells and whistles.'''
-	if isinstance(data, str) and (isinstance(key, list) or isinstance(key, tuple)):
-		print 'Key first, then the list, mkay?'
-		k = data
-		data = key
-		key = k
-
-	returnData = {}
-	for d in data:
-		returnData[d[key]] = d
-	return returnData
-listToDict = fromlist
+##def rekey(key,data):
+##	'''Returns new dict keyed by value of given key in each item.'''
+##	returnData={}
+##	for d in data:
+##		if key in data[d]:
+##			returnData[data[d][key]]=data[d]
+##	return returnData
+##
+##def fromlist(key, data):
+##	'''Given a list or tuple of dicts, returns dict with items keyed by given key.
+##
+##	Decrepated; ``group_by`` does the same thing with more bells and whistles.'''
+##	if isinstance(data, str) and (isinstance(key, list) or isinstance(key, tuple)):
+##		print 'Key first, then the list, mkay?'
+##		k = data
+##		data = key
+##		key = k
+##
+##	returnData = {}
+##	for d in data:
+##		returnData[d[key]] = d
+##	return returnData
+##listToDict = fromlist
 
 def dict2sdict(dct):
 	'''Recursively convert a standard dict to sorted dict'''

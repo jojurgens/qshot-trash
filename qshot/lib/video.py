@@ -238,7 +238,7 @@ vals = {
 ##	return data
 
 
-def video_thumbnail(video, imagePath=None, imageFileName=None,
+def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 				   appendDate_created=False, appendDate_now=False,
 				   overwrite=False):
 	'''
@@ -339,7 +339,7 @@ assert bitrate_to_float(vals, 'b') == float(22.9)
 assert bitrate_to_float(vals, 'c') == float(24.0)
 
 if __name__=='__main__':
-	video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
+	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
 
 ##if __name__=='__main__':
 ##	nf = MediaInfo(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\entities\asset\page\ui\ivan_turnaround.mov")
@@ -347,5 +347,3 @@ if __name__=='__main__':
 ##	nf.pprint()
 ##	nf.keys()
 ##	pass
-
-#__video_thumbnail
