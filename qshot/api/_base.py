@@ -74,7 +74,7 @@ def _auto_session(func):
 	return wrapper
 
 
-def resolve(entity_type, argument, project=None, records=None):
+def resolve(entity_type, argument, project=None, records=None, errors='strict'):
 	if argument is None:
 		return None
 	elif argument in ([], (), set()):
@@ -84,9 +84,10 @@ def resolve(entity_type, argument, project=None, records=None):
 		return resolve_entities(entity_type, argument,
 		                        project=project, records=records)
 	else:
-		entities = resolve_entities(entity_type, argument,
-		                            project=project, records=records)
-		return entities[0]
+		entities = resolve_entities(entity_type, argument, project=project,
+		                            records=records, errors=errors)
+		if entities:
+			return entities[0]
 
 def resolve_table(table):
 	'''When given a qshot model class or instance, or the name of one,
@@ -149,11 +150,9 @@ def resolve_columns(table, fields):
 	return fields
 
 
-def resolve_entity(entity_type, argument, project=None, records=None):
+def resolve_entity(entity_type, argument, project=None, records=None, errors='strict'):
 	"""
 	Resolve a single entity.
-
-
 
 	:param mixed project:
 	   Restrict search to passed ``project`` when resolving
@@ -167,7 +166,7 @@ def resolve_entity(entity_type, argument, project=None, records=None):
 	elif argument in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
 
-	entities = resolve_entities(entity_type, argument, project, records)
+	entities = resolve_entities(entity_type, argument, project, records, errors)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -177,7 +176,7 @@ def resolve_entity(entity_type, argument, project=None, records=None):
 
 
 
-def resolve_entities(entity_type, patterns, project=None, records=None):
+def resolve_entities(entity_type, patterns, project=None, records=None, errors='strict'):
 	"""
 	Get database records for a list of entities, by record instance, name, or id.
 
@@ -253,7 +252,12 @@ def resolve_entities(entity_type, patterns, project=None, records=None):
 			if project_id:
 				clauses = 's %s, %s.project_id=%s' % (clauses, table.__tablename__, project_id)
 			if len(result) == 0:
-				raise FindNothing ('Found no records matching clause' + clauses)
+				if errors=='strict':
+					raise FindNothing('Found no records matching clause' + clauses)
+				elif errors=='warn':
+					print ('Found no records matching clause' + clauses)
+				return None
+
 			elif len(result) > 1:
 				raise FindOneError('Found more than one record matching clause ' + clauses)
 		return result[0]
@@ -296,7 +300,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None):
 							raise FindOneError("No user named '%s' could be found"%pattern)
 					resolved.append(user)
 			else:
-				resolved.append( find_one(table, table.code, pattern, project_id) )
+				resolved.append(find_one(table, table.code, pattern, project_id) )
 
 
 		else:
