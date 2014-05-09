@@ -15,19 +15,21 @@ def get_version(path):
 LOCATIONS = [
     'C:/qvisten_pipeline/qshot',
     'C:/XXXX   Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
-    r'S:\pipeline\qscripts\qscripts_{BRANCH}\qscripts\packages\qshot\qshot_2_2',
+    r'S:\pipeline\qscripts\{qscripts_root}\qscripts\packages\qshot\qshot_2_2',
 ]
-BRANCH = 'current'
-if 'qscripts_beta' in __file__:
-	BRANCH = 'beta'
-if 'qscripts_jj2' in __file__:
-	BRANCH = 'jj2'
 
-def launch(branch=BRANCH):
+qscripts_root = 'qscripts_current'
+if 'beta' in __file__.lower():
+	qscripts_root = 'qscripts_beta'
+elif 'jj2' in __file__:
+	qscripts_root = 'qscripts_jj2'
+
+
+def launch(qscripts_root=qscripts_root):
 	locations = LOCATIONS[:]
 	for i, loc in enumerate(locations):
 		if '{' in loc:
-			locations[i] = loc.format(BRANCH=BRANCH)
+			locations[i] = loc.format(qscripts_root=qscripts_root)
 
 	all_versions = map(get_version, locations)
 	all_versions = [v for v in all_versions if v]
