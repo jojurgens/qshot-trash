@@ -1,0 +1,136 @@
+
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
+
+class Ui_FakeTake(object):
+	def setupUi(self, FakeTake):
+		FakeTake.setObjectName(_fromUtf8("FakeTake"))
+
+		FakeTake.resize(233, 561)
+		self.verticalLayout = QtGui.QVBoxLayout(FakeTake)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.label = QtGui.QLabel(FakeTake)
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		font.setWeight(75)
+		font.setBold(True)
+		self.label.setFont(font)
+		self.label.setAlignment(QtCore.Qt.AlignCenter)
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.verticalLayout.addWidget(self.label)
+		self.formLayout = QtGui.QFormLayout()
+		self.formLayout.setObjectName(_fromUtf8("formLayout"))
+
+		self.seqLabel = QtGui.QLabel(FakeTake)
+		self.seqLabel.setMinimumSize(QtCore.QSize(30, 0))
+		self.seqLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.seqLabel.setObjectName(_fromUtf8("seqLabel"))
+
+		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.seqLabel)
+		self.f_sequence = QtGui.QLineEdit(FakeTake)
+		self.f_sequence.setObjectName(_fromUtf8("f_sequence"))
+
+		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_sequence)
+		self.shotLabel = QtGui.QLabel(FakeTake)
+		self.shotLabel.setMinimumSize(QtCore.QSize(30, 0))
+		self.shotLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.shotLabel.setObjectName(_fromUtf8("shotLabel"))
+
+		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.shotLabel)
+		self.f_shot = QtGui.QLineEdit(FakeTake)
+		self.f_shot.setObjectName(_fromUtf8("f_shot"))
+
+		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_shot)
+		self.layerLabel = QtGui.QLabel(FakeTake)
+		self.layerLabel.setMinimumSize(QtCore.QSize(30, 0))
+		self.layerLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.layerLabel.setObjectName(_fromUtf8("layerLabel"))
+
+		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.layerLabel)
+		self.takeLabel = QtGui.QLabel(FakeTake)
+		self.takeLabel.setMinimumSize(QtCore.QSize(30, 0))
+		self.takeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.takeLabel.setObjectName(_fromUtf8("takeLabel"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.takeLabel)
+		self.f_layer = QtGui.QComboBox(FakeTake)
+		self.f_layer.setObjectName(_fromUtf8("f_layer"))
+
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.f_layer.addItem(_fromUtf8(""))
+		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_layer)
+		self.f_takenum = QtGui.QSpinBox(FakeTake)
+		self.f_takenum.setMinimum(1)
+		self.f_takenum.setObjectName(_fromUtf8("f_takenum"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.f_takenum)
+		self.verticalLayout.addLayout(self.formLayout)
+		self.f_path = QtGui.QPlainTextEdit(FakeTake)
+		self.f_path.setMaximumSize(QtCore.QSize(16777215, 50))
+		self.f_path.setObjectName(_fromUtf8("f_path"))
+
+		self.verticalLayout.addWidget(self.f_path)
+		self.button_shoot = QtGui.QPushButton(FakeTake)
+		self.button_shoot.setMaximumSize(QtCore.QSize(215, 16777215))
+		self.button_shoot.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../programs/dragon/resources/h16reflex_1.jpg")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_shoot.setIcon(icon)
+		self.button_shoot.setIconSize(QtCore.QSize(250, 264))
+		self.button_shoot.setObjectName(_fromUtf8("button_shoot"))
+
+		self.verticalLayout.addWidget(self.button_shoot)
+		self.button_create_take = QtGui.QPushButton(FakeTake)
+		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
+
+		self.verticalLayout.addWidget(self.button_create_take)
+		self.button_open_dir = QtGui.QPushButton(FakeTake)
+		self.button_open_dir.setObjectName(_fromUtf8("button_open_dir"))
+
+		self.verticalLayout.addWidget(self.button_open_dir)
+
+		self.retranslateUi(FakeTake)
+		QtCore.QMetaObject.connectSlotsByName(FakeTake)
+
+	def retranslateUi(self, FakeTake):
+		FakeTake.setWindowTitle(QtGui.QApplication.translate("FakeTake", "Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.label.setText(QtGui.QApplication.translate("FakeTake", "Qvisten FakeTake", None, QtGui.QApplication.UnicodeUTF8))
+		self.seqLabel.setText(QtGui.QApplication.translate("FakeTake", "Seq", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_sequence.setText(QtGui.QApplication.translate("FakeTake", "q004.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.shotLabel.setText(QtGui.QApplication.translate("FakeTake", "Shot", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_shot.setText(QtGui.QApplication.translate("FakeTake", "q004.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.layerLabel.setText(QtGui.QApplication.translate("FakeTake", "Layer", None, QtGui.QApplication.UnicodeUTF8))
+		self.takeLabel.setText(QtGui.QApplication.translate("FakeTake", "Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(0, QtGui.QApplication.translate("FakeTake", "anim", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(1, QtGui.QApplication.translate("FakeTake", "anim2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(2, QtGui.QApplication.translate("FakeTake", "clean", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(3, QtGui.QApplication.translate("FakeTake", "bg", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(4, QtGui.QApplication.translate("FakeTake", "bg2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(5, QtGui.QApplication.translate("FakeTake", "fg", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(6, QtGui.QApplication.translate("FakeTake", "fg2", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_layer.setItemText(7, QtGui.QApplication.translate("FakeTake", "chkb", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take.setText(QtGui.QApplication.translate("FakeTake", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_dir.setText(QtGui.QApplication.translate("FakeTake", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
+
+
+if __name__ == "__main__":
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	FakeTake = QtGui.QWidget()
+	ui = Ui_FakeTake()
+	ui.setupUi(FakeTake)
+	FakeTake.show()
+	sys.exit(app.exec_())
+
