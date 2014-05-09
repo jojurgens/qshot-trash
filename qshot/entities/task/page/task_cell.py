@@ -55,6 +55,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			self.value = task
 			self.set_data(task)
 
+
 	def set_data(self, task=None):
 		if not task:
 			if not self._rowSourceData['tasks']:
@@ -69,7 +70,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			self.pixmap = None
 
-		#self.set_tooltip(task) # no, lazy
+		self.set_tooltip(task)
 
 	def set_tooltip(self, task):
 		if not task:
@@ -117,12 +118,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
 
 		self.tooltip = html.format(**data)
-		return self.tooltip
-
-	def get_tooltip(self):
-		if 'tooltip' in self.__dict__ and self.tooltip:
-			return self.tooltip
-		return self.set_tooltip(self.value)
+		return html
 
 
 	def get_sort_value(self, what, default=''):
@@ -175,7 +171,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 	def helpEvent(self, event):
 		event
-
+		
 
 
 
