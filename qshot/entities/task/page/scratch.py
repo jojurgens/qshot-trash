@@ -56,7 +56,6 @@ def create_shitbang(parent, rows):
 	else:
 		task = rows[0].celldata.value
 
-
 	valid = create_shitbang_validate(parent, asset, task, rows[0].treeItemx)
 	if not valid:
 		return
@@ -215,7 +214,10 @@ def is_this_week(date):
 		# TASK DATETIME SCHEMA
 		return (date >= dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time())\
 		       and date <= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()))
+"""
+hege says ALWAYS SHOW
 
+Always show task dates (hege request)
 def show_dates(status, start_date, due_date):
 	'''Returns True task is in progress OR given start and/or due dates are
 	no later than the week after the current one.'''
@@ -232,6 +234,17 @@ def show_dates(status, start_date, due_date):
 			start_date <= NEXT_WEEK[1]
 		else:
 			return start_date <= NEXT_WEEK[1] or due_date <= NEXT_WEEK[1]
+"""
+# hege says ALWAYS SHOW
+def show_dates(status, start_date, due_date):
+	if status in ('ip','rev','apr'):
+		return 1
+	elif status in 'fin':
+		return 0
+	else:
+		if (start_date, due_date) == (None, None):
+			return 0
+		return 1
 
 
 
@@ -456,7 +469,7 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 	line_height = 18
 
 	date_color = None
-	if due and status not in ('',None,'omt','fin','cmpt'):
+	if due and status not in ('omt','fin','cmpt'):
 		try:
 			if due < THIS_WEEK[0]:
 				# due before this week
@@ -470,9 +483,14 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 				date_color = (255,76,76) # desaturated red
 			elif is_this_week(due):
 				date_color = (249,227,107)
+	elif due:
+		date_color
 
 	if not date_color or step=='breakdown':
-		date_color = (160,160,160)
+		if status in ('',None,'wtg'):
+			date_color = (100,100,100)
+		else:
+			date_color = (160,160,160)
 
 
 ##			if due < dt.date.today()\
