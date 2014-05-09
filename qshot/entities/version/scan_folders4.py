@@ -191,7 +191,7 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                        renderdir,
+                        #renderdir,
                         render_subdirs,
                         metadata=None,
                         cut_in = None,
@@ -200,11 +200,14 @@ def	find_versions_on_disk(step,
                         minimum_length = 6, # project config
                         get_dates=True,
                         get_size=True,
-                        prnt=True):
+                        prnt=True,
+                        **swallow):
 
 		if not render_subdirs:
 			return []
-
+		if isinstance(render_subdirs, basestring):
+			render_subdirs = [render_subdirs]
+		render_subdirs = map(Path, render_subdirs)
 		versions = []
 
 		for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
@@ -310,7 +313,7 @@ def extract_filesystem_version(imseqs, step='',
 		version.errors.append('#1:Fullres/proxy different length')
 ##	if version.missing_frames:
 ##		version.errors.append('#1:Missing frame (%i)'%len(version.missing_frames))
-	if version.overshoot and step != 'animatic': # imseq longer than length specifiedin metadata
+	if version.overshoot and 'animatic' not in step: # imseq longer than length specifiedin metadata
 		version.errors.append('#2:Too many frames')
 
 	# solan/pelle hack
@@ -375,8 +378,19 @@ def _path_banana(projectdir, path_full):
 
 
 
-
-def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(v.path_full for v in versions_on_disk)
+def save_versions(projectdir,
+                  versions_on_disk,
+                  db_versions = None,
+                  code = None,
+                  name = None,
+                  layer = None,
+                  step = None,
+                  project = None,
+                  sequence = None,
+                  shot = None,
+                  take = None,
+                  commit = True):
+	# print '\n'.join(v.path_full for v in versions_on_disk)
 	try:
 		_debug(unicode(locals()))
 	except:
@@ -396,14 +410,17 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 
 		db_version = db_version_dict.get(v.path_base)
 
-		name, code, layer = CODE(v.metadata['projectname'], v.step,
-		                         v.metadata['shotname'], v.path_base)
+		if (name, code, layer) == (None, None, None):
+			name, code, layer = CODE(v.metadata['projectname'], v.step,
+			                         v.metadata['shotname'], v.path_base)
+		step = step or v.step
 
 		if db_version is None:
 			db_version = Version(code = code)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
-			Version.session.add(db_version)
+			if commit:
+				Version.session.add(db_version)
 		else:
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
@@ -412,22 +429,23 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 	                        name = name,
 		                    layer = layer,
 	                        age_difference= v.dates['age_difference'].seconds,
-	                        days          = len(v.dates['days']),
-	                        source_out    = v.end, # clean up!
-	                        equal_length  = v.equal_length,
-	                        _errors       = v.errors,
-	                        _filetypes    = v.filetypes,
-	                        length        = v.length,
+	                        days         = len(v.dates['days']),
+	                        source_out   = v.end, # clean up!
+	                        equal_length = v.equal_length,
+	                        _errors      = v.errors,
+	                        _filetypes   = v.filetypes,
+	                        length       = v.length,
 	                        missing_frameranges = v.missing_frameranges,
-	                        path_root     = v.path_root,
-	                        path_base     = v.path_base,
-	                        source_in     = v.start,
-	                        size          = v.size,
-	                        step          = v.step,
-	                        #type          = v.type
-	                        shot          = v._SHOT_OBJ,
-	                        project       = v._SHOT_OBJ.project
-	                        )
+	                        path_root    = v.path_root,
+	                        path_base    = v.path_base,
+	                        source_in    = v.start,
+	                        size         = v.size,
+	                        step         = step,
+	                        #type        = v.type
+	                        project      = project,
+	                        sequence     = sequence,
+	                        shot         = shot,
+	                        take         = take)
 
 		if v.dates['newest']:
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
@@ -458,7 +476,7 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 	versions = db_versions_new + db_versions_updated
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-	if v.step == 'render':
+	if step == 'render':
 		# todo, master per layer
 		found_master = False
 		for v in versions:
@@ -470,11 +488,12 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 				print 'not master', v
 				v.master = False
 	else:
-		versions[0].master = True
+		versions[0].master = True # hnggggh, takes
 
 
-	Version.session.commit()
-	return db_versions_new + db_versions_updated
+	if commit:
+		Version.session.commit()
+	return db_versions_new, db_versions_updated
 
 import qshot.api._base as api
 

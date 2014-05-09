@@ -25,9 +25,20 @@ def _add_error_message(what, entry, err):
 
 V = m.Version
 
-def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False):
+def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
+                                            path='', ext='', length=None, commit=True):
 	v = version
 	del(version)
+
+	# a little bit of refactor here; gonna make this independent of Version records
+	ext = ext or Path(v.pathXX()).ext[1:]
+	if path: # REFACTOR
+		path = Path(path)
+	else:
+		path = Path(v.path_root, v.path_base)
+
+	length = length or v.length
+
 	"""
 	if v.thumbnail:
 		thumbnail_created_date = v.thumbnail.get('created_at')
@@ -53,17 +64,16 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			pass
 
 	tmm = time.time()
-	ext = Path(v.pathXX()).ext[1:]
-	path = Path(v.path_root, v.path_base)
+
 	#gaps = -1
-	gapsize = v.length / 15
-	if gapsize <= 1 or v.length <= gapsize:
+	gapsize = length / 15
+	if gapsize <= 1 or length <= gapsize:
 		# if total length of shot is LESS THAN 6, use all frames
 		# if less than gapssize (15), use every other
-		gapsize = v.length
-		if v.length < 2:
+		gapsize = length
+		if length < 2:
 			gapsize = -1
-		if v.length<5:
+		if length<5:
 			gapsize = 1
 		else:
 			gapsize = 2
@@ -73,7 +83,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		baff = 16
 ##		while gapsize > 20:
 ##			baff += 1
-##			gapsize = v.length / baff
+##			gapsize = length / baff
 
 
 	if gapsize > 20:
@@ -83,8 +93,14 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
 
-	path_filmstrip = targetdir.str + '/' + v.shot.code + '_filmstrip_%i.jpg'
-	path_thumbnail = targetdir.str + '/' + v.shot.code + '_thumbnail_%i.jpg'
+	# todo: we dont actually need the code in the name, now do we?
+	if v.shot_id:
+		path_filmstrip = targetdir.str + '/' + v.shot.code + '_filmstrip_%i.jpg'
+		path_thumbnail = targetdir.str + '/' + v.shot.code + '_thumbnail_%i.jpg'
+	else:
+		path_filmstrip = targetdir.str + '/' + v.take.code + '_filmstrip_%i.jpg'
+		path_thumbnail = targetdir.str + '/' + v.take.code + '_thumbnail_%i.jpg'
+
 
 	if gapsize:
 		# oh lord, that old bug
@@ -93,7 +109,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		# dont make filmstrip; not enough frames
 		frames = []
 
-	#prinxt v, v.length, len(frames)#, '-', v.length / 15, v.length / 15
+	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
+
 
 	entry = {
         'source': path,
@@ -112,9 +129,9 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
         'filmstrip_sizes':   '320',
         'filmstrip_gapsize': gapsize,
 
-        'shot_id': v.shot.id,
-        'version_id': v.shot.id,
-        'step': 'comp',
+        #'shot_id': v.shot.id,
+        #'version_id': v.shot.id,
+        #'step': 'comp',
         'created_at': datetime.datetime.now()
     }
 
@@ -181,19 +198,24 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	elif not entry['thumbnail_path'] or not entry['filmstrip_path']:
 		entry['MISSING'] = 1
 
-	v._thumbnail = str(entry)
-	if v.master:
-		v.shot._thumbnail = str(entry)
-##	else:
-##		versions = sorted(versions,
-##		v
-	tm = time.time()
-	m.Version.commit()
-##		prinxt 'Converted %i of %i in %s seconds (%s - %s)' \
-##	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
-		#prinxt 'COMMIT:', round(time.time()-tm, 4)
+	if commit:
+		v._thumbnail = str(entry)
+		if v.master:
+			if v.shot_id:
+				v.shot._thumbnail = str(entry)
+			else:
+				v.take._thumbnail = str(entry)
 
-		#RESULT.append(entry)
+	##	else:
+	##		versions = sorted(versions,
+	##		v
+		tm = time.time()
+		m.Version.commit()
+	##		prinxt 'Converted %i of %i in %s seconds (%s - %s)' \
+	##	          % (y+1, len(versions), round(time.time()-tmm, 1), v.projectname, v.code)
+			#prinxt 'COMMIT:', round(time.time()-tm, 4)
+
+			#RESULT.append(entry)
 	return entry
 
 
