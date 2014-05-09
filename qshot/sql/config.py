@@ -22,6 +22,9 @@ lazy_load = {
     'Shot.versions': 'select',
     'Version.shot': 'subquery',
 
+    'Take.versions': 'select',
+    'Version.take': 'select',
+
     'Sequence.versions': 'select',
     'Version.sequence': 'select',
 }

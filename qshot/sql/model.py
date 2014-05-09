@@ -880,21 +880,7 @@ Version.media = sq.orm.relationship(whore('Media'),
 Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
 Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
 
-# Version/Shot
-Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
-Version.shot = sq.orm.relationship(whore('Shot'),
-                                   back_populates='versions',
-                                   lazy=_config.lazy_load['Version.shot'])
-Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
 
-# Version/Sequence
-Sequence.versions = sq.orm.relationship(whore('Version'),
-                                        back_populates = 'sequence',
-                                        lazy =_config.lazy_load['Sequence.versions'])
-Version.sequence = sq.orm.relationship(whore('Sequence'),
-                                       back_populates='versions',
-                                       lazy =_config.lazy_load['Version.sequence'])
-Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
 
 
 
@@ -912,6 +898,31 @@ class Retired(EntityBase, DeclarativeBase):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 def __many_to_many():pass
+
+# Version/Shot
+Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
+Version.shot = sq.orm.relationship(whore('Shot'),
+                                   back_populates='versions',
+                                   lazy=_config.lazy_load['Version.shot'])
+Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+
+# Version/Sequence
+Sequence.versions = sq.orm.relationship(whore('Version'),
+                                        back_populates = 'sequence',
+                                        lazy =_config.lazy_load['Sequence.versions'])
+Version.sequence = sq.orm.relationship(whore('Sequence'),
+                                       back_populates='versions',
+                                       lazy =_config.lazy_load['Version.sequence'])
+Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+
+# Version/Take
+Take.versions = sq.orm.relationship(whore('Version'),
+                                    back_populates = 'take',
+                                    lazy =_config.lazy_load['Take.versions'])
+Version.take = sq.orm.relationship(whore('Take'),
+                                   back_populates='versions',
+                                   lazy =_config.lazy_load['Version.take'])
+Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Take.id')))
 
 
 

@@ -1018,8 +1018,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.history_menu = HistoryMenu(self._parent)
 		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+		self.previousButton.setIcon(qicons2.arrow.chrome_left.getQIcon())
+		self.nextButton.setIcon(qicons2.arrow.chrome_right.getQIcon())
 
 
 	def set_note_count(self, all_notes=None, new_notes=None):
@@ -1031,7 +1031,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			all_notes, new_notes = scratch.get_user_note_count()
 
 		count_all, count_new = len(all_notes), len(new_notes)
-
 
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:

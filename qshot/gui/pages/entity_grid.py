@@ -177,7 +177,7 @@ class Grid(object):
 
 				if CONFIG.debug['reload_reader']: reload(read)
 
-				versions = read._add_master_version_to_shot(entity_list, self.DADDY.step)
+				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
 				tm, time_load = self._print_timing	('fetch %i versions'
 				                        % len(versions), tm, time_load=time_load)
 

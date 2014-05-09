@@ -67,7 +67,11 @@ class VersionCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		import qshot.entities.version.page.version_columns as kuk
 		reload(kuk)
-		return kuk.CODE_setDATA(self)
+		try:
+			return kuk.CODE_setDATA(self)
+		except:
+			self.value_display = self._rowSourceData['code']
+			return self._rowSourceData['code'] # Version.take error
 
 
 class VersionErrorsColumn(qshot.qgrid.columns.Column):
@@ -125,7 +129,12 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 
 	def get_version_summary(self):
-		all_versions = self._rowSourceData['versions']
+		text = ''
+		if 'versions' in self._rowSourceData:
+			all_versions = self._rowSourceData['versions']
+		else:
+			all_versions = self._rowSourceData['version_latest']
+
 		text = summary.get_version_summary(self.value, all_versions)
 		if LOGGING:
 			self.__debug('Summary length: %i' % len(text))
@@ -232,9 +241,13 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		shot = self._rowSourceData['shot']
-		self.value_display = shot['code']
-		self.value_sort = shot['code']
-		self.value = shot
+		if shot:
+			self.value_display = shot['code']
+			self.value_sort = shot['code']
+			self.value = shot
+		else:
+			self.value_display = ''
+			self.value = None
 		return self.value_display
 
 def _get_master_icon(step):
