@@ -75,7 +75,7 @@ class ''' + script[1]
 		FILE.close()
 
 	from qshot.lib.qpath import Path
-	for f in Path().files('*.ui'):
+	for f in Path('.').files('*.ui'):
 		doIt(f, f.replace('.ui', '_ui.py'))
 	print 'Done'
 

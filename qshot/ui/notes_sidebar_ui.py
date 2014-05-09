@@ -438,6 +438,7 @@ class Ui_Form(object):
 		self.f_step.setPlaceholderText(QtGui.QApplication.translate("Form", "Step", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.gui.ui.qrc_rc as qrc_rc
 
 if __name__ == "__main__":
 	import sys

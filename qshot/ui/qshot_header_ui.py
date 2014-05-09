@@ -1275,6 +1275,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addItem(spacerItem8)
 		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.login_button.setMinimumSize(QtCore.QSize(0, 0))
+		self.login_button.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.login_button.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(240,0,0);\n"
 "	background-color: transparent;\n"
@@ -1291,6 +1292,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addWidget(self.login_button)
 		self.toolButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.toolButton.setMaximumSize(QtCore.QSize(67, 16777215))
+		self.toolButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.toolButton.setStyleSheet(_fromUtf8("QPushButton{\n"
 "               color:rgb(64,64,64);\n"
 "               background-color: transparent;\n"
@@ -1324,6 +1326,7 @@ class Ui_MainWindow(object):
 		self.previousButton = QtGui.QPushButton(self.subTopBar)
 		self.previousButton.setMinimumSize(QtCore.QSize(20, 0))
 		self.previousButton.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
 		icon7.addPixmap(QtGui.QPixmap(_fromUtf8(":/gui/icons/previous.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -1335,6 +1338,7 @@ class Ui_MainWindow(object):
 		self.nextButton = QtGui.QPushButton(self.subTopBar)
 		self.nextButton.setMinimumSize(QtCore.QSize(20, 0))
 		self.nextButton.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
 		icon8.addPixmap(QtGui.QPixmap(_fromUtf8(":/gui/icons/next.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -2954,6 +2958,7 @@ class Ui_MainWindow(object):
 		font.setWeight(75)
 		font.setBold(True)
 		self.projectButton.setFont(font)
+		self.projectButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.projectButton.setFlat(True)
 		self.projectButton.setObjectName(_fromUtf8("projectButton"))
 

@@ -19,3 +19,6 @@
 /qshot/no_pyc.py
 /_trash/viewButtonRow
 test_data
+*.doctree
+/docs_api_build
+*.pickle
