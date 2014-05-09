@@ -6,132 +6,99 @@ import qshot.sql.helpers as sqh
 from qshot.sql.model import Take
 
 DESKTOP_INI = 1
+DRIVE = 'D'
 
+def get_solan_audio(project_name, seq_name, shot_name):
+	return DRIVE+':/{project_name}/editorial/sequences/{seq_name}/audio/{shot_name}.wav' \
+	       % (project_name, seq_name, shot_name)
 
-def get_solan_audio(projectname, seqname, shotname):
-	return 'N:/{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
-	       % (projectname, seqname, shotname)
-
-def create_take(project, shot, layers):
-	sqh.execute("DELETE FROM Take WHERE projectname='solan2'")
-	project = resolve_entity('Project', project)
-	shot = resolve_entity('Shot', shot, project=project)
-	takes = dict((t.code,t) for t in shot.takes)
-	audio_length = 4124999
-	audio = shot.audio or get_solan_audio(project.code, shot.seqname, shot.code)
-	head, tail = 10,10
-
-	rootdir = 'N:/%s/footage/%s/takes' % (project.code, shot.seqname)
-	scene = '{seq}_{shot}'.format(seq=shot.seqname, shot=shot.code.split('_')[1])
-
-	for layer in layers:
-		take_name = '{layer}_t{takenum}'.format(
-		    layer=layer['code'], takenum=layer['num_takes'])
-		take_code = scene+'_'+take_name
-		files = setup_dragon_scene(rootdir = rootdir,
-		                           scene = scene,
-		                           take = take_name,
-		                           endFrame = shot.cut_duration,
-		                           head = head,
-		                           tail = tail,
-		                           soundFile = audio,
-		                           clipLength = 4124999)
-		if take_code not in takes:
-			take = Take(code = take_code,
-			            name = take_name,
-			            project = project,
-			            shots = [shot],
-			            take = layer['code'],
-			            layer = layer['num_takes'],
-			            exposure = 'X1',
-			            seqname = shot.seqname,
-			            shotname = shot.code)
-		else:
-			take = takes[take_code]
-
-		take.length = shot.cut_duration + head + tail
-		take.head = head
-		take.tail = tail
-		take.status = 'created'
-		take.path_root = files[-1].parent
-		take.add_to_session()
-		take._thumbnail = tpl.THUMBNAIL
-		take.commit()
-		#take.path_xml = files[-1]
-
-
-		print '-'*80
-		print shot, take
-		print files
-		print '-'*80
-
-	Path(rootdir).startfile()
-	pass
-
-
-def setup_dragon_scene(rootdir,
-                       scene,
-                       take,
-                       endFrame, head, tail,
-                       soundFile, clipLength):
+def get_paths(project_name, seq_name, shot_name, layer='', take_num=1, exposure_num=1):
 	args = locals().copy()
+	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
 
-	file_template = tpl.SCENE_ROOT + tpl.FILES
-	args['scene_dir'] = tpl.SCENE_ROOT[0].format(**args)
-	scenedir_exists = Path(args['scene_dir']).exists()
+	_orig_names = seq_name, shot_name
+	args['seq-name'] = seq_name.replace('.','-')
+	#args['shot-name'] = shot_name.replace('.','-')
+	args['shot_shortname'] = shot_name.replace('.','-').split('_')[1]
 
-	files = []
-	for f in file_template:
-		f = Path(f.replace(' / ','/').format(**args))
-		if 'DESKTOP_INI_SCENE' in f:
-			if DESKTOP_INI:
-				f = Path(f.replace('DESKTOP_INI_SCENE', 'Desktop.ini'))
-				if not f.exists():
-					print 'write',f
-					f.write(tpl.DESKTOP_INI_SCENE)
-					os.system('attrib +s "%s"' % f.parent)
-					files.append(f)
+	# todo: settingfor whether to split shot_name
 
-		elif 'DESKTOP_INI_TAKE' in f:
-			if DESKTOP_INI:
-				f = Path(f.replace('DESKTOP_INI_TAKE', 'Desktop.ini'))
-				if not f.exists():
-					print 'write',f
-					f.write(tpl.DESKTOP_INI_TAKE)
-					os.system('attrib +s "%s"' % f.parent)
-					files.append(f)
+	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
+	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
 
-		elif f.endswith('.xml'):
-			print 'write', f
-			f.write(tpl.XML.format(**args))
-			files.append(f)
+	if layer:
+		args['take_name'] = '{layer}-t{take_num:01d}'.format(**args)
+	else:
+		args['take_name'] = '{take_num:01d}'.format(**args)
+	args['take'] = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
 
-		else:
-			print 'mkdir', f
-			f.mkdir()
-			files.append(f)
-	print '\n'.join(files)
+	args['exposure_name'] = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['exposure'] = '{take}/{exposure_name}'.format(**args)
 
-##	if not scenedir_exists and os.name=='nt':
-##		os.system('attrib +s "%s"' % args['scene_dir'])
-##		os.system('attrib +s "%s"' % Path(tpl.FILES[-1]).parent)
+	args['backup'] = '{take}/{scene_name}_{take_name}_backup'.format(**args)
+	args['feed'] = '{take}/{scene_name}_{take_name}_feed'.format(**args)
+	args['hq'] = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
 
-	#return tpl.FRAME.format(**args) % (1, 'jpg')
-	return files
+
+	for k in ('root', 'scene', 'take', 'exposure'):
+		#args[k+' exists'] = Path(args[k]).exists()
+		args[k] = Path(args[k])
+		print k.ljust(8), Path(args[k]).exists(), args[k]
+	del(args['seq-name'])
+	return args
+
+
+def create_scene_folder(project_name='', seq_name='', shot_name='', paths=None, **swallow):
+	paths = paths or get_paths(project_name, seq_name, shot_name)
+	paths['scene'].mkdir()
+	if DESKTOP_INI:
+		Path(paths['scene'], 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
+	os.system('attrib +s "%s"' % paths['scene'])
+	return paths['scene']
+
+def create_take_folder(project_name='', seq_name='', shot_name='',
+                       layer='', take_num=1, exposure_num=1, paths=None, **swallow):
+	paths = paths or get_paths(project_name, seq_name, shot_name,
+	                           layer, take_num, exposure_num)
+
+	create_scene_folder(paths=paths)
+	#paths['take'].mkdir()
+	if DESKTOP_INI:
+		Path(paths['take'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
+		Path(paths['exposure'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
+		os.system('attrib +s "%s"' % paths['take'])
+		os.system('attrib +s "%s"' % paths['exposure'])
+	else:
+		paths['take'].mkdir()
+		paths['exposure'].mkdir()
+
+
+def write_take_xml(takedir, length, head=0, tail=0,
+                   audio='', audio_length=0, overwrite=False, **swallow):
+	xml = Path(takedir, 'take.xml')
+	if not overwrite and xml.exists():
+		raise OSError('%s already exists'%xml)
+	xml.write(tpl.XML.format(endFrame=length+head+tail,
+	                         clipLength = audio_length,
+	                         soundFileRelative = audio))
+	return xml
+
+
+def create_take(project_name, seq_name, shot_name,
+                layer='', take_num=1, exposure_num=1,
+                length=24, head=0, tail=0,
+                audio='', audio_length=0, overwrite=False):
+	paths = get_paths(project_name, seq_name, shot_name, layer, take_num)
+	create_scene_folder(paths=paths)
+	create_take_folder(paths=paths)
+	args = locals().copy()
+	write_take_xml(paths['take'], **args)
 
 
 if __name__=='__main__':
-	if Path(r'N:\solan2\footage\q004.0\takes').exists():
-		i = len(Path(r'N:\solan2\footage\q004.0\takes').dirs())
-	else:
-		i = 0
-	create_take(project = 'solan2',
-	            shot = 'q004.0_s00%i.0' % 4,#(i+1),
-	            layers = [{'code': 'anim',
-	                       'comment': u'',
-	                       'name': 'Anim',
-	                       'num_takes': 1},
-	                      {'code': 'clean',
-	                       'comment': u'',
-	                       'name': 'CleanPlate',
-	                       'num_takes': 1}])
+	create_take('solan2', 'q001.0', 'q001.0_s002.0', 'anim2', 2,
+	            length=66, overwrite=True)
+##	paths = get_paths('solan2', 'q001.0', 'q001.0_s001.0', 'anim2', 2)
+##	create_scene_folder('solan2', 'q001.0', 'q001.0_s001.0').startfile()
+##	create_take_folder('solan2', 'q001.0', 'q001.0_s001.0', 'anim2', 2)
+##	write_take_xml(paths['take'], length=66, overwrite=True)
