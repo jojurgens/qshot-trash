@@ -157,7 +157,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self
 
 		# todo: only import/load entity tabs when tab first shown
-		if page_type in ('Shot', 'Task'):
+		if page_type in ('Shot', 'Task', 'Take'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Version'],
 		            qicons.shotgun.Version.getQIcon(),
@@ -255,6 +255,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.__info('ExploreTab.load start')
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		if page_type in ('Asset','Shot','Task'):
@@ -285,8 +286,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			return
 
 		elif page_type=='Take':
-			load_exploretab('Take')
-			return
+			if visible_tab._widget_namex=='Explore':
+				load_exploretab('Take')
+			else:
+				visible_tab.load(data)
 
 		elif page_type=='Task':
 			# just do this here for now, move to reader
@@ -458,9 +461,16 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
 		# VERSION TAB REFACTOR THIS, MAN!
-		filters = {'conditions': {
-		    'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
-		    'operator': 'and'}}
+		# todo: Version.link_type/link_id
+		if data[0]['entity_type']=='Shot':
+			filters = {'conditions': {
+				'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
+				'operator': 'and'}}
+		else:
+			filters = {'conditions': {
+				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
+				'operator': 'and'}}
+
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
 
 
@@ -513,6 +523,9 @@ class LinkedVersionsTab(EntityTab):
 
 			self.content.widget.load_media_from_versionpage.connect(
 				self.sub_panel.load)
+
+##	def load(self, data):
+##		super(LinkedVersionsTab, self).load(data)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):

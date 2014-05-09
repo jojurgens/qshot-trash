@@ -306,8 +306,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			text = '%i/%s shots' % (count_selected, count_all)
 			frames = 0
 			for x in items:
-				if x['length']:
-					frames += x['length']
+				if x['length_real']:
+					frames += x['length_real']
 				else:
 					approx = 'At least '
 			if frames >  0:
@@ -317,8 +317,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		elif self.ENTITY_LIST2:
 			frames = 0
 			for x in self.ENTITY_LIST2:
-				if x['length']:
-					frames += x['length']
+				if x['length_real']:
+					frames += x['length_real']
 				else:
 					approx = 'At least '
 			if frames >  0:

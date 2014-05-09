@@ -39,6 +39,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('aperture',       '',          'int',      True   , {}),
 			('shutter',        '',          'str',      True   , {}),
 			('aspect',         '',          'str',      True   , {'hidden':True}),
+		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig),
 			('notes',          '',          'str',      True   , {}),
 			('audio',          '',          'str',      True   , {'hidden':True}),
 		    ('path_root',     'Path',       'str',      False  , {'wordwrap': True}),

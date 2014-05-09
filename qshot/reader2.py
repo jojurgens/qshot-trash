@@ -49,7 +49,7 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
-def _add_master_version_to_shot(shots, step, inject=False):
+def add_master_version_to_shot(entities, step, inject=False):
 	##	if isinstance(step, dict):
 	##		# oh what the fuck
 	##		# todo: solve this!
@@ -63,7 +63,7 @@ def _add_master_version_to_shot(shots, step, inject=False):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
-	ids = [s['id'] for s in shots]
+	ids = [s['id'] for s in entities]
 	versions = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
 	                                                   m.Version.step==step,
 	                                                   m.Version.master==True)
@@ -93,8 +93,72 @@ def _add_master_version_to_shot(shots, step, inject=False):
 		print 'VERSION TOTAL  ', tmq+tme
 	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
 	versions = {}
-	for s in shots:
+	for s in entities:
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
+		if inject:
+			s['version_latest'] = versions[s['id']]
+
+	if FLUSH:
+		SESSION.close()
+
+	return versions
+
+
+
+def add_master_version(entity_type, shots, step, inject=False):
+	##	if isinstance(step, dict):
+	##		# oh what the fuck
+	##		# todo: solve this!
+	##		if 'code' in step:
+	##			step = step['code']
+	##		else:
+	##			print 'qshot.reader - step what the fuck'
+	##			return
+
+	PRINT = False
+	tm = time.time()
+	if FLUSH:
+		SESSION.flush()
+	ids = [s['id'] for s in shots]
+
+	entity_id_attr = m.Version.shot_id
+	if entity_type=='Take':
+		entity_id_attr = m.Version.take_id
+
+	versions = m.Version.query(precommit=False).filter(entity_id_attr.in_(ids),
+	                                                   m.Version.step==step,
+	                                                   m.Version.master==True)
+##	raw = sqh.execute(sqh.format_query(versions))
+##	if PRINT:
+##		print 'VERSION RAW    ',round(time.time()-tm, 4)
+
+	tmq = time.time()
+	versions = versions.all()
+	tmq = round(time.time()-tmq, 4)
+	if PRINT:
+		print 'VERSION QUERY  ',tmq
+
+	tme = time.time()
+	versions = [v.extract(extract_thumbnails=False) for v in versions]
+	tme = round(time.time()-tme, 4)
+	if PRINT:
+		print 'VERSION EXTRACT',tme
+
+	tm = time.time()
+	import qshot.entities.version.summary as summary
+	versions = map(summary.get_version_summary2, versions)
+	if PRINT:
+		print 'VERSION SUMMARY', time.time()-tm
+
+	if PRINT:
+		print 'VERSION TOTAL  ', tmq+tme
+	if entity_type=='Shot':
+		versions_by_parent_id = dict((v['shot_id'],v) for v in versions)
+	else:
+		versions_by_parent_id = dict((v['take_id'],v) for v in versions)
+	versions = {}
+	for s in shots:
+		versions[s['id']] = versions_by_parent_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
 
@@ -169,7 +233,11 @@ def find_takes(conditions=None, project=None, sequences=None, linked=None,
 	from qshot.sql.model import Take
 	query = Take.find(Take.projectname==project,
 	                  Take.seqname.in_([q['code'] for q in sequences]))
-	return [q.extract() for q in query]
+	entities = [q.extract() for q in query]
+
+	versions = add_master_version('Take', entities,
+	                              kwargs.get('step', 'shoot'), inject=True)
+	return entities
 
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
@@ -223,9 +291,8 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		entities.append(data)
 
 	if 'versions' in joinedload:
-		versions = _add_master_version_to_shot(entities,
+		versions = add_master_version_to_shot(entities,
 		                                       kwargs.get('step', 'anim'), inject=True)
-
 
 	projectname = project
 	if isinstance(project, dict):
