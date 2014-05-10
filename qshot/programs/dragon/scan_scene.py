@@ -2,103 +2,7 @@ import time
 from pprint import pformat
 from qshot import Path
 
-SOLAN_ROOT = Path(r'N:\solan2\footage\q004.0\takes\q004.0_s004.0.dgn\q004.0_s004.0_Take_anim_t1')
 
-FULLRES_FORMAT = 'cr2' # nef, tif etc
-TAKE_PADDING = 1
-
-CONFIG = {
-    'hakkebakke_pilot': {
-        'take_padding': 1,
-        'head': 0,
-        'tail': 0,
-        'format_fullres': 'cr2',
-        'format_proxy': 'jpg'
-    },
-    'solan2': {
-        'take_padding': 6,
-        'head': 0,
-        'tail': 0,
-        'format_fullres': 'cr2',
-        'format_proxy': 'jpg'
-    }
-}
-
-def resolve_take_from_path_HAKKEBAKKE(takedir):
-	"""Example of extracting relevant data from a different folder structure.
-	This is for the Hakkebakke pilot, where takes were named
-	``HBS_001.dgn/HBS_001_Take_01`` etc."""
-	takedir     = Path(takedir)
-	projectname = 'hakkebakke_pilot'
-	config = CONFIG[projectname]
-	shotname    = 'q001.0_s%03d.0' % int(takedir.name[4:7])
-	take_num    = int(takedir[-1])
-	pad         = config['take_padding']
-	take_str    = '%0'+str(config['take_padding'])+'d'
-	layer       = 'anim'
-	exposure    = int(takedir[-1])
-
-	code = takedir.name#.lower()#'%s_%s_t%02d_x%i' % (shotname, layer, take_num, exposure)
-	name = ('%s_t{0}_x%i'.format(take_str)) % (layer, take_num, exposure)
-
-
-	import qshot.programs.dragon.untangle_xml as untangle_xml
-	reload(untangle_xml)
-	take_xml = untangle_xml.extract(takedir.parent/'take.xml')
-
-
-	data = {'projectname': projectname,
-	        'shotname': shotname,
-	        'code': code,
-	        'name': name,
-	        'takedir': takedir,
-	        'xml': take_xml,
-	        'camera': take_xml['X%i'%exposure]['cameraSettings'],
-	        #'audio': take_xml[]['cameraSettings'],
-	        'files_proxy': takedir.files('*.'+config['format_proxy']),
-	        'files_fullres': takedir.files('*.'+config['format_fullres']),
-	        'layer': layer,
-	        'take_num': int(take_num),
-	        'exposure': exposure,
-	    }
-	if 'audio' in take_xml:
-		data['audio'] = {'path': take_xml['audio']['soundFile']}
-		data['audio'].update(take_xml['audio']['segment'])
-	else:
-		data['audio'] = None
-	return data
-
-
-def resolve_take_from_path(takedir):
-	"""Extracts data from the path to a Dragon take folder. This *on;lu* works with Qvisten naming convetions."""
-	takedir = Path(takedir)
-	projectname = takedir.splitall()[1]
-	shotname = takedir.name[:13]
-	take_num = takedir[-1]
-	layer = takedir.name[19:-3]
-
-	takedirs = [x for x in takedir.dirs() if '_X' in x]
-	takedir = takedirs[0]
-	code = takedir.name
-	exposure = int(takedir[-1])
-
-
-	#shot = Shot.find_one(Shot.code==shotname,
-	#	                 Shot.projectname==projectname)
-	#take = Shot.find(Take.code==code, Take.project==PROJECT
-
-	return {'projectname': projectname,
-	        'shotname': shotname,
-	        'code': code,
-	        'name': name,
-	        'takedir': takedir,
-	        'files_proxy': takedir.files('*.jpg'),
-	        'files_fullres': takedir.files('*.'+FULLRES_FORMAT),
-	        'layer': layer,
-	        'take_num': int(take_num),
-	        'exposure': exposure}
-##takedata = resolve_take_from_path(SOLAN_ROOT)
-##print '\n',pformat(takedata)
 
 def do_take_doodah(takedata):
 	##	take_print = takedata.copy()
@@ -187,16 +91,17 @@ def do_take_doodah(takedata):
 
 if __name__=='__main__':
 	TM = time.time()
-	#takedata = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_01\HBS_001_01_X1')
-	#do_take_doodah(takedata)
-	#print round(time.time()-tm, 3)
-	HAKKE_ROOT = Path(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_01\HBS_001_01_X1')
-	HAKKE_ROOT = Path(r'H:/hakkebakke_pilot')
-	for shotdir in HAKKE_ROOT.dirs('*.dgn'):
-		for takedir in shotdir.dirs('*_Take_*'):
-			for exposure in takedir.dirs('*_X*'):
-				tm = time.time()
-				takedata = resolve_take_from_path_HAKKEBAKKE(exposure)
-				do_take_doodah(takedata)
-				print round(time.time()-tm, 3), exposure
-	print 'DONE', round(time.time()-TM, 3)
+	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
+	takedata = resolve_take_from_path(pth)
+##	#do_take_doodah(takedata)
+##	#print round(time.time()-tm, 3)
+##	HAKKE_ROOT = Path(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_01\HBS_001_01_X1')
+##	HAKKE_ROOT = Path(r'H:/hakkebakke_pilot')
+##	for shotdir in HAKKE_ROOT.dirs('*.dgn'):
+##		for takedir in shotdir.dirs('*_Take_*'):
+##			for exposure in takedir.dirs('*_X*'):
+##				tm = time.time()
+##				takedata = resolve_take_from_path_HAKKEBAKKE(exposure)
+##				do_take_doodah(takedata)
+##				print round(time.time()-tm, 3), exposure
+##	print 'DONE', round(time.time()-TM, 3)

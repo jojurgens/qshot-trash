@@ -6,54 +6,7 @@ import qshot.sql.helpers as sqh
 from qshot.sql.model import Take
 
 DESKTOP_INI = 1
-DRIVE = 'D'
 
-def get_solan_audio(project_name, seq_name, shot_name):
-	return DRIVE+':/{project_name}/editorial/sequences/{seq_name}/audio/{shot_name}.wav' \
-	       % (project_name, seq_name, shot_name)
-
-def get_paths(project_name, seq_name, shot_name, layer='',
-              take_num=1, exposure_num=1, **swallow):
-	args = locals().copy()
-	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
-
-	_orig_names = seq_name, shot_name
-	args['seq-name'] = seq_name.replace('.','-')
-	args['shot_shortname'] = shot_name.replace('.','-').split('_')[1]
-
-	# todo: settingfor whether to split shot_name
-
-	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
-	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
-
-	if layer:
-		args['take_name'] = '{layer}-t{take_num:01d}'.format(**args)
-	else:
-		args['take_name'] = '{take_num:01d}'.format(**args)
-	args['take'] = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
-
-	args['exposure_name'] = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
-	args['exposure'] = '{take}/{exposure_name}'.format(**args)
-
-	args['backup'] = '{take}/{scene_name}_{take_name}_backup'.format(**args)
-	args['feed'] = '{take}/{scene_name}_{take_name}_feed'.format(**args)
-	args['hq'] = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
-
-	args['frame'] = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
-	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
-	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
-
-	for k in ('root', 'scene', 'take', 'exposure'):
-		args[k] = Path(args[k])
-		#print k.ljust(8), Path(args[k]).exists(), args[k]
-
-	for k in ('frame', 'frame_feed', 'frame_hq'):
-		args[k] = Path(args[k])
-		#print k.ljust(8), Path(args[k]).exists(), args[k]
-	args['xml'] = args['take'] / 'take.xml'
-	del(args['seq-name'])
-
-	return args
 
 
 def create_scene_folder(project_name='', seq_name='', shot_name='', paths=None, **swallow):
