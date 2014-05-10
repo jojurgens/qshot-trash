@@ -12,13 +12,13 @@ def get_solan_audio(project_name, seq_name, shot_name):
 	return DRIVE+':/{project_name}/editorial/sequences/{seq_name}/audio/{shot_name}.wav' \
 	       % (project_name, seq_name, shot_name)
 
-def get_paths(project_name, seq_name, shot_name, layer='', take_num=1, exposure_num=1):
+def get_paths(project_name, seq_name, shot_name, layer='',
+              take_num=1, exposure_num=1, **swallow):
 	args = locals().copy()
 	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
 
 	_orig_names = seq_name, shot_name
 	args['seq-name'] = seq_name.replace('.','-')
-	#args['shot-name'] = shot_name.replace('.','-')
 	args['shot_shortname'] = shot_name.replace('.','-').split('_')[1]
 
 	# todo: settingfor whether to split shot_name
@@ -39,12 +39,20 @@ def get_paths(project_name, seq_name, shot_name, layer='', take_num=1, exposure_
 	args['feed'] = '{take}/{scene_name}_{take_name}_feed'.format(**args)
 	args['hq'] = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
 
+	args['frame'] = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
+	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
+	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
 
 	for k in ('root', 'scene', 'take', 'exposure'):
-		#args[k+' exists'] = Path(args[k]).exists()
 		args[k] = Path(args[k])
-		print k.ljust(8), Path(args[k]).exists(), args[k]
+		#print k.ljust(8), Path(args[k]).exists(), args[k]
+
+	for k in ('frame', 'frame_feed', 'frame_hq'):
+		args[k] = Path(args[k])
+		#print k.ljust(8), Path(args[k]).exists(), args[k]
+	args['xml'] = args['take'] / 'take.xml'
 	del(args['seq-name'])
+
 	return args
 
 
@@ -55,6 +63,7 @@ def create_scene_folder(project_name='', seq_name='', shot_name='', paths=None, 
 		Path(paths['scene'], 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
 	os.system('attrib +s "%s"' % paths['scene'])
 	return paths['scene']
+
 
 def create_take_folder(project_name='', seq_name='', shot_name='',
                        layer='', take_num=1, exposure_num=1, paths=None, **swallow):
@@ -84,11 +93,12 @@ def write_take_xml(takedir, length, head=0, tail=0,
 	return xml
 
 
-def create_take(project_name, seq_name, shot_name,
+def create_take(project_name='', seq_name='', shot_name='',
                 layer='', take_num=1, exposure_num=1,
                 length=24, head=0, tail=0,
-                audio='', audio_length=0, overwrite=False):
-	paths = get_paths(project_name, seq_name, shot_name, layer, take_num)
+                audio='', audio_length=0,
+                overwrite=False, paths=None):
+	paths = paths or get_paths(project_name, seq_name, shot_name, layer, take_num)
 	create_scene_folder(paths=paths)
 	create_take_folder(paths=paths)
 	args = locals().copy()

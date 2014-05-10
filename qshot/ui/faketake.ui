@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>FakeTake</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -24,7 +24,7 @@
       </font>
      </property>
      <property name="text">
-      <string>Qvisten FakeTake</string>
+      <string>FakeTake</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>

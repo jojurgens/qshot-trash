@@ -25,6 +25,8 @@ XML = """\
         color="-13092808"
         dmx="">
 
+  <scen:edl/>
+
     <scen:cameraSettings camera="UScreenCapture">
       <scen:setting value="TIFF" property="Output Format"/>
       <scen:setting value="No Averaging" property="Frame Averaging"/>
@@ -61,6 +63,12 @@ ConfirmFileOp=0'''
 DESKTOP_INI_TAKE = '''\
 [.ShellClassInfo]
 IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\TakeFolder.ico
+IconIndex=0
+ConfirmFileOp=0'''
+
+DESKTOP_INI_FRAME = '''\
+[.ShellClassInfo]
+IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\FramesFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 

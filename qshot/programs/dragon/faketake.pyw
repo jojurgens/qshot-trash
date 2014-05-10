@@ -21,8 +21,11 @@ RESOURCES = os.path.dirname(__file__) + '/resources/'
 import qconfig.environment as qenv
 IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
 COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
-                   ' -size 1056x704  -pointsize 160 -gravity center'
-                   r' label:{0}  {1}/{2}')
+                   ' -size 1056x704  -pointsize 120 -gravity center'
+                   r' label:{0}  {1}')
+
+from qshot.ui.faketake_ui import Ui_FakeTake
+import qshot.programs.dragon.create_take as create
 
 
 class Click(QtCore.QObject):
@@ -58,66 +61,74 @@ class FakeTake(QtGui.QWidget):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
 		self.gui.button_shoot.setIcon(icon)
-		self.gui.label.setText(u"Qvisten FakeTake ™")
+		self.gui.label.setText(u"FakeTake ™")
 
 		self.gui.button_shoot.clicked.connect(self.shoot)
 		self.gui.button_open_dir.clicked.connect(self.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(lambda *x: self.create_take())
 
-	def open_dir(self):
-		Path(self.gui.lineEdit.text()).startfile()
+		self.set_path()
 
-	def create_take(self, create_files=True):
+
+	def open_dir(self):
+		Path(self.gui.f_path.toPlainText()).startfile()
+
+	def get_paths(self):
 		seq   = self.gui.f_sequence.text()
 		shot  = self.gui.f_shot.text()
 		layer = self.gui.f_layer.currentText()
 		num  = self.gui.f_takenum.value()
-		print seq, shot, layer, num
+		paths = create.get_paths('solan2', seq, shot, layer, num)
+		return paths
 
-		import qshot.programs.dragon.create_take as create
+	def set_path(self):
+		try:
+			paths = self.get_paths()
+			self.gui.f_path.setPlainText(paths['take'])
+		except:
+			self.gui.f_path.setPlainText('error')
 
-		paths = create.get_shitbang('solan2', seq, shot, layer, num)
-		import pprint
-		print pprint.pformat(paths)
 
-##		self.take = create.create_take('solan2', shot,
-##		                               [{'code': layer, 'num_takes': num}],
-##		                               create_files = create_files,
-##		                               commit = False)
-##		self
+
+	def create_take(self, create_files=True, quiet=False):
+		paths = self.get_paths()
+
+		if paths['xml'].exists():
+			if not quiet:
+				err = AngryBobby(self, message='Take already exists')
+		else:
+			shitbang = create.create_take(paths=paths, length=100)
+		self.gui.f_path.setPlainText(paths['take'])
 
 
 	def shoot(self):
 		self.setCursor(QtCore.Qt.BusyCursor)
-		if not self.take:
-			self.create_take(False)
-
-		seq   = self.gui.f_sequence.text()
-		shot  = self.gui.f_shot.text()
-		layer = self.gui.f_layer.currentText()
-		num  = self.gui.f_takenum.value()
-
 		self.click.play()
-		takedir = Path(self.gui.lineEdit.text())
-		files = takedir.files('*.cr2')
-		filename = takedir.name + '_%04d.jpg' % (len(files)+1)
 
-		imagemagick = COMMAND.format(len(files)+1, takedir, filename)
+		if not self.take:
+			self.create_take(False, True)
+
+		paths = self.get_paths()
+		files = paths['exposure'].files('*.jpg')
+		i = len(files)+1
+		jpg = Path(paths['frame'] % (i, 'jpg'))
+
+		imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
 		import subprocess
 		process = subprocess.Popen(imagemagick)
-		print process.communicate()
+		process.communicate()
 
-		jpg = Path(takedir, filename)
-		cr2 = jpg.copy(jpg.replace('jpg','cr2'))
+		Path(paths['frame'] % (i, 'cr2')).write('')
+		jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+		jpg.copy(Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
+		Path(paths['frame_hq'] % (i, 'cr2')).write('')
 
-		feed = takedir.name.replace('_X1','_feed')
-		feed = 'feed_' + '_'.join(filename.split('_')[1:])
-		feed = Path(jpg.up(2), 'feed', feed)# takedir.name.replace('_X1','_feed')
-		jpg.copy_to(feed, overwrite=True)
-		jpg.copy_to(feed+'/hq', overwrite=True)
+		self.write_xml(paths, i)
+		self.setCursor(QtCore.Qt.ArrowCursor)
 
-		xml = takedir.parent / 'take.xml'
-		text = xml.read()
+
+	def write_xml(self, paths, i):
+		text = paths['xml'].read()
 
 		if '<scen:edl/>' in text:
 			first, second = text.split('<scen:edl/>')
@@ -129,20 +140,37 @@ class FakeTake(QtGui.QWidget):
 			first = text.split('<scen:edl>')[0]
 			second = text.split('</scen:edl>')[1]
 			frames = []
-			for i, f in enumerate(files):
-				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(i+1))
-			text = """%s<scen:edl>\n%s\n  </scen:edl>\n%s""" % (first, '\n'.join(frames), second)
+			for y in range(i):
+				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
+			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
 
-		xml.write(text)
-		self.setCursor(QtCore.Qt.ArrowCursor)
+		paths['xml'].write(text)
 
+
+class AngryBobby(QtGui.QDialog):
+	def __init__(self, parent=None, title='Error', message="I'm Angry Now"):
+		super(AngryBobby, self).__init__(parent)
+		from qshot.ui.angry_error_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png")
+		self.gui.unicorn.setPixmap(pix)
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png"))
+		self.setWindowIcon(icon)
+
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		self.gui.okButton.clicked.connect(self.close)
+		self.show()
 
 
 
 if __name__=='__main__':
-	from qshot.ui.faketake_ui import Ui_FakeTake
-
+	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
 	take = FakeTake()
+	#applyScheme(take)
 	take.show()
 	sys.exit(app.exec_())
