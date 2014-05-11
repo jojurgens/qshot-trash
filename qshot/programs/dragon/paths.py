@@ -80,9 +80,10 @@ def resolve_take_from_path_HAKKEBAKKE(takedir):
 	seq_name     = 'q001.0'
 	shot_name    = 'q001.0_s%03d.0' % int(takedir.name[4:7])
 	take_num     = int(takedir[-1])
-	take_str    = 't%0'+str(config['take_padding'])+'d'
-	layer       = 'anim'
-	exposure    = int(takedir[-1])
+	take_str     = 't%0'+str(config['take_padding'])+'d'
+	layer        = 'anim'
+	exposure     = int(takedir[-1])
+	xml          = takedir.parent / 'take.xml'
 
 	code = takedir.name#.lower()#'%s_%s_t%02d_x%i' % (shotname, layer, take_num, exposure)
 	name = ('%s_{0}_x%i'.format(take_str)) % (layer, take_num, exposure)
@@ -127,6 +128,7 @@ def resolve_takedata_from_path(takedir):
 	takestr      = 't%0'+str(config['take_padding'])+'d'
 	code         = takedir.name
 	name         = takedir.name[14:].lower()
+	xml          = takedir.parent / 'take.xml'
 
 	return locals()
 
