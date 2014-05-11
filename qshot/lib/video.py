@@ -338,6 +338,130 @@ assert bitrate_to_float(vals, 'a') == float(6.583)
 assert bitrate_to_float(vals, 'b') == float(22.9)
 assert bitrate_to_float(vals, 'c') == float(24.0)
 
+
+"""
+import os
+import subprocess
+import ctypes
+import math
+import qbrain.util.system as util
+from qbrain.files.path import Path
+
+path=os.path.split(__file__)[0]+'\\'
+#path='g:\\Documentaries\\'
+#path='C:\\plast\\'
+#path='N:\\Film\\'
+videoFiles=[]
+
+
+
+def getVideoInfo(filePath):
+	info={}
+	getInfo=util.process([r'S:\scripts\tools\video\MediaInfo_CLI_0.7.39_Windows_i386\mediainfo.exe',filePath],2)
+	if getInfo is None:
+		return None
+	info={}
+	for nf in getInfo.split('\n'):
+		line=nf.split(':')
+		if len(line)==2:
+			info[line[0].strip()]=line[1].strip()
+	#for k in info.keys(): print '"'+k+'"',info[k]
+	info['Width']=int(info['Width'].split(' p')[0].replace(' ',''))
+	info['Height']=int(info['Height'].split(' p')[0].replace(' ',''))
+	try:
+		infoString=(filePath+' - '+str(info['Width'])+'x'+str(info['Height'])+', '+\
+						  info['File size']+', '+info['Overall bit rate']+', '+\
+						  info['Format']+', '+info['Format profile'])
+		videoFiles.append(infoString)
+		print infoString
+		#util.writeLog(path+'previews/log.txt',2,infoString)
+#		file=open(path+'previews/log.txt','a')
+#		file.write(infoString)
+#		file.close()
+
+	except:
+		pass
+	return info
+
+def getVideoFiles():
+	folderFiles=[path]
+	Path(path, 'previews').mkdir()
+
+	for child in Path(path).walk('*.mov'):
+		#childLower = child.lower()
+		#if '.avi' in childLower.find('.avi')>-1 or childLower.find('.mov')>-1 or childLower.find('.mpg')>-1 or childLower.find('.mp4')>-1:
+		folderFiles.append(child)
+	return folderFiles
+
+def makePreview():
+	folderFiles=getVideoFiles()
+
+	for vid in folderFiles:
+		if 1:
+			vid = Path(vid)
+			parentDir = vid.parent
+			videoName=os.path.splitext(os.path.basename(vid))[0]
+			videoName=videoName.replace(' ','_')
+
+			if os.path.isdir(vid) or os.path.exists(path+'previews\\'+parentDir+'__'+videoName+'.png'):
+				#videoName+='_'+str(random.randint(100,999))
+				continue
+
+			info=getVideoInfo(vid)
+			if info is None:
+				continue
+
+			# not sure about this. frame size must be a multiple of 2
+			#w=math.floor(info['Width']/2) *2
+			#h=math.floor(info['Height']/2) *2
+			w=info['Width']
+			h=info['Height']
+
+			#if parentDir==path:
+			output = Path(path, 'previews', videoName+'-3.png').replace(' ','_')
+			#else:
+			#	output=(path+'previews\\'+parentDir+'__'+videoName+'.png').replace(' ','_')
+			if output.exists():
+				continue
+
+			cmd = (r'D:\SYNC\S\scripts\tools\video\ffmpeg_2009-06-12--r19159.exe '+\
+					'-i "%(vid)s" '+\
+					'-ss 00:00:12 '+\
+					'-y '+\
+					'-vcodec png -vframes 1 -an -f rawvideo '+\
+					'-s %(w)s:%(h)s '+\
+			        '"%(output)s"') % locals()
+			print cmd
+			print '------------------------------------------------------------------------'
+			os.system(cmd)
+##		except Exception, err:
+##			print 'failed:',vid
+##			print err.__str__()
+##			pass
+
+	for v in videoFiles:
+		print v
+
+makePreview()
+
+
+##
+##mencoder_proc = Popen(
+##   [
+##    'mencoder',
+##    'file.mov',
+##    '-oac','mp3lame',
+##    '-ovc','lavc',
+##    '-lavcopts','vcodec=wmv2',
+##    '-o','file.avi',
+##   ],
+##   stdout=sys.stdout,
+##   stderr=sys.stderr
+##   )
+
+
+"""
+
 if __name__=='__main__':
 	create_video_thumbnail(r"N:\rulletrappen\editorial\sequences\q002.0\q002.0_anim.mov")
 

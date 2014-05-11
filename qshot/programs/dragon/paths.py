@@ -27,6 +27,7 @@ def get_solan_audio(project_name, seq_name, shot_name):
 	return DRIVE+':/{project_name}/editorial/sequences/{seq_name}/audio/{shot_name}.wav' \
 	       % (project_name, seq_name, shot_name)
 
+
 def get_paths(project_name, seq_name, shot_name, layer='',
               take_num=1, exposure_num=1, **swallow):
 	args = locals().copy()
@@ -70,49 +71,6 @@ def get_paths(project_name, seq_name, shot_name, layer='',
 
 	return args
 
-def resolve_take_from_path_HAKKEBAKKE(takedir):
-	"""Example of extracting relevant data from a different folder structure.
-	This is for the Hakkebakke pilot, where takes were named
-	``HBS_001.dgn/HBS_001_Take_01`` etc."""
-	takedir      = Path(takedir)
-	project_name = 'hakkebakke_pilot'
-	config       = CONFIG[project_name]
-	seq_name     = 'q001.0'
-	shot_name    = 'q001.0_s%03d.0' % int(takedir.name[4:7])
-	take_num     = int(takedir[-1])
-	take_str     = 't%0'+str(config['take_padding'])+'d'
-	layer        = 'anim'
-	exposure     = int(takedir[-1])
-	xml          = takedir.parent / 'take.xml'
-
-	code = takedir.name#.lower()#'%s_%s_t%02d_x%i' % (shotname, layer, take_num, exposure)
-	name = ('%s_{0}_x%i'.format(take_str)) % (layer, take_num, exposure)
-
-	return locals()
-
-##	data = {'project_name': project_name,
-##	        'shotname': shotname,
-##	        'code': code,
-##	        'name': name,
-##	        'takedir': takedir,
-##	        'xml': take_xml,
-##	        'camera': take_xml['X%i'%exposure]['cameraSettings'],
-##	        #'audio': take_xml[]['cameraSettings'],
-##	        'files_proxy': takedir.files('*.'+config['format_proxy']),
-##	        'files_fullres': takedir.files('*.'+config['format_fullres']),
-##	        'layer': layer,
-##	        'take_num': int(take_num),
-##	        'exposure': exposure,
-##	    }
-##	if 'audio' in take_xml:
-##		data['audio'] = {'path': take_xml['audio']['soundFile']}
-##		data['audio'].update(take_xml['audio']['segment'])
-##	else:
-##		data['audio'] = None
-
-
-
-
 
 def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
@@ -131,6 +89,7 @@ def resolve_takedata_from_path(takedir):
 	xml          = takedir.parent / 'take.xml'
 
 	return locals()
+
 
 if __name__=='__main__':
 	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
