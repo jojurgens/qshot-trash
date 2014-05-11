@@ -23,6 +23,9 @@ IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
 COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
                    ' -size 1056x704  -pointsize 120 -gravity center'
                    r' label:{0}  {1}')
+CALLBACK = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_callback.py"
+CALLBACK_WATCHER = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_callback_watcher.py"
+SHOT_TXT = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt"
 
 from qshot.ui.faketake_ui import Ui_FakeTake
 import qshot.programs.dragon.create_take as create
@@ -53,6 +56,7 @@ class FakeTake(QtGui.QWidget):
 		super(FakeTake, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None
+		self.watcher = None
 
 		self.click = Click(self)
 		self.gui = Ui_FakeTake()
@@ -68,6 +72,9 @@ class FakeTake(QtGui.QWidget):
 		self.gui.button_create_take.clicked[bool].connect(lambda *x: self.create_take())
 
 		self.set_path()
+
+		if Path(SHOT_TXT).exists():
+			Path(SHOT_TXT).write('')
 
 
 	def open_dir(self):
@@ -89,7 +96,6 @@ class FakeTake(QtGui.QWidget):
 			self.gui.f_path.setPlainText('error')
 
 
-
 	def create_take(self, create_files=True, quiet=False):
 		paths = self.get_paths()
 
@@ -103,6 +109,9 @@ class FakeTake(QtGui.QWidget):
 
 	def shoot(self):
 		self.setCursor(QtCore.Qt.BusyCursor)
+		if not self.watcher:
+			os.startfile(CALLBACK_WATCHER)
+			self.watcher = True
 		self.click.play()
 
 		if not self.take:
@@ -112,18 +121,32 @@ class FakeTake(QtGui.QWidget):
 		files = paths['exposure'].files('*.jpg')
 		i = len(files)+1
 		jpg = Path(paths['frame'] % (i, 'jpg'))
+		cr2 = Path(paths['frame'] % (i, 'cr2'))
 
 		imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
 		import subprocess
 		process = subprocess.Popen(imagemagick)
 		process.communicate()
 
-		Path(paths['frame'] % (i, 'cr2')).write('')
+		cr2.write('')
 		jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 		jpg.copy(Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
 		Path(paths['frame_hq'] % (i, 'cr2')).write('')
 
 		self.write_xml(paths, i)
+		"""
+		Production    : q004-0
+		Scene         : s001-0
+		Take          : clean-t1
+		Action        : CC
+		Frame         : 1
+		Exposure      : 1
+		Exposure Name : X1
+		Image Path    : D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_clean-t1\q004-0_s001-0_clean-t1_X1\q004-0_s001-0_clean-t1_X1_0001.cr2
+		"""
+		paths.update({'cr2': cr2, 'i':i})
+		callback = '"{seq_name}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+		subprocess.Popen(CALLBACK + ' ' + callback.format(**paths), shell=True)
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 

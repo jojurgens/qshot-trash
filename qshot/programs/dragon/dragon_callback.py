@@ -42,12 +42,12 @@ echo Exposure Name : %7
 echo Image Path    : %8
 """
 import sys
+import datetime as dt
 from qshot import Path
 
 if __name__=='__main__':
-	if sys.argv[4] in ('CC', 'DELETE')
-	Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt')\
-	    .write('''\
+	if sys.argv[4] in ('CC', 'DELETE'):
+		text = ('''\
 Production    : {1}
 Scene         : {2}
 Take          : {3}
@@ -56,3 +56,5 @@ Frame         : {5}
 Exposure      : {6}
 Exposure Name : {7}
 Image Path    : {8}'''.format(*sys.argv))
+
+	Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)

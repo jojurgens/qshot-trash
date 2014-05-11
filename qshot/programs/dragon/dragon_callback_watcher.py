@@ -1,4 +1,6 @@
 import time
+import datetime as dt
+print '-'*80
 from qshot import Path
 current_text = ''
 while 1:
@@ -7,4 +9,4 @@ while 1:
 		print '-'*80
 		print text
 		current_text = text
-		time.sleep(1)
+		time.sleep(0.2)
