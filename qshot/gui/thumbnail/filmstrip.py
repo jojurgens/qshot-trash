@@ -26,7 +26,10 @@ def _add_error_message(what, entry, err):
 V = m.Version
 
 def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False,
-                                            path='', ext='', length=None, commit=True):
+                                            path='', ext='', length=None,
+                                            #create_thumbnail=True,
+                                            #create_filmstrip=True,
+                                            commit=True):
 	v = version
 	del(version)
 
@@ -220,7 +223,8 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 
 
-def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False):
+def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
+                        create_thumbnail=True, create_filmstrip=True):
 	if not versions:
 		if refresh:
 			versions = m.Version.find(V.projectname==projectname)#, V.code.like('%q00%.0%'))
@@ -240,9 +244,13 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False)
 			continue
 		if CONFIG.IS_DEV:
 			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+##			                                        create_thumbnail=create_thumbnail,
+##			                                        create_filmstrip=create_filmstrip)
 		else:
 			try:
 				Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
+##			                                        create_thumbnail=create_thumbnail,
+##			                                        create_filmstrip=create_filmstrip)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
 

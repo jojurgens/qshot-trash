@@ -116,8 +116,8 @@ def do_take_doodah(takedata, commit=True):
 		# The % (modulo) operator yields the remainder from the division of the
 		# first argument by the second. The numeric arguments are first converted
 		# to a common type
-		log('%s - %s' % (take.length_full, take.length_full % 24))
-		if not db_versions[0]._thumbnail or take.length_full % 24 == 0:
+		log('%s - %s' % (take.length_real, take.length_real % 24))
+		if not db_versions[0]._thumbnail or take.length_real % 24 == 0:
 			tm = time.time()
 			log('Create thumbnail')
 			filmstrip.do_filmstrip_lalala(project,

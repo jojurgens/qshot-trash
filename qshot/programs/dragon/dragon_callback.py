@@ -42,9 +42,22 @@ echo Exposure Name : %7
 echo Image Path    : %8
 """
 
+
 import sys, time
 import pprint
 import datetime as dt
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp, sys, os
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
 from qshot import Path
 
 import qshot.loggers as loggers
@@ -66,8 +79,8 @@ import qshot.programs.dragon.scan_scene as scan
 def handle_things():
 	tm = time.time()
 	if 1:
-		takedata = paths.resolve_takedata_from_path(sys.argv[-1])
-		takedata = pprint.pformat(takedata)
+		takedata_pprint = paths.resolve_takedata_from_path(sys.argv[-1])
+		takedata_pprint = pprint.pformat(takedata_pprint)
 
 		if sys.argv[4] not in ('CC', 'DELETE'):
 			log('abort')
@@ -82,7 +95,7 @@ Frame         : {5}
 Exposure      : {6}
 Exposure Name : {7}
 Image Path    : {8}'''.format(*sys.argv))
-		text += '\n\n'+takedata
+		text += '\n\n'+takedata_pprint
 
 		#Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
 		#log(text)

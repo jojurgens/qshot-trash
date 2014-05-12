@@ -6,7 +6,7 @@ A program to view logs sent via TCP and UDP sockets.
 """
 import time
 import sys
-sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
+#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
 from _qt import QtCore, QtGui, Qt
 
 from ui_mainwindow import Ui_MainWindow

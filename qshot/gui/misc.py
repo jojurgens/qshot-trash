@@ -574,7 +574,15 @@ def show_database_queries(parent):
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
-	parent.show_message('qShot 2.0', message)
+	from qshot.qt.window import Dialog
+	win = Dialog(parent,
+	             title='Envirtonment',
+	             text=message,
+	             buttons=False,
+	             width=620, height=400,
+	             font='courier',
+	             horizontalLayout=False)
+	win.show()
 
 def show_stacktrace(parent, err):
 	_LOG('show_stacktrace')
