@@ -562,6 +562,19 @@ def show_about_qshot(parent):
 	message = qshot.get_environment()
 	parent.show_message('qShot 2.0', message)
 
+##def show_about_qshot(parent):
+##	message = qshot.get_environment()
+##	from qshot.qt.window import Dialog
+##	win = Dialog(parent,
+##	             title='Environment',
+##	             text=message,
+##	             buttons=False,
+##	             width=620, height=400,
+##	             font='courier',
+##	             horizontalLayout=False)
+##	win.show()
+
+
 def show_stacktrace(parent, err):
 	_LOG('show_stacktrace')
 	if isinstance(err, (list, tuple)):
