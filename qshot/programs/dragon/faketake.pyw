@@ -105,43 +105,48 @@ class FakeTake(QtGui.QWidget):
 
 
 	def shoot(self):
+		import qshot.lib.qpath.qpath as qpath
+		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
-		self.click.play()
 
-		if not self.take:
-			self.create_take(False, True)
+		for i in range(self.gui.shoot_num_frames.value()):
+			self.click.play()
 
-		paths = self.get_paths()
-		files = paths['exposure'].files('*.jpg')
-		i = len(files)+1
-		jpg = Path(paths['frame'] % (i, 'jpg'))
-		cr2 = Path(paths['frame'] % (i, 'cr2'))
+			if not self.take:
+				self.create_take(False, True)
 
-		imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
-		import subprocess
-		process = subprocess.Popen(imagemagick)
-		process.communicate()
+			paths = self.get_paths()
+			files = paths['exposure'].files('*.jpg')
+			i = len(files)+1
+			jpg = qpath.Path(paths['frame'] % (i, 'jpg'))
+			cr2 = qpath.Path(paths['frame'] % (i, 'cr2'))
 
-		cr2.write('')
-		jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
-		jpg.copy(Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
-		Path(paths['frame_hq'] % (i, 'cr2')).write('')
+			imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
+			import subprocess
+			process = subprocess.Popen(imagemagick)
+			# wait for ImageMagick process to finish before calling copy operations
+			process.communicate()
 
-		self.write_xml(paths, i)
-		"""
-		Production    : q004-0
-		Scene         : s001-0
-		Take          : clean-t1
-		Action        : CC
-		Frame         : 1
-		Exposure      : 1
-		Exposure Name : X1
-		Image Path    : D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_clean-t1\q004-0_s001-0_clean-t1_X1\q004-0_s001-0_clean-t1_X1_0001.cr2
-		"""
-		paths.update({'cr2': cr2, 'i':i})
+			cr2.write('')
+			jpg.copy(qpath.Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+			jpg.copy(qpath.Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
+			qpath.Path(paths['frame_hq'] % (i, 'cr2')).write('')
+
+			self.write_xml(paths, i)
+			"""
+			Production    : q004-0
+			Scene         : s001-0
+			Take          : clean-t1
+			Action        : CC
+			Frame         : 1
+			Exposure      : 1
+			Exposure Name : X1
+			Image Path    : D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_clean-t1\q004-0_s001-0_clean-t1_X1\q004-0_s001-0_clean-t1_X1_0001.cr2
+			"""
+			paths.update({'cr2': cr2, 'i':i})
 		callback = '"{seq_name}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
-		subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
-		#print subprocess.communicate()
+		process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 

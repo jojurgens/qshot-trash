@@ -47,16 +47,18 @@ def do_take_doodah(takedata, commit=True):
 		            shotname = shot.code)
 
 	try:
+		log('read xml')
 		xmldata = untangle_xml.extract(takedata['xml'])
 		cam = xmldata['X1']['cameraSettings']
 		take.aperture      = cam['Aperture']
 		take.iso           = cam['ISO']
 		take.shutter       = cam['Shutter Speed']
 		take.image_quality = cam['Image Quality']
+		log(str(cam))
 	except:
 		log('xml decode error')
 
-	files_fullres = takedata['takedir'].files('*.cr2')
+	files_fullres = takedata['takedir'].files('*.jpg')
 
 	take.name        = takedata['name']
 	take.length_full = shot.cut_duration + 0 + 0
@@ -65,7 +67,9 @@ def do_take_doodah(takedata, commit=True):
 	take.path_root   = takedata['takedir']
 
 	#if not take.id and take.length_real > 0:
-	if take.length_real > 0:
+	if take.length_real == 0:
+		log('No frames yet')
+	else:
 		import qshot.entities.version.scan_folders4 as scan
 		args = dict(step = 'shoot',
 		            render_subdirs = takedata['takedir'],
@@ -105,6 +109,7 @@ def do_take_doodah(takedata, commit=True):
 		for v in db_versions_new:
 			v.add_to_session()
 
+	log('commit take: %s' % (take))
 	take.commit()
 	log('length full/real: %s/%s' % (take.length_full,take.length_real))
 

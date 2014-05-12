@@ -191,7 +191,6 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                        #renderdir,
                         render_subdirs,
                         metadata=None,
                         cut_in = None,
@@ -241,11 +240,11 @@ def	find_versions_on_disk(step,
 				print message
 				LOG(message)
 
-		check_errors = [v for v in versions \
-	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
-		for v in check_errors:
-			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
-				v.errors.pop(v.errors.index('#2:Missing fullres'))
+##		check_errors = [v for v in versions \
+##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
+##		for v in check_errors:
+##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
+##				v.errors.pop(v.errors.index('#2:Missing fullres'))
 
 ##		# DECREPATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
 ##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
