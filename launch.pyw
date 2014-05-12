@@ -1,22 +1,12 @@
 import os
 from distutils.version import LooseVersion
 
-def get_version(path):
-	path = path.replace('\\','/')
-	if not path.endswith('/'):
-		path += '/'
-	if os.path.exists(path):
-		FILE = open(path+'version.txt', 'r')
-		version = FILE.readline().strip()
-		FILE.close()
-		return version, path
+
 
 # where to look for things and stuff
 LOCATIONS = [
-    'C:/qvisten_pipeline/qshot',
-    'C:/XXXX   Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/',
-    r'S:\pipeline\qscripts\{qscripts_root}\qscripts\packages\qshot\qshot_2_2',
-]
+        'C:\qvisten_pipeline\qshot',
+        r'S:\pipeline\qscripts\{qscripts_root}\qscripts\packages\qshot\qshot_2_2']
 
 qscripts_root = 'qscripts_current'
 if 'beta' in __file__.lower():
@@ -24,8 +14,17 @@ if 'beta' in __file__.lower():
 elif 'jj2' in __file__:
 	qscripts_root = 'qscripts_jj2'
 
+def get_versions(qscripts_root=qscripts_root, return_all=False):
+	def get_version(path):
+		path = path.replace('\\','/')
+		if not path.endswith('/'):
+			path += '/'
+		if os.path.exists(path):
+			FILE = open(path+'version.txt', 'r')
+			version = FILE.readline().strip()
+			FILE.close()
+			return version, path
 
-def launch(qscripts_root=qscripts_root):
 	locations = LOCATIONS[:]
 	for i, loc in enumerate(locations):
 		if '{' in loc:
@@ -44,11 +43,23 @@ def launch(qscripts_root=qscripts_root):
 		             if x.lower().startswith('c:')]
 
 	if local_version:
-		os.startfile(local_version[0]+'/qshot/MAIN.pyw')
+		startfile = (local_version[0]+'/qshot/MAIN.pyw')
 	else:
-		os.startfile(versions_by_num[highest_version][0]+'/qshot/MAIN.pyw')
+		startfile = (versions_by_num[highest_version][0]+'/qshot/MAIN.pyw')
 
-	for v in all_versions: print v
+	if return_all:
+		loc = locals().copy()
+		for k in ('i','x','loc','v','return_all','get_version'):
+			loc.pop(k, None)
+		return loc
+	else:
+		return startfile
+
+
+def launch(qscripts_root=qscripts_root):
+	version = get_versions(qscripts_root)
+	os.startfile(version)
+
 
 assert sorted([('1.2a','xx'),
                ('1.1','xx'),

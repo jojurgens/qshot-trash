@@ -97,6 +97,8 @@ logging.Logger._log = Logger__log
 rootLogger = logging.getLogger('')
 
 if LOGGING and CONFIG.IS_DEV:# and 'maya' not in sys.executable:
+	print sys.executable
+	print __file__
 	print 'START LOGGING'
 	rootLogger.setLevel(logging.DEBUG)
 	if LOG_TO_STDOUT:

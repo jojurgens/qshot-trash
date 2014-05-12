@@ -158,10 +158,24 @@ def _get_page_module(page_type, projectname, what):
 
 
 def get_environment():
+	import sys
 	import qshot.qt
 	import MySQLdb
 	import sqlalchemy
 	import database_config
+
+	try:
+		sys.path.insert(0, parentdir)
+		import launch
+		env = launch.get_versions(return_all=True)
+		import pprint
+		env = pprint.pformat(env)
+		sys.path.pop(0)
+	except Exception as err:
+		env = str(err)
+
+	syspath = sorted([p for p in sys.path if 'python26' not in p.lower()])
+	syspath = '\n'.join(syspath)
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{git}\n\n'
@@ -172,6 +186,8 @@ def get_environment():
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
 	           'Database Server: {mysql_host}\n'
+	           '\n{env}'
+	           '\n\n{syspath}'
 	           )\
 	        .format(qshot_version_string = __version_string__,
 	                qscripts_version = __qscripts_version__,
@@ -183,11 +199,14 @@ def get_environment():
 	                pyqt_path = _os.path.dirname(str(qt.PyQt_or_PySide).split("'")[3]),
 	                mysqldb_path = _os.path.dirname(str(MySQLdb).split("'")[3]),
 	                sqlalchemy_path = _os.path.dirname(str(sqlalchemy).split("'")[3]),
+	                env = env,
+	                syspath = syspath,
 	                mysql_host = database_config.mysql_hostname)
 	if qshot.qt.QtGui.PYSIDE:
 		message = message % 'PySide'
 	else:
 		message = message % 'PyQt'
+
 
 	return message
 
@@ -247,4 +266,6 @@ if __name__=='__main__':
 	qshot.LoggedInUser.set_user('hege')
 	print qshot.LoggedInUser.name
 	print qshot.LoggedInUser.user
+##	print qshot.LoggedInUser.name
+##	print qshot.LoggedInUser.user
 

@@ -8,6 +8,7 @@ for i, p in enumerate(sys.path):
 		sys.path[i] = here
 		break
 
+import qshot
 import qshot.gui.main
 
 ##class ErrorHandler(object):
