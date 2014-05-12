@@ -75,15 +75,19 @@ def get_paths(project_name, seq_name, shot_name, layer='',
 def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming convetions."""
-	takedir      = Path(takedir)
+	if '.cr2' in takedir or '.jpg' in takedir:
+		takedir      = Path(takedir).parent
+	else:
+		takedir      = Path(takedir)
 	project_name = takedir.splitall()[1]
-	config       = CONFIG.get(project_name, {})
+##	config       = CONFIG.get(project_name, {})
 	seq_name     = takedir.name[:6]
 	shot_name    = takedir.name[:13]
 	layer        = takedir.name[14:-6]
 	exposure     = int(takedir[-1])
 	takenum      = int(takedir[-4])
-	takestr      = 't%0'+str(config['take_padding'])+'d'
+	#takestr      = 't%0'+str(config['take_padding'])+'d'
+	takestr      = 't%0'+str(1)+'d'
 	code         = takedir.name
 	name         = takedir.name[14:].lower()
 	xml          = takedir.parent / 'take.xml'

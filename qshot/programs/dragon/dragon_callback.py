@@ -41,12 +41,38 @@ echo Exposure      : %6
 echo Exposure Name : %7
 echo Image Path    : %8
 """
-import sys
+
+import sys, time
+import pprint
 import datetime as dt
 from qshot import Path
 
-if __name__=='__main__':
-	if sys.argv[4] in ('CC', 'DELETE'):
+import qshot.loggers as loggers
+loggers.start()
+logname = loggers.get_logname(__file__)
+log = loggers.register_logger(logname)
+critical = log.critical
+log = log.debug
+
+##class LoggerWriter:
+##    def write(self, message):
+##        log.error(20, message)
+##sys.stout = LoggerWriter()
+##sys.stderr = LoggerWriter()
+
+import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.scan_scene as scan
+
+def handle_things():
+	tm = time.time()
+	if 1:
+		takedata = paths.resolve_takedata_from_path(sys.argv[-1])
+		takedata = pprint.pformat(takedata)
+
+		if sys.argv[4] not in ('CC', 'DELETE'):
+			log('abort')
+			sys.exit(0)
+
 		text = ('''\
 Production    : {1}
 Scene         : {2}
@@ -56,5 +82,31 @@ Frame         : {5}
 Exposure      : {6}
 Exposure Name : {7}
 Image Path    : {8}'''.format(*sys.argv))
+		text += '\n\n'+takedata
 
-	Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
+		#Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
+		#log(text)
+		takedir = Path(sys.argv[-1])
+		log('Takedir: '+takedir)
+
+		takedata = paths.resolve_takedata_from_path(takedir)
+		#for k, v in takedata.items():
+		#	log('%s: %s' % (k,v))
+		log("code: '%s'" % takedata['code'])
+
+		scan.do_take_doodah(takedata)
+		log('Handled shit in %s sec' % round(time.time()-tm, 3))
+##	except Exception as err:
+##		log('ERROR: %s' % err)
+##		Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
+
+
+if __name__=='__main__':
+	if sys.argv[4] not in ('CC', 'DELETE'):
+		sys.exit(0)
+
+	critical('sys.argv: '+str(sys.argv[1:]))
+	try:
+		handle_things()
+	except Exception as err:
+		critical('%s: %s' % (err.__class__.__name__, str(err)))

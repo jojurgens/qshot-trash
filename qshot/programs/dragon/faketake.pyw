@@ -12,7 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from PyQt4.phonon import Phonon
 from qshot import Path
@@ -23,12 +23,13 @@ IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
 COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
                    ' -size 1056x704  -pointsize 120 -gravity center'
                    r' label:{0}  {1}')
-CALLBACK = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_callback.py"
-CALLBACK_WATCHER = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_callback_watcher.py"
-SHOT_TXT = "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt"
+here = Path(__file__).parent
+CALLBACK = here + '/dragon_callback.py'
+LOGVIEW = qshot.PARENTDIR + '/external/logview/logview2.pyw'
 
 from qshot.ui.faketake_ui import Ui_FakeTake
 import qshot.programs.dragon.create_take as create
+import qshot.programs.dragon.paths as paths
 
 
 class Click(QtCore.QObject):
@@ -56,7 +57,6 @@ class FakeTake(QtGui.QWidget):
 		super(FakeTake, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None
-		self.watcher = None
 
 		self.click = Click(self)
 		self.gui = Ui_FakeTake()
@@ -67,26 +67,23 @@ class FakeTake(QtGui.QWidget):
 		self.gui.button_shoot.setIcon(icon)
 		self.gui.label.setText(u"FakeTake ™")
 
-		self.gui.button_shoot.clicked.connect(self.shoot)
-		self.gui.button_open_dir.clicked.connect(self.open_dir)
+		self.gui.button_shoot.clicked[bool].connect(self.shoot)
+		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(lambda *x: self.create_take())
+		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
 
 		self.set_path()
-
-		if Path(SHOT_TXT).exists():
-			Path(SHOT_TXT).write('')
 
 
 	def open_dir(self):
 		Path(self.gui.f_path.toPlainText()).startfile()
 
 	def get_paths(self):
-		seq   = self.gui.f_sequence.text()
+		seq   = self.gui.f_shot.text().split('_')[0]
 		shot  = self.gui.f_shot.text()
 		layer = self.gui.f_layer.currentText()
 		num  = self.gui.f_takenum.value()
-		paths = create.get_paths('solan2', seq, shot, layer, num)
-		return paths
+		return paths.get_paths('solan2', seq, shot, layer, num)
 
 	def set_path(self):
 		try:
@@ -109,9 +106,6 @@ class FakeTake(QtGui.QWidget):
 
 	def shoot(self):
 		self.setCursor(QtCore.Qt.BusyCursor)
-		if not self.watcher:
-			os.startfile(CALLBACK_WATCHER)
-			self.watcher = True
 		self.click.play()
 
 		if not self.take:
@@ -146,7 +140,8 @@ class FakeTake(QtGui.QWidget):
 		"""
 		paths.update({'cr2': cr2, 'i':i})
 		callback = '"{seq_name}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
-		subprocess.Popen(CALLBACK + ' ' + callback.format(**paths), shell=True)
+		subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+		#print subprocess.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 
