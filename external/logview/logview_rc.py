@@ -7,7 +7,7 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from qt import QtCore, QtGui
+from _qt import QtCore, QtGui
 
 qt_resource_data = "\
 \x00\x00\x05\x39\

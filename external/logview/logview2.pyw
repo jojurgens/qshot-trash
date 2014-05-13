@@ -52,7 +52,6 @@ appname = os.path.splitext(os.path.basename(sys.argv[0]))[0]
 logger = logging.getLogger(appname)
 
 MessageRole = Qt.UserRole
-
 invindex = QtCore.QModelIndex()
 
 
