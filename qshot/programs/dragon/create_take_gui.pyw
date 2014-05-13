@@ -98,6 +98,10 @@ class FakeTake(QtGui.QWidget):
 		num  = self.gui.f_takenum.value()
 		return paths.get_paths('solan2', seq, shot, layer, num)
 
+	def get_takedata(self):
+		takepaths = self.get_paths()
+		return paths.resolve_takedata_from_path(takepaths['takedir'])
+
 
 	def set_path(self, *x):
 		try:
@@ -113,9 +117,13 @@ class FakeTake(QtGui.QWidget):
 		if paths['xml'].exists():
 			if not quiet:
 				err = AngryBobby(self, message='Take already exists')
+				return
 		else:
-			shitbang = create.create_take(paths=paths, length=100)
+			import qshot.programs.dragon.create_take as create
+			reload(create)
+			shitbang = create.create_take(paths=paths, length=100, db=True)
 		self.gui.f_path.setPlainText(paths['take'])
+		#takedata = self.get_takedata()
 
 
 	def shoot(self):
