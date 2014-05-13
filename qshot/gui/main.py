@@ -1387,14 +1387,36 @@ class StatusBarContents(object):
 		QtGui.QApplication.instance().setStyleSheet(
 		    "QStatusBar::item { border: 0px solid black; }");
 
-		self.info_thingy = QtGui.QLabel('')
-		self.info_thingy.setMinimumWidth(44)
-		#self.info_thingy.setMaximumWidth(180)
+		class LabelWithMenu(QtGui.QLabel):
+			#def __init__(self, daddy):
+			#	super(LabelWithMenu, self).__init__(parent)
+			#	self.daddy = daddy
+
+			def contextMenuEvent(self, event):
+				import qshot.qt.qthelpers as qth
+				menu = QtGui.QMenu(self)
+				action = qth.makeAction(menu, 'Move window', self.move_window)
+				menu.exec_(event.globalPos())
+
+			def move_window(self, *x):
+				window = self.parent().parent()
+				#desktop = QtGui.QApplication.desktop()
+				#geometry = desktop.screenGeometry(self.gui.widget)
+				#availableGeometry = desktop.availableGeometry(self.gui.widget)
+				window.move(50,50)
+				window.resize(666,666)
+
+
+		self.info_thingy = LabelWithMenu(self.daddy)
+		self.info_thingy.setMinimumWidth(99)
 		self.info_thingy.setStyleSheet('border: 0px solid black')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
-##		self.memory_thingy = QtGui.QLabel('')
-##		self.memory_thingy.setStyleSheet('border: 0px solid black')
+		self.memory_thingy = QtGui.QLabel('')
+		self.memory_thingy.setStyleSheet('border: 0px solid black')
+		self.memory_thingy.setAlignment(Qt.AlignRight)
+		self.memory_thingy.setMinimumWidth(1)
+		self.memory_thingy.setMaximumWidth(1)
 ##		self.memory_thingy.setAlignment(Qt.AlignRight)
 ##		self.memory_thingy.setMinimumWidth(130)
 ##		self.memory_thingy.setMaximumWidth(130)
