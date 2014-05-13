@@ -3,7 +3,7 @@ from UserList import UserList
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
-import config as CONFIG
+import qshot.config as CONFIG
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
@@ -177,7 +177,7 @@ class GetImSeqs(UserList):
 			self.movies = True
 			if self.movies:
 				for f in files:
-					if any([f.lower().endswith(x) 
+					if any([f.lower().endswith(x)
 					        for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
 						yield f
 
@@ -203,13 +203,13 @@ class GetImSeqs(UserList):
 
 			# and again (filthy code)
 			for subdir, files in self.walkdirs([rootfolder]):
-				
+
 				if self.movies:
 					for f in files:
-						if any([f.lower().endswith(x) 
+						if any([f.lower().endswith(x)
 							    for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
-							yield f			
-	
+							yield f
+
 				seqs_in_same_dir = self.extract_seqs_from_list(files)
 				for seqfiles in seqs_in_same_dir:
 					imseq = self._do_imseq(subdir, seqfiles)
@@ -266,13 +266,13 @@ class GetImSeqs(UserList):
 				elif self.movies:
 					movies = []
 					for f in files:
-						if any([f.lower().endswith(x) 
+						if any([f.lower().endswith(x)
 						        for x in ['mov','mp4', 'm4v', 'avi', 'mpg', 'mpeg']]):
 							movies.append(f)
 					if movies:
 						yield subfolder, movies
-						
-					
+
+
 					#filetypes = set([os.path.splitext(f)[1] for f in files])
 
 
