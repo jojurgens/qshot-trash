@@ -98,7 +98,7 @@ Image Path    : {8}'''.format(*sys.argv))
 		text += '\n\n'+takedata_pprint
 		for i, k in enumerate(['Production', 'Scene', 'Take', 'Action', 'Frame',
 		                      'Exposure', 'Exposure Name', 'Image Path']):
-			log('sys.arg '+k.ljust(1)+': '+sys.argv[i+1])
+			log('    sys.arg '+k.ljust(1)+': '+sys.argv[i+1])
 			time.sleep(0.002)
 
 		#Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
@@ -108,7 +108,7 @@ Image Path    : {8}'''.format(*sys.argv))
 
 		takedata = paths.resolve_takedata_from_path(takedir)
 		for k,v in takedata.items():
-			log('%s: %s' % (k,v))
+			log('    %s: %s' % (k,v))
 			time.sleep(0.002)
 
 		#log("code: '%s'" % takedata['code'])
@@ -124,7 +124,7 @@ if __name__=='__main__':
 	if sys.argv[4] not in ('CC', 'DELETE'):
 		sys.exit(0)
 
-	critical('sys.argv: '+str(sys.argv[1:]))
+	critical(' '.join(sys.argv[1:]))
 	handle_things()
 	#except Exception as err:
 	#	critical('%s: %s' % (err.__class__.__name__, str(err)))

@@ -31,10 +31,11 @@ def get_solan_audio(project_name, seq_name, shot_name):
 def get_paths(project_name, seq_name, shot_name, layer='',
               take_num=1, exposure_num=1, **swallow):
 	args = locals().copy()
-	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
 
 	_orig_names = seq_name, shot_name
 	args['seq-name'] = seq_name.replace('.','-')
+	args['seq_name'] = seq_name.replace('-','.')
+	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
 	args['shot_shortname'] = shot_name.replace('.','-').split('_')[1]
 
 	# todo: settingfor whether to split shot_name

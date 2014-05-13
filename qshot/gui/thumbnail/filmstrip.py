@@ -11,7 +11,9 @@ import qshot.sql.helpers as sqh
 import qshot.gui.thumbnail.thumbnail as thumb
 import qshot.gui.thumbnail.thumbnail_scratch as thumb_scratch
 
-
+from qshot.loggers import get_logname, register_logger
+_logger = register_logger(get_logname(__file__))
+LOG = _logger.debug
 
 def _add_error_message(what, entry, err):
 	try:
@@ -40,8 +42,14 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	else:
 		path = Path(v.path_root, v.path_base)
 
-	length = length or v.length
+	# dirty DragonFrame take hack - use hq
+	if v.take_id:
+		import qshot.programs.dragon.paths as dragonpaths
+		takedata = dragonpaths.resolve_takedata_from_path(path.parent)
+		takepaths = dragonpaths.get_paths(**takedata)
+		path = takepaths['hq'] + '/' + path.name
 
+	length = length or v.length
 	"""
 	if v.thumbnail:
 		thumbnail_created_date = v.thumbnail.get('created_at')
@@ -53,6 +61,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 				return
 	"""
 	if v.thumbnail:
+		# ugly fix for iconsistent saving of thumbnail dates
 		thumb_created = v.thumbnail['created_at']
 		if isinstance(thumb_created, datetime.datetime):
 			thumb_created = str(thumb_created).split('.')[0]
@@ -89,9 +98,9 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##			gapsize = length / baff
 
 
-	if gapsize > 20:
-		# long shot, use maximum of 20 frames
-		gapsize
+##	if gapsize > 20:
+##		# long shot, use maximum of 20 frames
+##		gapsize
 
 	targetdir = thumb.thumbnail_path2('Version', v.id)
 	targetdir.mkdir()
@@ -104,7 +113,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		path_filmstrip = targetdir.str + '/' + v.take.code + '_filmstrip_%i.jpg'
 		path_thumbnail = targetdir.str + '/' + v.take.code + '_thumbnail_%i.jpg'
 
-
 	if gapsize:
 		# oh lord, that old bug
 		frames = [path%(i,ext) for i in range(v.source_in, v.source_out+1)[0::gapsize]]
@@ -113,8 +121,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		frames = []
 
 	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
-
-
 	entry = {
         'source': path,
         'ext': ext,
@@ -142,27 +148,15 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		entry['movie'] = v.thumbnail['movie']
 
 	if v._thumbnail is None or refresh:
-		# MAKE FILMSTRIP
+		"""
+		MAKE FILMSTRIP		"""
 		if len(frames) > 1:
 			for w,h in ((320,180),):#(512,288),):#, (720,480)):
-				pth = entry
-				cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
-			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
-				#prinxt cmd
-				import subprocess
-				process = subprocess.Popen(cmd.strip(), shell=True,
-								           stdin=subprocess.PIPE,
-				                           stdout=subprocess.PIPE,
-				                           stderr=subprocess.STDOUT)
-				#creationflags=0x08000000)
-				# http://bugs.python.org/msg73408
-				process.stdin.close()
-				print 'imagemagick/montage', process.communicate()
-
-##				try:
-##					os.system(cmd)
-##				except Exception as err:
-##					_add_error_message('filmstrip', entry, err)
+				montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
+				if not montageSHIT.exists():
+					time.sleep(1)
+					LOG('filmstrip - try again')
+					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
 		else:
 			entry.update({'filmstrip_path':'',
 		                  'filmstrip_frames': ''})
@@ -221,6 +215,27 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 			#RESULT.append(entry)
 	return entry
 
+def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
+	cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
+			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
+	LOG(cmd.strip())
+	tm = time.time()
+	import subprocess
+	process = subprocess.Popen(cmd.strip(),
+	                           shell=True,
+					           stdin=subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT)
+	#creationflags=0x08000000)
+	# http://bugs.python.org/msg73408
+	#print 'imagemagick/montage', process.communicate()
+	process.stdin.close()
+	LOG(str(process.communicate()))
+	LOG('Created filmstrip in %s sec' % round(time.time()-tm, 3))
+	path_filmstrip = Path(path_filmstrip % w)
+	LOG('Filmstrip: %s %s' % (path_filmstrip.exists(), path_filmstrip))
+	return path_filmstrip
+
 
 
 def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
@@ -258,16 +273,3 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 
 	if print_:
 		print 'Thumbnails total time:', TM
-
-#do_filmstrip_lalala('solan', refresh=True)
-#do_filmstrip_lalala('hakkebakke_pilot', refresh=True)
-##	tm = time.time()
-##	sqh.execute('UPDATE Version SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.id), scoped_session=True)
-##	sqh.execute('UPDATE Shot SET _thumbnail="%s" WHERE id=%i'%(str(entry),v.shot.id), scoped_session=True)
-##	prinxt 'COMMIT:', round(time.time()-tm, 4)
-
-
-####
-####	sg.upload_filmstrip_thumbnail('Version', v['id'], output)
-####
-####	os.system('%s %s +append -geometry 240x240>+4+300 -tile 4x1 -quality 80  N:/filmStripName.jpg' % (IMAGEMAGICK, ' '.join(files)))

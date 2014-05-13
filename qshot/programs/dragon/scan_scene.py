@@ -12,7 +12,6 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
 from qshot import Path
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
@@ -25,6 +24,7 @@ log = loggers.register_logger(logname).debug
 def do_take_doodah(takedata, commit=True):
 	from qshot.sql.model import Project, Shot, Take
 	from qshot.api.all import resolve
+	takepaths = paths.get_paths(**takedata)
 
 	project = resolve('Project', takedata['project_name'])
 	shot = resolve('Shot', takedata['shot_name'].replace('-','.'), project)
@@ -84,6 +84,18 @@ def do_take_doodah(takedata, commit=True):
 		file_versions = scan.find_versions_on_disk(**args)
 		log('Found version (%i files)' % len(file_versions[0].files))
 
+##		# a bit hacky: Replace the fullres cr2 with jpg, and the proxy with feed/hq
+##		# this is just to make thumbnail creation easier, need to deal w in qshot as well
+##		for fv in file_versions:
+##			if fv._fullres:
+##				for i,f in enumerate(fv._fullres):
+##					fv._fullres[i].path = fv._fullres[i].path.replace('.cr2','.jpg')
+##					fv._fullres[i].path_full = fv._fullres[i].path_full.replace('.cr2','.jpg')
+##			if fv._proxy:
+##				for i,f in enumerate(fv._proxy):
+##					fv._proxy[i].path      = takepaths['hq'] +'/' + Path(fv._proxy[i].path).name
+##					fv._proxy[i].path_full = takepaths['hq'] +'/' + Path(fv._proxy[i].path).name
+
 		# save versions on current shot
 		args = dict(projectdir = 'N:/solan2',
 		            versions_on_disk = file_versions,
@@ -99,15 +111,14 @@ def do_take_doodah(takedata, commit=True):
 
 		db_versions = db_versions_new + db_versions_updated
 		if db_versions_new:
+			for v in db_versions_new:
+				v.add_to_session()
 			log('Create new version: %s' % db_versions_new[0])
 		else:
 			log('Update existing version' % db_versions_updated[0])
 
 	if not take.id:
 		take.add_to_session()
-	if db_versions_new:
-		for v in db_versions_new:
-			v.add_to_session()
 
 	log('commit take: %s' % (take))
 	take.commit()
@@ -122,7 +133,7 @@ def do_take_doodah(takedata, commit=True):
 		# first argument by the second. The numeric arguments are first converted
 		# to a common type
 		log('%s - %s' % (take.length_real, take.length_real % 24))
-		if not db_versions[0]._thumbnail or take.length_real % 24 == 0:
+		if not db_versions[0]._thumbnail or take.length_real:# % 24 == 0:
 			tm = time.time()
 			log('Create thumbnail')
 			filmstrip.do_filmstrip_lalala(project,

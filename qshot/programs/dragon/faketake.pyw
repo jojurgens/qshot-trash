@@ -127,10 +127,10 @@ class FakeTake(QtGui.QWidget):
 			# wait for ImageMagick process to finish before calling copy operations
 			process.communicate()
 
-			cr2.write('')
-			jpg.copy(qpath.Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 			jpg.copy(qpath.Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
-			qpath.Path(paths['frame_hq'] % (i, 'cr2')).write('')
+			jpg.copy(qpath.Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+			cr2.write('')
+			#qpath.Path(paths['frame_hq'] % (i, 'cr2')).write('')
 
 			self.write_xml(paths, i)
 			"""
