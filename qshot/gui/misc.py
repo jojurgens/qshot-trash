@@ -574,27 +574,10 @@ def show_database_queries(parent):
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
-	from qshot.qt.window import Dialog
-	win = Dialog(parent,
-	             title='Envirtonment',
-	             text=message,
-	             buttons=False,
-	             width=620, height=400,
-	             font='courier',
-	             horizontalLayout=False)
-	win.show()
-
-##def show_about_qshot(parent):
-##	message = qshot.get_environment()
-##	from qshot.qt.window import Dialog
-##	win = Dialog(parent,
-##	             title='Environment',
-##	             text=message,
-##	             buttons=False,
-##	             width=620, height=400,
-##	             font='courier',
-##	             horizontalLayout=False)
-##	win.show()
+	dialog = Message(parent, 'Environment', message)
+	dialog.resize(756, 646)
+	dialog.plainTextEdit.setStyleSheet('font: 9pt "courier";')
+	dialog.show()
 
 
 def show_stacktrace(parent, err):
@@ -640,6 +623,28 @@ def show_database_error(parent, err):
 		                          "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
 	win.show()
 
+
+class Message(QtGui.QDialog):
+	def __init__(self, parent=None, title='Message', message=""):
+		super(Message, self).__init__(parent)
+		from qshot.ui.the_unicorn_says_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png")
+		self.gui.unicorn.setPixmap(pix)
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png"))
+		self.setWindowIcon(icon)
+
+		self.setWindowTitle(title)
+		self.gui.plainTextEdit.setPlainText(message)
+		self.gui.okButton.clicked.connect(self.close)
+		self.show()
+
+	def resizeEvent(self, event):
+		super(Message, self).resizeEvent(event)
+		print self.width(), self.height()
 
 
 def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):

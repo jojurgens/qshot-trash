@@ -10,6 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
+		Form.setWindowModality(QtCore.Qt.ApplicationModal)
 		Form.resize(455, 256)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
