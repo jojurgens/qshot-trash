@@ -309,69 +309,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 	return resolved
 
 
-
-from qshot.lib.helpers import assert_raises
-
-def _test_resolve_entity():
-	prj1 = resolve_entity('Project', 'big_buck_bunny')
-	prj2 = resolve_entity('Project', prj1.id)
-	prj3 = resolve_entity('Project', prj1)
-
-	assert prj1 is prj2 is prj2
-
-	assert_raises(FindNothing, resolve_entity, 'Asset', 'rabbitXXX')
-	assert_raises(FindOneError, resolve_entity, 'Asset', 'rabbit')
-	resolve_entity('Asset', 'rabbit', 'big_buck_bunny')
-
-	usr1 = resolve_entity('User', 'jo')
-	usr2 = resolve_entity('User', 'jo jurgens')
-	assert usr1 is usr2
-
-
-def _test_resolve_table():
-	'''Assert that calling resolve_table with a class, instance or string
-	(equivalent to Class.__tablename__) all resolve the correct class'''
-
-	assert resolve_table(m.Asset) == m.Asset
-	assert resolve_table(m.Asset(code='xxx')) == m.Asset
-	assert resolve_table('Asset')== m.Asset
-
-	class Monkey1(object):
-		pass
-	class Monkey2(object):
-		__tablename__ = 'Monkey2'
-
-
-	assert_raises(TypeError, resolve_table, Monkey1)
-	resolve_table(Monkey2)
-
-	assert_raises(KeyError, resolve_table, 'Skakk')
-	assert_raises(TypeError, resolve_table, 123)
-
-
-def _test_resolve_columns():
-	"""Assert that resolve_columns retirns an InstrumentedAttribute"""
-	a = resolve_columns(m.Shot, 'code')
-	assert a.key == 'code'
-
-	a = resolve_columns('Shot', 'code')
-	assert a.key == 'code'
-
-	a = resolve_columns(m.Shot, a)
-	assert a.key == 'code'
-
-	b = resolve_columns(m.Shot, ['code','id', m.Shot.sg])
-	assert [b[0].key,b[1].key,b[2].key] == ['code','id','sg']
-
-	c = resolve_columns(m.Shot, m.Shot.code)
-	assert c.key=='code'
-	c
-
-
-def _run_tests(mysql=False):
-	_test_resolve_table()
-	_test_resolve_columns()
-	_test_resolve_entity()
-
 if __name__=='__main__':
-	_run_tests()
+	import imp, sys
+	import qshot
+	test = imp.load_module('test', *imp.find_module('api_base', [qshot.testdir]))
+	test._run()

@@ -4,13 +4,9 @@
 import unittest
 import doctest
 import os, sys
-sys.path.append('/media/TERRA1/SYNC/S/pipeline/qScripts/qScripts_current/qscripts/packages/qpath')
 from random import randint
-from qlib.unittests import raises, run_test
-from qpath import Path, PathStr
-
-
-root = 'S:/scripts/jjScripts_beta/qbrain/'
+from _testlib import raises, run_test
+from qshot.lib.qpath import Path, PathStr
 testfiles = Path.gettempdir()
 
 
@@ -615,6 +611,28 @@ def test_backslash():
 	assert Path('x:','y','z', bs=True) == r'x:\y\z'
 '''
 
+class test_WalkList(unittest.TestCase):
+
+	def test_listdir(self):
+		files = ['a.exr', 'b.exr', 'c.exr',
+				 'a.png', 'b.png', 'c.png',
+				 'a.jpg', 'b.jpg', 'c.jpg']
+		os_listdir = os.listdir
+		os.listdir = lambda x: files
+		assert os.listdir('x') == files
+
+		x = Path().listdir()
+		assert Path().listdir(fast=True) == ['./'+f for f in files]
+		assert Path().listdir() == [Path('./'+f) for f in files]
+		assert Path().listdir('*a*', fast=True) == [u'./a.exr', u'./a.jpg', u'./a.png']
+		assert Path().listdir(['*a*', 'b*'], fast=True) == [u'./a.exr', u'./a.jpg', u'./a.png',
+				                                            u'./b.exr', u'./b.jpg', u'./b.png']
+
+		assert Path().listdir('*a*', 'jpg', fast=True)         == [u'./a.jpg']
+		assert Path().listdir('*a*', ['jpg','exr'], fast=True) == [u'./a.exr', u'./a.jpg']
+		assert Path().listdir(['*a*','b*'], 'jpg', fast=True)  == [u'./a.jpg', u'./b.jpg']
+		assert Path().listdir(['*a*','b*'], ['jpg','exr'], fast=True) ==[u'./a.exr', u'./a.jpg', u'./b.exr', u'./b.jpg']
+		os.listdir = os_listdir
 
 def run(cls):
 	suite = unittest.TestLoader().loadTestsFromTestCase(cls)
@@ -635,6 +653,7 @@ def main(cover):
 	run(test_PathStr)
 	run(test_TempFiles)
 	run(test_path)
+	run(test_WalkList)
 
 	if cover:
 		cov.stop()

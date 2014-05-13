@@ -71,6 +71,7 @@ elif 'beta' in _pth:
 rootdir = opd(__file__).replace('\\','/')
 parentdir = opd(rootdir)
 PARENTDIR = parentdir
+testdir = parentdir + '/tests'
 rootdir_qshot_releases = opd(opd(rootdir))
 rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 del(opd)
