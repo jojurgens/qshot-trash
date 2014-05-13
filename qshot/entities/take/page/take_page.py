@@ -7,7 +7,7 @@ import qshot
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.page_mixins
-import qshot.entities.shot.page.shot_menu as shot_menu
+import qshot.entities.take.page.take_menu as take_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -30,8 +30,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	_config_overrides = {
 	    'classes': {
-	        'GridContextMenuX': shot_menu.ViewContextMenu,
-	        'GridContextMenuX_module': shot_menu
+	        'GridContextMenuX': take_menu.ViewContextMenu,
+	        'GridContextMenuX_module': take_menu
 	    },
 	    'config': {
 	        'viewLayout_box': True,
@@ -63,6 +63,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 		#  {u'solan': {u'step': 'cleanup'}, u'pelle2': {'step': 'anim'}, u'rulletrappen': {'step': 'render'}}
+
+	def cmd_create(self):
+		def after_save(records):
+			ids = [r.id for r in records]
+			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+		import qshot.programs.dragon.faketake as cr
+		reload(cr)
+		gui = cr.FakeTake()
+		gui.take_created.connect(after_save)
+		gui.show()
+
+
 
 	def _get_module(self, projectname, what):
 		#if what in self._override_modules: # NOT IN USE, but it should befor project specific pages perhaps

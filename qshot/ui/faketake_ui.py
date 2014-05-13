@@ -10,7 +10,7 @@ class Ui_FakeTake(object):
 	def setupUi(self, FakeTake):
 		FakeTake.setObjectName(_fromUtf8("FakeTake"))
 
-		FakeTake.resize(233, 564)
+		FakeTake.resize(233, 566)
 		self.verticalLayout = QtGui.QVBoxLayout(FakeTake)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -88,19 +88,19 @@ class Ui_FakeTake(object):
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
-		self.label_2 = QtGui.QLabel(FakeTake)
-		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.shoot_frames_label1 = QtGui.QLabel(FakeTake)
+		self.shoot_frames_label1.setObjectName(_fromUtf8("shoot_frames_label1"))
 
-		self.horizontalLayout.addWidget(self.label_2)
-		self.shoot_num_frames = QtGui.QSpinBox(FakeTake)
-		self.shoot_num_frames.setProperty(_fromUtf8("value"), 1)
-		self.shoot_num_frames.setObjectName(_fromUtf8("shoot_num_frames"))
+		self.horizontalLayout.addWidget(self.shoot_frames_label1)
+		self.shoot_frames_spinBox = QtGui.QSpinBox(FakeTake)
+		self.shoot_frames_spinBox.setProperty(_fromUtf8("value"), 1)
+		self.shoot_frames_spinBox.setObjectName(_fromUtf8("shoot_frames_spinBox"))
 
-		self.horizontalLayout.addWidget(self.shoot_num_frames)
-		self.label_3 = QtGui.QLabel(FakeTake)
-		self.label_3.setObjectName(_fromUtf8("label_3"))
+		self.horizontalLayout.addWidget(self.shoot_frames_spinBox)
+		self.shoot_frames_label2 = QtGui.QLabel(FakeTake)
+		self.shoot_frames_label2.setObjectName(_fromUtf8("shoot_frames_label2"))
 
-		self.horizontalLayout.addWidget(self.label_3)
+		self.horizontalLayout.addWidget(self.shoot_frames_label2)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.button_create_take = QtGui.QPushButton(FakeTake)
 		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
@@ -133,8 +133,8 @@ class Ui_FakeTake(object):
 		self.f_layer.setItemText(6, QtGui.QApplication.translate("FakeTake", "fg2", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_layer.setItemText(7, QtGui.QApplication.translate("FakeTake", "chkb", None, QtGui.QApplication.UnicodeUTF8))
 		self.takeLabel.setText(QtGui.QApplication.translate("FakeTake", "Take", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("FakeTake", "Shoot", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_3.setText(QtGui.QApplication.translate("FakeTake", "frames", None, QtGui.QApplication.UnicodeUTF8))
+		self.shoot_frames_label1.setText(QtGui.QApplication.translate("FakeTake", "Shoot", None, QtGui.QApplication.UnicodeUTF8))
+		self.shoot_frames_label2.setText(QtGui.QApplication.translate("FakeTake", "frames", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_create_take.setText(QtGui.QApplication.translate("FakeTake", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setText(QtGui.QApplication.translate("FakeTake", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_logwindow.setText(QtGui.QApplication.translate("FakeTake", "Open LogWIndow", None, QtGui.QApplication.UnicodeUTF8))

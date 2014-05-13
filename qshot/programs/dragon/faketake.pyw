@@ -14,7 +14,6 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from PyQt4.phonon import Phonon
 from qshot import Path
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
@@ -28,7 +27,7 @@ CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.PARENTDIR + '/external/logview/logview2.pyw'
 
 from qshot.ui.faketake_ui import Ui_FakeTake
-import qshot.programs.dragon.create_take as create
+#import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
 
 
@@ -53,30 +52,44 @@ class Click(QtCore.QObject):
 
 
 class FakeTake(QtGui.QWidget):
-	def __init__(self, parent=None):
+	take_created = QtCore.pyqtSignal(list)
+	def __init__(self, parent=None, fake=False):
 		super(FakeTake, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None
+		self.fake = fake
 
-		self.click = Click(self)
 		self.gui = Ui_FakeTake()
 		self.gui.setupUi(self)
 
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
 		self.gui.button_shoot.setIcon(icon)
-		self.gui.label.setText(u"FakeTake ™")
 
-		self.gui.button_shoot.clicked[bool].connect(self.shoot)
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(lambda *x: self.create_take())
 		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
 
+		if not fake:
+			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
+			self.gui.label.setText(u"Create Take")
+		else:
+			from PyQt4.phonon import Phonon
+			self.click = Click(self)
+			self.gui.label.setText(u"FakeTake ™")
+			self.gui.button_shoot.clicked[bool].connect(self.shoot)
+
 		self.set_path()
+		self.gui.f_shot.textChanged.connect(self.set_path)
+		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		self.gui.f_takenum.valueChanged.connect(self.set_path)
 
 
 	def open_dir(self):
 		Path(self.gui.f_path.toPlainText()).startfile()
+
 
 	def get_paths(self):
 		seq   = self.gui.f_shot.text().split('_')[0]
@@ -85,7 +98,8 @@ class FakeTake(QtGui.QWidget):
 		num  = self.gui.f_takenum.value()
 		return paths.get_paths('solan2', seq, shot, layer, num)
 
-	def set_path(self):
+
+	def set_path(self, *x):
 		try:
 			paths = self.get_paths()
 			self.gui.f_path.setPlainText(paths['take'])
@@ -105,6 +119,8 @@ class FakeTake(QtGui.QWidget):
 
 
 	def shoot(self):
+		if not self.fake:
+			raise Exception('This only works when in test mode')
 		import qshot.lib.qpath.qpath as qpath
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)

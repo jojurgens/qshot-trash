@@ -97,28 +97,6 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 		tb3.add_spacer(self.mainLayout, 10, 1, True)
 
-	def _RULLETRAPPEN_export_qucktime(self):
-		tb3.add_spacer(self.mainLayout, 20, 1, False)
-		def export_sequences(*x):
-			import qshot.projects.rulletrappen.rvio_seq_export as ex
-			gui = ex.ExportGui(self)
-			gui.show()
-
-		def export_shots(*x):
-			import os
-			os.startfile(qshot.rootdir + '/projects/rulletrappen/export_quicktime.pyw')
-
-		def merge_sequences(*x):
-			import qshot.projects.rulletrappen.merge_sequences as merge
-			merge.merge_sequences()
-
-		butt = QtGui.QPushButton('Export')
-		menu = QtGui.QMenu(self)
-		qth.makeAction(menu, 'Export Shots...', export_shots)
-		qth.makeAction(menu, 'Export Sequences...', export_sequences)
-		qth.makeAction(menu, 'Merge Sequences', merge_sequences)
-		butt.setMenu(menu)
-		self.mainLayout.addWidget(butt)
 
 	def set_rv_option(self, key, value):
 		print 'set_rv_option', key, value
@@ -154,31 +132,6 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 			self.stepCombo.setValue(step, blockSignals)
 		except:
 			self.__debug('stepCombo error')
-
-
-	if CONFIG.SHOT_TOOLBAR_SEQCOMBO:
-		def add_sequence_combo(self):
-			self.__debug('')
-			self.seqCombo = qwidgets.SequenceComboLayout(self)
-			self.seqCombo.build()
-			self.seqCombo.combo.currentIndexChanged.connect(self.on_sequence_selected)
-			self.seqCombo.combo.completed.connect(self.on_sequence_selected)
-			self.seqCombo.setVisible(CONFIG.DEMO)
-			#self.seqCombo.setEnabled(CONFIG.DEMO)
-			return self.seqCombo
-
-		def fill_seqlist(self, sequences):
-			self.__debug('')
-			self.seqCombo.fill_seqcombo(sequences)
-
-		def set_seqname(self, seqname, blockSignals):
-			self.__debug(seqname)
-			self.seqCombo.setValue(seqname)
-
-		def on_sequence_selected(self, *x): # signal
-			self.__signal('emit toolbar_sequence_selected')
-			self.toolbar_sequence_selected.emit(self.seqCombo.getValue())
-
 
 
 class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):

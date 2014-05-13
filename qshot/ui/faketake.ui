@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>233</width>
-    <height>564</height>
+    <height>566</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -193,21 +193,21 @@
       </spacer>
      </item>
      <item>
-      <widget class="QLabel" name="label_2">
+      <widget class="QLabel" name="shoot_frames_label1">
        <property name="text">
         <string>Shoot</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QSpinBox" name="shoot_num_frames">
+      <widget class="QSpinBox" name="shoot_frames_spinBox">
        <property name="value">
         <number>1</number>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLabel" name="label_3">
+      <widget class="QLabel" name="shoot_frames_label2">
        <property name="text">
         <string>frames</string>
        </property>
