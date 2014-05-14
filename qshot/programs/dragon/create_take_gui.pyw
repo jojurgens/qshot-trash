@@ -37,7 +37,7 @@ class Click(QtCore.QObject):
 		super(Click, self).__init__(parent)
 
 		self.soundFile = soundFile
-
+		from PyQt4.phonon import Phonon
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
@@ -88,8 +88,11 @@ class FakeTake(QtGui.QWidget):
 
 
 	def open_dir(self):
-		Path(self.gui.f_path.toPlainText()).startfile()
-
+		try:
+			Path(self.gui.f_path.toPlainText()).startfile()
+		except Exception as err:
+			err = AngryBobby(self,  title=err.__class__.__name__,
+			                 message=str(err))
 
 	def get_paths(self):
 		seq   = self.gui.f_shot.text().split('_')[0]
@@ -97,6 +100,7 @@ class FakeTake(QtGui.QWidget):
 		layer = self.gui.f_layer.currentText()
 		num  = self.gui.f_takenum.value()
 		return paths.get_paths('solan2', seq, shot, layer, num)
+
 
 	def get_takedata(self):
 		takepaths = self.get_paths()
@@ -134,7 +138,7 @@ class FakeTake(QtGui.QWidget):
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
-		for i in range(self.gui.shoot_num_frames.value()):
+		for i in range(self.gui.shoot_frames_spinBox.value()):
 			self.click.play()
 
 			if not self.take:
@@ -218,7 +222,7 @@ class AngryBobby(QtGui.QDialog):
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	take = FakeTake()
+	take = FakeTake(fake=True)
 	#applyScheme(take)
 	take.show()
 	sys.exit(app.exec_())

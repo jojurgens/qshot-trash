@@ -22,3 +22,4 @@ test_data
 *.doctree
 /docs_api_build
 *.pickle
+.idea

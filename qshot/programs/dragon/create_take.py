@@ -46,7 +46,7 @@ def write_take_xml(takedir, length, head=0, tail=0,
 	return xml
 
 
-def create_take(project_name='', seq_name='', shot_name='',
+def create_take(project_name='solan2', seq_name='', shot_name='',
                 layer='', take_num=1, exposure_num=1,
                 length=24, head=0, tail=0,
                 audio='', audio_length=0,
@@ -61,7 +61,8 @@ def create_take(project_name='', seq_name='', shot_name='',
 	if db:
 		import qshot.api.take as take_api
 		reload(take_api)
-		args['take'] = take_api.create_if(**args)
+		takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
+		args['take'] = take_api.create_if(**takedata)
 	return args
 
 if __name__=='__main__':

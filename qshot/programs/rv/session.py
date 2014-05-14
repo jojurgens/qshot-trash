@@ -125,3 +125,13 @@ def session(cutlist, write=True, path=''):
 
 if __name__=='__main__':
 	session(cutlist).startfile()
+
+
+"""
+"S:\pipeline\programfiles\rv\rv-win64-x86-3.12.20\bin\rv.exe" S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv
+
+"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
+"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "C:\qvisten_pipeline\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
+
+"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "\\qfile01\pipeline\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
+"""

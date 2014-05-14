@@ -68,7 +68,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		def after_save(records):
 			ids = [r.id for r in records]
 			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
-		import qshot.programs.dragon.faketake as cr
+		import qshot.programs.dragon.create_take_gui as cr
 		reload(cr)
 		gui = cr.FakeTake()
 		gui.take_created.connect(after_save)
