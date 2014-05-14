@@ -205,7 +205,7 @@ class PageManager(QtGui.QWidget):
 		# default_args
 		args = {
 		    'app_id': self._app_id,
-		    'projecte': project,
+		    'project': project,
 		    'projectname': project['code'],
 		    'config_global': self.config_global}
 		args.update(kwargs)
@@ -220,7 +220,6 @@ class PageManager(QtGui.QWidget):
 
 		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
 			page_type = 'Shot'
-			#self.signal_show_takes.emit(False)
 
 		self.__debug('')
 		if add_to_history:
@@ -285,8 +284,20 @@ class PageManager(QtGui.QWidget):
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
 
+		if CONFIG.SOLAN_SUBPAGE:
+			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
+				if hasattr(page, 'CONTROLLER'):
+					page.CONTROLLER.signal_load_called.connect(self.SYNC_HACKBANG)
+				#	    lambda x: self.SYNC_HACKBANG(page, x))
+				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
+
 		self.stackedLayout.currentWidget().show()
 		return page
+
+
+	if CONFIG.SOLAN_SUBPAGE:
+		def SYNC_HACKBANG(self, page, filters):
+			page
 
 
 	def history_go(self, where):

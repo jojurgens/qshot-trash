@@ -4,6 +4,7 @@ import qshot.config as CONFIG
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
+from qshot.api._base import resolve_entity
 import qshot.sql.model as m
 import qshot.sql.events as events
 events.NO_EVENTS = True
@@ -32,7 +33,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
                                             #create_thumbnail=True,
                                             #create_filmstrip=True,
                                             commit=True):
-	v = version
+	v = resolve_entity('Version', version)
 	del(version)
 
 	# a little bit of refactor here; gonna make this independent of Version records
@@ -96,8 +97,6 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		while gapsize > 20:
 ##			baff += 1
 ##			gapsize = length / baff
-
-
 ##	if gapsize > 20:
 ##		# long shot, use maximum of 20 frames
 ##		gapsize
@@ -259,13 +258,9 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 			continue
 		if CONFIG.IS_DEV:
 			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
-##			                                        create_thumbnail=create_thumbnail,
-##			                                        create_filmstrip=create_filmstrip)
 		else:
 			try:
 				Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
-##			                                        create_thumbnail=create_thumbnail,
-##			                                        create_filmstrip=create_filmstrip)
 			except Exception as err:
 				print 'THUMBNAIL ERROR', type(err), err
 
@@ -273,3 +268,6 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 
 	if print_:
 		print 'Thumbnails total time:', TM
+
+if __name__=='__main__':
+	Version__create_thumbnail_and_filmstrip(12116, refresh=True)

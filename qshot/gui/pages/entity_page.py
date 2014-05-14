@@ -197,10 +197,10 @@ class EntityPage(object):
 		})
 
 		self._current_filters = -666
-		self._beta = beta
 		self.note_widget = None
 		self._is_loading = False
 		self._parentPage = parentPage
+		#self.DADDY = parent
 
 		self._app_id = app_id
 		self.project = project
@@ -269,8 +269,6 @@ class EntityPage(object):
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
-
-
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	#---------------------------------------------------------------------------
@@ -348,10 +346,50 @@ class EntityPage(object):
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
-			if CONFIG.DEMO:
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Task.getQIcon(), 'Task Details')
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Shot.getQIcon(), 'Shot Details')
+		if self.projectname=='solan2' and CONFIG.SOLAN_SUBPAGE:
+			class SolanAnimaticTab(QtGui.QWidget):
+				def __init__(self, parent, parent_page):
+					super(SolanAnimaticTab, self).__init__(parent)
+					self.page = None
+					self.parent_page = parent_page
+					layout = QtGui.QVBoxLayout(self)
+					self.setLayout(layout)
 
+				def showEvent(self, event):
+					super(SolanAnimaticTab, self).showEvent(event)
+					if not self.page:
+						args = {
+							'app_id': self.parent_page._app_id,
+							'project': {'code': 'solan2_animatic3',
+							            'id': 896,
+						                'kuken': 676767,
+							            'name': 'Solan og Ludvig 2 animatic 3',
+							            'project_type': 'Feature Film',
+							            'status': 'Active'},
+							'projectname': 'solan2_animatic3',
+							'config_global': self.parent_page.config_global}
+						self.page = self.parent_page.__class__(None, **args)
+						self.page.build()
+						for name in ('_splitter_center__bottom_frame', '_widget_right'):
+							self.page.page_layout[name].hide()
+						self.page.sidebar.hide()
+						self.page.page_layout.sidebar_widget.hide()
+						self.layout().addWidget(self.page.widget)
+						def load_shitbang(page, filters):
+							from qshot.sql.model import Sequence
+							seqs = [q['code'] for q in filters['sequences']]
+							seqss = Sequence.find(Sequence.projectname=='solan2_animatic3',
+							                      Sequence.code.in_(seqs))
+							if seqss:
+								self.page.load({'sequences': [q.extract() for q in seqss]})
+							else:
+								self.page.clear()
+						self.parent_page.CONTROLLER.signal_load_called.connect(load_shitbang)
+
+			self.shitbang_sideTab = SolanAnimaticTab(self.widget, self)
+			TAB.addTab(self.shitbang_sideTab,
+			           qicons.shotgun.Shot.getQIcon(),
+			           'Animatic 3')
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -536,7 +574,7 @@ class EntityPage(object):
 					import qshot.entities.asset.page.asset_details as module # hacketi
 
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-				                                 self.projectname, self)
+			                                self.projectname, self)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -762,6 +800,8 @@ class EntityPage(object):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     maintain_selection=True, _caller='EntityPage'):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.CONTROLLER.signal_load_called.emit(self, filters or {})
+
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
