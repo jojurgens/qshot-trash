@@ -279,6 +279,7 @@ class Details(QtGui.QWidget):
 
 		args = dict(
 	            projectname    = self.config_page['projectname'],
+		        project        = self.config_page['project'],
 	            app_id         = self.config_page['app_id'],
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,

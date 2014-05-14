@@ -93,7 +93,7 @@ class PageLayout(qWidget):
 		self.DICT = self.__dict__
 
 		self.main_area_tabs = config_page.get('main_area_tabs') \
-		    and config_page['projectname'] in ('solan','solan2','hakkebakke_pilot')
+		    and config_page['projectname'] in ('solan','solan2','solan2_animatic3', 'hakkebakke_pilot')
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):

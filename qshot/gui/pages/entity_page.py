@@ -323,6 +323,7 @@ class EntityPage(object):
 		if (config['has_details']) \
 		   or config.get('has_notes'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+			self.sidebar_right_tabwidget = TAB
 		else:
 			pg._widget_right.hide()
 			return
@@ -346,12 +347,33 @@ class EntityPage(object):
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
-		if self.projectname=='solan2' and CONFIG.SOLAN_SUBPAGE:
+		if self.sidebar_right:
+			pg._layout_left.insertWidget(2, self.sidebar_right)
+
+		if self.projectname in ('solan2', 'solan2_animatic3') and CONFIG.SOLAN_SUBPAGE:
+			self._solan_shot_sidebar_hack()
+
+	def _solan_shot_sidebar_hack(self):
+		other_project = [
+		    {'code': 'solan2_animatic3',
+		     'id': 896,
+		     'kuken': 676767,
+		     'name': 'Solan og Ludvig 2 animatic 3',
+		     'project_type': 'Feature Film',
+		     'status': 'Active'},
+		    {u'code': u'solan2',
+		     u'id': 409,
+		     u'name': u'Solan og Ludvig 2',
+		     u'project_type': u'Feature Film',
+		     u'status': u'Active'}][self.config_page['projectname']=='solan2_animatic3']
+
+		if 1:#self.projectname in ('solan2', 'solan2_animatic3') and CONFIG.SOLAN_SUBPAGE:
 			class SolanAnimaticTab(QtGui.QWidget):
-				def __init__(self, parent, parent_page):
+				def __init__(self, parent, parent_page, other_project):
 					super(SolanAnimaticTab, self).__init__(parent)
 					self.page = None
 					self.parent_page = parent_page
+					self.other_project = other_project
 					layout = QtGui.QVBoxLayout(self)
 					self.setLayout(layout)
 
@@ -360,13 +382,8 @@ class EntityPage(object):
 					if not self.page:
 						args = {
 							'app_id': self.parent_page._app_id,
-							'project': {'code': 'solan2_animatic3',
-							            'id': 896,
-						                'kuken': 676767,
-							            'name': 'Solan og Ludvig 2 animatic 3',
-							            'project_type': 'Feature Film',
-							            'status': 'Active'},
-							'projectname': 'solan2_animatic3',
+							'project': other_project,
+							'projectname': other_project['code'],
 							'config_global': self.parent_page.config_global}
 						self.page = self.parent_page.__class__(None, **args)
 						self.page.build()
@@ -375,24 +392,33 @@ class EntityPage(object):
 						self.page.sidebar.hide()
 						self.page.page_layout.sidebar_widget.hide()
 						self.layout().addWidget(self.page.widget)
-						def load_shitbang(page, filters):
-							from qshot.sql.model import Sequence
-							seqs = [q['code'] for q in filters['sequences']]
-							seqss = Sequence.find(Sequence.projectname=='solan2_animatic3',
-							                      Sequence.code.in_(seqs))
-							if seqss:
-								self.page.load({'sequences': [q.extract() for q in seqss]})
-							else:
-								self.page.clear()
-						self.parent_page.CONTROLLER.signal_load_called.connect(load_shitbang)
+						self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
 
-			self.shitbang_sideTab = SolanAnimaticTab(self.widget, self)
-			TAB.addTab(self.shitbang_sideTab,
-			           qicons.shotgun.Shot.getQIcon(),
-			           'Animatic 3')
+					seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
+					if seqs:
+						filters = {'sequences': seqs}
+						self.page.load(filters)
+					else:
+						self.page.clear()
 
-		if self.sidebar_right:
-			pg._layout_left.insertWidget(2, self.sidebar_right)
+
+				def load_shitbang(self, x, filters):
+					if not self.isVisible():
+						return
+					from qshot.sql.model import Sequence
+					seqs = [q['code'] for q in filters['sequences']]
+					seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
+				                          Sequence.code.in_(seqs))
+					if seqss:
+						self.page.load({'sequences': [q.extract() for q in seqss]})
+					else:
+						self.page.clear()
+
+			self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
+			self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
+			                                    qicons.shotgun.Shot.getQIcon(),
+			                                    ['Animatic 2', 'Animatic 3'][other_project['code']=='solan2_animatic3'])
+
 
 	def _hacky_sidebar_right_tabs(self, pg):
 		self.__debug('')
