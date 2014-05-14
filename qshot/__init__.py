@@ -69,9 +69,8 @@ elif 'beta' in _pth:
 
 
 rootdir = opd(__file__).replace('\\','/')
-parentdir = opd(rootdir)
-PARENTDIR = parentdir
-testdir = parentdir + '/tests'
+shitdir = opd(rootdir)
+testdir = shitdir + '/tests'
 rootdir_qshot_releases = opd(opd(rootdir))
 rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 del(opd)
@@ -143,16 +142,16 @@ def _get_page_module(page_type, projectname, what):
 ##		return override_module
 
 	module = None
-	parentdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (parentdir, page_type, what)
-	module_name = parentdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
+	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
+	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
 	if module_name in MODULES:
 		module = MODULES[module_name]
 	elif _os.path.exists(module_path):
 		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [parentdir]))
+		                         *imp.find_module(page_type+'_'+what, [shitdir]))
 		MODULES[module_name] = module
 	return module
 
@@ -166,7 +165,7 @@ def get_environment():
 	import database_config
 
 	try:
-		sys.path.insert(0, parentdir)
+		sys.path.insert(0, shitdir)
 		import launch
 		env = launch.get_versions(return_all=True)
 		import pprint

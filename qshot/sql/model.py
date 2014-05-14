@@ -14,7 +14,7 @@ func = sq.expression.func
 import qshot.sql.config as _config
 import qshot.sql.base as _base
 from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, ProjectLink_mixin
-from sqlalchemy.ext.associationproxy import association_proxy
+#from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh

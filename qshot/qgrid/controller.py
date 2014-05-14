@@ -29,6 +29,8 @@ class Controller(QtCore.QObject):
 	__signal = lambda *x: x
 	__error  = lambda *x: x
 
+	signal_load_called = QtCore.pyqtSignal(object, dict)
+
 	signal_command = QtCore.pyqtSignal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
 	semnd arbitrary signals from view contect menus to any parent gui widget.'''

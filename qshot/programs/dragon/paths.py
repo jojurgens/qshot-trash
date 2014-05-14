@@ -82,8 +82,8 @@ def resolve_takedata_from_path(takedir):
 		takedir      = Path(takedir)
 	project_name = takedir.splitall()[1]
 ##	config       = CONFIG.get(project_name, {})
-	seq_name     = takedir.name[:6]
-	shot_name    = takedir.name[:13]
+	seq_name     = takedir.name[:6].replace('-','.')
+	shot_name    = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
 	exposure     = int(takedir[-1])
 	takenum      = int(takedir[-4])

@@ -24,7 +24,7 @@ COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
                    r' label:{0}  {1}')
 here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
-LOGVIEW = qshot.PARENTDIR + '/external/logview/logview2.pyw'
+LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
 from qshot.ui.faketake_ui import Ui_FakeTake
 #import qshot.programs.dragon.create_take as create
@@ -119,6 +119,7 @@ class FakeTake(QtGui.QWidget):
 				err = AngryBobby(self, message='Take already exists')
 				return
 		else:
+			#if 1:
 			import qshot.programs.dragon.create_take as create
 			reload(create)
 			shitbang = create.create_take(paths=paths, length=100, db=True)

@@ -40,6 +40,7 @@ GUI_TIPS = False
 LAZY_DATA_INIT     = False
 INJECT = True
 SPLIT_TAB_WIDGET = False
+SOLAN_SUBPAGE = 1
 
 SCHEME = 'dark'
 

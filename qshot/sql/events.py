@@ -412,6 +412,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	if projectname:
 		ent_name = '%s/%s' % (projectname, entity.code)
 	else:
+		#if entity.__tablename__=='Recipient':
 		ent_name = entity.code
 
 	meta.update({

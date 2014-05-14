@@ -247,8 +247,14 @@ proj.directory-list = [{'dirloc': loc('.'),
                         'filter': '*',
                         'include_hidden': False,
                         'recursive': True,
+                        'watch_for_changes': True},
+                       {'dirloc': loc('../tests'),
+                        'excludes': (),
+                        'filter': u'*',
+                        'include_hidden': False,
+                        'recursive': True,
                         'watch_for_changes': True}]
 proj.file-type = 'shared'
 proj.launch-config = {loc('programs/dragon/dragon_callback.py'): ('project',
-        (u'"q004.0" "s001-0" "anim-t1" CC 78 1 X1 "D:/solan2/footage/q004.0/takes/q004-0_s001-0.dgn/q004-0_s001-0_Take_anim-t1/q004-0_s001-0_anim-t1_X1/q004-0_s001-0_anim-t1_X1_0078.cr2"',
+        (u'q005.0 s002-0 anim-t1 CC 1 1 X1 D:/solan2/footage/q005.0/takes/q005-0_s002-0.dgn/q005-0_s002-0_Take_anim-t1/q005-0_s002-0_anim-t1_X1/q005-0_s002-0_anim-t1_X1_0001.cr2',
          ''))}

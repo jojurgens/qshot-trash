@@ -268,7 +268,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.PARENTDIR + '/external/logview/logview2.pyw')
+		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
 
 
 	def add_items(self):
@@ -415,7 +415,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                self.show_logwindow,
-	                qshot.PARENTDIR + '/external/logview/atagar.com__section_devLog.png')
+	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Show Database Queries',
@@ -899,7 +899,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.PARENTDIR + '/docs/index.html'
+		url = qshot.shitdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 ##if __name__=='__main__':

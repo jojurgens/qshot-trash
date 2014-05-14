@@ -1,5 +1,34 @@
 
 
+##		# a bit hacky: Replace the fullres cr2 with jpg, and the proxy with feed/hq
+##		# this is just to make thumbnail creation easier, need to deal w in qshot as well
+##		for fv in file_versions:
+##			if fv._fullres:
+##				for i,f in enumerate(fv._fullres):
+##					fv._fullres[i].path = fv._fullres[i].path.replace('.cr2','.jpg')
+##					fv._fullres[i].path_full = fv._fullres[i].path_full.replace('.cr2','.jpg')
+##			if fv._proxy:
+##				for i,f in enumerate(fv._proxy):
+##					fv._proxy[i].path      = takepaths['hq'] +'/' + Path(fv._proxy[i].path).name
+##					fv._proxy[i].path_full = takepaths['hq'] +'/' + Path(fv._proxy[i].path).name
+
+
+if __name__=='__main__':
+	#do_take_doodah(takedata)
+	#print round(time.time()-tm, 3)
+	HAKKE_ROOT = Path(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_01\HBS_001_01_X1')
+	HAKKE_ROOT = Path(r'R:\feature\hakkebakkeskogen_pilot\takes')
+	for shotdir in HAKKE_ROOT.dirs('*.dgn'):
+		for takedir in shotdir.dirs('*_Take_*'):
+			for exposure in takedir.dirs('*_X*'):
+				tm = time.time()
+				takedata = paths.resolve_take_from_path_HAKKEBAKKE(exposure)
+				do_take_doodah(takedata)
+				print round(time.time()-tm, 3), exposure
+	print 'DONE', round(time.time()-TM, 3)
+
+
+
 def __create_take_folder(project, shot, layers, create_files=True, commit=True):
 	#sqh.execute("DELETE FROM Take WHERE projectname='solan2'")
 	#if commit:
