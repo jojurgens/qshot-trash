@@ -189,6 +189,8 @@ class PageManager(QtGui.QWidget):
 
 
 	def add_entity_page(self, entity_type, project=None, **kwargs):
+		if entity_type=='Take':
+			entity_type = 'Shot'
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		if entity_type=='Help':

@@ -787,9 +787,15 @@ class Config(DictMixin):
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
-		if settings.get('last_version_used') != qshot.__version__:
-			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
+		try:
+			if settings.get('last_version_used') != qshot.__doc_version__:
+				settings.pop('initial_page', None)
+				settings['last_version_used'] = qshot.__version__
+		except:
+			if settings.get('last_version_used') != qshot.__version__:
+				settings.pop('initial_page', None)
+				settings['last_version_used'] = qshot.__version__
+
 
 		self._saved_settings = settings
 
