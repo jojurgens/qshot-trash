@@ -92,9 +92,6 @@ class PageLayout(qWidget):
 
 		self.DICT = self.__dict__
 
-		self.main_area_tabs = config_page.get('main_area_tabs') \
-		    and config_page['projectname'] in ('solan','solan2','solan2_animatic3', 'hakkebakke_pilot')
-
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):
 				self._classes = self.__class__.__classes__.copy()
@@ -117,11 +114,10 @@ class PageLayout(qWidget):
 		self.__debug('')
 		self.main_layoutX = qHBoxLayout(self, objectName='main_layoutX')#.main_layoutX
 
-		if self.main_area_tabs:
+		if self.config_page['main_area_tabs_for_fucks_sake']:
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
-			self.shitTab = stateful.StatefulTabWidget(
-			                         self, self.config_page['name']+'/shitTab')
+			self.shitTab = ShitTab(self, self.config_page['name']+'/shitTab')
 			#self.shitTab.setTabPosition(QtGui.QTabWidget.South)
 
 		if WITH(self.main_layoutX):
@@ -263,7 +259,7 @@ class PageLayout(qWidget):
 
 	def insert_grid(self, grid):
 		self.grid_mainLayout = grid.views.setupLayout(self)
-		if self.main_area_tabs:
+		if self.config_page['main_area_tabs_for_fucks_sake']:
 			TIP(self.shitTab, 'shitTab 0303-2')
 			self.shitTab.setDocumentMode(True)
 			if _LABELS:
@@ -364,6 +360,9 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 	layout.setContentsMargins(0,0,0,0)
 	return widget, layout
 
+class ShitTab(stateful.StatefulTabWidget):
+	def __init__(self, parent, _WIDGETNAMEX):
+		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):

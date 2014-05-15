@@ -195,6 +195,9 @@ class EntityPage(object):
 		    'initialView': initialView,
 		    'is_subtab':   is_subtab
 		})
+		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
+			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
+			                                             self.config_page['project'], k)
 
 		self._current_filters = -666
 		self.note_widget = None
@@ -289,8 +292,7 @@ class EntityPage(object):
 		"""
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
-		if self.config_page.get('main_area_tabs')\
-		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -350,7 +352,7 @@ class EntityPage(object):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
-		if self.projectname in ('solan2', 'solan2_animatic3') and CONFIG.SOLAN_SUBPAGE:
+		if self.config_page['solan_sidebar_hack']:
 			self._solan_shot_sidebar_hack()
 
 	def _solan_shot_sidebar_hack(self):
@@ -367,57 +369,56 @@ class EntityPage(object):
 		     u'project_type': u'Feature Film',
 		     u'status': u'Active'}][self.config_page['projectname']=='solan2_animatic3']
 
-		if 1:#self.projectname in ('solan2', 'solan2_animatic3') and CONFIG.SOLAN_SUBPAGE:
-			class SolanAnimaticTab(QtGui.QWidget):
-				def __init__(self, parent, parent_page, other_project):
-					super(SolanAnimaticTab, self).__init__(parent)
-					self.page = None
-					self.parent_page = parent_page
-					self.other_project = other_project
-					layout = QtGui.QVBoxLayout(self)
-					self.setLayout(layout)
+		class SolanAnimaticTab(QtGui.QWidget):
+			def __init__(self, parent, parent_page, other_project):
+				super(SolanAnimaticTab, self).__init__(parent)
+				self.page = None
+				self.parent_page = parent_page
+				self.other_project = other_project
+				layout = QtGui.QVBoxLayout(self)
+				self.setLayout(layout)
 
-				def showEvent(self, event):
-					super(SolanAnimaticTab, self).showEvent(event)
-					if not self.page:
-						args = {
-							'app_id': self.parent_page._app_id,
-							'project': other_project,
-							'projectname': other_project['code'],
-							'config_global': self.parent_page.config_global}
-						self.page = self.parent_page.__class__(None, **args)
-						self.page.build()
-						for name in ('_splitter_center__bottom_frame', '_widget_right'):
-							self.page.page_layout[name].hide()
-						self.page.sidebar.hide()
-						self.page.page_layout.sidebar_widget.hide()
-						self.layout().addWidget(self.page.widget)
-						self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
+			def showEvent(self, event):
+				super(SolanAnimaticTab, self).showEvent(event)
+				if not self.page:
+					args = {
+				        'app_id': self.parent_page._app_id,
+				        'project': other_project,
+				        'projectname': other_project['code'],
+				        'config_global': self.parent_page.config_global}
+					self.page = self.parent_page.__class__(None, **args)
+					self.page.build()
+					for name in ('_splitter_center__bottom_frame', '_widget_right'):
+						self.page.page_layout[name].hide()
+					self.page.sidebar.hide()
+					self.page.page_layout.sidebar_widget.hide()
+					self.layout().addWidget(self.page.widget)
+					self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
 
-					seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-					if seqs:
-						filters = {'sequences': seqs}
-						self.page.load(filters)
-					else:
-						self.page.clear()
+				seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
+				if seqs:
+					filters = {'sequences': seqs}
+					self.page.load(filters)
+				else:
+					self.page.clear()
 
 
-				def load_shitbang(self, x, filters):
-					if not self.isVisible():
-						return
-					from qshot.sql.model import Sequence
-					seqs = [q['code'] for q in filters['sequences']]
-					seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
-				                          Sequence.code.in_(seqs))
-					if seqss:
-						self.page.load({'sequences': [q.extract() for q in seqss]})
-					else:
-						self.page.clear()
+			def load_shitbang(self, x, filters):
+				if not self.isVisible():
+					return
+				from qshot.sql.model import Sequence
+				seqs = [q['code'] for q in filters['sequences']]
+				seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
+			                          Sequence.code.in_(seqs))
+				if seqss:
+					self.page.load({'sequences': [q.extract() for q in seqss]})
+				else:
+					self.page.clear()
 
-			self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
-			self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
-			                                    qicons.shotgun.Shot.getQIcon(),
-			                                    ['Animatic 2', 'Animatic 3'][other_project['code']=='solan2_animatic3'])
+		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
+		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
+	                                        qicons.shotgun.Shot.getQIcon(),
+	                                        ['Animatic 2', 'Animatic 3'][other_project['code']=='solan2_animatic3'])
 
 
 	def _hacky_sidebar_right_tabs(self, pg):
@@ -487,9 +488,7 @@ class EntityPage(object):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-##		if self.config_page.get('main_area_tabs') \
-##		   or self.page_type=='Shot': # HAC HACH ACk 2014-01
-		if self.config_page.get('has_details_tabXXX'):
+		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -840,13 +839,13 @@ class EntityPage(object):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 ##		if _caller=='_on_sidebar_filters_changed' \
-##		   and self.page_layout.main_area_tabs \
+##		   and self.page_layout.main_area_t@@abs \
 ##		   and self.page_layout.shitTab.currentIndex()==1:
 ##			self.tab_details.set_entity(self.ENTITY_LIST2[0])
 ##			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
 
 	def _onDataLoaded(self, sourceData):
-		if self.page_layout.main_area_tabs \
+		if self.config_page['main_area_tabs_for_fucks_sake']\
 		   and self.page_layout.shitTab.currentIndex()==1:
 			self.tab_details.set_entity(self.ENTITY_LIST2[0])
 			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])

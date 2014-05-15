@@ -42,7 +42,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
 	        'sidebar_width': 280,
-	        #'main_area_tabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
 	        }

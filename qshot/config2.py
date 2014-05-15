@@ -33,9 +33,19 @@ pages = {
     'has_add_entity': ['User','Asset','Sequence','Take'],
     'has_open_dir':   ['Asset','Sequence','Take'],
     'has_tabs': ['Shot'],
-    'has_details_tabXXX': ['Shot'],
-    'main_area_tabs': ['Shot']
+    'has_details_tabXXX': ['Shot']
 }
+
+
+def get_gui_config(page_type, project, what, **kwargs):
+	if what=='solan_sidebar_hack'\
+		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3'):
+		return 0
+	if what=='main_area_tabs_for_fucks_sake'\
+	   and 'solan' in project['code']\
+	   and page_type=='Shot':
+		return True
+	return False
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version'],

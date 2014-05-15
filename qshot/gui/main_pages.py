@@ -284,20 +284,20 @@ class PageManager(QtGui.QWidget):
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
 
-		if CONFIG.SOLAN_SUBPAGE:
-			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
-				if hasattr(page, 'CONTROLLER'):
-					page.CONTROLLER.signal_load_called.connect(self.SYNC_HACKBANG)
-				#	    lambda x: self.SYNC_HACKBANG(page, x))
-				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
+##		if self.current_page().config_page['main_area_tabs_for_fucks_sake']:
+##			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
+##				if hasattr(page, 'CONTROLLER'):
+##					page.CONTROLLER.signal_load_called.connect(self.SYNC_HACKBANG)
+##				#	    lambda x: self.SYNC_HACKBANG(page, x))
+##				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
 
 		self.stackedLayout.currentWidget().show()
 		return page
 
 
-	if CONFIG.SOLAN_SUBPAGE:
-		def SYNC_HACKBANG(self, page, filters):
-			page
+##	if CONFIG.SOLAN_SUBPAGE:
+##		def SYNC_HACKBANG(self, page, filters):
+##			page
 
 
 	def history_go(self, where):
