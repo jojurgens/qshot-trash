@@ -118,7 +118,7 @@ class TaskList(object):
 		self.ms_tasks = self.get_ms_tasks()
 
 		# get database records for tasks and users from qshot
-		self.db_users, self.db_tasks = self.get_db_records('Asset', 'knutsen')
+		self.db_users, self.db_tasks = self.get_db_records(self._entity_type, self._projectname)
 
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db \
@@ -179,7 +179,7 @@ class TaskList(object):
 		matches = {}
 
 		for code, ms_task in self.ms_tasks.items():
-			db_task = self.db_tasks.get(code)
+			db_task = self.db_tasks.get(code.lower())
 
 			if db_task:
 				ms_task.db_task = db_task
@@ -520,20 +520,7 @@ class QshotToMs(TaskList):
 
 		return 'Wrote %i tasks to %s' \
 		       % (len(self.write_omni_rows), self.csv_write_path)
-
 """
-for line in open('file'):
-	print line
-
-
-
-
-
-
-
-
-
-
 ##				# STATUS
 ##				omni_user = omni_row['Assigned']
 ##				qshot_user = db_task.users
@@ -593,6 +580,6 @@ for line in open('file'):
 ##Task.commit()
 
 if __name__=='__main__':
-	tasks = MsToQshot('Asset', 'knutsen')
+	tasks = MsToQshot('Asset', 'aukrust_maaneferd')
 	tasks.diff()
 	tasks.save()

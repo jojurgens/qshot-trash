@@ -111,6 +111,13 @@ class ChangeList(QtGui.QMainWindow):
 		#groupBox.setTitle('Filters')
 		layout = QtGui.QHBoxLayout(groupBox)
 
+		self.whatCombo = QtGui.QComboBox(groupBox)
+		self.whatCombo.addItem('knutsen Asset')
+		self.whatCombo.addItem('aukrust_maaneferd Asset')
+		self.whatCombo.addItem('aukrust_maaneferd Shot')
+		layout.addWidget(QtGui.QLabel('What: '))
+		layout.addWidget(self.whatCombo)
+		self.whatCombo.currentIndexChanged.connect(self.load)
 
 		self.directionCombo = QtGui.QComboBox(groupBox)
 		self.directionCombo.addItem('Project > Qshot')
@@ -189,11 +196,14 @@ class ChangeList(QtGui.QMainWindow):
 			                  app_id = ['qshot', 'eventlog'],
 			                  columnConfig = columns)
 
-	def load(self):
+	def load(self, *x):
+		what = self.whatCombo.currentText()
+		project, entity_type = what.split(' ')
 		direction = self.directionCombo.currentText()
 
 		if direction == 'Project > Qshot':
-			self.tasklist = msproject_sync.MsToQshot('Asset', 'knutsen', lazy=True)
+			reload(msproject_sync)
+			self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
 			try:
 				self.tasklist.connect()
 			except AttributeError:
@@ -247,7 +257,7 @@ class ChangeList(QtGui.QMainWindow):
 			                               "\nor the correct document isn't open in MsProject..."
 			                               "\nor something else."),
 			                              QtGui.QMessageBox.Ok)
-			message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
+			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
 			return
 		self._load_grid(data)
 
@@ -277,7 +287,7 @@ class ChangeList(QtGui.QMainWindow):
 		super(ChangeList, self).keyPressEvent(event)
 
 	def save(self, *x):
-		if self.directionCombo.currentText()=='omni>qshot':
+		if self.directionCombo.currentText()=='Project > Qshot':
 			reply = QtGui.QMessageBox.question(self,
 		                        'You sure about this',
 		                        ('This will overwrite data in the qShot database.\n'
