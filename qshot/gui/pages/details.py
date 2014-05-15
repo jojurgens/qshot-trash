@@ -81,7 +81,6 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self._connect_editwidgets()
 
-
 	def __build():pass
 
 	def _connect_editwidgets(self):
@@ -149,16 +148,12 @@ class Details(QtGui.QWidget):
 			rb.clicked.connect(lambda w=rb, v=value, *x:
 				                   scratch.save(self, w, 'has_dialogue', v))
 
-		def add_puppet(widget):
-			if RELOAD: reload(scratch)
-			scratch.add_puppet(self, widget)
-
 		for name, widget in self.gui.__dict__.items():
 			if name.startswith('add_puppet_'):
-				widget.clicked[bool].connect(lambda x, w=widget: add_puppet(w))
+				widget.clicked[bool].connect(lambda x, w=widget: self.add_puppet(w))
 
 		self.gui.puppet_combo.currentIndexChanged.connect(
-		    lambda *x: add_puppet(self.gui.puppet_combo))
+		    lambda *x: self.add_puppet(self.gui.puppet_combo))
 
 		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
 		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
@@ -253,6 +248,7 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.hide()
 		self.gui.button_copy_anm2.setVisible(
 		    self.config_page['project']['code']=='solan2_animatic3')
+		self.gui.button_copy_anm2.clicked.connect(self._copy_solan_data)
 		self.clear()
 
 		return self.gui
@@ -341,7 +337,7 @@ class Details(QtGui.QWidget):
 		else:
 			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea)
 
-	def __data(): pass
+	def __load(): pass
 
 	@property
 	def current_entity(self):
@@ -351,11 +347,6 @@ class Details(QtGui.QWidget):
 		return self.initial_values[0]
 		# 3983983838
 
-
-
-	# --------------------------------------------------------------------------
-
-	def __load(): pass
 
 	def set_entity(self, entity):
 		self.__debug('SET ENTITY')
@@ -376,16 +367,77 @@ class Details(QtGui.QWidget):
 			self.gui.gridCombo.setValue(entity['code'])
 
 
-	def _load_form(self, rows):
-		reload(scratch)
-		scratch._load_form(self, rows)
-		self.setting_initial_values = False
+	def _load_form(self, sourcedata):
+		self.__debug('set values on %i sourcedata'%len(sourcedata))
+		# 38738739
+
+		self.set_dirty(False, '_load_form')
+		self._sig_hide_info_popup.emit()
+		self.setting_initial_values = True # dont signal set_dirty while setting values
+
+		# shot page
+		if not sourcedata:
+			self.clear_form()
+			return
+
+		self.setCursor(Qt.BusyCursor)
+		sourcedata = [sourcedata[0]]
+		self.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
+
+		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+			self.show_webview(sourcedata)
+		else:
+			self._show_filmstrip() # always hide webview when loading new entity
+
+		self.multi_selected = len(sourcedata)>1 # decrepate
+		self.initial_values = sourcedata
+
+		# 03039039
+		editWidgets = self.widgets()
+
+		for name, widget in editWidgets.items():
+			self.set_widget_value(name, widget, sourcedata)
+
+		# 393983897
+		## self._set_title(sourcedata)
+		ent = sourcedata[0]
+		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
+			self.gui.label_length.show()
+			self.gui.label_length.setText(
+				'{cut_duration} frames / {seconds}'.format(**sourcedata[0]))
+		else:
+			self.gui.label_length.hide()
+
+		self.gui.f_id.setText(str(ent['id']))
+
+		# Refresh gui and end busyCursor before loading webView.
+		# It feels faster
+		self.setCursor(Qt.ArrowCursor)
+		if CONFIG.process_events:
+			QtGui.QApplication.processEvents() # hm, messes w notes?
+
+	##	if hasattr(self, 'GRID') and not self._standalone:
+	##		LOG('call _load_shot_grid')
+	##		self._load_shot_grid(sourcedata)
+
+		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
+			self.show_webview(sourcedata)
+		else:
+			self._show_filmstrip() # always hide webview when loading new entity
+
+		# sdialogue radioButtons
+		dialogue = sourcedata[0]['has_dialogue']
+		if dialogue is None:
+			self.gui.rb_dialogueUnknown.setChecked(True)
+		elif dialogue:
+			self.gui.rb_dialogueYes.setChecked(True)
+		else:
+			self.gui.rb_dialogueNo.setChecked(True)
 		# 545454231
 
-	def _load_shot_grid(self, sourcedata, caller='', force=True):
-		print '_load_form - called from', caller
-		reload(scratch)
-		scratch._load_shot_grid(self, sourcedata, force=force)
+		self.setting_initial_values = False
+
+
 
 
 	def show_webview(self, rows):
@@ -447,8 +499,9 @@ class Details(QtGui.QWidget):
 		                                    entity['thumbnail'].get('movie'))
 
 
-	def clearForm(self): # from messy home version. test this!
-		self.__debug('DetailsTab.clearForm')
+
+	def clear_form(self): # from messy home version. test this!
+		self.__debug('DetailsTab.clear_form')
 		#super(DetailsTab, self).clear()
 
 		self.__debug('DetailsTab.clear clear webview')
@@ -456,6 +509,138 @@ class Details(QtGui.QWidget):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
 		self.__CURRENT_ENTITY = None
+
+
+	def clear(self):
+		self.check_for_unsaved_changes()
+		# 'setting_initial_values' cancels set_dirty() while setting values
+		# Make sure you also set this in clear() methods on child classes
+		self.setting_initial_values = True
+
+		fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
+                  if name.startswith('f_'))
+
+		for name, widget in fields.items():
+			if isinstance(widget, details_widgets.LineEdit):
+				widget.setValue('')
+			elif isinstance(widget, QtGui.QLineEdit):
+				qth.setValue(widget, '')
+			elif isinstance(widget, QtGui.QComboBox):
+				qth.setValue(widget, 0)
+			elif isinstance(widget, QtGui.QSpinBox):
+				qth.setValue(widget, -1)
+
+		self.set_dirty(False, 'clear')
+
+		if self.SIDEBAR:
+			self.gui.button_revert.setEnabled(False)
+		self.setting_initial_values = False
+
+	# --------------------------------------------------------------------------
+
+	def __set_values(): pass
+
+	def set_widget_value(self, name, widget, rows):
+		self.__debug(name)
+		if isinstance(widget, QtGui.QLabel):
+			if name=='code':
+				widget.setText(rows[0]['code'])
+			return
+		if isinstance(widget, QtGui.QRadioButton):
+			return
+		value = rows[0][name]
+		multiple_values = False
+		# 98989
+		# 3938938
+
+		widget.setStyleSheet('')
+
+		if isinstance(widget, QtGui.QComboBox):
+			if value is None:
+				value = '' # set to empty (first) combo item
+			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+
+		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
+	         and value is None:
+			qth.setValue(widget, -1, True)
+
+		elif isinstance(widget, QtGui.QDateEdit)\
+	         and value is None:
+			widget.setDate(QtCore.QDate.currentDate())
+
+		elif isinstance(widget, QtGui.QCheckBox):
+			widget.setTristate(False)
+			#widget.setText(widget.text().split(' (multiple values)')[0])
+			#widget.setStyleSheet('')
+			widget.setChecked(value or False)
+			widget.setEnabled(True)
+
+		else:
+			if name=='id':
+				widget.setText(str(value))
+			else:
+			#elif name == 'year' and isinstance(value, (int,long)):
+			#	value = str(value)
+				widget.setValue(value, True)
+
+	def _load_shot_grid(self, currentRows, caller='', force=True):
+		self.__debug('')
+		main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
+		this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
+		if not force and main_grid_data == this_grid_data:
+			# so, do we need this, yes we do. gotta fix reload though?
+			return
+
+		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
+		#self.GRID.CONTROLLER.updateView(sourcedata)
+		self.GRID._on_data_loaded(sourcedata)
+
+		views = self.GRID.views()
+
+		#self.GRID.select_rows_by_id([ent['id']], emit_selection_changed=False)
+		view = self.GRID.views().boxView
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			id = item.get('id')['value']
+			if id == currentRows[0]['id']:
+				#view.selectRows([index], blockSignals=True)
+				view.setCurrentIndex(index)
+				view.visualRect(index).y()
+				#if index not in view.getVisibleRows():
+				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+				view.setAutoScroll(True)
+				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
+
+		if self.gui.tabWidget.currentIndex()==1:
+			self.gui.tab_takes.load(sourcedata)
+			return
+
+
+	def add_puppet(self, widget):
+		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
+		if isinstance(widget, QtGui.QComboBox):
+			name = qth.getValue(widget)
+			widget.blockSignals(True)
+			widget.setCurrentIndex(0)
+			widget.blockSignals(False)
+		else:
+			name = widget.whatsThis()
+
+		text = self.gui.f_sm_puppet.toPlainText()
+		field = self.gui.f_sm_puppet
+
+		tc = field.textCursor()
+		if name in ('no hat', 'no backpack'):
+			tc.insertText(' '+name)
+		else:
+			tc.movePosition(QtGui.QTextCursor.End)
+			if text:
+				tc.insertText('\n' + name)
+			else:
+				tc.insertText(name)
+			field.setTextCursor(tc)
+
+		field.setFocus()
 
 
 	def on_taskbox_something_changed(self, what, step, data):
@@ -480,6 +665,7 @@ class Details(QtGui.QWidget):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		self.GRID.inject_column(colname, data)
+
 
 	def __edit():pass
 
@@ -547,27 +733,23 @@ class Details(QtGui.QWidget):
 			if reply==QtGui.QMessageBox.Yes:
 				self.save()
 
-	def clear(self):
-		self.check_for_unsaved_changes()
-		# 'setting_initial_values' cancels set_dirty() while setting values
-		# MAke sure you also set this in clear() methods on child classes
-		self.setting_initial_values = True
-		if RELOAD: reload(scratch)
-		scratch.clear(self)
-		self.set_dirty(False, 'clear')
-		#self._set_thumbnail(None)
-		if self.SIDEBAR:
-			self.gui.button_revert.setEnabled(False)
-		self.setting_initial_values = False
-
 
 	def is_dirty(self, widgets):
 		if RELOAD: reload(scratch)
 		return scratch.is_dirty(self)
 
 	def _on_widget_lost_focus(self, widget, value):
-		if RELOAD: reload(scratch)
-		return scratch._on_widget_lost_focus(self, widget, value)
+		"""Called when ``looseFocus`` is emitted by the EditWidgets.
+		This fires off ``save``."""
+		key = widget.objectName()[2:]
+		self.__debug(key)
+
+		if widget._defaultValue in (None, '') and value in (None,''):
+			return
+		if widget._defaultValue != value:
+			self.save(widget, value)
+		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
+			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
 	def set_dirty(self, dirty=None, caller=''):
@@ -596,6 +778,17 @@ class Details(QtGui.QWidget):
 			self._sig_hide_info_popup.emit()
 
 
+	def show_message(self, lines, timeout=1000):
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if not hasattr(self, '_saved_popupmessage'):
+			return
+		if self._saved_popupmessage:
+			self._saved_popupmessage.hide()
+		w = self.gui.widget
+		self._saved_popupmessage = PopupMessageWidget(w)
+		self._saved_popupmessage.showMessage('<br>'.join(lines), timeout=timeout)
+		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
+
 
 	def __gui_misc(): pass
 
@@ -606,8 +799,46 @@ class Details(QtGui.QWidget):
 		scratch.save_MULTI_SHITBANG(self, **kwargs)
 
 	def show_help(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.show_help(self)
+		self.__debug('')
+
+		HELP = {}
+		if force or self.gui.helpButton.isChecked():
+			self._popup_messages_showing = True
+			for name, widget in self.gui.__dict__.items():
+				config = cnf.CONFIG.get(name, {})
+				hotkey = config.get('hotkey')
+				help   = config.get('help')
+
+				if hotkey and help:
+					help = '<b>%s</b><br>%s' % (hotkey, help)
+				elif hotkey:
+					help = '<b>%s</b>' %hotkey
+				elif not help:
+					continue
+
+	##			if name in cnf.CONFIG and
+	##			try:
+	##				#print name, widget.statusTip()
+	##				text = widget.statusTip()
+	##				if text:
+				containerWidget = self.gui.widget
+				rect = widget.rect()
+				x = rect.x() + 5 + config.get('offset_x', 0)
+				y = rect.y() + 5 + config.get('offset_y', 0)
+				point = widget.mapToGlobal(QtCore.QPoint(x,y))
+				point = containerWidget.mapFromGlobal(point)
+
+				popup = message.PopupMessageWidget2(containerWidget)
+				popup.showMessage(help.replace('-','<br>'),
+					              timeout=600000, point=point)
+				self._popup_messages.append(popup)
+	##			except:
+	##				pass
+		else:
+			self._popup_messages_showing = False
+			for pop in self._popup_messages:
+				pop.hide()
+
 
 
 	def wheelEvent(self, event):
@@ -641,6 +872,10 @@ class Details(QtGui.QWidget):
 		if what=='save_multiple':
 			reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
+
+	def _copy_solan_data(self, *x):
+		reload(scratch)
+		scratch.copy_solan_data(self)
 
 DetailsTab = Details
 
@@ -695,11 +930,45 @@ import qshot.gui.menus
 class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
-		if RELOAD: reload(scratch)
-		scratch.menu_add_items(self)
+		self.add_items()
 		self.addSeparator()
 		super(AssetContextMenu, self).add_items_first()
 		super(AssetContextMenu, self).add_items_last()
+
+	def add_items(self):
+		code = self.first.columnConfig.code
+	##	if code=='sm_puppet':
+	##		for x in [x for x in cnf.assets if x['type'].lower()=='char']:
+	##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
+
+		if code=='location':
+			for entry in [x for x in cnf.assets if x['type'].lower()=='set']:
+				callback = lambda x, value=entry['code']:\
+			        self.save_MULTI_SHITBANG('location', value)
+				self.makeAction(entry['code'], callback)
+
+		cheese = cnf.CHEESE[:]
+		cheese.insert(0,'')
+		if code=='sm_cheese':
+			for entry in cheese:
+				callback = lambda x, value=entry:\
+			        self.save_MULTI_SHITBANG('sm_cheese', value)
+				self.makeAction(entry, callback)
+
+	##	elif code in ('sm_prop_anim', 'sm_prop_special'):
+	##		for x in [x for x in cnf.assets if x['type'].lower()=='prop']:
+	##			self.makeAction(x['code'], self.save_multi_shit)
+
+		if code =='time_of_day':
+			for entry in cnf.TIME_OF_DAY:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('time_of_day', value)
+				self.makeAction(entry, callback)
+
+		self.addSeparator()
+		self.makeAction('Clear', callback = \
+	                    lambda *x: self.save_MULTI_SHITBANG(code, None))
+		self.addSeparator()
 
 	def add_items_first(self):
 		pass
