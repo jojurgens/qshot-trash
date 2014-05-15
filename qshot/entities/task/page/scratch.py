@@ -237,7 +237,7 @@ def show_dates(status, start_date, due_date):
 """
 # hege says ALWAYS SHOW
 def show_dates(status, start_date, due_date):
-	if status in ('ip','rev','apr'):
+	if status in (None, '', 'ip','rev','apr'):
 		return 1
 	elif status in 'fin':
 		return 0

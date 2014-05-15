@@ -178,7 +178,7 @@ class Box_FilterColumn(sidebar.Box):
 			asset_types = ''
 
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-		         'WHERE projectname="{prj}" {a} GROUP BY `{c}`')\
+		         'WHERE projectname="{prj}" {a} and retired != 1 GROUP BY `{c}`')\
 		        .format(c=self._column, prj=self._projectname, a=asset_types)
 		shit = sqh.execute(query)
 		return shit

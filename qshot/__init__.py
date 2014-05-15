@@ -20,6 +20,7 @@ __previous_version__ = '2.2'
 __version_code__ = '2020' # decrepate
 __version_letter__ = '2.2.1' # decrepate
 __version_string__ = '%s' % __version__
+__doc_version__ = '2.2.1f'
 
 # used when saving qt settings
 __id__ = ('qshot', '2.2')

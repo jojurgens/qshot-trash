@@ -124,6 +124,7 @@ def _set_tooltip(widget, text):
 		widget.setToolTip(text)
 		widget.setStatusTip(text)
 
+
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui
 	if GUI_DEBUG:

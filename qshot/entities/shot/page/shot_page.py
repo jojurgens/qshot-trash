@@ -232,7 +232,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def set_step(self, step):
 		self.__debug(step)
-		if '{' in step:
+		if step and '{' in step:
 			# some srange bug that suddenly appeared 2014-05-06
 			try:
 				step = eval(step)
