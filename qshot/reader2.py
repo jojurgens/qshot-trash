@@ -174,14 +174,16 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entity_list]
+	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
-	tasks = sqh.execute(
-	    ('SELECT id, code, projectname, step, status, usernames, shot_id, '
-	     'start_date, due_date, duration_str, _note_count FROM `Task` '
-	     'WHERE (retired != 1 OR retired IS NULL) '
-	     'AND shot_id IN (%s) ORDER BY code' % ','.join(map(str, ids))))
-	#print 'TASK QUERY 2',round(time.time()-tm, 4), '-', len(tasks)
+	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, '
+	         'start_date, due_date, duration_str, _note_count FROM `Task` '
+	         'WHERE (retired != 1 OR retired IS NULL) '
+	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
+	                                            link_id_column = link_id_column,
+	                                            ids = ','.join(map(str, ids)))
+	tasks = sqh.execute(query)
 
 	tasks_by_id = {}
 	for t in tasks:
@@ -193,8 +195,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 			t['note_count'] = None
 
 		#del(t['_note_count'])
-		tasks_by_id.setdefault(t['shot_id'], [])
-		tasks_by_id[t['shot_id']].append(t)
+		tasks_by_id.setdefault(t[link_id_column], [])
+		tasks_by_id[t[link_id_column]].append(t)
 
 	tasks = {}
 	for e in entity_list:

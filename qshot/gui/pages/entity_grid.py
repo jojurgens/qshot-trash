@@ -126,72 +126,8 @@ class Grid(object):
 			print ('-'*80) + '# 8787'
 			CONFIG.debug['load_time_total'] = time.time()
 
-		if self.page_type=='Shot':
-			CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
-			tm = TM = time.time()
-			time_load = 0
-			time_build = 0
-			entity_list = self.GET_FUCKSHIT(filters, joinedload=-1)
-			tm, time_load = self._print_timing('fetched %i tasks'
-			                        % len(entity_list), tm, time_load=time_load)
-
-			# Tasks are USUALLY loaded after main entity data, but if user is
-			# sorting or grouping by a task column, we need it right away
-			if self.model().modelSortConfig['name'].startswith('task'):
-				self.__debug('fetch tasks right away; sorting by '+\
-				              self.model().modelSortConfig['name'].split(':')[-1])
-				tasks = read._fetch_linked_tasks('Shot', entity_list[:])
-				for e in entity_list:
-					e['tasks'] =  tasks.get(e['id'])
-				tm, time_load = self._print_timing	('fetched %i tasks'
-				                            % len(tasks), tm, time_load=time_load)
-
-			if not entity_list:
-				print '386734 No result - clear grid'
-				self.DADDY.clear()
-				return
-
-			self._on_data_loaded(entity_list)
-			skrekk = self._print_timing	('build %i rows'
-			                        % len(entity_list), tm, time_build=time_build)
-			if len(skrekk)==1:
-				skrekk
-			tm, time_build = skrekk
-
-			# Load tasks and versions AFTER loading shots (unless sorting or
-			# grouping by a task column), to speed up the initial load.
-			# This is real dirty and must be refactored
-			if entity_list:
-				if not self.model().modelSortConfig['name'].startswith('task'):
-					tm = time.time()
-					tasks = read._fetch_linked_tasks('Shot', entity_list[:])
-
-					tm, time_load = self._print_timing('fetch %i tasks'
-					                    % len(tasks), tm, time_load=time_load)
-
-					# inject tasks
-					self.inject_column('tasks', tasks)
-					QtGui.QApplication.processEvents()
-					tm, time_build = self._print_timing	('inject %i tasks'
-					                        % len(tasks), tm, time_build=time_build)
-
-				if CONFIG.debug['reload_reader']: reload(read)
-
-				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
-				tm, time_load = self._print_timing	('fetch %i versions'
-				                        % len(versions), tm, time_load=time_load)
-
-				self.inject_column('version_latest', versions)
-				tm, time_build = self._print_timing	('inject %i versions'
-				                        % len(versions), tm, time_build=time_build)
-
-				print 'SHOT TOTAL', time.time()-TM
-				print '      load', time_load
-				print '     build', time_build
-				print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
-
-			if CONFIG.debug['print_query_timing']:
-				print ('-'*80) + '# 8788','\n'
+		if self.page_type in ('Shot', 'Asset'):
+			self._load_progressively(self.page_type, filters)
 
 		else:
 			tm = time.time()
@@ -203,8 +139,8 @@ class Grid(object):
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
 
-			elif self.page_type == 'Asset':
-				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
+##			elif self.page_type == 'Asset':
+##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
@@ -219,26 +155,78 @@ class Grid(object):
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
+	def _load_progressively(self, entity_type, filters):
+		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
+		tm = TM = time.time()
+		time_load = 0
+		time_build = 0
+		shot = 1
+		entity_list = self.GET_FUCKSHIT(filters, joinedload=-1)
+		tm, time_load = self._print_timing('fetched %i {0}s'.format(entity_type.lower())
+	                            % len(entity_list), tm, time_load=time_load)
 
-	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
-		if bugfix:
-			bugfix
-		time_passed = round(time.time()-tm,3)
-		if time_build is not None:
-			time_build += time_passed
-		if time_load is not None:
-			time_load += time_passed
-		if CONFIG.debug['print_query_timing']:
-			timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-			timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-			print '%s / %s - %s' % (timed1, timed2, text)
-
-		if time_build:
-			return time.time(), time_build
-		elif time_load:
-			return time.time(), time_load
+		# Tasks are USUALLY loaded after main entity data, but if user is
+		# sorting or grouping by a task column, we need it right away
+		if self.model().modelSortConfig['name'].startswith('task'):
+			self.__debug('fetch tasks right away; sorting by '+\
+		                  self.model().modelSortConfig['name'].split(':')[-1])
+			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+			for e in entity_list:
+				e['tasks'] =  tasks.get(e['id'])
+			tm, time_load = self._print_timing	('fetched %i tasks'
+		                                % len(tasks), tm, time_load=time_load)
 		else:
-			return time.time(), 0
+			for e in entity_list:
+				if 'tasks' not in e:
+					e['tasks'] =  'deferred_load'
+
+		if not entity_list:
+			print '386734 No result - clear grid'
+			self.DADDY.clear()
+			return
+
+		self._on_data_loaded(entity_list)
+		skrekk = self._print_timing	('build %i rows'
+	                            % len(entity_list), tm, time_build=time_build)
+		if len(skrekk)==1:
+			skrekk
+		tm, time_build = skrekk
+
+		# Load tasks and versions AFTER loading shots (unless sorting or
+		# grouping by a task column), to speed up the initial load.
+		# This is real dirty and must be refactored
+		if entity_list:
+			if not self.model().modelSortConfig['name'].startswith('task'):
+				tm = time.time()
+				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+
+				tm, time_load = self._print_timing('fetch %i tasks'
+			                        % len(tasks), tm, time_load=time_load)
+
+				# inject tasks
+				self.inject_column('tasks', tasks)
+				QtGui.QApplication.processEvents()
+				tm, time_build = self._print_timing	('inject %i tasks'
+			                            % len(tasks), tm, time_build=time_build)
+
+			if CONFIG.debug['reload_reader']: reload(read)
+
+			if entity_type=='Shot':
+				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+				tm, time_load = self._print_timing	('fetch %i versions'
+					                    % len(versions), tm, time_load=time_load)
+
+				self.inject_column('version_latest', versions)
+				tm, time_build = self._print_timing	('inject %i versions'
+					                    % len(versions), tm, time_build=time_build)
+
+			print entity_type+' TOTAL', time.time()-TM
+			print '      load', time_load
+			print '     build', time_build
+			print 'thumbnails', CONFIG.LOAD_SETTINGS['extract_thumbs']
+
+		if CONFIG.debug['print_query_timing']:
+			print ('-'*80) + '# 8788','\n'
 
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
@@ -405,7 +393,7 @@ class Grid(object):
 		# ======================================================================
 		# UPDATE VIEW data
 		self.CONTROLLER.updateView(entitylist,
-				                   emit_layout_changed = False,
+				                   emit_layout_changed = True,
 				                   inject = inject)
 
 		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
@@ -415,10 +403,10 @@ class Grid(object):
 
 		# ======================================================================
 
-		# this doesnt work on Page, UserPage
-		if hasattr(self.DADDY, 'widget'):
-			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
-##		#tm, xx = self._print_timing	('3 - Grid._on_data_loaded - called controller.updateView', tm)
+##		# this doesnt work on Page, UserPage
+##		if hasattr(self.DADDY, 'widget'):
+##			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
+####		#tm, xx = self._print_timing	('3 - Grid._on_data_loaded - called controller.updateView', tm)
 
 
 		if self._selected_rows:
@@ -449,6 +437,28 @@ class Grid(object):
 			if id in ids:
 				indexes.append(index)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
+
+	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
+		if bugfix:
+			bugfix
+		time_passed = round(time.time()-tm,3)
+		if time_build is not None:
+			time_build += time_passed
+		if time_load is not None:
+			time_load += time_passed
+		if CONFIG.debug['print_query_timing']:
+			timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+			timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+			print '%s / %s - %s' % (timed1, timed2, text)
+
+		if time_build:
+			return time.time(), time_build
+		elif time_load:
+			return time.time(), time_load
+		else:
+			return time.time(), 0
+
 
 	def __save(): pass
 
@@ -565,7 +575,6 @@ class Grid(object):
 			row = rows_by_id[e['id']]
 			row[key] = data.get(e['id'], [])
 
-			FITTA = []
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
@@ -574,7 +583,6 @@ class Grid(object):
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
 						taskcell.set_data(task)
-						FITTA.append(taskcell)
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
