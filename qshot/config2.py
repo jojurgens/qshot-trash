@@ -13,6 +13,8 @@ print_calls = {
 sql_echo = False
 sql_echo_updates = False
 
+note_space = False
+
 
 default_page_config = {
     'auto_load': False,
@@ -40,7 +42,7 @@ pages = {
 def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\
 		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3'):
-		return 0
+		return True
 	if what=='main_area_tabs_for_fucks_sake'\
 	   and 'solan' in project['code']\
 	   and page_type=='Shot':
@@ -179,9 +181,8 @@ if SCHEME=='white':
 	    look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 	import qshot.qt.QtGui as QtGui
 	QtGui.QApplication.setStyle('Plastique')
-	#QtGui.QTabWidget.setStyleSheet('color: red')
 
-### darker borderless window
+### darker header
 ##if not NOISY:
 ##	look['stylesheets']['header'] =  '''
 ##	           background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
@@ -189,6 +190,7 @@ if SCHEME=='white':
 ##	           stop:1 rgba(51, 51, 51, 255));'''
 ##	look['stylesheets']['header_text_color'] = 200
 ##	#look['stylesheets']['header'] = 'background-color: rgb(46, 46, 46);'
+
 def _ding_dong_diddle(data):
 	for k, v in data.items():
 		if isinstance(v, bool):

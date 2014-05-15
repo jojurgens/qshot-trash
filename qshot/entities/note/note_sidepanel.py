@@ -4,6 +4,7 @@ import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.note_edit as note_edit
@@ -47,20 +48,19 @@ class NoteWidget(QtGui.QWidget):
 		super(NoteWidget, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
-		CONFIG._set_tooltip(self, 'NOteWidget:9329')
-		self.move(1000,100)
+
+		#self.move(1000,100)
 
 		self.state = ''
 		self.DEMO = DEMO
-
 		self.config_page = config_page
 
 		self.main_layout__yes_seriously = QtGui.QVBoxLayout()
+		if CONFIG2.note_space:
+			self.main_layout__yes_seriously.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout__yes_seriously)
 
 		self.note_edit_0_frame = QtGui.QFrame(self)
-		#self.note_edit_0_frame.setContentsMargins(220, 0, 10, 20)# ltrb
-
 		self.main_layout = QtGui.QVBoxLayout()
 		self.main_layout.setContentsMargins(6, 0, 0, 0)# ltrb
 		self.note_edit_0_frame.setLayout(self.main_layout)
@@ -70,6 +70,13 @@ class NoteWidget(QtGui.QWidget):
 
 		tm = time.time()
 		self.build()
+
+		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
+		CONFIG._set_tooltip(self.note_edit_0_frame, 'note_edit_0_frame:9326')
+		CONFIG._set_color(self, 38, 188, 72)
+		CONFIG._set_tooltip(self, 'NoteWidget:9325')
+
+
 
 	def build(self):
 		self.__debug('')

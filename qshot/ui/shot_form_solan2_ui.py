@@ -82,6 +82,14 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.f_code)
 		spacerItem = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_14.addItem(spacerItem)
+		self.button_copy_anm2 = QtGui.QPushButton(self.widget)
+		self.button_copy_anm2.setObjectName(_fromUtf8("button_copy_anm2"))
+
+		self.horizontalLayout_14.addWidget(self.button_copy_anm2)
+		self.button_tear_off = QtGui.QPushButton(self.widget)
+		self.button_tear_off.setObjectName(_fromUtf8("button_tear_off"))
+
+		self.horizontalLayout_14.addWidget(self.button_tear_off)
 		self.f_id = QtGui.QLineEdit(self.widget)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.f_id.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -961,7 +969,7 @@ class Ui_Form(object):
 		self.tearOff_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.tearOff_2.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.tearOff_2.setIcon(icon)
 		self.tearOff_2.setFlat(True)
 		self.tearOff_2.setObjectName(_fromUtf8("tearOff_2"))
@@ -1068,6 +1076,8 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_code.setText(QtGui.QApplication.translate("Form", "q001.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "Copy from Animatic 2", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_tear_off.setText(QtGui.QApplication.translate("Form", "Tear Off", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_length.setText(QtGui.QApplication.translate("Form", "100 frames / 4.2 sec", None, QtGui.QApplication.UnicodeUTF8))

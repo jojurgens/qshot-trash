@@ -165,6 +165,20 @@
                  </spacer>
                 </item>
                 <item>
+                 <widget class="QPushButton" name="button_copy_anm2">
+                  <property name="text">
+                   <string> Copy from Animatic 2 </string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_tear_off">
+                  <property name="text">
+                   <string>Tear Off</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
                  <widget class="QLineEdit" name="f_id">
                   <property name="maximumSize">
                    <size>
@@ -680,7 +694,7 @@
                     </font>
                    </property>
                    <property name="text">
-                    <string>100 frames / 4.2 sec</string>
+                    <string/>
                    </property>
                   </widget>
                  </item>
@@ -2519,7 +2533,7 @@ p, li { white-space: pre-wrap; }
                </property>
                <property name="icon">
                 <iconset>
-                 <normaloff>../../../../../../../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</normaloff>../../../../../../../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</iconset>
+                 <normaloff>../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</normaloff>../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png</iconset>
                </property>
                <property name="flat">
                 <bool>true</bool>

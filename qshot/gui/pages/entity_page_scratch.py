@@ -1,3 +1,14 @@
+##def sync_selection(self, view, indexes):
+##	#codes = [index.get('code') for index in indes]
+##	ids = []
+##	codes = [item.get('code').value for item in view.getSelectedItems()]
+##	for x in self.page.ENTITY_LIST2:
+##		if x['code'] in codes:
+##			ids.append(x['id'])
+##	self.page.GRID.view().blockSignals(1)
+##	self.page.GRID.select_rows_by_id(ids)
+##	self.page.GRID.view().blockSignals(0)
+
 
 if 1:
 	def inject_task(self, saved_tasks, step, key, value):

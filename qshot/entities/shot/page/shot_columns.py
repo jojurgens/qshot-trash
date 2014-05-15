@@ -41,7 +41,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SOLAN = 'solan' in projectname
 		SOLAN2 = 'solan2' in projectname
 		SOLAN12 = projectname in ('solan','solan2')
-		SOLAN_PROJ = projectname in ('solan','solan2')
+		SOLAN_PROJ = projectname in ('solan', 'solan2', 'solan2_animatic3')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),

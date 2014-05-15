@@ -78,7 +78,7 @@ def retire_shot(rec, commit=True):
 		          entity_id = rec.id,
 		          code = rec.code,
 	              data ={'sequence_id': rec.sequence_id,
-	                     'tasks': [x.id for x in rec.notes],
+	                     'tasks': [x.id for x in rec.tasks],
 	                     'notes': [x.id for x in rec.notes],
 	                     'versions': [x.id for x in rec.versions],
 	                     'project_id': rec.project_id})
@@ -178,93 +178,4 @@ def retire_version(rec, commit=True):
 		rec.commit()
 
 if __name__=='__main__':
-	retire('Sequence', 1678)
-
-
-
-"""
-SELECT post.*,
-       count(like.id) AS num_likes
-FROM post
-LEFT JOIN like
-ON post.id = like.post_id
-GROUP BY post.id;
-
-db.session.query(Post, db.func.count(Like.id)).outerjoin(Like).group_by(Post.id)
-"""
-"""
-SELECT u.user_id, u.user_name, c.country FROM
-table_user u , table_country c WHERE u.user_email = 'abc@def.com'
-
-user, country = session.query(User, Country.country).join(Country).filter(User.user_email == 'abc@def.com').first()
-"""
-# shot.Shot.retired==1
-
-
-"""
-import sqlalchemy.orm
-import qshot.sql.model as m
-import qshot.api._base as base
-
-def retire(entity_type, ids):
-	table = n.TABLES[entity_type]
-	if entity_type=='Asset':
-		joinedload = ['tasks', 'notes']
-"""
-
-##def retire(entity_type, entity_id):
-##	has_tasks = False
-##	has_assets = False
-##	has_versions = False
-##
-##
-##	#if entity_type == 'Asset':
-##	columns = m.Asset.columns()
-##	relatives = [k for k,v in m.Asset.columns().items() \
-##                 if k not in ('created_by', 'updated_by')\
-##                 if isinstance(v, sqlalchemy.orm.RelationshipProperty)]
-##	['files', 'tasks', 'sequences', 'elements', 'tags', 'scenes', 'project', 'shots', 'notes']
-##
-##	entity_class = m.Asset
-##	retire_linked = ['tasks', 'notes', 'files']
-##	unlink = ['sequences', 'elements', 'tags', 'scenes', 'project', 'shots']
-##	links = ['tasks', 'files', 'elements', 'notes', 'sequences',
-##             'scenes', 'shots']
-##
-##	entity = entity_class.find_one(entity_class.id == entity_id,
-##	                               joinedload = retire_linked + unlink)
-##
-##	for attr in retire_linked:
-##		linked = getattr(entity, attr)
-##		print attr, linked
-##	print
-##	for attr in unlink:
-##		linked = getattr(entity, attr)
-##		print attr, linked
-##
-##
-##	entity.retired = True
-##	entity.code = '%s %s' % (entity_id, entity.code)
-##
-##
-##if __name__=='__main__':
-##	retire('Asset', 3519)
-
-
-
-
-
-##query_shots = Task.query(joinedload=['shot','asset'])\
-##    .join(Shot).filter(Shot.retired==True)
-##tasks_w_retired_shots = query_shots.all()
-##query_assets = Task.query(joinedload=['asset']).join(Asset).filter(Asset.retired==True)
-##tasks_w_retired_assets = query_assets.all()
-
-##for t in tasks_w_retired_shots:
-##	print 'retire shot task', t.projectname, t.code, t.shot
-##	t.code = t.code + ' RETIRED SHOT'
-##for t in tasks_w_retired_assets:
-##	print 'retire asset task', t.projectname, t.code, t.asset
-##	t.code = t.code + ' RETIRED ASSET'
-##
-##Task.commit()
+	retire('Shot', 19505)

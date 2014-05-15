@@ -767,8 +767,8 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#comment    = sq.Column(sq.Unicode(2560), nullable=True)
 	#comment_status = sq.Column(sq.String(16), nullable=True, default='open')
 	#comment_metadata = sq.Column(sq.PickleType, nullable=True)
-	start_date  = sq.Column(sq.Date, nullable=True)
-	due_date    = sq.Column(sq.Date, nullable=True)
+	start_date  = sq.Column(sq.DateTime, nullable=True)
+	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	#estimate_str=sq.Column(sq.String(32))
@@ -805,11 +805,11 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		self.link_type = (None,'Shot')[value is not None]
 		return value
 
-	@sq.orm.validates('start_date', 'due_date')
-	def _validate_date(self, key, value):
-		if isinstance(value, dt.date):
-			return dt.datetime.combine(value, dt.datetime.min.time())
-		return value
+##	@sq.orm.validates('start_date', 'due_date')
+##	def _validate_date(self, key, value):
+##		if isinstance(value, dt.date) and not isinstance(value, dt.datetime):
+##			return dt.datetime.combine(value, dt.datetime.min.time())
+##		return value
 
 	@sq.orm.validates('usernames', 'status')
 	def _validate_notnull(self, key, value):

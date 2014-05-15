@@ -282,6 +282,12 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 					records_by_name = dict((r.name, r) for r in records)
 					records_by_code = dict((r.code, r) for r in records)
 					records_by_shortname = dict((r.shortname, r) for r in records)
+
+					if 'Martin Skarb' in pattern:
+						pattern = 'Martin Skarbo'
+					if 'verlie' in pattern:
+						pattern = 'Morten Overlie'
+
 					if pattern in records_by_code:
 						resolved.append(records_by_code[pattern])
 					elif pattern in records_by_shortname:

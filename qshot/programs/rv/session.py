@@ -128,6 +128,10 @@ if __name__=='__main__':
 
 
 """
+"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "S:\rvio_dani_STASJON57-26594_2014-04-15_14.52.32.rv"
+
+
+
 "S:\pipeline\programfiles\rv\rv-win64-x86-3.12.20\bin\rv.exe" S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv
 
 "c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"

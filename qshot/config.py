@@ -121,11 +121,14 @@ default_project =  {'type': 'Project',
                     'status': 'ip',
                     'id': 408}
 
+def _set_color(widget, r,g,b):
+	if GUI_DEBUG:
+		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
+
 def _set_tooltip(widget, text):
 	if GUI_TIPS and text and IS_DEV:
 		widget.setToolTip(text)
 		widget.setStatusTip(text)
-
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui

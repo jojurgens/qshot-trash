@@ -206,6 +206,14 @@ CONFIG = _(
                 ),
             status = _solan_task_statuses_2
         ),
+        aukrust_maaneferd = _(
+            steps = _(
+                Shot = ('layout','anim', 'fx', 'tech', 'light', 'render', 'comp'),
+                Asset = ('design', 'proxy', 'model', 'rig',
+                         'texture', 'shading', 'mattepaint')
+                ),
+            status = _solan_task_statuses_2
+        ),
         solan2_animatic2 = _(
             steps = _(Shot = ('anim',)),
             status = _solan_task_statuses_2
