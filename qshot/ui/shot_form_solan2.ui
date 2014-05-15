@@ -166,15 +166,26 @@
                 </item>
                 <item>
                  <widget class="QPushButton" name="button_copy_anm2">
-                  <property name="text">
-                   <string> Copy from Animatic 2 </string>
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::pressed {
+    background: yellow;
+	color: black;
+ }</string>
                   </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="button_tear_off">
                   <property name="text">
-                   <string>Tear Off</string>
+                   <string>   Copy from Animatic 2   </string>
                   </property>
                  </widget>
                 </item>

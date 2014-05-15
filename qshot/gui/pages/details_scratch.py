@@ -6,6 +6,7 @@ import qshot.qt.gpl.message  as message
 from qshot.sql.model import Project
 from qshot.lib.qpath import Path
 import qshot.gui.pages.details_config as cnf
+import qshot.gui.pages.details_widgets as details_widgets
 #from copy import deepcopy
 import pprint
 
@@ -346,7 +347,9 @@ def clear(self):
 	self.setting_initial_values = True
 
 	for name, widget in fields.items():
-		if isinstance(widget, QtGui.QLineEdit):
+		if isinstance(widget, details_widgets.LineEdit):
+			widget.setValue('')
+		elif isinstance(widget, QtGui.QLineEdit):
 			qth.setValue(widget, '')
 		elif isinstance(widget, QtGui.QComboBox):
 			qth.setValue(widget, 0)

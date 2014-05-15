@@ -39,6 +39,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):
@@ -292,6 +293,7 @@ class EntityPage(object):
 		"""
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
+
 		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
 
@@ -338,8 +340,10 @@ class EntityPage(object):
 
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
-			notewidget.setContentsMargins(0,0,5,0) # ltrb
-			notewidget.setContentsMargins(5,5,5,5) # ltrb
+			if CONFIG2.note_space:
+				notewidget.setContentsMargins(5,0,5,5) # ltrb
+			else:
+				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.title_label)
 			notewidget.title_label.setFixedHeight(27)
@@ -368,52 +372,6 @@ class EntityPage(object):
 		     u'name': u'Solan og Ludvig 2',
 		     u'project_type': u'Feature Film',
 		     u'status': u'Active'}][self.config_page['projectname']=='solan2_animatic3']
-
-		class SolanAnimaticTab(QtGui.QWidget):
-			def __init__(self, parent, parent_page, other_project):
-				super(SolanAnimaticTab, self).__init__(parent)
-				self.page = None
-				self.parent_page = parent_page
-				self.other_project = other_project
-				layout = QtGui.QVBoxLayout(self)
-				self.setLayout(layout)
-
-			def showEvent(self, event):
-				super(SolanAnimaticTab, self).showEvent(event)
-				if not self.page:
-					args = {
-				        'app_id': self.parent_page._app_id,
-				        'project': other_project,
-				        'projectname': other_project['code'],
-				        'config_global': self.parent_page.config_global}
-					self.page = self.parent_page.__class__(None, **args)
-					self.page.build()
-					for name in ('_splitter_center__bottom_frame', '_widget_right'):
-						self.page.page_layout[name].hide()
-					self.page.sidebar.hide()
-					self.page.page_layout.sidebar_widget.hide()
-					self.layout().addWidget(self.page.widget)
-					self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
-
-				seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-				if seqs:
-					filters = {'sequences': seqs}
-					self.page.load(filters)
-				else:
-					self.page.clear()
-
-
-			def load_shitbang(self, x, filters):
-				if not self.isVisible():
-					return
-				from qshot.sql.model import Sequence
-				seqs = [q['code'] for q in filters['sequences']]
-				seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
-			                          Sequence.code.in_(seqs))
-				if seqss:
-					self.page.load({'sequences': [q.extract() for q in seqss]})
-				else:
-					self.page.clear()
 
 		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
 		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
@@ -997,6 +955,10 @@ class EntityPage(object):
 				QtGui.QApplication.processEvents() #
 				self.__error('EntityPage.clear > processEvents done')
 
+			if self.config_page['main_area_tabs_for_fucks_sake'] \
+			   and hasattr(self.tab_details, 'entity_page'):
+				self.tab_details.entity_page.clear()
+
 
 	def new_rows(self, ids):
 		self.__debug('maintain selection: %s'%ids)
@@ -1467,3 +1429,69 @@ class EntityPage(object):
 	def set_focus_searchfield(self):
 		self.__debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
+
+
+from qshot.qt.widgets.tearoffWidget import TearoffWidget
+
+class SolanAnimaticTab(QtGui.QWidget):
+	def __init__(self, parent, parent_page, other_project):
+		super(SolanAnimaticTab, self).__init__(parent)
+		self.page = None
+		self.parent_page = parent_page
+		self.other_project = other_project
+		layout = QtGui.QVBoxLayout(self)
+		self.setLayout(layout)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
+		lay = QtGui.QVBoxLayout(self.tearoff_widget)
+		self.tearoff_widget.setContentsMargins(0,0,0,0)
+		lay.setContentsMargins(0,0,0,0)
+
+		layout.addWidget(self.tearoff_widget)
+
+	def showEvent(self, event):
+		super(SolanAnimaticTab, self).showEvent(event)
+		if not self.page:
+			args = {
+		        'app_id': self.parent_page._app_id,
+		        'project': self.other_project,
+		        'projectname': self.other_project['code'],
+			    'config_page': {'is_subPage_solan_hack': True},
+		        'config_global': self.parent_page.config_global}
+			self.page = self.parent_page.__class__(None, **args)
+			self.page.build()
+			for name in ('_splitter_center__bottom_frame', '_widget_right'):
+				self.page.page_layout[name].hide()
+			self.page.sidebar.hide()
+			self.page.page_layout.sidebar_widget.hide()
+			self.tearoff_widget.layout().addWidget(self.page.widget)
+
+			self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
+##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
+
+		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
+		if seqs:
+			filters = {'sequences': seqs}
+			self.page.load(filters)
+		else:
+			self.page.clear()
+
+
+	def load_shitbang(self, x, filters):
+		if not self.isVisible():
+			return
+		from qshot.sql.model import Sequence
+		seqs = [q['code'] for q in filters['sequences']]
+		seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
+	                          Sequence.code.in_(seqs))
+		if seqss:
+			self.page.load({'sequences': [q.extract() for q in seqss]})
+		else:
+			self.page.clear()
+
+##			def sync_selection(self, view, indexes):
+##				import qshot.gui.pages.entity_page_scratch as scratch
+##				reload(scratch)
+##				scratch.sync_selection(self, view, indexes)

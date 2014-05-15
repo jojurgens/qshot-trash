@@ -83,13 +83,25 @@ class Ui_Form(object):
 		spacerItem = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_14.addItem(spacerItem)
 		self.button_copy_anm2 = QtGui.QPushButton(self.widget)
+		self.button_copy_anm2.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background: yellow;\n"
+"	color: black;\n"
+" }"))
 		self.button_copy_anm2.setObjectName(_fromUtf8("button_copy_anm2"))
 
 		self.horizontalLayout_14.addWidget(self.button_copy_anm2)
-		self.button_tear_off = QtGui.QPushButton(self.widget)
-		self.button_tear_off.setObjectName(_fromUtf8("button_tear_off"))
-
-		self.horizontalLayout_14.addWidget(self.button_tear_off)
 		self.f_id = QtGui.QLineEdit(self.widget)
 		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
 		self.f_id.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -267,6 +279,7 @@ class Ui_Form(object):
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		self.label_length.setFont(font)
+		self.label_length.setText(_fromUtf8(""))
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 
 		self.horizontalLayout_5.addWidget(self.label_length)
@@ -1076,11 +1089,9 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_code.setText(QtGui.QApplication.translate("Form", "q001.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "Copy from Animatic 2", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_tear_off.setText(QtGui.QApplication.translate("Form", "Tear Off", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "   Copy from Animatic 2   ", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length.setText(QtGui.QApplication.translate("Form", "100 frames / 4.2 sec", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_7.setText(QtGui.QApplication.translate("Form", "Passes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_passes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"

@@ -60,6 +60,10 @@ class Details(QtGui.QWidget):
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 
+		self.dirty = False
+		self.initial_values = {}
+		self.setting_initial_values = True
+
 		self._signalProxy_resized = \
 	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
 		                                         delay=0.2,
@@ -71,10 +75,6 @@ class Details(QtGui.QWidget):
 
 		import qshot.ui.shot_form_solan2_ui as ui
 		self.gui = self.setupGui(ui)
-
-		self.dirty = False
-		self.initial_values = {}
-		self.setting_initial_values = True
 		# 39398383
 
 # 34893978387
@@ -250,6 +250,11 @@ class Details(QtGui.QWidget):
 			self.gui.f_location.addItem(st)
 		self.gui.f_location.blockSignals(False)
 
+		self.gui.f_id.hide()
+		self.gui.button_copy_anm2.setVisible(
+		    self.config_page['project']['code']=='solan2_animatic3')
+		self.clear()
+
 		return self.gui
 		# 393989383
 
@@ -274,7 +279,7 @@ class Details(QtGui.QWidget):
 		    'has_notes': False,
 		    'has_sidebar': False,
 		    'has_subtabs': False,
-		    'main_area_tabs': False
+		    'main_area_tabs_for_fucks_sake': False
 		})
 
 		args = dict(
