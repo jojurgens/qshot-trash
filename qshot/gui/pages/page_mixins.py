@@ -37,6 +37,9 @@ class PlaybackMixin(object):
 			self.__signal('call play (selected)')
 			self.cmd_play(True)
 
+		def play_both_solan_hack(*x):
+			self.cmd_play_both_solan_hack(True)
+
 		for bar in ('toolBar', 'sidebar_left', 'sidebar_right', 'bottombar'):
 			bar = getattr(self, bar, None)
 			if bar is None:
@@ -49,6 +52,10 @@ class PlaybackMixin(object):
 			if hasattr(bar, 'play_selected'):
 				self.__signal(self.SIGNALS.connect(
 			        bar, 'play_selected', self, '_init_slots_after_build', play_selected))
+
+			if hasattr(bar, 'play_both_solan_hack'):
+				self.__signal(self.SIGNALS.connect(
+				    bar, 'play_both_solan_hack', self, '_init_slots_after_build', play_both_solan_hack))
 
 ##			if hasattr(bar, 'step_selected'):
 ##				self.__signal(self.SIGNALS.connect(
@@ -141,6 +148,25 @@ class PlaybackMixin(object):
 		if value=='True': value = True
 		if value=='False': value = False
 		self.config_global['playback'][key] = value
+
+	def cmd_play_both_solan_hack(self, *x):
+		slected =self.CONTROLLER.viewManager.getSelected()
+		#slec = slected[0]
+		for slec in slected:
+			code = slec.sourcedata['code']
+			animatic2 = 'N:/solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
+				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
+			animatic3 = 'N:/solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
+				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
+			import qconfig.environment as qenv
+			rv = qenv.get_rv()
+			cmd = '"%s" "%s" "%s"  -fps 24  -noaudio  -view defaultLayout' % (rv, animatic2, animatic3)
+			# "c:/qvisten_pipeline/programfiles/rv/bin/rv.exe"   "N:/solan2/editorial/sequences/q059.0/shots/animatic2/q059.0_s001.0_animatic2.mov"
+			# "N:/solan2_animatic3/editorial/sequences/q059.0/shots/anim/q059.0_s001.0_anim_v001.mov"  -fps 24  -noaudio  -view defaultLayout
+
+			import subprocess
+			prc = subprocess.Popen(cmd, shell=0)
+			print prc.communicate()
 
 
 	def cmd_play(self, slectedOnly=False, step=''):
