@@ -53,7 +53,8 @@ class Details(QtGui.QWidget):
 		self._standalone = standalone
 		self.DADDY = DADDY
 		self.config_page = self.DADDY.config_page
-		self.__CURRENT_ENTITY = None
+		#self.__CURRENT_ENTITY = None
+		self.current_entity = None
 		self._current_quicktime = None
 		self._webView_current_size = [0,0]
 		self._is_showing_webview = False
@@ -234,19 +235,22 @@ class Details(QtGui.QWidget):
 
 	def __load(): pass
 
-	@property
-	def current_entity(self):
-		'''Returns *first* loaded entity'''
-		if not self.initial_values:
-			return None
-		return self.initial_values[0]
-		# 3983983838
+##	@property
+##	def current_entity(self):
+##		'''Returns *first* loaded entity'''
+##		if not self.initial_values:
+##			return None
+##		return self.initial_values[0]
+##		# 3983983838
 
 
 	def set_entity(self, entity):
 		self.__debug('SET ENTITY')
-		if self.__CURRENT_ENTITY == entity['id']:
+		if self.current_entity and self.current_entity['id'] == entity['id']:
 			return
+		self.current_entity = entity
+		#if self.__CURRENT_ENTITY == entity['id']:
+		#	return
 		print 'set_entity', entity['code']
 		self.__critical('set_entity: '+entity['code'])
 
@@ -330,7 +334,7 @@ class Details(QtGui.QWidget):
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
-		self.__CURRENT_ENTITY = None
+		self.current_entity = None
 		self.form.clear()
 
 
@@ -503,9 +507,9 @@ class Form(object):
 		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
 		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
-		self.gui.button_copy_anm2.setVisible(False)
-		#self.gui.button_copy_anm2.setVisible(
-		#    self.DADDY.config_page['project']['code']=='solan2_animatic3')
+		#self.gui.button_copy_anm2.setVisible(False)
+		self.gui.button_copy_anm2.setVisible(
+		    self.DADDY.config_page['project']['code']=='solan2_animatic3')
 		self.gui.button_copy_anm2.clicked.connect(self._copy_solan_data)
 
 
@@ -646,7 +650,8 @@ class Form(object):
 
 		self.DADDY.setCursor(Qt.BusyCursor)
 		sourcedata = [sourcedata[0]]
-		self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
+		#self.DADDY.__CURRENT_ENTITY = sourcedata[0]['id'] # huh, why only id?
+		#self.DADDY.current_entity = sourcedata[0]['id'] # huh, why only id?
 
 		if self.DADDY.DADDY.config_global['playback']['quicktime']['auto_load']:
 			self.DADDY.show_webview(sourcedata)

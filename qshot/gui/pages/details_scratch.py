@@ -304,4 +304,26 @@ def wheelEvent(self, event):
 			self.gui.gridCombo.selectPrevious()
 
 def copy_solan_data(self):
-	self
+	id   = self.DADDY.current_entity['id']
+	code = self.DADDY.current_entity['code']
+	from qshot.sql.model import Shot
+	this = Shot.find_one(Shot.id==id)
+	other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
+
+	if other:
+		other = other[0]
+		keys, skip = [],[]
+		keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
+		skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
+		keys.extend(['title','time_of_day','location','has_dialogue'])
+		for k in keys:
+			print k, getattr(other, k)
+			setattr(this, k, getattr(other, k))
+		this.commit()
+		self.clear()
+		self.DADDY.current_entity = None
+		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+		                                              emit_selection_changed=True)
+		self.gui.f_title.setFocus()
+
