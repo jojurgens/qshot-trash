@@ -23,30 +23,30 @@ CONFIG = {
 DRIVE = 'D'
 
 
-def get_solan_audio(project_name, seq_name, shot_name):
-	return DRIVE+':/{project_name}/editorial/sequences/{seq_name}/audio/{shot_name}.wav' \
-	       % (project_name, seq_name, shot_name)
+def get_solan_audio(projectname, seqname, shotname):
+	return DRIVE+':/{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
+	       % (projectname, seqname, shotname)
 
 
-def get_paths(project_name, seq_name, shot_name, layer='',
-              take_num=1, exposure_num=1, **swallow):
+def get_paths(projectname='', seqname='', shotname='',
+              layer='', takenum=1, exposure_num=1, **swallow):
 	args = locals().copy()
 
-	_orig_names = seq_name, shot_name
-	args['seq-name'] = seq_name.replace('.','-')
-	args['seq_name'] = seq_name.replace('-','.')
-	args['root'] = DRIVE+':/{project_name}/footage/{seq_name}/takes'.format(**args)
-	args['shot_shortname'] = shot_name.replace('.','-').split('_')[1]
+	_orig_names = seqname, shotname
+	args['seq-name'] = seqname.replace('.','-')
+	args['seqname'] = seqname.replace('-','.')
+	args['root'] = DRIVE+':/{projectname}/footage/{seqname}/takes'.format(**args)
+	args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
 
-	# todo: settingfor whether to split shot_name
+	# todo: settingfor whether to split shotname
 
 	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
 	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
 
 	if layer:
-		args['take_name'] = '{layer}-t{take_num:01d}'.format(**args)
+		args['take_name'] = '{layer}-t{takenum:01d}'.format(**args)
 	else:
-		args['take_name'] = '{take_num:01d}'.format(**args)
+		args['take_name'] = '{takenum:01d}'.format(**args)
 	args['take'] = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
 
 	args['exposure_name'] = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
@@ -80,10 +80,10 @@ def resolve_takedata_from_path(takedir):
 		takedir      = Path(takedir).parent
 	else:
 		takedir      = Path(takedir)
-	project_name = takedir.splitall()[1]
-##	config       = CONFIG.get(project_name, {})
-	seq_name     = takedir.name[:6].replace('-','.')
-	shot_name    = takedir.name[:13].replace('-','.')
+	projectname = takedir.splitall()[1]
+##	config       = CONFIG.get(projectname, {})
+	seqname     = takedir.name[:6].replace('-','.')
+	shotname    = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
 	exposure     = int(takedir[-1])
 	takenum      = int(takedir[-4])

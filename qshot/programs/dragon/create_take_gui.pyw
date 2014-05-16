@@ -173,7 +173,7 @@ class FakeTake(QtGui.QWidget):
 			Image Path    : D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_clean-t1\q004-0_s001-0_clean-t1_X1\q004-0_s001-0_clean-t1_X1_0001.cr2
 			"""
 			paths.update({'cr2': cr2, 'i':i})
-		callback = '"{seq_name}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+		callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
 		process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
 		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)

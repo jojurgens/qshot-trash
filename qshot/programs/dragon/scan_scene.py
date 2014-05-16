@@ -14,6 +14,8 @@ del(imp, startup)
 
 from qshot import Path
 import qshot.api.take as api_take
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS = True
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
 
@@ -24,6 +26,8 @@ log = loggers.register_logger(logname).debug
 
 def do_take_doodah(takedata, commit=True):
 	take = api_take.create_if(commit=False, **takedata)
+	if not take.id:
+		qshot.sql.events.NO_EVENTS = False
 	project = take.project
 	shot = take.shots[0]
 
@@ -95,9 +99,11 @@ def do_take_doodah(takedata, commit=True):
 		thumbnail = db_versions[0].thumbnail
 		# hacky: create thumbnails for each second shot
 
-		log('%s - %s' % (take.length_real, take.length_real % 24))
-		#if not db_versions[0]._thumbnail or take.length_real % 24 == 0:
-		if 1:
+		#log('%s - %s' % (take.length_real, take.length_real % 24))
+		"""Only create thumbnail on first frame shot, and NOT filmstrip
+		Dragon hangs while this is done, so better to let the animator decide
+		when to do it inside qShot."""
+		if not db_versions[0]._thumbnail:# or take.length_real > 1:
 			tm = time.time()
 			log('Create thumbnail')
 			filmstrip.do_filmstrip_lalala(project,

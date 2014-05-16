@@ -83,7 +83,7 @@ def handle_things():
 		takedata_pprint = pprint.pformat(takedata_pprint)
 
 		if sys.argv[4] not in ('CC', 'DELETE'):
-			log('abort')
+			log(sys.argv[4] +' ' + ', '.join(sys.argv[1:]))
 			sys.exit(0)
 
 		text = ('''\
@@ -122,6 +122,7 @@ Image Path    : {8}'''.format(*sys.argv))
 
 if __name__=='__main__':
 	if sys.argv[4] not in ('CC', 'DELETE'):
+		log(sys.argv[4] +' ' + ', '.join(sys.argv[1:]))
 		sys.exit(0)
 
 	critical(' '.join(sys.argv[1:]))

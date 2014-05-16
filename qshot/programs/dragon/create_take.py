@@ -8,9 +8,9 @@ import qshot.programs.dragon.paths as take_paths
 
 DESKTOP_INI = 1
 
-def create_scene_folder(project_name='', seq_name='', shot_name='', paths=None,
+def create_scene_folder(projectname='', seqname='', shotname='', paths=None,
                         **swallow):
-	paths = paths or get_paths(project_name, seq_name, shot_name)
+	paths = paths or get_paths(projectname, seqname, shotname)
 	paths['scene'].mkdir()
 	if DESKTOP_INI:
 		Path(paths['scene'], 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
@@ -18,10 +18,10 @@ def create_scene_folder(project_name='', seq_name='', shot_name='', paths=None,
 	return paths['scene']
 
 
-def create_take_folder(project_name='', seq_name='', shot_name='',
-                       layer='', take_num=1, exposure_num=1, paths=None, **swallow):
-	paths = paths or get_paths(project_name, seq_name, shot_name,
-	                           layer, take_num, exposure_num)
+def create_take_folder(projectname='', seqname='', shotname='',
+                       layer='', takenum=1, exposure_num=1, paths=None, **swallow):
+	paths = paths or get_paths(projectname, seqname, shotname,
+	                           layer, takenum, exposure_num)
 
 	create_scene_folder(paths=paths)
 	#paths['take'].mkdir()
@@ -46,13 +46,13 @@ def write_take_xml(takedir, length, head=0, tail=0,
 	return xml
 
 
-def create_take(project_name='solan2', seq_name='', shot_name='',
-                layer='', take_num=1, exposure_num=1,
+def create_take(projectname='solan2', seqname='', shotname='',
+                layer='', takenum=1, exposure_num=1,
                 length=24, head=0, tail=0,
                 audio='', audio_length=0,
                 overwrite=False, paths=None, db=False):
-	paths = paths or take_paths.get_paths(project_name, seq_name, shot_name,
-	                                      layer, take_num)
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
+	                                      layer, takenum)
 	create_scene_folder(paths=paths)
 	create_take_folder(paths=paths)
 	args = locals().copy()

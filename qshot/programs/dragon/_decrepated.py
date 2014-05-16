@@ -53,8 +53,8 @@ def __create_take_folder(project, shot, layers, create_files=True, commit=True):
 		return locals()
 
 	for layer in layers:
-		take_name = '{layer}_t{take_num}'.format(
-		    layer=layer['code'], take_num=layer['take_num'])
+		take_name = '{layer}_t{takenum}'.format(
+		    layer=layer['code'], takenum=layer['takenum'])
 		take_code = scene+'_'+take_name
 		args = dict(rootdir = rootdir,
 		            scene = scene,
@@ -73,7 +73,7 @@ def __create_take_folder(project, shot, layers, create_files=True, commit=True):
 					        project = project,
 					        shots = [shot],
 					        take = layer['code'],
-					        layer = layer['take_num'],
+					        layer = layer['takenum'],
 					        exposure = 'X1',
 					        seqname = shot.seqname,
 					        shotname = shot.code)
@@ -162,8 +162,8 @@ if __name__=='__main__':
 	            layers = [{'code': 'anim2',
 	                       'comment': u'',
 	                       'name': 'Anim',
-	                       'take_num': 2},
+	                       'takenum': 2},
 	                      {'code': 'clean',
 	                       'comment': u'',
 	                       'name': 'CleanPlate',
-	                       'take_num': 1}])
+	                       'takenum': 1}])
