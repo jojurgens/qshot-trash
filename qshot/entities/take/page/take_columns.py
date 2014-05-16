@@ -25,9 +25,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('status',        '',          'str',      False   , {}),
 
 			('shotname',      'Shot',      'str',      True    , {'hidden': True, 'wordwrap': 1}),
-		    ('take',          '',          'str',      True    , {'hidden': True}),
+		    ('takenum',       'Take num',          'str',      True    , {'hidden': True}),
 			('layer',         '',          'str',      True    , {'hidden': True}),
-			('exposure',      'Exposures', 'str',      True    , {'hidden': True}),
+			('exposure_num',  'Exp num',   'str',      True    , {'hidden': True}),
 
 			('animator',        'Animator',       'str', True  , {'hidden': True}),
 		    ('lighting_camera', 'Cinematography', 'str', True  , {'hidden': True}),

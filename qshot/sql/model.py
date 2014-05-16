@@ -722,8 +722,10 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	seqname = sq.Column(sq.String(32))
 	shotname = sq.Column(sq.String(32))
 	layer    = sq.Column(sq.String(32))
-	take     = sq.Column(sq.String(32))
-	exposure = sq.Column(sq.String(32))
+	#take     = sq.Column(sq.String(32))
+	takenum  = sq.Column(sq.Integer)
+	#exposure = sq.Column(sq.String(32))
+	exposure_num = sq.Column(sq.Integer)
 	image_quality = sq.Column(sq.String(16))
 	status   = sq.Column(sq.String(32))
 	length_full = sq.Column(sq.Integer) # 'cache_frameCount_total',
