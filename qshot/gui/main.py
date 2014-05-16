@@ -268,7 +268,6 @@ class QshotWindow(qtwindow.MainWindow):
 			QtGui.QApplication.processEvents() #
 		self.shown = True # decrepate?
 
-		SPLASH.hide()
 		print 'Loaded qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
@@ -281,6 +280,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
+		SPLASH.hide()
 ##		self._keep_alive_thread = KeepAliveThread(self)
 ##		self._keep_alive_thread.run()
 

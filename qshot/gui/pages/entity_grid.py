@@ -436,6 +436,8 @@ class Grid(object):
 			id = item.get('id')['value']
 			if id in ids:
 				indexes.append(index)
+
+		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)
 
 

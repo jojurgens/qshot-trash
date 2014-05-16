@@ -61,12 +61,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.sequences = []
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
-		#  {u'solan': {u'step': 'cleanup'}, u'pelle2': {'step': 'anim'}, u'rulletrappen': {'step': 'render'}}
+
 
 	def _get_module(self, projectname, what):
 		#if what in self._override_modules: # NOT IN USE, but it should befor project specific pages perhaps
 		#	return self._override_modules
 		return qshot._get_page_module(self.page_type, projectname, what)
+
 
 	def _on_sidebar_filters_changed(self):
 		self.__debug('')

@@ -281,8 +281,6 @@ class PageManager(QtGui.QWidget):
 		window.resize(window.width()+1, window.height()+1)
 		window.resize(window.width()-1, window.height()-1)
 
-		after_switch_args = after_switch_args or {}
-		page._after_page_selected(previous_page, **after_switch_args)
 
 ##		if self.current_page().config_page['main_area_tabs_for_fucks_sake']:
 ##			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
@@ -291,7 +289,12 @@ class PageManager(QtGui.QWidget):
 ##				#	    lambda x: self.SYNC_HACKBANG(page, x))
 ##				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
 
+		#page.clear()
 		self.stackedLayout.currentWidget().show()
+
+		QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
+		after_switch_args = after_switch_args or {}
+		page._after_page_selected(previous_page, **after_switch_args)
 		return page
 
 
