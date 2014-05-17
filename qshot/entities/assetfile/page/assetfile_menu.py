@@ -3,6 +3,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.icons as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
+import qshot.write as write
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
 
@@ -69,6 +70,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
 		self.addSeparator()
 
+		self.makeAction("Add to Main Project Gallery",
+		                lambda x: add_to_project_gallery(self))
 		self.makeAction("Remove from qShot", lambda x: remove_entry(self))
 		self.addSeparator()
 
@@ -91,10 +94,14 @@ def export_quicktime(self):
 	reload(thumb)
 	thumb.ASSETFILE_export_quicktime(self, self.selected)
 
+def add_to_project_gallery(self):
+	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)
+	self.signal_set_dirty.emit({'page_type': 'Overview',
+	                            'projectname': self.first.sourcedata['projectname']})
+
+
 def set_show_as_image_sequence(self):
-	import qshot.gui.thumbnail.thumbnail as thumb
-	reload(thumb)
-	thumb.ASSETFILE_set_show_as_image_sequence(self.selected)
+	write.assetfile_set_show_as_image_sequence(self.selected)
 	self.signal__reload_data.emit()
 
 def open_sourcefile_parent(self):
@@ -178,6 +185,13 @@ def get_db_entities_from_selection(self):
 	entities = Assetfile.find(Assetfile.id.in_(ids))
 	return entities
 
+##def add_to_project_gallery(self):
+##	qshot.write.set_value(self.selected, 'show_in_project_gallery'
+##	import qshot.api.assetfile as api_assetfile
+##	sourcedata = self.first.sourcedata
+##	api_assetfile.duplicate('Project', sourcedata['project_id'], sourcedata)
+
+
 
 def remove_entry(self):
 	debug('')
@@ -192,11 +206,12 @@ def remove_entry(self):
 		                        QtGui.QMessageBox.Yes)
 
 	if reply==QtGui.QMessageBox.Yes:
-		print 'DIE MUTHAFUCKA'
-		entities = get_db_entities_from_selection(self)
-		for ent in entities:
-			ent.retired = True
-		ent.commit()
+		write.assetfile_remove_entries(self.selected)
+##		print 'DIE MUTHAFUCKA'
+##		entities = get_db_entities_from_selection(self)
+##		for ent in entities:
+##			ent.retired = True
+##		ent.commit()
 		self.signal__reload_data.emit()
 
 

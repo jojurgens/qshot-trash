@@ -31,14 +31,6 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		        '%s_%%s.png' % placeholder, [290])
 	return []
 
-def ASSETFILE_set_show_as_image_sequence(rows):
-	from qshot.sql.model import Assetfile
-	ids = [r['sourcedata']['id'] for r in rows]
-	records = Assetfile.find(Assetfile.id.in_(ids))
-	for r in records:
-		r.format = 'imseq'
-	Assetfile.commit()
-
 def SHOT_export_quciktime(self, shots):
 	from copy import deepcopy
 	import qshot.apps.export_movie.gui as export

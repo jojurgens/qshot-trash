@@ -317,6 +317,7 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
 
 	def extract(self):
 		data = super(Assetfile, self).extract()

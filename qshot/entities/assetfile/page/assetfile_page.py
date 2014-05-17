@@ -73,14 +73,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.current_entities = entities
 
 		conditions = self.build_query()
-
-##		else:
-##			# cheap hack if happy new Gallery page
-##			conditions = {'conditions': {'operator': 'and', 'conditions':
-##		                             [['link_type', 'is', ['Asset']],
-##		                              ['projectname', 'is', [projectname]]]}}
-
-		# do load
 		self.GRID.load(conditions,
 		               clear=clear,
 		               force=force,
@@ -98,22 +90,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build_query(self):
-##			entity_type = assets[0]['link_type']
-##			ids = [e['asset_id'] for e in assets]
-##		else:
 		filters = self.get_filters()
 		if self.current_entities: # self.config_page['is_subtab']
 			entity_type = self.current_entities[0]['entity_type']
 			ids = [e['id'] for e in self.current_entities]
-
-			conditions =  [
-				['link_type', 'is', [entity_type]],
-				[entity_type.lower()+'_id', 'is', ids]]
+			conditions = [[entity_type.lower()+'_id', 'is', ids]]
+			if entity_type=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			else:
+				conditions.append(['link_type', 'is', [entity_type]])
 		else:
-			# This is *probably* the project wide Gallery page
 			conditions =  [
 			    ['projectname', 'is', [self.config_page['projectname']]]]
-			if 'link_type' in filters and filters['link_type']!='All':
+			# This is *probably* the project wide Gallery page
+			if filters['link_type']=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			elif 'link_type' in filters and filters['link_type']!='All':
 				conditions.append(['link_type', 'is', [filters['link_type']]])
 
 
