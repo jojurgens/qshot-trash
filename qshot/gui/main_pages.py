@@ -162,8 +162,11 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_database_error.connect(
 	        lambda *x: EMIT(self.signal_database_error, *x))
 
-		page.widget.signal_set_dirty.connect(
-	        lambda *x: EMIT(self.signal_set_dirty, *x))
+		def emit_set_dirty(*x):
+			#EMIT(self.signal_set_dirty, *x)
+			self.signal_set_dirty.emit(*x)
+		page.widget.signal_set_dirty.connect(emit_set_dirty)
+	    #    lambda *x: EMIT(self.signal_set_dirty, *x))
 
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT(self.signal_show_message, *x))

@@ -1046,7 +1046,11 @@ class EntityPage(object):
 
 
 		if hasattr(menu, 'signal_set_dirty'):
-			menu.signal_set_dirty.connect(lambda x: self.widget.signal_set_dirty.emit(x))
+			def emit_set_dirty(x):
+				self.widget.signal_set_dirty.emit(x)
+			menu.signal_set_dirty.connect(emit_set_dirty)
+		else:
+			print 'menus has no signal_set_dirty'
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
@@ -1483,6 +1487,10 @@ class SolanAnimaticTab(QtGui.QWidget):
 		if not self.isVisible():
 			return
 		from qshot.sql.model import Sequence
+		if not filters['sequences']:
+			print 'no sequence filters'
+			self.page.clear()
+			return
 		seqs = [q['code'] for q in filters['sequences']]
 		seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
 	                          Sequence.code.in_(seqs))
