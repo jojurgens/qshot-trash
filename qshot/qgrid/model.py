@@ -111,10 +111,6 @@ class TreeItem(object):
 		if self.isGroupingRow:
 			return None
 		return self.cell(what)._columnConfig
-##		if isinstance(what, QtCore.QModelIndex):
-##			return self.cell(modelIndex)._columnConfig
-##		elif isinstance(what, int):
-##			return self.itemData[what]._column
 
 	#@_assertModelIndex
 	def value(self, modelIndex):
@@ -125,7 +121,7 @@ class TreeItem(object):
 		'''Returns dict of cells keyed by column name'''
 		return dict([(cell._column['name'],cell) for cell in self.itemData])
 
-	#def rowSourceData(self):
+
 	def sourceData(self):
 		return self.itemData[0]._rowSourceData
 
@@ -418,18 +414,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			font.setBold(True)
 			return font
 
-##		colName = self.COLUMNS.getColName(index.column())
-##		#if colName == 'create':
-##		if role == Qt.CheckStateRole:
-##			# toggle True/False on original data; set checkBox state to corresponding
-##			data = index.internalPointer().itemData[index.column()]
-##			data[TEXTKEY] = (True, False)[data[TEXTKEY]]
-##			value = _QVariant(Qt.Checked) \
-##				if index.data(Qt.EditRole).toBool() \
-##				else _QVariant(Qt.Unchecked)
-##			self.dataChanged.emit(index, index)
-##			return True # darnit, alwasy return True!
-
 		if role != Qt.EditRole:
 			return False
 
@@ -503,22 +487,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return 0
 
 		data = index.internalPointer().itemData[0]
-# todo: fix or remove row checkbox
-##			if self.config['rowCheckBox']\
-##			   and index.column() != 0\
-##			   and data and data[TEXTKEY] is False: # create
-##				rowDisabled = True
-##
-##			if rowDisabled:
-##				return Qt.ItemIsUserCheckable | Qt.ItemIsSelectable | Qt.ToolTip | Qt.ItemIsEditable
-
-##		# VERY temp hack: if enableRow checkBox is off, disable row
-##		# use enableRow flag - maybe have list of rows, but prolly gotta update on sorting
-##		if self.config['rowCheckBox'] and index.column()!=0 \
-##		   and index.internalPointer().itemData[0][TEXTKEY] is False:
-##			return Qt.ItemIsUserCheckable | Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ToolTip
-
-		#return Qt.ItemIsUserCheckable
+		
+		# decrepate ItemIsUserCheckable?
 		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 			Qt.ItemIsSelectable | Qt.ToolTip
 		#prinxt value
@@ -810,38 +780,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self.removeRows(0, self.rowCount())
 
 		return success
-
-
-##	if qsconfig.PERSIST_MODEL:
-##		def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-##			'''On models that support this, removes ``count`` rows starting with the given
-##			row under parent parent from the model.
-##
-##			``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-##			Returns ``bool``.
-##
-##			http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
-##			'''
-##			self.__debug('')
-##			self.layoutAboutToBeChanged.emit()
-##
-##			try:
-##				self.__debug('beginRemoveRows %s, %i, %i' \
-##							 % (parent, position, position + rows - 1))
-##				self.beginRemoveRows(parent, position, position + rows - 1)
-##			except Exception as err:
-##				print 'ERROR: Model.removeRows - ',err, position, rows, position + rows
-##
-##			parentItem = self.getItem(parent)
-##			self.__debug('parentItem.removeChildren - position: %i, %i rows'\
-##						 % (position, rows))
-##			success = parentItem.removeChildren(position, rows)
-##
-##			self.__debug('endRemoveRows')
-##			self.endRemoveRows()
-##
-##			return success
-##	else:
+		
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''On models that support this, removes ``count`` rows starting with the given
 		row under parent parent from the model.
@@ -932,11 +871,6 @@ class TreeModel(TreeModelCore):
 
 		#self.modelSortTaskBy = sortTasks
 		self._initial_sort_done = False
-		#self.VIEW = controller.VIEW
-
-##		if not sortBy:
-##			sortColumn = columns.get('name', columns.get('code', columns.get(0)))
-##			sortBy = sortColumn['num'], Qt.AscendingOrder, None
 
 		super(TreeModel, self).__init__(parent)
 
@@ -1037,36 +971,6 @@ class TreeModel(TreeModelCore):
 
 
 
-##	def setSorting(self, colname=None,
-##	               direction=Qt.AscendingOrder,
-##	               summarycol_key=None,
-##	               columns=None,
-##	               sortConfig=None):
-##
-##		if not columns:
-##			columns = self.COLUMNS
-##
-##		if sortConfig:
-##			sortColumn = columns.get(sortConfig['name'])
-##			if sortColumn:
-##				self.modelSortConfig = sortConfig
-##				return sortConfig
-##
-##		if isinstance(colname, (list, tuple)):
-##			colname, direction, summarycol_key = colname
-##
-##		column = columns.get(colname, 0)
-##		self.modelSortConfig = {
-##		    'name': column['name'],
-##		    'num': column['num'],
-##		    'direction': direction,
-##		    'taskSort': summarycol_key
-##		}
-##		prinxt 'SORT', self.modelSortConfig
-##		return self.modelSortConfig
-
-
-
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
 
@@ -1085,26 +989,7 @@ class TreeModel(TreeModelCore):
 		if _initial_sort and self._initial_sort_done:
 			raise Exception('Can only call model.sort() with _initial_sort=True once')
 
-		#self.setSorting(numcol, order, key)
-
-##		self.modelSortConfig = {
-##		    'name': column['name'],
-##		    'num': column['num'],
-##		    'direction': direction,
-##		    'taskSort': summarycol_key
-##		}
-		#if self.initial_sort:
-		#numcol, order = self.modelSortConfig['num'], self.modelSortConfig['order']
-
-##		# if this is first sort, should be asc
-##		if self.modelSortBy is None or numcol != self.modelSortBy[0]:
-##			order = Qt.AscendingOrder
-
 		self.layoutAboutToBeChanged.emit()
-		#if self.headers()[numcol] == GROUP_BY:
-		#	# we never sort by the grouping column, so up by 1
-		#	# gottado: test that it aint the last column
-		#	numcol = numcol + 1
 
 		#is_summary_column = False
 		if len(self.COLUMNS) <= numcol:
@@ -1114,16 +999,6 @@ class TreeModel(TreeModelCore):
 		column = self.COLUMNS.get(numcol)
 
 		is_summary_column = column['datatype'] in('task','task2')
-
-
-		#if is_summary_column:
-		#	key =
-##			is_summary_column = True
-##			# if task sorting already set, sort key has been stored. Use that unless
-##			# new one specified
-##			if self.modelSortConfig[ and not key:
-##				key = self.modelSortTaskBy
-##			self.modelSortTaskBy = key
 
 		if self.modelGroupBy:
 			# self.rows is only filled if grouping. May wanna clean that up

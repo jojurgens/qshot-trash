@@ -183,19 +183,6 @@ class DragDropMixin(QtCore.QObject):
 			else:
 				self.setCursor(Qt.ArrowCursor) # todo: restore whichever cursor was showing
 
-##			try:
-##				if self.isDraggableCell(event, indexAt, itemAt):
-##					if not scratch._getDragPath(self, itemAt.sourceData()):
-##						self.setCursor(Qt.ForbiddenCursor)
-##					else:
-##						self.setCursor(Qt.SizeAllCursor)
-##				else:
-##					self.setCursor(Qt.ArrowCursor)
-##			except:
-##				self.setCursor(Qt.ArrowCursor)
-
-
-			# FILMSTRIP BALOOBA
 			dataAt = itemAt and itemAt.itemData[indexAt.column()] or None
 			self.underCursor['index'] = indexAt
 			self.underCursor['data'] = dataAt
@@ -230,13 +217,7 @@ class DragDropMixin(QtCore.QObject):
 ##					self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
 		if self.resizingColumns:
-			#self.__info('resizing columns')
 			self._updateThumbnailSize()
-
-		#if event is not None: # hack when calling from setColumnSize
-		#	super(TreeView, self).mouseMoveEvent(event)
-
-
 
 
 
@@ -245,19 +226,7 @@ class DragDropMixin(QtCore.QObject):
 
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
-##
-##		if self.gridConfig['enableDrag']:
-##			# and (event.button() in (Qt.MiddleButton, Qt.MiddleButton) or altKeyDown):
-##			indexAt = self.indexAt(event.pos())
-##			item = indexAt.internalPointer()
-##			#if not item:
-##			#	super(self.__class__, self).mousePressEvent(event)
-##			if item and (isinstance(self, QtGui.QListView) \
-##				         or item.columnConfig(indexAt).datatype \
-##			             in ('filmstrip','thumbnail','image')):
-##				# todo: check if mouse is inside thumbnail area
-##				self._startDragging(indexAt, event)
-##		super(self.__class__, self).mousePressEvent(event)
+		
 
 	#def _startDragging(self, indexAt, event):
 	def _startDragging(self, event):
@@ -493,9 +462,7 @@ class DragDropMixin(QtCore.QObject):
 				return False
 			if itemAt.columnConfig(indexAt).datatype not in ('filmstrip','thumbnail','image'):
 				return False
-		#import qshot.qgrid.scratch as scratch
-		#reload(scratch)
-		#return scratch._isInDragArea(self, indexAt)
+				
 		if not indexAt:
 			return False
 		rect = self.visualRect(indexAt)
@@ -596,12 +563,6 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def dropEvent(self, event):
-		'''I want to mention that your 'if event.mimeData().hasUrls:' is always
-		true as (i think) that you test for the method of mimeData(). i guess
-		you wanted to test whether the thing you are draging is some kind of
-		file. thus you should test 'if event.mimeData().hasUrls():', which
-		tests the actual presence of an url in the mimeData.
-		'''
 		self.__signal('')
 
 		url_strings = [url.toString() for url in event.mimeData().urls()]
@@ -809,52 +770,7 @@ class ResizeImage_mixin(object):
 					return sizes[i][0]
 		return sizes[-1][0]
 
-##	def getIndexUnderCursor(self, pos):
-##		index = self.indexAt(self.cursor().pos())
-
 ##	def mouseMoveEvent(self, event):
-##		if qshot.loggers.annoying_logging['view_mouseMoveEvent']:
-##			self.__nag('')
-####		prinxt self.mousePressed, QtGui.QApplication.mouseButtons()
-####		prinxt event.button()
-####		if self.mousePressed \
-####		   and QtGui.QApplication.mouseButtons() == Qt.LeftButton:
-####			self.drag(event)
-##
-####		#pos = event.pos(), self.cursor().pos()
-####		index = self.indexAt(self.cursor().pos())
-####		#index = self.getIndexUnderCursor(event.pos())
-####		self.indexAt(event.pos())
-####		if not index:
-####			index = self.indexAt(self.cursor().pos())
-##		#pos = event.pos(), self.cursor().pos()
-##		#index = self.indexAt(self.cursor().pos())
-##		index = self.indexAt(event.pos())
-##		if not index:
-##			index = self.indexAt(self.cursor().pos())
-##
-##		internalPointer = index.internalPointer()
-##		dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
-##		#prinxt index.row(), dataAtPointer._rowSourceData['code']
-####		visualRect = self.visualRect(index)
-####		topLeft = self.mapToParent(visualRect.topLeft())
-####		bottomRight = self.mapToParent(visualRect.bottomRight())
-####		prinxt visualRect, topLeft, bottomRight
-####		cellGlobalRect = QtCore.QRect(topLeft.x(),topLeft.y(),
-####		                              bottomRight.x(),bottomRight.y())
-####		cursor = QtGui.QCursor.pos()
-####		prinxt cellGlobalRect, self.mapFromGlobal(cursor)
-##
-##
-##		self.underCursor['index'] = index
-##		self.underCursor['data'] = dataAtPointer
-####		prinxt '\n',index.row(), index.column(),
-####		try:
-####			prinxt self.underCursor['data']['_rowSourceData']['code'],
-####		except:
-####			pass
-##
-##		self.model().dataChanged.emit(index, index)
 ##
 ##		if dataAtPointer:
 ##			if isinstance(dataAtPointer, dict):
@@ -886,13 +802,7 @@ class ResizeImage_mixin(object):
 ##					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
 ##				else:
 ##					self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
-##
-##		if self.resizingColumns:
-##			self.__info('resizing columns')
-##			self._updateThumbnailSize()
-##
-##		if event is not None: # hack when calling from setColumnSize
-##			super(TreeView, self).mouseMoveEvent(event)
+
 
 	def resizableImage(self):
 		for c in self.columns():
@@ -1128,11 +1038,6 @@ class ViewBase(DragDropMixin):
 				if visualRect.y() > self.viewport().height():
 					break
 				visible.append(index)
-##				prinxt rowNum, colNum, visualRect, self.viewport().height(), self.height(), self.rect(),
-##				if index.isValid():
-##					prinxt index.internalPointer().get('code')['value']
-##				else:
-##					pass
 		return visible
 
 	TIMER_GET_SELECTED = 0
@@ -1343,19 +1248,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-
-
-##	def paintEvent(self, event):
-##		super(TreeView, self).paintEvent(event)
-##		painter = QtGui.QPainter(self)
-##		rect = self.rect()
-##		x,y,w,h,l,r = rect.x(), rect.y(), rect.width(), rect.height(), \
-##				rect.left(), rect.right()
-##
-##
-##		painter.drawText(QtCore.QRect(x, y, w, h),
-##			                 Qt.AlignLeft|Qt.AlignTop, 'debug_text')
-##		#painter.end()
+	
 
 	def __init__(self,
 		         parent = None,
@@ -1388,12 +1281,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.CONTROLLER = controller
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
-		#self.is_dragging = False
-##		self._drag = {
-##			    'mouseDown': False,
-##			    'indexAt': None,
-##			    'isDragging': False
-##			}
+		
 
 		self.setModel(model)
 
@@ -1406,17 +1294,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			'_updateThumbnailSize': 0,
 			'resizableImage': 0
 		}
-
-##		def mousePressEvent(self, event):
-##			super(TreeViewHeader, self).mousePressEvent(event)
-##			#indexAt = self.indexAt(event.pos())
-##			#itemAt = indexAt.internalPointer()
-##			#self
-##			logicalIndexAt = self.logicalIndexAt(event.pos())
-##			self.signal_clickedSection.emit(
-##				logicalIndexAt,
-##				self.model().headerData(logicalIndexAt, Qt.Horizontal))
-##		#self.header()
+		
 		header = TreeViewHeader(Qt.Horizontal, self)
 		header.setMovable(True)
 		self.setHeader(header)
@@ -1597,14 +1475,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
-			#try:
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
-##			except:
-##				pass
 			self.DELEGATE_WITH_EDITOR = None
-
-##		self.underCursor['index'] = index
-##		self.underCursor['data'] = dataAtPointer
 ##
 ##		if dataAtPointer:
 ##			# IF SINGLE CLICK
@@ -1798,15 +1670,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		#model.sort(col['num'], key='task:%s/%s' % (step, what))
 		#model.setting_sortIndicator = True
 		self.header().setSortIndicator(col['num'], 0)
-		#del(model.setting_sortIndicator)
-
-
-##	def resizeEvent(self, *args):
-##		''' Emit layoutChanged in order to redraw everything. Otherwise the headers
-##		 that are outside the initial visible area will be painted wrong'''
-##		self.__debug('')
-##
-##		self.model().emit(QtCore.SIGNAL("layoutChanged()"))
 
 
 	def _setupHeaderMenu(self):
@@ -1996,11 +1859,6 @@ class ListView(QtGui.QListView, ViewBase):
 		self.selectedRowsOnMouseDown = []
 		self.classes = classes or {}
 
-		#self.setAcceptDrops(gridConfig['acceptDrops'])
-		#self.is_dragging = False
-		#self.setDragEnabled(gridConfig['enableDrag'])
-
-
 		self.setMouseTracking(True)
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)
 
@@ -2036,53 +1894,3 @@ class ListView(QtGui.QListView, ViewBase):
 
 	def columns(self):
 		return self.CONTROLLER.COLUMNS
-
-##	def mouseMoveEvent(self, event):
-##		index = self.indexAt(event.pos())
-##		if not index:
-##			index = self.indexAt(self.cursor().pos())
-##		internalPointer = index.internalPointer()
-##		dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
-##		self.underCursor['index'] = index
-##		self.underCursor['data'] = dataAtPointer
-##
-##		# if filmstrip
-##		self.model().layoutChanged.emit()
-##		ViewBase.mouseMoveEvent(self, event)
-
-
-##	def mouseReleaseEvent(self, event):
-##		QtGui.QListView.mouseReleaseEvent(self, event)
-##		ViewBase.____mouseReleaseEvent(self)
-
-
-##	def isDraggable(self, event, indexAt, itemAt):
-##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
-##		middleButtonDown  = event.button() in (Qt.MiddleButton, Qt.MiddleButton)
-##		if not altKeyDown \
-##		   and not middleButtonDown \
-##		   and not self.isInDragArea(indexAt):
-##			return False
-##		return self.gridConfig['enableDragXXX']
-
-
-##	def dropEvent(self, event):
-##		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
-##		l = []
-##		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
-##			l.append(url.toLocalFile()) # url.toEncoded()
-##
-##		self.received_drop.emit(l[0])
-
-##	def dragMoveEvent(self, event):
-##		prinxt 'dragMoveEvent', event.pos()
-##		try:
-##			return super(ListView, self).dragMoveEvent(event)
-##		except Exception as err:
-##			prinxt 'dragMoveEvent', err
-####		if ( not self._dragDropMode ):
-####			return
-####
-####		source = event.source()
-####		if ( source != self and source.parent() == self.parent() and isinstance( source, AccordionItem ) ):
-####			event.acceptProposedAction()

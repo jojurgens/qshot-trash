@@ -82,9 +82,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##			raise TypeError("row[%i]['%s'] is %s; expected number" \
 ##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
 
-##		if key != 'code':
-##			self._lazy = True
-
 		if not self.isLazy():
 			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
 			##		   and (sourceData and len(sourceData)>500 and key!='code'):
@@ -416,20 +413,6 @@ class DisplayData(QtCore.QObject):
 		#try:
 		rowdata = rowdata
 		row = rowdata.copy()
-		# why? hm, not to mess with entity, i guess
-
-##		except: # sqlalchemy hack
-##			row = rowdata.__dict__.copy()
-##			for k in ('DATA', '_sa_instance_state'):
-##				row.pop(k,None)
-##		try:
-##			row = rowdata.copy() # don't DEEPCOPY HERE! should be done higher up
-##		except Exception as err:
-##			prinxt 'Data.copy() failed:', err
-##		row = rowdata
-		#row['isDAta'] = True
-##		if getattr(self, '___HACK_SHOW_CLOSED_NOTES', False):
-##			self
 
 		row = Row()
 
@@ -438,17 +421,6 @@ class DisplayData(QtCore.QObject):
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
-
-##			#coldata = row.get(cn, '!#!')
-##
-##			if isinstance(rowdata.get(cn), dict):
-##				# dude, this is an entity
-##				# only deepcopy in order to assert that is  depcopy, JUJST DONT CHANGE IT
-##				raise Exception("coldata_orig = coldata.copy() # seriously?")
-##			#else:
-##			#	coldata_orig = coldata
-##			# ------------------------------------------------------------------
-
 			cellClass = columnConfig.cellClass or Cell
 			row[cn] = cellClass(i, cn, rowdata, columnConfig,
 			                    gridConfig = self.gridConfig,
@@ -464,16 +436,6 @@ class DisplayData(QtCore.QObject):
 					raise TypeError('expected cell, got dict')
 
 		return row
-
-
-##			if getattr(columnConfig, 'cellClass', None) is not None:
-##				#if qshotConfig.LAZY_DATA_INIT:
-##				#	row[cn] = (columnConfig.cellClass, (i, columnConfig, rowdata, coldata_orig))
-##				#else:
-##			row[cn] = cellClass(i, cn, rowdata, columnConfig)
-##
-##			else:
-##				row[cn] = Cell(i, columnConfig, rowdata, coldata_orig)
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
