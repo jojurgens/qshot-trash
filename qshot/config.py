@@ -26,7 +26,7 @@ LOAD_SETTINGS = {
     'defer_thumbs': False,
     'defer_paint': 500,
     'extract_thumbs': 0,
-    'tasks': False,
+    'tasks': True,
     'task_thumbnails': {
         'defer': 'all'
         }
@@ -52,8 +52,8 @@ VIEW_GROUPING = True
 
 debug = {
     'load_asset_sidebar': True,
-    'build_subtabs': True,
-    'hello': 39239309,
+    'build_subtabs':      True,
+    'hello':              39239309,
 
     'print_query_timing':  True,
     'print_build_timing':  True,
@@ -70,9 +70,10 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
+
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':  False,
+    'show_menu_labels':    True,
     'show_imseq_info_tooltip':   False,
     'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
