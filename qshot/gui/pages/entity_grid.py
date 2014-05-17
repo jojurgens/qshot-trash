@@ -283,7 +283,7 @@ class Grid(object):
 
 				self.__debug(str(filters))
 				if isinstance(filters, int):
-					print 'WARNING: filtes in int'
+					print 'WARNING: filters is int'
 					filters = {}
 				queryset = OLD_FIND_SHOTS.QuerySet(self.page_type,
 				                                   project = self.projectname,
@@ -539,8 +539,28 @@ class Grid(object):
 				cell.inject(value, self.model())
 
 
+	def INJECT_NEW_PROJECT_LALALA(self, new):
+		if not isinstance(new, (list,tuple)):
+			raise TypeError('39238: Expected list')
+		self._on_data_loaded(new, inject=True)
+		self._emit_layoutChanged()
+
+		rows = self.view().getRows()
+		new_rows = []
+
+		for row_index in rows:
+			item = row_index.internalPointer()
+			print "   item.get('id')['value']", item.get('id')['value'], item
+			if isinstance(item.get('id')['value'], basestring):
+				print 'Warning: id is string'
+			if int(item.get('id')['value']) == int(new[0]['id']):
+				#prinxt 'YEAH', item, item.get('id')['value']
+				new_rows.append(row_index)
+		self.view2().scrollTo(new_rows[0])
+		self.view2().selectRows(new_rows)
+
+
 	def inject2(self, changed):
-		self
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
 
@@ -561,9 +581,86 @@ class Grid(object):
 				cell.inject(value, self.model())
 
 
-	def inject_task(self, entities, step, key, value):
-		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
-		entity_page_scratch.inject_task(self, entities, step, key, value)
+##	def inject_task(self, entities, step, key, value):
+##		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
+##		entity_page_scratch.inject_task(self, entities, step, key, value)
+	def inject_task(self, saved_tasks, step, key, value):
+		task_records = []
+		if self.page_type=='Task':
+			if key=='artist':
+				key = 'usernames'
+			self.inject_update_records(key, saved_tasks)
+		else:
+			updated = []
+			saved_tasks = dict((t['id'], t) for t in saved_tasks)
+			highlight = len(saved_tasks)>1
+			for e in self.CONTROLLER.sourceData():
+				# if updating more than one row, color highlight the cells
+				for t in e['tasks']:
+					if t['id'] in saved_tasks:
+						#task_records.append([e['id'], t])
+						if key=='artist':
+							t['usernames'] = saved_tasks[t['id']]['usernames']
+						else:
+							t[key] = value
+
+						row = self.data().find_one('id', e['id'])
+						cell = row['task:'+step]
+
+						# inject the updated task into grid, and highlight if
+						# more than one is being updated
+						cell.inject(t, self.model(), highlight=highlight)
+						del(saved_tasks[t['id']])
+
+			# look for any new tasks
+			displayed_tasks = [t['id'] for t in e['tasks']]
+			for t in saved_tasks.values():
+				#if t['link_type']=='Shot':
+				primary_key = t['link_type'].lower()+'_id'
+				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
+				if entity:
+					entity[0]['tasks'].append(t)
+					row = self.data().find_one('id', entity[0]['id'])
+					cell = row['task:'+step]
+					cell.inject(t, self.model())
+
+	def inject_update_records(self, colname, records, update_others=True):
+		'''Applies updated data from list of records to corresponding rows.
+		Records that aren't already displayed are ignored.'''
+		# TODO: Move to Controller
+		self.__debug('inject data; %s %s' % (id, value))
+		sourceData = self.CONTROLLER.sourceData()
+		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
+			fuck_this = self.ENTITY_LIST2, sourceData
+			print 'WARNING 8751: Controller data mismatch'
+
+		for record in records:
+			entity = [e for e in sourceData if e['id']==record['id']][0]
+			row = self.data().find_one('id', record['id'])
+
+			# first inject the actual cell that was changed
+			entity[colname] = record[colname]
+			cell = row.get(colname) # cell data
+			cell.inject(record[colname], self.model(), highlight=False)
+
+			if update_others:
+				# Look for any other cells that may have changed and update those.
+				# Note that we're only highlighting the cell that was explictely
+				# altered; not those that may be updated automatically.
+				# That may be lame, not sure
+				for c in self.columns().getColumnNames():
+					if c in entity and c in record\
+					   and entity[c] != record[c]:
+						cell = row.get(c) # cell data
+						if cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+							continue
+						cell.inject(record[c], self.model(), False)
+						entity[c] = record[c]
+
+		#value = changed_records[0][colname]
+		#entity[colname] = value
+		#cell['value'] = c['value_sort'] = c['value_edit'] = value
+		#c['value_display'] = (unicode(value), '')[value is None]
 
 
 	def inject_column(self, key, data):
@@ -590,27 +687,6 @@ class Grid(object):
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 
-	def INJECT_NEW_PROJECT_LALALA(self, new):
-		if not isinstance(new, (list,tuple)):
-			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True)
-		self._emit_layoutChanged()
-
-		rows = self.view().getRows()
-		new_rows = []
-
-		for row_index in rows:
-			item = row_index.internalPointer()
-			print "   item.get('id')['value']", item.get('id')['value'], item
-			if isinstance(item.get('id')['value'], basestring):
-				print 'Warning: id is string'
-			if int(item.get('id')['value']) == int(new[0]['id']):
-				#prinxt 'YEAH', item, item.get('id')['value']
-				new_rows.append(row_index)
-		self.view2().scrollTo(new_rows[0])
-		self.view2().selectRows(new_rows)
-
-
 	def _after_data_changed(self, colname, value, changed_records):
 		'''Called by _on_data_edited, set_task_value,
 		set_task_comment_status, set_task_artist - after an edit has been
@@ -619,7 +695,7 @@ class Grid(object):
 		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
-			entity_page_scratch.inject_update_records(self, colname, changed_records)
+			self.inject_update_records(colname, changed_records)
 		self._emit_layoutChanged()
 
 	def __misc(): pass
