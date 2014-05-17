@@ -252,6 +252,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def set_dirty(self, args):
 		# maybe move to main_pages? IS THIS IN USE? Maybe that seq thumbnail thing
+		# set_dirty is not picked up from assetfile_menu
 		page = self.pages.pages[args['page_type']].get(args['projectname'])
 		if page:
 			page.GRID.reload('set_dirty', busyCursor=False)
@@ -1125,10 +1126,12 @@ class Header(qshot_ui.Ui_MainWindow):
 	def _setup_chrome(self):
 		if self.no_chrome:
 			#self._parent.setFrameless()
-			restartButtn = misc.setup_restart_button(__file__)
-			if not CONFIG.IS_DEV and 'beta' not in __file__:
-				restartButtn.hide()
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
+			if CONFIG.IS_DEV or 'beta' in __file__:
+				restartButtn = misc.setup_restart_button(__file__)
+				self.horizontalLayout_3.insertWidget(1, restartButtn)
+				if 'beta' not in __file__:
+					reloadButtn = misc.setup_reload_button(__file__)
+					self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)

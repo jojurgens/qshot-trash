@@ -495,6 +495,19 @@ def setup_restart_button(pyfile):
 	button.clicked[bool].connect(command)
 	return button
 
+def setup_reload_button(pyfile):
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip('Restart')
+	button.setStatusTip('Restart')
+	def command(*x):
+		import qshot.lib.refresh
+		qshot.lib.refresh.refresh(None)
+	button.clicked[bool].connect(command)
+	return button
+
 
 def setup_fullscreen_button(self):
 	button = QtGui.QPushButton()
