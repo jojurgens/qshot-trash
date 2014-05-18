@@ -1,66 +1,214 @@
-SQL
+Database Model
 **************************
 
+.. contents::
+    :local:
+    
+    
 Introduction
 ================================================================================
-This article covers working directly with qShot's SqlAlchemy package. It assumes that you are already familiar with how SqlAlchemy works. For normal usage, it is recomended that you use the API.
+qShot uses SqlAlchemy for all database functionality. SqlALchemy is an Object-Relational mapper, which allows us to construct the database tables as Python classes, and to write queries in an object oriented - 'Pythonic' - manner. 
 
-A note about SqlALchemy
---------------------------------------------------------------------------------
-SqlAlchemy allows us to write SQL quries in an object oriented manner. While this makes life a lot easier for a developer, it is also many times slower than using raw SQL queries. So you may find that it's better to query the database directory in some caes. 
+This article maninly covers working directly with qShot's implementation of SqlAlchemy. It assumes that you are already familiar with how databases work - including concepts such as relationships, foreign keys and joins. 
 
-However, modifying records directly may cause inconsistencies. qShot's SqlAlchemy classes perform a lot of "magic" when creating and updating records. For example, the EventLog depends on all changes being made through SqlALchemy. There are also a few "cache" columns - such as ``Sequence.shot_count``, ``Task.note_count`` that are set automatically. 
+It gives only a very basic introduction to most of the SqlAlchemy functionality that is available in qShot - providing a more detailed introduction to SqlALchemy is outside te scope of this document. If you're not familiar with SqlALchemy, you're probably better off using qShot's (somewhat incomplete) api most of the time, instead of worig directly with the model).
 
-Using SqlLite for testing
---------------------------------------------------------------------------------
+::
 
-By default, qshot will use a MySql server, but you can also use it with an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.
+   qshot.api
+   qshot.sql.model
+   SqlAlchemy
+   MySql Database
 
-Usually the connection to the MySql server is established the moment you import  :module:qshot.sql.model. To set up an in-memory SqLite database, just import ``qshot.sql.examples.model_sqlite`` instead of ``qshot.sql.model``. Once you've done that, you'll have a database that's ready for testing, but with no data in it. ::
 
-   >>> from qshot.sql.examples.import *
-   >>> # get  a list of the main tables 
-   >>> #(excluding those that are used behind the scenes for relations)
-   >>> TABLES
-   {'Asset': <class 'qshot.sql.model.Asset'>,
-    'Element': <class 'qshot.sql.model.Element'>,
-    'Note': <class 'qshot.sql.model.Note'>,
-    'Project': <class 'qshot.sql.model.Project'>,
-    'Recipient': <class 'qshot.sql.model.Recipient'>,
-    'Reply': <class 'qshot.sql.model.Reply'>,
-    'Scene': <class 'qshot.sql.model.Scene'> ...
-   ... etc
+The Model
+=========================
 
-   >>> # This database has no data:
-   >>> Project.find()
-   []
+The database model represents all tables that make up qShot's database, and the relationship between them - for example between ``Asset.shots`` and ``Shot.assets``. Each database table has a corresponding Model class, and each column in the table is defined by a column property. 
 
-Once you've imported ``model_sqlite``, you can start creating entities: ::
+Creating Tables
+------------------------------------------------------------------------
+
+For example, here's a very basic definition of a project class:
+::
+
+    from sqlalchemy import Column, Integer, String, Date
+    from qshot.sql.base EntityBase
+
+    class Project(EntityBase):
+        __tablename__ = 'Project'
+        project_type = Column(String(16))
+        status = Column(String(16))
+        description = Column(String(512))
+        start_date = Column(Date)
+        due_date = Column(Date)
+
+
+Each qShot table class inherits from ``EntityBase``. This adds certain default columns to each table - including *code*, *id* (the primary key) and a few columns that track when each record was created or updated and by who. 
+
+When the model is executed the first time, all the database tables are created in the database. The above example is more or less similar to the following sql statement: 
+::
+
+   CREATE TABLE `project` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `code` varchar(256) DEFAULT NULL,
+     `created_at` datetime DEFAULT NULL,
+     `updated_at` datetime DEFAULT NULL,
+     `updated_by_id` int(11) DEFAULT NULL,
+     `created_by_id` int(11) DEFAULT NULL,
+     `retired` tinyint(1) NOT NULL,
+     `project_type ` varchar(16) DEFAULT NULL,
+     `status` varchar(16) DEFAULT NULL,
+     `description ` varchar(265) DEFAULT NULL,
+     `start_date` date DEFAULT NULL,
+     `due_date` date DEFAULT NULL,
+     PRIMARY KEY (`id`),
+     KEY `Project.updated_by_id` (`updated_by_id`),
+     KEY `Project.created_by_id` (`created_by_id`),
+     CONSTRAINT `Project?created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
+     CONSTRAINT `Project?updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`)
+   ) ENGINE=InnoDB AUTO_INCREMENT=896 DEFAULT CHARSET=latin1;
+
+Relationships
+--------------------------
+
+Now that we have a project class, let's create one for shots as well:
+::
+
+    from qshot.sql.base ProjectLink_mixin
+
+    class Shot(EntityBase, ProjectLink_mixin):
+        __tablename__ = 'Shot'
+        cut_in = Column(Integer)
+        cut_out = Column(Integer)
+
+Again, this table will get several standard columns added automatically. Also, because it inherits from ``ProjectLink_mixin``, a One to Many relationship between the ``Project`` and ``Shot`` tables is set up automatically: ::
+
+   CREATE TABLE `shot` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `code` varchar(256) DEFAULT NULL,
+     `projectname` varchar(64) DEFAULT NULL,
+     `project_id` int(11) DEFAULT NULL,
+     ...
+     KEY `fk_Shot_project_id` (`project_id`),
+     ...
+   ) 
+
+Finally, we'll create an Asset class. This too has a *one to many* relationship to Project (meaning one project may have several assets, but each asset can only be linked to one project) - as well as a *many to many* relationship to Shot (each asset may be linked to several shots, and each shot to several assets): The many to many relationship is set up using the ``setup_many_to_many`` helper function.
+ ::
+
+    from qshot.sql.helpers import setup_many_to_many
+    class Asset(Base, ProjectLink_mixin):
+        __tablename__ = 'Shot'
+        cut_in = Column(Integer)
+        cut_out = Column(Integer)
+
+   x_Shot_Asset = setup_many_to_many(Shot, Asset, lazy='select')
+
+Which is equivalent to... 
+::
+
+   CREATE TABLE `asset` (
+      `id` int(11) NOT NULL AUTO_INCREMENT,
+   ...
+   CREATE TABLE `x_shot_asset` (
+     `Shot_id` int(11) DEFAULT NULL,
+     `Asset_id` int(11) DEFAULT NULL,
+     KEY `Shot_id` (`Shot_id`),
+     KEY `Asset_id` (`Asset_id`),
+     CONSTRAINT `x_shot_asset_ibfk_1` FOREIGN KEY (`Shot_id`) REFERENCES `shot` (`id`),
+     CONSTRAINT `x_shot_asset_ibfk_2` FOREIGN KEY (`Asset_id`) REFERENCES `asset` (`id`)
+   ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+
+``x_Shot_Asset`` represents a relational join table. With all relationships, SqlAlchemy provides various behind the scenes magic that lets us access each side of the relationship from corresponding attributes on the other side, while the joining of the two tables happens transparently to the user: ::
+
+   >>> shot = Shot('shot1')
+   >>> asset = Asset('ass1')
+   >>> shot.assets = [asset]
+   >>> shot.assets
+   [Asset(code='ass1', id=None)]
+
+qShot sets up a lot of standard relationships. For example, Sequence, Shot and Asset all are linked to a single project. A Sequence can have many shots, while each shot can have one sequence. Shot, Asset and many other entity types all have multiple tasks - while each task can only be linked to a single entity.
+
+
+
+
+Vanilla SqlAlchemy
+------------------------------------------------------
+
+For tyhe sake of completeness - the above examples use a lot of qShot magic. Here's a straight SqlAlcemy version to achieve more or less the same shit
+
+::
+
+    from sqlalchemy.ext.declarative import declarative_base
+    from sqlalchemy import Column, Integer, String, ForeignKey
+    from sqlalchemy.orm import relationship, backref
+    
+    Base = declarative_base()
+    
+    class Project(Base):
+        __tablename__ = 'Project'
+        id = Column(Integer, primary_key=True)
+        code = Column(String(64), nullable=False)
+        project_type = Column(String(16))
+        status = Column(String(16))
+        description = Column(String(512))
+        start_date = Column(Date)
+        due_date = Column(Date)
+
+    class Shot(Base):
+        __tablename__ = 'Shot'
+    
+        id = Column(Integer, primary_key=True)
+        code = Column(String)
+        cut_in = Column(Integer)
+        cut_out = Column(Integer)
+        project_id = Column(Integer, ForeignKey('Project.id'))
+        project = relationship("Project", 
+                               backref=backref('shots', order_by=code))
+
+   engine = create_engine('sqlite:///sqlalchemy_example.db')
+   Base.metadata.create_all(engine)
+
+Creating a qShot project
+===========================================
+
+1. Creating records
+------------------------------------------------
+
+Let's begin by creating a new project.
 
    >>> prj = Project('test')
    >>> prj
    Project(code='test', id=None)
-   >>> shots = [Shot('s1'), Shot('s2')] 
-   >>> shots
-   [Shot(code='s1', id=None), Shot(code='s2', id=None)]
-   >>> assets = [Asset('a1'), Asset('a2')] 
-   >>> prj.shots = shots
-   >>> prj.assets = assets
-   >>> shots[0].assets = assets
- 
-Finally, you need to save the entities to the database. In order to do this, they must first be added to the session. In this case, adding the project to the session is enough, since the shots and assets are connected to the project. ::
+
+The project record hasn't been added to the session yet, which means that it will seize to exist once your script stops running. To save it to the database, you need to add it to the session and commit it. 
 
    >>> prj.add_to_session()
    >>> prj.commit()
-
-Note that when you access the entities now, they exist in the database and so have have been assigned database ids.::
-
    >>> prj
-   Project(code='test', id=1)
+   [Project(code='test', id=1)
+
+Let's add a few shots and assets to the project: 
+::
+
+   >>> shots = [Shot('s1'), Shot('s2')] 
    >>> shots
-   [Shot(code='s1', id=1), Shot(code='s2', id=2)]
-   >>> assets
-   [Asset(code='a1', id=1), Asset(code='a2', id=2)]
+   [Shot(code='s1', id=None), Shot(code='s2', id=None)]
+   >>> assets = [Asset('a1'), Asset('a2'), Asset('a3')] 
+   >>> prj.shots = shots
+   >>> prj.assets = assets
+   >>> shots[0].assets = [assets[0], assets[1]]
+ 
+Again, you need to add the records to the session and commit to the database. We can call commit on any of our records; commit always applies to all new and updated records that are members of the session ::
+
+   >>> for x in shots + assets:
+           x.add_to__session()
+    shots[0].commit()
+
+2. Finding records 
+-------------------------------------------------------------
 
 If you want to, you can access the database using raw SQL: ::
 
@@ -77,7 +225,7 @@ Although normally, you would want to do this using either qShot's API, or standa
    >>> Shot.find(Shot.id==1)
    [Shot(code='s1', id=1)]
 
-Using SqlAlchemy objets also have the advantage of relations being resolved automatically. So instead of writing... ::
+Using SqlAlchemy objects also have the advantage of relations being resolved automatically. So instead of writing... ::
 
    SELECT * FROM Shot INNER LEFT JON LALALA WHERE Project.id=Shot.project_id
 
@@ -114,6 +262,7 @@ So... To sum everything up, here's a complete script for setting up a new projec
   prj.commit()
 
 
+
     
 Querying
 ================================================================================
@@ -128,7 +277,7 @@ The qShot SqlAlchemy session provides a couple of helper classes to make writing
  Returns an SqlAlchemy ``Query`` instance. This function takes the same arguments as the standard query method, but in addition it takes: 
 
  * ``scoped``
-   Opens a separate session to execute the query in. This is off by default. Use it when doing shit in threads.
+   Opens a separate session to execute the query in. This is off by default. This is mainly useful when doing database queries from threads - SqlAlchemy will crash in no time if several threads are using the same session.
  * ``retired``
    Include retired records in query result
  * ``joined_load``
@@ -144,7 +293,7 @@ The qShot SqlAlchemy session provides a couple of helper classes to make writing
 
  **find_one()**
 
- Same as ``find``, but raises an exception if the result isn't extctly one reciord.
+ Same as ``find``, but raises an exception if the result isn't exactly one record.
 
 
  **find_columns()**
@@ -194,23 +343,24 @@ Common Filter Operators
 
 Here's a rundown of some of the most common operators used by the find and filter methods
 
-* equals::
+**equals**
+::
 
     User.find(User.name == 'ed')
     find_user(name='ed')
 
-* not equals::
+**not equals** ::
 
     User.find(User.name != 'ed')
     find_user(['name', 'is not', 'Ed'])
     find_user('name!=Ed')
 
-* LIKE::
+**LIKE** ::
 
     User.find(User.name.like('%ed%'))
     find_user(['name', 'like', '*ed*'])
 
-* IN::
+**IN** ::
 
     User.find(User.name.in_(['ed', 'wendy', 'jack']))
     find_user(['name', 'in', ['ed', 'wendy', 'jack']])
@@ -220,7 +370,7 @@ Here's a rundown of some of the most common operators used by the find and filte
             User.query(User.name).filter(User.name.like('%ed%'))
     ))
 
-* NOT IN::
+**NOT IN** ::
 
     User.find(~User.name.in_(['ed', 'wendy', 'jack']))
     find_user(['name', 'not in', ['ed', 'wendy', 'jack']])
@@ -230,12 +380,12 @@ Here's a rundown of some of the most common operators used by the find and filte
     User.find(User.name == None)
     find_user(name='None') # or 'none', 'NULL', 'null'
 
-* IS NOT NULL::
+**IS NOT NULL** ::
 
     User.find(User.name != None)
     find_user(['name', 'is not', None])  # or 'None', 'none', 'NULL', 'null'
 
-* AND::
+**AND** ::
 
     # use and_()
     from qshot.sql.model import and_
@@ -250,7 +400,7 @@ Here's a rundown of some of the most common operators used by the find and filte
     # or chain multiple filter()/filter_by() calls
     User.query().filter(User.name == 'ed').filter(User.fullname == 'Ed Jones')
 
-* OR::
+**OR** ::
 
     from qshot.sql.model import or_
     User.find(or_(User.name == 'ed', User.name == 'wendy'))
@@ -259,81 +409,45 @@ Here's a rundown of some of the most common operators used by the find and filte
     fuck_user(['or', 'name=ed, name=wendy'])
     # later, gater
 
-* match::
+**match** ::
 
-    User.find(User.name.match('wendy'))
+    Project.find(Project.name.match('bunny'))
 
 
-Loading
-================================================================================
 
-Lazy loading
+Misc
+=========================
+
+Using raw Sql
+----------------------------------
+
+While using SqlAlchemy makes life a lot easier for a developer (most of the time), it is also many times slower than using raw SQL queries. So you may find that it’s better to query the database directly in some cases.
+
+However, modifying records directly may cause inconsistencies. qShot’s SqlAlchemy classes perform a lot of 'magic' when creating and updating records. For example, the EventLog depends on all changes being made through SqlALchemy. There are also a few 'cache' columns - such as Sequence.shot_count, Task.note_count that are set automatically by SqlAlchemy's event triggers. Most of the time, though, using raw Sql should work fine.
+
+
+Using SqlLite for testing
 --------------------------------------------------------------------------------
-By default, all relationships (except ``project``) are lazy loading. The attribute associated with a relationship - such as ``Project.shots``, ``Shot.tasks``, etc - contains a trigger which fires the first time the attribute is accessed. This issues a SQL call in order to load the related object or objects:
 
-This makes loading data much faster, but has one major pitfall - since the related records are fetched when they're first acessed, you may end up sending hundreds of database calls if you do things like acessing the lazy attributes inside a loop.
+By default, qshot will use a MySql server, but you can also use it with an in-memory SqLite database. SqLite comes bundled with Python, so you can start testing the database functionality straight away without having to install anything.
 
-For example: ::
+Usually the connection to the MySql server is established the moment you import  :module:qshot.sql.model. To set up an in-memory SqLite database, just import ``qshot.sql.examples.model_sqlite`` instead of ``qshot.sql.model``. Once you've done that, you'll have a database that's ready for testing, but with no data in it. ::
 
-   shots = Shot.find(Shot.project=='my_project')
-   for s in shots:
-       print s.assets
+   >>> from qshot.sql.model_sqlite import *
+   >>>
+   >>> # This database has no data:
+   >>> Project.find()
 
-will make SqlAlchemy fetch the assets for one shot at at time.
+   >>> # This database has no data:
+   >>> Project.find()
+   []
+   >>> prj = Project('test')
+   >>> prj
+   Project(code='test', id=None)
+   >>> Add the project to the session and commit it
+   >>> prj.add_to_session()
+   >>> prj.commit()
+   >>> Project.find()
+   [Project(code='test', id=1)
 
-To specify what related columns to load, pass a list of attributes to fetch data for: ::
-
-    shots = Shot.find(Shot.project=='my_project', 
-                      joinedload=['assets'])
-
-**TODO:** Or pass ``eager_load=True`` to feth *all* relations in one go.
- 
-**TODO:** You can also load relations that are more than one level deep. The following will load all assets on the returned shots, as well as the tasks on each asset. :: 
-
-    shots = Shot.find(Shot.project=='my_project', 
-                      joinedload=['assets', 'assets.tasks'])
-
- 
-http://docs.sqlalchemy.org/en/rel_0_9/orm/loading.html
-
-
-
-Advanced
-=============================================
-
-
-
-
-Introspection
---------------------------------------------------------------------------------
-The qShot model classes provide basic introspection through the ``get_metadata`` helper method on each table class. :: 
-
-	>>> m.Asset.get_metadata('code')
-	{'name': 'code', 'type': 'String'}
-	...
-	>>> m.Asset.get_metadata('description')
-	{'name': 'description', 'type': 'Unicode'}
-	...
-	>>> m.Asset.get_metadata('shots')
-	{'name': 'shots',
-	 'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
-	 'type': 'many_to_many'}
-	...
-	>>> m.Asset.get_metadata('shots', detailed=True)
-	{'collection': 'list',
-	 'default': None,
-	 'many_to_many': True,
-	 'name': 'shots',
-	 'nullable': False,
-	 'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
-	 'type': 'RelationshipProperty',
-	 'uselist': True}
-
-Flushing the session
---------------------------------------------------------------------------------
-The following is a lot of shit:
-
-
-SqlAlchemy keeps previously fetched records in memory and reuses them whenever they're accessed later. Unfortunately, this means that we may not get the latest data from the database, if other users have made changes to those records. Use session.commit() - *OR IS IT flush()?* - before fetching data where you must be certain that you have the latest version of each record.
- 
-This isn't on by default, as there are a lot of situation where auto committing will result in hundreds or thousands of database queries being issued when looping through a previously fetched result set.
+And so on

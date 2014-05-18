@@ -60,8 +60,11 @@
             <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#sqlalchemy">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#misc">Misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#advanced">Advanced</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
@@ -76,6 +79,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#take">Take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
@@ -97,6 +101,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api._base">_base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
@@ -123,7 +128,7 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
 </ul>
@@ -144,7 +149,7 @@
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#completion-textedit">completion_textedit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.gui.pages.details">details</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
@@ -175,15 +180,15 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
@@ -203,7 +208,6 @@
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
 </ul>
@@ -250,169 +254,49 @@
 </ul>
 </div>
 <hr class="docutils" />
-<div class="section" id="module-qshot.gui.pages.completion_textedit">
-<span id="completion-textedit"></span><h2>completion_textedit<a class="headerlink" href="#module-qshot.gui.pages.completion_textedit" title="Permalink to this headline">¶</a></h2>
-<p><a class="reference external" href="http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html">http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html</a></p>
-<dl class="class">
-<dt id="qshot.gui.pages.completion_textedit.CheckBox">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.completion_textedit.</tt><tt class="descname">CheckBox</tt><big>(</big><em>parent</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CheckBox"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CheckBox" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CheckBox.clicked">
-<tt class="descname">clicked</tt><big>(</big><em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CheckBox.clicked"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CheckBox.clicked" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.CheckBox.valueChanged">
-<tt class="descname">valueChanged</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CheckBox.valueChanged" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.completion_textedit.</tt><tt class="descname">CompletionTextEdit</tt><big>(</big><em>parent=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QTextEdit</span></tt></p>
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.afterSave">
-<tt class="descname">afterSave</tt><big>(</big><em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.afterSave"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.afterSave" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.focusInEvent">
-<tt class="descname">focusInEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.focusInEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.focusInEvent" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.focusNext">
-<tt class="descname">focusNext</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.focusNext" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.focusOutEvent">
-<tt class="descname">focusOutEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.focusOutEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.focusOutEvent" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.focusPrevious">
-<tt class="descname">focusPrevious</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.focusPrevious" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.insertCompletion">
-<tt class="descname">insertCompletion</tt><big>(</big><em>completion</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.insertCompletion"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.insertCompletion" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.keyPressEvent">
-<tt class="descname">keyPressEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.keyPressEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.keyPressEvent" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.looseFocus">
-<tt class="descname">looseFocus</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.looseFocus" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.setCompleter">
-<tt class="descname">setCompleter</tt><big>(</big><em>completer</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.setCompleter"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.setCompleter" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.setDirty">
-<tt class="descname">setDirty</tt><big>(</big><em>onOff=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.setDirty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.setDirty" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.setPlainText">
-<tt class="descname">setPlainText</tt><big>(</big><em>text</em>, <em>blockSignals=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.setPlainText"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.setPlainText" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.textUnderCursor">
-<tt class="descname">textUnderCursor</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#CompletionTextEdit.textUnderCursor"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.textUnderCursor" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.CompletionTextEdit.valueChanged">
-<tt class="descname">valueChanged</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.CompletionTextEdit.valueChanged" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.gui.pages.completion_textedit.DictionaryCompleter">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.completion_textedit.</tt><tt class="descname">DictionaryCompleter</tt><big>(</big><em>parent</em>, <em>words</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#DictionaryCompleter"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.DictionaryCompleter" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QCompleter</span></tt></p>
-</dd></dl>
-
-<dl class="class">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.completion_textedit.</tt><tt class="descname">LineEdit</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#LineEdit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QLineEdit</span></tt></p>
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit.afterSave">
-<tt class="descname">afterSave</tt><big>(</big><em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#LineEdit.afterSave"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit.afterSave" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit.focusOutEvent">
-<tt class="descname">focusOutEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#LineEdit.focusOutEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit.focusOutEvent" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit.looseFocus">
-<tt class="descname">looseFocus</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit.looseFocus" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit.setDirty">
-<tt class="descname">setDirty</tt><big>(</big><em>onOff</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/completion_textedit.html#LineEdit.setDirty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit.setDirty" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.completion_textedit.LineEdit.valueChanged">
-<tt class="descname">valueChanged</tt><a class="headerlink" href="#qshot.gui.pages.completion_textedit.LineEdit.valueChanged" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
+<div class="section" id="completion-textedit">
+<h2>completion_textedit<a class="headerlink" href="#completion-textedit" title="Permalink to this headline">¶</a></h2>
 </div>
 <div class="section" id="module-qshot.gui.pages.details">
 <span id="details"></span><h2>details<a class="headerlink" href="#module-qshot.gui.pages.details" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
-<dt id="qshot.gui.pages.details.Details">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">Details</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>projectname</em>, <em>DADDY</em>, <em>ui=None</em>, <em>standalone=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details" title="Permalink to this definition">¶</a></dt>
-<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
+<dt id="qshot.gui.pages.details.AssetContextMenu">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">AssetContextMenu</tt><big>(</big><em>parent</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.AssetContextMenu" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="qshot.gui.html#qshot.gui.menus.ViewContextMenu" title="qshot.gui.menus.ViewContextMenu"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.menus.ViewContextMenu</span></tt></a></p>
 <dl class="method">
-<dt id="qshot.gui.pages.details.Details.check_for_unsaved_changes">
-<tt class="descname">check_for_unsaved_changes</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.check_for_unsaved_changes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.check_for_unsaved_changes" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.gui.pages.details.AssetContextMenu.add_items">
+<tt class="descname">add_items</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.AssetContextMenu.add_items" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.gui.pages.details.Details.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.clear" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.gui.pages.details.AssetContextMenu.add_items_first">
+<tt class="descname">add_items_first</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.AssetContextMenu.add_items_first" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
-<dl class="attribute">
-<dt id="qshot.gui.pages.details.Details.current_entity">
-<tt class="descname">current_entity</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.current_entity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.current_entity" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns <em>first</em> loaded entity</p>
+<dl class="method">
+<dt id="qshot.gui.pages.details.AssetContextMenu.add_items_last">
+<tt class="descname">add_items_last</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.AssetContextMenu.add_items_last" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.AssetContextMenu.save_MULTI_SHITBANG">
+<tt class="descname">save_MULTI_SHITBANG</tt><big>(</big><em>colname</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.AssetContextMenu.save_MULTI_SHITBANG" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
+<dl class="class">
+<dt id="qshot.gui.pages.details.Details">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">Details</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>projectname</em>, <em>DADDY</em>, <em>ui=None</em>, <em>standalone=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 <dl class="method">
-<dt id="qshot.gui.pages.details.Details.get_values">
-<tt class="descname">get_values</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.get_values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.get_values" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.details.Details.is_dirty">
-<tt class="descname">is_dirty</tt><big>(</big><em>widgets</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.is_dirty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.is_dirty" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.gui.pages.details.Details.clear">
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.on_taskbox_something_changed">
-<tt class="descname">on_taskbox_something_changed</tt><big>(</big><em>what</em>, <em>step</em>, <em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.on_taskbox_something_changed"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.on_taskbox_something_changed" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">on_taskbox_something_changed</tt><big>(</big><em>what</em>, <em>step</em>, <em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.on_taskbox_something_changed" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -422,64 +306,102 @@
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.resizeEvent">
-<tt class="descname">resizeEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.resizeEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.resizeEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">resizeEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.resizeEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.save">
-<tt class="descname">save</tt><big>(</big><em>widget</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.save"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.save" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.details.Details.set_dirty">
-<tt class="descname">set_dirty</tt><big>(</big><em>dirty=None</em>, <em>caller=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.set_dirty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.set_dirty" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">save</tt><big>(</big><em>widget</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.save" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.set_entity">
-<tt class="descname">set_entity</tt><big>(</big><em>entity</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.set_entity"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.set_entity" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.details.Details.set_values">
-<tt class="descname">set_values</tt><big>(</big><em>rows</em>, <em>check_for_unsaved_changes=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.set_values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.set_values" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.details.Details.setupGui">
-<tt class="descname">setupGui</tt><big>(</big><em>ui</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.setupGui"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.setupGui" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_entity</tt><big>(</big><em>entity</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.set_entity" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.showEvent">
-<tt class="descname">showEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.showEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.showEvent" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="method">
-<dt id="qshot.gui.pages.details.Details.show_help">
-<tt class="descname">show_help</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.show_help"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.show_help" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">showEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.showEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.show_webview">
-<tt class="descname">show_webview</tt><big>(</big><em>rows</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.show_webview"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.show_webview" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">show_webview</tt><big>(</big><em>rows</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.show_webview" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.details.Details.wheelEvent">
-<tt class="descname">wheelEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.wheelEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.wheelEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">wheelEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Details.wheelEvent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.gui.pages.details.DetailsTab">
+<tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">DetailsTab</tt><a class="headerlink" href="#qshot.gui.pages.details.DetailsTab" title="Permalink to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#qshot.gui.pages.details.Details" title="qshot.gui.pages.details.Details"><tt class="xref py py-class docutils literal"><span class="pre">Details</span></tt></a></p>
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.gui.pages.details.Form">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">Form</tt><big>(</big><em>daddy</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.add_puppet">
+<tt class="descname">add_puppet</tt><big>(</big><em>widget</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.add_puppet" title="Permalink to this definition">¶</a></dt>
+<dd><p>Insert puppet names when user clicks the tiny <em>Re, So, Lu</em> etc buttons</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.check_for_unsaved_changes">
+<tt class="descname">check_for_unsaved_changes</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.check_for_unsaved_changes" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
-<dt id="qshot.gui.pages.details.Details.widgets">
-<tt class="descname">widgets</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#Details.widgets"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.Details.widgets" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.gui.pages.details.Form.clear">
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.clear" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.is_dirty">
+<tt class="descname">is_dirty</tt><big>(</big><em>widgets=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.is_dirty" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.load">
+<tt class="descname">load</tt><big>(</big><em>sourcedata</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.load" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.set_dirty">
+<tt class="descname">set_dirty</tt><big>(</big><em>dirty=None</em>, <em>caller=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.set_dirty" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.set_widget_value">
+<tt class="descname">set_widget_value</tt><big>(</big><em>name</em>, <em>widget</em>, <em>rows</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.set_widget_value" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.show_help">
+<tt class="descname">show_help</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.show_help" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.show_message">
+<tt class="descname">show_message</tt><big>(</big><em>lines</em>, <em>timeout=1000</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.show_message" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.details.Form.widgets">
+<tt class="descname">widgets</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.Form.widgets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.details.QuicktimeSettingsMenu">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">QuicktimeSettingsMenu</tt><big>(</big><em>parent</em>, <em>config_global</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details.html#QuicktimeSettingsMenu"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details.QuicktimeSettingsMenu" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.details.</tt><tt class="descname">QuicktimeSettingsMenu</tt><big>(</big><em>parent</em>, <em>config_global</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details.QuicktimeSettingsMenu" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QMenu</span></tt></p>
 </dd></dl>
 
@@ -487,103 +409,48 @@
 <div class="section" id="module-qshot.gui.pages.details_scratch">
 <span id="details-scratch"></span><h2>details_scratch<a class="headerlink" href="#module-qshot.gui.pages.details_scratch" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
-<dt id="qshot.gui.pages.details_scratch.add_puppet">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">add_puppet</tt><big>(</big><em>self</em>, <em>widget</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#add_puppet"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.add_puppet" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.clear">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">clear</tt><big>(</big><em>self</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.clear" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.get_values">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">get_values</tt><big>(</big><em>self</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#get_values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.get_values" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.is_dirty">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">is_dirty</tt><big>(</big><em>self</em>, <em>widgets=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#is_dirty"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.is_dirty" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.is_enabled">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">is_enabled</tt><big>(</big><em>widget</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#is_enabled"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.is_enabled" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.is_spinBox">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">is_spinBox</tt><big>(</big><em>widget</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#is_spinBox"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.is_spinBox" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.resize_thumb_webview">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">resize_thumb_webview</tt><big>(</big><em>self</em>, <em>parent_widget</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#resize_thumb_webview"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.resize_thumb_webview" title="Permalink to this definition">¶</a></dt>
+<dt id="qshot.gui.pages.details_scratch.copy_solan_data">
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">copy_solan_data</tt><big>(</big><em>self</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.copy_solan_data" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.save">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">save</tt><big>(</big><em>self</em>, <em>widget</em>, <em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#save"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.save" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">save</tt><big>(</big><em>self</em>, <em>widget</em>, <em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.save" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.gui.pages.details_scratch.save_MULTI_SHITBANG">
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">save_MULTI_SHITBANG</tt><big>(</big><em>self</em>, <em>colname</em>, <em>ids</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.save_MULTI_SHITBANG" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.set_artist_value">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_artist_value</tt><big>(</big><em>combo</em>, <em>code</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_artist_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_artist_value" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_artist_value</tt><big>(</big><em>combo</em>, <em>code</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_artist_value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.set_taskcombo_value">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_taskcombo_value</tt><big>(</big><em>combo</em>, <em>key</em>, <em>code</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_taskcombo_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_taskcombo_value" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.set_values">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_values</tt><big>(</big><em>self</em>, <em>rows</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_values" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_taskcombo_value</tt><big>(</big><em>combo</em>, <em>key</em>, <em>code</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_taskcombo_value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.set_webview">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_webview</tt><big>(</big><em>self</em>, <em>parent_widget</em>, <em>movie_path=''</em>, <em>resize_only=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_webview"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_webview" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_webview</tt><big>(</big><em>self</em>, <em>parent_widget</em>, <em>movie_path=''</em>, <em>resize_only=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_webview" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.set_webviewBABY">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_webviewBABY</tt><big>(</big><em>self</em>, <em>rows</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_webviewBABY"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_webviewBABY" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.set_widget_value">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_widget_value</tt><big>(</big><em>self</em>, <em>name</em>, <em>widget</em>, <em>rows</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#set_widget_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_widget_value" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.showHIdeThumbnailBoxieThing">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">showHIdeThumbnailBoxieThing</tt><big>(</big><em>self</em>, <em>showHide</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#showHIdeThumbnailBoxieThing"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.showHIdeThumbnailBoxieThing" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.show_help">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">show_help</tt><big>(</big><em>self</em>, <em>force=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#show_help"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.show_help" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.show_message">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">show_message</tt><big>(</big><em>self</em>, <em>lines</em>, <em>timeout=1000</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#show_message"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.show_message" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">set_webviewBABY</tt><big>(</big><em>self</em>, <em>rows</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.set_webviewBABY" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.ssetTHumbHEigHt">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">ssetTHumbHEigHt</tt><big>(</big><em>self</em>, <em>scrollArea</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#ssetTHumbHEigHt"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.ssetTHumbHEigHt" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="function">
-<dt id="qshot.gui.pages.details_scratch.update_grid">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">update_grid</tt><big>(</big><em>self</em>, <em>rows</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#update_grid"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.update_grid" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">ssetTHumbHEigHt</tt><big>(</big><em>self</em>, <em>scrollArea</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.ssetTHumbHEigHt" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.details_scratch.wheelEvent">
-<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">wheelEvent</tt><big>(</big><em>self</em>, <em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/details_scratch.html#wheelEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.details_scratch.wheelEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.details_scratch.</tt><tt class="descname">wheelEvent</tt><big>(</big><em>self</em>, <em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.details_scratch.wheelEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -591,93 +458,100 @@
 <span id="entity-grid"></span><h2>entity_grid<a class="headerlink" href="#module-qshot.gui.pages.entity_grid" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.entity_grid.Grid">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_grid.</tt><tt class="descname">Grid</tt><big>(</big><em>DADDY=None</em>, <em>page_type=''</em>, <em>projectname=''</em>, <em>name=''</em>, <em>auto_load=False</em>, <em>app_id=None</em>, <em>parent_widget=None</em>, <em>classes=None</em>, <em>gridConfig=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_grid.</tt><tt class="descname">Grid</tt><big>(</big><em>DADDY=None</em>, <em>page_type=''</em>, <em>projectname=''</em>, <em>name=''</em>, <em>auto_load=False</em>, <em>app_id=None</em>, <em>parent_widget=None</em>, <em>classes=None</em>, <em>gridConfig=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.GET_FUCKSHIT">
-<tt class="descname">GET_FUCKSHIT</tt><big>(</big><em>filters</em>, <em>joinedload=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.GET_FUCKSHIT"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.GET_FUCKSHIT" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">GET_FUCKSHIT</tt><big>(</big><em>filters</em>, <em>joinedload=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.GET_FUCKSHIT" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.INJECT_NEW_PROJECT_LALALA">
-<tt class="descname">INJECT_NEW_PROJECT_LALALA</tt><big>(</big><em>new</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.INJECT_NEW_PROJECT_LALALA"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.INJECT_NEW_PROJECT_LALALA" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">INJECT_NEW_PROJECT_LALALA</tt><big>(</big><em>new</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.INJECT_NEW_PROJECT_LALALA" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.INJECT_PROJECT_CHANGES_LALALA">
-<tt class="descname">INJECT_PROJECT_CHANGES_LALALA</tt><big>(</big><em>changed</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.INJECT_PROJECT_CHANGES_LALALA"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.INJECT_PROJECT_CHANGES_LALALA" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">INJECT_PROJECT_CHANGES_LALALA</tt><big>(</big><em>changed</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.INJECT_PROJECT_CHANGES_LALALA" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.add_view">
-<tt class="descname">add_view</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.add_view"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.add_view" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_view</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.add_view" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.columns">
-<tt class="descname">columns</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.columns"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.columns" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">columns</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.columns" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.data">
-<tt class="descname">data</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.data" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">data</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.data" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.inject2">
-<tt class="descname">inject2</tt><big>(</big><em>changed</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.inject2"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject2" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">inject2</tt><big>(</big><em>changed</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject2" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.inject_column">
-<tt class="descname">inject_column</tt><big>(</big><em>key</em>, <em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.inject_column"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject_column" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">inject_column</tt><big>(</big><em>key</em>, <em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject_column" title="Permalink to this definition">¶</a></dt>
 <dd><p>Applies updated data on specific columns, for example task and version
 columns in shotlist.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.inject_task">
-<tt class="descname">inject_task</tt><big>(</big><em>entities</em>, <em>step</em>, <em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.inject_task"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject_task" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">inject_task</tt><big>(</big><em>saved_tasks</em>, <em>step</em>, <em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject_task" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
+<dt id="qshot.gui.pages.entity_grid.Grid.inject_update_records">
+<tt class="descname">inject_update_records</tt><big>(</big><em>colname</em>, <em>records</em>, <em>update_others=True</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.inject_update_records" title="Permalink to this definition">¶</a></dt>
+<dd><p>Applies updated data from list of records to corresponding rows.
+Records that aren&#8217;t already displayed are ignored.</p>
+</dd></dl>
+
+<dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.load">
-<tt class="descname">load</tt><big>(</big><em>filters=None</em>, <em>clear=False</em>, <em>force=False</em>, <em>inject=None</em>, <em>maintain_selection=True</em>, <em>clear_subtabs=True</em>, <em>_caller=''</em>, <em>select_rows=None</em>, <em>emit_selection_changed=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>filters=None</em>, <em>clear=False</em>, <em>force=False</em>, <em>inject=None</em>, <em>maintain_selection=True</em>, <em>clear_subtabs=True</em>, <em>_caller=''</em>, <em>select_rows=None</em>, <em>emit_selection_changed=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.model">
-<tt class="descname">model</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.model"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.model" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">model</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.model" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.reload">
-<tt class="descname">reload</tt><big>(</big><em>_caller=''</em>, <em>clear=False</em>, <em>filters=None</em>, <em>force_load=None</em>, <em>select_rows=None</em>, <em>busyCursor=True</em>, <em>emit_selection_changed=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.reload"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.reload" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">reload</tt><big>(</big><em>_caller=''</em>, <em>clear=False</em>, <em>filters=None</em>, <em>force_load=None</em>, <em>select_rows=None</em>, <em>busyCursor=True</em>, <em>emit_selection_changed=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.reload" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.select_rows_by_id">
-<tt class="descname">select_rows_by_id</tt><big>(</big><em>ids</em>, <em>emit_selection_changed=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.select_rows_by_id"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.select_rows_by_id" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">select_rows_by_id</tt><big>(</big><em>ids</em>, <em>emit_selection_changed=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.select_rows_by_id" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.show_info_popup">
-<tt class="descname">show_info_popup</tt><big>(</big><em>lines</em>, <em>timeout=2000</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.show_info_popup"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.show_info_popup" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">show_info_popup</tt><big>(</big><em>lines</em>, <em>timeout=2000</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.show_info_popup" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.view">
-<tt class="descname">view</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.view"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.view" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">view</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.view" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.view2">
-<tt class="descname">view2</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.view2"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.view2" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">view2</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.view2" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_grid.Grid.views">
-<tt class="descname">views</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_grid.html#Grid.views"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.views" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">views</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_grid.Grid.views" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -687,57 +561,62 @@ columns in shotlist.</p>
 <span id="entity-page"></span><h2>entity_page<a class="headerlink" href="#module-qshot.gui.pages.entity_page" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.entity_page.EntityPage">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">EntityPage</tt><big>(</big><em>parent</em>, <em>project=None</em>, <em>projectname=''</em>, <em>app_id=None</em>, <em>beta=None</em>, <em>config_page=None</em>, <em>config_global=None</em>, <em>initialView=''</em>, <em>widget_name=''</em>, <em>is_subtab=False</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">EntityPage</tt><big>(</big><em>parent</em>, <em>project=None</em>, <em>projectname=''</em>, <em>app_id=None</em>, <em>beta=None</em>, <em>config_page=None</em>, <em>config_global=None</em>, <em>initialView=''</em>, <em>widget_name=''</em>, <em>parentPage=None</em>, <em>is_subtab=False</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.gui.pages.entity_page.EntityPage.ENTITY_LIST2">
-<tt class="descname">ENTITY_LIST2</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.ENTITY_LIST2"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.ENTITY_LIST2" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">ENTITY_LIST2</tt><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.ENTITY_LIST2" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.clear" title="Permalink to this definition">¶</a></dt>
 <dd><p>Tells the ViewManager to clear all views belonging to page</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.clear_subtabs">
-<tt class="descname">clear_subtabs</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.clear_subtabs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.clear_subtabs" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear_subtabs</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.clear_subtabs" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.cmd_create">
-<tt class="descname">cmd_create</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.cmd_create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_create" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">cmd_create</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_create" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.cmd_open_dir">
-<tt class="descname">cmd_open_dir</tt><big>(</big><em>paths=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.cmd_open_dir"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_open_dir" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">cmd_open_dir</tt><big>(</big><em>paths=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_open_dir" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.cmd_refresh_thumbnails">
-<tt class="descname">cmd_refresh_thumbnails</tt><big>(</big><em>fit=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.cmd_refresh_thumbnails"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_refresh_thumbnails" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">cmd_refresh_thumbnails</tt><big>(</big><em>fit=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_refresh_thumbnails" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.entity_page.EntityPage.cmd_thumbnail_command">
+<tt class="descname">cmd_thumbnail_command</tt><big>(</big><em>what</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.cmd_thumbnail_command" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.columns">
-<tt class="descname">columns</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.columns"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.columns" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">columns</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.columns" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.data">
-<tt class="descname">data</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.data" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">data</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.data" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.disable_toolbar">
-<tt class="descname">disable_toolbar</tt><big>(</big><em>busycursor=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.disable_toolbar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.disable_toolbar" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">disable_toolbar</tt><big>(</big><em>busycursor=True</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.disable_toolbar" title="Permalink to this definition">¶</a></dt>
 <dd><p>Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
 just in case something goes south and the method that is supposeed to
 re-enable it is never called</p>
@@ -745,116 +624,116 @@ re-enable it is never called</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.enable_toolbar">
-<tt class="descname">enable_toolbar</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.enable_toolbar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.enable_toolbar" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">enable_toolbar</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.enable_toolbar" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_filters">
-<tt class="descname">get_filters</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_filters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_filters" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_filters</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_filters" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_info">
-<tt class="descname">get_info</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_info"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_info" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_info</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_info" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_selected_entities">
-<tt class="descname">get_selected_entities</tt><big>(</big><em>quiet=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_selected_entities"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_selected_entities" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_selected_entities</tt><big>(</big><em>quiet=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_selected_entities" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_sequences">
-<tt class="descname">get_sequences</tt><big>(</big><em>projectname</em>, <em>emit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_sequences"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_sequences" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_sequences</tt><big>(</big><em>projectname</em>, <em>emit=True</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_sequences" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns list of sequence names for current project.
 Used by Shot, Task, Version pages</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_setting">
-<tt class="descname">get_setting</tt><big>(</big><em>what</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_setting"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_setting" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_setting</tt><big>(</big><em>what</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_setting" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.get_url_data">
-<tt class="descname">get_url_data</tt><big>(</big><em>items=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.get_url_data"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_url_data" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_url_data</tt><big>(</big><em>items=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.get_url_data" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.load">
-<tt class="descname">load</tt><big>(</big><em>filters=None</em>, <em>clear=True</em>, <em>force=False</em>, <em>inject=None</em>, <em>maintain_selection=True</em>, <em>_caller='EntityPage'</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>filters=None</em>, <em>clear=True</em>, <em>force=False</em>, <em>inject=None</em>, <em>maintain_selection=True</em>, <em>_caller='EntityPage'</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.model">
-<tt class="descname">model</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.model"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.model" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">model</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.model" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.new_rows">
-<tt class="descname">new_rows</tt><big>(</big><em>ids</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.new_rows"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.new_rows" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">new_rows</tt><big>(</big><em>ids</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.new_rows" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.on_double_clicked">
-<tt class="descname">on_double_clicked</tt><big>(</big><em>view</em>, <em>index</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.on_double_clicked"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.on_double_clicked" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">on_double_clicked</tt><big>(</big><em>view</em>, <em>index</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.on_double_clicked" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.set_focus_searchfield">
-<tt class="descname">set_focus_searchfield</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.set_focus_searchfield"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_focus_searchfield" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_focus_searchfield</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_focus_searchfield" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.set_projectname">
-<tt class="descname">set_projectname</tt><big>(</big><em>projectname</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.set_projectname"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_projectname" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_projectname</tt><big>(</big><em>projectname</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_projectname" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.set_task_multiple_values">
-<tt class="descname">set_task_multiple_values</tt><big>(</big><em>entities</em>, <em>step</em>, <em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.set_task_multiple_values"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_task_multiple_values" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_task_multiple_values</tt><big>(</big><em>entities</em>, <em>step</em>, <em>values</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_task_multiple_values" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.set_task_value">
-<tt class="descname">set_task_value</tt><big>(</big><em>entities</em>, <em>step</em>, <em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.set_task_value"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_task_value" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_task_value</tt><big>(</big><em>entities</em>, <em>step</em>, <em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.set_task_value" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.settings_save">
-<tt class="descname">settings_save</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.settings_save"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.settings_save" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">settings_save</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.settings_save" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.show_error">
-<tt class="descname">show_error</tt><big>(</big><em>err</em>, <em>title='Error'</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.show_error"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.show_error" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">show_error</tt><big>(</big><em>err</em>, <em>title='Error'</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.show_error" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.tear_off_grid">
-<tt class="descname">tear_off_grid</tt><big>(</big><em>parent=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.tear_off_grid"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.tear_off_grid" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">tear_off_grid</tt><big>(</big><em>parent=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.tear_off_grid" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.view">
-<tt class="descname">view</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.view"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.view" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">view</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.view" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.view2">
-<tt class="descname">view2</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.view2"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.view2" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">view2</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.view2" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage.views">
-<tt class="descname">views</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage.views"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.views" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">views</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage.views" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_page.EntityPage_mainWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">EntityPage_mainWidget</tt><big>(</big><em>parent</em>, <em>page</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage_mainWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">EntityPage_mainWidget</tt><big>(</big><em>parent</em>, <em>page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.gui.pages.entity_page.EntityPage_mainWidget.data_loaded">
@@ -863,7 +742,7 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.EntityPage_mainWidget.emit_restore_defaults">
-<tt class="descname">emit_restore_defaults</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#EntityPage_mainWidget.emit_restore_defaults"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget.emit_restore_defaults" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">emit_restore_defaults</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget.emit_restore_defaults" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -889,11 +768,6 @@ Used by Shot, Task, Version pages</p>
 <dl class="attribute">
 <dt id="qshot.gui.pages.entity_page.EntityPage_mainWidget.restore_defaults">
 <tt class="descname">restore_defaults</tt><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget.restore_defaults" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="attribute">
-<dt id="qshot.gui.pages.entity_page.EntityPage_mainWidget.set_debug_text">
-<tt class="descname">set_debug_text</tt><a class="headerlink" href="#qshot.gui.pages.entity_page.EntityPage_mainWidget.set_debug_text" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -980,22 +854,38 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_page.LazyWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">LazyWidget</tt><big>(</big><em>parent</em>, <em>build_method</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#LazyWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.LazyWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">LazyWidget</tt><big>(</big><em>parent</em>, <em>build_method</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.LazyWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.LazyWidget.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#LazyWidget.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.LazyWidget.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.LazyWidget.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_page.SignalSlotManager">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">SignalSlotManager</tt><big>(</big><em>daddy</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#SignalSlotManager"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.SignalSlotManager" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">SignalSlotManager</tt><big>(</big><em>daddy</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.SignalSlotManager" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_page.SignalSlotManager.connect">
-<tt class="descname">connect</tt><big>(</big><em>sender</em>, <em>signal</em>, <em>receiver</em>, <em>slot</em>, <em>lambda_=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_page.html#SignalSlotManager.connect"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_page.SignalSlotManager.connect" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">connect</tt><big>(</big><em>sender</em>, <em>signal</em>, <em>receiver</em>, <em>slot</em>, <em>lambda_=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.SignalSlotManager.connect" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.gui.pages.entity_page.SolanAnimaticTab">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_page.</tt><tt class="descname">SolanAnimaticTab</tt><big>(</big><em>parent</em>, <em>parent_page</em>, <em>other_project</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.SolanAnimaticTab" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
+<dl class="method">
+<dt id="qshot.gui.pages.entity_page.SolanAnimaticTab.load_shitbang">
+<tt class="descname">load_shitbang</tt><big>(</big><em>x</em>, <em>filters</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.SolanAnimaticTab.load_shitbang" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.entity_page.SolanAnimaticTab.showEvent">
+<tt class="descname">showEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_page.SolanAnimaticTab.showEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1005,18 +895,18 @@ Used by Shot, Task, Version pages</p>
 <span id="entity-tabs"></span><h2>entity_tabs<a class="headerlink" href="#module-qshot.gui.pages.entity_tabs" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.AssetfileTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">AssetfileTab</tt><big>(</big><em>parent</em>, <em>config_page</em>, <em>link_type</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#AssetfileTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.AssetfileTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">AssetfileTab</tt><big>(</big><em>parent</em>, <em>config_page</em>, <em>link_type</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.AssetfileTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.AssetfileTab.load">
-<tt class="descname">load</tt><big>(</big><em>assets</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#AssetfileTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.AssetfileTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>assets</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.AssetfileTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.EntityTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">EntityTab</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>parent_page_config</em>, <em>initialView='boxView'</em>, <em>sortBy=''</em>, <em>groupBy=''</em>, <em>toolbar_module=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">EntityTab</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>parent_page_config</em>, <em>initialView='boxView'</em>, <em>sortBy=''</em>, <em>groupBy=''</em>, <em>toolbar_module=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.widgets.stateful.StatefulSplitter</span></tt></p>
 <dl class="attribute">
 <dt id="qshot.gui.pages.entity_tabs.EntityTab.after_grid_selection_changed">
@@ -1026,142 +916,153 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTab.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTab.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTab.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTab.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTab.load">
-<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.EntityTabWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">EntityTabWidget</tt><big>(</big><em>parent</em>, <em>SUBTAB_ARGS</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTabWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">EntityTabWidget</tt><big>(</big><em>parent</em>, <em>SUBTAB_ARGS</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget" title="qshot.gui.pages.entity_tabs.TearOffableTabWidget"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.TearOffableTabWidget</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTabWidget.build_tabs">
-<tt class="descname">build_tabs</tt><big>(</big><em>page_type</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTabWidget.build_tabs"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.build_tabs" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build_tabs</tt><big>(</big><em>page_type</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.build_tabs" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTabWidget.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTabWidget.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTabWidget.get_visible_tab">
-<tt class="descname">get_visible_tab</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTabWidget.get_visible_tab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.get_visible_tab" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_visible_tab</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.get_visible_tab" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.EntityTabWidget.load">
-<tt class="descname">load</tt><big>(</big><em>data</em>, <em>projectname=''</em>, <em>seqname=''</em>, <em>what=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#EntityTabWidget.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em>, <em>projectname=''</em>, <em>seqname=''</em>, <em>what=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.EntityTabWidget.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.ExploreTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ExploreTab</tt><big>(</big><em>parent</em>, <em>SUBTAB_ARGS</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ExploreTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ExploreTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ExploreTab</tt><big>(</big><em>parent</em>, <em>SUBTAB_ARGS</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ExploreTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.widgets.stateful.StatefulFrame</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.ExploreTab.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ExploreTab.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ExploreTab.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ExploreTab.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.LinkedAssetsTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedAssetsTab</tt><big>(</big><em>parent</em>, <em>config_page</em>, <em>link_type</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedAssetsTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedAssetsTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedAssetsTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedAssetsTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.LinkedAssetsTab.load">
-<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedAssetsTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedAssetsTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedAssetsTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.LinkedShotsTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedShotsTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedShotsTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedShotsTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedShotsTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedShotsTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.LinkedShotsTab.load">
-<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedShotsTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedShotsTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedShotsTab.load" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="qshot.gui.pages.entity_tabs.LinkedTakesTab">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedTakesTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTakesTab" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
+<dl class="method">
+<dt id="qshot.gui.pages.entity_tabs.LinkedTakesTab.load">
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTakesTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.LinkedTasksTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedTasksTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedTasksTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTasksTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedTasksTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTasksTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.LinkedTasksTab.load">
-<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedTasksTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTasksTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedTasksTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.LinkedVersionsTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedVersionsTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#LinkedVersionsTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedVersionsTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">LinkedVersionsTab</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.LinkedVersionsTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_tabs.EntityTab" title="qshot.gui.pages.entity_tabs.EntityTab"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_tabs.EntityTab</span></tt></a></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.ProjectUserTabGui">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ProjectUserTabGui</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ProjectUserTabGui"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUserTabGui" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ProjectUserTabGui</tt><big>(</big><em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUserTabGui" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.entities.user.page.user_page.Page</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.ProjectUsersTab">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ProjectUsersTab</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>projectname</em>, <em>app_id</em>, <em>config_global</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ProjectUsersTab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">ProjectUsersTab</tt><big>(</big><em>parent</em>, <em>page_type</em>, <em>projectname</em>, <em>app_id</em>, <em>config_global</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.ProjectUsersTab.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ProjectUsersTab.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.ProjectUsersTab.load">
-<tt class="descname">load</tt><big>(</big><em>project_id</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#ProjectUsersTab.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>project_id</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.ProjectUsersTab.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.TabBar">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TabBar</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TabBar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TabBar" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TabBar</tt><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TabBar" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QTabBar</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.TearOffableTabWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TearOffableTabWidget</tt><big>(</big><em>parent</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TearOffableTabWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TearOffableTabWidget</tt><big>(</big><em>parent</em>, <em>*args</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.widgets.stateful.StatefulTabWidget</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.TearOffableTabWidget.mouseReleaseEvent">
-<tt class="descname">mouseReleaseEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TearOffableTabWidget.mouseReleaseEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.mouseReleaseEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">mouseReleaseEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.mouseReleaseEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.TearOffableTabWidget.paintEvent">
-<tt class="descname">paintEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TearOffableTabWidget.paintEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.paintEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">paintEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.paintEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.TearOffableTabWidget.restore">
-<tt class="descname">restore</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TearOffableTabWidget.restore"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.restore" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">restore</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.restore" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1176,18 +1077,18 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.TearOffableTabWidget.tearOff">
-<tt class="descname">tearOff</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TearOffableTabWidget.tearOff"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.tearOff" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">tearOff</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TearOffableTabWidget.tearOff" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.TornOffPanelWindow">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TornOffPanelWindow</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TornOffPanelWindow"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TornOffPanelWindow" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">TornOffPanelWindow</tt><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TornOffPanelWindow" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QMainWindow</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.entity_tabs.TornOffPanelWindow.closeEvent">
-<tt class="descname">closeEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#TornOffPanelWindow.closeEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TornOffPanelWindow.closeEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">closeEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.TornOffPanelWindow.closeEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1199,7 +1100,7 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.entity_tabs.WevView">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">WevView</tt><big>(</big><em>parent</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/entity_tabs.html#WevView"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.entity_tabs.WevView" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.entity_tabs.</tt><tt class="descname">WevView</tt><big>(</big><em>parent</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.entity_tabs.WevView" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 </dd></dl>
 
@@ -1208,83 +1109,89 @@ Used by Shot, Task, Version pages</p>
 <span id="page-layout"></span><h2>page_layout<a class="headerlink" href="#module-qshot.gui.pages.page_layout" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.AssetDetails">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">AssetDetails</tt><big>(</big><em>parent</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#AssetDetails"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.AssetDetails" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">AssetDetails</tt><big>(</big><em>parent</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.AssetDetails" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.AssetDetails.load">
-<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#AssetDetails.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.AssetDetails.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>data</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.AssetDetails.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.PageLayout">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">PageLayout</tt><big>(</big><em>parent</em>, <em>config_page</em>, <em>classes=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#PageLayout"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">PageLayout</tt><big>(</big><em>parent</em>, <em>config_page</em>, <em>classes=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.page_layout.qWidget" title="qshot.gui.pages.page_layout.qWidget"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout.qWidget</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.PageLayout.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#PageLayout.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.PageLayout.insert_details_tab">
-<tt class="descname">insert_details_tab</tt><big>(</big><em>page_type</em>, <em>widget</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#PageLayout.insert_details_tab"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.insert_details_tab" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">insert_details_tab</tt><big>(</big><em>page_type</em>, <em>widget</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.insert_details_tab" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.PageLayout.insert_grid">
-<tt class="descname">insert_grid</tt><big>(</big><em>grid</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#PageLayout.insert_grid"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.insert_grid" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">insert_grid</tt><big>(</big><em>grid</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.insert_grid" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.PageLayout.set_sidebar_width">
-<tt class="descname">set_sidebar_width</tt><big>(</big><em>width</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#PageLayout.set_sidebar_width"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.set_sidebar_width" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_sidebar_width</tt><big>(</big><em>width</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.PageLayout.set_sidebar_width" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
+<dt id="qshot.gui.pages.page_layout.ShitTab">
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">ShitTab</tt><big>(</big><em>parent</em>, <em>_WIDGETNAMEX</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.ShitTab" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.widgets.stateful.StatefulTabWidget</span></tt></p>
+</dd></dl>
+
+<dl class="class">
 <dt id="qshot.gui.pages.page_layout.SidebarWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">SidebarWidget</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#SidebarWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.SidebarWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">SidebarWidget</tt><big>(</big><em>parent</em>, <em>config_page</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.SidebarWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.page_layout.qWidget" title="qshot.gui.pages.page_layout.qWidget"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout.qWidget</span></tt></a></p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.gui.pages.page_layout.WITH">
-<tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">WITH</tt><big>(</big><em>x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#WITH"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.WITH" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">WITH</tt><big>(</big><em>x</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.WITH" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.qGroupBox">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qGroupBox</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qGroupBox"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qGroupBox" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qGroupBox</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qGroupBox" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout._QtContext</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QGroupBox</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.qHBoxLayout">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qHBoxLayout</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qHBoxLayout"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qHBoxLayout" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qHBoxLayout</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qHBoxLayout" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout._QtContext</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QHBoxLayout</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.qTabWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qTabWidget</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qTabWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qTabWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qTabWidget</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qTabWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout._QtContext</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QTabWidget</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.qVBoxLayout">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qVBoxLayout</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qVBoxLayout"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qVBoxLayout" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qVBoxLayout</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qVBoxLayout" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout._QtContext</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QVBoxLayout</span></tt></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_layout.qWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qWidget</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_layout.</tt><tt class="descname">qWidget</tt><big>(</big><em>parent=None</em>, <em>layout=None</em>, <em>objectName=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.page_layout._QtContext</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QWidget</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.page_layout.qWidget.spacer">
-<tt class="descname">spacer</tt><big>(</big><em>layout</em>, <em>width</em>, <em>height</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_layout.html#qWidget.spacer"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_layout.qWidget.spacer" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">spacer</tt><big>(</big><em>layout</em>, <em>width</em>, <em>height</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_layout.qWidget.spacer" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1294,28 +1201,33 @@ Used by Shot, Task, Version pages</p>
 <span id="page-mixins"></span><h2>page_mixins<a class="headerlink" href="#module-qshot.gui.pages.page_mixins" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.page_mixins.PlaybackMixin">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_mixins.</tt><tt class="descname">PlaybackMixin</tt><a class="reference internal" href="../../_modules/qshot/gui/pages/page_mixins.html#PlaybackMixin"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_mixins.</tt><tt class="descname">PlaybackMixin</tt><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.page_mixins.PlaybackMixin.cmd_export">
-<tt class="descname">cmd_export</tt><big>(</big><em>*x</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_mixins.html#PlaybackMixin.cmd_export"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.cmd_export" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">cmd_export</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.cmd_export" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.page_mixins.PlaybackMixin.cmd_play">
-<tt class="descname">cmd_play</tt><big>(</big><em>slectedOnly=False</em>, <em>step=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_mixins.html#PlaybackMixin.cmd_play"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.cmd_play" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">cmd_play</tt><big>(</big><em>slectedOnly=False</em>, <em>step=''</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.cmd_play" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.gui.pages.page_mixins.PlaybackMixin.cmd_play_both_solan_hack">
+<tt class="descname">cmd_play_both_solan_hack</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.cmd_play_both_solan_hack" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.page_mixins.PlaybackMixin.set_playback_option">
-<tt class="descname">set_playback_option</tt><big>(</big><em>key</em>, <em>value</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_mixins.html#PlaybackMixin.set_playback_option"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.set_playback_option" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_playback_option</tt><big>(</big><em>key</em>, <em>value</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_mixins.PlaybackMixin.set_playback_option" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.page_mixins.SeqShotPage_Base">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_mixins.</tt><tt class="descname">SeqShotPage_Base</tt><big>(</big><em>parent</em>, <em>project=None</em>, <em>projectname=''</em>, <em>app_id=None</em>, <em>beta=None</em>, <em>config_page=None</em>, <em>config_global=None</em>, <em>initialView=''</em>, <em>widget_name=''</em>, <em>is_subtab=False</em>, <em>**swallow</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/page_mixins.html#SeqShotPage_Base"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.page_mixins.SeqShotPage_Base" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.page_mixins.</tt><tt class="descname">SeqShotPage_Base</tt><big>(</big><em>parent</em>, <em>project=None</em>, <em>projectname=''</em>, <em>app_id=None</em>, <em>beta=None</em>, <em>config_page=None</em>, <em>config_global=None</em>, <em>initialView=''</em>, <em>widget_name=''</em>, <em>parentPage=None</em>, <em>is_subtab=False</em>, <em>**swallow</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.page_mixins.SeqShotPage_Base" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.entity_page.EntityPage" title="qshot.gui.pages.entity_page.EntityPage"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.entity_page.EntityPage</span></tt></a></p>
 </dd></dl>
 
@@ -1324,11 +1236,11 @@ Used by Shot, Task, Version pages</p>
 <span id="sidebar"></span><h2>sidebar<a class="headerlink" href="#module-qshot.gui.pages.sidebar" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.Box">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">Box</tt><big>(</big><em>parent</em>, <em>entity_type</em>, <em>projectname</em>, <em>what=''</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#Box"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.Box" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">Box</tt><big>(</big><em>parent</em>, <em>entity_type</em>, <em>projectname</em>, <em>what=''</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.Box" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QFrame</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.Box.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#Box.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.Box.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.Box.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1340,22 +1252,22 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.Box_TaskFilters">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">Box_TaskFilters</tt><big>(</big><em>parent</em>, <em>entity_type</em>, <em>projectname</em>, <em>what=''</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#Box_TaskFilters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.Box_TaskFilters" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">Box_TaskFilters</tt><big>(</big><em>parent</em>, <em>entity_type</em>, <em>projectname</em>, <em>what=''</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.Box_TaskFilters" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.sidebar.Box" title="qshot.gui.pages.sidebar.Box"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.sidebar.Box</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.Box_TaskFilters.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#Box_TaskFilters.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.Box_TaskFilters.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.Box_TaskFilters.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">EntityListWidget</tt><big>(</big><em>parent</em>, <em>projectname=''</em>, <em>height=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">EntityListWidget</tt><big>(</big><em>parent</em>, <em>projectname=''</em>, <em>height=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QListWidget</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.clear_selection">
-<tt class="descname">clear_selection</tt><big>(</big><em>blockSignals=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.clear_selection"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.clear_selection" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear_selection</tt><big>(</big><em>blockSignals=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.clear_selection" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1365,17 +1277,17 @@ Used by Shot, Task, Version pages</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.fill">
-<tt class="descname">fill</tt><big>(</big><em>items</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.fill"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.fill" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">fill</tt><big>(</big><em>items</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.fill" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.mouseMoveEvent">
-<tt class="descname">mouseMoveEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.mouseMoveEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.mouseMoveEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">mouseMoveEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.mouseMoveEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.mouseReleaseEvent">
-<tt class="descname">mouseReleaseEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.mouseReleaseEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.mouseReleaseEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">mouseReleaseEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.mouseReleaseEvent" title="Permalink to this definition">¶</a></dt>
 <dd><p>Fired when selection is changed. We use <tt class="docutils literal"><span class="pre">mouseReleaseEvent</span></tt> instead
 of <tt class="docutils literal"><span class="pre">selectionChanged</span></tt> to avoid firing while the user is drag selecting
 multiple rows.</p>
@@ -1383,12 +1295,12 @@ multiple rows.</p>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.selectedNames">
-<tt class="descname">selectedNames</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.selectedNames"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.selectedNames" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">selectedNames</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.selectedNames" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.EntityListWidget.wheelEvent">
-<tt class="descname">wheelEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#EntityListWidget.wheelEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.wheelEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">wheelEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.EntityListWidget.wheelEvent" title="Permalink to this definition">¶</a></dt>
 <dd><p>Cancel scrolling when user reaches end of list, to avoid scrtolling parent page</p>
 </dd></dl>
 
@@ -1396,16 +1308,16 @@ multiple rows.</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.FilterBox">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">FilterBox</tt><big>(</big><em>parent</em>, <em>what</em>, <em>values=None</em>, <em>height=None</em>, <em>show_count=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">FilterBox</tt><big>(</big><em>parent</em>, <em>what</em>, <em>values=None</em>, <em>height=None</em>, <em>show_count=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.gui.pages.sidebar.Box" title="qshot.gui.pages.sidebar.Box"><tt class="xref py py-class docutils literal"><span class="pre">qshot.gui.pages.sidebar.Box</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox.load">
-<tt class="descname">load</tt><big>(</big><em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>values</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1417,43 +1329,44 @@ multiple rows.</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.FilterBox2">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">FilterBox2</tt><big>(</big><em>parent</em>, <em>what</em>, <em>lazy=False</em>, <em>height=None</em>, <em>_debug_printing=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">FilterBox2</tt><big>(</big><em>parent</em>, <em>what</em>, <em>lazy=False</em>, <em>height=None</em>, <em>_debug_printing=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QFrame</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.clear_selection">
-<tt class="descname">clear_selection</tt><big>(</big><em>blockSignals=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.clear_selection"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.clear_selection" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear_selection</tt><big>(</big><em>blockSignals=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.clear_selection" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.get_selected">
-<tt class="descname">get_selected</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.get_selected"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.get_selected" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_selected</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.get_selected" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.get_selected_text">
-<tt class="descname">get_selected_text</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.get_selected_text"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.get_selected_text" title="Permalink to this definition">¶</a></dt>
-<dd></dd></dl>
+<tt class="descname">get_selected_text</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.get_selected_text" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return list of <tt class="docutils literal"><span class="pre">code</span></tt> value for each selected item. If code is &#8216;none&#8217;, returns &#8216;&#8217;</p>
+</dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.load">
-<tt class="descname">load</tt><big>(</big><em>gui_values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>gui_values</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.load" title="Permalink to this definition">¶</a></dt>
 <dd><p>If any rows are currently selected, make sure that theyre still shown
 after applying filters, even if no matches</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.select_rows">
-<tt class="descname">select_rows</tt><big>(</big><em>ids</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.select_rows"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.select_rows" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">select_rows</tt><big>(</big><em>ids</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.select_rows" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.FilterBox2.set_height">
-<tt class="descname">set_height</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#FilterBox2.set_height"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.set_height" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">set_height</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.FilterBox2.set_height" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1470,22 +1383,22 @@ after applying filters, even if no matches</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.ListWidget">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">ListWidget</tt><big>(</big><em>parent</em>, <em>what</em>, <em>values</em>, <em>show_count=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#ListWidget"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">ListWidget</tt><big>(</big><em>parent</em>, <em>what</em>, <em>values</em>, <em>show_count=False</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QListWidget</span></tt></p>
 <p>This class is just total shit</p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.ListWidget.load">
-<tt class="descname">load</tt><big>(</big><em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#ListWidget.load"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.load" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">load</tt><big>(</big><em>values</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.load" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.ListWidget.selectByValue">
-<tt class="descname">selectByValue</tt><big>(</big><em>column</em>, <em>values</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#ListWidget.selectByValue"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.selectByValue" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">selectByValue</tt><big>(</big><em>column</em>, <em>values</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.selectByValue" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.ListWidget.selectionChanged">
-<tt class="descname">selectionChanged</tt><big>(</big><em>selected</em>, <em>deselected</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#ListWidget.selectionChanged"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.selectionChanged" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">selectionChanged</tt><big>(</big><em>selected</em>, <em>deselected</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.ListWidget.selectionChanged" title="Permalink to this definition">¶</a></dt>
 <dd><dl class="docutils">
 <dt>void QAbstractItemView::selectionChanged ( const QItemSelection &amp; selected,</dt>
 <dd>const QItemSelection &amp; deselected ) [virtual protected slot]</dd>
@@ -1504,12 +1417,12 @@ selected.</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.PlainTextEdit">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">PlainTextEdit</tt><big>(</big><em>parent=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#PlainTextEdit"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.PlainTextEdit" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">PlainTextEdit</tt><big>(</big><em>parent=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.PlainTextEdit" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtGui.QPlainTextEdit</span></tt></p>
 <p>LineEdit with key events</p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.PlainTextEdit.event">
-<tt class="descname">event</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#PlainTextEdit.event"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.PlainTextEdit.event" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">event</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.PlainTextEdit.event" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -1521,26 +1434,26 @@ selected.</p>
 
 <dl class="class">
 <dt id="qshot.gui.pages.sidebar.SideBar">
-<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">SideBar</tt><big>(</big><em>parent</em>, <em>_WIDGETNAMEX=''</em>, <em>config_page=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#SideBar"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.gui.pages.sidebar.</tt><tt class="descname">SideBar</tt><big>(</big><em>parent</em>, <em>_WIDGETNAMEX=''</em>, <em>config_page=None</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">qshot.qt.widgets.stateful.StatefulScrollArea</span></tt></p>
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.SideBar.build">
-<tt class="descname">build</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#SideBar.build"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.build" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.build" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.SideBar.build_widgets">
-<tt class="descname">build_widgets</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#SideBar.build_widgets"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.build_widgets" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">build_widgets</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.build_widgets" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.SideBar.has_filters">
-<tt class="descname">has_filters</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#SideBar.has_filters"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.has_filters" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">has_filters</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.has_filters" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.gui.pages.sidebar.SideBar.leaveEvent">
-<tt class="descname">leaveEvent</tt><big>(</big><em>event</em><big>)</big><a class="reference internal" href="../../_modules/qshot/gui/pages/sidebar.html#SideBar.leaveEvent"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.leaveEvent" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">leaveEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.gui.pages.sidebar.SideBar.leaveEvent" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">

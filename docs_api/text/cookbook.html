@@ -58,8 +58,11 @@
             <ul>
 <li class="toctree-l1"><a class="reference internal" href="sql.html">SQL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#sqlalchemy">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#loading">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#misc">Misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#advanced">Advanced</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="model.html">Database Model Classes</a><ul>
@@ -74,6 +77,7 @@
 <li class="toctree-l2"><a class="reference internal" href="model.html#sequence">Sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model.html#shot">Shot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="model.html#take">Take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model.html#task">Task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model.html#user">User</a></li>
 <li class="toctree-l2"><a class="reference internal" href="model.html#version">Version</a></li>
@@ -95,6 +99,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api._base">_base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
@@ -121,7 +126,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
 </ul>
@@ -142,7 +147,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
@@ -173,15 +178,15 @@
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
@@ -201,7 +206,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
 </ul>
@@ -251,14 +255,14 @@
 <li><tt class="docutils literal"><span class="pre">Project.code</span></tt> is used internally by qShot. It must be lower case, and may only contain ascii letters, underscores and digits.</li>
 </ul>
 </div></blockquote>
-<p>If you only pass a single string as argumeny to <tt class="docutils literal"><span class="pre">create</span></tt>, qShot will set that as the project&#8217;s name, and convert the string into a properly formatted code.</p>
+<p>If you only pass a single string as argument to <tt class="docutils literal"><span class="pre">create</span></tt>, qShot will set that as the project&#8217;s name, and convert the string into a properly formatted code.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">qshot.api.all</span> <span class="kn">as</span> <span class="nn">api</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s">&#39;My Pr?&#39;</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span>
 <span class="go">Project(name=&#39;My Pr?&#39;, code=&#39;my_project&#39;, id=897)</span>
 </pre></div>
 </div>
-<p>When you create anything with the api, it is saved to the database automatically. The returned <tt class="docutils literal"><span class="pre">Project</span></tt> object is an SqlAlchemy object that represents a single record in the database - in this case the <em>Project</em> table. <em>Project</em> has many more attributes (database columns), which you can set directly:</p>
+<p>When you create anything with the api, it is saved to the database automatically. The returned <tt class="docutils literal"><span class="pre">Project</span></tt> object is an SqlAlchemy object that represents a single record in the database - in this case the Project table. It has many more attributes (database columns), which you can set directly:</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="s">&#39;feature_film&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">technique</span> <span class="o">=</span> <span class="s">&#39;stop_motion&#39;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">project</span><span class="o">.</span><span class="n">due_date</span> <span class="o">=</span> <span class="s">&#39;2040-04-07&#39;</span>
@@ -266,19 +270,21 @@
 </pre></div>
 </div>
 <p>Note the call to <tt class="docutils literal"><span class="pre">project.commit()</span></tt> at the end. No data is written to the database on any table class until you call <tt class="docutils literal"><span class="pre">commit()</span></tt></p>
-<p>You can pass any of the attributes on <em>Project</em> when you call <tt class="docutils literal"><span class="pre">craete()</span></tt>:</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s">&#39;My Pr?&#39;</span><span class="p">,</span>
+<p>You can pass any of the attributes on <em>Project</em> when you call <tt class="docutils literal"><span class="pre">create()</span></tt>:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">project</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">code</span> <span class="o">=</span> <span class="s">&#39;myProject&#39;</span><span class="p">,</span>
+                             <span class="n">code</span> <span class="o">=</span> <span class="s">&#39;My Project&#39;</span><span class="p">,</span>
                              <span class="nb">type</span> <span class="o">=</span> <span class="s">&#39;feature_film&#39;</span><span class="p">,</span>
                              <span class="n">technique</span> <span class="o">=</span> <span class="s">&#39;stop_motiion&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="section" id="project-root-folder">
 <h3>Project root folder<a class="headerlink" href="#project-root-folder" title="Permalink to this headline">¶</a></h3>
-<p>You really really should set the <em>project_root</em> value.</p>
-<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span><span class="o">.</span><span class="n">project_root</span> <span class="o">=</span> <span class="s">&#39;N:/my_project&#39;</span>
+<p>You really really should set the <em>root_dir</em> value when creating a project.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">project</span><span class="o">.</span><span class="n">root_dir</span><span class="o">=</span> <span class="s">&#39;N:/my_project&#39;</span>
 <span class="n">project</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 </pre></div>
 </div>
+<p>qShot has an extensive path template system, which uses the project&#8217;s root folder a lot. If <em>root_dir</em> isn&#8217;t set, you won&#8217;t be able to get the correct path to folders and shit.</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">qshot</span> <span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span> <span class="nn">datetime</span> <span class="kn">as</span> <span class="nn">dt</span>
 <span class="kn">from</span> <span class="nn">qshot.edl.EDL</span> <span class="kn">import</span> <span class="n">EditList</span>

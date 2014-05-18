@@ -58,14 +58,18 @@
             <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#sqlalchemy">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#misc">Misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#advanced">Advanced</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#asset">Asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#assetfile">Assetfile</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#element">Element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#media">Media</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#note">Note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#project">Project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#reply">Reply</a></li>
@@ -73,6 +77,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#take">Take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
@@ -94,6 +99,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api._base">_base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.asset">asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.note">note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.api.html#module-qshot.api.project">project</a></li>
@@ -120,7 +126,7 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
 </ul>
@@ -172,15 +178,15 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
@@ -244,7 +250,7 @@
 <span id="columns"></span><h2>columns<a class="headerlink" href="#module-qshot.qgrid.columns" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.qgrid.columns.Column">
-<em class="property">class </em><tt class="descclassname">qshot.qgrid.columns.</tt><tt class="descname">Column</tt><big>(</big><em>code=None</em>, <em>nicename=-1</em>, <em>datatype=-1</em>, <em>editable=-1</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.qgrid.columns.Column" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.qgrid.columns.</tt><tt class="descname">Column</tt><big>(</big><em>code=None</em>, <em>nicename=-1</em>, <em>datatype=-1</em>, <em>editable=-1</em>, <em>gridConfig=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.qgrid.columns.Column" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin</span></tt></a></p>
 </dd></dl>
 
@@ -277,7 +283,7 @@
 
 <dl class="class">
 <dt id="qshot.qgrid.columns.ColumnList">
-<em class="property">class </em><tt class="descclassname">qshot.qgrid.columns.</tt><tt class="descname">ColumnList</tt><big>(</big><em>columns=None</em>, <em>data=None</em>, <em>columnOrder=None</em><big>)</big><a class="headerlink" href="#qshot.qgrid.columns.ColumnList" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.qgrid.columns.</tt><tt class="descname">ColumnList</tt><big>(</big><em>columns=None</em>, <em>data=None</em>, <em>columnOrder=None</em>, <em>gridConfig=None</em><big>)</big><a class="headerlink" href="#qshot.qgrid.columns.ColumnList" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.qgrid.columns.ColumnList.find">
@@ -401,7 +407,7 @@
 
 <dl class="method">
 <dt id="qshot.qgrid.controller.Controller.clearSelection">
-<tt class="descname">clearSelection</tt><big>(</big><em>fousedOnly=False</em><big>)</big><a class="headerlink" href="#qshot.qgrid.controller.Controller.clearSelection" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clearSelection</tt><big>(</big><em>focusedOnly=False</em><big>)</big><a class="headerlink" href="#qshot.qgrid.controller.Controller.clearSelection" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -443,7 +449,7 @@
 <dt id="qshot.qgrid.controller.Controller.onCellRequestRefresh">
 <tt class="descname">onCellRequestRefresh</tt><big>(</big><em>*x</em><big>)</big><a class="headerlink" href="#qshot.qgrid.controller.Controller.onCellRequestRefresh" title="Permalink to this definition">¶</a></dt>
 <dd><p>Called from lazy cell classes when display value has been set.
-TODO: use indexChnaged or whatever</p>
+TODO: use indexChanged or whatever</p>
 </dd></dl>
 
 <dl class="method">
@@ -497,6 +503,13 @@ mouse is released). During drag operations, this is only emitted once..</p>
 </dd></dl>
 
 <dl class="attribute">
+<dt id="qshot.qgrid.controller.Controller.signal_command">
+<tt class="descname">signal_command</tt><a class="headerlink" href="#qshot.qgrid.controller.Controller.signal_command" title="Permalink to this definition">¶</a></dt>
+<dd><p>Any kind of command that may be emitted from a context menu. Use this to
+semnd arbitrary signals from view contect menus to any parent gui widget.</p>
+</dd></dl>
+
+<dl class="attribute">
 <dt id="qshot.qgrid.controller.Controller.signal_dataLoaded">
 <tt class="descname">signal_dataLoaded</tt><a class="headerlink" href="#qshot.qgrid.controller.Controller.signal_dataLoaded" title="Permalink to this definition">¶</a></dt>
 <dd><p>Emitted whenever new data has been loaded into the model</p>
@@ -507,6 +520,16 @@ mouse is released). During drag operations, this is only emitted once..</p>
 <tt class="descname">signal_doubleClick</tt><a class="headerlink" href="#qshot.qgrid.controller.Controller.signal_doubleClick" title="Permalink to this definition">¶</a></dt>
 <dd><p>Emits view instance and row data after double click</p>
 </dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.qgrid.controller.Controller.signal_injectedColumn">
+<tt class="descname">signal_injectedColumn</tt><a class="headerlink" href="#qshot.qgrid.controller.Controller.signal_injectedColumn" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.qgrid.controller.Controller.signal_load_called">
+<tt class="descname">signal_load_called</tt><a class="headerlink" href="#qshot.qgrid.controller.Controller.signal_load_called" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.qgrid.controller.Controller.signal_modelDataEdited">
@@ -555,7 +578,7 @@ is til down.</p>
 <span id="data"></span><h2>data<a class="headerlink" href="#module-qshot.qgrid.data" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.qgrid.data.Cell">
-<em class="property">class </em><tt class="descclassname">qshot.qgrid.data.</tt><tt class="descname">Cell</tt><big>(</big><em>rowNum</em>, <em>key</em>, <em>rowSourceData</em>, <em>columnConfig</em>, <em>requestRefreshCallback=None</em><big>)</big><a class="headerlink" href="#qshot.qgrid.data.Cell" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.qgrid.data.</tt><tt class="descname">Cell</tt><big>(</big><em>rowNum</em>, <em>key</em>, <em>rowSourceData</em>, <em>columnConfig</em>, <em>requestRefreshCallback=None</em>, <em>gridConfig=None</em>, <em>sourceData=None</em>, <em>controller=None</em><big>)</big><a class="headerlink" href="#qshot.qgrid.data.Cell" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="qshot.lib.html#qshot.lib.dicts.DictMixin" title="qshot.lib.dicts.DictMixin"><tt class="xref py py-class docutils literal"><span class="pre">qshot.lib.dicts.DictMixin</span></tt></a></p>
 <dl class="method">
 <dt id="qshot.qgrid.data.Cell.get_tooltip">
@@ -577,6 +600,11 @@ is til down.</p>
 <tt class="descname">inject</tt><big>(</big><em>value</em>, <em>model</em>, <em>highlight=False</em><big>)</big><a class="headerlink" href="#qshot.qgrid.data.Cell.inject" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="method">
+<dt id="qshot.qgrid.data.Cell.isLazy">
+<tt class="descname">isLazy</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.qgrid.data.Cell.isLazy" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="attribute">
 <dt id="qshot.qgrid.data.Cell.pixmaps">
 <tt class="descname">pixmaps</tt><em class="property"> = {}</em><a class="headerlink" href="#qshot.qgrid.data.Cell.pixmaps" title="Permalink to this definition">¶</a></dt>
@@ -596,7 +624,7 @@ is til down.</p>
 
 <dl class="class">
 <dt id="qshot.qgrid.data.DisplayData">
-<em class="property">class </em><tt class="descclassname">qshot.qgrid.data.</tt><tt class="descname">DisplayData</tt><big>(</big><em>data</em>, <em>columns</em>, <em>idField=''</em>, <em>requestRefreshCallback=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.qgrid.data.DisplayData" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.qgrid.data.</tt><tt class="descname">DisplayData</tt><big>(</big><em>data</em>, <em>columns</em>, <em>controller</em>, <em>requestRefreshCallback=None</em>, <em>gridConfig=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.qgrid.data.DisplayData" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">PyQt4.QtCore.QObject</span></tt></p>
 <p>Convert list of keys/values to list of dicts for each entry,
 containing all required formatting info etc.</p>
@@ -607,15 +635,6 @@ function calls and data lookups there will slow the things down. For
 example, there is no need to figure out the font or text color of a cell
 every time it is refreshed by <tt class="docutils literal"><span class="pre">Model.data</span></tt>; we might as well set that here
 while parsing the data that will be displayed.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>idField</strong> (<em>str</em>) &#8211; Name of a field containing a unique value, used to identify each row.
-For example the primary key for a database record. Optional. BOLLSHIT</td>
-</tr>
-</tbody>
-</table>
 <dl class="attribute">
 <dt id="qshot.qgrid.data.DisplayData.COLOR2">
 <tt class="descname">COLOR2</tt><em class="property"> = False</em><a class="headerlink" href="#qshot.qgrid.data.DisplayData.COLOR2" title="Permalink to this definition">¶</a></dt>
@@ -836,12 +855,12 @@ are not returning the editor to the view.</p>
 <dd><p>Bases: <a class="reference internal" href="#qshot.qgrid.delegates.ImageDelegate" title="qshot.qgrid.delegates.ImageDelegate"><tt class="xref py py-class docutils literal"><span class="pre">qshot.qgrid.delegates.ImageDelegate</span></tt></a></p>
 <dl class="attribute">
 <dt id="qshot.qgrid.delegates.CheckBoxDelegate.iconOff">
-<tt class="descname">iconOff</tt><em class="property"> = Icon(u'c:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/checkbox_dark_off.png')</em><a class="headerlink" href="#qshot.qgrid.delegates.CheckBoxDelegate.iconOff" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">iconOff</tt><em class="property"> = Icon(u'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/checkbox_dark_off.png')</em><a class="headerlink" href="#qshot.qgrid.delegates.CheckBoxDelegate.iconOff" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
 <dt id="qshot.qgrid.delegates.CheckBoxDelegate.iconOn">
-<tt class="descname">iconOn</tt><em class="property"> = Icon(u'c:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/checkbox_dark_on.png')</em><a class="headerlink" href="#qshot.qgrid.delegates.CheckBoxDelegate.iconOn" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">iconOn</tt><em class="property"> = Icon(u'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/checkbox_dark_on.png')</em><a class="headerlink" href="#qshot.qgrid.delegates.CheckBoxDelegate.iconOn" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
@@ -1675,7 +1694,7 @@ this method are implemented in the delegates.</p>
 
 <dl class="method">
 <dt id="qshot.qgrid.model.TreeModelCore.index">
-<tt class="descname">index</tt><big>(</big><em>row</em>, <em>column</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05C4D810&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.index" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">index</tt><big>(</big><em>row</em>, <em>column</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05989F48&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.index" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns the index of the item in the model specified by the given row ,
 column and parent index.</p>
 <table class="docutils field-list" frame="void" rules="none">
@@ -1708,7 +1727,7 @@ that other components can use to refer to items in your model.</p>
 
 <dl class="method">
 <dt id="qshot.qgrid.model.TreeModelCore.insertColumns">
-<tt class="descname">insertColumns</tt><big>(</big><em>colnum</em>, <em>count</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05C4D848&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.insertColumns" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">insertColumns</tt><big>(</big><em>colnum</em>, <em>count</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05989F80&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.insertColumns" title="Permalink to this definition">¶</a></dt>
 <dd><p>Inserts <tt class="docutils literal"><span class="pre">count</span></tt> new columns into the model before the given <tt class="docutils literal"><span class="pre">column</span></tt>.
 The items in each new column will be children of the item represented by the
 parent model index.</p>
@@ -1731,7 +1750,7 @@ parent model index.</p>
 
 <dl class="method">
 <dt id="qshot.qgrid.model.TreeModelCore.insertRows">
-<tt class="descname">insertRows</tt><big>(</big><em>position</em>, <em>rows</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05C4D880&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.insertRows" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">insertRows</tt><big>(</big><em>position</em>, <em>rows</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05989FB8&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.insertRows" title="Permalink to this definition">¶</a></dt>
 <dd><p>Insert <tt class="docutils literal"><span class="pre">count</span></tt> rows into the model before the given row. Items in the new row
 will be children of the item represented by the parent model index.</p>
 <p><tt class="docutils literal"><span class="pre">(</span> <span class="pre">int</span> <span class="pre">row,</span> <span class="pre">int</span> <span class="pre">count,</span> <span class="pre">const</span> <span class="pre">QModelIndex</span> <span class="pre">&amp;</span> <span class="pre">parent</span> <span class="pre">=</span> <span class="pre">QModelIndex()</span> <span class="pre">)</span></tt>. Returns <tt class="docutils literal"><span class="pre">bool</span></tt>.</p>
@@ -1757,7 +1776,7 @@ leading to infinite recursion.</p>
 
 <dl class="method">
 <dt id="qshot.qgrid.model.TreeModelCore.removeColumns">
-<tt class="descname">removeColumns</tt><big>(</big><em>position</em>, <em>count</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05C4D8B8&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.removeColumns" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">removeColumns</tt><big>(</big><em>position</em>, <em>count</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05682030&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.removeColumns" title="Permalink to this definition">¶</a></dt>
 <dd><p>On models that support this, removes <em>count</em> columns starting with the given
 <em>column</em> under <em>parent</em> from the model.</p>
 <p><tt class="docutils literal"><span class="pre">(</span> <span class="pre">int</span> <span class="pre">row,</span> <span class="pre">int</span> <span class="pre">count,</span> <span class="pre">const</span> <span class="pre">QModelIndex</span> <span class="pre">&amp;</span> <span class="pre">parent</span> <span class="pre">=</span> <span class="pre">QModelIndex()</span> <span class="pre">)</span></tt>.
@@ -1783,7 +1802,7 @@ Returns <tt class="docutils literal"><span class="pre">bool</span></tt>.</p>
 
 <dl class="method">
 <dt id="qshot.qgrid.model.TreeModelCore.removeRows">
-<tt class="descname">removeRows</tt><big>(</big><em>position</em>, <em>rows</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05C4D8F0&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.removeRows" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">removeRows</tt><big>(</big><em>position</em>, <em>rows</em>, <em>parent=&lt;PyQt4.QtCore.QModelIndex object at 0x05682068&gt;</em><big>)</big><a class="headerlink" href="#qshot.qgrid.model.TreeModelCore.removeRows" title="Permalink to this definition">¶</a></dt>
 <dd><p>On models that support this, removes <tt class="docutils literal"><span class="pre">count</span></tt> rows starting with the given
 row under parent parent from the model.</p>
 <p><tt class="docutils literal"><span class="pre">(</span> <span class="pre">int</span> <span class="pre">row,</span> <span class="pre">int</span> <span class="pre">count,</span> <span class="pre">const</span> <span class="pre">QModelIndex</span> <span class="pre">&amp;</span> <span class="pre">parent</span> <span class="pre">=</span> <span class="pre">QModelIndex()</span> <span class="pre">)</span></tt>.
@@ -1858,12 +1877,7 @@ Card view</p>
 <dl class="method">
 <dt id="qshot.qgrid.view.DragDropMixin.dropEvent">
 <tt class="descname">dropEvent</tt><big>(</big><em>event</em><big>)</big><a class="headerlink" href="#qshot.qgrid.view.DragDropMixin.dropEvent" title="Permalink to this definition">¶</a></dt>
-<dd><p>I want to mention that your &#8216;if event.mimeData().hasUrls:&#8217; is always
-true as (i think) that you test for the method of mimeData(). i guess
-you wanted to test whether the thing you are draging is some kind of
-file. thus you should test &#8216;if event.mimeData().hasUrls():&#8217;, which
-tests the actual presence of an url in the mimeData.</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.qgrid.view.DragDropMixin.isDraggable">
@@ -1982,6 +1996,11 @@ OR show ForbiddenCursor.</p>
 <dl class="attribute">
 <dt id="qshot.qgrid.view.ListView.signal_afterSelectionChanged_INDEXES">
 <tt class="descname">signal_afterSelectionChanged_INDEXES</tt><a class="headerlink" href="#qshot.qgrid.view.ListView.signal_afterSelectionChanged_INDEXES" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.qgrid.view.ListView.signal_command">
+<tt class="descname">signal_command</tt><a class="headerlink" href="#qshot.qgrid.view.ListView.signal_command" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">
@@ -2157,6 +2176,11 @@ some custom mousePress/mouseReleaseEvent stuff later</p>
 <dl class="attribute">
 <dt id="qshot.qgrid.view.TreeView.signal_afterSelectionChanged_INDEXES">
 <tt class="descname">signal_afterSelectionChanged_INDEXES</tt><a class="headerlink" href="#qshot.qgrid.view.TreeView.signal_afterSelectionChanged_INDEXES" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="attribute">
+<dt id="qshot.qgrid.view.TreeView.signal_command">
+<tt class="descname">signal_command</tt><a class="headerlink" href="#qshot.qgrid.view.TreeView.signal_command" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="attribute">

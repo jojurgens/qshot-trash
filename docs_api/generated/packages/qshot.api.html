@@ -60,8 +60,11 @@
             <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../text/sql.html">SQL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#sqlalchemy">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#loading">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#misc">Misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/sql.html#advanced">Advanced</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../text/model.html">Database Model Classes</a><ul>
@@ -76,6 +79,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#sequence">Sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#shot">Shot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../text/model.html#take">Take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#task">Task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#user">User</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../text/model.html#version">Version</a></li>
@@ -97,6 +101,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="install.html">install</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qshot.api._base">_base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.api.asset">asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.api.note">note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qshot.api.project">project</a></li>
@@ -123,7 +128,7 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
 </ul>
@@ -144,7 +149,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
@@ -175,15 +180,15 @@
 <li class="toctree-l1"><a class="reference internal" href="qshot.programs.maya.html">qshot.programs.maya</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#menus">menus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
@@ -203,7 +208,6 @@
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.model">model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.save">save</a></li>
 <li class="toctree-l2"><a class="reference internal" href="qshot.sql.html#module-qshot.sql.session">session</a></li>
 </ul>
@@ -250,36 +254,172 @@
 </ul>
 </div>
 <hr class="docutils" />
+<div class="section" id="module-qshot.api._base">
+<span id="base"></span><h2>_base<a class="headerlink" href="#module-qshot.api._base" title="Permalink to this headline">¶</a></h2>
+<dl class="exception">
+<dt id="qshot.api._base.FindNothing">
+<em class="property">exception </em><tt class="descclassname">qshot.api._base.</tt><tt class="descname">FindNothing</tt><a class="headerlink" href="#qshot.api._base.FindNothing" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.api._base.FindOneError">
+<em class="property">exception </em><tt class="descclassname">qshot.api._base.</tt><tt class="descname">FindOneError</tt><a class="headerlink" href="#qshot.api._base.FindOneError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.api._base.IntegrityError">
+<em class="property">exception </em><tt class="descclassname">qshot.api._base.</tt><tt class="descname">IntegrityError</tt><a class="headerlink" href="#qshot.api._base.IntegrityError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+</dd></dl>
+
+<dl class="exception">
+<dt id="qshot.api._base.UniqueNameError">
+<em class="property">exception </em><tt class="descclassname">qshot.api._base.</tt><tt class="descname">UniqueNameError</tt><a class="headerlink" href="#qshot.api._base.UniqueNameError" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">exceptions.BaseException</span></tt></p>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api._base.resolve">
+<tt class="descclassname">qshot.api._base.</tt><tt class="descname">resolve</tt><big>(</big><em>entity_type</em>, <em>argument</em>, <em>project=None</em>, <em>records=None</em>, <em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.api._base.resolve" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api._base.resolve_columns">
+<tt class="descclassname">qshot.api._base.</tt><tt class="descname">resolve_columns</tt><big>(</big><em>table</em>, <em>fields</em><big>)</big><a class="headerlink" href="#qshot.api._base.resolve_columns" title="Permalink to this definition">¶</a></dt>
+<dd><p>Takes a column or list of columns - either actual
+:sqlalchemy.orm.attributes.InstrumentedAttribute: istances or the column names.
+Returns InstrumentedAttribute(s).</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_columns</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">,</span> <span class="s">&#39;code&#39;</span><span class="p">)</span>
+<span class="go">&lt;sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">print</span> <span class="n">resolve_columns</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">,</span> <span class="s">&#39;code&#39;</span><span class="p">)</span>
+<span class="go">Project.code</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_columns</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="p">,</span> <span class="p">[</span><span class="s">&#39;code&#39;</span><span class="p">,</span> <span class="s">&#39;id&#39;</span><span class="p">])</span>
+<span class="go">[&lt;sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB3D0&gt;,</span>
+<span class="go">     &lt;sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x033BB2F0&gt;]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api._base.resolve_entities">
+<tt class="descclassname">qshot.api._base.</tt><tt class="descname">resolve_entities</tt><big>(</big><em>entity_type</em>, <em>patterns</em>, <em>project=None</em>, <em>records=None</em>, <em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.api._base.resolve_entities" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get database records for a list of entities, by record instance, name, or id.</p>
+<p><tt class="docutils literal"><span class="pre">patterns</span></tt> can be an entity&#8217;s <em>code</em> or <em>id</em>. For convenience, if <tt class="docutils literal"><span class="pre">patterns</span></tt>
+is an SqlAlchemy instance, the same instance is returned.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span> <span class="o">=</span> <span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Project&#39;</span><span class="p">,</span> <span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prj</span>
+<span class="go">Project(name=&#39;Big Buck Bunny&#39;, code=&#39;big_buck_bunny&#39;, id=98)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Project&#39;</span><span class="p">,</span> <span class="mi">98</span><span class="p">)</span>
+<span class="go">Project(name=&#39;Big Buck Bunny&#39;, code=&#39;big_buck_bunny&#39;, id=98)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Project&#39;</span><span class="p">,</span> <span class="n">prj</span><span class="p">)</span>
+<span class="go">Project(name=&#39;Big Buck Bunny&#39;, code=&#39;big_buck_bunny&#39;, id=98)</span>
+</pre></div>
+</div>
+<p>If more than one matching record is found, raises <tt class="docutils literal"><span class="pre">FindOneError</span></tt>.
+If you&#8217;re trying to resolve an entity that is guaranteed to be uniquely named
+<em>within</em> each project - such as Shot, Sequence, and Asset - but
+where multiple entities belonging to different projects have that same name,
+pass <tt class="docutils literal"><span class="pre">project</span></tt> as an extra argument.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Asset&#39;</span><span class="p">,</span> <span class="s">&#39;rabbit&#39;</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">qshot.api._base.FindOneError</span>: <span class="n">Found more than one record matching clause Asset.code==rabbit</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Asset&#39;</span><span class="p">,</span> <span class="s">&#39;rabbit&#39;</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="go">Asset(code=&#39;rabbit&#39;, id=1367)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Asset&#39;</span><span class="p">,</span> <span class="mi">1367</span><span class="p">)</span>
+<span class="go">Asset(code=&#39;rabbit&#39;, id=1367)</span>
+<span class="go">&gt;&gt;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;Task&#39;</span><span class="p">,</span> <span class="s">&#39;rabbit_model&#39;</span><span class="p">)</span>
+<span class="go">Task(code=&#39;rabbit_model&#39;, id=3426)</span>
+</pre></div>
+</div>
+<p>User can be resolved by <em>code, name</em> and <em>email</em> (no, that&#8217;s a
+lie; email isn&#8217;t implemented yet.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;User&#39;</span><span class="p">,</span> <span class="s">&#39;jo&#39;</span><span class="p">)</span>
+<span class="go">User(name=&#39;Jo Jurgens&#39;, code=&#39;Jo_Jurgens&#39;, id=15)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;User&#39;</span><span class="p">,</span> <span class="s">&#39;jo jurgens&#39;</span><span class="p">)</span>
+<span class="go">User(name=&#39;Jo Jurgens&#39;, code=&#39;Jo_Jurgens&#39;, id=15)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_entity</span><span class="p">(</span><span class="s">&#39;User&#39;</span><span class="p">,</span> <span class="s">&#39;jo@qvisten.no&#39;</span><span class="p">)</span>
+<span class="go">qshot.api._base.FindOneError: No user named &#39;jo@qvisten.no&#39; could be found</span>
+</pre></div>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>records</strong> (<em>mixed</em>) &#8211; NOT IMPLEMENTED!
+Try to find entity in a previously fetched list of entities.
+This will raise an Exception if no match is found in list; the database is <em>not</em> queried.</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api._base.resolve_entity">
+<tt class="descclassname">qshot.api._base.</tt><tt class="descname">resolve_entity</tt><big>(</big><em>entity_type</em>, <em>argument</em>, <em>project=None</em>, <em>records=None</em>, <em>errors='strict'</em><big>)</big><a class="headerlink" href="#qshot.api._base.resolve_entity" title="Permalink to this definition">¶</a></dt>
+<dd><p>Resolve a single entity.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>project</strong> (<em>mixed</em>) &#8211; Restrict search to passed <tt class="docutils literal"><span class="pre">project</span></tt> when resolving
+entities by name. For example, resolving shot <em>&#8216;seq1_shot1&#8217;</em> may yield
+multiple shots from different projects with the same name, whereas asking
+a shot of that name on <em>&#8216;MyMovie&#8217;</em> will result in just one shot.</td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="function">
+<dt id="qshot.api._base.resolve_table">
+<tt class="descclassname">qshot.api._base.</tt><tt class="descname">resolve_table</tt><big>(</big><em>table</em><big>)</big><a class="headerlink" href="#qshot.api._base.resolve_table" title="Permalink to this definition">¶</a></dt>
+<dd><p>When given a qshot model class or instance, or the name of one,
+returns the corresponding class.</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">project</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="o">.</span><span class="n">find_one</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">Project</span><span class="o">.</span><span class="n">code</span><span class="o">==</span><span class="s">&#39;big_buck_bunny&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_table</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+<span class="go">&lt;class &#39;qshot.sql.model.Project&#39;&gt;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_table</span><span class="p">(</span><span class="s">&#39;Asset&#39;</span><span class="p">)</span>
+<span class="go">&lt;class &#39;qshot.sql.model.Asset&#39;&gt;</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</div>
 <div class="section" id="module-qshot.api.asset">
 <span id="asset"></span><h2>asset<a class="headerlink" href="#module-qshot.api.asset" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.api.asset.AssetCache">
-<em class="property">class </em><tt class="descclassname">qshot.api.asset.</tt><tt class="descname">AssetCache</tt><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.api.asset.</tt><tt class="descname">AssetCache</tt><a class="headerlink" href="#qshot.api.asset.AssetCache" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <p>Holds various asset data. Fetches data the first time it is requested, then
 caches it and returns the cached data upon subsequent requets. Call each method
 with <tt class="docutils literal"><span class="pre">refresh=True</span></tt>, or use Use <tt class="docutils literal"><span class="pre">AssetCache.clear()</span></tt> to refresh the data.</p>
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.clear">
-<tt class="descname">clear</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.clear"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.clear" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">clear</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.clear" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.get_assets">
-<tt class="descname">get_assets</tt><big>(</big><em>projectname</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.get_assets"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.get_assets" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_assets</tt><big>(</big><em>projectname</em><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.get_assets" title="Permalink to this definition">¶</a></dt>
 <dd><p>Broken</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.get_projects_with_descriptions">
-<tt class="descname">get_projects_with_descriptions</tt><big>(</big><em>refresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.get_projects_with_descriptions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.get_projects_with_descriptions" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_projects_with_descriptions</tt><big>(</big><em>refresh=False</em><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.get_projects_with_descriptions" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns list of projects that have the description field set. Not quite
 sure what this is for</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.get_projects_with_subtypes">
-<tt class="descname">get_projects_with_subtypes</tt><big>(</big><em>refresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.get_projects_with_subtypes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.get_projects_with_subtypes" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_projects_with_subtypes</tt><big>(</big><em>refresh=False</em><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.get_projects_with_subtypes" title="Permalink to this definition">¶</a></dt>
 <dd><p>List of projects that have assets where the subtype field is set.
 This is so that qShot knows we want to show the SubType filter in the
 Asset page.:</p>
@@ -290,13 +430,13 @@ Asset page.:</p>
 
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.get_subtypes">
-<tt class="descname">get_subtypes</tt><big>(</big><em>refresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.get_subtypes"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.get_subtypes" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_subtypes</tt><big>(</big><em>refresh=False</em><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.get_subtypes" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns list of all asset subtypes on all projects.</p>
 </dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.asset.AssetCache.get_techniques">
-<tt class="descname">get_techniques</tt><big>(</big><em>refresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#AssetCache.get_techniques"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.AssetCache.get_techniques" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_techniques</tt><big>(</big><em>refresh=False</em><big>)</big><a class="headerlink" href="#qshot.api.asset.AssetCache.get_techniques" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns list of values that have been set in the Asset.techniques column
 on all projects.</p>
 </dd></dl>
@@ -305,12 +445,12 @@ on all projects.</p>
 
 <dl class="function">
 <dt id="qshot.api.asset.columns">
-<tt class="descclassname">qshot.api.asset.</tt><tt class="descname">columns</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#columns"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.columns" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.asset.</tt><tt class="descname">columns</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.asset.columns" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.asset.create">
-<tt class="descclassname">qshot.api.asset.</tt><tt class="descname">create</tt><big>(</big><em>code=''</em>, <em>assert_unique=True</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/asset.html#create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.asset.create" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.asset.</tt><tt class="descname">create</tt><big>(</big><em>code=''</em>, <em>assert_unique=True</em>, <em>commit=True</em>, <em>project=None</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.asset.create" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create an Asset record. The <tt class="docutils literal"><span class="pre">project</span></tt> and <tt class="docutils literal"><span class="pre">code</span></tt> arguments are required.</p>
 <p>This only sets the main asset data and links to a project. Thumbnails,
 tasks, shots, notes etc must be added to the new asset afterwards.</p>
@@ -331,12 +471,12 @@ tasks, shots, notes etc must be added to the new asset afterwards.</p>
 <span id="note"></span><h2>note<a class="headerlink" href="#module-qshot.api.note" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.note.check_sticky_count">
-<tt class="descclassname">qshot.api.note.</tt><tt class="descname">check_sticky_count</tt><big>(</big><em>assets</em>, <em>shots</em>, <em>tasks</em>, <em>error_callback=None</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/note.html#check_sticky_count"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.note.check_sticky_count" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.note.</tt><tt class="descname">check_sticky_count</tt><big>(</big><em>assets</em>, <em>shots</em>, <em>tasks</em>, <em>error_callback=None</em><big>)</big><a class="headerlink" href="#qshot.api.note.check_sticky_count" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.note.create">
-<tt class="descclassname">qshot.api.note.</tt><tt class="descname">create</tt><big>(</big><em>subject=''</em>, <em>content=''</em>, <em>author=''</em>, <em>data=None</em>, <em>status=''</em>, <em>closed=False</em>, <em>type=''</em>, <em>step=''</em>, <em>project=None</em>, <em>assets=None</em>, <em>shots=None</em>, <em>tasks=None</em>, <em>ticket=False</em>, <em>auto_create_tasks=False</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/note.html#create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.note.create" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.note.</tt><tt class="descname">create</tt><big>(</big><em>subject=''</em>, <em>content=''</em>, <em>author=''</em>, <em>data=None</em>, <em>status=''</em>, <em>closed=False</em>, <em>type=''</em>, <em>step=''</em>, <em>project=None</em>, <em>assets=None</em>, <em>shots=None</em>, <em>tasks=None</em>, <em>ticket=False</em>, <em>auto_create_tasks=False</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.note.create" title="Permalink to this definition">¶</a></dt>
 <dd><p>Creates a Note.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
@@ -373,7 +513,7 @@ instance, hash dict, code or database id.</p>
 
 <dl class="function">
 <dt id="qshot.api.note.set_step">
-<tt class="descclassname">qshot.api.note.</tt><tt class="descname">set_step</tt><big>(</big><em>note</em>, <em>step</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/note.html#set_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.note.set_step" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.note.</tt><tt class="descname">set_step</tt><big>(</big><em>note</em>, <em>step</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.note.set_step" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -381,11 +521,16 @@ instance, hash dict, code or database id.</p>
 <span id="project"></span><h2>project<a class="headerlink" href="#module-qshot.api.project" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.api.project.ProjectCache">
-<em class="property">class </em><tt class="descclassname">qshot.api.project.</tt><tt class="descname">ProjectCache</tt><a class="reference internal" href="../../_modules/qshot/api/project.html#ProjectCache"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.project.ProjectCache" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.api.project.</tt><tt class="descname">ProjectCache</tt><a class="headerlink" href="#qshot.api.project.ProjectCache" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.api.project.ProjectCache.get_active_projects">
-<tt class="descname">get_active_projects</tt><big>(</big><em>refresh=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/project.html#ProjectCache.get_active_projects"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.project.ProjectCache.get_active_projects" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">get_active_projects</tt><big>(</big><em>refresh=False</em><big>)</big><a class="headerlink" href="#qshot.api.project.ProjectCache.get_active_projects" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.project.ProjectCache.get_project">
+<tt class="descname">get_project</tt><big>(</big><em>code_or_id</em><big>)</big><a class="headerlink" href="#qshot.api.project.ProjectCache.get_project" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -395,89 +540,99 @@ instance, hash dict, code or database id.</p>
 <span id="query"></span><h2>query<a class="headerlink" href="#module-qshot.api.query" title="Permalink to this headline">¶</a></h2>
 <dl class="class">
 <dt id="qshot.api.query.DateQuery">
-<em class="property">class </em><tt class="descclassname">qshot.api.query.</tt><tt class="descname">DateQuery</tt><big>(</big><em>query</em>, <em>args</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#DateQuery"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.DateQuery" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.api.query.</tt><tt class="descname">DateQuery</tt><big>(</big><em>query</em>, <em>args</em><big>)</big><a class="headerlink" href="#qshot.api.query.DateQuery" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#qshot.api.query.QuerySet" title="qshot.api.query.QuerySet"><tt class="xref py py-class docutils literal"><span class="pre">qshot.api.query.QuerySet</span></tt></a></p>
 </dd></dl>
 
 <dl class="class">
 <dt id="qshot.api.query.QuerySet">
-<em class="property">class </em><tt class="descclassname">qshot.api.query.</tt><tt class="descname">QuerySet</tt><big>(</big><em>entity_type=''</em>, <em>conditions=None</em>, <em>expressions=None</em>, <em>joinedload=None</em>, <em>lazyload=None</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>linked=None</em>, <em>text_search=None</em>, <em>project=None</em>, <em>all_seqs=False</em>, <em>exclude_omitted=True</em>, <em>print_query=False</em>, <em>sequences=None</em>, <em>comments=''</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">qshot.api.query.</tt><tt class="descname">QuerySet</tt><big>(</big><em>entity_type=''</em>, <em>conditions=None</em>, <em>expressions=None</em>, <em>joinedload=None</em>, <em>lazyload=None</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>linked=None</em>, <em>text_search=None</em>, <em>project=None</em>, <em>all_seqs=False</em>, <em>exclude_omitted=True</em>, <em>print_query=False</em>, <em>sequences=None</em>, <em>comments=''</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet" title="Permalink to this definition">¶</a></dt>
 <dd><p>Bases: <tt class="xref py py-class docutils literal"><span class="pre">object</span></tt></p>
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.add_expressions">
-<tt class="descname">add_expressions</tt><big>(</big><em>*expressions</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.add_expressions"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.add_expressions" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_expressions</tt><big>(</big><em>*expressions</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.add_expressions" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.add_linked">
-<tt class="descname">add_linked</tt><big>(</big><em>linked</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.add_linked"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.add_linked" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_linked</tt><big>(</big><em>linked</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.add_linked" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.add_project">
-<tt class="descname">add_project</tt><big>(</big><em>project</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.add_project"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.add_project" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_project</tt><big>(</big><em>project</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.add_project" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.add_text_search">
-<tt class="descname">add_text_search</tt><big>(</big><em>entity_type</em>, <em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.add_text_search"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.add_text_search" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">add_text_search</tt><big>(</big><em>entity_type</em>, <em>text</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.add_text_search" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.all">
-<tt class="descname">all</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.all"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.all" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">all</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.all" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.do_condition">
-<tt class="descname">do_condition</tt><big>(</big><em>E</em>, <em>condition</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.do_condition"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.do_condition" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">do_condition</tt><big>(</big><em>E</em>, <em>condition</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.do_condition" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.extract">
-<tt class="descname">extract</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.extract"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.extract" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">extract</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.extract" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.format_query">
+<tt class="descname">format_query</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.format_query" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.group_by">
-<tt class="descname">group_by</tt><big>(</big><em>*columns</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.group_by"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.group_by" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">group_by</tt><big>(</big><em>*columns</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.group_by" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.one">
-<tt class="descname">one</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.one"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.one" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">one</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.one" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.order_by">
-<tt class="descname">order_by</tt><big>(</big><em>*columns</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.order_by"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.order_by" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">order_by</tt><big>(</big><em>*columns</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.order_by" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.print_">
-<tt class="descname">print_</tt><big>(</big><em>separator=''</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.print_"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.print_" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">print_</tt><big>(</big><em>separator=''</em>, <em>print_=True</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.print_" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="method">
+<dt id="qshot.api.query.QuerySet.print_query">
+<tt class="descname">print_query</tt><big>(</big><em>separator=''</em>, <em>print_=True</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.print_query" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.result">
-<tt class="descname">result</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.result"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.result" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">result</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.result" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.shot_add_sequences">
-<tt class="descname">shot_add_sequences</tt><big>(</big><em>all_seqs</em>, <em>sequences</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.shot_add_sequences"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.shot_add_sequences" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">shot_add_sequences</tt><big>(</big><em>all_seqs</em>, <em>sequences</em><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.shot_add_sequences" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="method">
 <dt id="qshot.api.query.QuerySet.size">
-<tt class="descname">size</tt><big>(</big><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#QuerySet.size"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.QuerySet.size" title="Permalink to this definition">¶</a></dt>
+<tt class="descname">size</tt><big>(</big><big>)</big><a class="headerlink" href="#qshot.api.query.QuerySet.size" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.query.get_days_in_month">
-<tt class="descclassname">qshot.api.query.</tt><tt class="descname">get_days_in_month</tt><big>(</big><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#get_days_in_month"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.get_days_in_month" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.query.</tt><tt class="descname">get_days_in_month</tt><big>(</big><em>year=None</em>, <em>month=None</em>, <em>offset=0</em><big>)</big><a class="headerlink" href="#qshot.api.query.get_days_in_month" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns tuple of first and last day in given month. Offsets may be
 applied as number of months. This takes into account 30/31 days per month
 and leap years.</p>
@@ -493,7 +648,7 @@ and leap years.</p>
 
 <dl class="function">
 <dt id="qshot.api.query.get_days_in_week">
-<tt class="descclassname">qshot.api.query.</tt><tt class="descname">get_days_in_week</tt><big>(</big><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query.html#get_days_in_week"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query.get_days_in_week" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.query.</tt><tt class="descname">get_days_in_week</tt><big>(</big><em>year=None</em>, <em>week=None</em>, <em>offset=0</em><big>)</big><a class="headerlink" href="#qshot.api.query.get_days_in_week" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns the first and last date in week. Use <tt class="docutils literal"><span class="pre">offset</span></tt> to get week
 relative to the current one. Default is current week.</p>
 </dd></dl>
@@ -503,7 +658,7 @@ relative to the current one. Default is current week.</p>
 <span id="query-condition"></span><h2>query_condition<a class="headerlink" href="#module-qshot.api.query_condition" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.query_condition.do_condition">
-<tt class="descclassname">qshot.api.query_condition.</tt><tt class="descname">do_condition</tt><big>(</big><em>self</em>, <em>E</em>, <em>condition</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/query_condition.html#do_condition"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.query_condition.do_condition" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.query_condition.</tt><tt class="descname">do_condition</tt><big>(</big><em>self</em>, <em>E</em>, <em>condition</em><big>)</big><a class="headerlink" href="#qshot.api.query_condition.do_condition" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -511,7 +666,42 @@ relative to the current one. Default is current week.</p>
 <span id="retire"></span><h2>retire<a class="headerlink" href="#module-qshot.api.retire" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.retire.retire">
-<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire</tt><big>(</big><em>entity_type</em>, <em>ids</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/retire.html#retire"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.retire.retire" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire</tt><big>(</big><em>entity_type</em>, <em>ids</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_message">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_message</tt><big>(</big><em>entity_type</em>, <em>code</em>, <em>wrap_length=79</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_message" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_note">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_note</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_note" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_sequence">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_sequence</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_sequence" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_shot">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_shot</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_shot" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_take">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_take</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_take" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_task">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_task</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_task" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="function">
+<dt id="qshot.api.retire.retire_version">
+<tt class="descclassname">qshot.api.retire.</tt><tt class="descname">retire_version</tt><big>(</big><em>rec</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.retire.retire_version" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -519,12 +709,12 @@ relative to the current one. Default is current week.</p>
 <span id="scratch"></span><h2>scratch<a class="headerlink" href="#module-qshot.api.scratch" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.scratch.expand_shotname">
-<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">expand_shotname</tt><big>(</big><em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/scratch.html#expand_shotname"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.scratch.expand_shotname" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">expand_shotname</tt><big>(</big><em>text</em><big>)</big><a class="headerlink" href="#qshot.api.scratch.expand_shotname" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.scratch.make_project_clause">
-<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">make_project_clause</tt><big>(</big><em>table</em>, <em>project</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/scratch.html#make_project_clause"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.scratch.make_project_clause" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">make_project_clause</tt><big>(</big><em>table</em>, <em>project</em><big>)</big><a class="headerlink" href="#qshot.api.scratch.make_project_clause" title="Permalink to this definition">¶</a></dt>
 <dd><p>Constructs a  a project clause. This assumes that given table
 is linked to :sql.model.Project:, using project_id as foreign key.</p>
 <p><tt class="docutils literal"><span class="pre">table</span></tt> may be the actual sqlalchemy table class, or just its name.</p>
@@ -545,7 +735,7 @@ clause = make_project_clause(&#8216;Asset&#8217;, 1234)</p>
 
 <dl class="function">
 <dt id="qshot.api.scratch.text_search">
-<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">text_search</tt><big>(</big><em>self</em>, <em>entity_type</em>, <em>text</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/scratch.html#text_search"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.scratch.text_search" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.scratch.</tt><tt class="descname">text_search</tt><big>(</big><em>self</em>, <em>entity_type</em>, <em>text</em><big>)</big><a class="headerlink" href="#qshot.api.scratch.text_search" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -553,7 +743,7 @@ clause = make_project_clause(&#8216;Asset&#8217;, 1234)</p>
 <span id="sequence"></span><h2>sequence<a class="headerlink" href="#module-qshot.api.sequence" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.sequence.create">
-<tt class="descclassname">qshot.api.sequence.</tt><tt class="descname">create</tt><big>(</big><em>project=''</em>, <em>code=''</em>, <em>description=''</em>, <em>assert_unique=True</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/sequence.html#create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.sequence.create" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.sequence.</tt><tt class="descname">create</tt><big>(</big><em>project=''</em>, <em>code=''</em>, <em>description=''</em>, <em>assert_unique=True</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.sequence.create" title="Permalink to this definition">¶</a></dt>
 <dd><p>Create an Sequence record. The <tt class="docutils literal"><span class="pre">project</span></tt> and <tt class="docutils literal"><span class="pre">code</span></tt> arguments are required.</p>
 <p>This only sets the main asset data and links to a project. Thunbnails,
 tasks, shots, notes etc must be added to the new asset afterwards.</p>
@@ -562,26 +752,14 @@ tasks, shots, notes etc must be added to the new asset afterwards.</p>
 </div>
 <div class="section" id="module-qshot.api.shot">
 <span id="shot"></span><h2>shot<a class="headerlink" href="#module-qshot.api.shot" title="Permalink to this headline">¶</a></h2>
-<dl class="attribute">
-<dt id="qshot.api.shot.TABLE">
-<tt class="descclassname">qshot.api.shot.</tt><tt class="descname">TABLE</tt><a class="headerlink" href="#qshot.api.shot.TABLE" title="Permalink to this definition">¶</a></dt>
-<dd><p>S:pipelineexternalpythonsite-packagessqlalchemysqlexpression.py:1921:
-SAWarning: The IN-predicate on &#8220;Version.shot_id&#8221; was invoked with an empty
-sequence. This results in a contradiction, which nonetheless can be expensive
-to evaluate. Consider alternative strategies for improved performance.</p>
-<blockquote>
-<div>return self._in_impl(operators.in_op, operators.notin_op, other)</div></blockquote>
-<p>alias of <tt class="xref py py-class docutils literal"><span class="pre">Shot</span></tt></p>
-</dd></dl>
-
 <dl class="function">
 <dt id="qshot.api.shot.add_master_version_to_shot">
-<tt class="descclassname">qshot.api.shot.</tt><tt class="descname">add_master_version_to_shot</tt><big>(</big><em>shots</em>, <em>step</em>, <em>inject=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/shot.html#add_master_version_to_shot"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.shot.add_master_version_to_shot" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.shot.</tt><tt class="descname">add_master_version_to_shot</tt><big>(</big><em>shots</em>, <em>step</em>, <em>inject=False</em><big>)</big><a class="headerlink" href="#qshot.api.shot.add_master_version_to_shot" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.shot.find">
-<tt class="descclassname">qshot.api.shot.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>text_search=''</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>joinedload=None</em>, <em>exclude_omitted=True</em>, <em>id=-1</em>, <em>code=-1</em>, <em>project=-1</em>, <em>asset=-1</em>, <em>master_versions=''</em>, <em>*expressions</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/shot.html#find"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.shot.find" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.shot.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>text_search=''</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>joinedload=None</em>, <em>exclude_omitted=True</em>, <em>id=-1</em>, <em>code=-1</em>, <em>project=-1</em>, <em>asset=-1</em>, <em>master_versions=''</em>, <em>*expressions</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.shot.find" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -589,12 +767,12 @@ to evaluate. Consider alternative strategies for improved performance.</p>
 <span id="task"></span><h2>task<a class="headerlink" href="#module-qshot.api.task" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.task.create">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">create</tt><big>(</big><em>entity</em>, <em>step=''</em>, <em>status=''</em>, <em>artist=None</em>, <em>code=''</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#create"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.create" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">create</tt><big>(</big><em>entity</em>, <em>step=''</em>, <em>status=''</em>, <em>artist=None</em>, <em>code=''</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.task.create" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.task.create_or_update">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">create_or_update</tt><big>(</big><em>step</em>, <em>entities</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#create_or_update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.create_or_update" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">create_or_update</tt><big>(</big><em>step</em>, <em>entities</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.task.create_or_update" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
 updates those that are tasks with given values. For those entities that are
 <em>not</em> tasks, creates NEW tasks with given values.</p>
@@ -604,7 +782,7 @@ assumes that the caller has figured that out already.</p>
 
 <dl class="function">
 <dt id="qshot.api.task.find">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>dates=None</em>, <em>text_search=''</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>joinedload=None</em>, <em>exclude_omitted=True</em>, <em>id=-1</em>, <em>code=-1</em>, <em>project=-1</em>, <em>asset=-1</em>, <em>shot=-1</em>, <em>step=-1</em>, <em>status=-1</em>, <em>usernames=-1</em>, <em>start_date=-1</em>, <em>due_date=-1</em>, <em>duration=-1</em>, <em>link_type=-1</em>, <em>*expressions</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#find"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.find" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>dates=None</em>, <em>text_search=''</em>, <em>columns=None</em>, <em>group_by=None</em>, <em>order_by=None</em>, <em>joinedload=None</em>, <em>exclude_omitted=True</em>, <em>id=-1</em>, <em>code=-1</em>, <em>project=-1</em>, <em>asset=-1</em>, <em>shot=-1</em>, <em>step=-1</em>, <em>status=-1</em>, <em>usernames=-1</em>, <em>start_date=-1</em>, <em>due_date=-1</em>, <em>duration=-1</em>, <em>link_type=-1</em>, <em>*expressions</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.task.find" title="Permalink to this definition">¶</a></dt>
 <dd><p>Basic examples:</p>
 <div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="n">q1</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="s">&#39;knutsen&#39;</span><span class="p">,</span> <span class="n">asset</span><span class="o">=</span><span class="s">&#39;ludvigsen&#39;</span><span class="p">)</span>
 <span class="go">    &gt;&gt;&gt; q1.all()</span>
@@ -622,14 +800,14 @@ assumes that the caller has figured that out already.</p>
 
 <dl class="function">
 <dt id="qshot.api.task.get_user_task_count_by_step">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">get_user_task_count_by_step</tt><big>(</big><em>entity_type</em>, <em>projectname</em>, <em>print_timing=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#get_user_task_count_by_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.get_user_task_count_by_step" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">get_user_task_count_by_step</tt><big>(</big><em>entity_type</em>, <em>projectname</em>, <em>print_timing=False</em><big>)</big><a class="headerlink" href="#qshot.api.task.get_user_task_count_by_step" title="Permalink to this definition">¶</a></dt>
 <dd><p>Calls <tt class="docutils literal"><span class="pre">get_users_per_step</span></tt> for each task step on given <tt class="docutils literal"><span class="pre">entity_type</span></tt>
 in given <tt class="docutils literal"><span class="pre">project</span></tt>.</p>
 </dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.task.get_users_per_step">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">get_users_per_step</tt><big>(</big><em>entity_type=''</em>, <em>projectname=''</em>, <em>step=''</em>, <em>count=True</em>, <em>thumbnail=False</em>, <em>print_timing=False</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#get_users_per_step"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.get_users_per_step" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">get_users_per_step</tt><big>(</big><em>entity_type=''</em>, <em>projectname=''</em>, <em>step=''</em>, <em>count=True</em>, <em>thumbnail=False</em>, <em>print_timing=False</em><big>)</big><a class="headerlink" href="#qshot.api.task.get_users_per_step" title="Permalink to this definition">¶</a></dt>
 <dd><p>Helper function to get all users with tasks on given step on given project.</p>
 <p>For example, <tt class="docutils literal"><span class="pre">get_users_per_step('Asset',</span> <span class="pre">'knutsen',</span> <span class="pre">'model')</span></tt> will produce the
 following query, and return a dict looking something like this:</p>
@@ -659,12 +837,12 @@ following query, and return a dict looking something like this:</p>
 
 <dl class="function">
 <dt id="qshot.api.task.set_task_duration">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">set_task_duration</tt><big>(</big><em>task</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#set_task_duration"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.set_task_duration" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">set_task_duration</tt><big>(</big><em>task</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.task.set_task_duration" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="function">
 <dt id="qshot.api.task.update">
-<tt class="descclassname">qshot.api.task.</tt><tt class="descname">update</tt><big>(</big><em>tasks</em>, <em>artist=-1</em>, <em>status=-1</em>, <em>duration=-1</em>, <em>duration_str=-1</em>, <em>progress=-1</em>, <em>worked=-1</em>, <em>start_date=-1</em>, <em>due_date=-1</em>, <em>user_records=None</em>, <em>commit=True</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/task.html#update"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.task.update" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.task.</tt><tt class="descname">update</tt><big>(</big><em>tasks</em>, <em>artist=-1</em>, <em>status=-1</em>, <em>duration=-1</em>, <em>duration_str=-1</em>, <em>progress=-1</em>, <em>worked=-1</em>, <em>start_date=-1</em>, <em>due_date=-1</em>, <em>user_records=None</em>, <em>commit=True</em><big>)</big><a class="headerlink" href="#qshot.api.task.update" title="Permalink to this definition">¶</a></dt>
 <dd><p>Helper fuction for updating multiple tasks at once.</p>
 </dd></dl>
 
@@ -673,7 +851,7 @@ following query, and return a dict looking something like this:</p>
 <span id="user"></span><h2>user<a class="headerlink" href="#module-qshot.api.user" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.user.create_user">
-<tt class="descclassname">qshot.api.user.</tt><tt class="descname">create_user</tt><big>(</big><em>firstname</em>, <em>lastname=''</em>, <em>code=''</em>, <em>assert_unique=True</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/user.html#create_user"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.user.create_user" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.user.</tt><tt class="descname">create_user</tt><big>(</big><em>firstname</em>, <em>lastname=''</em>, <em>code=''</em>, <em>assert_unique=True</em>, <em>commit=True</em>, <em>**kwargs</em><big>)</big><a class="headerlink" href="#qshot.api.user.create_user" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
@@ -681,7 +859,7 @@ following query, and return a dict looking something like this:</p>
 <span id="version"></span><h2>version<a class="headerlink" href="#module-qshot.api.version" title="Permalink to this headline">¶</a></h2>
 <dl class="function">
 <dt id="qshot.api.version.find">
-<tt class="descclassname">qshot.api.version.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>project=None</em>, <em>sequences=None</em>, <em>linked=None</em>, <em>text_search=''</em>, <em>step=None</em>, <em>joinedload=-1</em>, <em>execute=False</em>, <em>extract=False</em>, <em>**binary_expressions</em><big>)</big><a class="reference internal" href="../../_modules/qshot/api/version.html#find"><span class="viewcode-link">[source]</span></a><a class="headerlink" href="#qshot.api.version.find" title="Permalink to this definition">¶</a></dt>
+<tt class="descclassname">qshot.api.version.</tt><tt class="descname">find</tt><big>(</big><em>conditions=None</em>, <em>project=None</em>, <em>sequences=None</em>, <em>linked=None</em>, <em>text_search=''</em>, <em>step=None</em>, <em>joinedload=-1</em>, <em>execute=False</em>, <em>extract=False</em>, <em>**binary_expressions</em><big>)</big><a class="headerlink" href="#qshot.api.version.find" title="Permalink to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </div>
