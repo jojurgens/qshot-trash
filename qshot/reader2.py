@@ -11,6 +11,77 @@ from qshot.api.project import ProjectCache
 import qshot.sql.helpers as sqh
 
 FLUSH = False
+if 1:
+	def GET_FUCKSHIT(entity_type, project, filters, joinedload=None, step=''):
+		tm = time.time()
+		if filters == -666:
+			print 'Warning: load filters not set'
+			filters = {}
+		filters = filters or {}
+
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+
+		if entity_type=='Shot':
+			result = find_shots(project = projectname,
+			                    joinedload = joinedload,
+			                    step = step,
+			                    **filters)
+		elif entity_type=='Take':
+			result = find_takes(project = projectname, **filters)
+
+		elif entity_type=='Version':
+			result = find_versions(project=projectname, **filters)
+
+		elif entity_type=='Project':
+			import qshot.entities.project.find as f
+			result = f.find(filters)
+
+		else:
+# TASKS ------------------------------------------------------------
+			if entity_type=='Task':
+				import qshot.reader2 as reader2
+
+				if CONFIG.LOAD_SETTINGS['tasks']:
+					result = find_tasks_new(filters)
+				else:
+					result = find_tasks_old(filters)
+
+			else:
+# OTHERS ------------------------------------------------------------
+				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
+
+				if isinstance(filters, int):
+					print 'WARNING: filters is int'
+					filters = {}
+				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
+				                                   project = projectname,
+				                                   joinedload = joinedload,
+				                                   **filters)
+				tm = time.time()
+				db_entities = queryset.query.all()
+				print 'DO OLD QUERY', round(time.time()-tm, 3)
+##					import qshot.sql.helpers as sqh
+##					tm = time.time()
+##					raw = sqh.execute(sqh.format_query(queryset.query))
+##					print 'RAW QUERY  ', round(time.time()-tm, 3)
+
+##				tm = time.time()
+				result = [e.extract() for e in db_entities]
+##				print 'SQA EXTRACT', round(time.time()-tm, 3)
+
+				# temp hack here, haha
+				for i, e in enumerate(result):
+					for k, v in e.items():
+						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+							e[k] = v.replace('\\','/')
+
+		return result
+
+
 
 def get_seqnames(projectname, title=False, status=False, caller=''):
 	Q = m.Sequence
@@ -305,7 +376,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	return entities
 
 
-def find_tasks_new(self, filters):
+def find_tasks_new(filters):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
@@ -364,15 +435,15 @@ def find_tasks_new(self, filters):
 
 	statement = statement.split('\nFROM ')[1]
 
-	if CONFIG.debug['show_request_as_tooltip']:
-		import pprint
-		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
-		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
+##	if CONFIG.debug['show_request_as_tooltip']:
+##		import pprint
+##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
+##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
 
 	return result
 
 
-def find_tasks_old(self, filters):
+def find_tasks_old(filters):
 	import qshot.api.task as api_task
 	filters = {
 	    'conditions': filters['conditions'],

@@ -230,84 +230,90 @@ class Grid(object):
 
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
-		tm = time.time()
-		if filters == -666:
-			print 'Warning: load filters not set'
-			filters = {}
-		filters = filters or {}
+		import qshot.reader2
+		return qshot.reader2.GET_FUCKSHIT(self.page_type, self.projectname,
+		                                  filters, joinedload,
+		                                  step=self.__dict__.get('STEPSTEPSTEP'))
 
-		if self.page_type=='Shot':
-			if CONFIG.debug['reload_reader']: reload(read)
-
-			self.__debug(str(filters))
-			result = read.find_shots(project = self.projectname,
-						             joinedload = joinedload,
-						             step = self.STEPSTEPSTEP,
-						             **filters)
-		elif self.page_type=='Take':
-			if CONFIG.debug['reload_reader']: 1
-			reload(read)
-
-			self.__debug(str(filters))
-			result = read.find_takes(project = self.projectname, **filters)
-
-		elif self.page_type=='Version':
-			if CONFIG.debug['reload_reader']: reload(read)
-
-			self.__debug(str(filters))
-			result = read.find_versions(project=self.projectname, **filters)
-
-		elif self.page_type=='Project':
-			import qshot.entities.project.find as f
-			if CONFIG.debug['reload_reader']: reload(f)
-			self.__debug(str(filters))
-			result = f.find(filters)
-
-		else:
-# TASKS ------------------------------------------------------------
-			if self.page_type=='Task':
-				# NEW STYLE RAW QUERY:
-				import qshot.reader2 as reader2
-
-				if CONFIG.LOAD_SETTINGS['tasks']:
-					#or (hasattr(self.DADDY.toolBar, 'new_load')
-					#    and self.DADDY.toolBar.new_load.isChecked()):
-					result = reader2.find_tasks_new(self, filters)
-				else:
-					result = reader2.find_tasks_old(self, filters)
-
-			else:
-# OTHERS ------------------------------------------------------------
-				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
-
-				self.__debug(str(filters))
-				if isinstance(filters, int):
-					print 'WARNING: filters is int'
-					filters = {}
-				queryset = OLD_FIND_SHOTS.QuerySet(self.page_type,
-				                                   project = self.projectname,
-				                                   joinedload = joinedload,
-				                                   **filters)
-				tm = time.time()
-				db_entities = queryset.query.all()
-				print 'DO OLD QUERY', round(time.time()-tm, 3)
-##					import qshot.sql.helpers as sqh
-##					tm = time.time()
-##					raw = sqh.execute(sqh.format_query(queryset.query))
-##					print 'RAW QUERY  ', round(time.time()-tm, 3)
-
+##	def GET_FUCKSHIT(self, filters, joinedload=None):
+##		tm = time.time()
+##		if filters == -666:
+##			print 'Warning: load filters not set'
+##			filters = {}
+##		filters = filters or {}
+##
+##		if self.page_type=='Shot':
+##			if CONFIG.debug['reload_reader']: reload(read)
+##
+##			self.__debug(str(filters))
+##			result = read.find_shots(project = self.projectname,
+##						             joinedload = joinedload,
+##						             step = self.STEPSTEPSTEP,
+##						             **filters)
+##		elif self.page_type=='Take':
+##			if CONFIG.debug['reload_reader']: 1
+##			reload(read)
+##
+##			self.__debug(str(filters))
+##			result = read.find_takes(project = self.projectname, **filters)
+##
+##		elif self.page_type=='Version':
+##			if CONFIG.debug['reload_reader']: reload(read)
+##
+##			self.__debug(str(filters))
+##			result = read.find_versions(project=self.projectname, **filters)
+##
+##		elif self.page_type=='Project':
+##			import qshot.entities.project.find as f
+##			if CONFIG.debug['reload_reader']: reload(f)
+##			self.__debug(str(filters))
+##			result = f.find(filters)
+##
+##		else:
+### TASKS ------------------------------------------------------------
+##			if self.page_type=='Task':
+##				# NEW STYLE RAW QUERY:
+##				import qshot.reader2 as reader2
+##
+##				if CONFIG.LOAD_SETTINGS['tasks']:
+##					#or (hasattr(self.DADDY.toolBar, 'new_load')
+##					#    and self.DADDY.toolBar.new_load.isChecked()):
+##					result = reader2.find_tasks_new(self, filters)
+##				else:
+##					result = reader2.find_tasks_old(self, filters)
+##
+##			else:
+### OTHERS ------------------------------------------------------------
+##				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+##				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
+##
+##				self.__debug(str(filters))
+##				if isinstance(filters, int):
+##					print 'WARNING: filters is int'
+##					filters = {}
+##				queryset = OLD_FIND_SHOTS.QuerySet(self.page_type,
+##				                                   project = self.projectname,
+##				                                   joinedload = joinedload,
+##				                                   **filters)
 ##				tm = time.time()
-				result = [e.extract() for e in db_entities]
-##				print 'SQA EXTRACT', round(time.time()-tm, 3)
-
-				# temp hack here, haha
-				for i, e in enumerate(result):
-					for k, v in e.items():
-						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-							e[k] = v.replace('\\','/')
-
-		return result
+##				db_entities = queryset.query.all()
+##				print 'DO OLD QUERY', round(time.time()-tm, 3)
+####					import qshot.sql.helpers as sqh
+####					tm = time.time()
+####					raw = sqh.execute(sqh.format_query(queryset.query))
+####					print 'RAW QUERY  ', round(time.time()-tm, 3)
+##
+####				tm = time.time()
+##				result = [e.extract() for e in db_entities]
+####				print 'SQA EXTRACT', round(time.time()-tm, 3)
+##
+##				# temp hack here, haha
+##				for i, e in enumerate(result):
+##					for k, v in e.items():
+##						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+##							e[k] = v.replace('\\','/')
+##
+##		return result
 
 	def reload(self, _caller='', clear=False, filters=None, force_load=None,
 	           select_rows=None, busyCursor=True, emit_selection_changed=False):
@@ -573,17 +579,12 @@ class Grid(object):
 				row_sourceData['_thumbnail'] = value
 			else:
 				row_sourceData[key] = value
-##			if key=='path_thumbnail':
-##				key = 'thumbnail'
 			row  = rows_by_id[int(ID)]
 			cell = row.get(key)
 			if cell:
 				cell.inject(value, self.model())
 
 
-##	def inject_task(self, entities, step, key, value):
-##		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
-##		entity_page_scratch.inject_task(self, entities, step, key, value)
 	def inject_task(self, saved_tasks, step, key, value):
 		task_records = []
 		if self.page_type=='Task':
@@ -656,11 +657,6 @@ class Grid(object):
 							continue
 						cell.inject(record[c], self.model(), False)
 						entity[c] = record[c]
-
-		#value = changed_records[0][colname]
-		#entity[colname] = value
-		#cell['value'] = c['value_sort'] = c['value_edit'] = value
-		#c['value_display'] = (unicode(value), '')[value is None]
 
 
 	def inject_column(self, key, data):
