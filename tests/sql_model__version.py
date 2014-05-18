@@ -1,27 +1,8 @@
-import os, sys
-from random import randint
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
-from random import randint
-import qshot.sql.api as api
-import qshot.sql.model as m
-import qshot.sql.config as config
-
-# todo: More and better tests
+import unittest
+import qshot.sql.model_sqlite as m
+from qshot.lib.helpers import assert_raises, run_test
 
 def setup_versions():
-	if config.UNITTEST_SQLITE:
-		m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
-
 	project = m.Project('prj')
 	x = 'x-'
 	s1 = m.Shot(x+'shot1', project=project)
@@ -46,9 +27,9 @@ def setup_versions():
 
 	s3 = m.Shot(x+'shot2', project=project)
 	_versions_s3 = dict(
-		    s3_r_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myRender.#.exr'%x, status='old',     step='render', project=project),
-		    s3_c_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myComp.#.exr'%x,   status='old',     step='comp', project=project),
-		    s3_c_v2_c = m.Version(path_root='X:', path_base='%s-shot3/v002/shot3_myComp.#.exr'%x,   status='current', step='comp', project=project))
+		    s3_r_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myRender.#.exr'%x, status='old',     step='render', code='s3_r_v1_o', project=project),
+		    s3_c_v1_o = m.Version(path_root='X:', path_base='%s-shot3/v001/shot3_myComp.#.exr'%x,   status='old',     step='comp',   code='s3_c_v1_o',  project=project),
+		    s3_c_v2_c = m.Version(path_root='X:', path_base='%s-shot3/v002/shot3_myComp.#.exr'%x,   status='current', step='comp',   code='s3_c_v2_c', project=project))
 	s3.versions = _versions_s3.values()
 
 	project.session.add_all([s1, s2, s3])
@@ -56,44 +37,48 @@ def setup_versions():
 
 	return s1, s2, s3, _versions_s1, _versions_s2, _versions_s3
 
-
-def test_versions():
-	s1, s2, s3, _versions_s1, _versions_s2, _versions_s3 \
-	    = setup_versions()
+class test_Model_Version(unittest.TestCase):
 
 
-	_VERSIONS_DICT = dict((v.code, v) for v in m.Version.find())
+	def test_versions(self):
+		s1, s2, s3, _versions_s1, _versions_s2, _versions_s3 \
+			= setup_versions()
 
-	s_1_2_all_all = m.Version.fancy_find([s1, s2])
-	assert len(s_1_2_all_all)==12
-	assert not any([v in s_1_2_all_all for v in _versions_s3.values()])
+		_VERSIONS_DICT = dict((v.code, v) for v in m.Version.find())
 
-	s_1_2_all_current    = m.Version.fancy_find([s1, s2], '',       'current', key='code')
-	assert sorted(s_1_2_all_current.keys()) == ['s1_c_v3_c', 's1_r_v3_c', 's2_c_v3_c', 's2_r_v3_c']
+		s_1_2_all_all = m.Version.fancy_find([s1, s2])
+		assert len(s_1_2_all_all)==12
+		assert not any([v in s_1_2_all_all for v in _versions_s3.values()])
 
-	s_1_2_render_all     = m.Version.fancy_find([s1, s2], 'render',            key='code')
-	assert sorted(s_1_2_render_all.keys()) == ['s1_r_v1_o', 's1_r_v2_o', 's1_r_v3_c', 's2_r_v1_o', 's2_r_v2_o', 's2_r_v3_c']
+		s_1_2_all_current    = m.Version.fancy_find([s1, s2], '',       'current', key='code')
+		assert sorted(s_1_2_all_current.keys()) == ['s1_c_v3_c', 's1_r_v3_c', 's2_c_v3_c', 's2_r_v3_c']
+
+		s_1_2_render_all     = m.Version.fancy_find([s1, s2], 'render',            key='code')
+		assert sorted(s_1_2_render_all.keys()) == ['s1_r_v1_o', 's1_r_v2_o', 's1_r_v3_c', 's2_r_v1_o', 's2_r_v2_o', 's2_r_v3_c']
 
 
-	s_1_2_render_old     = m.Version.fancy_find([s1, s2], 'render', 'old',     key='code')
-	assert sorted(s_1_2_render_old.keys()) == ['s1_r_v1_o', 's1_r_v2_o', 's2_r_v1_o', 's2_r_v2_o']
+		s_1_2_render_old     = m.Version.fancy_find([s1, s2], 'render', 'old',     key='code')
+		assert sorted(s_1_2_render_old.keys()) == ['s1_r_v1_o', 's1_r_v2_o', 's2_r_v1_o', 's2_r_v2_o']
 
-	s_1_2_render_current = m.Version.fancy_find([s1, s2], 'render', 'current', key='code')
-	assert sorted(s_1_2_render_current.keys()) == ['s1_r_v3_c', 's2_r_v3_c']
+		s_1_2_render_current = m.Version.fancy_find([s1, s2], 'render', 'current', key='code')
+		assert sorted(s_1_2_render_current.keys()) == ['s1_r_v3_c', 's2_r_v3_c']
 
-	s_1_2_comp_all       = m.Version.fancy_find([s1, s2], 'comp',              key='code')
-	s_1_2_comp_old       = m.Version.fancy_find([s1, s2], 'comp',   'old',     key='code')
-	s_1_2_comp_current   = m.Version.fancy_find([s1, s2], 'comp',   'current', key='code')
+		s_1_2_comp_all       = m.Version.fancy_find([s1, s2], 'comp',              key='code')
+		s_1_2_comp_old       = m.Version.fancy_find([s1, s2], 'comp',   'old',     key='code')
+		s_1_2_comp_current   = m.Version.fancy_find([s1, s2], 'comp',   'current', key='code')
 
-	s_3_all_all = m.Version.fancy_find([s3])
-	s_3_all_current    = m.Version.fancy_find(s3, '',       'current', key='code')
-	s_3_render_all     = m.Version.fancy_find(s3, 'render',            key='code')
-	s_3_render_old     = m.Version.fancy_find(s3, 'render', 'old',     key='code')
-	s_3_render_current = m.Version.fancy_find(s3, 'render', 'current', key='code')
-	s_3_comp_all       = m.Version.fancy_find(s3, 'comp',              key='code')
-	s_3_comp_old       = m.Version.fancy_find(s3, 'comp',   'old',     key='code')
-	s_3_comp_current   = m.Version.fancy_find(s3, 'comp',   'current', key='code')
+		s_3_all_all = m.Version.fancy_find([s3])
+		s_3_all_current    = m.Version.fancy_find(s3, '',       'current', key='code')
+		s_3_render_all     = m.Version.fancy_find(s3, 'render',            key='code')
+		s_3_render_old     = m.Version.fancy_find(s3, 'render', 'old',     key='code')
+		s_3_render_current = m.Version.fancy_find(s3, 'render', 'current', key='code')
+		s_3_comp_all       = m.Version.fancy_find(s3, 'comp',              key='code')
+		s_3_comp_old       = m.Version.fancy_find(s3, 'comp',   'old',     key='code')
+		s_3_comp_current   = m.Version.fancy_find(s3, 'comp',   'current', key='code')
 
+
+def _run():
+	run_test(test_Model_Version)
 
 if __name__=='__main__':
-	test_versions()
+	_run()

@@ -1,21 +1,16 @@
 # -*- coding: utf-8-*-
 
 import unittest
-from qshot.lib.helpers import assert_raises, run_test
-import qshot.sql.config
-qshot.sql.config.DATABASE = 'sqlite'
-qshot.sql.config.IN_MEMORY = True
-
-import database_config
-import qshot.sql.model as m
+import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
 import qshot.api._base as api_base
 import qshot.api.note as api_note
 import qshot.api.task as api_task
+from qshot.lib.helpers import assert_raises, run_test
 
 
-class test_Api_note(unittest.TestCase):
+class test_Api_Note(unittest.TestCase):
 
 	def test_create(self):
 		events.NO_EVENTS = True
@@ -91,7 +86,7 @@ class test_Api_note(unittest.TestCase):
 ##		note2
 
 def _run():
-	run_test(test_Api_note)
+	run_test(test_Api_Note)
 
 if __name__=='__main__':
 	_run()

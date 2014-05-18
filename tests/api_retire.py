@@ -1,20 +1,14 @@
 # -*- coding: utf-8-*-
 
 import unittest
-from qshot.lib.helpers import assert_raises, run_test
-import qshot.sql.config
-qshot.sql.config.DATABASE = 'sqlite'
-qshot.sql.config.IN_MEMORY = True
-
-import database_config
-#import qshot.sql.model as m
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
 import qshot.api.note as api_note
 import qshot.api.retire as retire
+from qshot.lib.helpers import assert_raises, run_test
 
-class test_Retire(unittest.TestCase):
+class test_Api_Retire(unittest.TestCase):
 	def setUp(self):
 		m.set_sqlite_session()
 
@@ -69,7 +63,7 @@ class test_Retire(unittest.TestCase):
 		return note
 
 
-	def test_retire_take(self):
+	def test_Api_Retire_take(self):
 		take1 = self.takes['q1_s1_anim']
 		take2 = self.takes['q1_s2_anim']
 
@@ -128,7 +122,7 @@ class test_Retire(unittest.TestCase):
 
 
 def _run():
-	run_test(test_Retire)
+	run_test(test_Api_Retire)
 
 if __name__=='__main__':
 	_run()

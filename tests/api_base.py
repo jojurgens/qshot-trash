@@ -1,21 +1,25 @@
 # -*- coding: utf-8-*-
 
 import unittest
-from qshot.lib.helpers import assert_raises, run_test
-import qshot.sql.config
-qshot.sql.config.DATABASE = 'sqlite'
-qshot.sql.config.IN_MEMORY = True
-
+import qshot.sql.model_sqlite as m
 import qshot.api._base as base
-import qshot.sql.model as m
+from qshot.lib.helpers import assert_raises, run_test
 
 
-class test_Api_base(unittest.TestCase):
+class test_Api_Base(unittest.TestCase):
 
 	def test_resolve_entity(self):
+		pr1 =  m.Project('big_buck_bunny')
+		pr2 =  m.Project('some_movie')
+		rabbit = m.Asset('rabbit', project=pr1)
+		rabbit2 = m.Asset('rabbit', project=pr2)
+		pr1.add_to_session()
+		pr2.add_to_session()
+		#pr1.commit()
+
 		prj1 = base.resolve_entity('Project', 'big_buck_bunny')
-		prj2 = base.resolve_entity('Project', prj1.id)
-		prj3 = base.resolve_entity('Project', prj1)
+		prj2 = base.resolve_entity('Project', pr1.id)
+		prj3 = base.resolve_entity('Project', pr1)
 
 		assert prj1 is prj2 is prj2
 
@@ -23,9 +27,17 @@ class test_Api_base(unittest.TestCase):
 		assert_raises(base.FindOneError, base.resolve_entity, 'Asset', 'rabbit')
 		base.resolve_entity('Asset', 'rabbit', 'big_buck_bunny')
 
-		usr1 = base.resolve_entity('User', 'jo')
-		usr2 = base.resolve_entity('User', 'jo jurgens')
-		assert usr1 is usr2
+	def test_resolve_user(self):
+		usr = m.User(firstname='Jo', lastname='Jurgens',
+		             name='Jo Jurgens', shortname='Jo',
+		             email='jo@qvisten.no')
+		usr.add_to_session()
+
+		# note: Stupid SqLite is case sensitive, unlike MySql
+		usr1 = base.resolve_entity('User', 'Jo')
+		usr2 = base.resolve_entity('User', 'Jo Jurgens')
+		usr3 = base.resolve_entity('User', 'jo@qvisten.no')
+		assert usr1 is usr2 is usr3
 
 
 	def test_resolve_table(self):
@@ -67,7 +79,7 @@ class test_Api_base(unittest.TestCase):
 		assert c.key=='code'
 
 def _run():
-	run_test(test_Api_base)
+	run_test(test_Api_Base)
 
 if __name__=='__main__':
 	_run()

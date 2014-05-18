@@ -1,27 +1,12 @@
-
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
-
 import qshot.sql.config as config
 import qshot.sql.api as api
 import qshot.sql.find as find
-import qshot.sql.model as m
+import qshot.sql.model_sqlite as m
 
 
 def test_db():
 	from random import randint
 
-	if config.UNITTEST_SQLITE:
-		m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
 
 	project = api.create_project('prj')
 	seq1     = api.create_seq('sq1', project=project)

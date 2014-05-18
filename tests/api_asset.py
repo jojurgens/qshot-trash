@@ -1,23 +1,18 @@
 # -*- coding: utf-8-*-
 
 import unittest
-from qshot.lib.helpers import assert_raises, run_test
-import qshot.sql.config
-qshot.sql.config.DATABASE = 'sqlite'
-qshot.sql.config.IN_MEMORY = True
-
-import database_config
-import qshot.sql.model as m
+import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
 import qshot.api._base as api_base
 import qshot.api.asset as api_asset
+from qshot.lib.helpers import assert_raises, run_test
 
-class test_Api_asset(unittest.TestCase):
+class test_Api_Asset(unittest.TestCase):
 	def test_MYSQL_assets_w_same_code(self):
-		if not database_config.mysql_test_database:
-			print 'Abort; using production database'
-			return
+		#if not database_config.mysql_test_database:
+		print 'Abort; using production database'
+		return
 
 		events.NO_EVENTS = True
 		prj = m.Project('a')
@@ -47,7 +42,7 @@ class test_Api_asset(unittest.TestCase):
 			print 'get_assets still rasing'
 
 def _run():
-	run_test(test_Api_asset)
+	run_test(test_Api_Asset)
 
 if __name__=='__main__':
 	_run()
