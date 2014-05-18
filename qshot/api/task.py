@@ -1,4 +1,5 @@
 import time
+import datetime as dt
 import qshot.config as CONFIG
 import qshot.config2 as CONFIG2
 import qshot.api._base as base
@@ -293,11 +294,30 @@ def update(tasks,
 		#set_value(task, 'duration_str', duration_str)
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)
-		set_value(task, 'start_date', start_date)
-		set_value(task, 'due_date', due_date)
+
+		# may 19
+		def set_date(task, key, value):
+			# todo: move to odel
+			# If given value is string, we need to convert it to datetime in order
+			# to calculate task_duration, even though SqlAlchemy caj conert to datetime
+			# Actually, *should* we set duration?
+			if isinstance(value, basestring):
+				if ' ' in value:
+					value = dt.datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+				else:
+					if key=='start_date':
+						value = dt.datetime.strptime(value+' 00:00:00', '%Y-%m-%d %H:%M:%S')
+					else:
+						value = dt.datetime.strptime(value+' 23:59:59', '%Y-%m-%d %H:%M:%S')
+			set_value(task, key, value)
+
+		set_date(task, 'start_date', start_date)
+		set_date(task, 'due_date', due_date)
+
 
 		if start_date not in (None,-1) or due_date not in (None,-1) :
 			if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
+				# todo: move to model
 				set_task_duration(task, False)
 
 ##		if status != -1:# and status != task.status:
