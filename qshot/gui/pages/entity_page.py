@@ -1044,7 +1044,6 @@ class EntityPage(object):
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
-
 		if hasattr(menu, 'signal_set_dirty'):
 			def emit_set_dirty(x):
 				self.widget.signal_set_dirty.emit(x)

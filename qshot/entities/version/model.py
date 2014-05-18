@@ -171,6 +171,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#@property
 	def pathXX(self, fullres=False):
 		# todo: misc overriding project root location though env vars
+		if not self.project:
+			return ''
 		project_root = self.project.path_root
 		if not self.path_base:
 			return ''

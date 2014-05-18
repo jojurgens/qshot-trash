@@ -3,7 +3,6 @@ import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
-from qshot.sql.model import Project
 from qshot.lib.qpath import Path
 import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets

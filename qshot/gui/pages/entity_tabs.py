@@ -317,15 +317,8 @@ class EntityTabWidget(TearOffableTabWidget):
 				import qshot.sql.model as m
 				if data[0]['link_type']=='Shot':
 					if data[0]['shot_id']:
-						#try:
 						# so fokking ugly - query for every click
 						shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
-##						except:
-##							# haha. this needs to be cleaned up big time
-##							shot = m.Shot.query_include_retired().filter(m.Shot.id==data[0]['shot_id'])
-##							if shot.all():
-##								print 'RETIRED SHOT!'
-##								return
 
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']

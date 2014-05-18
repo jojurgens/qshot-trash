@@ -31,9 +31,7 @@ NO_FOCUS = False
 import qshot.loggers
 
 EMIT_DATA = QCONFIG.EMIT_DATA
-
-def _log(text):
-	return time.time()
+##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 
 class GroupingMixin(object):
 
@@ -116,7 +114,6 @@ class DragDropMixin(QtCore.QObject):
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in self.getSelectedIndexes()]
 
 		if self.isDraggable(event, indexAt, itemAt):
-			#        or event.button() == Qt.MiddleButton):
 			# If clicked row is among those already selected, do not change
 			# selection, so that all selected rows will be dragged.
 			# If another set of rows are selected than the one clicked,
@@ -130,7 +127,7 @@ class DragDropMixin(QtCore.QObject):
 				selected = [indexAt]
 			else:
 				self.__debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
-			# 2014-04-14 self._setDragState(mouseDown=True, 	indexAt=indexAt, isDragging=False)
+			# 2014-04-14 self._setDragState(mouseDown=True, indexAt=indexAt, isDragging=False)
 			self._drag = {
 				'mouseDown': True,
 				'indexAt': indexAt,
@@ -219,14 +216,8 @@ class DragDropMixin(QtCore.QObject):
 		if self.resizingColumns:
 			self._updateThumbnailSize()
 
-
-
-
-		#self.is_dragging = True
-
-##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
-		
+
 
 	#def _startDragging(self, indexAt, event):
 	def _startDragging(self, event):
@@ -462,7 +453,7 @@ class DragDropMixin(QtCore.QObject):
 				return False
 			if itemAt.columnConfig(indexAt).datatype not in ('filmstrip','thumbnail','image'):
 				return False
-				
+
 		if not indexAt:
 			return False
 		rect = self.visualRect(indexAt)
@@ -1248,7 +1239,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-	
+
 
 	def __init__(self,
 		         parent = None,
@@ -1281,7 +1272,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.CONTROLLER = controller
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
-		
+
 
 		self.setModel(model)
 
@@ -1294,7 +1285,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			'_updateThumbnailSize': 0,
 			'resizableImage': 0
 		}
-		
+
 		header = TreeViewHeader(Qt.Horizontal, self)
 		header.setMovable(True)
 		self.setHeader(header)
