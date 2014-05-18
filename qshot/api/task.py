@@ -74,7 +74,8 @@ def find(conditions = None,  # args to queryset
 			ARGS[k] = None
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
-				ARGS[k] = -1
+				# may 18:  Set BinaryExpression args to None, not -1
+				ARGS[k] = None
 		else:
 			ARGS[k] = v
 
@@ -88,10 +89,10 @@ def find(conditions = None,  # args to queryset
 	    step, status, usernames, start_date, due_date, duration, link_type)
 
 	# TASK SPECIFIC sanity check
-	if ARGS['asset'] != -1 and ARGS['link_type'] not in ('Asset',-1, None,''):
-		raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % link_type)
-	if ARGS['shot'] != -1 and ARGS['link_type'] not in ('Shot',-1, None,''):
-		raise ValueError("Cannot filter by shot when 'link_type' is set to '%s'" % link_type)
+	if ARGS['asset'] not in (None, -1) and ARGS['link_type'] not in ('Asset',-1, None,''):
+		raise ValueError("Cannot filter by asset when 'link_type' is set to '%s'" % ARGS['link_type'])
+	if ARGS['shot'] not in (None, -1) and ARGS['link_type'] not in ('Shot',-1, None,''):
+		raise ValueError("Cannot filter by shot when 'link_type' is set to '%s'" % ARGS['link_type'])
 
 	# Resolve links. This may fire off separate queries, so lots of optimisation
 	# to do here. We should cache the entities, and use id if that is whats passed.
