@@ -108,8 +108,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		ff = self.make_folder_action3
 		d = self.first['sourcedata']
-		paths = self.get_paths()
-
+		try:
+			paths = self.get_paths()
+		except:
+			ff(self, 'Path error', None, None, icon=qicons.firebug, enabled=False)
+			return
 		#shotfolder = d['path_root'] or self.get_paths()['take']
 		takedir = Path(d['path_root'] or self.get_paths()['take'])
 		ff(self, 'Open Main Take Folder', takedir,

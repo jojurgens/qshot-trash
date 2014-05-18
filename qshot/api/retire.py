@@ -125,7 +125,7 @@ def retire_shot(rec, commit=True):
 
 
 def retire_task(rec, commit=True):
-	retire = Retired(rec.__tablename__,
+	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
 	                 projectname = rec.projectname,
@@ -159,7 +159,7 @@ def retire_task(rec, commit=True):
 
 
 def retire_note(rec, commit=True):
-	retire = Retired(rec.__tablename__,
+	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
 	                 projectname = rec.projectname,
@@ -182,7 +182,7 @@ def retire_note(rec, commit=True):
 
 
 def retire_version(rec, commit=True):
-	retire = Retired(rec.__tablename__,
+	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
 	                 projectname = rec.projectname,
@@ -230,24 +230,9 @@ def retire_take(rec, commit=True):
 	                     'project_id': rec.project_id})
 	retire.add_to_session()
 
-	before = {
-	    'project': rec.project,
-	    'project_id': rec.project_id,
-	    'projectname': rec.projectname,
-	    'shots': rec.shots,
-	    'shotname': rec.shotname,
-	    'versions': rec.versions
-	}
 	_unlink_parents(rec)
 	_retire_children(rec)
 	rec.shots = []
-
-##	for x in rec.notes:
-##		retire_note(x, False)
-##	for x in rec.tasks:
-##		retire_task(x, False)
-##	for x in rec.versions:
-##		retire_version(x, False)
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
@@ -255,15 +240,7 @@ def retire_take(rec, commit=True):
 	if commit:
 		rec.commit()
 
-	after = {
-	    'project': rec.project,
-	    'project_id': rec.project_id,
-	    'projectname': rec.projectname,
-	    'shots': rec.shots,
-	    'shotname': rec.shotname,
-	    'versions': rec.versions
-	}
-	return
+	return retire
 
 
 if __name__=='__main__':
