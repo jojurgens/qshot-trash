@@ -241,78 +241,88 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 			project = resolve_entity('Project', project)
 			project_id = project.id
 
-	def find_one(table, key, value, project_id):
-		query = table.query().filter(key==value)
-		if project_id:
-			query = query.filter(table.project_id==project_id)
-		result = query.all()
-
-		if len(result) != 1:
-			clauses = '%s==%s' % (key, value)
-			if project_id:
-				clauses = 's %s, %s.project_id=%s' % (clauses, table.__tablename__, project_id)
-			if len(result) == 0:
-				if errors=='strict':
-					raise FindNothing('Found no records matching clause' + clauses)
-				elif errors=='warn':
-					print ('Found no records matching clause' + clauses)
-				return None
-
-			elif len(result) > 1:
-				raise FindOneError('Found more than one record matching clause ' + clauses)
-		return result[0]
-
 	# todo: do one query to get everything, not for each pattern
 	for pattern in patterns:
 		if isinstance(pattern, m.Base):
 			resolved.append(pattern)
 
 		elif isinstance(pattern, (int, long)):
-			resolved.append( find_one(table, table.id, pattern, project_id) )
+			resolved.append( _find_one(table, table.id, pattern, project_id, errors) )
 
 		elif isinstance(pattern, dict):
 			if pattern['entity_type'] != entity_type:
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
-			resolved.append( find_one(table, table.id, pattern['id'], project_id) )
+			resolved.append( _find_one(table, table.id, pattern['id'], project_id, errors) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
-				if records:
-					records_by_name = dict((r.name, r) for r in records)
-					records_by_code = dict((r.code, r) for r in records)
-					records_by_shortname = dict((r.shortname, r) for r in records)
-
-					if 'Martin Skarb' in pattern:
-						pattern = 'Martin Skarbo'
-					if 'verlie' in pattern:
-						pattern = 'Morten Overlie'
-
-					if pattern in records_by_code:
-						resolved.append(records_by_code[pattern])
-					elif pattern in records_by_shortname:
-						resolved.append(records_by_shortname[pattern])
-					elif pattern in records_by_name:
-						resolved.append(records_by_name[pattern])
-					else:
-						raise Exception("User %s not found in given list of records"%pattern)
-				else:
-					try:
-						user = find_one(table, table.name, pattern, project_id)
-					except:
-						try:
-							user = find_one(table, table.shortname, pattern, project_id)
-						except:
-							raise FindOneError("No user named '%s' could be found"%pattern)
-					resolved.append(user)
+				usr = resolve_user(pattern, records, errors)
+				resolved.append(usr)
 			else:
-				resolved.append(find_one(table, table.code, pattern, project_id) )
+				resolved.append(_find_one(table, table.code, pattern, project_id, errors) )
 
 
 		else:
 			raise TypeError('pattern')
 
 	return resolved
+
+
+
+def _find_one(table, key, value, project_id, errors):
+	query = table.query().filter(key==value)
+	if project_id:
+		query = query.filter(table.project_id==project_id)
+	result = query.all()
+
+	if len(result) != 1:
+		clauses = '%s==%s' % (key, value)
+		if project_id:
+			clauses = 's %s, %s.project_id=%s' % (clauses, table.__tablename__, project_id)
+		if len(result) == 0:
+			if errors=='strict':
+				raise FindNothing('Found no records matching clause ' + clauses)
+			elif errors=='warn':
+				print ('Found no records matching clause' + clauses)
+			return None
+
+		elif len(result) > 1:
+			raise FindOneError('Found more than one record matching clause ' + clauses)
+	return result[0]
+
+
+
+def resolve_user(pattern, records, errors='strict'):
+	table = m.User
+
+	if records:
+		records_by_name = dict((r.name, r) for r in records)
+		records_by_code = dict((r.code, r) for r in records)
+		records_by_shortname = dict((r.shortname, r) for r in records)
+
+		if 'Martin Skarb' in pattern:
+			pattern = 'Martin Skarbo'
+		if 'verlie' in pattern:
+			pattern = 'Morten Overlie'
+
+		if pattern in records_by_code:
+			user = records_by_code[pattern]
+		elif pattern in records_by_shortname:
+			user = records_by_shortname[pattern]
+		elif pattern in records_by_name:
+			user = records_by_name[pattern]
+		else:
+			raise Exception("User %s not found in given list of records"%pattern)
+	else:
+		for col in (table.name, table.shortname, table.email):#, table.login):
+			try:
+				user = _find_one(table, col, pattern, None, errors)
+				return user
+			except:
+				pass
+		raise FindOneError("No user matching pattern '%s' could be found"%pattern)
+	return user
 
 
 if __name__=='__main__':
