@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
@@ -66,10 +68,24 @@ def do_condition(self, E, condition):
 					clause = not_(field.in_(values))
 
 		elif isinstance(value, dict):
+			if comparison != 'is':
+				print 'comparision error on dict value'
 			clause = field==value['code'] # haha
 
 		else:
-			clause = field==value
+			if comparison=='is':
+				clause = field==value
+			elif comparison == 'is_not':
+				clause = field != value
+			elif comparison == 'like':
+				if '*' in value:
+					value = value.replace('*','%')
+				if '%' in value:
+					clause = field.like(value)
+				else:
+					clause = field.like(u'%'+value+u'%')
+			else:
+				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
 		return clause
 
