@@ -59,6 +59,8 @@ class TaskList(object):
 			project_id  = str(t.project.project_id)
 			#entity_type = t.link_type
 			if entity_type=='Asset':
+				if t.asset.retired:
+					continue
 				category    = t.asset.type.split(' ')[0]
 				entity      = t.asset.code
 			else:
@@ -95,9 +97,11 @@ class TaskList(object):
 				'status':      str(status_int),
 				'status_text': status,
 				'start_date':  t.start_date,
+			    'due_date':    t.due_date,
 				'due_date':    t.due_date,
 				'status_text': status,
-				'duration':    duration,
+			    'duration':    duration,
+			    'bid_days':    t.bid_days or '',
 				'usernames':   username,
 				'entity_type':   'Asset',
 			    'task_id':     t.id
@@ -194,9 +198,10 @@ class TaskList(object):
 		task = []
 		if isinstance(args[-1], dict):
 			t = args[-1]
+			# skip duration
 			row = [t['task'],
-			     t['duration'], t['start_date'], t['due_date'], t['status'], t['status_text'],
-			     t['usernames']]
+			     t['start_date'], t['due_date'], t['status'], t['status_text'],
+			     t['usernames'], t['bid_days']]
 			#t['status_text'], t['project_code'], 'Asset', t['asset_type'], t['entity_code'])
 			if CUSTOM_FIELDS:
 				row.extend((t['project_code'], 'Asset', t['asset_type'], t['entity_code'], t['task_id'] ))
@@ -212,9 +217,10 @@ class TaskList(object):
 		#print '\t'.join(['WBS Number', 'Title', 'Assigned', 'Duration', '%Done', 'Status Text'])
 		#Outline_Number	Name	Scheduled_Work	Start_Date	Finish_Date	Resource_Names
 
+		# skip duration - Scheduled_Work
 		headers = ['Outline_Level', 'Name',
-		           'Scheduled_Work',  'Start_Date', 'Finish_Date', 'Percent_Complete', 'Status Text',
-		           'Resource_Names',
+		           'Start_Date', 'Finish_Date', 'Percent_Complete', 'Status Text',
+		           'Resource_Names', 'Bid Days'
 		           #'Status Text', 'Project Name', 'Entity Type', 'Asset Type', 'Asset Name'
 		           ]
 		if CUSTOM_FIELDS:
