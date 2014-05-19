@@ -1504,13 +1504,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.model().layoutChanged.emit()
 
 
-			#delegateConfig = self.delegates[columnConfig.code]
-
-			#self.delegates.values()[0].delegateConfig['verticalHighlight'] = columnConfig.code
-
-
-
 	def clearSelection(self, blockSignals=False):
+		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
 		if not blockSignals:
 			self._emit_ALL_selectionChanged()
@@ -1885,3 +1880,9 @@ class ListView(QtGui.QListView, ViewBase):
 
 	def columns(self):
 		return self.CONTROLLER.COLUMNS
+
+	def clearSelection(self, blockSignals=False):
+		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
+		super(ListView, self).clearSelection()
+		if not blockSignals:
+			self._emit_ALL_selectionChanged()
