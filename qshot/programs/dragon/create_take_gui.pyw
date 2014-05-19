@@ -13,6 +13,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 RESOURCES = os.path.dirname(__file__) + '/resources/'
@@ -53,7 +54,7 @@ class Click(QtCore.QObject):
 
 class FakeTake(QtGui.QWidget):
 	take_created = QtCore.pyqtSignal(list)
-	def __init__(self, parent=None, fake=False):
+	def __init__(self, parent=None, fake=CONFIG.IS_DEV):
 		super(FakeTake, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None

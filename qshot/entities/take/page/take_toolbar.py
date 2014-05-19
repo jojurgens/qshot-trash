@@ -93,7 +93,6 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 ##		self.play_fullscreen.clicked[bool].connect(lambda x: self.set_rv_option('fullscreen', x))
 ##		self.mainLayout.addWidget(self.play_fullscreen)
 		self.add_playback_menu()
-		super(ToolBar, self).add_items()
 
 		tb3.add_spacer(self.mainLayout, 10, 1, True)
 

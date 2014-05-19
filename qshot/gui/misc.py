@@ -142,7 +142,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 	def add_project_actions(self, parent, projects):
 		for prj in projects:
-			name = self._HACK_NAME_OVERRIDES.get(prj['name'], prj['name'])
+			name = prj['name'] or prj['code']
+			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
 			icon = self._get_icon(prj)
 

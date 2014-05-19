@@ -8,7 +8,7 @@ SQLITE_PATH = os.path.dirname(__file__).replace('\\','/')+'/test.sqlite'
 UNITTEST_SQLITE = True
 UNITTEST_IN_MEMORY = True
 
-PRINT_SESSION_ID = 1
+PRINT_SESSION_ID = False
 
 lazy_load = {
     #'Shot.tasks': 'select',

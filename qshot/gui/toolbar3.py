@@ -57,6 +57,7 @@ class ToolBar(QtGui.QToolBar):
 			pass
 
 		self.mainLayout = self
+		self.add_items_first()
 		self.add_items()
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
@@ -68,9 +69,12 @@ class ToolBar(QtGui.QToolBar):
 	def add_spacer(self, width, height, expanding):
 		add_spacer(self.mainLayout, width, height, expanding)
 
-	def add_items(self):
+	def add_items_first(self):
 		self._add_create_button()
 		self._add_open_dir_button()
+
+	def add_items(self):
+		pass
 
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config2.pages['has_add_entity']:

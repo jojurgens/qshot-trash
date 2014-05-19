@@ -629,7 +629,7 @@ class Grid(object):
 		'''Applies updated data from list of records to corresponding rows.
 		Records that aren't already displayed are ignored.'''
 		# TODO: Move to Controller
-		self.__debug('inject data; %s %s' % (id, value))
+		#self.__debug('inject data; %s %s' % (id, value))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
 			fuck_this = self.ENTITY_LIST2, sourceData

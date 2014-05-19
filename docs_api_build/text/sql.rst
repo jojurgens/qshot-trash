@@ -1,184 +1,50 @@
 Database Model
 **************************
 
+This article mainly covers working directly with qShot's model, which is created with SqlAlchemy. It assumes that you have a basic understanding of how databases work, and only gives a very basic introduction to most of the SqlAlchemy functionality that is available in qShot. If you're not familiar with SqlALchemy, you're probably better off using qShot's api most of the time, instead of working directly with the model).
+
 .. contents::
     :local:
     
-    
-Introduction
+QuickStart
 ================================================================================
-qShot uses SqlAlchemy for all database functionality. SqlALchemy is an Object-Relational mapper, which allows us to construct the database tables as Python classes, and to write queries in an object oriented - 'Pythonic' - manner. 
-
-This article maninly covers working directly with qShot's implementation of SqlAlchemy. It assumes that you are already familiar with how databases work - including concepts such as relationships, foreign keys and joins. 
-
-It gives only a very basic introduction to most of the SqlAlchemy functionality that is available in qShot - providing a more detailed introduction to SqlALchemy is outside te scope of this document. If you're not familiar with SqlALchemy, you're probably better off using qShot's (somewhat incomplete) api most of the time, instead of worig directly with the model).
-
-::
-
-   qshot.api
-   qshot.sql.model
-   SqlAlchemy
-   MySql Database
 
 
-The Model
-=========================
+1. The model
+------------------------------------------------
 
-The database model represents all tables that make up qShot's database, and the relationship between them - for example between ``Asset.shots`` and ``Shot.assets``. Each database table has a corresponding Model class, and each column in the table is defined by a column property. 
+qShot's database is made up of a number of tables that represent diferent entity types, such as projects, sequences, shots and assets. The model provides a Python representation of these tables, where each class is the equivalent to a table, and the properties on the class correspond with the table's columns. 
 
-Creating Tables
-------------------------------------------------------------------------
-
-For example, here's a very basic definition of a project class:
-::
-
-    from sqlalchemy import Column, Integer, String, Date
-    from qshot.sql.base EntityBase
+Take, for example, the following (abbreviated) class... ::
 
     class Project(EntityBase):
         __tablename__ = 'Project'
+
+        code = Column(String(16))
         project_type = Column(String(16))
         status = Column(String(16))
-        description = Column(String(512))
-        start_date = Column(Date)
-        due_date = Column(Date)
+
+This defines a table class that also exists in the database as a table. It has a number of properties that holds data that is relevant to a project. Once we have this class, we can then create new database records by creating instances of it and saving them to the database. We don't have to write any sql code; that is all taken care of behind the scenes.
+
+The following statement: ::
+   
+   prj = Project(code='test_project', status='done', description='Our nice movie')
+   prj.commit()
+
+is equivalent to executing this SQL statement: ::
+
+  INSERT INTO `qshot3`.`project` (`code`, `status`, `description`) 
+  VALUES ('test_project', 'done', 'Our nice movie'); 
+
+The same goes for updating existing records, and searching for them.
 
 
-Each qShot table class inherits from ``EntityBase``. This adds certain default columns to each table - including *code*, *id* (the primary key) and a few columns that track when each record was created or updated and by who. 
-
-When the model is executed the first time, all the database tables are created in the database. The above example is more or less similar to the following sql statement: 
-::
-
-   CREATE TABLE `project` (
-     `id` int(11) NOT NULL AUTO_INCREMENT,
-     `code` varchar(256) DEFAULT NULL,
-     `created_at` datetime DEFAULT NULL,
-     `updated_at` datetime DEFAULT NULL,
-     `updated_by_id` int(11) DEFAULT NULL,
-     `created_by_id` int(11) DEFAULT NULL,
-     `retired` tinyint(1) NOT NULL,
-     `project_type ` varchar(16) DEFAULT NULL,
-     `status` varchar(16) DEFAULT NULL,
-     `description ` varchar(265) DEFAULT NULL,
-     `start_date` date DEFAULT NULL,
-     `due_date` date DEFAULT NULL,
-     PRIMARY KEY (`id`),
-     KEY `Project.updated_by_id` (`updated_by_id`),
-     KEY `Project.created_by_id` (`created_by_id`),
-     CONSTRAINT `Project?created_by_id` FOREIGN KEY (`created_by_id`) REFERENCES `user` (`id`),
-     CONSTRAINT `Project?updated_by_id` FOREIGN KEY (`updated_by_id`) REFERENCES `user` (`id`)
-   ) ENGINE=InnoDB AUTO_INCREMENT=896 DEFAULT CHARSET=latin1;
-
-Relationships
---------------------------
-
-Now that we have a project class, let's create one for shots as well:
-::
-
-    from qshot.sql.base ProjectLink_mixin
-
-    class Shot(EntityBase, ProjectLink_mixin):
-        __tablename__ = 'Shot'
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-
-Again, this table will get several standard columns added automatically. Also, because it inherits from ``ProjectLink_mixin``, a One to Many relationship between the ``Project`` and ``Shot`` tables is set up automatically: ::
-
-   CREATE TABLE `shot` (
-     `id` int(11) NOT NULL AUTO_INCREMENT,
-     `code` varchar(256) DEFAULT NULL,
-     `projectname` varchar(64) DEFAULT NULL,
-     `project_id` int(11) DEFAULT NULL,
-     ...
-     KEY `fk_Shot_project_id` (`project_id`),
-     ...
-   ) 
-
-Finally, we'll create an Asset class. This too has a *one to many* relationship to Project (meaning one project may have several assets, but each asset can only be linked to one project) - as well as a *many to many* relationship to Shot (each asset may be linked to several shots, and each shot to several assets): The many to many relationship is set up using the ``setup_many_to_many`` helper function.
- ::
-
-    from qshot.sql.helpers import setup_many_to_many
-    class Asset(Base, ProjectLink_mixin):
-        __tablename__ = 'Shot'
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-
-   x_Shot_Asset = setup_many_to_many(Shot, Asset, lazy='select')
-
-Which is equivalent to... 
-::
-
-   CREATE TABLE `asset` (
-      `id` int(11) NOT NULL AUTO_INCREMENT,
-   ...
-   CREATE TABLE `x_shot_asset` (
-     `Shot_id` int(11) DEFAULT NULL,
-     `Asset_id` int(11) DEFAULT NULL,
-     KEY `Shot_id` (`Shot_id`),
-     KEY `Asset_id` (`Asset_id`),
-     CONSTRAINT `x_shot_asset_ibfk_1` FOREIGN KEY (`Shot_id`) REFERENCES `shot` (`id`),
-     CONSTRAINT `x_shot_asset_ibfk_2` FOREIGN KEY (`Asset_id`) REFERENCES `asset` (`id`)
-   ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-
-
-``x_Shot_Asset`` represents a relational join table. With all relationships, SqlAlchemy provides various behind the scenes magic that lets us access each side of the relationship from corresponding attributes on the other side, while the joining of the two tables happens transparently to the user: ::
-
-   >>> shot = Shot('shot1')
-   >>> asset = Asset('ass1')
-   >>> shot.assets = [asset]
-   >>> shot.assets
-   [Asset(code='ass1', id=None)]
-
-qShot sets up a lot of standard relationships. For example, Sequence, Shot and Asset all are linked to a single project. A Sequence can have many shots, while each shot can have one sequence. Shot, Asset and many other entity types all have multiple tasks - while each task can only be linked to a single entity.
-
-
-
-
-Vanilla SqlAlchemy
-------------------------------------------------------
-
-For tyhe sake of completeness - the above examples use a lot of qShot magic. Here's a straight SqlAlcemy version to achieve more or less the same shit
-
-::
-
-    from sqlalchemy.ext.declarative import declarative_base
-    from sqlalchemy import Column, Integer, String, ForeignKey
-    from sqlalchemy.orm import relationship, backref
-    
-    Base = declarative_base()
-    
-    class Project(Base):
-        __tablename__ = 'Project'
-        id = Column(Integer, primary_key=True)
-        code = Column(String(64), nullable=False)
-        project_type = Column(String(16))
-        status = Column(String(16))
-        description = Column(String(512))
-        start_date = Column(Date)
-        due_date = Column(Date)
-
-    class Shot(Base):
-        __tablename__ = 'Shot'
-    
-        id = Column(Integer, primary_key=True)
-        code = Column(String)
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-        project_id = Column(Integer, ForeignKey('Project.id'))
-        project = relationship("Project", 
-                               backref=backref('shots', order_by=code))
-
-   engine = create_engine('sqlite:///sqlalchemy_example.db')
-   Base.metadata.create_all(engine)
-
-Creating a qShot project
-===========================================
-
-1. Creating records
+2. Creating records
 ------------------------------------------------
 
 Let's begin by creating a new project.
 
+   >>> from qshot.sql.model import Project, Shot, Asset
    >>> prj = Project('test')
    >>> prj
    Project(code='test', id=None)
@@ -193,10 +59,16 @@ The project record hasn't been added to the session yet, which means that it wil
 Let's add a few shots and assets to the project: 
 ::
 
+   >>> # Create a few shots
    >>> shots = [Shot('s1'), Shot('s2')] 
    >>> shots
    [Shot(code='s1', id=None), Shot(code='s2', id=None)]
+   >>> 
+   >>> # Add some assets
    >>> assets = [Asset('a1'), Asset('a2'), Asset('a3')] 
+   >>> 
+   >>> # Link the shots and assets to the project, and then link the first
+   >>> # two assets to the first shot
    >>> prj.shots = shots
    >>> prj.assets = assets
    >>> shots[0].assets = [assets[0], assets[1]]
@@ -205,27 +77,32 @@ Again, you need to add the records to the session and commit to the database. We
 
    >>> for x in shots + assets:
            x.add_to__session()
-    shots[0].commit()
+    Shot.commit()
 
-2. Finding records 
+3. Finding records 
 -------------------------------------------------------------
 
 If you want to, you can access the database using raw SQL: ::
 
    >>> from qshot.sql.helpers import execute
-   >>> execute('SELECT code, id FROM Project')
+   >>> execute("SELECT code, id FROM Project WHERE code='test'")
    [{u'code': u'test', u'id': 1}]
-   >>> execute('SELECT code, id FROM Shot WHERE id=1')
-   [{u'code': u's1', u'id': 1}]
 
-Although normally, you would want to do this using either qShot's API, or standard SqlAlchemy queries: ::
+Although normally, you would want to do this using either qShot's API, or the model. Here's the above query with qShot's model:
+::
 
-   >>> Project.find()
+   >>> Project.find(Project.code=='test')
    [Project(code='test', id=1)]
-   >>> Shot.find(Shot.id==1)
-   [Shot(code='s1', id=1)]
 
-Using SqlAlchemy objects also have the advantage of relations being resolved automatically. So instead of writing... ::
+And again, using the api
+::
+
+   >>> from qshot.api.project import find
+   >>> find(code=test)
+   [Project(code='test', id=1)]
+
+4. Relationships 
+-------------------------------------------------------------
 
    SELECT * FROM Shot INNER LEFT JON LALALA WHERE Project.id=Shot.project_id
 
@@ -244,7 +121,10 @@ You can simply write: ::
 
 And so on
 
-So... To sum everything up, here's a complete script for setting up a new project and adding a few shots and assets to it. ::
+5 Example
+-------------------------------------
+
+To sum everything up, here's a complete script for setting up a new project and adding a few shots and assets to it. ::
 
   from qshot.sql.examples.model_sqlite import *
   
@@ -260,7 +140,6 @@ So... To sum everything up, here's a complete script for setting up a new projec
   
   prj.add_to_session()
   prj.commit()
-
 
 
     
