@@ -133,6 +133,8 @@ def do_condition(E, condition):
 				raise TypeError('filters contain list inside a list')
 			values = []
 			for v in value:
+				# this is slight different in fancy_find
+				# not sure which is correct - bug 938937
 				try:
 					# sooooo hacky
 					if v.code:

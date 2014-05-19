@@ -32,11 +32,27 @@ def do_condition(self, E, condition):
 
 		field = getattr(E, field)
 
+		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
+		# april 2014 Assetfile, move to api
+		# may 2014, moved to api
+		if str(field.property.columns[0].type) == 'DATETIME':
+			# temp Assetfile: only search by full date
+			date = str(value) # for printing
+			a = ' 00:00:00'
+			b = ' 23:59:99'
+			if comparison in ('>=', 'larger_or_equal'):
+				clause =  field >= (date+a)
+				return clause
+			else:
+				raise NotImplementedError('fancy date find')
+
 		if isinstance(value, (list,tuple)):
 			if any([isinstance(v, (list, tuple)) for v in value]):
 				raise TypeError('filters contain list inside a list')
 			values = []
 			for i, v in enumerate(value):
+				# Slightly different in fancy_find
+				# not sure which is correct - bug 938937
 				if isinstance(v, m.Base):
 					v = v.code # fuck no, man
 				elif isinstance(v, dict):
