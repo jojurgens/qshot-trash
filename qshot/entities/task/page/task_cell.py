@@ -110,7 +110,9 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
 	                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
 	                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
-	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	                {tr}{tdr}{f}Duration WRONG: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	                {tr}{tdr}{f}Duration RIGHT: </strong>{/f}{/td}{td} {duration}{/td}{/tr}
+	                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
 	        </table>
 	    '''
 		if CONFIG.IS_DEV:

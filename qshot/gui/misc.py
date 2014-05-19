@@ -168,7 +168,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 	def _get_icon(self, prj):
 		from qshot.gui.datatypes.project import get_icon
 		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
-		if prj['status']=='Test':
+		if prj.get('status')=='Test':
 			icon = get_icon('status', 'test')
 		return icon
 
@@ -591,7 +591,7 @@ def show_about_qshot(parent):
 	message = qshot.get_environment()
 	dialog = Message(parent, 'Environment', message)
 	dialog.resize(756, 646)
-	dialog.plainTextEdit.setStyleSheet('font: 9pt "courier";')
+	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 	dialog.show()
 
 

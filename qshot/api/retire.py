@@ -243,8 +243,14 @@ def retire_take(rec, commit=True):
 	return retire
 
 
-if __name__=='__main__':
-	takes = m.Take.find(m.Take.projectname=='solan2')
-	for t in takes:
-		retire_take(t)
-	retire('Shot', 19505)
+##if __name__=='__main__':
+##	#takes = m.Take.find(m.Take.projectname=='solan2')
+##	#for t in takes:
+##	#	retire_take(t)
+##	#asset = m.Asset.find_one(m.Asset.id==4837)
+##	assets = m.Asset.find(m.Asset.retired==True, m.Asset.projectname=='knutsen')
+##	for ass in assets:
+##		for t in ass.tasks:
+##			if not t.retired:
+##				print ass.code, t.step, t.status
+##			#retire_task(t)

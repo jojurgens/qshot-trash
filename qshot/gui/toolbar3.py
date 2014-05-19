@@ -63,7 +63,7 @@ class ToolBar(QtGui.QToolBar):
 		self.add_view_buttons()
 
 		for widget in self.__dict__.values():
-			if hasattr(widget, 'setFocusPolicy'):
+			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
 				widget.setFocusPolicy(Qt.NoFocus)
 
 	def add_spacer(self, width, height, expanding):

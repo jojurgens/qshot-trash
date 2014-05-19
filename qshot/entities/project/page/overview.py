@@ -101,6 +101,7 @@ class Page(EntityPage):
 		                         })
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
+		self.content.toolBar.link_type.hide()
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
