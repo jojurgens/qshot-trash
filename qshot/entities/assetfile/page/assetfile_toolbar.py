@@ -62,8 +62,28 @@ class ToolBar(tb3.ToolBar):
 		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
 		self.date_added_edit.dateChanged.connect(self._emit_filters_changed)
 
+
+		from qshot.gui.widgetss.searchField import SearchField
+		self.text_search_path = SearchField(self)
+		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_path.setDelay(0.5)
+		self.text_search_path.setMaximumWidth(150)
+		self.text_search_path.setEnabled(True) # huh?
+		self.text_search_path.setPlaceholderText('Path')
+
+		self.text_search_code = SearchField(self)
+		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_code.setDelay(0.5)
+		self.text_search_code.setMaximumWidth(150)
+		self.text_search_code.setEnabled(True) # huh?
+		self.text_search_code.setPlaceholderText('Filename')
+
 		self.mainLayout.addWidget(self.date_added_checkbox)
 		self.mainLayout.addWidget(self.date_added_edit)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.text_search_path)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.text_search_code)
 
 
 	def _emit_filters_changed(self):

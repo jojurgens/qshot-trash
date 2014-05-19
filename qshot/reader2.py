@@ -42,12 +42,28 @@ if 1:
 		else:
 # TASKS ------------------------------------------------------------
 			if entity_type=='Task':
-				import qshot.reader2 as reader2
 
 				if CONFIG.LOAD_SETTINGS['tasks']:
 					result = find_tasks_new(filters)
 				else:
 					result = find_tasks_old(filters)
+
+			elif entity_type=='Assetfile':
+				import qshot.api.query
+				reload(qshot.api.query)
+				queryset = qshot.api.query.QuerySet(entity_type,
+				                                    project = projectname,
+				                                    joinedload = joinedload,
+				                                    **filters)
+				tm = time.time()
+				db_entities = queryset.query.all()
+				print 'DO NEW QUERY', round(time.time()-tm, 3)
+				result = [e.extract() for e in db_entities]
+
+				for i, e in enumerate(result):
+					for k, v in e.items():
+						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+							e[k] = v.replace('\\','/')
 
 			else:
 # OTHERS ------------------------------------------------------------
@@ -249,7 +265,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 
 	tm = time.time()
 	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, '
-	         'start_date, due_date, duration_str, _note_count FROM `Task` '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	                                            link_id_column = link_id_column,

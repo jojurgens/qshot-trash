@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -121,6 +123,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if filters.get('status'):
 			conditions.append(['status', 'is', filters['status']]) # todo (none)
 
+		if filters.get('path'):
+			conditions.append(['path_origin', 'like', u'%'+filters['path']+u'%'])
+
+		if filters.get('code'):
+			conditions.append(['code', 'like', u'%'+filters['code']+u'%'])
+
+
 		self.__debug(str(conditions))
 
 		conditions = {
@@ -153,15 +162,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.toolBar.date_added_checkbox.isChecked():
 			date_added = self.toolBar.date_added_edit.date().toPyDate()
 
+
 		if not self.config_page['is_subtab']:
 			return {
 		    'link_type': self.toolBar.link_type.currentText(),
 		    'type': type,
+			'path': self.toolBar.text_search_path.text(),
+			'code': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
 		return {
 		    'type': type,
+			'path': self.toolBar.text_search_path.text(),
+			'code': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
