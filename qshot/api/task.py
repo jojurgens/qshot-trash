@@ -251,6 +251,7 @@ def create(entity,
 def update(tasks,
            artist = -1,
            status = -1,
+           bid_days = -1,
            duration = -1,
            duration_str = -1,
            progress = -1,
@@ -311,6 +312,7 @@ def update(tasks,
 			status = status['code']
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
+		set_value(task, 'bid_days', bid_days)
 		#set_value(task, 'duration_str', duration_str)
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)
@@ -350,7 +352,7 @@ def update(tasks,
 
 	return list(set(updated))
 
-
+# SATAN
 def set_task_duration(task, commit=True):
 	import qshot.lib.helpers as h
 	import datetime as dt
