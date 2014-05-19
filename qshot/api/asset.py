@@ -12,9 +12,9 @@ CRITICAL = _logger.critical
 
 def create(
        code        = '',
+       project = None,
        assert_unique = True,
        commit = True,
-       project = None,
        **kwargs):
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
@@ -32,11 +32,13 @@ def create(
 	'''
 	CRITICAL('create ASSET')
 
-	args = locals().copy()
+	args = kwargs.copy()
+	args['code'] = code
 
 	if not code:
 		raise ValueError('Code field is empty')
 	project = base.resolve_entity('Project', project)
+	args['project'] = project
 
 	if assert_unique:
 		if not project or project.id is None:
@@ -51,7 +53,7 @@ def create(
 
 	ARGS = {}
 	columns = m.Asset.columns()
-	for k, v in locals().copy().items():
+	for k, v in args.items():
 		if k in columns:
 			ARGS[k] = v
 
