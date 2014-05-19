@@ -49,13 +49,10 @@ class Page(EntityPage):
 		self.gui.button_change_picture.clicked[bool].connect(self.set_picture)
 
 
-
 	def load_image(self, cache=True):
 		images = Path('S:/pipeline/qshot_storage/project_banners').files(types=['jpg','png','jpeg'])
 		images = dict((f.stem,f) for f in images)
 		code = self.project['code']
-		#if code.startswith('solan'):
-		#	code = 'solan'
 		if code in images:
 			image = "file:///" + str(images[code])
 		else:
@@ -118,7 +115,9 @@ class Page(EntityPage):
 		                         })
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
-		self.content.toolBar.link_type.hide()
+
+		qth.setValue(self.content.toolBar.link_type, 0, blockSignals=True)
+		#self.content.toolBar.link_type.hide()
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)

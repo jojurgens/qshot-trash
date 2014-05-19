@@ -40,7 +40,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.current_entities = []
 		super(Page, self).__init__(*args, **kwargs)
 		self.imageViewer = None
-		self.step = None
+		self.step = ''
 
 
 	def load(self,
@@ -182,7 +182,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
-		if not self.config_page['is_subtab']:
+		if not self.config_page['is_subtab']\
+		   and not self.get_filters()['link_type'] == 'Project':
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
 			message =  ('Cannot add %s to the main Gallery page, since qShot needs \n'
@@ -192,7 +193,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Error')
 			return
 
-		if not self.current_entities or len(self.current_entities) != 1:
+		if (not self.current_entities or len(self.current_entities) != 1)\
+		   and not self.get_filters()['link_type'] == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
 			self.show_error(message, 'Nope, can\'t do, sorry')
@@ -203,8 +205,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.__signal('')
 		# todo: receive cell or index?
 		reload(qshot.gui.thumbnail.thumbnail)#r
-		added, exists = thumbnail.ASSETFILE_DROP(self, self.current_entities[0],
-		                                         dropped, type=self.step.capitalize())
+
+		if self.get_filters().get('link_type')=='Project':
+			entity = self.config_page['project'].copy()
+			entity.update({'entity_type': 'Project',
+			               'projectname': entity['name']})
+		else:
+			entity = self.current_entities[0]
+
+		added, exists = thumbnail.ASSETFILE_DROP(self, entity,
+	                                             dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
@@ -212,9 +222,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			# it'll show up in filter combo and contectmenu
 			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 			assetfile_types.AssetFileTypes.add_item(
-			    self.current_entities[0]['projectname'], self.step.capitalize())
+			    entity['projectname'], self.step.capitalize())
 
 		self.load(self.current_entities, force=True, clear=False)
+		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
 	def show_info_popup(self, lines, timeout=4000):

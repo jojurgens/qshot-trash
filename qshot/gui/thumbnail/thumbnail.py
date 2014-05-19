@@ -190,14 +190,10 @@ def ASSETFILE_export_quicktime(self, rows):
 
 def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
-	#self.page_layout.topLevelWidget().raise_()
 	from qshot.sql.model import Assetfile as AF
-	#files = []
 	records = []
 	dropped = map(Path, dropped)
 	entity_type = entity['entity_type']
-
-##	BETTER_CHECK = True # decre
 
 	# get list of all existing asset files that belong to given entity.
 	# Exclude those that already exist. TODO: Pass list of assetfile records
@@ -292,8 +288,10 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
 		    file_size     = f.size(),
-		    file_size_pretty = f.size_pretty(),
+		    file_size_pretty = f.size_pretty()
 		)
+		if entity['entity_type']=='Project':
+			args['show_in_project_gallery'] = True
 		args.update(kwargs)
 
 		#if 'approved' in f.lower():
