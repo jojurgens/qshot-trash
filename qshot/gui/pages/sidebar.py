@@ -386,7 +386,7 @@ class FilterBox2(QtGui.QFrame):
 		self._load_data_in_grid()
 		q = self.querybuilder.query_new
 		if CONFIG.debug['show_request_as_tooltip']:
-			self.setToolTip('%s\n%s' % (q.time,q.print_(print_=False)))
+			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
 
 
 	def _load_data_in_grid(self):

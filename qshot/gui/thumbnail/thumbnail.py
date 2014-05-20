@@ -273,6 +273,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 			from qshot.lib.video import create_video_thumbnail
 			import tempfile
 			movie_image = create_video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
+			if not movie_image.exists():
+				movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
 		else:
 			movie_image = None
 
@@ -314,7 +316,7 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		AF.session.add(record)
 		records.append(record)
 
-	if records:
+	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 ##		#self.load([entity], force=True, clear=False)
 
