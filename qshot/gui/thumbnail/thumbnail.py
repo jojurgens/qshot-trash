@@ -334,11 +334,18 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 					# else, use droppd image
 					thumbnail_source = movie_image or record['path']
 
-				thumb = save_thumbnail(None, 'Assetfile', record.id,
+				try:
+					thumb = save_thumbnail(None, 'Assetfile', record.id,
 				                       source = thumbnail_source,
 				                       fit = 'square',
 				                       save_to_database = False)
-				del(thumb['thumbnail'], thumb['filmstrip'])
+				except Exception as err:
+					print 'THUMBNAIL ERROR:', err
+					thumb = None
+					#return record.commit()
+
+				if thumb:
+					del(thumb['thumbnail'], thumb['filmstrip'])
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -353,8 +360,9 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 				if format=='movie':
 					# For movies, thumbnail souce is the extracted image
 					# this is copied from the users local temp folder
-					thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
-					thumb['thumbnail_source'] = thumbnail_source_copy
+					if thumb:
+						thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
+						thumb['thumbnail_source'] = thumbnail_source_copy
 
 					# Copy movies to storage if theyre smaller than 100 mb (Make
 					# this a user setting?). If movie is local, it's been copied
@@ -372,7 +380,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 					source_copy = copy_source_image('Assetfile', record.id, f)
 					if is_local(f):
 						# if local file, use source copy as original source path
-						thumb['thumbnail_source'] = source_copy
+						if thumb:
+							thumb['thumbnail_source'] = source_copy
 						record.path = source_copy
 						record.path_origin = f
 					else:
@@ -411,7 +420,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 ##					else:
 ##						record.path_origin = f
 ##				record.path = source_copy
-			record._thumbnail = str(thumb)
+			if thumb:
+				record._thumbnail = str(thumb)
 
 		record.commit()
 
@@ -667,10 +677,11 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 
 	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 	reload(thumbnail_scratch)
-	# HANDLE FFMPEG CRASH HERE
+	# HANDLE FFMPEG CRASH HERE?
 	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
-	                            width, height, fill=entity_type=='User',
-	                            target_width=target_width, target_height=target_height)
+                                                  width, height, fill=entity_type=='User',
+                                                  target_width=target_width, target_height=target_height)
+
 	if not convert:
 		return
 

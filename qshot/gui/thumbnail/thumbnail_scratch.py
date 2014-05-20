@@ -234,15 +234,15 @@ def refresh_thumbnails(SELF, entities, fit=None):
 					fit = '16:9'
 			#source = thumbnail
 
-		import qshot.gui.thumbnail.thumbnail as thumbnail
-		reload(thumbnail)
+		import qshot.gui.thumbnail.thumbnail as qthumb
+		reload(qthumb)
 
-		thumbnail.save_thumbnail(SELF,
-		                    entity_type = ent['entity_type'],
-		                    id = ent['id'],
-		                    source = source,
-		                    fit = fit,
-		                    thumbnail_data = thumbnail)
+		qthumb.save_thumbnail(SELF,
+		                         entity_type = ent['entity_type'],
+		                         id = ent['id'],
+		                         source = source,
+		                         fit = fit,
+		                         thumbnail_data = thumbnail)
 ##		except OSError as err:
 ##			prinxt err
 		if die:
