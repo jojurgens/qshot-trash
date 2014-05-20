@@ -230,7 +230,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
 		self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
-		#self.pages.signal_view_selection_changed.connect(lambda *x:self.signal_view_selection_changed.emit(*x))
+		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
@@ -380,10 +380,10 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Right Arrow', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
-		    ('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('O',          open_dir, 'Open folder'),
+		    #('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    #('O',          open_dir, 'Open folder'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
@@ -659,6 +659,11 @@ class QshotWindow(qtwindow.MainWindow):
 	def on_view_selection_changedXXX(self, page, view, selected):
 		self.__debug('on_view_selection_changedXXX()')
 		self.statusbar_contents.set_info('', page) #
+		self.__set_debug_text()
+
+	def on_after_view_selection_changedXXX(self, sourcedata):
+		self.__debug('on_after_view_selection_changedXXX()')
+		self.statusbar_contents.set_info('', self.current_page()) #
 		self.__set_debug_text()
 
 	#---------------------------------------------------------------------------
