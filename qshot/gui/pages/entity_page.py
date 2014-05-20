@@ -705,8 +705,8 @@ class EntityPage(object):
 			self.__signal(self.SIGNALS.connect(
 				self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
-##			self.CONTROLLER.signal_dataLoaded.connect(
-##				lambda x: self.widget.signal_data_loaded.emit(x))
+			self.CONTROLLER.signal_dataLoaded.connect(
+				lambda x: self.widget.signal_data_loaded.emit(x))
 
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
