@@ -136,14 +136,27 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 def add_master_version_to_shot(entities, step, inject=False):
-	##	if isinstance(step, dict):
-	##		# oh what the fuck
-	##		# todo: solve this!
-	##		if 'code' in step:
-	##			step = step['code']
-	##		else:
-	##			print 'qshot.reader - step what the fuck'
-	##			return
+	if isinstance(step, basestring) and '{' in step:
+		# oh what the fuck
+		try:
+			step = eval(step)
+			step = step['code']
+		except:
+			if "'anim'" in step:
+				step = 'anim'
+			else:
+				print 'qshot.reader - step what the fuck 1'
+				return []
+
+
+	if isinstance(step, dict):
+		# oh what the fuck fuck
+		# todo: solve this!
+		if 'code' in step:
+			step = step['code']
+		else:
+			print 'qshot.reader - step what the fuck 2'
+			return []
 
 	PRINT = False
 	tm = time.time()

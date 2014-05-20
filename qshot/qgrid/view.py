@@ -1194,7 +1194,7 @@ class ViewBase(DragDropMixin):
 			self.restoreDefaults.emit()
 
 		menu.sig_restoreDefaults.connect(emit)
-		if hasattr(self, 'sig_showHideColumn'):
+		if hasattr(menu, 'sig_showHideColumn'):
 			menu.sig_showHideColumn.connect(self.showHideColumn)
 			menu.sig_setGrouping.connect(self.setGrouping)
 			menu.sig_setTaskGrouping.connect(self.setTaskGrouping)

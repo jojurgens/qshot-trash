@@ -50,9 +50,9 @@ class SideBar(sidebar.SideBar):
 		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-##		if self.config_page['projectname'] in ('solan','solan2'):
-##			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
-##			accordions['sm'] = add('Search', boxes['sm'], False)
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
+			boxes['sm'] = Box_SmVfx(self, self.page_type, self._projectname)
+			accordions['sm'] = add('Search Vfx', boxes['sm'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
@@ -69,6 +69,18 @@ class SideBar(sidebar.SideBar):
 
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+		self.boxes['sm'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
+
+
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['tasks'].content.taskfilters_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['sm'].signal_box_changed_NEW_SIGNAL.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+
 
 		"""
 		self.hide_deleted = QtGui.QCheckBox('Hide deleted shots')
@@ -76,6 +88,8 @@ class SideBar(sidebar.SideBar):
 		self.hide_deleted.setVisible('jj' in __file__)
 		self.mainLayout.addWidget(self.hide_deleted)
 		"""
+##	def emit_signal(self, signal, *args):
+##		signal.emit(*args)
 
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
@@ -146,17 +160,31 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		self.content.selectAll()
 
-class Box_Sm(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_Sm').debug
+
+class Box_SmVfx(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 	def build(self):
 		self.__debug('')
-		super(Box_Sm, self).build()
-		import qshot.ui.shot_form_sm_search_ui as ui
+		super(Box_SmVfx, self).build()
+		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
-		ui = ui.Ui_Form()
-		ui.setupUi(Frame)
+		self.gui = ui.Ui_Form()
+		self.gui.setupUi(Frame)
+
+		for name, widget in self.gui.__dict__.items():
+			if isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_vfx.setDelay(0.3)
+		self.gui.f_sm_vfx.textEditedDelayed.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
+	def get_filters(self):
+		self
+
+
+
+
 
 class Box_VersionFilters(sidebar.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug

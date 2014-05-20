@@ -1,8 +1,7 @@
 import time, os
-
 import socket as _socket
-HOSTNAME = _socket.gethostname()
-IS_DEV = HOSTNAME in ('knut', 'stasjon70')
+#HOSTNAME = _socket.gethostname().lower()
+IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 class ArgumentError(Exception):
 	pass
@@ -50,14 +49,15 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 VIEW_GROUPING = True
 
+_ddbdbdb = False
 debug = {
     'load_asset_sidebar': True,
     'build_subtabs':      True,
     'hello':              39239309,
 
-    'print_query_timing':  True,
-    'print_build_timing':  True,
-    'print_load_time':     True,
+    'print_query_timing':  _ddbdbdb,
+    'print_build_timing':  _ddbdbdb,
+    'print_load_time':     _ddbdbdb,
 
     'reload_details_scratch': False,
     'reload_notes':        False,
@@ -73,12 +73,12 @@ debug = {
 
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':    True,
-    'show_imseq_info_tooltip':   False,
-    'show_tooltip_cell_pformat': False,
+    'show_menu_labels':    _ddbdbdb,
+    'show_imseq_info_tooltip':   _ddbdbdb,
+    'show_tooltip_cell_pformat': _ddbdbdb,
     'joinload_entities_with_notes': False,
 
-    'show_request_as_tooltip': False
+    'show_request_as_tooltip': _ddbdbdb
 }
 if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'

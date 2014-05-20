@@ -50,9 +50,9 @@ class SideBar(sidebar.SideBar):
 		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-##		if self.config_page['projectname'] in ('solan','solan2'):
-##			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
-##			accordions['sm'] = add('Search', boxes['sm'], False)
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
+			boxes['sm'] = Box_SmVfx(self, self.page_type, self._projectname)
+			accordions['sm'] = add('Search Vfx', boxes['sm'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
@@ -146,12 +146,12 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		self.content.selectAll()
 
-class Box_Sm(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_Sm').debug
+class Box_SmVfx(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 	def build(self):
 		self.__debug('')
-		super(Box_Sm, self).build()
-		import qshot.ui.shot_form_sm_search_ui as ui
+		super(Box_SmVfx, self).build()
+		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)

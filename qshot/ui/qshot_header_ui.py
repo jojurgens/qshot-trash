@@ -71,7 +71,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setStyleSheet(_fromUtf8("background-color: transparent"))
 		self.logoButton.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1233,7 +1233,7 @@ class Ui_MainWindow(object):
 		self.window_minimizeButton.setMaximumSize(QtCore.QSize(27, 20))
 		self.window_minimizeButton.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_minimizeButton.setIcon(icon2)
 		self.window_minimizeButton.setIconSize(QtCore.QSize(29, 20))
 		self.window_minimizeButton.setFlat(True)
@@ -1245,7 +1245,7 @@ class Ui_MainWindow(object):
 		self.window_maximizeButton.setMaximumSize(QtCore.QSize(27, 20))
 		self.window_maximizeButton.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_maximizeButton.setIcon(icon3)
 		self.window_maximizeButton.setIconSize(QtCore.QSize(27, 20))
 		self.window_maximizeButton.setFlat(True)
@@ -1257,7 +1257,7 @@ class Ui_MainWindow(object):
 		self.window_closeButton.setMaximumSize(QtCore.QSize(49, 20))
 		self.window_closeButton.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_closeButton.setIcon(icon4)
 		self.window_closeButton.setIconSize(QtCore.QSize(49, 20))
 		self.window_closeButton.setFlat(True)
@@ -1299,7 +1299,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon6)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -3028,7 +3028,7 @@ class Ui_MainWindow(object):
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon9)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -3046,7 +3046,7 @@ class Ui_MainWindow(object):
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../S:/pipeline/qscripts/qScripts_beta/qscripts/packages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon11)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 

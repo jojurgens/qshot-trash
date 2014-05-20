@@ -590,7 +590,7 @@ def show_database_queries(parent):
 def show_about_qshot(parent):
 	message = qshot.get_environment()
 	dialog = Message(parent, 'Environment', message)
-	dialog.resize(756, 646)
+	dialog.resize(1000, 646)
 	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
 	dialog.show()
 
@@ -642,15 +642,13 @@ def show_database_error(parent, err):
 class Message(QtGui.QDialog):
 	def __init__(self, parent=None, title='Message', message=""):
 		super(Message, self).__init__(parent)
+		unicorn = qicons2.qvisten.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
-		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png")
-		self.gui.unicorn.setPixmap(pix)
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png"))
-		self.setWindowIcon(icon)
+		self.gui.unicorn.setPixmap(unicorn.getQPixmap())
+		self.setWindowIcon(unicorn.getQIcon())
 
 		self.setWindowTitle(title)
 		self.gui.plainTextEdit.setPlainText(message)
