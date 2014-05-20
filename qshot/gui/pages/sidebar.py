@@ -72,18 +72,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self.mainLayout.insertWidget(0, self.accordion_widget)
 
-##		if CONFIG.SIDEBAR_DARK and QtGui.QApplication.instance().dark:
-##			import qshot.qgrid._dependencies.darkscheme as scheme
-##			palette = self.palette()
-##			sidebar_color = QtGui.QColor(*scheme.SIDEBAR)
-##			box_color = QtGui.QColor(*scheme.SIDEBAR_BOX_CONTENT)
-##
-##			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, sidebar_color)
-##			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, sidebar_color)
-##			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, box_color)
-##			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, box_color)
-##			self.frame.setPalette(palette)
-
 		self.add_items()
 
 		if CONFIG.BETA_DELAYED_BUILD:
@@ -109,6 +97,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
+	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
 
 	def __init__(self, parent, entity_type, projectname, what='', **kwargs):
 		super(Box, self).__init__(parent)

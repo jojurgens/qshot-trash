@@ -14,10 +14,10 @@ class Ui_Form(object):
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.lineEdit = LineEdit(Form)
-		self.lineEdit.setObjectName(_fromUtf8("lineEdit"))
+		self.f_sm_vfx = ClearableLineEdit(Form)
+		self.f_sm_vfx.setObjectName(_fromUtf8("f_sm_vfx"))
 
-		self.verticalLayout.addWidget(self.lineEdit)
+		self.verticalLayout.addWidget(self.f_sm_vfx)
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
@@ -85,7 +85,7 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
 
-from qshot.gui.pages.details_widgets import LineEdit
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
 
 if __name__ == "__main__":
 	import sys

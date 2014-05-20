@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="LineEdit" name="lineEdit"/>
+    <widget class="ClearableLineEdit" name="f_sm_vfx"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_10">
@@ -142,9 +142,9 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>LineEdit</class>
+   <class>ClearableLineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.qt.widgets.lineEdit</header>
   </customwidget>
  </customwidgets>
  <resources/>
