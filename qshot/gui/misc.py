@@ -93,6 +93,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
 			                 'solan2_animatic3',
+			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
@@ -162,7 +163,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 	def _get_icon(self, prj):
 		from qshot.gui.datatypes.project import get_icon
 		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
-		if prj['status']=='Test':
+		if prj.get('status')=='Test':
 			icon = get_icon('status', 'test')
 		return icon
 

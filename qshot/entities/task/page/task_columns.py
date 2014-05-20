@@ -79,6 +79,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
+		    ('bid_days',     'Bid Days',     'float',      True  , {'hidden':True}),
 		    ('worked',     'Worked (days)',     'float',      True  , {}),
 
 			('start_date',    '',          'str',        False,

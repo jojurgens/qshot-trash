@@ -34,17 +34,17 @@ def find_seqs(*args, **kwargs):
 
 
 
-def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
+def get_shots_in_sequences(sequences, versions=False, tasks=False, step='',
+                           assets='NOT IMPLEMENTED'):
 	# quick and ugly and hacky. used by Sequence>Rv
 	seq_ids = [e['id'] for e in sequences]
 	seqnames = [e['code'] for e in sequences]
+	shots = find_shots(
+	              project = sequences[0]['projectname'],
+	              step = step,
+	              seqnames = [e['code'] for e in sequences],
+	              joinedload=['versions'])
 
-	shots = qshot.reader2.find_shots(
-	    project = sequences[0]['projectname'],
-	    step = step,
-	    seqnames = [e['code'] for e in sequences],
-	    joinedload=['versions']
-	)
 	return shots
 
 

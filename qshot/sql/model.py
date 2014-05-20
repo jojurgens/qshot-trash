@@ -762,6 +762,7 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	start_date  = sq.Column(sq.Date, nullable=True)
 	due_date    = sq.Column(sq.Date, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
+	bid_days    = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	#estimate_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
@@ -896,6 +897,7 @@ class Retired(EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
 	entity_id       = sq.Column(sq.Integer, nullable=False)
+	projectname     = sq.Column(sq.Unicode(64), nullable=False)
 	code            = sq.Column(sq.Unicode(256), nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
 

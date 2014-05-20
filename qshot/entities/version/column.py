@@ -232,10 +232,17 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		shot = self._rowSourceData['shot']
-		self.value_display = shot['code']
-		self.value_sort = shot['code']
-		self.value = shot
+		if shot:
+			self.value_display = shot['code']
+			self.value_sort = shot['code']
+			self.value = shot
+		else:
+			self.value_display = 'Error: Not linked to shot'
+			self.value_sort = 'Error: Not linked to shot'
+			self.value = 'Error: Not linked to shot'
+
 		return self.value_display
+
 
 def _get_master_icon(step):
 	if step in ('layout','block','anim'):
