@@ -219,7 +219,7 @@ CONFIG = _(
             status = _solan_task_statuses_2
         ),
         solan2_animatic3 = _(
-            steps = _(Shot = [], Sequence = ['anim']),
+            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
             status = _solan_task_statuses_2
         ),
         solan2_animatic = _(
