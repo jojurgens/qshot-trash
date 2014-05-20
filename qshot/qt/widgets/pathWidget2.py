@@ -274,6 +274,8 @@ class PathWidget(QtGui.QWidget):
 		            'DirectoryOnly': QtGui.QFileDialog.DirectoryOnly,
 		            }[self.fileMode]
 
+		# how to fix native dialog:
+		# filename = QtGui.QFileDialog.getOpenFileName(self.widget, 'Select Image', 'S:/');
 		if not native:
 			fd = QtGui.QFileDialog(self,
 			                       'Select Stuff',

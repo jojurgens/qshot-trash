@@ -170,7 +170,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		            "Shots")
 
 
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
 		                                          self.config_page,
 		                                          link_type=page_type)#, app_id, config_global)

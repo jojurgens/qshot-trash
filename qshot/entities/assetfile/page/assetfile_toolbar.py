@@ -25,6 +25,7 @@ class ToolBar(tb3.ToolBar):
 			self.link_type.addItem('Project')
 			self.link_type.addItem('Asset')
 			self.link_type.addItem('Sequence')
+			self.link_type.addItem('Shot')
 			self.link_type.addItem('All')
 			self.link_type.setCurrentIndex(1)
 			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)

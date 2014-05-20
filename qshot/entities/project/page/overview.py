@@ -108,6 +108,7 @@ class Page(EntityPage):
 		                         widget_name = config_page['name']+'/assetfileHACKSCHMACK',
 		                         #hide_toolbar = False,
 		                         subtab = True,
+		                         config_global = self.config_global,
 		                         config_page = {
 		                             'has_sidebar': False,
 		                             'has_details': False,

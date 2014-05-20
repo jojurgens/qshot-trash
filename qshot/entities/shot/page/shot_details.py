@@ -105,6 +105,8 @@ from qshot.gui.pages.details import *
 ####					startdir = self.lineEdit.text()
 ####				if os.path.exists(startdir):
 ####					os.chdir(str(startdir))
+# how to fix native dialog:
+# filename = QtGui.QFileDialog.getOpenFileName(self.widget, 'Select Image', 'S:/');
 ##		if native:
 ##			directory = QtGui.QFileDialog.getExistingDirectory()
 ##		else:

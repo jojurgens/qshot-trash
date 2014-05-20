@@ -194,7 +194,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return
 
 		if (not self.current_entities or len(self.current_entities) != 1)\
-		   and not self.get_filters()['link_type'] == 'Project':
+		   and not self.get_filters().get('link_type') == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
 			self.show_error(message, 'Nope, can\'t do, sorry')
