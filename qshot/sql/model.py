@@ -330,16 +330,6 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 ##		self.projectname = value.code
 ##		return value
 
-Asset.files = sq.orm.relationship(whore('Assetfile'),
-                                  back_populates = 'asset',
-                                  lazy=True,
-                                  doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset = sq.orm.relationship(whore('Asset'),
-                                      back_populates='files',
-                                      primaryjoin='Assetfile.asset_id==Asset.id',
-                                      lazy=False,
-                                      doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
 
 
 ##Project.files = sq.orm.relationship(whore('Assetfile'),
@@ -427,16 +417,6 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-
-Sequence.files = sq.orm.relationship(whore('Assetfile'),
-                                     back_populates = 'sequence',
-                                     lazy=True)
-Assetfile.sequence = sq.orm.relationship(whore('Sequence'),
-                                         back_populates='files',
-                                         primaryjoin='Assetfile.sequence_id==Sequence.id',
-                                         lazy=False)
-Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
-
 
 # ==============================================================================
 
@@ -963,6 +943,44 @@ x_Tag_Scene      = sqh.setup_many_to_many(Tag,      Scene,    lazy='select')
 x_Tag_Shot       = sqh.setup_many_to_many(Tag,      Shot,     lazy='select')
 #x_Tag_Take       = sqh.setup_many_to_many(Tag,      Take,     lazy='select')
 x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
+
+# ..............................................................................
+
+# Gallery > Asset
+Asset.files = sq.orm.relationship(whore('Assetfile'),
+                                  back_populates = 'asset',
+                                  lazy=True,
+                                  doc = 'Relationship between and Asset.files and Assetfile.asset')
+Assetfile.asset = sq.orm.relationship(whore('Asset'),
+                                      back_populates='files',
+                                      primaryjoin='Assetfile.asset_id==Asset.id',
+                                      lazy=False,
+                                      doc = 'Relationship between and Asset.files and Assetfile.asset')
+Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+
+
+
+# Gallery > Sequence
+Sequence.files = sq.orm.relationship(whore('Assetfile'),
+                                     back_populates = 'sequence',
+                                     lazy=True)
+Assetfile.sequence = sq.orm.relationship(whore('Sequence'),
+                                         back_populates='files',
+                                         primaryjoin='Assetfile.sequence_id==Sequence.id',
+                                         lazy=False)
+Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+
+
+# Gallery > Shot
+Shot.files = sq.orm.relationship(whore('Assetfile'),
+                                 back_populates = 'shot',
+                                 lazy=True)
+Assetfile.shot = sq.orm.relationship(whore('Shot'),
+                                     back_populates='files',
+                                     primaryjoin='Assetfile.shot_id==Shot.id',
+                                     lazy=False)
+Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+
 
 # ------------------------------------------------------------------------------
 
