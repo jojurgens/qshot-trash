@@ -1088,6 +1088,11 @@ class ViewBase(DragDropMixin):
 		'''Builds the right click menu for the view.'''
 		self.__debug('')
 
+		if not position:
+			globalPosition = QtGui.QCursor.pos()
+		else:
+			globalPosition = self.viewport().mapToGlobal(position)
+
 		# -----------------------------------------------------
 		def emit_signal(signal, *args):
 			name = str(signal).split(' ')[2]
@@ -1101,6 +1106,9 @@ class ViewBase(DragDropMixin):
 
 		selected = self.getSelected()
 		if not selected:
+			menu = self._setupViewContextMenu(self, 'thumbnail')
+			menu.exec_(globalPosition)
+
 			return
 		first = selected[0]
 
@@ -1161,17 +1169,46 @@ class ViewBase(DragDropMixin):
 			else:
 				menu = self.classes['GridContextMenuX'](self, position)
 
-		if not position:
-			globalPosition = QtGui.QCursor.pos()
-		else:
-			globalPosition = self.viewport().mapToGlobal(position)
-
 		self.emit_signal(self.showingContextMenu, menu)
 
 		if hasattr(menu, 'signal_command'):
 			menu.signal_command.connect(self.signal_command)
 
 		menu.exec_(globalPosition)
+
+	def _setupViewContextMenu(self, parent, colname):
+		if QCONFIG.debug['reload_menu']:
+			reload(menus) #r
+
+		menu = menus.ViewMenu(
+	                   parent,
+	                   view = self,
+	                   columns = self.columns(),
+	                   gridConfig = self.gridConfig,
+	                   tearOff = False
+	    )
+		menu.setupMenu(colname)
+
+		def emit():
+			self.__signal('')
+			self.restoreDefaults.emit()
+
+		menu.sig_restoreDefaults.connect(emit)
+		if hasattr(self, 'sig_showHideColumn'):
+			menu.sig_showHideColumn.connect(self.showHideColumn)
+			menu.sig_setGrouping.connect(self.setGrouping)
+			menu.sig_setTaskGrouping.connect(self.setTaskGrouping)
+			menu.sig_sortTaskColumn.connect(self.sortTaskColumn)
+			menu.sig_setGroupingOff.connect(self.setGroupingOff)
+			menu.sig_expandGroups.connect(self.expandGroups)
+			menu.sig_collapseGroups.connect(self.collapseGroups)
+		#menu.sig_hoverCells.connect(self.setHoverCells)
+
+		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
+		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
+		menu.sig_setViewLayout_card.connect(lambda: self.CONTROLLER.setViewLayout('cardView'))
+
+		return menu
 
 
 	def emit_signal(self, signal, *args):
@@ -1674,39 +1711,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
-
-	def _setupViewContextMenu(self, parent, colname):
-		if QCONFIG.debug['reload_menu']:
-			reload(menus) #r
-
-		menu = menus.ViewMenu(
-	                   parent,
-	                   view = self,
-	                   columns = self.columns(),
-	                   gridConfig = self.gridConfig,
-	                   tearOff = False,
-	    )
-		menu.setupMenu(colname)
-
-		def emit():
-			self.__signal('')
-			self.restoreDefaults.emit()
-
-		menu.sig_restoreDefaults.connect(emit)
-		menu.sig_showHideColumn.connect(self.showHideColumn)
-		menu.sig_setGrouping.connect(self.setGrouping)
-		menu.sig_setTaskGrouping.connect(self.setTaskGrouping)
-		menu.sig_sortTaskColumn.connect(self.sortTaskColumn)
-		menu.sig_setGroupingOff.connect(self.setGroupingOff)
-		menu.sig_expandGroups.connect(self.expandGroups)
-		menu.sig_collapseGroups.connect(self.collapseGroups)
-		#menu.sig_hoverCells.connect(self.setHoverCells)
-
-		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
-		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
-		menu.sig_setViewLayout_card.connect(lambda: self.CONTROLLER.setViewLayout('cardView'))
-
-		return menu
 
 
 	def columns(self):
