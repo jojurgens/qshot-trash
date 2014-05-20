@@ -22,7 +22,7 @@ class Ui_Form(object):
 		self.scrollArea_2.setObjectName(_fromUtf8("scrollArea_2"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 320, 1298))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, -449, 320, 1298))
 		self.scrollAreaWidgetContents_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -103,15 +103,15 @@ class Ui_Form(object):
 		self.yearLabel_2.setObjectName(_fromUtf8("yearLabel_2"))
 
 		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.yearLabel_2)
-		self.productLineEdit = QtGui.QLineEdit(self.groupBox_2)
-		self.productLineEdit.setObjectName(_fromUtf8("productLineEdit"))
+		self.f_client = QtGui.QLineEdit(self.groupBox_2)
+		self.f_client.setObjectName(_fromUtf8("f_client"))
 
-		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.productLineEdit)
-		self.f_agency_2 = QtGui.QLineEdit(self.groupBox_2)
-		self.f_agency_2.setText(_fromUtf8(""))
-		self.f_agency_2.setObjectName(_fromUtf8("f_agency_2"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_client)
+		self.f_agency = QtGui.QLineEdit(self.groupBox_2)
+		self.f_agency.setText(_fromUtf8(""))
+		self.f_agency.setObjectName(_fromUtf8("f_agency"))
 
-		self.formLayout_5.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_agency_2)
+		self.formLayout_5.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_agency)
 		self.f_name = QtGui.QLineEdit(self.groupBox_2)
 		self.f_name.setObjectName(_fromUtf8("f_name"))
 
@@ -876,8 +876,8 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
-		Form.setTabOrder(self.productLineEdit, self.f_agency_2)
-		Form.setTabOrder(self.f_agency_2, self.f_name)
+		Form.setTabOrder(self.f_client, self.f_agency)
+		Form.setTabOrder(self.f_agency, self.f_name)
 		Form.setTabOrder(self.f_name, self.f_code)
 		Form.setTabOrder(self.f_code, self.f_tag_str)
 		Form.setTabOrder(self.f_tag_str, self.f_description)
