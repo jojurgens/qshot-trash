@@ -22,7 +22,7 @@ _view_IcOnS = {
 }
 for k,v in _view_IcOnS.items():
 	_view_IcOnS[k] = qicons.Icon(v)
-	
+
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
@@ -113,7 +113,7 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
-		is_grouped = self.VIEW.groupBy not in ('', None)
+		is_grouped = getattr(self.VIEW, 'groupBy', None) not in ('', None)
 
 		# add grid view subMenu
 		action = makeAction(self, 'Grid View',
@@ -357,7 +357,7 @@ class GroupingMenu(BaseMenu):
 			self.addSeparator()
 
 		self.aboutToShow.connect(self.onShow)
-		
+
 		columns = self.columns.getColumns(hidden=True)
 		taskColumns = []
 
