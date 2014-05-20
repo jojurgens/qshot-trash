@@ -35,7 +35,7 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>0</y>
+        <y>-449</y>
         <width>320</width>
         <height>1298</height>
        </rect>
@@ -231,10 +231,10 @@
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QLineEdit" name="productLineEdit"/>
+             <widget class="QLineEdit" name="f_client"/>
             </item>
             <item row="1" column="1">
-             <widget class="QLineEdit" name="f_agency_2">
+             <widget class="QLineEdit" name="f_agency">
               <property name="text">
                <string/>
               </property>
@@ -2180,8 +2180,8 @@
   </layout>
  </widget>
  <tabstops>
-  <tabstop>productLineEdit</tabstop>
-  <tabstop>f_agency_2</tabstop>
+  <tabstop>f_client</tabstop>
+  <tabstop>f_agency</tabstop>
   <tabstop>f_name</tabstop>
   <tabstop>f_code</tabstop>
   <tabstop>f_tag_str</tabstop>
