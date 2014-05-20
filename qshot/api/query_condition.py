@@ -4,8 +4,19 @@ from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
 import qshot.sql.model as m
 
+"""
+api suggestions
+find(['a','is','x'],['b','is','y'], operator='or')
+find(a=x, b=y, operator='or')
+find(a__lt=1, b__lt=2)
+find({'a': {'lt': 1}})
+find(tasks__status='ip')
 
-def do_condition(self, E, condition):
+find(tasks__users__firstname='jo')
+find(['tasks.users.firstname','is','jo'])
+"""
+
+def do_condition(E, condition):
 	if isinstance(condition, dict):
 		"""If dict, current entry is another condition dict - for example
 		   {'operator': 'and',
@@ -13,7 +24,8 @@ def do_condition(self, E, condition):
 		"""
 		more_conditions = []
 		for cond in condition['conditions']:
-			more_conditions.append(self.do_condition(E, cond))
+			# recurse each entry
+			more_conditions.append(do_condition(E, cond))
 
 		if len(more_conditions)==1:
 			# it was only a single condition
@@ -24,12 +36,17 @@ def do_condition(self, E, condition):
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
-		# Entry is a single STATEMENT, for exampele ['usernames', 'is', [u'Jo']
+		"""Entry is a single STATEMENT, for example ['usernames', 'is', [u'Jo']
+		This only happens when this function is calling itself recursively; we should
+		insist on the original call being wrapped in {operator, conditions}"""
 		clause = None
 
 		# eg field='usernames', comparision='is', value=['Jo']
 		field, comparison , value = condition
 
+##		# Values are expected to be passed as lists - if not, just fix quietly.
+##		if not isinstance(value, list):
+##			value = list(value)
 		field = getattr(E, field)
 
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
@@ -93,13 +110,14 @@ def do_condition(self, E, condition):
 				clause = field==value
 			elif comparison == 'is_not':
 				clause = field != value
-			elif comparison == 'like':
+			elif comparison == 'contains':
 				if '*' in value:
 					value = value.replace('*','%')
-				if '%' in value:
-					clause = field.like(value)
-				else:
-					clause = field.like(u'%'+value+u'%')
+				if not value.startswith('%'):
+					value = '%'+value
+				if not value.endswith('%'):
+					value += '%'
+				clause = field.like(value)
 			else:
 				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 

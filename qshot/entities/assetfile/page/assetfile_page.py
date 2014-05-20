@@ -124,10 +124,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			conditions.append(['status', 'is', filters['status']]) # todo (none)
 
 		if filters.get('path'):
-			conditions.append(['path_origin', 'like', u'%'+filters['path']+u'%'])
+			conditions.append(['path_origin', 'contains', filters['path']])
 
 		if filters.get('code'):
-			conditions.append(['code', 'like', u'%'+filters['code']+u'%'])
+			conditions.append(['code', 'contains', filters['code']])
 
 
 		self.__debug(str(conditions))

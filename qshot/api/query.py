@@ -119,6 +119,7 @@ class QuerySet(object):
 	def __init__(self,
 	             entity_type = '',
 	             conditions = None,
+	             fancyfilters = None,
 	             expressions = None,
 	             joinedload = None,
 	             lazyload = None,
@@ -157,6 +158,21 @@ class QuerySet(object):
 		if not isinstance(conditions, (list, tuple, dict)):
 			raise TypeError('conditions')
 
+		if fancyfilters==-1:
+			fancyfilters = None
+		if fancyfilters and conditions:
+			raise Exception('Cannot pass both types of conditions')
+
+		if isinstance(fancyfilters, list):
+			conditions = {
+			        'operator': 'and',
+			        'conditions': fancyfilters
+			        }
+		elif isinstance(fancyfilters, dict):
+			conditions = fancyfilters
+		elif fancyfilters:
+			raise TypeError('fancyfilters')
+
 		CLS = self.table = m.TABLES[entity_type]
 
 		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
@@ -194,8 +210,8 @@ class QuerySet(object):
 			self.add_text_search(entity_type, text_search)
 
 		if conditions not in (None, -666, {}, -1):
-			self.query = self.query.filter(self.do_condition(
-			    self.table, conditions))
+			self.query = self.query.filter(self.do_condition(self.table,
+			                                                 conditions))
 
 		if group_by:
 			if not isinstance(group_by, (list, tuple)):
@@ -363,7 +379,7 @@ class QuerySet(object):
 	def do_condition(self, E, condition):
 		import qshot.api.query_condition as query_condition
 		if CONFIG.debug['reload_query_condition']: reload(query_condition)
-		return query_condition.do_condition(self, E, condition)
+		return query_condition.do_condition(E, condition)
 
 
 class DateQuery(QuerySet):
