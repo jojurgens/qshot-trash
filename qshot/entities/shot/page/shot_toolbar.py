@@ -107,9 +107,6 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-##		self.play_fullscreen = QtGui.QCheckBox('Fullscreen ')
-##		self.play_fullscreen.clicked[bool].connect(lambda x: self.set_rv_option('fullscreen', x))
-##		self.mainLayout.addWidget(self.play_fullscreen)
 		self.add_playback_menu()
 		super(ToolBar, self).add_items()
 
@@ -146,8 +143,13 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_step_combo(self, owner, layout):
 		self.__debug('')
 		import qshot.config_tasks
-		steps = qshot.config_tasks.get_steps(self.page_type, self.project['code'],
+		steps = qshot.config_tasks.get_steps3(self.page_type, self.project['code'],
 		                                     playable=True)
+
+##		# hack schmack, insert sim as playable step
+##		if self.project['code']=='knutsen':
+##			steps.insert(3, qshot.config_tasks.STEPS['sim'])
+
 		if self.project['code']=='rulletrappen' and 'light' in steps:
 			steps.pop(steps.index('layout'))
 			steps.pop(steps.index('block'))

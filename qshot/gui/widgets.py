@@ -417,16 +417,20 @@ class StepCombo(QtGui.QComboBox):
 	def fill(self, steps):
 		self.steps = steps
 		for step in steps:
-			step = self._steps[self.page_type][step]
+			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
 
 
 	def setValue(self, step, blockSignals=True):
 		self.__debug('')
-		step = step or ''
+		#step = step or ''
+		if step:
+			text = step['code']
+		else:
+			text = ''
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
-			if comboStep.lower() == step:
+			if comboStep.lower() == step['code']:
 				self.setCurrentIndex(i)
 				self.blockSignals(False)
 				return
