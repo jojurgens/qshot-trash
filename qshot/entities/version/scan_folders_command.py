@@ -1,4 +1,15 @@
 import sys, time
+# ------------------------------------------------------------------------------
+# set sys.path
+import os, imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
 import qshot.entities.version.scan_folders2 as scan
 import qshot.cleanup as cleanup
 TM = time.time()
