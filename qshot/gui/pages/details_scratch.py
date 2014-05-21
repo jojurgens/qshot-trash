@@ -19,7 +19,10 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 
 
 def _after_grid_selection_changed(self, view, rows):
+	if not rows:
+		return
 	ids = [r.sourcedata['id'] for r in rows]
+
 	if self._parentPage:
 		# row was clicked on ShotDetails subpage
 		self._parentPage.GRID.select_rows_by_id(ids, emit_selection_changed=True)
@@ -29,7 +32,15 @@ def _after_grid_selection_changed(self, view, rows):
 			self.tab_details.GRID
 		except:
 			return # hack - ShotDetails not built yet
-		self.tab_details.GRID.select_rows_by_id(ids, emit_selection_changed=False)
+		same_selection = sorted(ids) == sorted([x.get('id')['value']
+		                for x in self.tab_details.GRID.view().getSelectedItems()])
+		if not same_selection:
+			self.tab_details.GRID.select_rows_by_id(ids, emit_selection_changed=False)
+
+		# set-entity is called in other ways too, but we need this for the gridCombo
+		# TODO: this will set the entity when page isnt visible, fix that (visibility)
+		self.tab_details.set_entity(rows[0].sourcedata)
+
 
 def set_webviewBABY(self, rows):
 	LOG('')

@@ -146,7 +146,7 @@ class Details(QtGui.QWidget):
 		self._build_entity_subpage()
 		self._build_takes_tab()
 
-		self.gui.f_id.hide()
+		self.gui.f_id.setVisible(CONFIG.IS_DEV)
 
 		return self.gui
 		# 393989383
@@ -266,9 +266,11 @@ class Details(QtGui.QWidget):
 
 
 	def set_entity(self, entity):
-		self.__debug('SET ENTITY')
 		if self.current_entity and self.current_entity['id'] == entity['id']:
 			return
+		if not self.gui.widget.isVisible():
+			return
+		self.__debug('SET ENTITY')
 		self.current_entity = entity
 		#if self.__CURRENT_ENTITY == entity['id']:
 		#	return
