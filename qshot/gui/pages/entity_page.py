@@ -796,17 +796,14 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-##		if _caller=='_on_sidebar_filters_changed' \
-##		   and self.page_layout.main_area_t@@abs \
-##		   and self.page_layout.shitTab.currentIndex()==1:
-##			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-##			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
-
 	def _onDataLoaded(self, sourceData):
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and self.page_layout.shitTab.currentIndex()==1:
-			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
+		if self.config_page['main_area_tabs_for_fucks_sake']:
+			try:
+				self.tab_details._load_shot_grid
+			except TypeError:
+				# probably not built yet
+				return
+			self.tab_details._load_shot_grid(self.ENTITY_LIST2)
 
 
 	def clear_subtabs(self):
@@ -1096,6 +1093,12 @@ class EntityPage(object):
 			                                        self.page_type,
 			                                        sourcedata)
 		self.__debug('_after_grid_selection_changed done')
+
+		if self.config_page['main_area_tabs_for_fucks_sake']\
+		   or self.config_page['solan_sidebar_hack']:
+			import qshot.gui.pages.details_scratch as details_scratch
+			reload(details_scratch)
+			details_scratch._after_grid_selection_changed(self, view, rows)
 
 
 	def _on_received_drop(self, view, cell, dropped):

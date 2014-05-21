@@ -74,6 +74,7 @@ class Grid(object):
 			columnConfig = columnconfig.columns,
 		    **self.gridConfig
 		)
+		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(self._on_data_edited)
 		def modelSorted(*x):
@@ -90,8 +91,8 @@ class Grid(object):
 	         select_rows=None, emit_selection_changed=False):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		ffilters = filters
-
+##		ffilters = filters
+##
 
 		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed

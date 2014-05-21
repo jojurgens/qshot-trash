@@ -517,8 +517,8 @@ class LinkedVersionsTab(EntityTab):
 			self.content.widget.load_media_from_versionpage.connect(
 				self.sub_panel.load)
 
-##	def load(self, data):
-##		super(LinkedVersionsTab, self).load(data)
+	def load(self, data):
+		super(LinkedVersionsTab, self).load(data)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
@@ -734,8 +734,6 @@ class WevView(QtGui.QWidget):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	web = WevView()
-	web.show()
 	gui = EntityTabWidget(None, None, ('x','y'), {'a':1})
 	from qshot.qgrid._dependencies.window2 import applyScheme
 	applyScheme(gui)

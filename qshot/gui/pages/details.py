@@ -78,7 +78,7 @@ class Details(QtGui.QWidget):
 		import qshot.ui.shot_form_solan2_ui as ui
 		self.gui = self._setupUi(ui)
 		self.form.gui = self.gui
-		self.clear()
+		#self.clear()
 
 		# 39398383
 		# 34893978387
@@ -86,6 +86,7 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
+		self._initial_grid_load()
 
 	def __build():pass
 
@@ -184,6 +185,7 @@ class Details(QtGui.QWidget):
 	            )
 
 		self.entity_page = shot_page.Page(self, **args)
+		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.build()
 		self.GRID = self.entity_page.GRID
 		self.GRID.CONTROLLER.signal_command.connect(self._command_delegator)
@@ -203,11 +205,23 @@ class Details(QtGui.QWidget):
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
 
-		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
-	        self._after_grid_selection_changed)
+##		self.GRID.CONTROLLER.signal_afterSelectionChanged.connect(
+##	        self._after_grid_selection_changed)
 
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
 
+
+	def _initial_grid_load(self):
+		if not self.DADDY.ENTITY_LIST2:
+			self.clear()
+
+		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
+		selected_in_daddy_grid = self.DADDY.get_selected_entities()
+		if selected_in_daddy_grid:
+			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
+		else:
+			#self.GRID.CONTROLLER.viewManager.selectRows([0])
+			self.GRID._views.selectRows(0, blockSignals=True)
 		"""
 		self.window = QtGui.QMainWindow()
 		self.window.setCentralWidget(self.gui.gridCombo)
@@ -265,7 +279,7 @@ class Details(QtGui.QWidget):
 		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
 
-		self._load_shot_grid([entity], 'set_entity', force=False)
+		#self._load_shot_grid([entity], 'set_entity', force=False)
 		self.form.load([entity])
 
 		if hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -360,10 +374,12 @@ class Details(QtGui.QWidget):
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
 		self.GRID._on_data_loaded(sourcedata)
+		self.select_rows_like_daddy()
 
-		views = self.GRID.views()
+		#views = self.GRID.views()
 
-		#self.GRID.select_rows_by_id([ent['id']], emit_selection_changed=False)
+		# scroll to row
+		"""
 		view = self.GRID.views().boxView
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
@@ -376,11 +392,23 @@ class Details(QtGui.QWidget):
 				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
-
+		"""
 		if self.gui.tabWidget.currentIndex()==1:
 			self.gui.tab_takes.load(sourcedata)
 			return
 
+	def select_rows_like_daddy(self):
+		selected_in_daddy_grid = self.DADDY.get_selected_entities()
+		if selected_in_daddy_grid:
+			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
+			self.set_entity(selected_in_daddy_grid[0])
+		else:
+			#self.GRID.CONTROLLER.viewManager.selectRows([0])
+			self.GRID._views.selectRows(0, blockSignals=True)
+			try:
+				self.set_entity(self.DADDY.ENTITY_LIST2[0])
+			except:
+				pass
 
 	def on_taskbox_something_changed(self, what, step, data):
 		self.__debug('')
@@ -388,15 +416,15 @@ class Details(QtGui.QWidget):
 		details_scratch.on_taskbox_something_changed(self, what, step, data)
 
 
-	def _after_grid_selection_changed(self, view, rows):
-		self.__debug('')
-		if not rows:
-			print '_after_grid_selection_changed called with no rows'
-			return
-		ent = rows[-1].sourcedata
-		#if ent['id'] != self.gui.f_id
-		self.set_entity(ent)
-		self
+##	def _after_grid_selection_changed(self, view, rows):
+##		self.__debug('')
+##		if not rows:
+##			print '_after_grid_selection_changed called with no rows'
+##			return
+##		ent = rows[-1].sourcedata
+##		#if ent['id'] != self.gui.f_id
+##		self.set_entity(ent)
+##		self
 
 
 ##	def _on_grid_selection_changed2(self, view, rows):
@@ -861,7 +889,7 @@ class Form(object):
 		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
 
 
-	def show_help(self, *x):
+	def show_help(self, force):
 		self.__debug('')
 
 		HELP = {}

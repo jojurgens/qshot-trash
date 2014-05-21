@@ -18,6 +18,19 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 
+def _after_grid_selection_changed(self, view, rows):
+	ids = [r.sourcedata['id'] for r in rows]
+	if self._parentPage:
+		# row was clicked on ShotDetails subpage
+		self._parentPage.GRID.select_rows_by_id(ids, emit_selection_changed=True)
+		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
+	else:
+		try:
+			self.tab_details.GRID
+		except:
+			return # hack - ShotDetails not built yet
+		self.tab_details.GRID.select_rows_by_id(ids, emit_selection_changed=False)
+
 def set_webviewBABY(self, rows):
 	LOG('')
 	change_movie = False
