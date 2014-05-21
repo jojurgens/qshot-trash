@@ -876,9 +876,13 @@ class ViewBase(DragDropMixin):
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
 		#self.indexAt(self.rect().bottomLeft()).row()
-
-		if not indexes:
+		if isinstance(indexes, int):
+			indexes = [indexes]
+		elif not indexes:
 			return
+		if isinstance(indexes[0], int):
+			indexes = [ind for ind in self.getIndexes() if ind.row() in indexes]
+
 		selectionModel = self.selectionModel()
 		selectionModel.blockSignals(True)
 
