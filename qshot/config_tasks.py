@@ -157,7 +157,7 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','light','render',CLEAN, VFX,'comp'],
+                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp'],
     page = _(
         default = 'Shot',
     ),
@@ -252,7 +252,7 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'light', 'render',
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
                                'vfx', 'comp'),
                       Sequence = ('setup', 'layout', 'editorial',
                                   'block', 'anim', 'light', 'render',
