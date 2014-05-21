@@ -7,7 +7,6 @@ HOSTNAME = _socket.gethostname()
 opd = _os.path.dirname
 from qshot.api import *
 
-
 _version = opd(opd(__file__)) + '/version.txt'
 try:
 	_FILE = open(_version, 'r')
@@ -15,15 +14,15 @@ try:
 	_FILE.close()
 	__version__	 = _text[0]
 except:
-	__version__ = '2.2.3'
+	__version__ = '2.2.2'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2'
+__previous_version__ = '2.2.1'
 __version_string__ = '%s' % __version__
 __doc_version__ = '2.2.2'
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2')
+__id__ = ('qshot', '2.2.2')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
