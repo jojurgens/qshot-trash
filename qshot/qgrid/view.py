@@ -845,8 +845,8 @@ class ViewBase(DragDropMixin):
 
 	def ____mouseReleaseEvent(self, event): # knut 14 apr removed
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
-		print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
-		print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
+		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
 	"""

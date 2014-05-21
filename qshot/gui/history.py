@@ -3,6 +3,20 @@ import qshot.sql.helpers as sqh
 from qshot.qgrid.controller import Controller
 import qshot.lib.helpers
 
+""" EVENTS
+
+SELECT * FROM EventLog WHERE
+	(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
+	  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
+	  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
+	  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR  	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	)
+	AND created_at>'2014-05-18' AND projectname = 'knutsen' ORDER BY created_at DESC
+
+
+"""
 class TaskHistory(QtGui.QMainWindow):
 	def __init__(self, parent=None, what='Task', projectname=''):
 		super(TaskHistory, self).__init__(parent)

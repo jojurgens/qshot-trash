@@ -146,7 +146,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 				step = 'anim'
 			else:
 				print 'qshot.reader - step what the fuck 1'
-				return []
+				return {}
 
 
 	if isinstance(step, dict):
@@ -156,7 +156,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 			step = step['code']
 		else:
 			print 'qshot.reader - step what the fuck 2'
-			return []
+			return {}
 
 	PRINT = False
 	tm = time.time()
@@ -342,7 +342,7 @@ def find_takes(conditions=None, project=None, sequences=None, linked=None,
 
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, **kwargs):
+               text_search='', joinedload=-1, fancyfilters=-1, **kwargs):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
@@ -355,6 +355,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	query2 = api_query.QuerySet('Shot',
 	                            conditions = conditions,
+	                            fancyfilters = fancyfilters,
 	                            project = project,
 	                            sequences = sequences,
 	                            linked = linked,
@@ -428,8 +429,14 @@ def find_tasks_new(filters):
 	from qshot import Path
 	for record in raw_result:
 		record['entity_type'] = 'Task'
-		projects = ProjectCache().get_project(record['project_id'])
-		record['project'] = projects
+		if not record['project_id'] or \
+		   (not record['shot_id'] and not not record['shot_id']):
+			# Orphan task! These are old leftovers from Shotgun
+			print 'Error: Task %s has no project and/or shot/asset' % record
+			continue
+		else:
+			projects = ProjectCache().get_project(record['project_id'])
+			record['project'] = projects
 
 		if record['link_type'] == 'Shot':
 			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}

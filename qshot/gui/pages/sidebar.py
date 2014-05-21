@@ -346,7 +346,6 @@ class FilterBox2(QtGui.QFrame):
 	def load(self, gui_values):
 		"""If any rows are currently selected, make sure that theyre still shown
 		after applying filters, even if no matches"""
-		print 'LOAD', self
 		current_selection = self.get_selected()
 		if len(current_selection)>2:
 			self.get_selected_text()

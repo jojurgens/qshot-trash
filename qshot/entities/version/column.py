@@ -185,7 +185,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 		if VERSION=='deferred_load':
 			return ''
 
-		if VERSION is None:
+		if VERSION in (None, []): # oh what the fuxk. Why suddenly [] - yeah cause of reader, shouyld never be none?
 			self.value, self.value_sort,  self.value_display = None, '',''
 			return
 
