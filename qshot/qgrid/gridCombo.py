@@ -1,11 +1,11 @@
 from qshot.qt import QtGui, QtCore
 from qshot.qt.widgets.ugly_old_completerCombo import CompleterCombo
-import qshot.loggers
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+#_LOGNAME = 'qshot.gui.pages.details.Details.gridCombo'
 
 class GridSelectCombo(QtGui.QWidget):
-	__logname = 'qgui.widgets.GridSelectCombo'
-	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
+	__debug = register_logger(_LOGNAME+'.GridSelectCombo').debug
 
 	signal_changed = QtCore.pyqtSignal(object)
 
@@ -119,6 +119,7 @@ class GridSelectCombo(QtGui.QWidget):
 		else:
 			#print 'SHIT', thing
 			pass
+		self.__debug('emit signal_changed')
 		self.signal_changed.emit(thing)
 		self.currentSelection = thing
 
@@ -162,9 +163,12 @@ class GridSelectCombo(QtGui.QWidget):
 		return  qth.getValue(self.combo)
 
 
+log = register_logger(_LOGNAME+'.connectComboToGrid').debug
 def connectComboToGrid(grid, combo, key='code'):
+	log('connectComboToGrid %s' % key)
 	def onComboSelectionChanged(value):
 		#print 'onComboSelectionChanged', value
+		log('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes()
 		for index in indexes:
 			if index.internalPointer().get(key)['value']==value:
@@ -173,6 +177,7 @@ def connectComboToGrid(grid, combo, key='code'):
 				break
 
 	def onGridSelectionChanged(view, indexes):
+		log('onGridSelectionChanged %s' % len(indexes))
 		if not indexes:
 			return
 		value = indexes[0].internalPointer().get(key)['value']
@@ -183,6 +188,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		combo.currentSelection
 
 	def onGridDataLoaded(data):
+		log('onGridSelectionChanged %s' % len(data))
 		values = [row[key] for row in data]
 		selected = grid.VIEW.getSelected()
 		if selected:

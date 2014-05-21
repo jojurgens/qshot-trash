@@ -54,50 +54,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			retire.retire_take(self.first.sourcedata)
 			self.signal__reload_data.emit()
 
-
-
-
-##	def setup_version_actions(self):
-##		versions = [row['sourcedata']['version_latest'] \
-##		            for row in self.selected if row['sourcedata']['version_latest']]
-##
-##		def open_version_folders(versions):
-##			if len(versions)>10:
-##				self.signal_show_message.emit('warn', 'Too many folders selected',
-##				                              'Can\'t open more than 10 folders at a time')
-##				return
-##				versions = versions[:4]
-##
-##			for version in versions:
-##				pth = Path(version['path_root'],
-##					       version['path_base']).parent
-##				if pth.exists():
-##					pth.startfile()
-##
-##		def scan_versions():
-##			import qshot.gui.misc
-##			qshot.gui.misc.scan_versions(self.selected)
-##			self.signal_show_message.emit('info', 'Searching',
-##			                ('Searching for renders. \n'
-##			                 'Refresh the shotlist when the command window closes'))
-##
-##		self.makeAction('Open Version Folder',
-##		                lambda: open_version_folders(versions),
-##	                    qicons.filetype_folder_open,
-##		                enabled=len(versions))
-##
-##		self.makeAction('Search for new versions',
-##		                scan_versions,
-##	                    qicons.actions.search)
-##		def export_quicktime(self):
-##			import qshot.gui.thumbnail.thumbnail as thumb
-##			reload(thumb)
-##			thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
-##
-##		self.makeAction("Export Quicktime",
-##	                    lambda x: export_quicktime(self),
-##	                    icon = qicons.apps.quicktime)
-
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths

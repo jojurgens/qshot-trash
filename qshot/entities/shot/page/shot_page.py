@@ -48,9 +48,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	    }
 	}
 
-	__debug = register_logger(_LOGNAME+'Page').debug
-	__critical = register_logger(_LOGNAME+'Page').critical
-	__signal = register_logger(_LOGNAME+'Page.signals').warn
+	__debug = register_logger(_LOGNAME+'.Page').debug
+	__critical = register_logger(_LOGNAME+'.Page').critical
+	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 
 	def __init__(self, parent, projectname, **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)

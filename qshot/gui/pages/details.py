@@ -208,6 +208,13 @@ class Details(QtGui.QWidget):
 
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
 
+		"""
+		self.window = QtGui.QMainWindow()
+		self.window.setCentralWidget(self.gui.gridCombo)
+		self.window.setWindowTitle(self.config_page['projectname'])
+		self.window.show()
+		"""
+
 	def _build_takes_tab(self):
 		import qshot.gui.pages.entity_tabs as entity_tabs
 

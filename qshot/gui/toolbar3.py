@@ -99,6 +99,7 @@ class ToolBar(QtGui.QToolBar):
 		self.mainLayout.addWidget(self.playback_menu_button)
 		return self.playback_menu_button
 
+
 	def add_view_buttons(self):
 		if not self.view_controller:
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')

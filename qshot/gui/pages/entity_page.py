@@ -1486,7 +1486,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 		if not self.isVisible():
 			return
 		from qshot.sql.model import Sequence
-		if not filters['sequences']:
+		if not filters.get('sequences'):
 			print 'no sequence filters'
 			self.page.clear()
 			return

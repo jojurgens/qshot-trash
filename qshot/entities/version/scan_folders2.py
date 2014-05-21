@@ -19,7 +19,6 @@ import qshot.lib.qpath.pathstr as pathstr
 import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.projectpaths
 import qconfig.environment
-import qscripts_config as qsconfig
 import qshot.entities.version.version as qversion
 import qshot.sql.model as m
 FISTFUCK = False#'jj' in __file__

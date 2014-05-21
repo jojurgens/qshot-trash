@@ -15,11 +15,7 @@ class ShotgunError(Exception):
 from config2 import look
 
 process_events = False
-
-#OLD_STYLE_SIGNALS_main_page = True
-#OLD_STYLE_SIGNALS_main = True
-
-SCOPED_SESSION = True
+SOLAN_NEW_LOAD = False
 
 LOAD_SETTINGS = {
     'defer_thumbs': False,
