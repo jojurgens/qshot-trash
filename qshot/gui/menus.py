@@ -134,9 +134,9 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def add_items_last(self):
-		if CONFIG2.pages['has_retire']:
+		if self.first.sourcedata['entity_type'] in CONFIG2.pages['has_retire']:
 			entity_type = self.first.sourcedata['entity_type']
-			self.makeAction("Retire "+entity_type, self.retire, qicons2.actions.kill)
+			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
 
 		if isinstance(self.parent(), QtGui.QListView):
 			if self.entity_type=='Task':
@@ -168,7 +168,6 @@ class ViewContextMenu(QtGui.QMenu):
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
 
-
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
 
@@ -181,14 +180,26 @@ class ViewContextMenu(QtGui.QMenu):
 	def retire(self, *x):
 		entity_type = self.first.sourcedata['entity_type']
 		import qshot.api.retire as retire
+		reload(retire)
 		reply = QtGui.QMessageBox.warning(self,
-		                'Retire '+entity_type,
+		                'Delete '+entity_type,
 		                 retire.retire_message(entity_type, self.first.sourcedata['code']),
 		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                 QtGui.QMessageBox.No)
 		if reply==QtGui.QMessageBox.Yes:
-			retire.retire(entity_type, self.first.sourcedata)
-			self.signal__reload_data.emit()
+			message2 = 'Are you really absolutely goddamn sure?'
+			if self.first.sourcedata['entity_type']=='Sequence':
+				message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
+				             "sequence, and all tasks, notes and versions that are linked "
+				             "to those shots.")
+			reply = QtGui.QMessageBox.warning(self,
+				            'You will be punished if you fuck up!',
+				             'Are you really absolutely goddamn sure?',
+				             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				             QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.Yes:
+				retire.retire(entity_type, self.first.sourcedata)
+				self.signal__reload_data.emit()
 
 		if reply==QtGui.QMessageBox.Yes:
 			print 'FOCK YWAH'

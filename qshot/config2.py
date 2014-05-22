@@ -38,7 +38,7 @@ pages = {
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
     #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
-    'has_retire': ['Shot','Version','Task','Take']
+    'has_retire': ['Asset', 'Shot','Version','Task','Take']
 }
 
 
