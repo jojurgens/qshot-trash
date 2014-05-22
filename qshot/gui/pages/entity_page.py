@@ -800,7 +800,7 @@ class EntityPage(object):
 		if self.config_page['main_area_tabs_for_fucks_sake']:
 			try:
 				self.tab_details._load_shot_grid
-			except TypeError:
+			except: # TypeError
 				# probably not built yet
 				return
 			self.tab_details._load_shot_grid(self.ENTITY_LIST2)
@@ -1363,6 +1363,7 @@ class EntityPage(object):
 		print 'RELOAD thumbnail_scratch'
 		reload(thumbnail_scratch)
 		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+		self.GRID.reload('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):

@@ -13,6 +13,7 @@ QtCore, QtGui = Qc, Qu
 
 
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
@@ -64,6 +65,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.setup_path_actions()
+		self.addSeparator()
 
 
 	def setup_version_actions(self):
@@ -92,12 +94,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction('Open Version Folder',
 		                lambda: open_version_folders(versions),
-	                    qicons.filetype_folder_open,
+	                    qicons2.filetype_folder_open,
 		                enabled=len(versions))
 
 		self.makeAction('Search for new versions',
 		                scan_versions,
-	                    qicons.actions.search)
+	                    qicons2.actions.search)
 		def export_quicktime(self):
 			import qshot.gui.thumbnail.thumbnail as thumb
 			reload(thumb)
@@ -105,7 +107,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Export Quicktime",
 	                    lambda x: export_quicktime(self),
-	                    icon = qicons.apps.quicktime)
+	                    icon = qicons2.apps.quicktime)
 
 
 
@@ -156,7 +158,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		folders_submenu = QtGui.QMenu(self)
 		folders_submenu.setTitle('Folders')
-		folders_submenu.setIcon(qicons.filetype_folder_open.getQIcon())
+		folders_submenu.setIcon(qicons2.filetype_folder_open.getQIcon())
 		self.addAction(folders_submenu.menuAction())
 
 ##		for name, key, path, open_parent in (
@@ -196,7 +198,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		self.__debug('')
 ##		folders_submenu = QtGui.QMenu(self)
 ##		folders_submenu.setTitle('Quicktime')
-##		folders_submenu.setIcon(qicons.filetypes.mov.getQIcon())
+##		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
 ##		self.addAction(folders_submenu.menuAction())
 ##		getpath = self.projectpaths.get
 ##
@@ -211,7 +213,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			if name == '':
 ##				folders_submenu.addSeparator()
 ##			else:
-##				makeAction(folders_submenu, name, lambda x, pth=path: os.startfile(pth), icon=qicons.filetypes.mov, enabled=path.exists())
+##				makeAction(folders_submenu, name, lambda x, pth=path: os.startfile(pth), icon=qicons2.filetypes.mov, enabled=path.exists())
 ##
 ##	def setup_maya_actions(self):
 ##		self.__debug('')
@@ -221,7 +223,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		if 'maya' not in sys.executable:
 ##			folders_submenu = QtGui.QMenu(self)
 ##			folders_submenu.setTitle('Maya')
-##			folders_submenu.setIcon(qicons.maya_logo.getQIcon())
+##			folders_submenu.setIcon(qicons2.maya_logo.getQIcon())
 ##			self.addAction(folders_submenu.menuAction())
 ##		else:
 ##			self.addSeparator()
@@ -242,7 +244,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##					#if 'maya' in sys.executable:
 ##					makeAction(folders_submenu, 'Load %s' % scene_name,
 ##						        lambda x, p=scene_path: self.open_maya_scene(p, True),
-##						        qicons.filetypes.ma, enabled=exists)
+##						        qicons2.filetypes.ma, enabled=exists)
 ##			self.addSeparator()
 ##
 ##		# open in new maya
@@ -251,23 +253,23 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			scene_path, scene_name, exists = scenes[step]
 ##			makeAction(folders_submenu, 'Open %s%s' % (scene_name, in_new_maya),
 ##		                lambda x, p=scene_path: self.open_maya_scene(p, False),
-##		                qicons.maya_logo, enabled=exists)
+##		                qicons2.maya_logo, enabled=exists)
 ##
 ##
 ##	def setup_nuke_actions(self):
 ##		self.__debug('')
 ##		folders_submenu = QtGui.QMenu(self)
 ##		folders_submenu.setTitle('Nuke')
-##		folders_submenu.setIcon(qicons.apps.nuke.getQIcon())
+##		folders_submenu.setIcon(qicons2.apps.nuke.getQIcon())
 ##		self.addAction(folders_submenu.menuAction())
 ##
-##		makeAction(folders_submenu, 'Open Nuke file (v001)', None, qicons.apps.nuke, enabled=False)
-##		makeAction(folders_submenu, 'Open Shot in Template', None, qicons.apps.nuke, enabled=False)
+##		makeAction(folders_submenu, 'Open Nuke file (v001)', None, qicons2.apps.nuke, enabled=False)
+##		makeAction(folders_submenu, 'Open Shot in Template', None, qicons2.apps.nuke, enabled=False)
 ##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Create Nuke File', None, qicons.apps.nuke, enabled=False)
+##		makeAction(folders_submenu, 'Create Nuke File', None, qicons2.apps.nuke, enabled=False)
 ##		folders_submenu.addSeparator()
-##		makeAction(folders_submenu, 'Submit Comp v001', None, qicons.apps.qube, enabled=False)
-##		makeAction(folders_submenu, 'Submit Slap', None, qicons.apps.qube, enabled=False)
+##		makeAction(folders_submenu, 'Submit Comp v001', None, qicons2.apps.qube, enabled=False)
+##		makeAction(folders_submenu, 'Submit Slap', None, qicons2.apps.qube, enabled=False)
 
 
 	def open_maya_scene(self, scenefile, this_maya):

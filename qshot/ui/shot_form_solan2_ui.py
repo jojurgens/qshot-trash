@@ -429,7 +429,7 @@ class Ui_Form(object):
 		self.frame_4.setObjectName(_fromUtf8("frame_4"))
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout(self.frame_4)
-		self.verticalLayout_6.setContentsMargins(0, -1, -1, -1)
+		self.verticalLayout_6.setContentsMargins(9, -1, -1, -1)
 		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
 
 		self.horizontalLayout_15 = QtGui.QHBoxLayout()
@@ -647,7 +647,7 @@ class Ui_Form(object):
 		self.scrollArea_puppet_rig.setObjectName(_fromUtf8("scrollArea_puppet_rig"))
 
 		self.scrollAreaWidgetContents_4 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 355, 272))
+		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 272))
 		self.scrollAreaWidgetContents_4.setObjectName(_fromUtf8("scrollAreaWidgetContents_4"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_4)
@@ -663,7 +663,7 @@ class Ui_Form(object):
 		self.frame_6.setObjectName(_fromUtf8("frame_6"))
 
 		self.verticalLayout_29 = QtGui.QVBoxLayout(self.frame_6)
-		self.verticalLayout_29.setContentsMargins(0, -1, -1, -1)
+		self.verticalLayout_29.setContentsMargins(9, -1, -1, -1)
 		self.verticalLayout_29.setObjectName(_fromUtf8("verticalLayout_29"))
 
 		self.horizontalLayout_20 = QtGui.QHBoxLayout()

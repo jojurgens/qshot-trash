@@ -48,9 +48,11 @@ def cleanup_task_users():
 				else:
 					print 'ERROR', t.projectname,  t, t.users
 		elif t.usernames:
+			if 'Day' in t.usernames:
+				continue
 			print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
 			t.users = [users.get(t.usernames)]
-	m.Task.commit()
+	commit()
 
 
 @timing
@@ -74,7 +76,8 @@ def cleanup_projectname():
 			elif e.projectname:
 				e
 		if changed:
-			table.commit()
+			commit()
+
 	for table in m._PROJECTABLE:
 		clean(table)
 
@@ -124,7 +127,7 @@ def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
 		tm = time.time()
 
 	if commit and changed:
-		m.Task.commit()
+		commit()
 
 		if prnt:
 			print 'Comitted in %i seconds' % (time.time()-TM)
@@ -158,7 +161,7 @@ def task_set_thumbnail__asset(projectname=''):
 				except:
 					print t.id
 
-	m.Asset.commit()
+	commit()
 	qshot.sql.events.NO_EVENTS = False
 
 @timing
@@ -211,7 +214,7 @@ def task_set_thumbnail__shot(projectname=''):
 				except:
 					print 'NO THUMBNAIL', 'unicode error'
 
-	m.Shot.commit()
+	commit()
 	qshot.sql.events.NO_EVENTS = False
 
 @timing
@@ -275,7 +278,7 @@ def cleanup_files(projectname):
 ##			prinxt 'MISS ROOT', ass.code, ass.path_root
 ##		if ass.path_meta['ref_exists'] is False:
 ##			prinxt 'MISS REF ',ass.code, ass.path_ref
-	m.Asset.commit()
+	commit()
 
 @timing
 def note_set_links():
@@ -344,7 +347,7 @@ def note_set_links():
 		elif n.tasks:
 			n.project = n.tasks[0].project
 
-	m.Note.commit()
+	commit()
 
 
 
@@ -402,7 +405,7 @@ def update_sequence_summaries(projectname):
 			      % (seq.projectname, seq.code, seq.shot_count, shot_count)
 			seq.shot_count = len(seq.shots)
 		#print seq, seq.shot_count, seq.frame_count
-	m.Sequence.commit()
+	commit()
 
 @timing
 def shot_set_thumbnail_from_version(projectnames=None):
@@ -446,11 +449,14 @@ def shot_set_thumbnail_from_version(projectnames=None):
 				print
 
 			if y == 100:
-				m.Version.commit()
+				commit()
 				y = 0
 			y += 1
-	m.Shot.commit()
+	commit()
 	qshot.sql.events.NO_EVENTS = False
+
+def commit():
+	m.Project.commit()
 
 if __name__=='__main__':
 	cleanup_task_users()

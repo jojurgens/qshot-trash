@@ -882,6 +882,8 @@ class ViewBase(DragDropMixin):
 			return
 		if isinstance(indexes[0], int):
 			indexes = [ind for ind in self.getIndexes() if ind.row() in indexes]
+			if not indexes:
+				return
 
 		selectionModel = self.selectionModel()
 		selectionModel.blockSignals(True)
