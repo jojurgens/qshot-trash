@@ -70,7 +70,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
 		import qshot.programs.dragon.create_take_gui as cr
 		reload(cr)
-		gui = cr.FakeTake()
+		gui = cr.CreateTakeGui()
 		gui.take_created.connect(after_save)
 		gui.show()
 

@@ -19,6 +19,8 @@ class Status(sdict):
 		self.name = name
 		if code=='tchk':
 			self.icon = _qicons.qshot.techCheck
+		#if code=='xsheet':
+		#	self.icon = _qicons.filetypes.xml
 		elif code=='view':
 			self.icon = _qicons.qshot.view
 		elif code=='tfix':
@@ -199,7 +201,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown'),
+                Shot = ('animatic2','breakdown','xsheet'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')

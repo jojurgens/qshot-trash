@@ -27,7 +27,7 @@ here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
-from qshot.ui.faketake_ui import Ui_FakeTake
+from qshot.ui.create_take_ui import Ui_Form
 #import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
 
@@ -52,15 +52,15 @@ class Click(QtCore.QObject):
 
 
 
-class FakeTake(QtGui.QWidget):
+class CreateTakeGui(QtGui.QWidget):
 	take_created = QtCore.pyqtSignal(list)
 	def __init__(self, parent=None, fake=CONFIG.IS_DEV):
-		super(FakeTake, self).__init__(parent)
+		super(CreateTakeGui, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None
 		self.fake = fake
 
-		self.gui = Ui_FakeTake()
+		self.gui = Ui_Form()
 		self.gui.setupUi(self)
 
 		icon = QtGui.QIcon()
@@ -68,7 +68,11 @@ class FakeTake(QtGui.QWidget):
 		self.gui.button_shoot.setIcon(icon)
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
-		self.gui.button_create_take.clicked[bool].connect(lambda *x: self.create_take())
+		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
+		self.gui.button_create_take_db.clicked[bool].connect(
+		        lambda *x: self.create_take(create_db=True, create_files=False))
+		self.gui.button_create_takedir.clicked[bool].connect(
+		        lambda *x: self.create_take(create_db=False, create_files=True))
 		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
 
 		if not fake:
@@ -79,7 +83,7 @@ class FakeTake(QtGui.QWidget):
 		else:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
-			self.gui.label.setText(u"FakeTake ™")
+			self.gui.label.setText(u"CreateTakeGui ™")
 			self.gui.button_shoot.clicked[bool].connect(self.shoot)
 
 		self.set_path()
@@ -116,20 +120,22 @@ class FakeTake(QtGui.QWidget):
 			self.gui.f_path.setPlainText('error')
 
 
-	def create_take(self, create_files=True, quiet=False):
+	def create_take(self, create_db=True, create_files=True, quiet=False):
 		paths = self.get_paths()
 
-		if paths['xml'].exists():
+		if create_files and paths['xml'].exists():
 			if not quiet:
 				err = AngryBobby(self, message='Take already exists')
 				return
 		else:
-			#if 1:
 			import qshot.programs.dragon.create_take as create
 			reload(create)
-			shitbang = create.create_take(paths=paths, length=100, db=True)
+			create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
 		self.gui.f_path.setPlainText(paths['take'])
-		#takedata = self.get_takedata()
+
+
+	def create_xsheet(self):
+		paths = self.get_paths()
 
 
 	def shoot(self):
@@ -223,7 +229,7 @@ class AngryBobby(QtGui.QDialog):
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	take = FakeTake(fake=True)
+	take = CreateTakeGui(fake=True)
 	#applyScheme(take)
 	take.show()
 	sys.exit(app.exec_())

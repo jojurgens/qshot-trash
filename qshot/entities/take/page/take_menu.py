@@ -29,7 +29,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	show_panel = QtCore.pyqtSignal(unicode)
 	switch_to = QtCore.pyqtSignal(unicode)
 
-
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
@@ -40,19 +39,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 		self.setup_folder_actions()
 		self.addSeparator()
-
-		self.makeAction("Retire Take", self.retire_take, qicons2.actions.kill)
-
-	def retire_take(self, *x):
-		import qshot.api.retire as retire
-		reply = QtGui.QMessageBox.question(self,
-		                                   'Retire Take',
-		                                   retire.retire_message('Take', self.first.sourcedata['code']),
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.Yes:
-			retire.retire_take(self.first.sourcedata)
-			self.signal__reload_data.emit()
 
 	def get_paths(self):
 		take = self.first.sourcedata
