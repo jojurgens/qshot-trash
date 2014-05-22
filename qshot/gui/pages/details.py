@@ -86,7 +86,8 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
-		self._initial_grid_load()
+		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
+##		self._initial_grid_load()
 
 	def __build():pass
 
@@ -211,23 +212,23 @@ class Details(QtGui.QWidget):
 		self.GRID.CONTROLLER.signal_command.connect(self._receive_command_from_view)
 
 
-	def _initial_grid_load(self):
-		if not self.DADDY.ENTITY_LIST2:
-			self.clear()
-
-		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
-		selected_in_daddy_grid = self.DADDY.get_selected_entities()
-		if selected_in_daddy_grid:
-			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
-		else:
-			#self.GRID.CONTROLLER.viewManager.selectRows([0])
-			self.GRID._views.selectRows(0, blockSignals=True)
-		"""
-		self.window = QtGui.QMainWindow()
-		self.window.setCentralWidget(self.gui.gridCombo)
-		self.window.setWindowTitle(self.config_page['projectname'])
-		self.window.show()
-		"""
+##	def _initial_grid_load(self):
+##		if not self.DADDY.ENTITY_LIST2:
+##			self.clear()
+##
+##		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
+##		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
+##		if selected_in_daddy_grid:
+##			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
+##		else:
+##			# select first row in main page; this will fire events so grid here is selected as well
+##			self.GRID._views.selectRows(0, blockSignals=False)
+##		"""
+##		self.window = QtGui.QMainWindow()
+##		self.window.setCentralWidget(self.gui.gridCombo)
+##		self.window.setWindowTitle(self.config_page['projectname'])
+##		self.window.show()
+##		"""
 
 	def _build_takes_tab(self):
 		import qshot.gui.pages.entity_tabs as entity_tabs
@@ -265,10 +266,10 @@ class Details(QtGui.QWidget):
 ##		# 3983983838
 
 
-	def set_entity(self, entity):
+	def set_entity(self, entity, force=False):
 		if self.current_entity and self.current_entity['id'] == entity['id']:
 			return
-		if not self.gui.widget.isVisible():
+		if not force and not self.gui.widget.isVisible():
 			return
 		self.__debug('SET ENTITY')
 		self.current_entity = entity
@@ -400,15 +401,15 @@ class Details(QtGui.QWidget):
 			return
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.DADDY.get_selected_entities()
+		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
 			self.GRID.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
 			self.set_entity(selected_in_daddy_grid[0])
 		else:
 			#self.GRID.CONTROLLER.viewManager.selectRows([0])
-			self.GRID._views.selectRows(0, blockSignals=True)
+			self.GRID._views.selectRows(0, blockSignals=False)
 			try:
-				self.set_entity(self.DADDY.ENTITY_LIST2[0])
+				self.set_entity(self.DADDY.ENTITY_LIST2[0], force=True)
 			except:
 				pass
 
