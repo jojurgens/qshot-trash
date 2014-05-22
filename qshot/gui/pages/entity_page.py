@@ -1474,7 +1474,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page.page_layout.sidebar_widget.hide()
 			self.tearoff_widget.layout().addWidget(self.page.widget)
 
-			self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
+			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
 ##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
 
 		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
@@ -1485,21 +1485,11 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page.clear()
 
 
-	def load_shitbang(self, x, filters):
-		if not self.isVisible():
-			return
-		from qshot.sql.model import Sequence
-		if not filters.get('sequences'):
-			print 'no sequence filters'
-			self.page.clear()
-			return
-		seqs = [q['code'] for q in filters['sequences']]
-		seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
-	                          Sequence.code.in_(seqs))
-		if seqss:
-			self.page.load({'sequences': [q.extract() for q in seqss]})
-		else:
-			self.page.clear()
+	def load_shitbang(self, data):
+		import qshot.gui.pages.details_scratch as details_scratch
+		reload(details_scratch)
+		details_scratch.load_shitbang(self, data)
+
 
 ##			def sync_selection(self, view, indexes):
 ##				import qshot.gui.pages.entity_page_scratch as scratch

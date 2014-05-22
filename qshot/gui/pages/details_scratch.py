@@ -23,6 +23,16 @@ def _after_grid_selection_changed(self, view, rows):
 		return
 	ids = [r.sourcedata['id'] for r in rows]
 
+	if getattr(self, 'solan_hacktab', None):
+		try:
+			codes = [r.sourcedata['code'] for r in rows]
+			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2
+				          if e['code'] in codes]
+			self.solan_hacktab.page.GRID.select_rows_by_id(right_rows,
+				                                           emit_selection_changed=True)
+		except:
+			pass
+
 	if self._parentPage:
 		# row was clicked on ShotDetails subpage
 		self._parentPage.GRID.select_rows_by_id(ids, emit_selection_changed=True)
@@ -40,6 +50,31 @@ def _after_grid_selection_changed(self, view, rows):
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
 		self.tab_details.set_entity(rows[0].sourcedata)
+
+
+
+
+def load_shitbang(self, data):
+	if not self.isVisible():
+		return
+	daddy_filters = self.parent_page.get_filters()
+	if daddy_filters.get('fancyfilters') or daddy_filters.get('text_search'):
+		shotnames = [s['code'] for s in self.parent_page.ENTITY_LIST2]
+		self.page.load({'fancyfilters': ['code','is', shotnames]})
+		return
+
+	if not daddy_filters.get('sequences'):
+		self.page.clear()
+		return
+
+	from qshot.sql.model import Sequence
+	seqs = [q['code'] for q in daddy_filters['sequences']]
+	seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
+                          Sequence.code.in_(seqs))
+	if seqss:
+		self.page.load({'sequences': [q.extract() for q in seqss]})
+	else:
+		self.page.clear()
 
 
 def set_webviewBABY(self, rows):

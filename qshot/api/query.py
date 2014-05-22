@@ -163,7 +163,10 @@ class QuerySet(object):
 		if fancyfilters and conditions:
 			raise Exception('Cannot pass both types of conditions')
 
-		if isinstance(fancyfilters, list):
+		if isinstance(fancyfilters, list) and fancyfilters:
+			if not isinstance(fancyfilters[0], list):
+				fancyfilters = [fancyfilters]
+
 			conditions = {
 			        'operator': 'and',
 			        'conditions': fancyfilters
