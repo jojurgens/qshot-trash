@@ -54,6 +54,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                lambda x: export_quicktime(self),
 			                icon = qicons.apps.quicktime)
 
+		self.setup_thumbnail_actions()
+
 
 	##	#submenu.setTitle('Set Status')
 	##	#self.addMenu(submenu)

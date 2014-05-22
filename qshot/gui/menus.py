@@ -222,7 +222,7 @@ class ViewContextMenu(QtGui.QMenu):
 				    qicons.film.play_darktheme)
 
 
-	def setup_thumbnail_actions(self, refresh=True):
+	def setup_thumbnail_actions(self, refresh=True, submenu=True):
 		self.__debug('')
 		def open_thumbnail_parent():
 			pth = self.first.sourcedata['thumbnail']#
@@ -234,24 +234,31 @@ class ViewContextMenu(QtGui.QMenu):
 		#	self.first.treeItemx.get('thumbnail').get('value')['thumbnail_path']
 
 		#if refresh:
+		if submenu:
+			submenu = QtGui.QMenu(self)
+			submenu.setTitle('Thumbnails')
+			self.addMenu(submenu)
+		else:
+			submenu = self
+
 		if self.entity_type=='Shot':
-			self.makeAction('Use as Sequence Thumbnail',
+			makeAction(submenu, 'Use as Sequence Thumbnail',
 				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
 				        qicons.gui.jpg,
 				        enabled=self.single)
 			self.addSeparator()
 
-		self.makeAction('Refresh Thumbnail',
+		makeAction(submenu, 'Refresh Thumbnail',
 		                lambda x: self.signal_refresh_thumbnails.emit(None),
 				        qicons.gui.thumbnail_refresh,
 		                enabled=True)
 
-		self.makeAction('Clear Thumbnail',
+		makeAction(submenu, 'Clear Thumbnail',
 		                lambda x: self.signal_thumbnail_command.emit('clear'),
 		                qicons2.actions.kill,
 		                enabled=True)
 
-		self.makeAction('Open Thumbnail Folder',
+		makeAction(submenu, 'Open Thumbnail Folder',
 	                    open_thumbnail_parent,
 	                    qicons.folder_open,
 	                    enabled=True)
@@ -259,17 +266,17 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		self.makeAction('Thumbnail: Fit All',
+		makeAction(submenu, 'Thumbnail: Fit All',
 		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
 				        qicons.gui.thumbnail_fit_square,
 		                enabled=0)
 
-		self.makeAction('Thumbnail: Fit Width',
+		makeAction(submenu, 'Thumbnail: Fit Width',
 		                lambda x: self.signal_refresh_thumbnails.emit('width'),
 				        qicons.gui.thumbnail_fit_width,
 		                enabled=0)
 
-		self.makeAction('Thumbnail: Fit Height',
+		makeAction(submenu, 'Thumbnail: Fit Height',
 		                lambda x: self.signal_refresh_thumbnails.emit('height'),
 				        qicons.gui.thumbnail_fit_height,
 		                enabled=0)

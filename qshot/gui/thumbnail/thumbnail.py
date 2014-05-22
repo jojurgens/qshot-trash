@@ -200,7 +200,7 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	relation_column = getattr(AF, entity_type.lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity_type,
-	                     retired = True)
+	                     retired = False)
 
 # needs improvements: unretire if retired entity already exists
 # comparing by size/date may not work; only compare path - OR only date/hour
