@@ -31,12 +31,14 @@ default_page_config = {
 
 pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
-	'has_notes': ['Asset', 'Task', 'Shot', 'Take'],
+	'has_notes': ['Asset', 'Task', 'Shot'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['User','Asset','Sequence','Take'],
     'has_open_dir':   ['Asset','Sequence','Take'],
     'has_tabs': ['Shot'],
-    'has_details_tabXXX': ['Shot']
+    'has_details_tabXXX': ['Shot'],
+    #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
+    'has_retire': ['Shot','Version','Task','Take']
 }
 
 

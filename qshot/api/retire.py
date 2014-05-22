@@ -9,7 +9,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot.api._base import resolve_entity
+from qshot.api._base import resolve_entity, resolve_entities
 from qshot.sql.model import *
 import qshot.sql.model as m
 
@@ -51,30 +51,40 @@ def _retire_children(rec):
 			retire_version(x, False)
 
 
-def retire(entity_type, ids):
-	if isinstance(ids, (int, long)):
-		ids = [ids]
-	table = TABLES[entity_type]
-	#from sqlalchemy.orm import subqueryload
-	#record = table.query().options(subqueryload('*')).filter(table.id==17453).all()
-	columns = []
-	if entity_type == 'Sequence':
-		columns = ['tasks','shots', 'notes']
-	if entity_type == 'Shot':
-		columns = ['tasks','versions', 'assets', 'sequence', 'notes']
-	elif entity_type=='Asset':
-		columns = ['tasks','files', 'notes']
-
-	records = table.find(table.id.in_(ids), joinedload=columns)
+def retire(entity_type, records):
+	if not isinstance(records, list):
+		records = [records]
+	records = resolve_entities(entity_type, records)
+##	table = TABLES[entity_type]
+##	#from sqlalchemy.orm import subqueryload
+##	#record = table.query().options(subqueryload('*')).filter(table.id==17453).all()
+##	columns = []
+##	if entity_type == 'Sequence':
+##		columns = ['tasks','shots', 'notes']
+##	if entity_type == 'Shot':
+##		columns = ['tasks','versions', 'assets', 'sequence', 'notes']
+##	elif entity_type=='Asset':
+##		columns = ['tasks','files', 'notes']
+##
+##	records = table.find(table.id.in_(ids), joinedload=columns)
 
 	for rec in records:
-		if entity_type=='Shot':
-			retire_shot(rec, commit=False)
+		if entity_type=='Asset':
+			retire_asset(rec, commit=False)
 		if entity_type=='Sequence':
 			retire_sequence(rec, commit=False)
+		if entity_type=='Shot':
+			retire_shot(rec, commit=False)
+		if entity_type=='Take':
+			retire_take(rec, commit=False)
+		if entity_type=='Task':
+			retire_task(rec, commit=False)
+		if entity_type=='Note':
+			retire_note(rec, commit=False)
 	records[0].commit()
 
 def retire_sequence(rec, commit=True):
+	rec = resolve_entity('Sequence', rec)
 	for s in rec.shots:
 		retire_shot(s, False)
 	for t in rec.tasks:
@@ -93,6 +103,7 @@ def retire_sequence(rec, commit=True):
 	rec.commit()
 
 def retire_shot(rec, commit=True):
+	rec = resolve_entity('Shot', rec)
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -125,6 +136,7 @@ def retire_shot(rec, commit=True):
 
 
 def retire_task(rec, commit=True):
+	rec = resolve_entity('Task', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -159,6 +171,7 @@ def retire_task(rec, commit=True):
 
 
 def retire_note(rec, commit=True):
+	rec = resolve_entity('Note', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -182,6 +195,7 @@ def retire_note(rec, commit=True):
 
 
 def retire_version(rec, commit=True):
+	rec = resolve_entity('Version', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
 	                 code = rec.code,
@@ -199,22 +213,6 @@ def retire_version(rec, commit=True):
 
 	if commit:
 		rec.commit()
-
-def retire_message(entity_type, code, wrap_length=79):
-	from qshot.lib.helpers import wordwrap
-	message = (
-	    "Are you sure you want to retire the {type} '{code}'? This can NOT be undone "
-	    "(at least not without a lot of swearing).\n\n"
-
-	    "The {type} will be unlinked from any {parents} it is currently linked to. "
-	    "Any {children} linked to this take will be retired as well.\n\n"
-
-	    "No files will be deleted on disk; it is only the database entry that is removed.")
-	message = message.format(type = entity_type.lower(),
-	                         code = code,
-	                         parents = 'shots',
-	                         children = 'versions')
-	return wordwrap(message, wrap_length)
 
 
 def retire_take(rec, commit=True):
@@ -242,6 +240,40 @@ def retire_take(rec, commit=True):
 
 	return retire
 
+
+def retire_message(entity_type, code, wrap_length=79):
+	from qshot.lib.helpers import wordwrap
+	message = (
+	    "Are you sure you want to retire the {type} '{code}'? This can NOT be undone. "
+	    "Any {children} linked to this {type} will be retired as well.\n\n"
+	    "No files will be deleted on disk; it is only the database entries that are removed.")
+	if entity_type == 'Version':
+		message = (
+			"Are you sure you want to retire the {type} '{code}'? This can NOT be undone. "
+			"No files will be deleted on disk; it is only the database entries that are removed.\n\n"
+		    "Note that i files do exist onb disk, this Version may pop up again automatically if qShot finds them."
+		)
+	if entity_type in ('User','Note'):
+		message = "Are you sure you want to retire the {type} '{code}'? This can NOT be undone."
+	if entity_type == 'Note':
+		entity_type += ("\n\nNote doing this will remove the note for good. "
+		                "This is not the same as closing a note.")
+
+
+
+## "The {type} will be unlinked from any {parents} it is currently linked to. "
+##	parents = {'Asset': 'project, sequence and scenes',
+##	           'Shot': 'project, sequence and scenes',
+##	           'Take': 'shots',
+##	           }
+	children ={'Asset': 'tasks and notes',
+	           'Sequence': 'shots, tasks and notes',
+	           'Shot': 'versions, tasks and notes',
+	           'Take': 'versions',}
+	message = message.format(type = entity_type.lower(),
+	                         code = code,
+	                         children = children[entity_type])
+	return wordwrap(message, wrap_length)
 
 ##if __name__=='__main__':
 ##	#takes = m.Take.find(m.Take.projectname=='solan2')
