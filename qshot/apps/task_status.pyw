@@ -9,7 +9,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-GROUPING = False
+GROUPING = True
+SHOW_TEXT = False
 
 import MySQLdb
 import MySQLdb.cursors
@@ -17,6 +18,7 @@ import MySQLdb.cursors
 import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
+import qshot.qt.qtwidgets as qwidgets
 
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
@@ -27,7 +29,7 @@ import qshot.entities.task.page.task_columns as task_columns
 
 #PROJECTNAME = 'knutsen'
 #ENTITY_TYPE = 'Asset'
-def shotcount(ENTITY_TYPE, projectname):
+def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
 	                     port = qsconfig.mysql_port,
@@ -47,9 +49,9 @@ def shotcount(ENTITY_TYPE, projectname):
 	               AND Task.link_type = 'Asset'
 	               GROUP BY Asset.id, Task.step, Task.status
 	               ORDER BY Asset.code, Task.step"""
-		cursor.execute(("SELECT id from Asset where retired=0 "
+		cursor.execute(("SELECT id, type from Asset where retired=0 "
 		                "AND projectname='%s' ")% projectname)
-		all_records = cursor.fetchone()['count(id)']
+		all_records = cursor.fetchall()
 	else:
 		query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
 	           FROM Shot
@@ -91,13 +93,14 @@ def shotcount(ENTITY_TYPE, projectname):
 			stepdata['wtg'] = {'entities':[], 'frames':0}
 		for s in all_records:
 			if (step, s['id']) not in found_tasks_on:
-				#print stepp, s
 				stepdata['wtg']['entities'].append(s)
-				stepdata['wtg']['frames'] += s['cut_duration']
+				if ENTITY_TYPE == 'Shot':
+					stepdata['wtg']['frames'] += s['cut_duration']
 
 	if ENTITY_TYPE=='Shot':
-		total_frames = sum([s['cut_duration']
-		                    for s in all_records if s['cut_duration']])
+		if not total_frames:
+			total_frames = sum([s['cut_duration']
+				                for s in all_records if s['cut_duration']])
 		counts = {}
 		for step, by_status in data.items():
 			frames = sum([x['frames'] for x in by_status.values()])
@@ -139,12 +142,16 @@ def shotcount(ENTITY_TYPE, projectname):
 
 	return result
 
+
+
+
 class StatusGrid(Controller):
 
 	def __init__(self, parent, data, entity_type, project_name, app_id):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._sourcedata = self.get_data(data)
+		self._assume_length = None
 
 		Controller.__init__(
 		    self, parent,
@@ -153,6 +160,11 @@ class StatusGrid(Controller):
 			data = self._sourcedata,
 			columnConfig = self.columns()
 		)
+
+	def refresh(self, data):
+		#self._assume_length = assume_length
+		self._sourcedata = self.get_data(data)
+		self.updateView(self._sourcedata, True)
 
 	def columns(self):
 		if ENTITY_TYPE=='Shot':
@@ -304,12 +316,17 @@ class StatusWindow(MainWindow):
 			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
 		except:
 			pass
+
+		if ENTITY_TYPE=='Shot':
+			fc_layout = self._skdksjkdjskdj(x)
+
 		self.label_shots = QtGui.QLabel()
 		self.label_shots.setMinimumWidth(60)
 		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
 		self.label_frames = QtGui.QLabel()
 
 		label_hbox = QtGui.QHBoxLayout()
+		label_hbox.addLayout(fc_layout)
 		label_hbox.addWidget(self.label_shots)
 		label_hbox.addWidget(self.label_frames)
 		self._add_spacer(label_hbox)
@@ -328,9 +345,10 @@ class StatusWindow(MainWindow):
 			label_hbox.addWidget(QtGui.QLabel(
 				'Total: %(total_shots)s assets' % self.data))
 
-		button = QtGui.QPushButton('Show Text')
-		label_hbox.addWidget(button)
-		button.clicked[bool].connect(self.show_text)
+		if SHOW_TEXT:
+			button = QtGui.QPushButton('Show Text')
+			label_hbox.addWidget(button)
+			button.clicked[bool].connect(self.show_text)
 
 
 		self.verticalLayout.addWidget(self.grid.views.gridView)
@@ -345,18 +363,46 @@ class StatusWindow(MainWindow):
 ##		     '\nnot the entire movie. Percentages are based on 100 000 frames')))
 		self.resize(600, 600)
 
+	def _skdksjkdjskdj(self, x):
+		tip = ('Assume project to be of given length when '
+		       'calculating how many percent of work are done. '
+		       'Use this when not all shots exist in qShot yet.')
+		fc_layout = QtGui.QHBoxLayout(self)
+		self.assume_length_checkBox = QtGui.QCheckBox("Assume length:")
+		self.assume_length_checkBox.setToolTip(tip)
+		fc_layout.addWidget(self.assume_length_checkBox)
+
+		self.assume_length_spinBox = \
+		    qwidgets.SpinBox(self, value=75, suffix=' min',
+		                     maximumWidth=100, disabled=True,
+		                     toolTip = tip,
+		                     parentLayout = fc_layout,
+		                     onChanged = self.refresh)
+		self.assume_length_checkBox.clicked[bool].connect(
+	        lambda x: self.assume_length_spinBox.setEnabled(x))
+		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
+		return fc_layout
+
+	def refresh(self, assume_length=False):
+		if assume_length:
+			self.data = shotcount(self._entity_type, self._projectname,
+			                      self.assume_length_spinBox.value()*24*60)
+		else:
+			self.data = shotcount(self._entity_type, self._projectname)
+		self.grid.refresh(self.data)
+
 	#def onShow(self):
+	if SHOW_TEXT:
+		def show_text(self):
+			from qshot.qt.window import Dialog
+			text = shotcount(ENTITY_TYPE, self._projectname)['text']
 
-	def show_text(self):
-		from qshot.qt.window import Dialog
-		text = shotcount(self._projectname)['text']
-
-		win = Dialog(self, title='Updates', text='\n'.join(text),
-			         buttons=False,
-			         width=500, height=650, font='courier',
-			         horizontalLayout=False)
-		win.show()
-		return win
+			win = Dialog(self, title='Updates', text='\n'.join(text),
+				         buttons=False,
+				         width=500, height=650, font='courier',
+				         horizontalLayout=False)
+			win.show()
+			return win
 
 
 	def initSlots(self):
