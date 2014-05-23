@@ -9,7 +9,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+GROUPING = False
 
 import MySQLdb
 import MySQLdb.cursors
@@ -47,6 +47,9 @@ def shotcount(ENTITY_TYPE, projectname):
 	               AND Task.link_type = 'Asset'
 	               GROUP BY Asset.id, Task.step, Task.status
 	               ORDER BY Asset.code, Task.step"""
+		cursor.execute(("SELECT id from Asset where retired=0 "
+		                "AND projectname='%s' ")% projectname)
+		all_records = cursor.fetchone()['count(id)']
 	else:
 		query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
 	           FROM Shot
@@ -57,29 +60,44 @@ def shotcount(ENTITY_TYPE, projectname):
 	               AND Task.link_type = 'Shot'
 	               GROUP BY Shot.id, Task.step, Task.status
 	               ORDER BY Shot.code, Task.step"""
-
+		cursor.execute(("SELECT id, seqname, cut_duration from Shot where retired=0 "
+		                "AND projectname='%s' ")% projectname)
+		all_records = cursor.fetchall()
 
 	cursor.execute(query  % projectname)
 	result = cursor.fetchall()
 
+
 	data = {}
 	shots = {}
+	found_tasks_on = []
 	for row in result:
-		step, status = row['step'], row['status']
+		step, status = row['step'].lower(), row['status']
+		if not status:
+			status = 'wtg'
 		data.setdefault(step, {})
 		data[step].setdefault(status, {'entities':[], 'frames':0})
 		data[step][status]['entities'].append(row)
 		if ENTITY_TYPE=='Shot':
 			if row['cut_duration']:
 				data[step][status]['frames'] += row['cut_duration']
+		found_tasks_on.append((step, row['id']))
 		shots[row['code']] = row
 
-	total_shots = len(shots)
+	total_shots = len(all_records)
 
+	for step, stepdata in data.items():
+		if 'wtg' not in stepdata:
+			stepdata['wtg'] = {'entities':[], 'frames':0}
+		for s in all_records:
+			if (step, s['id']) not in found_tasks_on:
+				#print stepp, s
+				stepdata['wtg']['entities'].append(s)
+				stepdata['wtg']['frames'] += s['cut_duration']
 
 	if ENTITY_TYPE=='Shot':
 		total_frames = sum([s['cut_duration']
-		                    for s in shots.values() if s['cut_duration']])
+		                    for s in all_records if s['cut_duration']])
 		counts = {}
 		for step, by_status in data.items():
 			frames = sum([x['frames'] for x in by_status.values()])
@@ -89,11 +107,12 @@ def shotcount(ENTITY_TYPE, projectname):
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
+
 	elif ENTITY_TYPE=='Asset':
 		counts = {}
 		for step, by_status in data.items():
-			frames = sum([x['frames'] for x in by_status.values()])
-			counts[step] = frames
+			#frames = sum([x['frames'] for x in by_status.values()])
+			#counts[step] = frames
 			for status, entry in by_status.items():
 				entry['percent'] =  round((100.0 * len(entry['entities'])/total_shots), 2)
 				types = {}
@@ -227,6 +246,8 @@ class StatusGrid(Controller):
 				else:
 					types = []
 					for name, entities in entry['asset_types'].items():
+						if not name:
+							name = 'None'
 						if 'SubAsset' in name or 'setdress' in name.lower():
 							continue
 						s = ['','s'][len(entities)>1]
@@ -245,6 +266,7 @@ class StatusWindow(MainWindow):
 	#columns[1]['nicename']
 
 	def __init__(self, parent, entity_type, projectname):
+		self.DICT = self.__dict__
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self.data = shotcount(entity_type, projectname)
@@ -275,8 +297,9 @@ class StatusWindow(MainWindow):
 		                       self._projectname,
 		                       self._app_id)
 
-		#self.grid.VIEW.setGrouping('Task')
-		#self.grid.updateView(self._data),#.setGrouping('Task')
+		if GROUPING:
+			self.grid.VIEW.setGrouping('step')
+			#self.grid.updateView(self.data) #.setGrouping('Task')
 		try:
 			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
 		except:
@@ -325,7 +348,7 @@ class StatusWindow(MainWindow):
 	#def onShow(self):
 
 	def show_text(self):
-		from qshot.qgrid._dependencies.window2 import Dialog
+		from qshot.qt.window import Dialog
 		text = shotcount(self._projectname)['text']
 
 		win = Dialog(self, title='Updates', text='\n'.join(text),
@@ -340,7 +363,7 @@ class StatusWindow(MainWindow):
 		self.grid.VIEW.signal_selectionChanged.connect(self.selectionChanged)
 
 
-	def selectionChanged(self, rows):
+	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
 			if not r.item.isGroupingRow:
@@ -371,7 +394,7 @@ if __name__=='__main__':
 		ENTITY_TYPE = sys.argv[1]
 		PROJECTNAME = sys.argv[2]
 	else:
-		ENTITY_TYPE = 'Asset'
+		ENTITY_TYPE = 'Shot'
 		PROJECTNAME = 'knutsen'
 
 	#MailWindow.launch(dark=True)
