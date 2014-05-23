@@ -35,7 +35,7 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-449</y>
+        <y>0</y>
         <width>320</width>
         <height>1298</height>
        </rect>
@@ -259,6 +259,9 @@
               <property name="focusPolicy">
                <enum>Qt::ClickFocus</enum>
               </property>
+              <property name="editable">
+               <bool>false</bool>
+              </property>
               <property name="maxVisibleItems">
                <number>20</number>
               </property>
@@ -269,52 +272,7 @@
               </item>
               <item>
                <property name="text">
-                <string>2003</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2004</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2005</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2006</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2007</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2008</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2009</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2010</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2011</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>2012</string>
+                <string>2014</string>
                </property>
               </item>
               <item>
@@ -324,7 +282,102 @@
               </item>
               <item>
                <property name="text">
-                <string>2014</string>
+                <string>2012</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2011</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2010</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2009</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2008</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2007</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2006</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2005</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2004</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2003</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2002</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2001</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2000</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1999</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1998</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1997</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1996</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1995</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1994</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1993</string>
                </property>
               </item>
              </widget>
@@ -2225,7 +2278,6 @@
   <tabstop>b_select_movie</tabstop>
   <tabstop>f_online_verified</tabstop>
   <tabstop>f_pitch</tabstop>
-  <tabstop>f_year</tabstop>
  </tabstops>
  <resources/>
  <connections/>
