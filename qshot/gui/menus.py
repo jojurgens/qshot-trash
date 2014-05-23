@@ -14,6 +14,7 @@ import qshot.qgrid.menus
 import qshot.config as CONFIG
 import qshot.config2 as CONFIG2
 import qshot.config_tasks
+from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -89,13 +90,18 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 			self.entity_type = ''
 
-		#self.setup_menu()
-		#self.addSeparator()
 		def open_version_folder(*x):
+			# whats this doing here? Appearantly, this is called from Version menu.
+			# Same command in shotmemnu calls something else
 			for s in self.selected:
-				path = self.first.sourcedata['parent']
-				if path and os.path.exists(path):
-					os.startfile(path)
+				data = self.first.sourcedata
+				#if data['entity_type'] == 'Version':
+				path = Path(data['path_root'], data['path_base']).parent
+				#else:
+				# what the hell is this good for
+				#path = self.first.sourcedata['parent']
+				if path and path.exists():
+					path.startfile()
 		if self.first.sourcedata['entity_type']=='Version':
 			self.makeAction('Open Version Folder', open_version_folder,
 			                qicons.folder_open)
