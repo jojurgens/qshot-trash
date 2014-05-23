@@ -242,26 +242,36 @@ class DarkScheme(object):
 	def applyViewScheme(self, widget):
 		'''Apply dark scheme to View widgets (TreeView etc)'''
 		self.__debug('')
-
+		WHERES_MY_FUCKING_COLOR = True
 		#return
 		palette = Qg.QPalette()
-		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
+		if WHERES_MY_FUCKING_COLOR:
+			# grid background, window focused
+			# rows are 57,65
+			brush = Qg.QBrush(Qg.QColor(60,60,60))
+		else:
+			brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
 
-		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
+		if WHERES_MY_FUCKING_COLOR:
+			# grid background, window not focused
+			brush = Qg.QBrush(Qg.QColor(60,60,60))
+		else:
+			brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
 
-		brush = Qg.QBrush(Qg.QColor(*VIEW_DARK))
+		if WHERES_MY_FUCKING_COLOR:
+			# disabled color of something
+			brush = Qg.QBrush(Qg.QColor(255,1,1))
+		else:
+			brush = Qg.QBrush(Qg.QColor(*VIEW_DARK))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
-##		brush = Qg.QBrush(Qg.QColor(color, color, color))
-##		brush.setStyle(Qt.SolidPattern)
-##		palette.setBrush(QPalette.Highlight, brush)
-		palette.setBrush(QPalette.Highlight, QBrush(QColor(55,69,104)))
-		#palette.setBrush(QPalette.HighlightedText, QBrush(QColor(254, 1, 1)))
+		# annoying border color - this is negative  vaolue or something!
+		palette.setBrush(QPalette.Highlight, QBrush(QColor(200,200,200)))
 
 		widget.setPalette(palette)
 
@@ -273,7 +283,7 @@ class DarkScheme(object):
 
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-		         (1, 1, 255))
+	             (1, 1, 1))
 
 
 	def applyStyle(self, target=QApplication):
