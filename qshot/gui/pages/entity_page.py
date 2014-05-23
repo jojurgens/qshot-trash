@@ -1355,10 +1355,14 @@ class EntityPage(object):
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
-		if what == 'create_xsheet':
+		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.create_xsheets(self, args)
+		elif what == 'create_take':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.create_take(self, args)
 
 
 	def cmd_refresh_thumbnails(self, fit=None):

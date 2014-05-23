@@ -26,6 +26,7 @@ import qshot.icons as qicons
 from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
+import qshot.config as CONFIG
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
 from qshot.entities.task.page.task_cell import pretty_date
@@ -256,7 +257,7 @@ if 1:
 
 		if not data.value:
 			self.paintEmptyCell(painter, option, index)
-			if 'jj' in __file__:
+			if CONFIG.IS_DEV:
 				painter.setPen(QtGui.QColor(32,95,66).toRgb())
 				painter.drawText(r.x() + 5,
 					                 r.y() + 2,
@@ -271,7 +272,7 @@ if 1:
 
 		self.paintBackground(painter, option, index)
 
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			has_data = False
 			for k in ('duration_str', 'start_date', 'due_date', 'usernames', 'status'):
 				if data.value[k]:

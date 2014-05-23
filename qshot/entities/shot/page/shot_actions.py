@@ -43,6 +43,20 @@ def _create_xsheets_action(self):
 	                qicons2.filetypes.csv)
 
 
+def create_take(page, args):
+	import qshot.programs.dragon.create_take_gui as create_take_gui
+	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
+	page._gui_create_take = create_take_gui.CreateTakeGui(None, shotname=args['code'])
+	page._gui_create_take.show()
+
+def _create_take_action(menu):
+	"""Called from ShotMenu"""
+	qth.makeAction(menu, 'Create Takes',
+	               lambda: menu.signal_command.emit('create_take',
+	                                                menu.first.sourcedata),
+	               qicons2.film.movie_camera)
+
+
 def open_version_folders(parent, versions):
 	if len(versions)>10 and parent:
 		self.signal_show_message.emit('warn', 'Too many folders selected',

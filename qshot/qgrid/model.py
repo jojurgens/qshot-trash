@@ -216,8 +216,11 @@ class TreeItem(object):
 
 		self.itemData[column] = value
 
-		self._asDict_[value._columnConfig.code] = value
-		self._sourceData_ = value._rowSourceData
+		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
+		if value['isGroupingRow']:
+			self._sourceData = None
+		else:
+			self._sourceData_ = value._rowSourceData
 
 		return True
 
@@ -487,7 +490,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return 0
 
 		data = index.internalPointer().itemData[0]
-		
+
 		# decrepate ItemIsUserCheckable?
 		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 			Qt.ItemIsSelectable | Qt.ToolTip
@@ -780,7 +783,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self.removeRows(0, self.rowCount())
 
 		return success
-		
+
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''On models that support this, removes ``count`` rows starting with the given
 		row under parent parent from the model.

@@ -26,14 +26,12 @@ class TreeItem(object):
 				setattr(self, h, None)
 
 	def setParents(self):
-		"""Set parent attribute for all children, recursively"""
-		self.parent = None # assume no parent
-		if not self.children:
-			return # Nothing to do
-		for x in self.children:
-			x.setParents()
-			x.parent = self
-
+		"""Set parent attribute recursively on all children"""
+		self.parent = None
+		if self.children:
+			for x in self.children:
+				x.setParents()
+				x.parent = self
 
 
 class Model(QtCore.QAbstractItemModel):

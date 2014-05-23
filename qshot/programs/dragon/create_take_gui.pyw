@@ -54,7 +54,7 @@ class Click(QtCore.QObject):
 
 class CreateTakeGui(QtGui.QWidget):
 	take_created = QtCore.pyqtSignal(list)
-	def __init__(self, parent=None, fake=CONFIG.IS_DEV):
+	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname=''):
 		super(CreateTakeGui, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.take = None
@@ -66,6 +66,9 @@ class CreateTakeGui(QtGui.QWidget):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
 		self.gui.button_shoot.setIcon(icon)
+
+		if shotname:
+			self.gui.f_shot.setText(shotname)
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)

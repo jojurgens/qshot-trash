@@ -78,7 +78,7 @@ class _Icons(sdict):
 
 
 HERE = os.path.dirname(__file__).replace('\\', '/')
-ROOT = HERE.split('/packages/')[0]
+ROOT = HERE.split('/packages/')[0].lower()
 
 # STARTUP PATHS
 if 'qvisten_pipeline' in ROOT:
