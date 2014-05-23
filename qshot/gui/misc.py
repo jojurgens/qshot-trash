@@ -294,10 +294,10 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
-		           icon=qicons.view.columnChart)
-		qth.makeAction(self, 'Show Rulletrappen Shot Status',
-		           lambda: show_tasks_status('Shot', 'rulletrappen'),
-		           icon=qicons.view.columnChart)
+		           icon=qicons2.view.bar_chart_grey)
+		qth.makeAction(self, 'Show Knutsen Shot Status',
+		           lambda: show_tasks_status('Shot', 'knutsen'),
+		           icon=qicons2.view.bar_chart_grey)
 		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()

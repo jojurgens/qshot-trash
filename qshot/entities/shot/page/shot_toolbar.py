@@ -8,6 +8,7 @@ from qshot.lib.qpath import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
 from qshot.gui.widgets import RotatedLabel
+import qshot.gui.actions as actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -82,6 +83,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_items(self):
 		self.__debug('')
 		super(ToolBar, self).add_items()
+		projectname = self.config_page['project']['code']
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.addWidget(QtGui.QLabel(self.page_type+'_toolbar.Entity2Toolbar'))
@@ -96,7 +98,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 
-		if self.config_page['project']['code'] in ('solan2','solan2_animatic3'):
+		if projectname in ('solan2','solan2_animatic3'):
 			self.add_play_both_button(None, self.mainLayout, label='')
 
 		#self.add_play_options_button(None, self.mainLayout, label='')
@@ -108,6 +110,13 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self.add_playback_menu()
+		self.addWidget(QtGui.QLabel('    '))
+
+		if projectname=='knutsen':
+			self.status_gui_button = actions._show_task_status_action(
+			    self, 'button', 'Shot', projectname)
+			self.addWidget(self.status_gui_button)
+
 		super(ToolBar, self).add_items()
 
 		tb3.add_spacer(self.mainLayout, 10, 1, True)
