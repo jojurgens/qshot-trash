@@ -1,0 +1,68 @@
+from qshot.qt import QtGui, QtCore, Qt
+
+class _Base(object):
+	def __init__(self, minimumWidth=None, minimumHeight=None,
+	             maximumWidth=None, maximumHeight=None,
+	             tip=None, toolTip=None, statusTip=None,
+	             enabled=None, disabled=None,
+	             onChanged=None, parentLayout=None,
+	             **swallow):
+
+		self.set(self.setMinimumWidth, minimumWidth)
+		self.set(self.setMinimumHeight, minimumHeight)
+		self.set(self.setMaximumWidth, maximumWidth)
+		self.set(self.setMaximumHeight, maximumHeight)
+		self.set(self.setEnabled, enabled)
+		self.set(self.setDisabled, disabled)
+		self.set(self.setToolTip, toolTip)
+		self.set(self.setStatusTip, statusTip)
+		if tip:
+			self.setToolTip(tip)
+			self.setStatusTip(tip)
+
+		if parentLayout:
+			parentLayout.addWidget(self)
+
+	def set(self, func, value):
+		if value is not None:
+			func(value)
+
+class SpinBox(QtGui.QSpinBox, _Base):
+	def __init__(self, parent=None, value=None, minimum=None, maximum=None, suffix='',
+	             minimumWidth=None, minimumHeight=None,
+	             maximumWidth=None, maximumHeight=None,
+	             tip=None, toolTip=None, statusTip=None,
+	             enabled=None, disabled=None,
+	             onChanged=None, parentLayout=None,):
+		QtGui.QSpinBox.__init__(self, parent)
+		args = locals().copy()
+		del(args['self'])
+		_Base.__init__(self, **args)
+		self._setup(**args)
+
+	def _setup(self, **args):
+
+		if args['maximum'] is not None and args['maximum'] < args['value'] \
+		   or args['maximum'] is None and args['value']>99:
+			args['maximum'] = args['value']
+
+		if args['minimum'] is not None and args['minimum'] > args['value']\
+		   or args['minimum'] is None and args['value'] < 0:
+			args['minimum'] = args['value']
+
+		self.set(self.setMinimum, args['minimum'])
+		self.set(self.setMaximum, args['maximum'])
+		self.set(self.setValue, args['value'])
+		self.set(self.setSuffix, args['suffix'])
+
+		if args['onChanged']:
+			self.valueChanged.connect(args['onChanged'])
+
+
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = SpinBox(value=10101)
+	widget.show()
+	app.exec_()
