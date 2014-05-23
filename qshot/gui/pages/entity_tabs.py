@@ -13,6 +13,7 @@ del(imp, startup)
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
 from qshot.config2 import look
@@ -163,11 +164,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		            qicons.shotgun.Version.getQIcon(),
 		            "Versions")
 
-		elif page_type == 'Sequence':
-			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Shot'],
-		            qicons.shotgun.Shot.getQIcon(),
-		            "Shots")
+		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
+		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
