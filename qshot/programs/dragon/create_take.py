@@ -65,6 +65,14 @@ def create_take(projectname='solan2', seqname='', shotname='',
 		args['take'] = take_api.create_if(**takedata)
 	return args
 
+def create_xsheet(projectname='', seqname='', shotname='',
+                  paths=None, overwrite=False, db=True, **swallow):
+	reload(take_paths)
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname, **swallow)
+	write_take_xml(paths['xsheet'], 100)
+	return Path(paths['xsheet'])
+
+
 if __name__=='__main__':
 	create_take('solan2', 'q001.0', 'q001.0_s001.0', 'skrekk', 2,
 	            length=66, overwrite=True, db=True)

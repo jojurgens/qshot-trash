@@ -83,7 +83,7 @@ class CreateTakeGui(QtGui.QWidget):
 		else:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
-			self.gui.label.setText(u"CreateTakeGui ™")
+			self.gui.label.setText(u"FakeTake ™")
 			self.gui.button_shoot.clicked[bool].connect(self.shoot)
 
 		self.set_path()
@@ -136,6 +136,10 @@ class CreateTakeGui(QtGui.QWidget):
 
 	def create_xsheet(self):
 		paths = self.get_paths()
+		import qshot.programs.dragon.create_take as cr
+		reload(cr)
+		cr.create_xsheet(paths=paths)
+
 
 
 	def shoot(self):

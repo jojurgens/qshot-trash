@@ -31,11 +31,16 @@ def get_solan_audio(projectname, seqname, shotname):
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, **swallow):
 	args = locals().copy()
+	if not shotname:
+		if 'code' in swallow and swallow.get('entity_type')=='Shot':
+			shotname = swallow['code']
 
 	_orig_names = seqname, shotname
 	args['seq-name'] = seqname.replace('.','-')
 	args['seqname'] = seqname.replace('-','.')
 	args['root'] = DRIVE+':/{projectname}/footage/{seqname}/takes'.format(**args)
+
+
 	args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
 
 	# todo: settingfor whether to split shotname
@@ -68,6 +73,10 @@ def get_paths(projectname='', seqname='', shotname='',
 		args[k] = Path(args[k])
 		#print k.ljust(8), Path(args[k]).exists(), args[k]
 	args['xml'] = args['take'] / 'take.xml'
+
+
+	args['xsheet'] = DRIVE+':/{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+
 	del(args['seq-name'])
 
 	return args
@@ -99,6 +108,6 @@ def resolve_takedata_from_path(takedir):
 if __name__=='__main__':
 	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
 	takedata = resolve_takedata_from_path(pth)
-	takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
+	#takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
 	paths = get_paths(**takedata)
 	paths

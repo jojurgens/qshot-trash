@@ -11,13 +11,13 @@ from qshot.qt import Qt
 from qshot import Path
 QtCore, QtGui = Qc, Qu
 
-
 import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.gui.menus
+import qshot.entities.shot.page.shot_actions as shot_actions
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus)
 
@@ -34,33 +34,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-##	def __init__(self, parent, position):
-##		self.__debug('')
-##
-##		self.selected = parent.getSelected()
-##		self.single = len(self.selected)==1
-##		self.first = self.selected and self.selected[0] or {}
-##
-##		if self.first: # hack
-##			self.data = self.first.sourcedata
-##			self.entity_type = self.data['entity_type']
-##		else:
-##			self.data = {}
-##			self.entity_type = 'unknown type'
-##		#self.setup_menu()
-##
-##		super(GridContextMenu, self).__init__(parent)
-
 	#def add_column_specific_actions(self):
 	#	'''Show extra menu items if it is defined for selected column'''
 
 
 	def add_items(self):
 		self.__debug('')
-		#self.setup_rv_actions()
-
-		#if self.first['columnConfig'].code=='version_latest':
-		#self.addSeparator()
+		if self.first.sourcedata['project']['technique'].lower()=='stop motion':
+			shot_actions._create_xsheets_action(self)
+			self.addSeparator()
 		self.setup_version_actions()
 		self.addSeparator()
 
@@ -77,7 +59,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.signal_show_message.emit('warn', 'Too many folders selected',
 				                              'Can\'t open more than 10 folders at a time')
 				return
-				versions = versions[:4]
 
 			for version in versions:
 				pth = Path(version['path_root'],
