@@ -536,6 +536,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		return fontColor, backgroundColor
 
+	_groupRow_textOffset_left = 5
+	_groupRow_textOffset_top = 10
+	_groupRow_height = 35
+	_groupRow_color = (50,50,50)
+	_groupRow_lineColor = (72,100,178)
 
 	def paintGroupRow(self, painter, option, index, data):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
@@ -545,10 +550,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		Derrived from http://new-vistrails.googlecode.com/svn/gui/module_palette.py
 		GNU GPL v3
 		"""
-		self._groupRow_textOffset_top = 10
-		self._groupRow_height = 35
-		self.groupRow_lineColor = (72,100,178)
-
 		model = index.model()
 		if model.parent(index).isValid():
 			self.paint(self, painter, option, index)
@@ -568,17 +569,20 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			text = model.data(index, QtCore.Qt.DisplayRole)
 			self._doc.setHtml(text)
 
-			#painter.restore()
-			#painter.save()
-
-			pen = QtGui.QPen(QtGui.QColor(*self.groupRow_lineColor)) # light if light theme
+			pen = QtGui.QPen(QtGui.QColor(*self._groupRow_lineColor)) # light if light theme
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			#painter.drawLine(x, h-1, w, h-1)
 
-			lines = []
-			lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
-			painter.drawLines(lines)
+			#lines = []
+			#lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
+			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
+
+			pen = QtGui.QPen(QtGui.QColor(44,44,44)) # light if light theme
+			pen.setWidthF(0.6)
+			painter.setPen(pen)
+			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
 ##			text = model.data(index, QtCore.Qt.DisplayRole)
 ##			title, value = text.split(' <b>')
@@ -619,10 +623,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 	def sizeHint(self, option, index):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
+			#print 'sizeHint_groupRow', self._groupRow_height
+			return QtCore.QSize(1, self._groupRow_height)
 		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
 
 
 	def sizeHint_groupRow(self, option, index): # decrepate - use super calls
+		#print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 
