@@ -258,6 +258,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 	def paint(self, painter, option, index, data=None):
 
+		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		item = index.internalPointer()
 		if qsconfig.LAZY_DATA_INIT:
 			data = item.itemData[index.column()]
@@ -275,6 +276,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		fontColor, backgroundColor = self.getColors(painter, option, index, data)
 
+		#r = option.rect
+		#rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
 		painter.fillRect(option.rect, backgroundColor)
 
 ##		if data._columnSingle.code=='qtcolor': # hack, used by demo only
@@ -290,11 +293,54 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		self.paintText(painter, option, index, fontColor, data, value)
 		self.drawGrid(painter, option, index) # blur
+		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 
-##		if FIXME['gradiated']:
-##			self.drawGradient(painter, option, index)
+##		option.state &= ~QtGui.QStyle.State_HasFocus
+##		style = QtGui.QApplication.style()
+##		style.drawControl( QtGui.QStyle.CE_ItemViewItem, option, painter)
 
 
+	'''
+	# https://github.com/hlamer/qutepart/blob/master/qutepart/htmldelegate.py
+	def paint(self, painter, option, index):
+		"""QStyledItemDelegate.paint implementation
+		"""
+		QStyle = QtGui.QStyle
+		option.state &= ~QStyle.State_HasFocus  # never draw focus rect
+
+		options = QtGui.QStyleOptionViewItemV4(option)
+		self.initStyleOption(options,index)
+
+		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
+
+		doc = QtGui.QTextDocument()
+		doc.setDocumentMargin(1)
+		doc.setHtml(options.text)
+		if options.widget is not None:
+			doc.setDefaultFont(options.widget.font())
+		#  bad long (multiline) strings processing doc.setTextWidth(options.rect.width())
+
+		options.text = ""
+		style.drawControl(QtGui.QStyle.CE_ItemViewItem, options, painter);
+
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+
+		# Highlighting text if item is selected
+		if option.state & QtGui.QStyle.State_Selected:
+			ctx.palette.setColor(QtGui.QPalette.Text,
+			                     option.palette.color(QtGui.QPalette.Active, QtGui.QPalette.HighlightedText))
+
+		textRect = style.subElementRect(QtGui.QStyle.SE_ItemViewItemText, options)
+		painter.save()
+		painter.translate(textRect.topLeft())
+		"""Original example contained line
+			painter.setClipRect(textRect.translated(-textRect.topLeft()))
+		but text is drawn clipped with it on kubuntu 12.04
+		"""
+		doc.documentLayout().draw(painter, ctx)
+
+		painter.restore()
+	'''
 	def paintEmptyCell(self, painter, option, index):
 		fontColor, backgroundColor = self.getColors(painter, option, index)
 		painter.fillRect(option.rect, backgroundColor)
@@ -359,6 +405,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
 		                                            alternatingRowColors, hover)
+
+##		r = option.rect # godamn rectum
+##		fuck = 1
+##		rect = QtCore.QRect(r.x()-fuck, r.y()-fuck, r.width()-fuck, r.height()-fuck)
+
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
 ##		if FIXME['gradiated']:
@@ -428,6 +479,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		elif self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
+			#option.state = option.state ^ QtGui.QStyle.State_HasFocus
+			#self.parent().style().drawPrimitive(QtGui.QStyle.PE_FrameFocusRect, option, painter)
+			#option.state = QtGui.QStyle.State_Selected
+			#option.state = option.state = 0
+
 			#backgroundColor = option.palette.highlight()
 			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
 			if index.row()%2==0:
