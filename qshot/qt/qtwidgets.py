@@ -59,8 +59,6 @@ class SpinBox(QtGui.QSpinBox, _Base):
 			self.valueChanged.connect(args['onChanged'])
 
 
-
-
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = SpinBox(value=10101)

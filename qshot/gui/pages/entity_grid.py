@@ -356,7 +356,7 @@ class Grid(object):
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
 						          for x in self.view().getSelected()\
-						          if not x.item.isGroupingRow]
+						          if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
 

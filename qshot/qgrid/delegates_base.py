@@ -239,25 +239,7 @@ class EditDelegate_mixin(object):
 
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
-	'''
-	Base class for implementing custom delegates.
-
-	Based partly on Camelot's CustomDelegate.
-
-	class attribute specifies the editor class that should be used
-
-	'''
-	# This class is partly based on Camelot's CustomDelegate.
-
-	#extLineEditor = qshot.qgrid.editors.TextLineEditor
-	#TextLineEditor = qshot.qgrid.editors.TextLineEditor
-	_groupRow_textOffset_left = 5
-	_groupRow_textOffset_top = 5
-	_groupRow_height = 30
-	_groupRow_color = (50,50,50)
-
 	def paint(self, painter, option, index, data=None):
-
 		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		item = index.internalPointer()
 		if qsconfig.LAZY_DATA_INIT:
@@ -266,8 +248,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				data = item.itemData[index.column()] = data[0](*data[1])
 		else:
 			data = data or index.internalPointer().itemData[index.column()]
-
-		# so i guess THIS is where the shitfick gets painted?
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, data)
@@ -412,9 +392,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
-##		if FIXME['gradiated']:
-##			self.drawGradient(painter, option, index)
-		#painter.restore()
 
 
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):

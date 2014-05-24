@@ -169,6 +169,7 @@ class StatusGrid(Controller):
 	def columns(self):
 		if ENTITY_TYPE=='Shot':
 			columns = [
+				#{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				{'name': 'code',                             'datatype': 'str', 'hidden': True},
 				task_columns.TaskStepColumn(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
@@ -183,7 +184,7 @@ class StatusGrid(Controller):
 			]
 		else:
 			columns = [
-				{'name': 'code','datatype': 'str', 'hidden': True},
+				{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				task_columns.TaskStepColumn(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
 				{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
@@ -196,7 +197,8 @@ class StatusGrid(Controller):
 		for c in columns:
 			if 'code' not in c:
 				c['code'] = c['name']
-			c['nicename'] = c['name']
+			if 'nicename' not in c:
+				c['nicename'] = c['name']
 
 		return columns
 
@@ -312,10 +314,10 @@ class StatusWindow(MainWindow):
 		if GROUPING:
 			self.grid.VIEW.setGrouping('step')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
-		try:
-			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
-		except:
-			pass
+##		try:
+##			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
+##		except:
+##			pass
 
 		if ENTITY_TYPE=='Shot':
 			fc_layout = self._skdksjkdjskdj(x)
@@ -412,7 +414,7 @@ class StatusWindow(MainWindow):
 	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
-			if not r.item.isGroupingRow:
+			if not r.treeItemx.isGroupingRow:
 				shots   += sourcedata['entities']
 				if self._entity_type=='Shot':
 					frames  += sourcedata['Frames']

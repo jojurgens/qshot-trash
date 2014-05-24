@@ -158,7 +158,7 @@ look = sdict(**{
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': 68,
-        'view_background': 50, # QTreeView, part with no rows
+        'view_background': 60, # QTreeView, part with no rows
         'accordion':{
             'show_border': NOISY,
             'border_color': 11, # w:200
@@ -206,7 +206,7 @@ if SCHEME=='white':
 	        'MainWindow': '',#'background-color:rgb(38,38,38)',
 
 	        'base': 250,
-	        'view_background': 50, # QTreeView, part with no rows
+	        'view_background': 250, # QTreeView, part with no rows
 	        'accordion':{
 	            'show_border': NOISY,
 	            'border_color': 11, # w:200
@@ -221,8 +221,6 @@ if SCHEME=='white':
 
 
 
-	look['colors']['base'] = 240
-	look['colors']['view_background'] = 230
 	look['colors']['accordion']['header_color'] = (136,201,134)
 	look['colors']['accordion']['header_text_color'] = (93,174,90)
 	look['stylesheets']['header_menu'] = \
