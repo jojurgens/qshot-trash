@@ -873,6 +873,7 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False):
 
 		#self.modelSortTaskBy = sortTasks
+		self.DICT = self.__dict__
 		self._initial_sort_done = False
 
 		super(TreeModel, self).__init__(parent)
@@ -948,11 +949,26 @@ class TreeModel(TreeModelCore):
 
 	def setupModelData(self):#, data, parent):
 		'''Takes the original data in self.DATA and sets it up with the grouping it
-		will be shown with.'''
+		will be shown with.
+
+		No, thats not quite true. This is called twice when using grouping. Or actually model is reset'''
 		self.__debug('')
 		import qshot.qgrid.model_sort as model_sort
 		if RELOAD_SORT: reload(model_sort)
 		model_sort.setupModelData(self)
+
+		if self.modelGroupBy:
+			groupChildrenSorted = {}
+			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
+			self.rootItem.childItems = childItems
+			for x in self.rootItem.childItems:
+				print x.groupSortValue, x.itemData[0]['value']
+##			for child in self.rootItem.childItems:
+##				data = child.itemData[0]
+##				groupChildrenSorted
+##			self
+
+		model_sort
 
 
 
@@ -961,16 +977,20 @@ class TreeModel(TreeModelCore):
 ##		self.endInsertRows()
 
 
-	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
+	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
+	                               count, columnNames, parents):
 		if RELOAD_SORT: reload(model_sort)
-		return model_sort.setupModelData_addGroupRow(self, groupValue, count, columnNames, parents)
+		return model_sort.setupModelData_addGroupRow(self, groupValue, groupSortValue,
+		                                             count, columnNames, parents)
 
 
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
+	def setupModelData_addRow(self, rowData, parent, columnNames,
+	                          isGroupingRow, groupSortValue=None):#, key):
 		import qshot.qgrid.model_sort as model_sort
 		if RELOAD_SORT: reload(model_sort)
-		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow)
+		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
+		                                        isGroupingRow, groupSortValue)
 
 
 
