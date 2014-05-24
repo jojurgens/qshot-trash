@@ -43,8 +43,8 @@ class GroupingMixin(object):
 		self.__debug('')
 		#if columnName:
 		columnName = str(columnName)
-		if self.columns()._columns_[0]['name']=='hack':
-			self.showColumn('hack')
+		if self.columns()._columns_[0]['name']==' ':
+			self.showColumn(' ')
 		self.groupBy = columnName
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
@@ -69,8 +69,8 @@ class GroupingMixin(object):
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
 
-		if self.columns()._columns_[0]['name']=='hack':
-			self.hideColumn('hack')
+		if self.columns()._columns_[0]['name']==' ':
+			self.showColumn(' ')
 
 		self.model().setGrouping('')
 		if not groupingHACK:
@@ -919,6 +919,8 @@ class ViewBase(DragDropMixin):
 		rows = []
 		for index in indexes:
 			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
 			colnum = currentIndex.column()
 			# this fails if grouping, i think
 			columnConfig = item.itemData[colnum]._column
@@ -926,8 +928,8 @@ class ViewBase(DragDropMixin):
 			# item.columnConfig(index)
 
 			rows.append(sdict(
-				item =      item,
-				row =      item,
+				#item =      item,
+				#row =      item,
 				treeItemx = item,
 				#index =    index,
 				#currentIndex = currentIndex,
@@ -987,7 +989,7 @@ class ViewBase(DragDropMixin):
 			return
 		first = selected[0]
 
-		if first.treeItemx.isGroupingRow:
+		if first.item.isGroupingRow:
 			# Show default qGrid menu on grouping rows.
 			# isGroupingRow is set by model on each TreeItem
 			menu = self._setupViewContextMenu(self, '')
@@ -1129,6 +1131,9 @@ class TreeViewHeader(QtGui.QHeaderView):
 		    logicalIndexAt,
 		    self.model().headerData(logicalIndexAt, Qt.Horizontal))
 
+	#def paint(self, *args):
+	#	super(TreeViewHeader, self).paint(*args)
+
 
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
@@ -1181,8 +1186,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.CONTROLLER = controller
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
-
-
 		self.setModel(model)
 
 		self.viewConfig = locals().copy()
@@ -1262,6 +1265,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		        }
 		        QTreeView:item:selected {
 		            outline: 0;
+                    border: red solid 1px;
 		            show-decoration-selected: 0;
 		        }
 
@@ -1271,8 +1275,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
                     white-space:pre;
                     border: black solid 1px
 		        }
-
 		        """)
+
 
 	def setDefaults(self):
 		self.__debug('')
@@ -1289,7 +1293,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.model().initialLoad = False
 
 		self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
-		self.setIndentation(0)
+		#self.setIndentation(0)
 
 		self.setMouseTracking(True)
 		self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
@@ -1341,8 +1345,10 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		end up being called quite a bit later. Therefore, we may want to implement
 		some custom mousePress/mouseReleaseEvent stuff later'''
 		# some kinda bug here; only called on doubleClick
-
-		columnConfig = index.internalPointer().cell(index)._columnConfig
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			return
+		columnConfig = item.cell(index)._columnConfig
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
@@ -1696,6 +1702,7 @@ class ListView(QtGui.QListView, ViewBase):
 		                              delegateConfig = gridConfig['delegates'],
 		                              underCursor = self.underCursor)
 		self.setItemDelegate(self.delegate)
+
 		self.setSpacing(5)
 		self.setResizeMode(QtGui.QListView.Adjust)
 		try:
