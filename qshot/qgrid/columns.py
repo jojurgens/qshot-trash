@@ -185,6 +185,14 @@ class ColumnList(DictMixin):
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self.__debug('')
+		if columns[0]['code'] != ' ':
+			columns.insert(0, {'code': ' ',
+			                   'datatype': 'str',
+			                   'groupHack': True,
+			                   'name': ' ',
+			                   'nicename': ' ',
+			                   'hidden': True,
+			                   'width': 30})
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for mismatch, dual entries in columnOrder (rulletrappen description)
