@@ -126,6 +126,7 @@ class Ui_Form(object):
 
 		self.verticalLayout.addWidget(self.f_path)
 		self.button_create_xsheet = QtGui.QPushButton(Form)
+		self.button_create_xsheet.setEnabled(False)
 		self.button_create_xsheet.setObjectName(_fromUtf8("button_create_xsheet"))
 
 		self.verticalLayout.addWidget(self.button_create_xsheet)

@@ -214,6 +214,8 @@ class StatusGrid(Controller):
 
 		#status_icons = qicons.StatusIcons()
 		def seqnum(seq):
+			if not seq:
+				return ''
 			if seq=='08_a-team':
 				return '8'
 			if seq=='09_tree_trunk':
@@ -226,7 +228,7 @@ class StatusGrid(Controller):
 
 		for step, statuses in data['data'].items():
 			for status, entry in statuses.items():
-				if self._entity_type == 'SHOTS':
+				if self._entity_type == 'Shot':
 					seqs = [s['seqname'] for s in entry['entities']]
 					seqs = sorted(set(seqs))
 					seqs = map(seqnum, sorted(list(seqs)))
@@ -314,21 +316,17 @@ class StatusWindow(MainWindow):
 		if GROUPING:
 			self.grid.VIEW.setGrouping('step')
 			#self.grid.updateView(self.data) #.setGrouping('Task')
-##		try:
-##			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
-##		except:
-##			pass
 
+		label_hbox = QtGui.QHBoxLayout()
 		if ENTITY_TYPE=='Shot':
-			fc_layout = self._skdksjkdjskdj(x)
+			fc_layout = self._build_assume_length(x)
+			label_hbox.addLayout(fc_layout)
 
 		self.label_shots = QtGui.QLabel()
 		self.label_shots.setMinimumWidth(60)
 		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
 		self.label_frames = QtGui.QLabel()
 
-		label_hbox = QtGui.QHBoxLayout()
-		label_hbox.addLayout(fc_layout)
 		label_hbox.addWidget(self.label_shots)
 		label_hbox.addWidget(self.label_frames)
 		self._add_spacer(label_hbox)
@@ -355,17 +353,12 @@ class StatusWindow(MainWindow):
 
 		self.verticalLayout.addWidget(self.grid.views.gridView)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
-		#self.grid.views.gridView.hide()
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
-
-##		# single time message
-##		self.verticalLayout.addWidget(QtGui.QLabel(
-##		    ('\nThese numbers only reflect shots in sequences that have been handed out; '
-##		     '\nnot the entire movie. Percentages are based on 100 000 frames')))
 		self.resize(600, 600)
 
-	def _skdksjkdjskdj(self, x):
+
+	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
 		       'calculating how many percent of work are done. '
 		       'Use this when not all shots exist in qShot yet.')
@@ -442,7 +435,7 @@ if __name__=='__main__':
 		ENTITY_TYPE = sys.argv[1]
 		PROJECTNAME = sys.argv[2]
 	else:
-		ENTITY_TYPE = 'Shot'
+		ENTITY_TYPE = 'Asset'
 		PROJECTNAME = 'knutsen'
 
 	#MailWindow.launch(dark=True)

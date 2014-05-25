@@ -707,12 +707,11 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 	ADD_WIDTH_FUCKER = 0
 	def sizeHint(self, option, index):
-		#FIXME self.gridXConfig['showColumnBorders'] = True
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return QtCore.QSize(self.totalWidth-4, 4)
 
-		rowdata = index.internalPointer().sourceData()
+		rowdata = item.sourceData()
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 

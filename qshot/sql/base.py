@@ -179,7 +179,7 @@ class Base(object):
 		keys = sorted(self.__dict__.keys())
 		for k in keys:
 			if k=='notes' and self.notes:
-				data['notes'] = [n.extract() for n in notes]
+				data['notes'] = [n.extract() for n in self.notes]
 			if isinstance(self.__dict__[k], InstrumentedList):
 				#prinxt 'A', k
 				data[k] = []

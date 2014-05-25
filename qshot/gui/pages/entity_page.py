@@ -1363,6 +1363,10 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.create_take(self, args)
+		elif what == 'take_created':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.on_take_created(self, args['take'])
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
