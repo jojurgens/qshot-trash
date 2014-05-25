@@ -940,8 +940,7 @@ class ViewBase(DragDropMixin):
 				columnConfig = columnConfig,
 				celldata = item.itemData[colnum]
 			))
-			if not item.isGroupingRow:
-				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
+			rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
 			self.__debug('getSelected %i rows'%len(rows))
 
 		self.TIMER_GET_SELECTED += (time.time()-tm)
@@ -989,7 +988,7 @@ class ViewBase(DragDropMixin):
 			return
 		first = selected[0]
 
-		if first.item.isGroupingRow:
+		if first.treeItemx.isGroupingRow:
 			# Show default qGrid menu on grouping rows.
 			# isGroupingRow is set by model on each TreeItem
 			menu = self._setupViewContextMenu(self, '')
@@ -1292,7 +1291,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		#	self.header().setClickable(True)
 		self.model().initialLoad = False
 
-		self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
+		#self.setAllColumnsShowFocus(kw['allColumnsShowFocus'])
 		#self.setIndentation(0)
 
 		self.setMouseTracking(True)

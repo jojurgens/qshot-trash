@@ -135,28 +135,53 @@ class Model(QtCore.QAbstractItemModel):
 		self.idx_cache = {} # we must hold references to the indexes
 	root = property(getRoot,setRoot)
 
-"""
+
 class Delegate(QtGui.QStyledItemDelegate):
 	def paint(self, painter, option, index):
-		if option.state & QtGui.QStyle.State_Selected:
-			backgroundColor = QtGui.QColor('blue')
-		else:
-			if option.state & QtGui.QStyle.State_MouseOver:
-				backgroundColor = QtGui.QColor('pink')
-			elif index.row()%2==0:
-				backgroundColor = QtGui.QColor('green')
-			else:
-				backgroundColor =  QtGui.QColor('yellow')
+		"""QStyledItemDelegate.paint implementation
+		"""
+		QStyle = QtGui.QStyle
+		option.state &= ~QStyle.State_HasFocus  # never draw focus rect
 
-		painter.fillRect(option.rect, backgroundColor)
-		super(Delegate, self).paint(painter, option, index)
-"""
+		options = QtGui.QStyleOptionViewItemV4(option)
+		self.initStyleOption(options,index)
+
+		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
+
+		doc = QtGui.QTextDocument()
+		doc.setDocumentMargin(1)
+		doc.setHtml(options.text)
+		if options.widget is not None:
+			doc.setDefaultFont(options.widget.font())
+		#  bad long (multiline) strings processing doc.setTextWidth(options.rect.width())
+
+		options.text = ""
+		style.drawControl(QtGui.QStyle.CE_ItemViewItem, options, painter);
+
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+
+		# Highlighting text if item is selected
+		if option.state & QtGui.QStyle.State_Selected:
+			ctx.palette.setColor(QtGui.QPalette.Text,
+			                     option.palette.color(QtGui.QPalette.Active, QtGui.QPalette.HighlightedText))
+
+		textRect = style.subElementRect(QtGui.QStyle.SE_ItemViewItemText, options)
+		painter.save()
+		painter.translate(textRect.topLeft())
+		"""Original example contained line
+			painter.setClipRect(textRect.translated(-textRect.topLeft()))
+		but text is drawn clipped with it on kubuntu 12.04
+		"""
+		doc.documentLayout().draw(painter, ctx)
+
+		painter.restore()
+
 
 
 class View(QtGui.QTreeView):
 	def __init__(self, parent):
 		super(View, self).__init__(parent)
-		#self.setItemDelegate(Delegate(self))
+		self.setItemDelegate(Delegate(self))
 		self.setSelectionMode(QtGui.QAbstractItemView.MultiSelection)
 
 	def setupData(self, headers, data):
@@ -274,6 +299,8 @@ if __name__=='__main__':
 
 
 	view4 = setupView(None, headers, data)
+	import qshot.qt.darkscheme as dark
+	dark.applyScheme(view4)
 	view4.show()
 
 	app.exec_()
