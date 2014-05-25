@@ -620,15 +620,9 @@ class LinkedTakesTab(EntityTab):
 		                                      toolbar_module = None)
 
 	def load(self, data):
-		ids = [d['id'] for d in data]
-		from qshot.sql.model import Take,Shot
-
-		takes = Take.query().filter(Take.shots.any(Shot.id.in_(ids))).all()
-		takes = [t.extract() for t in takes]
-		for t in takes:
-			t['shotname'] = t['code'][:13]
-
-		self.content.GRID._on_data_loaded(takes)
+		import qshot.scratch as scratch
+		reload(scratch)
+		scratch.LinkedTakesTab__load(self, data)
 
 
 

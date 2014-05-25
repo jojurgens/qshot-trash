@@ -30,7 +30,9 @@ if 1:
 			                    step = step,
 			                    **filters)
 		elif entity_type=='Take':
-			result = find_takes(project = projectname, **filters)
+			import qshot.scratch as skr
+			reload(skr)
+			result = skr.find_takes(**filters)
 
 		elif entity_type=='Version':
 			result = find_versions(project=projectname, **filters)
@@ -329,17 +331,11 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	return versions
 
-def find_takes(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, **kwargs):
-	from qshot.sql.model import Take
-	query = Take.find(Take.projectname==project,
-	                  Take.seqname.in_([q['code'] for q in sequences]))
-	entities = [q.extract() for q in query]
-
-	versions = add_master_version('Take', entities,
-	                              kwargs.get('step', 'shoot'), inject=True)
-	return entities
-
+def find_takes(fancyfilters=None,
+               text_search='', joinedload=-1):
+	import qshot.scratch as skr
+	reload(skr)
+	return skr.find_takes(fancyfilters, joinedload)
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
                text_search='', joinedload=-1, fancyfilters=-1, **kwargs):
