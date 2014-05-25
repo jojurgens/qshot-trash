@@ -72,7 +72,7 @@ class CreateTakeGui(QtGui.QWidget):
 			self.gui.f_shot.setText(shotname)
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
-		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
+##		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
 		self.gui.button_create_take_db.clicked[bool].connect(
 		        lambda *x: self.create_take(create_db=True, create_files=False))
 		self.gui.button_create_takedir.clicked[bool].connect(
@@ -124,27 +124,29 @@ class CreateTakeGui(QtGui.QWidget):
 			self.gui.f_path.setPlainText('error')
 
 
-	def create_take(self, create_db=True, create_files=True, quiet=False):
+	def create_take(self, create_db=True, create_files=True):
 		paths = self.get_paths()
 
 		if create_files and paths['xml'].exists():
-			if not quiet:
-				err = AngryBobby(self, message='Take already exists')
-				return
+			err = AngryBobby(self, message='Take already exists')
+			return
 		else:
 			import qshot.programs.dragon.create_take as create
 			reload(create)
 			result = create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
-			self.take_created.emit(result)
-			self.gui.f_path.setPlainText(paths['take'])
+			if not result['take_new']:
+				AngryBobby(self,  title='No Sir',
+				           message='Take already exists')
+			else:
+				self.take_created.emit(result)
+				self.gui.f_path.setPlainText(paths['take'])
 
 
-	def create_xsheet(self):
-		paths = self.get_paths()
-		import qshot.programs.dragon.create_take as cr
-		reload(cr)
-		cr.create_xsheet(paths=paths)
-
+##	def create_xsheet(self):
+##		paths = self.get_paths()
+##		import qshot.programs.dragon.create_take as cr
+##		reload(cr)
+##		cr.create_xsheet(paths=paths)
 
 
 	def shoot(self):

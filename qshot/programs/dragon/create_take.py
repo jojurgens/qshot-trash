@@ -64,7 +64,9 @@ def create_take(projectname='solan2', seqname='', shotname='',
 		import qshot.api.take as take_api
 		reload(take_api)
 		takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
-		args['take'] = take_api.create_if(**takedata)
+		take = take_api.create_if(**takedata)
+		args['take'] = take
+		args['take_new'] = take.NEW
 	return args
 
 def create_xsheet(projectname='', seqname='', shotname='',
