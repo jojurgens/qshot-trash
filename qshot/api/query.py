@@ -163,9 +163,18 @@ class QuerySet(object):
 		if fancyfilters and conditions:
 			raise Exception('Cannot pass both types of conditions')
 
+		joins = []
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list):
+				# fancyfilters should always be passed as a list containing
+				# individual filter expressions - ie [[id,is,1].
+				# If it's just a single expression , correct it silently
 				fancyfilters = [fancyfilters]
+
+			# look for any joins
+			for i,f in enumerate(fancyfilters[:]):
+				if '>' in f[0]:
+					joins.append(fancyfilters.pop(i))
 
 			conditions = {
 			        'operator': 'and',
@@ -208,6 +217,9 @@ class QuerySet(object):
 
 		if linked:
 			self.add_linked(linked)
+
+		if joins:
+			self.add_joins(joins)
 
 		if text_search:
 			self.add_text_search(entity_type, text_search)
@@ -320,6 +332,43 @@ class QuerySet(object):
 			import qshot.sql._find.find_tasks as f
 			self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
 			                                            self.query, linked['Task'])
+		else:
+			# new style linked
+			linked
+
+	def add_joins(self, joins):
+		if len(joins)>1:
+			raise Exception('only one join for now')
+
+		if '>' in joins[0][0]:
+			# many to many
+			attr, other = joins[0][0].split('>')
+			attr = getattr(self.table, attr)
+			other_type, other_attr = other.split('.')
+			#other_table =  m.TABLES[other_type]
+			other_attr =  getattr(m.TABLES[other_type], other_attr)
+
+			comparison, value = joins[0][1:]
+			if comparison != 'is':
+				raise api.QueryError('only is')
+			if not isinstance(value, list):
+				raise api.QueryError('value must be list')
+
+			self.join([attr], [other_attr.in_(value)])
+		else:
+			# one to many
+			attr = joins[0][0].split('.')[0]
+			attr = getattr(self.table, attr)
+
+			comparison, value = joins[0][1:]
+			if comparison != 'is':
+				raise api.QueryError('only is')
+			if not isinstance(value, list):
+				raise api.QueryError('value must be list')
+			if not all([isinstance(x['id'], (int,long)) for x in value]):
+				raise api.QueryError('only ints for one to many queries')
+			self.query = self.query.filter(attr.in_(value))
+		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
 	def print_(self, separator='', print_=True):
@@ -383,6 +432,20 @@ class QuerySet(object):
 		import qshot.api.query_condition as query_condition
 		if CONFIG.debug['reload_query_condition']: reload(query_condition)
 		return query_condition.do_condition(E, condition)
+
+	def filter(self, *args):
+		self.query = self.query.filter(*args)
+		return self.query
+
+	def join(self, attrs, filters=None):
+		assert isinstance(attrs, list)
+		assert filters is None or isinstance(filters, list)
+		self.query = self.query.join(*attrs)
+		if filters:
+			self.query = self.query.filter(*filters)
+		return self.query
+##	q = query.query.join(Take.shots).filter(Shot.id.in_())
+
 
 
 class DateQuery(QuerySet):
@@ -520,3 +583,6 @@ def get_days_in_week(year=None, week=None, offset=0):
 ##	return query.filter(basj)
 
 
+if __name__=='__main__':
+	api_query = QuerySet('Take',
+	            fancyfilters=['shots>Shot.id', 'is', [19011]])
