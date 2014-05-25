@@ -161,7 +161,7 @@ class ViewMenu(BaseMenu):
 			self.addSeparator()
 
 		# Grouping
-		if self.gridConfig['groupable']:
+		if self.gridConfig['groupable'] or 1:
 			action = self.groupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
@@ -265,7 +265,7 @@ class ViewMenu(BaseMenu):
 
 
 	def groupingMenu(self):
-		menu = GroupingMenu(self, self.COLUMNS, columnsOnly=True, view=self.VIEW)
+		menu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
 		self.addAction(menu.menuAction())
 		menu.sig_setGrouping.connect(lambda n: self.emit_signal('setGrouping', n))
 		menu.sig_setTaskGrouping.connect(lambda step, what: \
@@ -349,56 +349,11 @@ class GroupingMenu(BaseMenu):
 		#ColumnVisibility_Grouping_basemenu.__init__(self, parent, columns, title,
 		#                                            showRestoreAction=(not columnsOnly))
 
-	def addItems(self, ):
-		if not self.columnsOnly:
-			makeAction(self, 'Expand All', lambda x: self.sig_expandGroups.emit())
-			makeAction(self, 'Collapse All', lambda x: self.sig_collapseGroups.emit())
-			makeAction(self, 'Turn off Grouping', lambda x: self.sig_setGroupingOff.emit())
-			self.addSeparator()
+	def addItems(self):
+		import qshot.scratch as scratc
+		reload(scratc)
+		scratc.groupingMenu_addItems(self)
 
-		self.aboutToShow.connect(self.onShow)
-
-		columns = self.columns.getColumns(hidden=True)
-		taskColumns = []
-
-		for col in columns:
-			if col.get('private'):
-				continue
-			if not col['grouping']:
-				continue
-			if col['datatype'] in ('task','task2'):
-				taskColumns.append(col)
-				continue
-
-			action = QtGui.QAction(self)
-			action.triggered[bool].connect(
-			    lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
-			action.setText(col['nicename'])
-			action.setCheckable(True)
-			#if col.get('headerIcon') is not None:
-			#	action.setIcon(QtGui.QIcon(col['headerIcon']))
-			self.addAction(action)
-			#self.actions[col['code']] = action
-
-		if taskColumns:
-			self.addSeparator()
-
-			for col in taskColumns:
-				for x in ('Artist', 'Status'):
-					action = QtGui.QAction(self)
-					action.triggered[bool].connect(
-						lambda c, s=col['step'], n=col['code']: \
-					    self.sig_setTaskGrouping.emit(s,n))
-					action.setText('%s %s' % (col['nicename'],x))
-					action.setCheckable(True)
-					if col.get('headerIcon') is not None:
-						action.setIcon(QtGui.QIcon(col['headerIcon']))
-					self.addAction(action)
-					self.actions[col['code']] = action
-				self.addSeparator()
-
-		if QCONFIG.debug['show_menu_labels']:
-			self.addAction('m-7132')
 
 
 	def onShow(self):
