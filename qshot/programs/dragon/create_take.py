@@ -50,13 +50,15 @@ def create_take(projectname='solan2', seqname='', shotname='',
                 layer='', takenum=1, exposure_num=1,
                 length=24, head=0, tail=0,
                 audio='', audio_length=0,
-                overwrite=False, paths=None, db=False):
+                overwrite=False, paths=None,
+                create_files=True, db=False):
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
 	                                      layer, takenum)
-	create_scene_folder(paths=paths)
-	create_take_folder(paths=paths)
 	args = locals().copy()
-	write_take_xml(paths['take'], **args)
+	if create_files:
+		create_scene_folder(paths=paths)
+		create_take_folder(paths=paths)
+		write_take_xml(paths['take'], **args)
 
 	if db:
 		import qshot.api.take as take_api

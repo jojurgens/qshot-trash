@@ -44,10 +44,25 @@ def _create_xsheets_action(self):
 
 
 def create_take(page, args):
+	def take_created_callback(take):
+		# cheap hack to send take_created signal upwards to anyone who needs to  know
+		page.GRID.CONTROLLER.signal_command.emit('take_created', {'take':take})
+
 	import qshot.programs.dragon.create_take_gui as create_take_gui
 	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
-	page._gui_create_take = create_take_gui.CreateTakeGui(None, shotname=args['code'])
-	page._gui_create_take.show()
+
+	t = create_take_gui.CreateTakeGui(None, shotname=args['code'])
+	t.take_created.connect(take_created_callback)
+	t.show()
+	page._gui_create_take = t
+
+def on_take_created(parent, take_result):
+	subpage = parent.sub_tabs.tabs['Take'].content
+	new_take = take_result['take'].extract()#subpage.GRID.inject2(take_result['take'].extract())
+	#ids = [r.id for r in subpage.GRID.ENTITY_LIST2]
+	#ids.apppend(new_take['id'])
+	subpage.GRID.INJECT_NEW_PROJECT_LALALA([new_take])
+
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""

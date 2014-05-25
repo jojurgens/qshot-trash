@@ -53,7 +53,8 @@ class Click(QtCore.QObject):
 
 
 class CreateTakeGui(QtGui.QWidget):
-	take_created = QtCore.pyqtSignal(list)
+	take_created = QtCore.pyqtSignal(dict)
+
 	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname=''):
 		super(CreateTakeGui, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -133,8 +134,9 @@ class CreateTakeGui(QtGui.QWidget):
 		else:
 			import qshot.programs.dragon.create_take as create
 			reload(create)
-			create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
-		self.gui.f_path.setPlainText(paths['take'])
+			result = create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
+			self.take_created.emit(result)
+			self.gui.f_path.setPlainText(paths['take'])
 
 
 	def create_xsheet(self):
