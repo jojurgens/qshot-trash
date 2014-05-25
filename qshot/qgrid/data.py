@@ -360,7 +360,6 @@ class DisplayData(QtCore.QObject):
 									highlighted = True
 									cell.foregroundColor = Color2((191,110,41))
 								else:
-									highlighted = True
 									cell.foregroundColor = None
 				else:
 					# project creating passes lord knows what
@@ -368,7 +367,8 @@ class DisplayData(QtCore.QObject):
 					for item in row.values():
 						if isinstance(item, Cell):
 							if onOff:
-								item.foregroundColor = Color2((71,127,83))
+								highlighted = True
+								item.foregroundColor = Color2((191,110,41))
 							else:
 								item.foregroundColor = None
 			return highlighted
@@ -382,7 +382,7 @@ class DisplayData(QtCore.QObject):
 				self.emitLayoutChanged.emit()
 				#if callable(callback):
 				#	callback()
-			QtCore.QTimer.singleShot(4000, restore_color)
+			QtCore.QTimer.singleShot(1000, restore_color)
 
 ##
 ##	def highlight(self, settings=None):
