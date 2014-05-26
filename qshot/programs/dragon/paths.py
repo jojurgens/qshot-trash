@@ -36,16 +36,21 @@ def get_paths(projectname='', seqname='', shotname='',
 			shotname = swallow['code']
 
 	_orig_names = seqname, shotname
+
+	# qvisten naming convention
+	# - todo: setting for whether to split shotname
 	args['seq-name'] = seqname.replace('.','-')
 	args['seqname'] = seqname.replace('-','.')
-	args['root'] = DRIVE+':/{projectname}/footage/{seqname}/takes'.format(**args)
-
-
 	args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
-
-	# todo: settingfor whether to split shotname
-
 	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
+
+	# qvisten root dir
+
+	args['project_root'] = DRIVE+':/{projectname}'.format(**args)
+	args['root'] = '{project_root}/footage/{seqname}/takes'.format(**args)
+
+	# --------------------------------------------------------------------------
+	# general dragon stuff
 	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
 
 	if layer:
@@ -64,21 +69,22 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['frame'] = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
 	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
-
-	for k in ('root', 'scene', 'take', 'exposure'):
-		args[k] = Path(args[k])
-		#print k.ljust(8), Path(args[k]).exists(), args[k]
-
-	for k in ('frame', 'frame_feed', 'frame_hq'):
-		args[k] = Path(args[k])
-		#print k.ljust(8), Path(args[k]).exists(), args[k]
-	args['xml'] = args['take'] / 'take.xml'
-
-
+	args['xml'] = args['take'] + '/take.xml'
 	args['xsheet'] = DRIVE+':/{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 
-	del(args['seq-name'])
 
+	# qvisten pipeline specific - gonna move this
+	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
+	                     'audio/{seqname}/audio').format(**args)
+	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+	args['shot_audio'] = '{audio_dir}/{shotname}_v001.wav'.format(**args)
+
+	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
+	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',
+	          'shot_audio'):
+		args[k] = Path(args[k])
+
+	del(args['seq-name'], args['swallow'])
 	return args
 
 
@@ -91,12 +97,11 @@ def resolve_takedata_from_path(takedir):
 		takedir      = Path(takedir)
 	projectname = takedir.splitall()[1]
 ##	config       = CONFIG.get(projectname, {})
-	seqname     = takedir.name[:6].replace('-','.')
-	shotname    = takedir.name[:13].replace('-','.')
+	seqname      = takedir.name[:6].replace('-','.')
+	shotname     = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
 	exposure     = int(takedir[-1])
 	takenum      = int(takedir[-4])
-	#takestr      = 't%0'+str(config['take_padding'])+'d'
 	takestr      = 't%0'+str(1)+'d'
 	code         = takedir.name
 	name         = takedir.name[14:].lower()
