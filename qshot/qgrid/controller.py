@@ -84,6 +84,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
+	             enableGrouping = False,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = QGRID_CONFIG2.delegate_defaults['alternatingRowColors'],
@@ -147,7 +148,7 @@ class Controller(QtCore.QObject):
 			'hasGrid':    True,
 			'hasCards':   True,
 			'hasBoxes':   True,
-			'groupable':  False,
+			'enableGrouping':  enableGrouping,
 			'sortable':   False,
 			'editable':   None,
 

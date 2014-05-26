@@ -413,7 +413,7 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
-			if itemAt.columnConfig(indexAt).datatype not in ('filmstrip','thumbnail','image'):
+			if itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
 
 		if not indexAt:

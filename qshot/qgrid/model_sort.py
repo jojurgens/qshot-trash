@@ -18,7 +18,7 @@ if 1:
 		assert columnNames == parent.itemData
 
 		groupedRows = {}
-		if self.modelGroupBy and self.groupable:
+		if self.modelGroupBy:
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
 				#  TASK GROUPING

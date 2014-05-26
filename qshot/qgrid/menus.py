@@ -161,7 +161,8 @@ class ViewMenu(BaseMenu):
 			self.addSeparator()
 
 		# Grouping
-		if self.gridConfig['groupable'] or 1:
+		#if self.gridConfig['groupable'] or 1:
+		if self.gridConfig['enableGrouping']:
 			action = self.groupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
@@ -342,7 +343,7 @@ class GroupingMenu(BaseMenu):
 
 	def addItems(self):
 		import qshot.scratch as scratc
-		reload(scratc)
+		#reload(scratc)
 		scratc.groupingMenu_addItems(self)
 
 
