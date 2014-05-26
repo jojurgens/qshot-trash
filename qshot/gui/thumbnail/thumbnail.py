@@ -190,6 +190,14 @@ def ASSETFILE_export_quicktime(self, rows):
 
 def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
+	import qshot.config as CONFIG
+	if CONFIG.IS_DEV:
+		import qshot.api.gallery as api_gallery
+		reload(api_gallery)
+		records, existing = api_gallery.create(entity, dropped, type, **kwargs)
+		if self:
+			self.show_info_popup([message])
+
 	from qshot.sql.model import Assetfile as AF
 	records = []
 	dropped = map(Path, dropped)
