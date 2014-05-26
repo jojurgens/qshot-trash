@@ -136,6 +136,16 @@ def file_operations_menu(self, parent_menu=None):
 		step = self.first.columnConfig.step
 
 	if not task or not task.get('asset_id'):
+		def no_task_warning(*x):
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.critical(self, 'No task',
+			                        "Please create the task first",
+			                        QtGui.QMessageBox.Ok)
+		qth.makeAction(parent_menu, 'Open %s Folder' % step.capitalize(),
+		               no_task_warning, icon = qicons.filetypes.folder)
+
+		qth.makeAction(parent_menu, 'Create Files && Folders',
+		               no_task_warning, icon = qicons.filetypes.folder)
 		return
 
 	if task['projectname']!='knutsen':

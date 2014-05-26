@@ -41,6 +41,7 @@ def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
 
 def create_shitbang(parent, rows):
+	from qshot import Path
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
 	assetdirs = []
@@ -63,8 +64,10 @@ def create_shitbang(parent, rows):
 
 	for row in rows:
 		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], task['step']))
-		if task['step']=='model':
-			assetdirs.append(assetpath.assetdir(task['project_id'], asset['id'], 'sculpt'))
+# dont create sculpt folder
+##		if task['step']=='model':
+##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
+##			assetdirs.append(assetpath.assetdir(task['projectname'], asset['id'], 'sculpt'))
 	files_create = []
 	files_exist = []
 	files_create = []
@@ -130,12 +133,13 @@ def create_shitbang(parent, rows):
 				client = qsvn.Client()
 				client.add_commit(svn_add, 'qShot')
 				client.commit(svn_add, 'qShot')
-				from qshot import Path
 				Path(str(shortest)).startfile()
 			else:
-				svn = qshot.rootdir_qscripts +  r"/packages/qsvn/svn.py"
+				import qshot.programs.subversion as qsvn
+				svnpath = Path(qsvn.__file__).parent / 'svn.py'
+				#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
 				cmd = 'start "" "%s"\n' % assetdirs[0]
-				cmd += '%s "Qshot add" %s' % (svn, ' '.join(svn_add))
+				cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 
 				clipboard = QtGui.QApplication.clipboard()
 				clipboard.setText(cmd)
