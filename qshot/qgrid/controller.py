@@ -337,18 +337,19 @@ class Controller(QtCore.QObject):
 		#self.MODEL.layoutChanged.emit()
 
 
-	def _setupData(self, data, inject=False):
+	def _setupData(self, data, inject=False, highlightRows=True):
 		self.__debug('')
 		if inject:
 			new_rows = []
 			for i, row in enumerate(data):
 				new_rows.append(self.DATA.append(row))
-			#prinxt [r['id']['value'] for r in new_rows]
 			assert len(data)==len(new_rows)
 			for i, d in enumerate(data):
 				assert d['id']==int(new_rows[i]['id']['value'])
 
-			self.DATA.highlightRows(new_rows)
+			self.__debug('call highlightRows')
+			if highlightRows:
+				self.DATA.highlightRows(new_rows)
 
 		else:
 			data_class = self._classes['Data']

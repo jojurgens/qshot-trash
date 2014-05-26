@@ -185,7 +185,7 @@ class ColumnList(DictMixin):
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self.__debug('')
-		if columns[0]['code'] != ' ':
+		if columns[0].get('code') != ' ':
 			columns.insert(0, {'code': ' ',
 			                   'datatype': 'str',
 			                   'groupHack': True,

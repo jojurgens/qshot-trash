@@ -292,20 +292,13 @@ class ColumnsMenu(BaseMenu):
 
 		self.addItems()
 
-##		if showRestoreAction:
-##			self.addSeparator()
-##			makeAction(self, 'Restore Defaults',
-##			           lambda x: self.sig_restoreDefaults.emit(),
-##			           ("S:/pipeline/qscripts/qscripts_jj/qscripts/packages/qshot/"
-##			            "qshot_1_5/qshot/qgrid/ui/icons/sanscons-undo.png"))
-
 	def addItems(self):
 		self.aboutToShow.connect(self.onShow)
 
 		columns = self.columns.getColumns(hidden=True)
 
 		for col in columns:
-			if col.get('private'):
+			if col.get('private') or col['code']==' ':
 				continue
 
 			action = QtGui.QAction(self)
@@ -346,8 +339,6 @@ class GroupingMenu(BaseMenu):
 		self.columns = columns
 		self.actions = {}
 		self.addItems()
-		#ColumnVisibility_Grouping_basemenu.__init__(self, parent, columns, title,
-		#                                            showRestoreAction=(not columnsOnly))
 
 	def addItems(self):
 		import qshot.scratch as scratc
@@ -429,14 +420,15 @@ class ViewContextMenu(QtGui.QMenu):
 	def setup_menu(self):
 		self.__debug('')
 
-		self.makeAction('Reload Data',
-		                lambda: self.signal__reload_data.emit(),
-		                qicons.actions.refresh)
+		makeAction(self, 'Reload Data',
+		           lambda: self.signal__reload_data.emit(),
+		           qicons.actions.refresh)
 
 
 	def makeAction(self, *args, **kwargs):
 		self.__debug('')
 		return makeAction(self, *args, **kwargs)
+
 
 	def makeAction2(self, parent, *args, **kwargs):
 		self.__debug('')

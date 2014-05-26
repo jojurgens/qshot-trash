@@ -5,7 +5,7 @@ import qshot.config as CONFIG
 
 LOGGING = False
 LOCALS = False
-LOG_TO_STDOUT = 1
+LOG_TO_STDOUT = False
 
 DEFAULT = False
 THREADS = True

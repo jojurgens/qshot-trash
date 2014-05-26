@@ -547,6 +547,7 @@ class Grid(object):
 
 
 	def INJECT_NEW_PROJECT_LALALA(self, new):
+		self.__debug('')
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
 		self._on_data_loaded(new, inject=True)
@@ -557,11 +558,10 @@ class Grid(object):
 
 		for row_index in rows:
 			item = row_index.internalPointer()
-			print "   item.get('id')['value']", item.get('id')['value'], item
+			#print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id')['value'], basestring):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
-				#prinxt 'YEAH', item, item.get('id')['value']
 				new_rows.append(row_index)
 		self.view2().scrollTo(new_rows[0])
 		self.view2().selectRows(new_rows)

@@ -90,10 +90,6 @@ def LinkedTakesTab__load(self, data):
 	fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
 	takes = find_takes(fancyfilters)
 
-	#api_query = api_query.QuerySet('Take', fancyfilters=fancyfilters)
-
-
-
 	self.content.GRID._on_data_loaded(takes)
 
 	# hacky banana

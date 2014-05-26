@@ -17,8 +17,7 @@ if 1:
 		columnNames = self.COLUMNS.getColumnNames()
 		assert columnNames == parent.itemData
 
-		sortedRows = {}
-		groupSortValues = {}
+		groupedRows = {}
 		if self.modelGroupBy and self.groupable:
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
@@ -64,33 +63,30 @@ if 1:
 					groupValue = row[self.modelGroupBy].get('value_grouping',
 					                        row[self.modelGroupBy]['value_display'])
 					groupSortValue = row[self.modelGroupBy].get('value_sort') or groupValue
-					#groupSortValues[groupValue] = row[self.modelGroupBy].get('value_sort') or groupValue
 					#print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
 
-				sortedRows.setdefault((groupValue, groupSortValue), [])
-				sortedRows[(groupValue, groupSortValue)].append(row)
+				groupedRows.setdefault((groupValue, groupSortValue), [])
+				groupedRows[(groupValue, groupSortValue)].append(row)
 
-			for key, rows in sortedRows.items():
+			for key, rows in groupedRows.items():
 				groupValue, groupSortValue = key
 				parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
 				                                         len(rows), columnNames, parents)
 				for row in rows:
-					self.setupModelData_addRow(
-							    rowData = row,
-							    parent = parent,
-							    columnNames = columnNames,
-							    isGroupingRow=False)
+					self.setupModelData_addRow(rowData = row,
+					                           parent = parent,
+					                           columnNames = columnNames,
+					                           isGroupingRow=False)
 		else:
 			for row in self.DATA:
 				# Add a standard row. If grouping is on, this will be child of the last added groupRow
-				child = self.setupModelData_addRow(
-			                rowData = row,
-			                parent = parent,
-			                columnNames = columnNames,
-			                isGroupingRow=False)
+				child = self.setupModelData_addRow(rowData = row,
+				                                   parent = parent,
+				                                   columnNames = columnNames,
+				                                   isGroupingRow=False)
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count, columnNames, parents):

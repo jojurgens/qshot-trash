@@ -1351,6 +1351,7 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _command_delegator(self, what, args):
+		self.__debug(what)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)

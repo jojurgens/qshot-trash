@@ -1262,8 +1262,8 @@ class Model(qshot.qgrid.model.TreeModel):
 				'value_display': '<font color=red>%s</font>' % output_name['value'],
 				'tooltip': self._dupe_file_warning % date})
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
-		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow)
+	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue=None):#, key):
+		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 
