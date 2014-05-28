@@ -83,35 +83,35 @@ tpl['projectdir']  = Entry('PROJECT_DIR', 'project')
 # help: the main project directory. This value must be passed when instancing class
 # svn: False
 
-tpl['config']         = Entry('self.projectdir/.config', 'project')
-tpl['asset']          = Entry('self.projectdir/asset', 'project')
-tpl['documents']      = Entry('self.projectdir/documents', 'project')
-tpl['dailies']        = Entry('self.projectdir/dailies', 'project')
+tpl['config']         = Entry('self.projectdir / .config', 'project')
+tpl['asset']          = Entry('self.projectdir / asset', 'project')
+tpl['documents']      = Entry('self.projectdir / documents', 'project')
+tpl['dailies']        = Entry('self.projectdir / dailies', 'project')
 
 #
-tpl['editorial']      = Entry('self.projectdir/editorial', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
-tpl['animatic']       = Entry('self.editorial/animatic', 'project')
-tpl['storyboard']     = Entry('self.animatic/storyboard', 'project')
-tpl['element']        = Entry('self.projectdir/element', 'project')
-tpl['footage']        = Entry('self.projectdir/footage', 'project')
-tpl['online']         = Entry('self.projectdir/online', 'project')
-tpl['preproduction']  = Entry('self.projectdir/preproduction', 'project')
-tpl['promotion']      = Entry('self.projectdir/promotion_presentation', 'project')
-tpl['publish']        = Entry('self.editorial/publish', 'project')
-tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
+tpl['editorial']      = Entry('self.projectdir / editorial', 'project', 'The main folder for the editorial work. Contains FinalCut / Avid / Premiere project etc')
+tpl['animatic']       = Entry('self.editorial / animatic', 'project')
+tpl['storyboard']     = Entry('self.animatic / storyboard', 'project')
+tpl['element']        = Entry('self.projectdir / element', 'project')
+tpl['footage']        = Entry('self.projectdir / footage', 'project')
+tpl['online']         = Entry('self.projectdir / online', 'project')
+tpl['preproduction']  = Entry('self.projectdir / preproduction', 'project')
+tpl['promotion']      = Entry('self.projectdir / promotion_presentation', 'project')
+tpl['publish']        = Entry('self.editorial / publish', 'project')
+tpl['transfer']       = Entry('self.projectdir / transfer', 'project')
 
 # -----------------------------------------------------------------------------
 # seq/shot
-tpl['seqdir']     = Entry('self.footage/SEQ', 'sequence')
-tpl['shot_root'] = Entry('self.seqdir/shots')
-tpl['shotdir']    = Entry('self.shot_root/SHOT', 'shot')
-tpl['animdir']    = Entry('self.seqdir/anim', 'shot') # pelle
-tpl['compdir']    = Entry('self.shotdir/comp', 'shot')
-tpl['compfile']   = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
-tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
+tpl['seqdir']     = Entry('self.footage / SEQ', 'sequence')
+tpl['shot_root']  = Entry('self.seqdir / shots')
+tpl['shotdir']    = Entry('self.shot_root / SHOT', 'shot')
+tpl['animdir']    = Entry('self.seqdir / anim', 'shot') # pelle
+tpl['compdir']    = Entry('self.shotdir / comp', 'shot')
+tpl['compfile']   = Entry('self.compdir / SHOT_comp_VERSION.nk', 'shot')
+tpl['platedir']   = Entry('self.shotdir / plate', 'shot')
 
-tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
-tpl['comp_template_seq']     = Entry('self.shot_root/templates/SEQ_comp_template.nk', 'comp')
+tpl['comp_template_project'] = Entry('self.footage / templates / %(projectname)s_comp_template.nk', 'comp')
+tpl['comp_template_seq']     = Entry('self.shot_root / templates / SEQ_comp_template.nk', 'comp')
 
 # ------------------------------------------------------------------------------
 tpl['editproject_sequence'] = Entry('self.editorial / projects / SEQ / SEQ.[edit_app_ext]', 'editorial')
@@ -133,11 +133,8 @@ tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequen
 for step in ('animatic','layout','block','anim','sim'):
 	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
 	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
-##tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-##tpl['image_sequence_anim']     = tpl['image_sequence_block']
-##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
-tpl['image_sequence_light']    = Entry('self.shotdir / output_render / {layer}-{version}- / SHOT-{layer}-{version}-beauty[sep][framenum].[imformat_render]', 'render')
+tpl['image_sequence_light']    = Entry('self.shotdir / output_render / {layer}-{version} / SHOT-{layer}-{version}-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
 
@@ -148,24 +145,25 @@ tpl['movie_shotdir']  = Entry('self.editorial / sequences / SEQ / shots', ('shot
 # BUG: Goddamn skullfucking version argument isnt passed, and this shit goes all the way through GetImageSequence
 tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_format]', ('shot', 'editorial'))
 
-
+"""
 # ------------------------------------------------------------------------------
 # publish, thumbnails, etc
 
-### thumbnails
-### Some pipeline steps may have differently named thumbnails.
-### Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
-##tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
-##tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
-##
-### publish
-##tpl['xmldir']         = Entry('self.publish / xml', 'publish')
-##tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
-##tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
-##tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
-##tpl['history']        = Entry('self.publish / history', 'publish')
-##tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
-##tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
+# thumbnails
+# Some pipeline steps may have differently named thumbnails.
+# Animatic thumbnails are named seq_framenum.ext as animatic shots havent been named yet.
+tpl['thumbnail_animatic'] = Entry('self.publish / thumbnails / %i / SEQ_animatic.[sep_num_ext_animatic]', 'publish')
+tpl['thumbnail']      = Entry('self.publish / thumbnails / %i / SHOT_STEP.[thumbnail_format]', 'publish')
+
+# publish
+tpl['xmldir']         = Entry('self.publish / xml', 'publish')
+tpl['xmlfile']        = Entry('self.publish / xml / SEQ.xml', 'publish')
+tpl['xml']            = Entry('self.publish / xml / SEQ.xml', 'publish')
+tpl['csv']            = Entry('self.publish / shotgun  / SEQ.csv', 'publish')
+tpl['history']        = Entry('self.publish / history', 'publish')
+tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
+tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
+"""
 
 class Template(object):
 	types = (
