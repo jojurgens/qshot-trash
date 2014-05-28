@@ -33,7 +33,9 @@ class ProjectPaths(sdict):
 	             shotname = '',
 	             assetname = '',
 	             step = '', #todo: move step argument up
-	             version = '',
+	             layer = 'main',
+	             version = 'v001',
+
 	             asset_type = '',
 	             asset_category = '',
 	             size = None,
@@ -74,6 +76,7 @@ class ProjectPaths(sdict):
 		self.assetname = assetname
 		self.step = step
 		self.version = version
+		self.layer = layer
 		self.size = size
 		self.asset_type = ''
 		self.asset_category = ''
@@ -233,19 +236,19 @@ class ProjectPaths(sdict):
 		return pth
 
 
-	def _get(self, what, seqname='', shotname='', assetname='', step='',
+	def _get(self, what, seqname='', shotname='', assetname='', step='', layer='',
 	         version='', local=None, **discard):
 		tm = time.time()
-		if LOGGING:
-			self.__debug2('%s, %s, %s, %s, %s, %s' \
-				          % (round(self._time_get, 5), what, seqname, shotname, step, version))
+##		if LOGGING:
+##			self.__debug2('%s, %s, %s, %s, %s, %s' \
+##				          % (round(self._time_get, 5), what, seqname, shotname, step, version))
 		args = locals().copy()
 		del(args['self'], args['discard'])
 
-		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
+		for k in ('seqname', 'shotname', 'assetname', 'step', 'layer', 'version', 'local'):
 			if args[k] in ('',None):
 				args[k] = getattr(self, k)
-		del(seqname, shotname, assetname, step, version, local)
+		del(seqname, shotname, assetname, step, layer, version, local)
 
 		if args['seqname'] in ('',None) and args['shotname'] not in ('',None):
 			args['seqname'] = args['shotname'].split('_')[0]
@@ -278,6 +281,10 @@ class ProjectPaths(sdict):
 		else:
 			path = template_path
 
+		# new style - use standard Python string formatting and stop being too smart for your own good
+		if '{' in path:
+			path = path.format(**replace_strings)
+
 		path = path.replace('PROJECT_DIR', self._projectdir)
 
 		if args['local'] and 'image_sequence' in what:
@@ -294,7 +301,7 @@ class ProjectPaths(sdict):
 
 
 	def _get_replacestrings(self, seqname='', shotname='', assetname='', step='',
-	                        version='', size='', **discard):
+	                        layer='', version='', size='', **discard):
 		'''Get stuff to insert in path string. If seqname, shotname arent't passed
 		to this method, use whatever was passed to __init__'''
 		values = sdict(
@@ -303,6 +310,7 @@ class ProjectPaths(sdict):
 		    seqname   = seqname    or self.seqname,
 		    shotname  = shotname   or self.shotname,
 		    step      = step       or self.step,
+		    layer     = layer      or self.layer,
 		    version   = version    or self.version,
 		    size      = size       or self.size,
 		    #local = (local is not None) and local or self.local)

@@ -73,6 +73,7 @@ class Entry(unicode):
 		self.requires = {}
 		for replace_string, propertyname in [
 		    ('SEQ','seqname'), ('SHOT','shotname'),('ASSET','assetname'),
+		    ('{layer}', 'layer'),
 		    ('STEP','step'), ('VERSION', 'version'), ('SIZE', 'size')]:
 			self.requires[propertyname] = replace_string in self
 
@@ -136,7 +137,7 @@ for step in ('animatic','layout','block','anim','sim'):
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
-tpl['image_sequence_light']    = Entry('self.shotdir / output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'render')
+tpl['image_sequence_light']    = Entry('self.shotdir / output_render / {layer}-{version}- / SHOT-{layer}-{version}-beauty[sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
 
