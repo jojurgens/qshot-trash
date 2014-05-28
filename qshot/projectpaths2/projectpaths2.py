@@ -109,8 +109,8 @@ class ProjectPaths(sdict):
 			import qshot.projectpaths.projectpaths_template_pelle2
 			return qshot.projectpaths.projectpaths_template_pelle2
 		else:
-			import qshot.projectpaths2.projectpaths_template
-			return qshot.projectpaths2.projectpaths_template
+			import qshot.projectpaths2.projectpaths2_template
+			return qshot.projectpaths2.projectpaths2_template
 
 
 	def __getitem__(self, key):
@@ -257,30 +257,34 @@ class ProjectPaths(sdict):
 
 		template_path = self.paths[what]
 
-		if any(template_requires.values()):
-			errors = []
-			replace_strings = self._get_replacestrings(**args)
-			for attr in replace_strings.keys():#,'version', 'size'):
-				if template_requires[attr] and not args[attr]:
-					errors.append(attr)
+# skip error cathing for now
+##		if any(template_requires.values()):
+##			errors = []
+##			replace_strings = self._get_replacestrings(**args)
+##			for attr in replace_strings.keys():#,'version', 'size'):
+##				if template_requires[attr] and not args[attr]:
+##					errors.append(attr)
+##
+##			if errors:
+##				raise ValueError('Missing required data: '+', '.join(errors))
 
-			if errors:
-				raise ValueError('Missing required data: '+', '.join(errors))
-
-			path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
-				                .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
-				                .replace('ASSET',   replace_strings['assetname'] or 'ASSET')\
-				                .replace('STEP',    replace_strings['step']      or 'STEP')\
-				                .replace('VERSION', replace_strings['version']   or 'VERSION')\
-				                .replace('SIZE',    replace_strings['size']      or 'SIZE')
-		else:
-			path = template_path
+		replace_strings = self._get_replacestrings(**args)
+		path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
+	                        .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
+	                        .replace('ASSET',   replace_strings['assetname'] or 'ASSET')\
+	                        .replace('STEP',    replace_strings['step']      or 'STEP')\
+	                        .replace('VERSION', replace_strings['version']   or 'VERSION')\
+	                        .replace('SIZE',    replace_strings['size']      or 'SIZE')
+##		else:
+##			path = template_path
 
 		# new style - use standard Python string formatting and stop being too smart for your own good
 		if '{' in path:
 			path = path.format(**replace_strings)
 
 		path = path.replace('PROJECT_DIR', self._projectdir)
+		if self.projectname=='knutsen' and '%04d' in path:
+			path = path.replace('%04d', '%05d')
 
 		if args['local'] and 'image_sequence' in what:
 			path = self.localpath(path)
@@ -387,30 +391,6 @@ class ProjectPaths(sdict):
 	def comp_template(self):
 		return self.get_comp_template()
 
-
-##	def get_layer(self, seqname='', shotname='',
-##	              layer='master',
-##	              renderpass='beauty',
-##	              version=None,
-##	              framenum=None,
-##	              custom1='',
-##	              format='',
-##	              **discard):
-##		self.__debug2('')
-##		args = locals().copy()
-##		del(args['self'], args['discard'])
-##
-##		if not self._imseq_class:
-##			self._imseq_class = GetImageSequence(
-##			                          projectname=self.projectname,
-##			                          seqname=self.seqname,
-##			                          shotname=self.shotname,
-##			                          step='light',
-##			                          local=False)
-##
-##		imseq, info = self._imseq_class.get_image_sequence(get_info=True, **args)
-##		return imseq
-
 	@property
 	def image_sequence(self):
 		return self.get_image_sequence()
@@ -425,10 +405,3 @@ class ProjectPaths(sdict):
 			return True
 		else:
 			return key in self.paths
-
-
-
-##		for k, p in paths.items():
-##			if not k[-1].isdigit():
-##				prinxt k.ljust(20), str(p.exists()).ljust(8), p
-		return paths

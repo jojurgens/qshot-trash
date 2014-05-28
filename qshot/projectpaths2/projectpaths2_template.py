@@ -72,9 +72,9 @@ class Entry(unicode):
 		# must be called AFTER resolving 'self.' strings
 		self.requires = {}
 		for replace_string, propertyname in [
-		    ('SEQ','seqname'), ('SHOT','shotname'),('ASSET','assetname'),
-		    ('{layer}', 'layer'),
-		    ('STEP','step'), ('VERSION', 'version'), ('SIZE', 'size')]:
+		    ('SEQ','seqname'),  ('SEQ','seq'), ('SHOT','shotname'),('SHOT','shot'),
+		    ('{layer}', 'layer'), ('STEP','step'), ('VERSION', 'version'),
+		    ('ASSET','assetname'),('SIZE', 'size')]:
 			self.requires[propertyname] = replace_string in self
 
 
