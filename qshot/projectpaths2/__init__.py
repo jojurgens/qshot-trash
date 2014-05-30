@@ -1,1 +1,1 @@
-from projectpaths import ProjectPaths
+from projectpaths2 import ProjectPaths

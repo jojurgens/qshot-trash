@@ -110,6 +110,7 @@ class ProjectPaths(sdict):
 			return qshot.projectpaths.projectpaths_template_pelle2
 		else:
 			import qshot.projectpaths2.projectpaths2_template
+			reload(qshot.projectpaths2.projectpaths2_template)
 			return qshot.projectpaths2.projectpaths2_template
 
 

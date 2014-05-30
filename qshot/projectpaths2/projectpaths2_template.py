@@ -50,9 +50,10 @@ defaults = {
     'thumbnail_format': 'jpg',
     'sep': '.',
     'framenum': '%04d',
-    'imformat_render': 'png',
-    'imformat_comp': 'jpeg',
-    'imformat_blast': 'jpg',
+    'pass': 'beauty',
+    'imformat_render': '%s',
+    'imformat_comp': '%s',
+    'imformat_blast': '%s',
     #'sep_num_ext': '%(separator)s%(framenum)s.%(ext)s', # % ('.', framenum, imseq_format) # ie _0001.jpg
     #'sep_num_ext_animatic': '%(separator)s%(framenum)s.%(ext)s'#  % ('_', framenum, imseq_format), # ie _0001.jpg
 }
@@ -134,7 +135,10 @@ for step in ('animatic','layout','block','anim','sim'):
 	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
 	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
 
-tpl['image_sequence_light']    = Entry('self.shotdir / output_render / {layer}-{version} / SHOT-{layer}-{version}-beauty[sep][framenum].[imformat_render]', 'render')
+tpl['render_name']    = Entry('SHOT-{layer}-{version}', 'render')
+"""Todo: include 'beauty' or not? Qube needs shotname-%s.QUBE_FRAME_NUMBER.exr etc.
+Should be able to specify all [replacement strings] when calling"""
+tpl['image_sequence_light']    = Entry('self.shotdir / output_render / {layer}-{version} / SHOT-{layer}-{version}-[pass][sep][framenum].[imformat_render]', 'render')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'render')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'render')
 
