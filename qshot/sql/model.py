@@ -453,12 +453,9 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
 # ==============================================================================
 
 
+
 class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
-
 	__tablename__ =  whore('Shot')
-
-
-	#assets2 = association_proxy('asset_links', 'asset')
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -468,7 +465,6 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(8), nullable=True)
 	priority    = sq.Column(sq.Integer, nullable=True)
-	#data        = sq.Column(sq.Unicode(6000), nullable=True)
 
 	# solan
 	time_of_day = sq.Column(sq.String(64), nullable=True)
@@ -569,6 +565,23 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		return data
 
 
+
+class Audiofile(EntityBase, DeclarativeBase):
+	"""Represents an audio file connected to a shot"""
+	__tablename__ =  whore('Audiofile')
+	sourcefile = sq.Column(sq.String(256))
+	source_in  = sq.Column(sq.Integer)
+	source_out = sq.Column(sq.Integer)
+	length     = sq.Column(sq.Integer)
+	head       = sq.Column(sq.Integer)
+	tail       = sq.Column(sq.Integer)
+	fps        = sq.Column(sq.Integer)
+	file_created = sq.Column(sq.DateTime)
+	path_root  = sq.Column(sq.String(256))
+	path_base  = sq.Column(sq.String(256))
+
+	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	shot = sq.relationship("Shot", backref=sq.backref("audio_file", uselist=False))
 
 # ==============================================================================
 
@@ -882,7 +895,7 @@ class Retired(EntityBase, DeclarativeBase):
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-def __many_to_many():pass
+def __relations():pass
 
 # Version/Shot
 Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])
