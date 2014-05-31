@@ -26,6 +26,15 @@ from qshot.entities.version.model import Version
 def commit():
 	EntityBase.commit()
 
+def _local_paths_hack(key, data):
+	if os.getenv('USERDOMAIN').lower() == 'knut': # joju at home hack
+		from qshot.config import FEATURE, COMMERCIAL
+		data[key] = data[key].replace('N:/', FEATURE)
+		data[key] = data[key].replace('n:/', FEATURE)
+		data[key] = data[key].replace('P:/', COMMERCIAL)
+		data[key] = data[key].replace('p:/', COMMERCIAL)
+	return data
+
 
 class Project(EntityBase, DeclarativeBase):
 	"""
@@ -83,6 +92,11 @@ class Project(EntityBase, DeclarativeBase):
 
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
+
+	def extract(self, extract_thumbnails=True):
+		data = super(Project, self).extract(extract_thumbnails)
+		_local_paths_hack('path_root', data)
+		return data
 
 # ==============================================================================
 
@@ -239,6 +253,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 			data['path_root'] = data['ppaths'].root
 			data['path_ref'] = data['ppaths'].ref
 		data['path_meta'] = data['ppaths']._meta
+		_local_paths_hack('path_root', data)
 		return data
 
 	@property
@@ -562,6 +577,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails=extract_thumbnails)
 		data['seconds'] = self.seconds
+		_local_paths_hack('audio', data)
 		return data
 
 
