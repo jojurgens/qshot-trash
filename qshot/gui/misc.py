@@ -23,7 +23,7 @@ def scan_versions(rows):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
 
-	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command.py"
+	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command_4.py"
 	command = '"'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command

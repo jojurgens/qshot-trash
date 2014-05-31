@@ -18,17 +18,11 @@ if 'maya' not in sys.executable:
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot.lib.qpath import Path
-import qshot.lib.qpath.pathstr as pathstr
-import qshot.lib.qpath.imseq as qpath_imseq
-import qshot.projectpaths
-import qconfig.environment
-import database_config as qsconfig
-import qshot.entities.version.version as qversion
-import qshot.sql.model as m
 
 TEST_ON_LOCAL_DIRS = False
-
+from qshot.lib.qpath import Path
+import qshot.lib.qpath.imseq as qpath_imseq
+import qshot.entities.version.version as qversion
 import qshot.sql.model as m
 from qshot.sql.model import Version
 from qshot.loggers import register_logger, get_logname
@@ -183,7 +177,12 @@ class SearchShotFolder(object):
 	                          prnt=True):
 
 		# find children of the main render folder. This ought to be the versions
-		renderdir, render_subdirs = self.find_versiondirs()
+		#renderdir, render_subdirs = self.find_versiondirs()+
+		renderdir = self.get_renderdir()
+		if not renderdir:
+			return None
+		render_subdirs = renderdir.dirs()
+
 		args = locals().copy()
 		del(args['self'])
 
@@ -410,7 +409,7 @@ def save_versions(projectdir,
 		db_version = db_version_dict.get(v.path_base)
 
 		if (name, code, layer) == (None, None, None):
-			name, code, layer = CODE(v.metadata['projectname'], v.step,
+			name, code, layer = CODE(v.metadata['projectname'], step,
 			                         v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
@@ -539,9 +538,8 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 
 def scan_shot(project,
-              step,
               shot,
-              db_versions=None,
+              step,
               create_thumbnails=False,
               refresh_thumbnail=False,
               callback_before=None,
@@ -553,9 +551,9 @@ def scan_shot(project,
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
 	shot = api.resolve('Shot', shot, project=project)
+	if not project:
+		project = shot.project
 
-	if db_versions:
-		raise Exception('db_versions argument is decrepated. Use shot.versions')
 	db_versions = shot.versions
 
 	if callable(callback_before):
@@ -563,18 +561,31 @@ def scan_shot(project,
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot)
-	scanner.find_versions_on_disk()
+	versions_on_disk = scanner.find_versions_on_disk()
 
-	if not scanner.versions:
+	if not versions_on_disk:
 		return []
 
-	for v in scanner.versions:
-		v._SHOT_OBJ = shot
-		v.step = step
+	##	for v in versions_on_disk:
+	##		v._SHOT_OBJ = shot
+	##		v.step = step
+	"""
+	code = None,
+					  name = None,
+					  layer = None,
+					  step = None,
+					  project = None,
+					  sequence = None,
+					  shot = None,
+					  take = None,
+					  commit = True)
+	"""
 
 	# save versions on current shot
-	db_versions = save_versions(project.path_root, scanner.versions, db_versions)
-	for v in db_versions:
+	db_versions_new, db_versions_updated = \
+	    save_versions(project.path_root, versions_on_disk, db_versions,
+	                  step=step, project=project, sequence=shot.sequence, shot=shot)
+	for v in db_versions_new + db_versions_updated:
 		print v, '%s, %s files' % (v.newest, v.length)
 	print 'Updated qShot versions on %s %s in %s seconds' \
 	      % (shot.code, step, round(time.time()-tm,1))
@@ -589,6 +600,7 @@ def scan_shot(project,
 		                              refresh=refresh_thumbnail,
 		                              versions=db_versions,
 		                              print_=True)
+	return db_versions_new + db_versions_updated
 
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
