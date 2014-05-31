@@ -431,7 +431,7 @@ class PlayList(sdict):
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
 
-			sessionfile = session.session(self.cuts)
+			sessionfile = session.session(self.cuts, options=self.rv_options)
 			return sessionfile
 		else:
 			self.shot_strings = []
@@ -686,9 +686,11 @@ class Rv(object):
 	             rvpush_operation = '',
 	             rvpush_tag = RVPUSH_TAG,
 	             fullscreen = False,
-	             audio = True,
+	             audio = -666,
 	             **kwargs):
 		self.__debug('')
+		if audio!=-666:
+			audio
 		self.port = port
 		self.connection = None
 		self.converted = []
