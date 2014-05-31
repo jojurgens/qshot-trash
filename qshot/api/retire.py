@@ -96,6 +96,8 @@ def retire(entity_type, records):
 			retire_task(rec, commit=False)
 		if entity_type=='Note':
 			retire_note(rec, commit=False)
+		if entity_type=='Version':
+			retire_version(rec, commit=False)
 	records[0].commit()
 
 
@@ -320,7 +322,7 @@ def retire_message(entity_type, code, wrap_length=79):
 		message = (
 			"Are you sure you want to retire the {type} '{code}'? This can NOT be undone. "
 			"No files will be deleted on disk; it is only the database entries that are removed.\n\n"
-		    "Note that i files do exist onb disk, this Version may pop up again automatically if qShot finds them."
+		    "Note that if the files remain on disk, this Version may pop up again automatically at a later point."
 		)
 	if entity_type in ('User','Note'):
 		message = "Are you sure you want to retire the {type} '{code}'? This can NOT be undone."
@@ -343,7 +345,7 @@ def retire_message(entity_type, code, wrap_length=79):
 	           'Take': 'versions',}
 	message = message.format(type = entity_type.lower(),
 	                         code = code,
-	                         children = children[entity_type])
+	                         children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)
 
 ##if __name__=='__main__':

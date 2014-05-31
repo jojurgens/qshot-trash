@@ -325,14 +325,14 @@ class Base(object):
 			session = cls.session
 
 		# create the query
-		try:
-			if args: # passing columns or whatever
-				query = session.query(*args)
-			else:
-				query = session.query(cls)
-		except Exception as err:
-			ERROR(err)
-			return
+		#try:
+		if args: # passing columns or whatever
+			query = session.query(*args)
+		else:
+			query = session.query(cls)
+##		except Exception as err:
+##			ERROR(err)
+##			return
 
 		if not kwargs.get('retired') is True:
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))

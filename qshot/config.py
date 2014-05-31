@@ -3,6 +3,10 @@ import socket as _socket
 #HOSTNAME = _socket.gethostname().lower()
 IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
+FEATURE = 'N:/'
+COMMERCIAL = 'P:/'
+PIPELINE = 'S:/'
+
 class ArgumentError(Exception):
 	pass
 

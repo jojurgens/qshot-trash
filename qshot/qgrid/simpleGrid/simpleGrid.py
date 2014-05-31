@@ -283,7 +283,14 @@ if __name__=='__main__':
 	view4.show()
 	app.exec_()
 
-
+	headers = ['Key', 'Value']
+	data = {
+	    '{project}/editorial/sequences': {
+	        '{seq}':{
+	            'shots':{
+	                '{step}': {'{shot}_step.mov': "{'tiss':'blah blah blah'}"}}}}}
+	view = setupView(None, headers, data)
+	view.show()
 
 
 	app.exec_()

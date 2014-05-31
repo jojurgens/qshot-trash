@@ -20,7 +20,7 @@ CONFIG = {
     }
 }
 
-DRIVE = 'D'
+DRIVE = 'N'
 
 
 def get_solan_audio(projectname, seqname, shotname):
@@ -31,9 +31,9 @@ def get_solan_audio(projectname, seqname, shotname):
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, **swallow):
 	args = locals().copy()
-	if not shotname:
-		if 'code' in swallow and swallow.get('entity_type')=='Shot':
-			shotname = swallow['code']
+##	if not shotname:
+##		if 'code' in swallow and swallow.get('entity_type')!='Take':
+##			shotname = swallow['code']
 
 	_orig_names = seqname, shotname
 
@@ -75,13 +75,13 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	# qvisten pipeline specific - gonna move this
 	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
-	                     'audio/{seqname}/audio').format(**args)
+	                     'audio').format(**args)
 	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['shot_audio'] = '{audio_dir}/{shotname}_v001.wav'.format(**args)
+	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001_h%02d_t%02d.wav'.format(**args)
 
 	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
 	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',
-	          'shot_audio'):
+	          'audio_shot'):
 		args[k] = Path(args[k])
 
 	del(args['seq-name'], args['swallow'])

@@ -486,16 +486,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self._call_counter['flags'] += 1
 
 		if not index.isValid():
-			#prinxt '0 - invalid index'
 			return 0
 
-		data = index.internalPointer().itemData[0]
-
-		# decrepate ItemIsUserCheckable?
-		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
-			Qt.ItemIsSelectable | Qt.ToolTip
-		#prinxt value
-		return value
+		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
+		        Qt.ItemIsSelectable | Qt.ToolTip
 
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):

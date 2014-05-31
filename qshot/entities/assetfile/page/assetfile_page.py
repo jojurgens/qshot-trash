@@ -222,7 +222,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if self:
 				self.show_info_popup([message])
 		else:
-
 			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
 				                                     dropped, type=self.step.capitalize())
 
@@ -274,7 +273,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			path = current_selection[0]['path_origin']
 			if not path:
 				# imseq sorrows;
-				# u'N:/knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
+				# u'N /knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
 				path = current_selection[0]['path']
 			if Path(path).exists():
 				subprocess.Popen('"%s" "%s"' % (rv, path))

@@ -22,20 +22,7 @@ class Model(sgr.Model):
 			return 0
 		return  Qt.ItemIsEditable | Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.TextAlignmentRole
 
-
-
-class View(sgr.View):
-	def _spanAll(self):
-		'''Span all top level entries (grouping rows).'''
-		row_count = self.model().rowCount(QtCore.QModelIndex())
-		for row in range(row_count):
-			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), True)
-
-
-if __name__=='__main__':
-	import time
-	app = QtGui.QApplication([])
-
+def qshot_versions():
 	from qshot.sql.helpers import execute
 	tm = time.time()
 	shotdata = execute("""
@@ -69,5 +56,20 @@ ORDER BY Shot.code""")
 
 	view5._spanAll()
 
-	view5.show()
+
+class View(sgr.View):
+	def _spanAll(self):
+		'''Span all top level entries (grouping rows).'''
+		row_count = self.model().rowCount(QtCore.QModelIndex())
+		for row in range(row_count):
+			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), True)
+
+
+if __name__=='__main__':
+	import time
+	app = QtGui.QApplication([])
+	#view5 = qshot_versions()
+	#view5.show()
+
+
 	app.exec_()
