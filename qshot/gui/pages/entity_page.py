@@ -3,6 +3,7 @@ import imp
 from copy import deepcopy
 _now = datetime.datetime.now
 
+
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
@@ -268,11 +269,15 @@ class EntityPage(object):
 
 
 	def _get_module(self, projectname, what):
+		if self.page_type=='Shot' and what=='details':
+			import qshot.gui.pages.details
+			return qshot.gui.pages.details
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
+		import qshot
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	#---------------------------------------------------------------------------
@@ -548,14 +553,6 @@ class EntityPage(object):
 		def lazy_build():
 			tm = time.time()
 			module = self._get_module(self.projectname, 'details')
-			if not module:
-				if self.page_type == 'Task': # ahck 2014-01
-					import qshot.entities.task.page.task_details_tab as module # a/s
-				elif self.page_type == 'Sequence': # ahck 2014-01
-					import qshot.entities.shot.page.shot_details as module # a/s
-				else:
-					import qshot.entities.asset.page.asset_details as module # hacketi
-
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self)
 
