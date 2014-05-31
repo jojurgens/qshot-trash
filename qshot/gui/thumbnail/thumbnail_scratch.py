@@ -197,6 +197,14 @@ def refresh_thumbnails(SELF, entities, fit=None):
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
+	if SELF.config_page['page_type'] == 'Version':
+		import qshot.gui.thumbnail.filmstrip as filmstrip
+		reload(filmstrip)
+		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
+		                              refresh = True,
+		                              versions = entities)
+		return
+
 	for ent in entities:
 ##		target = ent['path_thumbnail']
 ##		if not target:

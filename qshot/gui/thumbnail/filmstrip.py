@@ -239,7 +239,10 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
 
 def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
                         create_thumbnail=True, create_filmstrip=True):
-	if not versions:
+	if versions:
+		from qshot.api._base import resolve
+		versions = resolve('Version', versions)
+	else:
 		if refresh:
 			versions = m.Version.find(V.projectname==projectname)#, V.code.like('%q00%.0%'))
 			for v in versions:

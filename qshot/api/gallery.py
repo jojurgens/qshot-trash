@@ -91,6 +91,7 @@ def create(entity, dropped, type=None, **kwargs):
 					thumbnail_source = record['path']
 
 				try:
+					from qshot.gui.thumbnail.thumbnail import save_thumbnail
 					thumb = save_thumbnail(None, 'Assetfile', record.id,
 				                       source = thumbnail_source,
 				                       fit = 'square',
