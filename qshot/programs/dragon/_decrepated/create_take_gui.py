@@ -1,6 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.darkscheme import applyScheme
 import create_take
+from qshot.config import FEATURE, COMMERCIAL
 
 class TakeWindow(QtGui.QMainWindow):
 	def __init__(self, parent=None):
@@ -67,12 +68,12 @@ class TakeWindow(QtGui.QMainWindow):
 
 		#dragon_shotname = values['shotname'].replce(
 		for layer in values['takes']:
-			args = dict(rootdir = 'N:/solan2/footage/%s/takes' % values['seqname'],
+			args = dict(rootdir = FEATURE+'solan2/footage/%s/takes' % values['seqname'],
 			            project = values['projectname'],
 			            shotname = values['shotname'],
 			            layers = values['takes'],
 			            #num_takes = values['take'],
-			            audio = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
+			            audio = FEATURE+'.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
 			            audio_offset = 0,
 			            cut_out = 99,
 			            head = 10,

@@ -214,9 +214,8 @@ def padding(files, format=None, errors='strict'):
 		return -1
 		# ERRORS APPEND: VARIABLE PADDING LENGTH
 		# TODO: separate imseqs per padding?
-		# [u'N:/pelle2/footage/q078.3/shots/q078.3_s066.0/output_render/mudparticles_v001/q078.3_s066.0_mudparticles_v001_Z Depth', u'16101', u'.exr']
-
 		return None
+
 	lenght = list(lengths)[0]
 	if format=='#':
 		return '#' * lenght

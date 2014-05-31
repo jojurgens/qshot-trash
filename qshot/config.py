@@ -3,9 +3,18 @@ import socket as _socket
 #HOSTNAME = _socket.gethostname().lower()
 IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
-FEATURE = 'N:/'
-COMMERCIAL = 'P:/'
-PIPELINE = 'S:/'
+COMMERCIAL        = 'N:/'
+FEATURE_UNC    = r'\\qfile01\feature'
+COMMERCIAL     = 'P:/'
+COMMERCIAL_UNC = r'\\qfile01\commercial'
+PIPELINE       = 'S:/'
+PIPELINE_UNC   = r'\\qfile01\pipeline'
+RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+ARCHIVE        = 'R:/'
+ARCHIVE_INC    = r'\\qarchive01\archive'
+
+if os.getenv('USERDOMAIN').lower() == 'knut':
+	FEATURE = 'J:/N/'
 
 class ArgumentError(Exception):
 	pass

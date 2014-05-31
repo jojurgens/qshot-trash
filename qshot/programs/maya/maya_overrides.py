@@ -403,7 +403,7 @@ def qshotDrop(mimedata):
 
 if __name__=='__main__':
 	if 'maya' not in sys.executable:
-		testdata = "qshot_drag|Asset|reference|[{'path': u'N:/pelle2/asset/prop/leisure/bananaBox/bananaBox.mb', 'namespace': u'bananaBox', 'entity_type': 'Asset'}]"
+		testdata = "qshot_drag|Asset|reference|[{'path': u'x:/pelle2/asset/prop/leisure/bananaBox/bananaBox.mb', 'namespace': u'bananaBox', 'entity_type': 'Asset'}]"
 		qshotDrop(testdata)
 
 		testdata2 = ("qshot_drag|Asset|reference|"

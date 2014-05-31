@@ -166,7 +166,7 @@ def ASSETFILE_export_quicktime(self, rows):
 		}
 		"""
 		cutlist.append(cut)
-	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
+	#cache = Path('N rulletrappen/footage/.config/cutlist_test.pcw')
 	#cache.write(cutlist, pickle=True)
 	#cutlist = cache.read(pickle=True)
 
@@ -577,7 +577,7 @@ def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
 
 	SHOTS = m.Shot.find(m.Shot.projectname=='rulletrappen')
 	for s in SHOTS:
-		path = 'N:/rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
+		path = 'N rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
 		    % (s.seqname, s.code)
 			print SAVE_MOVIE('Shot', s, path, commit=False, set_frame_length=False)
 	m.Shot.commit()

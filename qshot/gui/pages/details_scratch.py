@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
@@ -89,7 +90,7 @@ def set_webviewBABY(self, rows):
 			#movie_path = self._current_quicktime
 			pass
 		elif rows and self.projectname=='solan':
-			movie_path = 'N:/solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 			if movie_path != self._current_quicktime:
 				change_movie = True
 		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
@@ -244,9 +245,9 @@ def set_webviewBABY(self, rows):
 		if rows == -666:
 			pass
 		elif rows and self.projectname=='solan':
-			movie_path = 'N:/solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 		elif rows and self.projectname=='solan2':
-			movie_path = 'N:/solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' % (rows[0]['seqname'], rows[0]['code'])
+			movie_path = FEATURE+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' % (rows[0]['seqname'], rows[0]['code'])
 		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
 			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
 		else:

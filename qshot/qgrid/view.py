@@ -339,7 +339,7 @@ class DragDropMixin(QtCore.QObject):
 			if scene_id:
 				from qshot.sql.model import Scene
 				scene = Scene.find_one(Scene.id == scene_id)
-				filepath = 'N:/footage/%s/anim/%s_anim.ma' \
+				filepath = 'WHAT FUCKING HACK IS THIS /footage/%s/anim/%s_anim.ma' \
 			        % (scene.seqname, scene.code)
 
 		return filepath
