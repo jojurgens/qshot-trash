@@ -76,7 +76,7 @@ def _auto_session(func):
 	return wrapper
 
 
-def resolve(entity_type, argument, project=None, records=None, errors='strict'):
+def resolve(entity_type, argument, project=None, records=None, errors='strict', joinedload=None):
 	if argument is None:
 		return None
 	elif argument in ([], (), set()):
@@ -84,10 +84,12 @@ def resolve(entity_type, argument, project=None, records=None, errors='strict'):
 
 	if isinstance(argument, (list, tuple, set)):
 		return resolve_entities(entity_type, argument,
-		                        project=project, records=records)
+		                        project=project, records=records,
+		                        joinedload=joinedload)
 	else:
 		entities = resolve_entities(entity_type, argument, project=project,
-		                            records=records, errors=errors)
+		                            records=records, errors=errors,
+									joinedload=joinedload)
 		if entities:
 			return entities[0]
 
@@ -152,7 +154,7 @@ def resolve_columns(table, fields):
 	return fields
 
 
-def resolve_entity(entity_type, argument, project=None, records=None, errors='strict'):
+def resolve_entity(entity_type, argument, project=None, records=None, errors='strict', joinedload=None):
 	"""
 	Resolve a single entity.
 
@@ -168,7 +170,7 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 	elif argument in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
 
-	entities = resolve_entities(entity_type, argument, project, records, errors)
+	entities = resolve_entities(entity_type, argument, project, records, errors, joinedload)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -178,7 +180,7 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 
 
 
-def resolve_entities(entity_type, patterns, project=None, records=None, errors='strict'):
+def resolve_entities(entity_type, patterns, project=None, records=None, errors='strict', joinedload=None):
 	"""
 	Get database records for a list of entities, by record instance, name, or id.
 
@@ -249,20 +251,23 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 			resolved.append(pattern)
 
 		elif isinstance(pattern, (int, long)):
-			resolved.append( _find_one(table, table.id, pattern, project_id, errors) )
+			resolved.append( _find_one(table, table.id, pattern, project_id,
+			                           errors, joinedload) )
 
 		elif isinstance(pattern, dict):
 			if pattern['entity_type'] != entity_type:
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
-			resolved.append( _find_one(table, table.id, pattern['id'], project_id, errors) )
+			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
+			                           errors, joinedload) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
 				usr = resolve_user(pattern, records, errors)
 				resolved.append(usr)
 			else:
-				resolved.append(_find_one(table, table.code, pattern, project_id, errors) )
+				resolved.append(_find_one(table, table.code, pattern, project_id,
+				                          errors, joinedload) )
 
 
 		else:
@@ -272,8 +277,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 
 
 
-def _find_one(table, key, value, project_id, errors):
-	query = table.query().filter(key==value)
+def _find_one(table, key, value, project_id, errors, joinedload):
+	query = table.query(joinedload=joinedload).filter(key==value)
 	if project_id:
 		query = query.filter(table.project_id==project_id)
 	result = query.all()
