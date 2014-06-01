@@ -8,7 +8,7 @@ _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
 IS_DEV = False
-EDIT = False
+
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
@@ -37,17 +37,20 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 
 			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
-			('description',       '',            'str',      EDIT,  {'wordwrap':True}),
+			('description',       '',            'str',      True,  {'wordwrap':True,
+		                                                             'lineBreaks': False}),
 
 
 			('crew_director',     'Director',      'str',    True,  {'hidden': True}),
 			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True}),
 			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True}),
+			('credits',           'Art Director',  'str',    True,  {'hidden': True,
+		                                                             'lineBreaks': True}),
 
 			('start_date',        '',            'str',      False, {'hidden': True}),
 			('due_date',          'Deadline',    'str',      False, {'hidden': True}),
 
-			('created_by_str',    'Created by',  'str',      False, {'hidden': True, 'auditing':True}),
+		    ('created_by_str',    'Created by',  'str',      False, {'hidden': True, 'auditing':True}),
 			('created_at',        'Created on',  'str',      False, {'hidden': True, 'auditing':True}),
 			('updated_by_str',    'Updated by',  'str',      False, {'hidden': True, 'auditing':True}),
 			('updated_at',        'Updated on',  'str',      False, {'hidden': True, 'auditing':True}),
