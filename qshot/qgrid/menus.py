@@ -113,8 +113,10 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
-		is_grouped = getattr(self.VIEW, 'groupBy', None) not in ('', None)
-
+		if hasattr(self.VIEW, 'groupBy'):
+			is_grouped = self.VIEW.groupBy not in ('', None)
+		except:
+			is_grouped
 		# add grid view subMenu
 		action = makeAction(self, 'Grid View',
 				           lambda x: self.emit_signal('setViewLayout_grid'),

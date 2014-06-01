@@ -255,7 +255,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def on_double_clicked(self, view, index):
 		from qshot import Path
-		# todo: receive cell or index?
+		col = index.internalPointer().columnConfig(index)
+		if col.code in ('comment', 'tag_str'):
+			return
+
 		self.__signal('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		if current_selection[0]['format'] == 'document'\
