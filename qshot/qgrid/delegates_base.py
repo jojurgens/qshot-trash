@@ -144,28 +144,26 @@ class EditDelegate_mixin(object):
 	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
 
 	def createEditor(self, parent, option, index):
-		"""
-		:param option: use an option with version 5 to indicate the widget
-		will be put onto a form
-		"""
-		print 'createEditor'
 		self.__debug('')
 		if not self.editable:
 			return
+
 		if index.internalPointer().isGroupingRow:
 			return
 
-		#if self.delegateConfig['rowHeight'] > 35:
-		#	self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent)
-		self.eeditor = qshot.qgrid.editors.TextLineEditor(parent)
+		if self.delegateConfig['rowHeight'] > 35:
+			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
+			                                        self.columnSingle.lineBreaks) # readOnly = not self.editable
+		else:
+			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent) # readOnly = not self.editable
 
-		horizontalAlign = QtCore.Qt.AlignLeft
-		if self.columnSingle['datatype'] in ('float', 'int') \
-	       or self.columnSingle.get('align')=='right':
-			horizontalAlign = QtCore.Qt.AlignRight
+			horizontalAlign = QtCore.Qt.AlignLeft
+			if self.columnSingle['datatype'] in ('float', 'int') \
+			   or self.columnSingle.get('align')=='right':
+				horizontalAlign = QtCore.Qt.AlignRight
 
-		self.eeditor.setAlignment(
-	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+			self.eeditor.setAlignment(
+				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		#                           completer=self.columnSingle.get('completer'))
 
 ##		font = QtGui.QFont()
