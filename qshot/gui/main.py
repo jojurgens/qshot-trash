@@ -726,7 +726,7 @@ class Config(DictMixin):
 	        'quicktime_in_rv': True,
 	        'session_beta': True,
             'format':    'proxy',
-            'audio':      True,
+            'play_audio':      True,
             'rvpush':     'set',
 	        'audio_offset': 0
         },
@@ -846,9 +846,9 @@ class Config(DictMixin):
 			    'loop': False,
 			    'play_audio': True
 		}
-		self.playback['quicktime']['auto_load'] = False
-		if 'play_audio' not in self.playback['quicktime']:
-			self.playback['quicktime']['play_audio'] = True
+		self.playback.setdefault('play_audio', True)
+		self.playback.pop('audio', None)
+		self.playback['quicktime'].setdefault('play_audio', True)
 
 
 	def save(self):

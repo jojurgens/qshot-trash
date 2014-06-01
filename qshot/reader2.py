@@ -165,7 +165,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
-	versions = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
 	                                                   m.Version.step==step,
 	                                                   m.Version.master==True)
 ##	raw = sqh.execute(sqh.format_query(versions))
@@ -173,7 +173,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 ##		print 'VERSION RAW    ',round(time.time()-tm, 4)
 
 	tmq = time.time()
-	versions = versions.all()
+	versions = query.all()
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq

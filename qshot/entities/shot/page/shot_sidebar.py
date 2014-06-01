@@ -245,15 +245,15 @@ class Box_QubeFilters(sidebar.Box):
 		ui.setupUi(Frame)
 
 
-import qshot.qgrid.simpleGrid as simpleGrid
-class NewThang(simpleGrid.View):
-	entitylist_selection_changed = QtCore.Signal()
-
-	def fill(self, sequences):
-		self.model.setupData(['seqname'], [x['code'] for x in sequences])
-
-	def selectionChanged(self, *x):
-		x
+##import qshot.qgrid.simpleGrid as simpleGrid
+##class NewThang(simpleGrid.View):
+##	entitylist_selection_changed = QtCore.Signal()
+##
+##	def fill(self, sequences):
+##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
+##
+##	def selectionChanged(self, *x):
+##		x
 
 
 def setupView(parent):

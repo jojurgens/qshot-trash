@@ -152,7 +152,7 @@ def get_imagemagick(local_first=True, errors='warn'):
 	return _get_programdir('IMAGEMAGICK', local_first, errors)
 
 
-def get_rv(local_first=True, errors='warn', rvio=False, exe=True, version=64):
+def get_rv(local_first=True, errors='warn', rvio=False, rvio_hw=False, exe=True, version=64):
 	#if exe:
 	#	print 'the exe argument has been decrepated'
 	if version==32:
@@ -161,7 +161,9 @@ def get_rv(local_first=True, errors='warn', rvio=False, exe=True, version=64):
 	else:
 		rv = _get_programdir('RV', local_first, errors)
 	if rvio:
-		return rv + '/bin/rvio.exe'
-	if exe:
+		return "S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"
+	elif rvio_hw:
+		return rv + '/bin/rvio_hw.exe'
+	elif exe:
 		return rv + '/bin/rv.exe'
 	return rv

@@ -35,11 +35,6 @@ def LOG(text, prnt=False):
 	except UnicodeEncodeError:
 		print 'unicode waffles'
 
-# qvisten specific. This changes depending on whether this is run on network
-# or directly on server
-FEATURE_ROOT = ['N:/', 'D:/feature/'][socket.gethostname().lower()=='qfile01']
-FEATURE_ROOT = ['P:/', 'D:/commercial/'][socket.gethostname().lower()=='qfile01']
-
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
 

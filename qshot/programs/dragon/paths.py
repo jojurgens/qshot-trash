@@ -1,4 +1,6 @@
 from qshot import Path
+from qshot.config import FEATURE, COMMERCIAL
+DRIVE = FEATURE
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -20,11 +22,9 @@ CONFIG = {
     }
 }
 
-DRIVE = 'N'
-
 
 def get_solan_audio(projectname, seqname, shotname):
-	return DRIVE+':/{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
+	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
 	       % (projectname, seqname, shotname)
 
 
@@ -46,7 +46,7 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	# qvisten root dir
 
-	args['project_root'] = DRIVE+':/{projectname}'.format(**args)
+	args['project_root'] = DRIVE+'{projectname}'.format(**args)
 	args['root'] = '{project_root}/footage/{seqname}/takes'.format(**args)
 
 	# --------------------------------------------------------------------------
@@ -70,14 +70,14 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
 	args['xml'] = args['take'] + '/take.xml'
-	args['xsheet'] = DRIVE+':/{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+	args['xsheet'] = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 
 
 	# qvisten pipeline specific - gonna move this
 	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
 	                     'audio').format(**args)
 	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001_h%02d_t%02d.wav'.format(**args)
+	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001_%04d-%04d_h%02d_t%02d.wav'.format(**args)
 
 	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
 	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',

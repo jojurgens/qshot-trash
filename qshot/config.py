@@ -3,7 +3,7 @@ import socket as _socket
 #HOSTNAME = _socket.gethostname().lower()
 IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
-COMMERCIAL        = 'N:/'
+FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
 COMMERCIAL     = 'P:/'
 COMMERCIAL_UNC = r'\\qfile01\commercial'
