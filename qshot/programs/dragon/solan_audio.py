@@ -51,11 +51,6 @@ def get_shot_audio(shots, head=6, tail=10, print_=False):
 		full_length = end - start + 1
 		real_length = shot.cut_out - shot.cut_in + 1
 
-##		# fmpeg seems to fail on extracting less than one second, or somewhere arond that
-##		if full_length < 24:
-##			full_length = 24
-##			tail = full_length - (head + shot.cut_duration)
-
 		args = {
 		    'shot': shot,
 		    'shotname': paths['shotname'],
@@ -102,32 +97,35 @@ def do_shot(shot,  db=True, commit=True, **args):
 		return ff_command
 
 
-##	audiofile = None
-##	if shot.audio_file and shot.audio_file.path_base == args['path_base']:
-##		#shot.audio_file.retired = True
-##		audiofile = shot.audio_file
-##
-##	if not audiofile:
-##		audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
-##	                          shot = shot,
-##	                          sourcefile = args['audio_seq'],
-##	                          source_in = args['start'],
-##	                          source_out = args['end'],
-##	                          length = args['full_length'],
-##	                          head = args['head'],
-##	                          tail = args['tail'],
-##	                          fps = args['fps'],
-##	                          path_root = shot.project.path_root,
-##	                          path_base = args['audio_shot'].lower().replace('n:/solan2','')
-##	                          )
-##		audiofile.add_to_session()
-##	shot.audio = args['audio_shot']
-##	shot.audio_offset = args['head']
-##	audiofile.file_created = args['audio_shot'].created().datetime
+	audiofile = None
+	path_root = shot.project.path_root,
+	path_base = args['audio_shot'].lower().replace('n:/solan2','')
+	if shot.audio_file \
+	   and path_base == args['path_base'] and path_root == args['path_root']:
+		#shot.audio_file.retired = True
+		audiofile = shot.audio_file
 
-##	if commit:
-##		Shot.commit()
-##	return ff_command, audiofile
+	if not audiofile:
+		audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
+	                          shot = shot,
+	                          sourcefile = args['audio_seq'],
+	                          source_in = args['start'],
+	                          source_out = args['end'],
+	                          length = args['full_length'],
+	                          head = args['head'],
+	                          tail = args['tail'],
+	                          fps = args['fps'],
+	                          path_root = shot.project.path_root,
+	                          path_base = path_base
+	                          )
+		audiofile.add_to_session()
+	shot.audio = args['audio_shot']
+	shot.audio_offset = args['head']
+	audiofile.file_created = args['audio_shot'].created().datetime
+
+	if commit:
+		Shot.commit()
+	return rv_command, audiofile
 
 if __name__=='__main__':
 	shots = Shot.find(Shot.projectname=='solan2',
@@ -137,45 +135,3 @@ if __name__=='__main__':
 
 	for cut in cutlist:
 		do_shot(**cut)
-
-"""
-
-				args = {
-					'ffmpeg':   ffmpeg,
-					'rvio_hv':  ffmpeg,
-					'shot': shot,
-					'shotname': paths['shotname'],
-					#'audio_seq_encoded': audio_seq_encoded,
-					'cut_in':    shot.cut_in,
-					'cut_out':   shot.cut_out,
-					'length':   shot.cut_duration,
-					'start':    start,
-					'end':      end,
-					'fps':      shot.project.fps,
-					'start_sec': float(start)/24.0,
-					'offset_sec': float(start)/-24.0,
-					'start_tc':  f2t(start),
-					'end_tc':    f2t(end),
-					'end_sec':   float(end+1)/24.0,
-					#'length_sec': full_length/24.0,
-					#'length':     full_length,
-					'full_length':     full_length,
-					'full_length_tc': f2t(full_length),
-					'full_length_sec': (float(full_length)/24.0),
-					'head':      head,
-					'tail':      tail,
-					'audio_seq': paths['audio_seq'],
-					'audio_shot': Path(paths['audio_shot'] % (head, tail)),
-					'mov': Path((paths['audio_shot'] % (head, tail)).replace('wav','mov')),
-					'path_root': shot.project.path_root,
-					'path_base': paths['audio_shot'].replace(shot.project.path_root+'/','')
-					#'audio_shot': Path(args['audio_shot'] % (head, tail))
-				}
-"""
-
-##	audio_seq = drpaths.get_paths(shotname=shots[0].code, **shots[0].__dict__)['audio_seq']
-##	audio_seq_encoded = audio_seq.replace('.wav', '_ffmpeg.wav')
-##	if not audio_seq_encoded.exists():
-##		ff_command = '{ffmpeg} -i "{audio_seq}" "{audio_seq_encoded}"'.format(**locals())
-##		pr = subprocess.Popen(ff_command)
-##		print pr.communicate()
