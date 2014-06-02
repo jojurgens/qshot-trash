@@ -96,6 +96,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			                 'rulletrappen',
 			                 'aukrust_maaneferd',
 			                 'solan2_animatic3',
+			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
 			else:

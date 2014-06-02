@@ -159,7 +159,7 @@ class DragDropMixin(QtCore.QObject):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor.'''
 		# This is pointless until we know for sure if file exists
-		import qshot.qgrid.view_drag_scratch as scratch
+		#import qshot.qgrid.view_drag_scratch as scratch
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
 			self._drag['isDragging'] = True
