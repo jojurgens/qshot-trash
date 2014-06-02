@@ -53,12 +53,27 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self.value_display = ''
 		if self.value:
 			d = self.value
-			try:
-				self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
-			except:
-				pass
+			#try:
+			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
+			#except:
+			#	pass
 		return self.value_display
 
+class AuthorDateSummary(qshot.qgrid.data.Cell):
+	lazy = True
+	def set_data(self):
+		author = self._rowSourceData['author'] or ''
+		datestr = ''
+		d = self._rowSourceData['created_at']
+		if d:
+			try:
+				datestr = '<font color=grey>%s\n%s</font>'\
+				    % (d.strftime('%b %d'), h.time_ago(d))
+			except:
+				pass
+		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
+		self.value_sort = datestr
+		return self.value_display
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	lazy = True
@@ -117,6 +132,23 @@ class EntityCell(qshot.qgrid.data.Cell):
 		if str(icon) not in self._pixmaps:
 			self._pixmaps[str(icon)] = icon.getQPixmap()
 		return self._pixmaps[str(icon)]
+
+
+
+class ProjectEntityCell(EntityCell):
+	lazy = True
+	def set_data(self):
+		super(ProjectEntityCell, self).set_data()
+		d = self._rowSourceData
+		#link_cod = d['link_code'] or ''
+		self.value_display = '{link_code}\n({projectname})'.format(**d)
+		self.value_sort = '{projectname} {link_code})'.format(**d)
+		return self.value_display
+
+class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
+	pass
+
+
 #-------------------------------------------------------------------------------
 
 
@@ -148,39 +180,47 @@ class ColumnConfig(object):
 
 		return [
 		    ('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
-			('id',            '',          'id',     False,   {'hidden': not IS_DEV}),
+			('id',            '',          'id',     False,   {'hidden':  True}),
 
-		    FilmStripColumn(width=30, hidden=junior),
+		    FilmStripColumn(width=63, hidden=junior),
 
-			('type',          '',          'str',    False,    {'cellClass': NoteIconCell,
-		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+			('type',          '',          'str',    False,   {'cellClass': NoteIconCell,
+		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
-		    ('projectname',   'Project',   'str',    False,   {'hidden':showHide('projectname')}),
+		    ('project_entity','Project/Entity', 'str',False,      {'cellClass': ProjectEntityCell,
+		                                                       'cellDelegateClass': ProjectEntityDelegate,
+		                                                       'hidden': showHide('project_entity')}),
+		    ('author_date',   'Auth/Date',    'str',False,   {'html': True,
+		                                                      'cellClass': AuthorDateSummary,
+		                                                      'hidden': showHide('author_date')}),
 
-			('link_code',     'Entity',    'str',    False,    {'hidden':showHide('link_code'),
+		    ('projectname',   'Project',   'str',    False,   {'hidden': True}),
+
+			('link_code',     'Entity',    'str',    False,    {'hidden': True,
 		                                                       'cellClass': EntityCell,
 		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 ##			('assets',     '',    'str',    False,    {'hidden':True}),
 ##			('shots',      '',    'str',    False,    {'hidden':True}),
 ##			('tasks',      '',    'str',    False,    {'hidden':True}),
 
-		    task_columns.TaskStepColumn(gridConfig=666, width=(60,20)[junior]),
-		    ('author',        '',          'str',    False,    {}),
+		    task_columns.TaskStepColumn(gridConfig=666, width=(20,20)[junior]),
+		    ('author',        '',          'str',    False,    {'hidden': not junior}),
 
 			('status',        '',          'str',    False,    {'hidden': True,
 		                                                        'cellClass': NoteIconCell,
 		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
 			('closed',        '',          'bool',    False,    {'hidden': True}),
-		    ('reply_count',   'Replies',   'int',    False,    {'hidden': showHide('replies'),
+		    ('reply_count',   'Replies',   'int',    False,    {'hidden': True,
 		                                                        'cellClass': ReplyCell}),
-			('created_at',    'Date',      'str',    False,    {'cellClass': DateCell}),
+			('created_at',    'Date',      'str',    False,    {'cellClass': DateCell,
+		                                                        'hidden': not junior}),
 
 			('subject',       '',          'str',    True,    {}),
 			('content',       '',          'str',    True,    {'wordwrap': True,
 		                                                       'lineBreaks': True,
 		                                                       'showToolTip': True,
-		                                                       'hidden':showHide('content')}),
+		                                                       'hidden': showHide('content')}),
 
 			#('status',        'S',         'str',   False,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
 			#('to',            '',          'str',    False,    {}),
@@ -192,19 +232,23 @@ class ColumnConfig(object):
 		_columns_config = self._config(junior)
 
 
-		_widths = {'author': 57,
-	               'to': 57,
-	               'content': 494,
-	               'created_at': 64,
-	               'hack': 0,
-	               'id': 35,
-	               'link_code': 105,
-	               'projectname': 50,
-	               'replies': 49,
-	               'status': 20,
-	               'step': 60,
-	               'subject': 135,
-	               'type': 30}
+		_widths = {' ': 0,
+		           'author': 57,
+		           'author_date': 62,
+		           'closed': 45,
+		           'content': 287,
+		           'created_at': 81,
+		           'hack': 0,
+		           'id': 35,
+		           'link_code': 105,
+		           'project_entity': 121,
+		           'projectname': 57,
+		           'reply_count': 27,
+		           'status': 20,
+		           'step': 27,
+		           'subject': 158,
+		           'thumbnail': 84,
+		           'type': 27}
 		if junior:
 			_widths.update({
 			    'created_at': 45,
