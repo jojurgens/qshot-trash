@@ -1328,6 +1328,11 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.clicked.connect(self.onClicked)
 		self.doubleClicked.connect(self.onDoubleClicked)
 
+	def  scrollTo(self, index, hint):
+		hor = self.horizontalScrollBar().value()
+		super(TreeView, self).scrollTo(index, hint)
+		self.horizontalScrollBar().setValue(hor);
+
 	def onClicked(self, index):
 		'''
 		The ``clicked`` signal - which calls
