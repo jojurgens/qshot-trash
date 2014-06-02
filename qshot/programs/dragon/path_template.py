@@ -34,25 +34,84 @@ XML = """\
     </scen:cameraSettings>
 
     <scen:cameraSettings camera="Canon EOS 700D">
-      <scen:setting value="Off" property="External Flash"/>
-      <scen:setting value="0" property="Exposure Preview Offset"/>
-      <scen:setting value="5.6" property="Aperture"/>
-      <scen:setting value="1/15" property="Shutter Speed"/>
-      <scen:setting value="100" property="ISO"/>
-      <scen:setting value="Standard" property="Picture Style"/>
-      <scen:setting value="RAW + Large Fine JPG" property="Image Quality"/>
-      <scen:setting value="Tungsten" property="White Balance"/>
+      <scen:setting property="External Flash" value="Off"/>
+      <scen:setting property="Exposure Preview Offset" value="0"/>
+      <scen:setting property="Aperture" value="5.6"/>
+      <scen:setting property="Shutter Speed" value="1/15"/>
+      <scen:setting property="ISO" value="160"/>
+      <scen:setting property="Picture Style" value="Standard"/>
+      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
+      <scen:setting property="White Balance" value="Tungsten"/>
     </scen:cameraSettings>
 
   <scen:audio
-  	soundFileRelative="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav"
-  	soundFile="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav">
+  	soundFileRelative="{soundFile}"
+  	soundFile=""{soundFile}">
     <scen:segment
     	clipLength="{clipLength}"
     	clipOffset="0"
     	microsecondOffset="0"/>
   </scen:audio>
 """
+
+_DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
+                   'locationX="0" expanded="false" locationY="0"/>')
+                  for i in range(99)])
+
+XML = u"""\
+<scen:scene tvOverlayHD="true" tvOverlayTitleSafe="false" aspectMaskOpacity="0.25" gridVerticalSections="5" maskPushInEnabled="true" gridHorizontalSections="5" cameraOperator="" endFrame="{endFrame}" aspectMaskText="false" maskPushIn="0.025" xmlns:scen="http://caliri.com/motion/scene" stereoExposureL="1" aspectMaskShow="true" stereoExposureR="1" aspectMask="1.85" aspectMaskCrosshairs="false" videoCompressionLevel="100" tvOverlayActionSafe="false">
+  <scen:pass automatic="true" dmx="" name="X1" color="-13092808">
+    <scen:cameraSettings camera="UScreenCapture">
+      <scen:setting property="Output Format" value="TIFF"/>
+      <scen:setting property="Frame Averaging" value="No Averaging"/>
+      <scen:setting property="Noise Reduction" value="Off"/>
+    </scen:cameraSettings>
+    <scen:cameraSettings camera="Canon EOS 700D">
+      <scen:setting property="External Flash" value="Off"/>
+      <scen:setting property="Exposure Preview Offset" value="0"/>
+      <scen:setting property="Aperture" value="5.6"/>
+      <scen:setting property="Shutter Speed" value="1/15"/>
+      <scen:setting property="ISO" value="100"/>
+      <scen:setting property="Picture Style" value="Standard"/>
+      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
+      <scen:setting property="White Balance" value="Tungsten"/>
+    </scen:cameraSettings>
+    <scen:cameraSettings camera="Canon EOS 7D">
+      <scen:setting property="External Flash" value="Off"/>
+      <scen:setting property="Exposure Preview Offset" value="0"/>
+      <scen:setting property="Aperture" value="00"/>
+      <scen:setting property="Shutter Speed" value="1/125"/>
+      <scen:setting property="ISO" value="100"/>
+      <scen:setting property="Picture Style" value="Standard"/>
+      <scen:setting property="Image Quality" value="Med Normal JPG"/>
+      <scen:setting property="White Balance" value="Tungsten"/>
+    </scen:cameraSettings>
+  </scen:pass>
+  <scen:xnote name="NOTES">
+    <scen:note alert="false" message="start" frame="{cut_in}"/>
+    <scen:note alert="false" message="end" frame="{cut_out}"/>
+  </scen:xnote>  <scen:edl/>
+  <scen:audio soundFileRelative="{soundFile}" soundFile="{soundFile}">
+    <scen:segment microsecondOffset="249999" clipLength="{clipLength}" clipOffset="0"/>
+  </scen:audio>
+  <scen:stereoSetup underslung="false" p0="0" leftEyeDominant="true" p1="10" p2="0" p3="0" p2Enabled="false" p3Enabled="false" p1Enabled="true"/>
+  <scen:dmx3Setup logicOut="" relayEvent="" liveViewX="0" liveViewY="0" soundLevel="0" logicIn="" liveViewWidth="0">
+    <scen:programs name="Global">
+%s
+    </scen:programs>
+    <scen:programs bash="true" name="Bash">
+%s
+    </scen:programs>
+    <scen:programs exposure="0" parent="0" name="Program">
+%s
+    </scen:programs>
+  </scen:dmx3Setup>
+  <scen:mocoSetup simpleProtocol="" descPort="" stereoPort="" flairPort="" stereoPort2="" stereoPort3="" stereoPort4="" simplePort="" kuperPort="" dmxPort="" gomoEnabled="false"/>
+  <scen:xsheetColumn subType="0" columnWidth="60" type="6"/>
+  <scen:xsheetColumn subType="0" columnWidth="100" type="0"/>
+  <scen:xsheetColumn subType="0" columnWidth="100" type="1"/>
+  <scen:xsheetColumn subType="0" columnWidth="100" type="5"/>
+</scen:scene>""" % (_DMX,_DMX,_DMX)
 
 DESKTOP_INI_SCENE = '''\
 [.ShellClassInfo]
