@@ -126,8 +126,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if filters.get('path'):
 			conditions.append(['path_origin', 'contains', filters['path']])
 
-		if filters.get('code'):
-			conditions.append(['code', 'contains', filters['code']])
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
 
 
 		self.__debug(str(conditions))
@@ -168,14 +168,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		    'link_type': self.toolBar.link_type.currentText(),
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
-			'code': self.toolBar.text_search_code.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
 		return {
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
-			'code': self.toolBar.text_search_code.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
