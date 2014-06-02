@@ -76,23 +76,6 @@ def _auto_session(func):
 	return wrapper
 
 
-def resolve(entity_type, argument, project=None, records=None, errors='strict', joinedload=None):
-	if argument is None:
-		return None
-	elif argument in ([], (), set()):
-		return argument
-
-	if isinstance(argument, (list, tuple, set)):
-		return resolve_entities(entity_type, argument,
-		                        project=project, records=records,
-		                        joinedload=joinedload)
-	else:
-		entities = resolve_entities(entity_type, argument, project=project,
-		                            records=records, errors=errors,
-									joinedload=joinedload)
-		if entities:
-			return entities[0]
-
 def resolve_table(table):
 	'''When given a qshot model class or instance, or the name of one,
 	returns the corresponding class.
@@ -154,7 +137,29 @@ def resolve_columns(table, fields):
 	return fields
 
 
-def resolve_entity(entity_type, argument, project=None, records=None, errors='strict', joinedload=None):
+def resolve(entity_type, argument, project=None, records=None, errors='strict',
+            joinedload=None, precommit=True):
+	if argument is None:
+		return None
+	elif argument in ([], (), set()):
+		return argument
+
+	if isinstance(argument, (list, tuple, set)):
+		return resolve_entities(entity_type, argument,
+		                        project=project, records=records,
+		                        joinedload=joinedload,
+		                        precommit=precommit)
+	else:
+		entities = resolve_entities(entity_type, argument, project=project,
+		                            records=records, errors=errors,
+									joinedload=joinedload,
+		                            precommit=precommit)
+		if entities:
+			return entities[0]
+
+
+def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
+                   joinedload=None, precommit=True):
 	"""
 	Resolve a single entity.
 
@@ -170,7 +175,8 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 	elif argument in ([], (), set()):
 		raise TypeError('Expected a single entity, got list')
 
-	entities = resolve_entities(entity_type, argument, project, records, errors, joinedload)
+	entities = resolve_entities(entity_type, argument, project, records,
+	                            errors, joinedload, precommit)
 
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
@@ -180,7 +186,8 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 
 
 
-def resolve_entities(entity_type, patterns, project=None, records=None, errors='strict', joinedload=None):
+def resolve_entities(entity_type, patterns, project=None, records=None,
+                     errors='strict', joinedload=None, precommit=True):
 	"""
 	Get database records for a list of entities, by record instance, name, or id.
 
@@ -252,14 +259,14 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 
 		elif isinstance(pattern, (int, long)):
 			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload) )
+			                           errors, joinedload, precommit) )
 
 		elif isinstance(pattern, dict):
 			if pattern['entity_type'] != entity_type:
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
 			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload) )
+			                           errors, joinedload, precommit) )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
@@ -267,7 +274,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 				resolved.append(usr)
 			else:
 				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload) )
+				                          errors, joinedload, precommit) )
 
 
 		else:
@@ -277,8 +284,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None, errors='
 
 
 
-def _find_one(table, key, value, project_id, errors, joinedload):
-	query = table.query(joinedload=joinedload).filter(key==value)
+def _find_one(table, key, value, project_id, errors, joinedload, precommit):
+	query = table.query(precommit=precommit, joinedload=joinedload).filter(key==value)
 	if project_id:
 		query = query.filter(table.project_id==project_id)
 	result = query.all()
