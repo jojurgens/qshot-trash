@@ -1,5 +1,15 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
 
 import time
 from qshot import Path
@@ -229,8 +239,7 @@ def note_set_thumbnail(notes=None, projectname='', commit=True):
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
 		Note = m.Note
-		notes = Note.find(Note.projectname == 'solan2',
-			              joinedload=['tasks','assets','shots'],
+		notes = Note.find(joinedload=['tasks','assets','shots'],
 		                  precommit=False)
 	att = []
 	for n in notes:
@@ -481,22 +490,22 @@ def _commit():
 	m.Project.commit()
 
 if __name__=='__main__':
-##	cleanup_task_users()
-##	cleanup_projectname()
-##	task_set_note_count()
-##	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-##		update_sequence_summaries(prj)
-##
-##	note_set_links()
-	#task_set_thumbnail__asset()
-	#task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+	task_set_thumbnail__asset()
+	task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 	note_set_thumbnail()
-##	cleanup_files('knutsen')
-##	cleanup_files('rulletrappen')
-##
-##	print '-'*80
-##	for k, v in TIMING.items():
-##		print v, k
-##	print '-'*80
-##	raw_input('Done')
+	cleanup_task_users()
+	cleanup_projectname()
+	task_set_note_count()
+	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+		update_sequence_summaries(prj)
+
+	note_set_links()
+	cleanup_files('knutsen')
+	cleanup_files('rulletrappen')
+
+	print '-'*80
+	for k, v in TIMING.items():
+		print v, k
+	print '-'*80
+	raw_input('Done')
 

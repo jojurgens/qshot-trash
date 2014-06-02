@@ -86,7 +86,8 @@ ROOT = HERE.split('/packages/')[0].lower()
 ##		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
 ##	else:
 ##		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
-ICONS = Icon(ROOT + '/packages/gui/resources/')
+#ICONS = Icon(ROOT + '/packages/gui/resources/')
+ICONS = Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/')
 del(HERE)
 
 if Path('C:/qvisten_pipeline/qicons').exists():

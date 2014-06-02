@@ -331,7 +331,7 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	comment        = sq.Column(sq.VARCHAR(6666))
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
-	entity_code    = sq.Column(sq.Unicode(256))
+	link_code      = sq.Column(sq.Unicode(256))
 
 	def extract(self):
 		data = super(Assetfile, self).extract()

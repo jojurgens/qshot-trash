@@ -149,6 +149,20 @@ class ViewMenu(BaseMenu):
 		self.addSeparator()
 
 		# Task sorting
+
+##		if columnConfig.code == 'authpot' ('task','task2'):
+##			makeAction(self, 'Sort by Artist',
+##		               lambda x: self.emit_signal('sortTaskColumn',
+##		                                          columnConfig['step'],
+##			                                      'artist'),
+##		               icon = qicons.actions.sort_az)
+##			makeAction(self, 'Sort by Status',
+##		               lambda x: self.emit_signal('sortTaskColumn',
+##		                                          columnConfig['step'],
+##			                                      'status'),
+##		               icon = qicons.actions.sort_az)
+##			self.addSeparator()
+
 		if columnConfig.get('datatype') in ('task','task2'):
 			makeAction(self, 'Sort by Artist',
 		               lambda x: self.emit_signal('sortTaskColumn',

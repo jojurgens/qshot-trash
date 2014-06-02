@@ -39,6 +39,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 		        }),
 
+		    ('comment',        '',             'str',  True,    {'wordwrap': True,
+		                                                         'lineBreaks': True}),
+
 		    #version_cell.VersionCodeColumn(),
 		    #('code',        '',               'bool', False,   {'cellDelegateClass':  VersionCodeDelegate}),
 		    #VersionMasterDelegate('master', 'Master')
@@ -67,10 +70,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('path_root',      '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
 		    ('path_base',      '',             'str',  False,   {'wordwrap': True,
 		                                                         'showTooltip': True,
-		                                                         'hidden': False}),
-
-		    ('comment',        '',             'str',  True,    {'wordwrap': True,
-		                                                         'lineBreaks': True}),
+		                                                         'hidden': False})
 		]
 ##		if 'jj' in __file__:
 ##			_columns_config.insert(12, VersionErrorsColumn('errors',
