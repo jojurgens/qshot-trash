@@ -1,5 +1,6 @@
 from qshot import Path
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
 
 from qshot.loggers import get_logname, register_logger
@@ -50,6 +51,8 @@ if 1:
 			set_thing = set_sequence(self, what, data, step=-1, **kwargs)
 		elif entity_type=='Shot':
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
+		elif entity_type=='Take':
+			set_thing = set_take(self, what, data, step=step, **kwargs)
 
 		if set_thing:
 			self.treewidget.show()
@@ -112,18 +115,22 @@ if 1:
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
 		return self.chdir(path)
 
+	def set_take(self, what, data, step=''):
+		path = data[0]['path_root']
+		return self.chdir(path)
+
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
 		if projectname=='solan2':
-			result = self.chdir('N:/solan2/editorial/sequences/%s'%seqname)
+			result = self.chdir(FEATURE+'solan2/editorial/sequences/%s'%seqname)
 ##			if self.toolbar.buttons['editorial'].isChecked():
-##				result = self.chdir('N:/solan2_animatic/editorial/sequences/%s'%shotname)
+##				result = self.chdir(FEATURE+'solan2_animatic/editorial/sequences/%s'%shotname)
 ##				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
 ##
 ##			else:
-##				result = self.chdir('N:/solan2_animatic/footage/%s/anim'%shotname)
+##				result = self.chdir(FEATURE+'solan2_animatic/footage/%s/anim'%shotname)
 ##				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
 ##				#setCheckState(self.toolbar, 'anim', True)
 			return result
@@ -249,12 +256,12 @@ if 1:
 				path = (r'N:\solan_askim\grShots'
 					    r'\%s\%s'%(self.seqname, self.shotname))
 			elif self.what == 'movie_shotdir':
-				path = 'N:/editorial/reel/assets'
+				path = FEATURE+'editorial/reel/assets'
 
 		if 'solan2' in self.projectname:
-			path = Path('N:/solan2_animatic2/footage/%s/anim'%shotname)
+			path = Path(FEATURE+'solan2_animatic2/footage/%s/anim'%shotname)
 			if not path.exists():
-				path = Path('N:/solan2_animatic2/footage/%s'%shotname)
+				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
 
 
 ##		except Exception as err:

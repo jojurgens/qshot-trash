@@ -6,7 +6,6 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
-IS_DEV = 'jj' in __file__
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
@@ -23,7 +22,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('firstname',     'First Name',   'str',  False,    {'hidden': True}),
 			('lastname',      'Last Name',    'str',  False,    {'hidden': True}),
 			('name',          '',             'str',  False,    None),
-			('code',          '',             'str',  False,    {'hidden': not IS_DEV}),
+		    ('code',          '',             'str',  False,    {'hidden': not IS_DEV}),
+		    ('shortname',     'Short Name',   'str',  False,    {'hidden': not IS_DEV}),
 			('login',         'Windows Login','str',  True,     None),
 			('email',         '',            'str',   True,     None),
 			('email_private', 'Email Private','str',  True,     None),

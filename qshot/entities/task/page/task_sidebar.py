@@ -3,7 +3,6 @@
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
-RELOAD = 'jj' in __file__
 RELOAD = False
 if RELOAD:
 	print 'RELOADING TASK_SIDEBAR'

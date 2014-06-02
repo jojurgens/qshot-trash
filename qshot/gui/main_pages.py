@@ -59,6 +59,7 @@ class PageManager(QtGui.QWidget):
 	signal_set_dirty              = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
+	#signal_show_takes		      = QtCore.pyqtSignal(bool)
 
 	#show_panel             = QtCore.pyqtSignal(str)
 	#switch_to              = QtCore.pyqtSignal(str, list)
@@ -91,7 +92,6 @@ class PageManager(QtGui.QWidget):
 		self.emptyWidget.page_type = 'emptyWidget'
 		self.emptyWidget.projectname = 'hacky schmacky'
 		self.stackedLayout.addWidget(self.emptyWidget)
-
 
 		if config2.look['colors']['fuckShot']:
 			self.setStyleSheet(config2.look['colors']['fuckShot'])
@@ -162,8 +162,11 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_database_error.connect(
 	        lambda *x: EMIT(self.signal_database_error, *x))
 
-		page.widget.signal_set_dirty.connect(
-	        lambda *x: EMIT(self.signal_set_dirty, *x))
+		def emit_set_dirty(*x):
+			#EMIT(self.signal_set_dirty, *x)
+			self.signal_set_dirty.emit(*x)
+		page.widget.signal_set_dirty.connect(emit_set_dirty)
+	    #    lambda *x: EMIT(self.signal_set_dirty, *x))
 
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT(self.signal_show_message, *x))
@@ -189,8 +192,6 @@ class PageManager(QtGui.QWidget):
 
 
 	def add_entity_page(self, entity_type, project=None, **kwargs):
-		if entity_type=='Take':
-			entity_type = 'Shot'
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		if entity_type=='Help':
@@ -207,7 +208,7 @@ class PageManager(QtGui.QWidget):
 		# default_args
 		args = {
 		    'app_id': self._app_id,
-		    'projecte': project,
+		    'project': project,
 		    'projectname': project['code'],
 		    'config_global': self.config_global}
 		args.update(kwargs)
@@ -219,6 +220,10 @@ class PageManager(QtGui.QWidget):
 	             add_to_history=True):
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
+		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
+			page_type = 'Shot'
+
 		self.__debug('')
 		if add_to_history:
 			if self.history_current != -1:
@@ -279,11 +284,26 @@ class PageManager(QtGui.QWidget):
 		window.resize(window.width()+1, window.height()+1)
 		window.resize(window.width()-1, window.height()-1)
 
+
+##		if self.current_page().config_page['main_area_tabs_for_fucks_sake']:
+##			if not hasattr(page, 'BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs'):
+##				if hasattr(page, 'CONTROLLER'):
+##					page.CONTROLLER.signal_load_called.connect(self.SYNC_HACKBANG)
+##				#	    lambda x: self.SYNC_HACKBANG(page, x))
+##				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
+
+		#page.clear()
+		self.stackedLayout.currentWidget().show()
+
+		QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
-
-		self.stackedLayout.currentWidget().show()
 		return page
+
+
+##	if CONFIG.SOLAN_SUBPAGE:
+##		def SYNC_HACKBANG(self, page, filters):
+##			page
 
 
 	def history_go(self, where):

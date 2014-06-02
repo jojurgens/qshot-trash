@@ -41,6 +41,7 @@ SPLASH.showMessage('Loaded qpath', True)
 import qshot.qt.window as qtwindow
 SPLASH.showMessage('Loaded qtwindow', True)
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 SPLASH.showMessage('Loaded qicons', True)
 import qshot.gui.main_pages
 SPLASH.showMessage('Loaded main_pages', True)
@@ -229,11 +230,12 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
 		self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
-		#self.pages.signal_view_selection_changed.connect(lambda *x:self.signal_view_selection_changed.emit(*x))
+		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
+		#self.pages.signal_show_takes.connect(self.gui.show_takes)
 		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
@@ -250,6 +252,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def set_dirty(self, args):
 		# maybe move to main_pages? IS THIS IN USE? Maybe that seq thumbnail thing
+		# set_dirty is not picked up from assetfile_menu
 		page = self.pages.pages[args['page_type']].get(args['projectname'])
 		if page:
 			page.GRID.reload('set_dirty', busyCursor=False)
@@ -266,7 +269,6 @@ class QshotWindow(qtwindow.MainWindow):
 			QtGui.QApplication.processEvents() #
 		self.shown = True # decrepate?
 
-		SPLASH.hide()
 		print 'Loaded qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
@@ -279,6 +281,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
+		SPLASH.hide()
 ##		self._keep_alive_thread = KeepAliveThread(self)
 ##		self._keep_alive_thread.run()
 
@@ -377,10 +380,10 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Right Arrow', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
-		    ('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 		    ('Ctrl+F',     seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-		    ('O',          open_dir, 'Open folder'),
+		    #('Q',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+		    #('O',          open_dir, 'Open folder'),
 		    ('Ctrl+O',     open_dir, 'Open folder'),
 		    ('-','-','-'),
 
@@ -451,6 +454,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = project
 
 		self.gui._update_projectbutton(project)
+		self.gui.show_takes(project['code'] in ('solan','solan2', 'hakkebakke_pilot'))
 
 		if set_page:
 			#self.__debug('call self.pages.set_page(%s, %s)' % (project['code'], current_page.page_type))
@@ -473,6 +477,10 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if hasattr(self, 'url_field'):
 			self.url_field.setText('p=%s'%project['id'])
+
+		if self.projectname=='solan':
+			self.gui.pageLink_Take.show()
+			self.gui.pageLinkSep_Take.show()
 
 		self.signal_project_changed.emit(project)
 
@@ -596,7 +604,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
+			QtGui.QApplication.processEvents()
 		return self.popup
 
 	def hide_info_popup(self):
@@ -631,7 +639,6 @@ class QshotWindow(qtwindow.MainWindow):
 		                        title, message,
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
-
 		return reply==QtGui.QMessageBox.Yes
 
 
@@ -651,6 +658,11 @@ class QshotWindow(qtwindow.MainWindow):
 	def on_view_selection_changedXXX(self, page, view, selected):
 		self.__debug('on_view_selection_changedXXX()')
 		self.statusbar_contents.set_info('', page) #
+		self.__set_debug_text()
+
+	def on_after_view_selection_changedXXX(self, sourcedata):
+		self.__debug('on_after_view_selection_changedXXX()')
+		self.statusbar_contents.set_info('', self.current_page()) #
 		self.__set_debug_text()
 
 	#---------------------------------------------------------------------------
@@ -703,7 +715,7 @@ class Config(DictMixin):
 	_defaults = {
         'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_project,
-	    'fast_load': True,
+	    #'fast_load': True,
 	    'widgets': {},
         'main_window': {
             'geometry': None,
@@ -714,7 +726,7 @@ class Config(DictMixin):
 	        'quicktime_in_rv': True,
 	        'session_beta': True,
             'format':    'proxy',
-            'audio':      True,
+            'play_audio':      True,
             'rvpush':     'set',
 	        'audio_offset': 0
         },
@@ -777,9 +789,6 @@ class Config(DictMixin):
 ##					settings[k] = previous_qsettings.value(k)
 ##			settings
 
-		settings.pop('gridDefaults', None)
-		settings.pop('restore_defaults', None)
-
 ##		try:
 ##			if settings.get('last_version_used') != qshot.__doc_version__:
 ##				settings.pop('initial_page', None)
@@ -789,6 +798,12 @@ class Config(DictMixin):
 ##				settings.pop('initial_page', None)
 ##				settings['last_version_used'] = qshot.__version__
 
+		settings.pop('gridDefaults', None)
+		settings.pop('restore_defaults', None)
+
+		if settings.get('last_version_used') != qshot.__version__:
+			settings.pop('initial_page', None)
+			settings['last_version_used'] = qshot.__version__
 
 		self._saved_settings = settings
 
@@ -831,9 +846,9 @@ class Config(DictMixin):
 			    'loop': False,
 			    'play_audio': True
 		}
-		self.playback['quicktime']['auto_load'] = False
-		if 'play_audio' not in self.playback['quicktime']:
-			self.playback['quicktime']['play_audio'] = True
+		self.playback.setdefault('play_audio', True)
+		self.playback.pop('audio', None)
+		self.playback['quicktime'].setdefault('play_audio', True)
 
 
 	def save(self):
@@ -872,8 +887,8 @@ class Config(DictMixin):
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
-		qsettings.setValue('fast_load',
-		                   self._parent.gui.live_dangerously.isChecked())
+##		qsettings.setValue('fast_load',
+##		                   self._parent.gui.live_dangerously.isChecked())
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 
@@ -952,7 +967,7 @@ class NoteCountThread(QtCore.QThread):
 ##			print "Stayin' alive", self.count
 ##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
 ##			self.count += 1
-##			if 'jj' in __file__:
+##			if 'jxj' in __file__:
 ##				time.sleep(10)
 ##			else:
 ##				time.sleep(60)
@@ -990,10 +1005,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
-##		qth.makeAction(MENU, 'Qvisten Assets',
-##		               lambda: self._parent.set_page('All', 'Asset'))
-##		qth.makeAction(MENU, 'Blender Assets',
-##		               lambda: self._parent.set_page('assetlib_demo', 'Asset'))
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
@@ -1002,10 +1013,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
 		                                              'name':'Blender Assets'}, 'Asset'))
 
-
-		if CONFIG.ENABLE_TICKETS:
-			qth.makeAction(MENU, 'Bug Reports',
-				           lambda: self._parent.set_page(None, 'Ticket'))
+		qth.makeAction(MENU, 'Bug Reports',
+	                   lambda: self._parent.set_page(None, 'Ticket'))
 
 		qth.makeAction(MENU, 'Help',
 		               lambda: self._parent.set_page(None, 'Help'))
@@ -1023,6 +1032,8 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.history_menu = HistoryMenu(self._parent)
 		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 
 	def set_note_count(self, all_notes=None, new_notes=None):
@@ -1034,7 +1045,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			all_notes, new_notes = scratch.get_user_note_count()
 
 		count_all, count_new = len(all_notes), len(new_notes)
-
 
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:
@@ -1082,13 +1092,16 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.set_note_count(all_notes, new_notes)
 
 
+	def show_takes(self, state):
+		self.pageLink_Take.setVisible(state)
+		self.pageLinkSep_Take.setVisible(state)
+
+
 	def _setup_login_button(self):
 		self.loginMenu = misc.LoginMenu(self.centralwidget)
 		self.login_button.setMenu(self.loginMenu)
 		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
-		#if 'jj' not in __file__:
-		#self.login_button.hide()
 		self._on_user_selected(self.loginMenu.user, True)
 
 
@@ -1126,10 +1139,12 @@ class Header(qshot_ui.Ui_MainWindow):
 	def _setup_chrome(self):
 		if self.no_chrome:
 			#self._parent.setFrameless()
-			restartButtn = misc.setup_restart_button(__file__)
-			if 'jj' not in __file__ and 'beta' not in __file__:
-				restartButtn.hide()
-			self.horizontalLayout_3.insertWidget(1, restartButtn)
+			if CONFIG.IS_DEV or 'beta' in __file__:
+				restartButtn = misc.setup_restart_button(__file__)
+				self.horizontalLayout_3.insertWidget(1, restartButtn)
+				if 'beta' not in __file__:
+					reloadButtn = misc.setup_reload_button(__file__)
+					self.horizontalLayout_3.insertWidget(1, reloadButtn)
 
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
@@ -1158,7 +1173,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _add_test_db_warning(self):
 		import database_config
-		warning = 'qShot 2.2 '
+		warning = ' '
 
 		self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 
@@ -1170,30 +1185,29 @@ class Header(qshot_ui.Ui_MainWindow):
 			warning += ' - Using test database'
 			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
 
-
 		self.test_db_warning.setText(warning)
-		#if hasattr(self, 'live_dangerously')
-		danger = self._parent.config_global.get('fast_load', True)
-		if isinstance(danger, basestring):
-			danger = danger == 'true'
-		self.live_dangerously.setChecked(danger)
-
-		def enable_fastload(state, reloadPage=True):
-			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
-			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
-			CONFIG.LOAD_SETTINGS['tasks'] = state
-			if reloadPage:
-				self.parent().reload_page()
-		enable_fastload(danger, reloadPage=False)
-
-		self.live_dangerously.clicked.connect(enable_fastload)
-		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
-		self.live_dangerously.setToolTip(
-	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
-	        'When on, loading data will be faster, but there will be a slight\n'
-	        'delay before each row is shown when scrolling.')
-		self.live_dangerously.setText('Enable faster loading (beta)')
-		self.live_dangerously.setStyleSheet('color:yellow')
+##		#if hasattr(self, 'live_dangerously')
+####		danger = self._parent.config_global.get('fast_load', True)
+####		if isinstance(danger, basestring):
+####			danger = danger == 'true'
+##		self.live_dangerously.setChecked(True)
+##
+##		def enable_fastload(state, reloadPage=True):
+##			CONFIG.LOAD_SETTINGS['defer_thumbs'] = state
+##			CONFIG.LOAD_SETTINGS['defer_paint'] = [False, 500][state]
+##			CONFIG.LOAD_SETTINGS['tasks'] = state
+##			if reloadPage:
+##				self.parent().reload_page()
+##		enable_fastload(danger, reloadPage=False)
+##
+##		self.live_dangerously.clicked.connect(enable_fastload)
+##		self.live_dangerously.setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+##		self.live_dangerously.setToolTip(
+##	        'Enable beta features that MAY cause bugs and strange behaviour.\n'
+##	        'When on, loading data will be faster, but there will be a slight\n'
+##	        'delay before each row is shown when scrolling.')
+##		self.live_dangerously.setText('Enable faster loading (beta)')
+##		self.live_dangerously.setStyleSheet('color:yellow')
 		self.live_dangerously.hide()
 
 
@@ -1218,6 +1232,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		                                self._parent, self._parent._app_id)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
+		self.toolMenu.signal_save_settings.connect(self._parent.config_global.save)
 
 		self.toolMenu.show_database_connections.connect(
 	        lambda: misc.show_database_connections(self._parent))
@@ -1293,8 +1308,10 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _hide_stuff(self):
 		self.pageLink_Home.hide()
-		#self.pageLink_MyTasks.setText('Tasks')
 		self.pageLinkSep_Home.hide()
+		self.pageLink_Take.hide()
+		self.pageLinkSep_Take.hide()
+		#self.pageLink_MyTasks.setText('Tasks')
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 		self.pageLink_Cut.hide()
@@ -1319,13 +1336,12 @@ class Header(qshot_ui.Ui_MainWindow):
 					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
 				else:
 					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-					#button.setMinimumWidth(button.minimumWidth()+80)
 
 		if not getattr(QtGui.QApplication.instance(), 'dark', True):
 			for k, v in self.__dict__.items():
 				if k.startswith('pageLink_'):
 					button = getattr(self, k)
-					button.setPalette(palette)
+					#button.setPalette(palette)
 					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
 
 
@@ -1416,32 +1432,39 @@ class StatusBarContents(object):
 		self.memory_thingy.setAlignment(Qt.AlignRight)
 		self.memory_thingy.setMinimumWidth(1)
 		self.memory_thingy.setMaximumWidth(1)
+##		self.memory_thingy.setAlignment(Qt.AlignRight)
+##		self.memory_thingy.setMinimumWidth(130)
+##		self.memory_thingy.setMaximumWidth(130)
 
-##		versionstr = 'qshot %s (%s) - X %s/%s' \
-##		    % (qshot.__version_string__, qshot.__qscripts_version__,
-##		       qshot.qt.__version__[0], qshot.qt.__version__[1])
-##
-##		if QtCore.PYSIDE:
-##			versionstr = versionstr.replace('X', 'PySide')
-##		else:
-##			versionstr = versionstr.replace('X', 'PyQt')
-
-##		if 'jj' in __file__:
-		versionstr = ('qshot %s (%s)' \
-		              % (qshot.__version_string__, qshot.__qscripts_version__))
-
-		self.qt_version = QtGui.QLabel(versionstr)
+		self.qt_version = QtGui.QLabel('')
 		self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
-		self.qt_version.setMinimumWidth(100)
-		self.qt_version.setMaximumWidth(100)
+
+		qtqtqt = False
+		if qtqtqt :
+			versionstr = 'qshot %s (%s) - X %s/%s' \
+				% (qshot.__version_string__, qshot.__qscripts_version__,
+				   qshot.qt.__version__[0], qshot.qt.__version__[1])
+			if QtCore.PYSIDE:
+				versionstr = versionstr.replace('X', 'PySide')
+			else:
+				versionstr = versionstr.replace('X', 'PyQt')
+
+			self.qt_version.setMinimumWidth(240)
+			self.qt_version.setMaximumWidth(240)
+		else:
+			versionstr = 'qshot %s (%s)' % (qshot.__version_string__, qshot.__qscripts_version__)
+			self.qt_version.setMinimumWidth(100)
+			self.qt_version.setMaximumWidth(100)
+
+		self.qt_version.setText(versionstr)
 
 		self.statusbar.addPermanentWidget(self.qt_version)
 		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 
-		self.statusbar.addPermanentWidget(self.memory_thingy)
+##		self.statusbar.addPermanentWidget(self.memory_thingy)
 		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 		self.statusbar.addPermanentWidget(self.info_thingy)
-		self.statusbar.setSizeGripEnabled(True)
+		self.statusbar.setSizeGripEnabled(False)
 
 
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
@@ -1462,7 +1485,7 @@ class StatusBarContents(object):
 ##			result = str(round(result, 2))
 ##			self.memory_thingy.setText(
 ##				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			if not 'jj' in __file__:
+##			if not 'jxj' in __file__:
 ##				self.memory_thingy.hide()
 ##			#prinxt 'wmi:', round(time.time()-tm, 4)
 ##		except:

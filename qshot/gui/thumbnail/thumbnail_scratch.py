@@ -197,6 +197,14 @@ def refresh_thumbnails(SELF, entities, fit=None):
 	die = False
 	#if entities[0]['entity_type'] == 'Shot':
 	#	entities
+	if SELF.config_page['page_type'] == 'Version':
+		import qshot.gui.thumbnail.filmstrip as filmstrip
+		reload(filmstrip)
+		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
+		                              refresh = True,
+		                              versions = entities)
+		return
+
 	for ent in entities:
 ##		target = ent['path_thumbnail']
 ##		if not target:
@@ -205,6 +213,19 @@ def refresh_thumbnails(SELF, entities, fit=None):
 ##		   or not Path(ent['path_thumbnail_source']).exists():
 ##			continue
 		thumbnail = ent['thumbnail']
+		if ent['entity_type'] == 'Assetfile':
+			thumbnail_source = Path(ent['path'])
+			if not thumbnail_source.exists():
+				thumbnail_source = Path(ent['path_origin'])
+			import qshot.gui.thumbnail.thumbnail as thumbnail
+			thumbnail.save_thumbnail(None, 'Assetfile', ent['id'],
+			                         source = thumbnail_source,
+			                         fit = fit,
+			                         save_to_database = True)
+			return
+			#from qshot.sql.model import Assetfile
+			#record = Assetfile.find(Assetfile.id==ent['id'])
+
 		source_origin = Path(thumbnail.get('thumbnail_origin',
 		                                   thumbnail.get('thumbnail_origin',
 		                                                 thumbnail.get('source'))))
@@ -234,15 +255,15 @@ def refresh_thumbnails(SELF, entities, fit=None):
 					fit = '16:9'
 			#source = thumbnail
 
-		import qshot.gui.thumbnail.thumbnail as thumbnail
-		reload(thumbnail)
+		import qshot.gui.thumbnail.thumbnail as qthumb
+		reload(qthumb)
 
-		thumbnail.save_thumbnail(SELF,
-		                    entity_type = ent['entity_type'],
-		                    id = ent['id'],
-		                    source = source,
-		                    fit = fit,
-		                    thumbnail_data = thumbnail)
+		qthumb.save_thumbnail(SELF,
+		                         entity_type = ent['entity_type'],
+		                         id = ent['id'],
+		                         source = source,
+		                         fit = fit,
+		                         thumbnail_data = thumbnail)
 ##		except OSError as err:
 ##			prinxt err
 		if die:

@@ -1,9 +1,5 @@
 import os, sys
-try:
-	from qpath import Path
-except:
-	sys.path.append(os.path.dirname(os.path.dirname(__file__)) + '/packages/qpath')
-	from qpath import Path
+from qshot import Path
 
 # subfolders we may expect to find in an asset's folder
 ASSET_SUBDIRS = ('assetdev', 'design', 'texture')

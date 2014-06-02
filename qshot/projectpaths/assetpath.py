@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from qshot import Path
 import qshot.programs.maya.scene as _scene
+from qshot.config import FEATURE, COMMERCIAL
 
 _TEST = False
 
@@ -16,9 +17,9 @@ def projectdir(project=None, project_type='', client='', **swallow):
 		return Path('C:/assetpath', projectname)
 	else:
 		if project_type in ('commercial', 'pitch', 'promotion'):
-			return Path('P:/', client, projectname)
+			return Path(COMMERCIAL, client, projectname)
 		else:
-			return Path('N:/', projectname)
+			return Path(FEATURE, projectname)
 
 get_projectdir = projectdir
 
@@ -538,8 +539,8 @@ def assetdir(*args, **kwargs):
 	projectdir = project.path_root
 	root = asset.path_root
 	if _TEST:
-		projectdir = str(projectdir).capitalize().replace('N:/', 'C:/assetpath/')
-		root = str(root).capitalize().replace('N:/', 'C:/assetpath/')
+		projectdir = str(projectdir).capitalize().replace(FEATURE, 'C:/assetpath/')
+		root = str(root).capitalize().replace(FEATURE, 'C:/assetpath/')
 
 	path = AssetPath(projectname = project.code,
                      project_type = project.project_type,

@@ -159,18 +159,23 @@ class OutputPaths(object):
 			return
 		else:
 			for i, s in enumerate(self.shots):
-				args = {'what':    'movie_shot',
-				        'seqname':  s['seqname'],
-				        'shotname': s['code'],
-				        #'version':  s['version'],
-				        'step':     s['step']}
-				path = self.paths.get(**args)
-				path_name = path.name
-				path_name = path_name.replace('.mov', '_%s.mov'%s['version'])
+				if 'step' not in s:
+					self.data.append({
+						    'output_dir': 'Step not specified',
+						    'output_name': 'Step not specified'})
+				else:
+					args = {'what':    'movie_shot',
+						    'seqname':  s['seqname'],
+						    'shotname': s['code'],
+						    #'version':  s['version'],
+						    'step':     s['step']}
+					path = self.paths.get(**args)
+					path_name = path.name
+					path_name = path_name.replace('.mov', '_%s.mov'%s['version'])
 
-				self.data.append({
-                        'output_dir': path.parent + self.subdir,
-                        'output_name': self.prefix + path_name})
+					self.data.append({
+						    'output_dir': path.parent + self.subdir,
+						    'output_name': self.prefix + path_name})
 
 	def _set_same_or_parent_path(self):
 		for i, s in enumerate(self.shots):

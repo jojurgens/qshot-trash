@@ -22,7 +22,7 @@ window.SphinxRtdTheme = (function (jquery) {
             win,
             stickyNavCssClass = 'stickynav',
             applyStickNav = function () {
-                if (navBar.height() <= 89898989988) {
+                if (navBar.height() <= win.height()) {
                     navBar.addClass(stickyNavCssClass);
                 } else {
                     navBar.removeClass(stickyNavCssClass);

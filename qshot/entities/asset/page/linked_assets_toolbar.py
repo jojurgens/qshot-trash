@@ -18,7 +18,7 @@ import qshot.config as CONFIG
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Asset'
-	__debug = register_logger(_LOGNAME+'Page').debug
+	__debug = register_logger(_LOGNAME+'.Page').debug
 
 
 	def add_items(self):

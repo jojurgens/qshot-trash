@@ -1,5 +1,4 @@
 import os
-#HANDLE_ERRORS = 'jj' in __file__
 AUTO_ADD = True
 AUTO_COMMIT = True
 DATABASE = 'mysql'
@@ -22,6 +21,9 @@ lazy_load = {
 
     'Shot.versions': 'select',
     'Version.shot': 'subquery',
+
+    'Take.versions': 'select',
+    'Version.take': 'select',
 
     'Sequence.versions': 'select',
     'Version.sequence': 'select',

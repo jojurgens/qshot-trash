@@ -18,17 +18,11 @@ if 'maya' not in sys.executable:
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+
+TEST_ON_LOCAL_DIRS = False
 from qshot.lib.qpath import Path
-import qshot.lib.qpath.pathstr as pathstr
 import qshot.lib.qpath.imseq as qpath_imseq
-import qshot.projectpaths
-import qconfig.environment
-import database_config as qsconfig
 import qshot.entities.version.version as qversion
-import qshot.sql.model as m
-
-TEST_ON_LOCAL_DIRS = False#'jj' in __file__
-
 import qshot.sql.model as m
 from qshot.sql.model import Version
 from qshot.loggers import register_logger, get_logname
@@ -40,11 +34,6 @@ def LOG(text, prnt=False):
 			print text
 	except UnicodeEncodeError:
 		print 'unicode waffles'
-
-# qvisten specific. This changes depending on whether this is run on network
-# or directly on server
-FEATURE_ROOT = ['N:/', 'D:/feature/'][socket.gethostname().lower()=='qfile01']
-FEATURE_ROOT = ['P:/', 'D:/commercial/'][socket.gethostname().lower()=='qfile01']
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
@@ -183,7 +172,12 @@ class SearchShotFolder(object):
 	                          prnt=True):
 
 		# find children of the main render folder. This ought to be the versions
-		renderdir, render_subdirs = self.find_versiondirs()
+		#renderdir, render_subdirs = self.find_versiondirs()+
+		renderdir = self.get_renderdir()
+		if not renderdir:
+			return None
+		render_subdirs = renderdir.dirs()
+
 		args = locals().copy()
 		del(args['self'])
 
@@ -191,7 +185,6 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                        renderdir,
                         render_subdirs,
                         metadata=None,
                         cut_in = None,
@@ -200,11 +193,14 @@ def	find_versions_on_disk(step,
                         minimum_length = 6, # project config
                         get_dates=True,
                         get_size=True,
-                        prnt=True):
+                        prnt=True,
+                        **swallow):
 
 		if not render_subdirs:
 			return []
-
+		if isinstance(render_subdirs, basestring):
+			render_subdirs = [render_subdirs]
+		render_subdirs = map(Path, render_subdirs)
 		versions = []
 
 		for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
@@ -238,11 +234,11 @@ def	find_versions_on_disk(step,
 				print message
 				LOG(message)
 
-		check_errors = [v for v in versions \
-	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
-		for v in check_errors:
-			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
-				v.errors.pop(v.errors.index('#2:Missing fullres'))
+##		check_errors = [v for v in versions \
+##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
+##		for v in check_errors:
+##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
+##				v.errors.pop(v.errors.index('#2:Missing fullres'))
 
 ##		# DECREPATE? Assert versions are alphabetical/chronologically the same. This byust be done within each layer
 ##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
@@ -310,7 +306,7 @@ def extract_filesystem_version(imseqs, step='',
 		version.errors.append('#1:Fullres/proxy different length')
 ##	if version.missing_frames:
 ##		version.errors.append('#1:Missing frame (%i)'%len(version.missing_frames))
-	if version.overshoot and step != 'animatic': # imseq longer than length specifiedin metadata
+	if version.overshoot and 'animatic' not in step: # imseq longer than length specifiedin metadata
 		version.errors.append('#2:Too many frames')
 
 	# solan/pelle hack
@@ -375,8 +371,19 @@ def _path_banana(projectdir, path_full):
 
 
 
-
-def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(v.path_full for v in versions_on_disk)
+def save_versions(projectdir,
+                  versions_on_disk,
+                  db_versions = None,
+                  code = None,
+                  name = None,
+                  layer = None,
+                  step = None,
+                  project = None,
+                  sequence = None,
+                  shot = None,
+                  take = None,
+                  commit = True):
+	# print '\n'.join(v.path_full for v in versions_on_disk)
 	try:
 		_debug(unicode(locals()))
 	except:
@@ -396,14 +403,17 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 
 		db_version = db_version_dict.get(v.path_base)
 
-		name, code, layer = CODE(v.metadata['projectname'], v.step,
-		                         v.metadata['shotname'], v.path_base)
+		if (name, code, layer) == (None, None, None):
+			name, code, layer = CODE(v.metadata['projectname'], step,
+			                         v.metadata['shotname'], v.path_base)
+		step = step or v.step
 
 		if db_version is None:
 			db_version = Version(code = code)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
-			Version.session.add(db_version)
+			if commit:
+				Version.session.add(db_version)
 		else:
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
@@ -412,22 +422,23 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 	                        name = name,
 		                    layer = layer,
 	                        age_difference= v.dates['age_difference'].seconds,
-	                        days          = len(v.dates['days']),
-	                        source_out    = v.end, # clean up!
-	                        equal_length  = v.equal_length,
-	                        _errors       = v.errors,
-	                        _filetypes    = v.filetypes,
-	                        length        = v.length,
+	                        days         = len(v.dates['days']),
+	                        source_out   = v.end, # clean up!
+	                        equal_length = v.equal_length,
+	                        _errors      = v.errors,
+	                        _filetypes   = v.filetypes,
+	                        length       = v.length,
 	                        missing_frameranges = v.missing_frameranges,
-	                        path_root     = v.path_root,
-	                        path_base     = v.path_base,
-	                        source_in     = v.start,
-	                        size          = v.size,
-	                        step          = v.step,
-	                        #type          = v.type
-	                        shot          = v._SHOT_OBJ,
-	                        project       = v._SHOT_OBJ.project
-	                        )
+	                        path_root    = v.path_root,
+	                        path_base    = v.path_base,
+	                        source_in    = v.start,
+	                        size         = v.size,
+	                        step         = step,
+	                        #type        = v.type
+	                        project      = project,
+	                        sequence     = sequence,
+	                        shot         = shot,
+	                        take         = take)
 
 		if v.dates['newest']:
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
@@ -458,7 +469,7 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 	versions = db_versions_new + db_versions_updated
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-	if v.step == 'render':
+	if step == 'render':
 		# todo, master per layer
 		found_master = False
 		for v in versions:
@@ -470,11 +481,12 @@ def save_versions(projectdir, versions_on_disk, db_versions): # print '\n'.join(
 				print 'not master', v
 				v.master = False
 	else:
-		versions[0].master = True
+		versions[0].master = True # hnggggh, takes
 
 
-	Version.session.commit()
-	return db_versions_new + db_versions_updated
+	if commit:
+		Version.session.commit()
+	return db_versions_new, db_versions_updated
 
 import qshot.api._base as api
 
@@ -521,9 +533,8 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 
 def scan_shot(project,
-              step,
               shot,
-              db_versions=None,
+              step,
               create_thumbnails=False,
               refresh_thumbnail=False,
               callback_before=None,
@@ -535,9 +546,9 @@ def scan_shot(project,
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
 	shot = api.resolve('Shot', shot, project=project)
+	if not project:
+		project = shot.project
 
-	if db_versions:
-		raise Exception('db_versions argument is decrepated. Use shot.versions')
 	db_versions = shot.versions
 
 	if callable(callback_before):
@@ -545,18 +556,31 @@ def scan_shot(project,
 
 	# do the scan
 	scanner = SearchShotFolder(step, shot)
-	scanner.find_versions_on_disk()
+	versions_on_disk = scanner.find_versions_on_disk()
 
-	if not scanner.versions:
+	if not versions_on_disk:
 		return []
 
-	for v in scanner.versions:
-		v._SHOT_OBJ = shot
-		v.step = step
+	##	for v in versions_on_disk:
+	##		v._SHOT_OBJ = shot
+	##		v.step = step
+	"""
+	code = None,
+					  name = None,
+					  layer = None,
+					  step = None,
+					  project = None,
+					  sequence = None,
+					  shot = None,
+					  take = None,
+					  commit = True)
+	"""
 
 	# save versions on current shot
-	db_versions = save_versions(project.path_root, scanner.versions, db_versions)
-	for v in db_versions:
+	db_versions_new, db_versions_updated = \
+	    save_versions(project.path_root, versions_on_disk, db_versions,
+	                  step=step, project=project, sequence=shot.sequence, shot=shot)
+	for v in db_versions_new + db_versions_updated:
 		print v, '%s, %s files' % (v.newest, v.length)
 	print 'Updated qShot versions on %s %s in %s seconds' \
 	      % (shot.code, step, round(time.time()-tm,1))
@@ -567,11 +591,11 @@ def scan_shot(project,
 	if create_thumbnails or refresh_thumbnail:
 		# todo: this needs some cleanimg. Only refresh if outdated
 		import qshot.gui.thumbnail.filmstrip as filmstrip
-		if 'jj' in __file__: reload(filmstrip)
 		filmstrip.do_filmstrip_lalala(project,
 		                              refresh=refresh_thumbnail,
 		                              versions=db_versions,
 		                              print_=True)
+	return db_versions_new + db_versions_updated
 
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)

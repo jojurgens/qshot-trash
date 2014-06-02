@@ -659,7 +659,7 @@ class PathStr(_base):
 			return self.__class__(splat)
 		return [self.__class__(splat[0]), splat[1], splat[2]]
 
-	#splitnum.__doc__ = pathstr.splitnum.__doc__
+	splitnum.__doc__ = _pathstr.splitnum.__doc__
 
 ##		'''
 ##		Splits a path by path, file number, extension.
@@ -1365,8 +1365,10 @@ class FileOperations(object):
 		destination = destination_dir + '/' + self.name
 		return self.copy(destination, **kwargs)
 
-	def copy(self, destination='', copy2=True, errors='strict', prnt=False,
-	         overwrite=False, overwrite_older=False, rename=False, rename_existing=False):
+	def copy(self, destination='', copy2=True,
+	         errors='strict', prnt=False, verbosity=0,
+	         overwrite=False, overwrite_older=False,
+	         rename=False, rename_existing=False):
 		'''Copy a file. Same as shutil.copy2, but has different options when target exists.
 
 		:param path destination:
@@ -1380,11 +1382,11 @@ class FileOperations(object):
 		:param bool overwrite_old:
 		   Overwrites destination file if it exists *and* is older. Default False.
 		:param bool rename: ``bool``
-		  If file with the same name exists in the target location, rename the one
-		  being copied.
+		  If file with the same name exists in the target location, rename
+		  the one being copied.
 		:param bool rename_existing: ``bool``
-		  If file with the same name exists in the target location, rename the one
-		  in the target location.
+		  If file with the same name exists in the target location, rename the
+		  one that already exists in the target location.
 		:param bool rename_source:
 		  If file with the same name exists in the target location, rename the one
 		  being copied.
@@ -1404,7 +1406,10 @@ class FileOperations(object):
 ##		  Pass a custom function to handle filename clashes. The function must take
 ##		  source and target paths as arguments.
 
-		if prnt:
+		if prnt and not verbosity:
+			print 'Path.copy(): prnt argument is decrepated'
+			verbosity = 1
+		if verbosity:
 			print self, '>\n', destination, '\n'
 
 		if not destination:
@@ -1416,10 +1421,9 @@ class FileOperations(object):
 		if os.path.isdir(destination):
 			raise OSError('A folder with the name %s already exist' % destination)
 
-
 		# If target file exists and we want to overwrite it, do that *after* copy
 		# operation finishes, so that we don't end up deleting the existing target
-		# file and the have the copy fail. Same goes for renaming existing target file
+		# file and then have the copy fail. Same goes for renaming existing target file
 		# Note: If temp file already exists from previous round, shutil will simply
 		# overwrite it, so we don't need to worry about that here.
 		target_delete_old = False
@@ -1430,6 +1434,8 @@ class FileOperations(object):
 
 			if compare_age=='destination same':
 				# source and dest are identical; nothing more to do.
+				if verbosity==2:
+					print '    destination exists / is same age; abort'
 				return self
 
 			if not overwrite and not overwrite_older:
@@ -1437,10 +1443,12 @@ class FileOperations(object):
 
 			if compare_age=='destination newer' and not overwrite:
 				raise OSError('A newer file with the same name exists in the target destination')
-				return self # or RAISE
+				#return self # or RAISE
 
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
+				if verbosity==2:
+					print '    destination exists; rename old'
 				target_rename_old = True
 
 			elif rename:
@@ -1456,12 +1464,15 @@ class FileOperations(object):
 				raise OSError('Target exists')
 		#del(compare_age, rename_existing)
 
-		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):
+		if not os.path.exists(os.path.dirname(destination)):#os.path.exists(os.path.dirname(destination)):if verbosity==2:
+			if verbosity==2:
+				print '    create parent folder'
 			self.mkdir(destination.parent)
 
-		return self._do_copy(destination, copy2, target_delete_old, target_rename_old)
+		return self._do_copy(destination, copy2, target_delete_old, target_rename_old, verbosity)
 
-	def _do_copy(self, destination, copy2, target_delete_old, target_rename_old):
+
+	def _do_copy(self, destination, copy2, target_delete_old, target_rename_old, verbosity=0):
 		import shutil
 
 		dest_renamed = ''
@@ -1492,7 +1503,7 @@ class FileOperations(object):
 				error = (
 			        'The copy operation failed. A file already existed in',
 			        "the target location. This was renamed to '%s', but " % dest_renamed.name,
-			        "renaming it back failed miserably. You'll have to clean up this mess manually.",
+			        "renaming it back failed. You'll have to clean up this mess manually.",
 			        "Copy error: %s - %s" % (copy_result.__class__.__name__, str(copy_result)),
 			        "Rename error:  %s - %s" % (rename_error.__class__.__name__, str(rename_error))
 			    )
@@ -1501,7 +1512,7 @@ class FileOperations(object):
 			target_delete_old = False
 			dest_renamed = None
 			## okay, we managed to rename it back. Now raise the original exception
-			#raise(copy_result)
+			raise(rename_error)
 
 		delete_old_result = None
 		if target_delete_old:
@@ -1526,15 +1537,24 @@ class FileOperations(object):
 
 	def _do_copy_shutil(self, copy2, shutil, destination):
 		shutil_copy = [shutil.copy, shutil.copy2][copy2]
+		#return shutil_copy(self, (destination + '-TEMP'))
 
-		# todo: buffer size
+		# todo: Deal with speed of shutil, buffer size
 		# http://blogs.blumetech.com/blumetechs-tech-blog/2011/05/faster-python-file-copy.html
 
-		try: # todo: speed of shitil? it reads the whole file and shit
-			shutil_copy(self, (destination + '-TEMP'))
+		try:
+			shutil_copy(self, (destination + '-COPY_TEMP'))
 			copy_result = True
-			# Copy happy: Rename the copied file to its proper name
-			self.__class__(destination + '-TEMP').rename(destination)
+			# Copy sucessful - Rename the copied file to its proper name
+			self.__class__(destination + '-COPY_TEMP').rename(destination)
+			"""if os.path.exists(destination):
+				# todoL this exists check is redundant most of the time
+				os.remove(destination)
+			os.rename((destination + '-COPY_TEMP'), destination)
+			# Rename the copied file to its proper name
+			#p = self.__class__(destination + '-COPY_TEMP')
+			#p.rename(destination)
+			"""
 		except Exception as err:
 			copy_result = err
 		return copy_result
@@ -3082,56 +3102,6 @@ def test_mkfile():
 		raise Exception('This should have raised')
 	except:
 		pass
-
-
-
-if __name__=='__main__':
-	this = Path(__file__)
-	here = this.parent
-	for dir in (
-	    r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qpath\qpath',
-	    r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies'):
-		if here==dir:
-			continue
-		this.copy(dir + '/qpath.py', overwrite=True)
-
-##	e = Path.environ
-##
-##	ff = Path('c:/windows').files(subdirs=True)
-##
-##	assert Path('a:/\\/asaa//sas\\\\assa/').winpath() == r'a:\asaa\sas\assa'
-##	assert Path(r'\\server\projects\myProject\file').splitroot() == [Path('\\\\server\\projects'), Path('\\myProject\\file')]
-##	p = Path('a/b/c')
-##	assert p.splitroot() == [Path('a/'), Path('b/c')] # huh, is it r is it not / on root
-##
-##	f = Path('abc.py')
-##	f.splitstr('c')
-##	f.splitpath()
-##	assert Path('abc.py').fnmatch('.py')
-##	if os.name=='nt':
-##		# Windows is case insensitive. How bout Mac?
-##		assert Path('abc.PY').fnmatch('.py')
-##		assert Path('abc.PY').fnmatch('.py')
-##	else:
-##		assert not Path('abc.PY').fnmatch('.py', case=True)
-##
-##	assert Path('abc.py').fnmatch(['.py','.pyc','.pyw','.pyd'])
-##	assert not Path('abc.py').fnmatch(['.pyx','.pycx','.pywx','.pydx'])
-##
-##	assert Path('xxx.jpg').fnmatch('', img=True)
-##	assert Path('xxx.hngggh').fnmatch('.hngggh', img=True)
-##	assert Path('xxx.mov').fnmatch('', vid=True)
-##	assert Path('xxx.hngggh').fnmatch('.hngggh', img=True)
-##
-##	Path('.')
-##	Path(None, None)
-##	Path(r'a/b/c').splitroot()
-##	Path(r'//server/projects/myProject/file').splitroot()
-##	Path(r'P://server/projects/myProject/file').splitroot()
-##
-##	import doctest
-##	doctest.testmod(verbose=False)
-##	pass
 
 """
 http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/

@@ -13,6 +13,8 @@ print_calls = {
 sql_echo = False
 sql_echo_updates = False
 
+note_space = True
+
 
 default_page_config = {
     'auto_load': False,
@@ -28,19 +30,27 @@ default_page_config = {
 }
 
 pages = {
+	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_notes': ['Asset', 'Task', 'Shot'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-    'has_add_entity': ['User','Asset','Sequence'],
-    'has_open_dir':   ['Asset','Sequence'],
+    'has_add_entity': ['User','Asset','Sequence','Take'],
+    'has_open_dir':   ['Asset','Sequence','Take'],
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
-    'main_area_tabs': ['Shot']
+    #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
+    'has_retire': ['Asset', 'Shot','Version','Task','Take']
 }
-##if 'jj' in __file__:
-##	pages['has_details_tabXXX'].append('Asset')
-##	pages['has_details_tabXXX'].append('Task')
-##	pages['has_add_entity'].append('Shot')
-##	pages['has_open_dir'].append('Shot')
+
+
+def get_gui_config(page_type, project, what, **kwargs):
+	if what=='solan_sidebar_hack'\
+		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3'):
+		return True
+	if what=='main_area_tabs_for_fucks_sake'\
+	   and 'solan' in project['code']\
+	   and page_type=='Shot':
+		return True
+	return False
 
 grids = {
     'enableDragXXX': ['Asset','Assetfile', 'Version'],
@@ -55,7 +65,7 @@ grids = {
 _USR = os.getenv('USER', os.getenv('USERNAME'))
 permissions = sdict(
     edit = sdict(**{
-        'Task.code': _USR in ('jo','georg','hege')
+        'Task.code': _USR in ('jo','joju','sylvia','georg','hege')
     }))
 
 # http://web.njit.edu/~kevin/rgb.txt.html
@@ -148,7 +158,7 @@ look = sdict(**{
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': 68,
-        'view_background': 50, # QTreeView, part with no rows
+        'view_background': 60, # QTreeView, part with no rows
         'accordion':{
             'show_border': NOISY,
             'border_color': 11, # w:200
@@ -163,27 +173,61 @@ look = sdict(**{
 })
 
 if SCHEME=='white':
-	look['colors']['base'] = 240
-	look['colors']['view_background'] = 230
+	a,b = 240,200
+	look['stylesheets'].update({
+	        'header': '''
+	                    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
+	                                                      stop:0 rgba({a}, {a}, {a}, 255),
+	                                                      stop:1 rgba({b}, {b}, {b}, 255));
+
+	                    border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
+
+	        'header_subBar': 'background-color: rgb(159,182,205);', # (159,182,205) -- 185
+
+	        'header_menu': """
+	                QMenu {
+	                   color: black;
+	                   background-color: rgb(55,55,55);
+	                   margin: 2px; /* some spacing around the menu */
+	                }
+	                QMenu::item {
+	                   padding: 10px 30px 10px 10px; /*trbl*/
+	                   font-size: 12px;
+	                   border-bottom: 1px solid rgb(60,60,60);
+	                }
+	                QMenu::item:selected {
+	                    color: red;
+	                }"""
+	})
+	look['colors'].update({
+	        'fuckShot': '',#'background-color:rgb(38,38,38)',
+	        'pissShot': '',#'background-color:rgb(48,48,48)',
+	        'EntityTabWidget': '',# 'background-color:rgb(62,62,62)',
+	        'MainWindow': '',#'background-color:rgb(38,38,38)',
+
+	        'base': 250,
+	        'view_background': 250, # QTreeView, part with no rows
+	        'accordion':{
+	            'show_border': NOISY,
+	            'border_color': 11, # w:200
+
+	            'fill_header': True,
+	            'header_color': 50, # w (136,201,134)
+	            'header_border_color': 58, # w (136,201,134)
+	            'header_text_color': 200, # w (93,174,90)
+	            'header_text_color_disabled': 150
+	        }
+		})
+
+
+
 	look['colors']['accordion']['header_color'] = (136,201,134)
 	look['colors']['accordion']['header_text_color'] = (93,174,90)
-##	del(look['stylesheets']['header'],
-##	    look['stylesheets']['header_subBar'],
-##	    look['stylesheets']['header_subBar'])
 	look['stylesheets']['header_menu'] = \
 	    look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 	import qshot.qt.QtGui as QtGui
 	QtGui.QApplication.setStyle('Plastique')
-	#QtGui.QTabWidget.setStyleSheet('color: red')
 
-### darker borderless window
-##if not NOISY:
-##	look['stylesheets']['header'] =  '''
-##	           background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-##	           stop:0 rgba(46, 46, 46, 255),
-##	           stop:1 rgba(51, 51, 51, 255));'''
-##	look['stylesheets']['header_text_color'] = 200
-##	#look['stylesheets']['header'] = 'background-color: rgb(46, 46, 46);'
 def _ding_dong_diddle(data):
 	for k, v in data.items():
 		if isinstance(v, bool):
@@ -194,33 +238,3 @@ def _ding_dong_diddle(data):
 			data[k] = _ding_dong_diddle(v)
 	return data
 look = _ding_dong_diddle(look)
-
-
-
-##if qshot.config.SCHEME == 'white':
-##	w = 240 # 251
-##	look['base']        = (w,w,w)
-##	BASE_LIGHT  = (251,251,251)
-##	VIEW        = (243,243,243)
-##	VIEW_DARK   = (1,251,251)
-##	SIDEBAR     = (251,251,251)
-##	SIDEBAR_BOX = (251,251,251)
-##	SIDEBAR_BOX_CONTENT = (251,251,251)
-##	text = (22,22,22)
-##	GRID_TEXT = text
-##	c67 = 212
-##	highlight = (205,212,233) # ps pastel green
-## BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
-#HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
-#HEADER_BORDER_COLOR = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
-
-
-##if qshot.config.SCHEME == 'motif':
-##	look['base']         = (174, 178, 195)
-##	VIEW         = (96, 129, 137)
-##	HEADER_COLOR = (153,153,153)
-##	text         = (1,1,1)
-##	GRID_TEXT = text
-##	GRID_ROW_DARK  = ( 96,129,137) # hsb 192 0 52
-##	GRID_ROW_LIGHT = (107,144,153) # hsb 192 0 60
-##	GRID_ROW_HOVER = (0,27,23)

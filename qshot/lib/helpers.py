@@ -565,6 +565,13 @@ def wordwrap(text, width):
 		          )
 
 
+def run_test(module, verbosity=1):
+	"""Execute the tests in a ``unittest`` class."""
+	print '\nRUN TESTS:', module
+	import unittest
+	suite = unittest.TestLoader().loadTestsFromTestCase(module)
+	unittest.TextTestRunner(verbosity=verbosity).run(suite)
+
 def assert_raises(exception, function, *args, **kw):
 	"""Assert that calling ``function`` with given arguments results in the
 	expected Exception and (optionally) error message. ::

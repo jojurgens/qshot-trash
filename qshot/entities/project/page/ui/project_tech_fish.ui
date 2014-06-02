@@ -47,56 +47,6 @@
            <item row="0" column="1">
             <widget class="QCheckBox" name="assetsCheckBox"/>
            </item>
-           <item row="4" column="0">
-            <widget class="QLabel" name="hasTasksLabel">
-             <property name="text">
-              <string>Tasks</string>
-             </property>
-            </widget>
-           </item>
-           <item row="4" column="1">
-            <widget class="QCheckBox" name="hasTasksCheckBox"/>
-           </item>
-           <item row="5" column="0">
-            <widget class="QLabel" name="versionsLabel">
-             <property name="text">
-              <string>Versions</string>
-             </property>
-            </widget>
-           </item>
-           <item row="5" column="1">
-            <widget class="QCheckBox" name="versionsCheckBox"/>
-           </item>
-           <item row="6" column="0">
-            <widget class="QLabel" name="fileBrowserLabel">
-             <property name="text">
-              <string>FileBrowser</string>
-             </property>
-            </widget>
-           </item>
-           <item row="6" column="1">
-            <widget class="QCheckBox" name="fileBrowserCheckBox"/>
-           </item>
-           <item row="7" column="0">
-            <widget class="QLabel" name="galleryLabel">
-             <property name="text">
-              <string>Gallery</string>
-             </property>
-            </widget>
-           </item>
-           <item row="7" column="1">
-            <widget class="QCheckBox" name="galleryCheckBox"/>
-           </item>
-           <item row="8" column="0">
-            <widget class="QLabel" name="overviewLabel">
-             <property name="text">
-              <string>Overview</string>
-             </property>
-            </widget>
-           </item>
-           <item row="8" column="1">
-            <widget class="QCheckBox" name="overviewCheckBox"/>
-           </item>
            <item row="1" column="0">
             <widget class="QLabel" name="sequencesLabel">
              <property name="text">
@@ -126,6 +76,56 @@
            </item>
            <item row="3" column="1">
             <widget class="QCheckBox" name="versionsCheckBox_2"/>
+           </item>
+           <item row="4" column="0">
+            <widget class="QLabel" name="hasTasksLabel">
+             <property name="text">
+              <string>Tasks</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="1">
+            <widget class="QCheckBox" name="hasTasksCheckBox"/>
+           </item>
+           <item row="5" column="0">
+            <widget class="QLabel" name="versionsLabel">
+             <property name="text">
+              <string>Versions</string>
+             </property>
+            </widget>
+           </item>
+           <item row="5" column="1">
+            <widget class="QCheckBox" name="versionsCheckBox"/>
+           </item>
+           <item row="6" column="0">
+            <widget class="QLabel" name="galleryLabel">
+             <property name="text">
+              <string>Gallery</string>
+             </property>
+            </widget>
+           </item>
+           <item row="6" column="1">
+            <widget class="QCheckBox" name="galleryCheckBox"/>
+           </item>
+           <item row="7" column="0">
+            <widget class="QLabel" name="overviewLabel">
+             <property name="text">
+              <string>Overview</string>
+             </property>
+            </widget>
+           </item>
+           <item row="7" column="1">
+            <widget class="QCheckBox" name="overviewCheckBox"/>
+           </item>
+           <item row="8" column="0">
+            <widget class="QLabel" name="takesLabel">
+             <property name="text">
+              <string>Takes</string>
+             </property>
+            </widget>
+           </item>
+           <item row="8" column="1">
+            <widget class="QCheckBox" name="takesCheckBox"/>
            </item>
           </layout>
          </item>
@@ -196,7 +196,7 @@
            <item row="8" column="0">
             <widget class="QLabel" name="overviewLabel_2">
              <property name="text">
-              <string>Overview</string>
+              <string>Takes</string>
              </property>
             </widget>
            </item>
@@ -242,6 +242,44 @@
     </widget>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_5">
+     <item>
+      <widget class="QLabel" name="label_4">
+       <property name="text">
+        <string>Task Summary Window</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkBox_3">
+       <property name="text">
+        <string>Assets</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkBox_4">
+       <property name="text">
+        <string>Shots</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
     <widget class="QGroupBox" name="groupBox">
      <property name="maximumSize">
       <size>
@@ -274,24 +312,8 @@
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
-         <widget class="QLabel" name="producerLabel">
-          <property name="minimumSize">
-           <size>
-            <width>74</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>Maya</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="2" column="1">
-         <widget class="QComboBox" name="comboBox">
+        <item row="0" column="1">
+         <widget class="QComboBox" name="comboBox_9">
           <property name="editable">
            <bool>true</bool>
           </property>
@@ -305,136 +327,25 @@
           </item>
           <item>
            <property name="text">
-            <string>Maya 8.5</string>
+            <string>Sequence/Shot</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Maya 2011</string>
+            <string>Shot</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Maya 2014</string>
+            <string>Episode/Shot</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Maya 2015</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Maya 2016</string>
+            <string>Episode/Sequence/Shot</string>
            </property>
           </item>
          </widget>
-        </item>
-        <item row="3" column="0">
-         <widget class="QLabel" name="supervisorLabel">
-          <property name="minimumSize">
-           <size>
-            <width>74</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>qShot</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="1">
-         <widget class="QComboBox" name="comboBox_3">
-          <property name="editable">
-           <bool>true</bool>
-          </property>
-          <property name="currentIndex">
-           <number>0</number>
-          </property>
-          <item>
-           <property name="text">
-            <string/>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>qShot 1.6.5</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>qShot 2.0</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>qShot 2.2</string>
-           </property>
-          </item>
-         </widget>
-        </item>
-        <item row="4" column="0">
-         <widget class="QLabel" name="xlb_8">
-          <property name="minimumSize">
-           <size>
-            <width>74</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>Nuke</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="4" column="1">
-         <widget class="QComboBox" name="comboBox_2">
-          <property name="editable">
-           <bool>true</bool>
-          </property>
-          <property name="currentIndex">
-           <number>0</number>
-          </property>
-          <item>
-           <property name="text">
-            <string>Nuke 6x</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Nuke 7v04</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Nuke 7v08</string>
-           </property>
-          </item>
-         </widget>
-        </item>
-        <item row="5" column="0">
-         <widget class="QLabel" name="productionMngLabel">
-          <property name="minimumSize">
-           <size>
-            <width>74</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>RealFlow</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="5" column="1">
-         <widget class="QLineEdit" name="f_crew_production_manager"/>
         </item>
         <item row="1" column="0">
          <widget class="QLabel" name="xlb_11">
@@ -482,40 +393,24 @@
           </item>
          </widget>
         </item>
-        <item row="0" column="1">
-         <widget class="QComboBox" name="comboBox_9">
-          <property name="editable">
-           <bool>true</bool>
+        <item row="2" column="0">
+         <widget class="QLabel" name="subversionLabel">
+          <property name="minimumSize">
+           <size>
+            <width>74</width>
+            <height>0</height>
+           </size>
           </property>
-          <property name="currentIndex">
-           <number>0</number>
+          <property name="text">
+           <string>Subversion</string>
           </property>
-          <item>
-           <property name="text">
-            <string/>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Sequence/Shot</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Shot</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Episode/Shot</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Episode/Sequence/Shot</string>
-           </property>
-          </item>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
          </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QCheckBox" name="subversionCheckBox"/>
         </item>
        </layout>
       </item>
@@ -578,7 +473,7 @@
       </size>
      </property>
      <property name="title">
-      <string>Pipeline</string>
+      <string>Program Versions</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_6">
       <item>

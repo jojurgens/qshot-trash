@@ -1,3 +1,6 @@
+import time
+
+
 if __name__=='__main__':
 	import qshot.sql.model as m
 	PROJECTNAME = 'solan'
@@ -35,19 +38,19 @@ if __name__=='__main__':
 		print seq.code, '%i shots, %i versions' % (len(seq.shots), len(all_versions))
 
 
-		import time
-		tm = time.time()
-		v = m.Media.query().filter(m.Media.versions.any(m.Version.id.in_([v.id for v in all_versions]))).all()
-		t = time.time()-tm
-		timing[0] = timing[0] + t
-		print 'QUERY1: %i - %f (total: %f)' % (len(v), t, timing[0])
-
-		tm = time.time()
-		v = m.Media.query().join(m.Media.versions)\
-		    .filter(m.Version.id.in_([v.id for v in all_versions])).all()
-		t = time.time()-tm
-		timing[1] = timing[1] + t
-		print 'QUERY2: %i - %f (total: %f)' % (len(v), t, timing[1])
+##		import time
+##		tm = time.time()
+##		v = m.Media.query().filter(m.Media.versions.any(m.Version.id.in_([v.id for v in all_versions]))).all()
+##		t = time.time()-tm
+##		timing[0] = timing[0] + t
+##		print 'QUERY1: %i - %f (total: %f)' % (len(v), t, timing[0])
+##
+##		tm = time.time()
+##		v = m.Media.query().join(m.Media.versions)\
+##		    .filter(m.Version.id.in_([v.id for v in all_versions])).all()
+##		t = time.time()-tm
+##		timing[1] = timing[1] + t
+##		print 'QUERY2: %i - %f (total: %f)' % (len(v), t, timing[1])
 
 
 		# get through versions

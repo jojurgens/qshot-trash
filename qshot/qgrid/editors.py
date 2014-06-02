@@ -35,11 +35,11 @@ from qshot.qt import QtCore, QtGui, Qt
 
 class EditorMixin(object):
 
-    def addCompleter(self):
+	def addCompleter(self):
 
-        model = QtGui.QStringListModel()
-        wordList = ['John Doe','Jane Doe','Albert Einstein', 'Alfred E Newman']
-        model.setStringList(wordList)
+		model = QtGui.QStringListModel()
+		wordList = ['John Doe','Jane Doe','Albert Einstein', 'Alfred E Newman']
+		model.setStringList(wordList)
 
 ##        layout = QtGui.QVBoxLayout(self)
 ##        self.line = self#QtGui.QLineEdit(self)
@@ -52,13 +52,13 @@ class EditorMixin(object):
 ##
 ##        self.setLayout(layout)
 
-        complete = CustomQCompleter2(self)
-        complete.setModel(model)
-        complete.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
-        complete.setCompletionMode(QtGui.QCompleter.UnfilteredPopupCompletion)
-        complete.setWrapAround(False)
+		complete = CustomQCompleter2(self)
+		complete.setModel(model)
+		complete.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+		complete.setCompletionMode(QtGui.QCompleter.UnfilteredPopupCompletion)
+		complete.setWrapAround(False)
 
-        self.setCompleter(complete)
+		self.setCompleter(complete)
 
 
 ##    def __init__(self):
@@ -109,34 +109,64 @@ class EditorMixin(object):
 
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
-    def __init__(self, parent):
-        super(TextLineEditor, self).__init__(parent)
-        #print 'TextLineEditor'
-        #self.setStyleSheet('background-color:red;color:yellow')
-        self._editing = False
-        self.textChanged.connect(self._onTextChanged)
+	def __init__(self, parent, readOnly=False):
+		super(TextLineEditor, self).__init__(parent)
+		#print 'TextLineEditor'
+		#self.setStyleSheet('background-color:red;color:yellow')
+		self._editing = False
+		if readOnly:
+			self.setReadOnly(True)
+		else:
+			self.textChanged.connect(self._onTextChanged)
 
-    def _onTextChanged(self, *x):
-        self._editing = True
+	def _onTextChanged(self, *x):
+		self._editing = True
 
-    def setValue(self, value):
-        if isinstance(value, (int,float,long)):
-            value = str(value)
-        self.setText(('',value)[value is not None])
-        self.selectAll()
-        return value
+	def setValue(self, value):
+		if isinstance(value, (int,float,long)):
+			value = str(value)
+		self.setText(('',value)[value is not None])
+		self.selectAll()
+		return value
 
-    def getValue(self):
-        return self.text()
+	def getValue(self):
+		return self.text()
+
+
 
 class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
-    def setValue(self, value):
-        self.setPlainText(('',value)[value is not None])
-        self.selectAll()
-        return value
+	def __init__(self, parent, allowLineBreaks, readOnly=False):
+		super(PlainTextEditor, self).__init__(parent)
+		#print 'TextLineEditor'
+		#self.setStyleSheet('background-color:red;color:yellow')
+		self._editing = False
+		self._allowLineBreaks = allowLineBreaks
+		if readOnly:
+			self.setReadOnly(True)
+		else:
+			self.textChanged.connect(self._onTextChanged)
 
-    def getValue(self):
-        return self.toPlainText()
+	def _onTextChanged(self, *x):
+		self._editing = True
+
+	def setValue(self, value):
+		self.setPlainText(('',value)[value is not None])
+		self.selectAll()
+		return value
+
+	def getValue(self):
+		return self.toPlainText()
+
+	def keyPressEvent(self, event):
+		key = event.key()
+		if key == Qt.Key_Return and not self._allowLineBreaks:
+			print 'lineBreak'
+		if key == Qt.Key_Return and not self._allowLineBreaks\
+		   or (key == Qt.Key_Return and event.modifiers() == Qt.ControlModifier)\
+		   or key  == Qt.Key_Enter:
+			self.parent().setFocus()
+			return
+		super(PlainTextEditor, self).keyPressEvent(event)
 ##
 ##class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 ##    def setValue(self, value):
@@ -150,28 +180,23 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 
 class TextLineEditorX(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 
-    def __init__(self, parent, completer=False):
-        QtGui.QLineEdit.__init__(self, parent)
-        if completer:
-            self.addCompleter()
-        #AbstractCustomEditor.__init__(self)
+	def __init__(self, parent, completer=False):
+		QtGui.QLineEdit.__init__(self, parent)
+		if completer:
+			self.addCompleter()
+		#AbstractCustomEditor.__init__(self)
 # jj, bad idea:
 ##        if length:
 ##            self.setMaxLength(length)
 
-    def setValue(self, value):
-        self.setText(('',value)[value is not None])
-        self.selectAll()
-        return value
-##        #value = AbstractCustomEditor.set_value(self, value)
-##        if value is not None:
-##            self.setText(unicode(value))
-##        else:
-##            self.setText('')
-##        return value
+	def setValue(self, value):
+		self.setText(('',value)[value is not None])
+		self.selectAll()
+		return value
 
-    def getValue(self):
-        return self.text()
+
+	def getValue(self):
+		return self.text()
 ##        value_loading = AbstractCustomEditor.get_value(self)
 ##        if value_loading is not None:
 ##            return value_loading
@@ -225,46 +250,46 @@ class TextLineEditorX(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
 
 
 class CustomQCompleter2(QtGui.QCompleter):
-    def __init__(self, parent=None):
-        super(CustomQCompleter2, self).__init__(parent)
-        #self.local_completion_prefix = ""
-        #self.source_model = None
-        self.popup().setMinimumWidth(150)
+	def __init__(self, parent=None):
+		super(CustomQCompleter2, self).__init__(parent)
+		#self.local_completion_prefix = ""
+		#self.source_model = None
+		self.popup().setMinimumWidth(150)
 
-    def complete(self, cr):
-        self
+	def complete(self, cr):
+		self
 
-    def setModel(self, model):
-        self.source_model = model
-        super(CustomQCompleter2, self).setModel(self.source_model)
+	def setModel(self, model):
+		self.source_model = model
+		super(CustomQCompleter2, self).setModel(self.source_model)
 
-    def updateModel(self):
-        local_completion_prefix = self.local_completion_prefix
-        class InnerProxyModel(QtGui.QSortFilterProxyModel):
-            def filterAcceptsRow(self, sourceRow, sourceParent):
-                index0 = self.sourceModel().index(sourceRow, 0, sourceParent)
-                searchStr = local_completion_prefix.lower()
-                modelStr = self.sourceModel().data(index0,Qt.DisplayRole).lower()
+	def updateModel(self):
+		local_completion_prefix = self.local_completion_prefix
+		class InnerProxyModel(QtGui.QSortFilterProxyModel):
+			def filterAcceptsRow(self, sourceRow, sourceParent):
+				index0 = self.sourceModel().index(sourceRow, 0, sourceParent)
+				searchStr = local_completion_prefix.lower()
+				modelStr = self.sourceModel().data(index0,Qt.DisplayRole).lower()
 
-                print searchStr,' in ',modelStr, searchStr in modelStr
-                return searchStr in modelStr
-
-
-        proxy_model = InnerProxyModel()
-        proxy_model.setSourceModel(self.source_model)
-
-        super(CustomQCompleter2, self).setModel(proxy_model)
-        print 'match :',proxy_model.rowCount()
+				print searchStr,' in ',modelStr, searchStr in modelStr
+				return searchStr in modelStr
 
 
-    def splitPath(self, path):
-        self.local_completion_prefix = str(path)
-        self.updateModel()
-        return ""
+		proxy_model = InnerProxyModel()
+		proxy_model.setSourceModel(self.source_model)
+
+		super(CustomQCompleter2, self).setModel(proxy_model)
+		print 'match :',proxy_model.rowCount()
+
+
+	def splitPath(self, path):
+		self.local_completion_prefix = str(path)
+		self.updateModel()
+		return ""
 
 if __name__ == '__main__':
 
-    app = QtGui.QApplication(sys.argv)
-    gui = MyGui()
-    gui.show()
-    sys.exit(app.exec_())
+	app = QtGui.QApplication(sys.argv)
+	gui = MyGui()
+	gui.show()
+	sys.exit(app.exec_())

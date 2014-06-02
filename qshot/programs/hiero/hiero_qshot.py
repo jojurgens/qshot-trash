@@ -1,32 +1,37 @@
 """
 # run this in Hiero:
-
 import os, sys
-if r'C:\qvisten_pipeline' not in sys.path:
-  sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
-  sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages')
-  sys.path.append(r's:\pipeline\external\python\site-packages')
+from PySide import QtGui, QtCore
+if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
+  sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+  sys.path.append(r'C:\python_site-packages\site-packages-py26-64')
+import qshot.programs.hiero.wing as wing
+wing.wingdbstub.Ensure()
 
 import qshot.gui.main
+reload(qshot.gui.main)
 import qshot.entities.task.page.task_sidebar as task_sidebar
-import qshot.programs.hiero.qshot_gui as hq
+import qshot.programs.hiero.hiero_qshot as hq
+reload(hq)
 hq.qshot_gui()
+
+
 PROJECT, CLIPBIN, SEQUENCE, TRACK = hq.setup_shit()
 """
 
 """
 import hiero.core as hc
 def setup_shit():
-	project =  hc.newProject()
-	clipsBin = project.clipsBin()
+    project =  hc.newProject()
+    clipsBin = project.clipsBin()
 
-	# create the sequence
-	sequence = hc.Sequence('qshot')
-	clipsBin.addItem(hc.BinItem(sequence))
-	track = hc.VideoTrack('qshot_1')
-	sequence.addTrack(track)
+    # create the sequence
+    sequence = hc.Sequence('qshot')
+    clipsBin.addItem(hc.BinItem(sequence))
+    track = hc.VideoTrack('qshot_1')
+    sequence.addTrack(track)
 
-	return project, clipsBin, sequence, track
+    return project, clipsBin, sequence, track
 
 PROJECT, CLIPBIN, SEQUENCE, TRACK = setup_shit()
 
@@ -59,97 +64,107 @@ dir(TRACK)
 
 import qshot.gui.main
 try:
-	import hiero.core as hc
-	import hiero.ui as hiero_ui
+    import hiero.core as hc
+    import hiero.ui as hiero_ui
 except:
-	import qshot.programs.hiero._dummy_hiero as hc
-	hiero_ui = None
+    import qshot.programs.hiero._dummy_hiero as hc
+    hiero_ui = None
 
 
 def setup_shit():
-	project =  hc.newProject()
-	clipsBin = project.clipsBin()
+    project =  hc.newProject()
+    clipsBin = project.clipsBin()
 
-	# create the sequence
-	sequence = hc.Sequence('qshot')
-	clipsBin.addItem(hc.BinItem(sequence))
-	track = hc.VideoTrack('qshot_1')
-	sequence.addTrack(track)
+    # create the sequence
+    sequence = hc.Sequence('qshot')
+    clipsBin.addItem(hc.BinItem(sequence))
+    track = hc.VideoTrack('qshot_1')
+    sequence.addTrack(track)
 
-	return project, clipsBin, sequence, track
+    return project, clipsBin, sequence, track
 
 
 
 def qshot_gui():
-	QSHOT = qshot.gui.main.QshotWindow()
-	PAGE = QSHOT.current_page()
+    QSHOT = qshot.gui.main.QshotWindow()
+    PAGE = QSHOT.current_page()
+    QSHOT.set_page(QSHOT.config_global.initial_project,'Task')
 
-	sideBar = PAGE.sidebar
-	sideBar.setWindowTitle("Qshot Search")
-	sideBar.setObjectName( 'qshot_search')
+    try:
+        sideBar = PAGE.sidebar
+        sideBar.setWindowTitle("Qshot Search")
+        sideBar.setObjectName( 'qshot_search')
+    except:
+        pass
 
-	grid = PAGE.view().parent()
-	grid.setWindowTitle("Qshot Grid")
-	grid.setObjectName('qshot_grid')
+    try:
+        grid = PAGE.view().parent()
+        grid.setWindowTitle("Qshot Grid")
+        grid.setObjectName('qshot_grid')
+    except:
+        pass
 
-	notes = PAGE.note_widget
-	notes.setWindowTitle('Qshot Notes')
-	notes.setObjectName('qshot_notes')
+    try:
+        notes = PAGE.note_widget
+        notes.setWindowTitle('Qshot Notes')
+        notes.setObjectName('qshot_notes')
+    except:
+        pass
 
-	QSHOT.signal_main_view_selection_changed.connect(lambda *x: view_selection_changed(QSHOT, *x))
-	QSHOT.signal_after_view_selection_changed.connect(lambda *x: after_view_selection_changed(QSHOT, *x))
-	QSHOT.signal_view_doubleclicked.connect(lambda *x: view_doubleclicked(QSHOT, *x))
+##    QSHOT.signal_main_view_selection_changed.connect(lambda *x: view_selection_changed(QSHOT, *x))
+##    QSHOT.signal_after_view_selection_changed.connect(lambda *x: after_view_selection_changed(QSHOT, *x))
+##    QSHOT.signal_view_doubleclicked.connect(lambda *x: view_doubleclicked(QSHOT, *x))
 
-	if hiero_ui:
-		wm = hiero_ui.windowManager()
-		wm.addWindow(sideBar)
-		wm.addWindow(grid)
-		wm.addWindow(notes)
-		print 'SETUP QSHOT DONE'
-	else:
-		from qshot.qt import QtGui
-		app = QtGui.QApplication([])
-		#app.dark = True
-		QSHOT.show()
-		app.exec_()
+    if hiero_ui:
+        wm = hiero_ui.windowManager()
+        #wm.addWindow(sideBar)
+        wm.addWindow(grid)
+        wm.addWindow(notes)
+        print 'SETUP QSHOT DONE'
+    else:
+        from qshot.qt import QtGui
+        app = QtGui.QApplication([])
+        #app.dark = True
+        QSHOT.show()
+        app.exec_()
 
 def view_selection_changed(gui, page, view, data):
-	print 'view_selection_changed', (page, view, len(data))
+    print 'view_selection_changed', (page, view, len(data))
 def after_view_selection_changed(gui, page, view, data):
-	print 'after_view_selection_changed', (page, view, len(data))
+    print 'after_view_selection_changed', (page, view, len(data))
 
 def view_doubleclicked(gui, *x):
-	print 'view_doubleclicked'
-	tasks = gui.current_page().get_selected_entities()
-	task = tasks[0]
-	step = task['step']
-	if step in ('layout','block') and task['projectname']=='rulletrappen':
-		step = 'anim'
+    print 'view_doubleclicked'
+    tasks = gui.current_page().get_selected_entities()
+    task = tasks[0]
+    step = task['step']
+    if step in ('layout','block') and task['projectname']=='rulletrappen':
+        step = 'anim'
 
-	from qshot.sql.model import Version
-	versions = Version.find(Version.shot_id==task['shot_id'],
-	                        Version.step==step)
-	version = versions[0]
-	footage = version.pathXX()
-	add_clip(version.pathXX(), version.source_in, version.source_out)
+    from qshot.sql.model import Version
+    versions = Version.find(Version.shot_id==task['shot_id'],
+                            Version.step==step)
+    version = versions[0]
+    footage = version.pathXX()
+    add_clip(version.pathXX(), version.source_in, version.source_out)
 
 
 def add_clip(path, start, end):
-	print("add_clip(r'%s', %s, %s)" % (path, start, end))
-	mediasource = hc.MediaSource(path)
-	clip = hc.Clip(mediasource)
-	CLIPBIN.addItem(hc.BinItem(clip))
+    print("add_clip(r'%s', %s, %s)" % (path, start, end))
+    mediasource = hc.MediaSource(path)
+    clip = hc.Clip(mediasource)
+    CLIPBIN.addItem(hc.BinItem(clip))
 
-	trackItem = TRACK.createTrackItem('FATAL_FITTE')
-	TRACK.addTrackItem(trackItem)
-	trackItem.setSource(clip)
+    trackItem = TRACK.createTrackItem('FATAL_FITTE')
+    TRACK.addTrackItem(trackItem)
+    trackItem.setSource(clip)
 
-	start_normalized, end_normalized = 0, end-start
-	trackItem.setSourceIn(start)
-	trackItem.setSourceOut(end)
-	trackItem.setTimelineIn(start)
-	trackItem.setTimelineOut(end)
-	SEQUENCE.setOutTime(end)
+    start_normalized, end_normalized = 0, end-start
+    trackItem.setSourceIn(start)
+    trackItem.setSourceOut(end)
+    trackItem.setTimelineIn(start)
+    trackItem.setTimelineOut(end)
+    SEQUENCE.setOutTime(end)
 
 if __name__=='__main__':
-	qshot_gui()
+    qshot_gui()

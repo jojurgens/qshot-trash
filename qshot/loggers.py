@@ -1,6 +1,7 @@
 import sys, os
 #import qshot.config
 import logging, logging.handlers
+import qshot.config as CONFIG
 
 LOGGING = False
 LOCALS = False
@@ -77,7 +78,8 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	self.handle(record)
 
 class FakeLogger(object):
-	def debug(self, x): pass
+	def debug(self, x):
+		pass
 	def critical(self, x): pass
 	def error(self, x): pass
 	def info(self, x): pass
@@ -95,13 +97,11 @@ def register_logger(name):
 logging.Logger._log = Logger__log
 rootLogger = logging.getLogger('')
 
-if (LOGGING and ('jj' in __file__ \
-                 or os.getenv('USER', os.getenv('USERNAME')) in ('jo','joju'))):# and 'maya' not in sys.executable:
-	print sys.executable
-	print __file__
-	print 'START LOGGING'
+def start(log_to_stdout=LOG_TO_STDOUT):
+	global LOGGING
+	LOGGING = True
 	rootLogger.setLevel(logging.DEBUG)
-	if LOG_TO_STDOUT:
+	if log_to_stdout:
 		ch = logging.StreamHandler(sys.stdout)
 		ch.setLevel(logging.DEBUG)
 		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
@@ -111,13 +111,13 @@ if (LOGGING and ('jj' in __file__ \
 	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 	rootLogger.addHandler(socketHandler)
 
-	LOGGING = True
-elif 'maya' in sys.executable:
-	rootLogger.setLevel(logging.ERROR)
-else:
-	rootLogger.setLevel(logging.INFO)
-
-
+def stop():
+	global LOGGING
+	LOGGING = False
+	if 'maya' in sys.executable:
+		rootLogger.setLevel(logging.ERROR)
+	else:
+		rootLogger.setLevel(logging.INFO)
 
 
 def loc(locals_):
@@ -157,12 +157,6 @@ def get_logname(path):
 	path = path.split('.py')[0]
 	return 'qshot.'+path.replace('/','.')
 
-##def info(obj, locals_=None):
-##	code_object = sys._getframe(1).f_code
-##	funcname = code_object.co_name
-##	text = funcname
-##	if obj:
-##		text = '%s.%s' % (obj.__class__.__name__, funcname)
-##	if locals_:
-##		text = '%s(%s)' % (text, loc(locals_))
-##	return text
+
+if LOGGING:
+	start()

@@ -3,6 +3,7 @@ import imp
 from copy import deepcopy
 _now = datetime.datetime.now
 
+
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
@@ -39,6 +40,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):
@@ -168,6 +170,7 @@ class EntityPage(object):
 ##	             hide_details = False,
 ##	             hide_subtabs = False,
 	             widget_name = '',
+	             parentPage = None, # PARENT GRID HACK
 	             is_subtab = False,
 	             **swallow):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
@@ -191,18 +194,18 @@ class EntityPage(object):
 		    'project':      project,
 		    'projectname':  projectname,
 		    'config_global':config_global,
-##		    'hide_toolbar': hide_toolbar,
-##		    'hide_sidebar': hide_sidebar,
-##		    'hide_details': hide_details,
-##		    'hide_subtabs': hide_subtabs,
 		    'initialView': initialView,
 		    'is_subtab':   is_subtab
 		})
+		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
+			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
+			                                             self.config_page['project'], k)
 
 		self._current_filters = -666
-		self._beta = beta
 		self.note_widget = None
 		self._is_loading = False
+		self._parentPage = parentPage
+		#self.DADDY = parent
 
 		self._app_id = app_id
 		self.project = project
@@ -217,11 +220,12 @@ class EntityPage(object):
 		self._set_config(config_global, config_page)
 
 		self.widget = EntityPage_mainWidget(parent, self)
-		self.widget.setContentsMargins(0,0,0,0)
+		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
+
 
 	def _set_config(self, config_global, config_page):
 		if config_global:
@@ -265,13 +269,15 @@ class EntityPage(object):
 
 
 	def _get_module(self, projectname, what):
+		if self.page_type=='Shot' and what=='details':
+			import qshot.gui.pages.details
+			return qshot.gui.pages.details
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
-
-
+		import qshot
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	#---------------------------------------------------------------------------
@@ -293,8 +299,7 @@ class EntityPage(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
-		if self.config_page.get('main_area_tabs')\
-		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
@@ -327,6 +332,7 @@ class EntityPage(object):
 		if (config['has_details']) \
 		   or config.get('has_notes'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+			self.sidebar_right_tabwidget = TAB
 		else:
 			pg._widget_right.hide()
 			return
@@ -339,8 +345,10 @@ class EntityPage(object):
 
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
-			notewidget.setContentsMargins(0,0,5,0) # ltrb
-			notewidget.setContentsMargins(5,5,5,5) # ltrb
+			if CONFIG2.note_space:
+				notewidget.setContentsMargins(5,0,5,5) # ltrb
+			else:
+				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.title_label)
 			notewidget.title_label.setFixedHeight(27)
@@ -350,13 +358,31 @@ class EntityPage(object):
 			           qicons.qshot.Note.getQIcon(),
 			           'Notes')
 
-			if CONFIG.DEMO:
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Task.getQIcon(), 'Task Details')
-				TAB.addTab(QtGui.QWidget(), qicons.shotgun.Shot.getQIcon(), 'Shot Details')
-
-
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
+
+		if self.config_page['solan_sidebar_hack']:
+			self._solan_shot_sidebar_hack()
+
+	def _solan_shot_sidebar_hack(self):
+		other_project = [
+		    {'code': 'solan2_animatic3',
+		     'id': 896,
+		     'kuken': 676767,
+		     'name': 'Solan og Ludvig 2 animatic 3',
+		     'project_type': 'Feature Film',
+		     'status': 'Active'},
+		    {u'code': u'solan2',
+		     u'id': 409,
+		     u'name': u'Solan og Ludvig 2',
+		     u'project_type': u'Feature Film',
+		     u'status': u'Active'}][self.config_page['projectname']=='solan2_animatic3']
+
+		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
+		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
+	                                        qicons.shotgun.Shot.getQIcon(),
+	                                        ['Animatic 2', 'Animatic 3'][other_project['code']=='solan2_animatic3'])
+
 
 	def _hacky_sidebar_right_tabs(self, pg):
 		self.__debug('')
@@ -425,9 +451,7 @@ class EntityPage(object):
 			self.page_layout.grid_mainLayout.insertWidget(0, self.toolBar)
 
 		# this too must be done after, which is silly and should be changed
-##		if self.config_page.get('main_area_tabs') \
-##		   or self.page_type=='Shot': # HAC HACH ACk 2014-01
-		if self.config_page.get('has_details_tabXXX'):
+		if self.config_page.get('main_area_tabs_for_fucks_sake'):
 			self._build_details_tab()
 
 		self._hide_stuff()
@@ -529,16 +553,8 @@ class EntityPage(object):
 		def lazy_build():
 			tm = time.time()
 			module = self._get_module(self.projectname, 'details')
-			if not module:
-				if self.page_type == 'Task': # ahck 2014-01
-					import qshot.entities.task.page.task_details_tab as module # a/s
-				elif self.page_type == 'Sequence': # ahck 2014-01
-					import qshot.entities.shot.page.shot_details as module # a/s
-				else:
-					import qshot.entities.asset.page.asset_details as module # hacketi
-
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-				                                 self.projectname, self)
+			                                self.projectname, self)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -614,8 +630,15 @@ class EntityPage(object):
 		if hasattr(toolbar, 'view_buttons'):
 			toolbar.view_buttons.set_view_state(self.CONTROLLER.viewManager.currentViewType,
 			                                    blockSignals=True)
-		toolbar.signal_reload_grid.connect(lambda: \
-		                    self.GRID.reload(_caller='button', busyCursor=False))
+
+		# PARENT GRID HACK
+		# if this has a parent grid, reroute requests for refresh to the parent
+		if self._parentPage:
+			toolbar.signal_reload_grid.connect(lambda: \
+			                    self._parentPage.GRID.reload(_caller='button', busyCursor=False))
+		else:
+			toolbar.signal_reload_grid.connect(lambda: \
+				                self.GRID.reload(_caller='button', busyCursor=False))
 		toolbar.signal_open_dir.connect(self.cmd_open_dir)
 		toolbar.signal_create.connect(self.cmd_create)
 		return toolbar
@@ -649,6 +672,7 @@ class EntityPage(object):
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.CONTROLLER = self.GRID.CONTROLLER
+		self.CONTROLLER.signal_dataLoaded.connect(self._onDataLoaded)
 
 
 	def _after_build(self): # signal?
@@ -678,8 +702,8 @@ class EntityPage(object):
 			self.__signal(self.SIGNALS.connect(
 				self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
-##			self.CONTROLLER.signal_dataLoaded.connect(
-##				lambda x: self.widget.signal_data_loaded.emit(x))
+			self.CONTROLLER.signal_dataLoaded.connect(
+				lambda x: self.widget.signal_data_loaded.emit(x))
 
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
@@ -756,6 +780,8 @@ class EntityPage(object):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 		     maintain_selection=True, _caller='EntityPage'):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		self.CONTROLLER.signal_load_called.emit(self, filters or {})
+
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
@@ -767,11 +793,14 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-		if _caller=='_on_sidebar_filters_changed' \
-		   and self.page_layout.main_area_tabs \
-		   and self.page_layout.shitTab.currentIndex()==1:
-			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
+	def _onDataLoaded(self, sourceData):
+		if self.config_page['main_area_tabs_for_fucks_sake']:
+			try:
+				self.tab_details._load_shot_grid
+			except: # TypeError
+				# probably not built yet
+				return
+			self.tab_details._load_shot_grid(self.ENTITY_LIST2)
 
 
 	def clear_subtabs(self):
@@ -920,6 +949,10 @@ class EntityPage(object):
 				QtGui.QApplication.processEvents() #
 				self.__error('EntityPage.clear > processEvents done')
 
+			if self.config_page['main_area_tabs_for_fucks_sake'] \
+			   and hasattr(self.tab_details, 'entity_page'):
+				self.tab_details.entity_page.clear()
+
 
 	def new_rows(self, ids):
 		self.__debug('maintain selection: %s'%ids)
@@ -1005,9 +1038,12 @@ class EntityPage(object):
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
-
 		if hasattr(menu, 'signal_set_dirty'):
-			menu.signal_set_dirty.connect(lambda x: self.widget.signal_set_dirty.emit(x))
+			def emit_set_dirty(x):
+				self.widget.signal_set_dirty.emit(x)
+			menu.signal_set_dirty.connect(emit_set_dirty)
+		else:
+			print 'menus has no signal_set_dirty'
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu)
@@ -1054,6 +1090,12 @@ class EntityPage(object):
 			                                        self.page_type,
 			                                        sourcedata)
 		self.__debug('_after_grid_selection_changed done')
+
+		if self.config_page['main_area_tabs_for_fucks_sake']\
+		   or self.config_page['solan_sidebar_hack']:
+			import qshot.gui.pages.details_scratch as details_scratch
+			reload(details_scratch)
+			details_scratch._after_grid_selection_changed(self, view, rows)
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -1306,10 +1348,23 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _command_delegator(self, what, args):
+		self.__debug(what)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
+		elif what == 'create_xsheet':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.create_xsheets(self, args)
+		elif what == 'create_take':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.create_take(self, args)
+		elif what == 'take_created':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.on_take_created(self, args['take'])
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
@@ -1318,6 +1373,7 @@ class EntityPage(object):
 		print 'RELOAD thumbnail_scratch'
 		reload(thumbnail_scratch)
 		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+		self.GRID.reload('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
@@ -1390,3 +1446,63 @@ class EntityPage(object):
 	def set_focus_searchfield(self):
 		self.__debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
+
+
+from qshot.qt.widgets.tearoffWidget import TearoffWidget
+
+class SolanAnimaticTab(QtGui.QWidget):
+	def __init__(self, parent, parent_page, other_project):
+		super(SolanAnimaticTab, self).__init__(parent)
+		self.page = None
+		self.parent_page = parent_page
+		self.other_project = other_project
+		layout = QtGui.QVBoxLayout(self)
+		self.setLayout(layout)
+		self.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
+		lay = QtGui.QVBoxLayout(self.tearoff_widget)
+		self.tearoff_widget.setContentsMargins(0,0,0,0)
+		lay.setContentsMargins(0,0,0,0)
+
+		layout.addWidget(self.tearoff_widget)
+
+	def showEvent(self, event):
+		super(SolanAnimaticTab, self).showEvent(event)
+		if not self.page:
+			args = {
+		        'app_id': self.parent_page._app_id,
+		        'project': self.other_project,
+		        'projectname': self.other_project['code'],
+			    'config_page': {'is_subPage_solan_hack': True},
+		        'config_global': self.parent_page.config_global}
+			self.page = self.parent_page.__class__(None, **args)
+			self.page.build()
+			for name in ('_splitter_center__bottom_frame', '_widget_right'):
+				self.page.page_layout[name].hide()
+			self.page.sidebar.hide()
+			self.page.page_layout.sidebar_widget.hide()
+			self.tearoff_widget.layout().addWidget(self.page.widget)
+
+			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
+##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
+
+		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
+		if seqs:
+			filters = {'sequences': seqs}
+			self.page.load(filters)
+		else:
+			self.page.clear()
+
+
+	def load_shitbang(self, data):
+		import qshot.gui.pages.details_scratch as details_scratch
+		reload(details_scratch)
+		details_scratch.load_shitbang(self, data)
+
+
+##			def sync_selection(self, view, indexes):
+##				import qshot.gui.pages.entity_page_scratch as scratch
+##				reload(scratch)
+##				scratch.sync_selection(self, view, indexes)

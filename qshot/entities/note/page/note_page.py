@@ -79,7 +79,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def load(self, *args, **kwargs):
 		import qshot.entities.note.page.note_page_scratch as scratch
-		if 'jj' in __file__: reload(scratch)
 		scratch.load(self)
 
 	def _after_grid_selection_changed(self, view, rows):

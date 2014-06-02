@@ -1,0 +1,118 @@
+from qshot import Path
+from qshot.config import FEATURE, COMMERCIAL
+DRIVE = FEATURE
+
+FULLRES_FORMAT = 'cr2' # nef, tif etc
+TAKE_PADDING = 1
+
+CONFIG = {
+    'hakkebakke_pilot': {
+        'take_padding': 1,
+        'head': 0,
+        'tail': 0,
+        'format_fullres': 'cr2',
+        'format_proxy': 'jpg'
+    },
+    'solan2': {
+        'take_padding': 1,
+        'head': 0,
+        'tail': 0,
+        'format_fullres': 'cr2',
+        'format_proxy': 'jpg'
+    }
+}
+
+
+def get_solan_audio(projectname, seqname, shotname):
+	return DRIVE+'{projectname}/editorial/sequences/{seqname}/audio/{shotname}.wav' \
+	       % (projectname, seqname, shotname)
+
+
+def get_paths(projectname='', seqname='', shotname='',
+              layer='', takenum=1, exposure_num=1, **swallow):
+	args = locals().copy()
+##	if not shotname:
+##		if 'code' in swallow and swallow.get('entity_type')!='Take':
+##			shotname = swallow['code']
+
+	_orig_names = seqname, shotname
+
+	# qvisten naming convention
+	# - todo: setting for whether to split shotname
+	args['seq-name'] = seqname.replace('.','-')
+	args['seqname'] = seqname.replace('-','.')
+	args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
+	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
+
+	# qvisten root dir
+
+	args['project_root'] = DRIVE+'{projectname}'.format(**args)
+	args['root'] = '{project_root}/footage/{seqname}/takes'.format(**args)
+
+	# --------------------------------------------------------------------------
+	# general dragon stuff
+	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
+
+	if layer:
+		args['take_name'] = '{layer}-t{takenum:01d}'.format(**args)
+	else:
+		args['take_name'] = '{takenum:01d}'.format(**args)
+	args['take'] = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
+
+	args['exposure_name'] = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['exposure'] = '{take}/{exposure_name}'.format(**args)
+
+	args['backup'] = '{take}/{scene_name}_{take_name}_backup'.format(**args)
+	args['feed'] = '{take}/{scene_name}_{take_name}_feed'.format(**args)
+	args['hq'] = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
+
+	args['frame'] = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
+	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
+	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
+	args['xml'] = args['take'] + '/take.xml'
+	args['xsheet'] = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+
+
+	# qvisten pipeline specific - gonna move this
+	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
+	                     'audio').format(**args)
+	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001_%04d-%04d_h%02d_t%02d.wav'.format(**args)
+
+	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
+	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',
+	          'audio_shot'):
+		args[k] = Path(args[k])
+
+	del(args['seq-name'], args['swallow'])
+	return args
+
+
+def resolve_takedata_from_path(takedir):
+	"""Extracts data from the path to a Dragon take folder.
+	This *only* works with Qvisten naming convetions."""
+	if '.cr2' in takedir or '.jpg' in takedir:
+		takedir      = Path(takedir).parent
+	else:
+		takedir      = Path(takedir)
+	projectname = takedir.splitall()[1]
+##	config       = CONFIG.get(projectname, {})
+	seqname      = takedir.name[:6].replace('-','.')
+	shotname     = takedir.name[:13].replace('-','.')
+	layer        = takedir.name[14:-6]
+	exposure     = int(takedir[-1])
+	takenum      = int(takedir[-4])
+	takestr      = 't%0'+str(1)+'d'
+	code         = takedir.name
+	name         = takedir.name[14:].lower()
+	xml          = takedir.parent / 'take.xml'
+
+	return locals()
+
+
+if __name__=='__main__':
+	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
+	takedata = resolve_takedata_from_path(pth)
+	#takedata_hakke = resolve_take_from_path_HAKKEBAKKE(r'H:\hakkebakke_pilot\HBS_001.dgn\HBS_001_Take_02\HBS_001_02_X1')
+	paths = get_paths(**takedata)
+	paths

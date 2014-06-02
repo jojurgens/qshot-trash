@@ -1,5 +1,6 @@
 import time
-from datetime import *
+import os
+#from datetime import *
 import datetime as dt
 
 PRINT = False
@@ -41,10 +42,10 @@ PRINT = False
 
 
 
-def epoch_to_datetime(epoch):
-	local_time = time.localtime(epoch)
-	return datetime.combine(
-	    datetime(*self.time[0:3]), dt.time(*self.time[3:7]))
+##def epoch_to_datetime(epoch):
+##	local_time = time.localtime(epoch)
+##	return datetime.combine(
+##	    datetime(*self.time[0:3]), dt.time(*self.time[3:7]))
 
 def datetime_to_epoch(datetime_):
 	# TODO: we loose microseconds when doing this
@@ -52,30 +53,109 @@ def datetime_to_epoch(datetime_):
 	return time.mktime(self.datetime.timetuple())
 
 
+def epoch_to_datetime(epoch):
+	"""::
+
+	  >>> epoch = 1366972117.4811699
+	  >>> struct = time.localtime(epoch)
+	  >>> struct
+	  time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
+	  ...
+	  >>> dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
+	  datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
+	  ...
+	  >>> dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
+	  datetime.datetime(2013, 4, 26, 12, 28, 37)
+	  ...
+	  >>> epoch_to_datetime(epoch)
+	  datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
+	"""
+	# doct tests fail, even though they appear to be correct
+	struct = time.localtime(epoch)
+	return dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
+
+
+def get_dates(files=None, epochs=None):
+	""" ::
+
+	  >> get_dates(['imseq.py', 'qpath.py'])
+	  {'age_difference': datetime.timedelta(1, 76427, 2),
+	   'datetimes': [datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+					 datetime.datetime(2014, 5, 5, 18, 58, 38)],
+	   'days': {'2014-05-05': 1, '2014-05-07': 1},
+	   'first': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+	   'last': datetime.datetime(2014, 5, 5, 18, 58, 38),
+	   'newest': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
+	   'oldest': datetime.datetime(2014, 5, 5, 18, 58, 38)}
+	"""
+	# epochs = list of file's epochs, as returned by os.path.getmtime
+	if not files and not epochs:
+		raise ValueError('Neither files or epochs specified')
+	elif files and epochs:
+		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
+
+	datetimes = []
+	epochs = epochs or []
+
+	#f, d, t = None, None, None
+	if files:
+		for f in files:
+			epochs.append(os.path.getmtime(f))
+			#datetimes.append(dt.datetime.combine(dt.datetime(*tm[0:3]),
+			#	                             dt.time(*tm[3:7])))
+##	else:
+##		epochs =
+##		for d in dates:
+##			localtimes.append(time.localtime(d))
+##	#else:
+##	#	raise ValueError('files and dates not spei')
+	for t in epochs:
+		datetimes.append(epoch_to_datetime(t))
+	#del(f, d, t)
+
+	datetimes_sorted = sorted(datetimes)
+	dict_by_day = {}
+	# number of frames rendered per day
+	for d in datetimes:
+		date = str(d).split(' ')[0]
+		dict_by_day.setdefault(date, 0)
+		dict_by_day[date] += 1
+
+	yeah = {
+        'oldest': datetimes_sorted[0],
+        'newest': datetimes_sorted[-1],
+        'first':  datetimes[0],
+        'last':   datetimes[-1],
+        'days':   dict_by_day,
+	    #'checked':dt.datetime.now(),
+        'age_difference': datetimes_sorted[-1]-datetimes_sorted[0],
+	    'datetimes':  datetimes
+    }
+	return yeah
+
 
 def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
              suffix_past='ago', suffix_future='from now'):
 	'''Returns a ``datetime.timedelta`` as days, hours, minutes, seconds.'''
 	# todo: days in the future
-	import datetime as dt
 	import qshot.lib.helpers as hlp
 	now = now or dt.datetime.now()
 
 	if isinstance(when, basestring):
-		when = datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
+		when = dt.datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
 		delta = now - when
 
 	elif type(when) is int:
-		delta = now - datetime.fromtimestamp(when)
+		delta = now - dt.datetime.fromtimestamp(when)
 
 	elif isinstance(when, dt.date):
 		when = dt.datetime.fromordinal(when.toordinal())
 		delta = now - when
 
-	elif isinstance(when,dt.datetime):
+	elif isinstance(when, dt.datetime):
 		delta = now - when
 
-	elif isinstance(when, timedelta):
+	elif isinstance(when, dt.timedelta):
 		delta = when
 
 	elif not when:
@@ -143,12 +223,12 @@ def get_days_in_week(year=None, week=None, offset=0):
 	def get_week_days(year, week):
 		d = dt.datetime(year,1,1)
 		if(d.weekday()>3):
-			d = d+timedelta(7-d.weekday())
+			d = d+dt.timedelta(7-d.weekday())
 		else:
-			d = d - timedelta(d.weekday())
-		dlt = timedelta(days = (week-1)*7)
+			d = d - dt.timedelta(d.weekday())
+		dlt = dt.timedelta(days = (week-1)*7)
 		days = [d + dlt]
-		return d + dlt,  d + dlt + timedelta(days=6)
+		return d + dlt,  d + dlt + dt.timedelta(days=6)
 
 	year = year or dt.date.today().isocalendar()[0]
 	week = week or dt.date.today().isocalendar()[1]
@@ -222,9 +302,9 @@ if __name__=='__main__':
 today = dt.date.today()
 
 # this week
-monday = today - dt.timedelta(days=today.weekday())
-sunday = monday + dt.timedelta(days=6)
-next_monday = today + dt.timedelta(days=-today.weekday(), weeks=1)
+monday = today - dt.dt.timedelta(days=today.weekday())
+sunday = monday + dt.dt.timedelta(days=6)
+next_monday = today + dt.dt.timedelta(days=-today.weekday(), weeks=1)
 
 print 'MONDAY', monday.strftime('%a, %B %d, %Y')
 print 'SUNDAY', sunday.strftime('%a, %B %d, %Y')

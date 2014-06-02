@@ -28,7 +28,7 @@ CRITICAL = _logger.critical
 WARN = _logger.warn
 
 STYLESHEET_BORDER = 1
-SET_STATUS = 'jj' in __file__
+SET_STATUS = CONFIG.IS_DEV
 SHOW_RECIPIENTS = False
 
 

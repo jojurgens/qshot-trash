@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -38,7 +40,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.current_entities = []
 		super(Page, self).__init__(*args, **kwargs)
 		self.imageViewer = None
-		self.step = None
+		self.step = ''
 
 
 	def load(self,
@@ -73,14 +75,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.current_entities = entities
 
 		conditions = self.build_query()
-
-##		else:
-##			# cheap hack if happy new Gallery page
-##			conditions = {'conditions': {'operator': 'and', 'conditions':
-##		                             [['link_type', 'is', ['Asset']],
-##		                              ['projectname', 'is', [projectname]]]}}
-
-		# do load
 		self.GRID.load(conditions,
 		               clear=clear,
 		               force=force,
@@ -98,22 +92,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build_query(self):
-##			entity_type = assets[0]['link_type']
-##			ids = [e['asset_id'] for e in assets]
-##		else:
 		filters = self.get_filters()
 		if self.current_entities: # self.config_page['is_subtab']
 			entity_type = self.current_entities[0]['entity_type']
 			ids = [e['id'] for e in self.current_entities]
-
-			conditions =  [
-				['link_type', 'is', [entity_type]],
-				[entity_type.lower()+'_id', 'is', ids]]
+			conditions = [[entity_type.lower()+'_id', 'is', ids]]
+			if entity_type=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			else:
+				conditions.append(['link_type', 'is', [entity_type]])
 		else:
-			# This is *probably* the project wide Gallery page
 			conditions =  [
 			    ['projectname', 'is', [self.config_page['projectname']]]]
-			if 'link_type' in filters and filters['link_type']!='All':
+			# This is *probably* the project wide Gallery page
+			if filters['link_type']=='Project':
+				conditions.append(['show_in_project_gallery', 'is', [True]])
+			elif 'link_type' in filters and filters['link_type']!='All':
 				conditions.append(['link_type', 'is', [filters['link_type']]])
 
 
@@ -128,6 +122,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		if filters.get('status'):
 			conditions.append(['status', 'is', filters['status']]) # todo (none)
+
+		if filters.get('path'):
+			conditions.append(['path_origin', 'contains', filters['path']])
+
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
+
 
 		self.__debug(str(conditions))
 
@@ -161,22 +162,28 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.toolBar.date_added_checkbox.isChecked():
 			date_added = self.toolBar.date_added_edit.date().toPyDate()
 
+
 		if not self.config_page['is_subtab']:
 			return {
 		    'link_type': self.toolBar.link_type.currentText(),
 		    'type': type,
+			'path': self.toolBar.text_search_path.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
 		return {
 		    'type': type,
+			'path': self.toolBar.text_search_path.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
-		if not self.config_page['is_subtab']:
+		if not self.config_page['is_subtab']\
+		   and not self.get_filters()['link_type'] == 'Project':
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
 			message =  ('Cannot add %s to the main Gallery page, since qShot needs \n'
@@ -186,7 +193,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Error')
 			return
 
-		if not self.current_entities or len(self.current_entities) != 1:
+		if (not self.current_entities or len(self.current_entities) != 1)\
+		   and not self.get_filters().get('link_type') == 'Project':
 			message =  ['No asset','Multiple assets'][len(self.current_entities)>1] + ' selected.\n'
 			message += 'Select a single asset before adding files'
 			self.show_error(message, 'Nope, can\'t do, sorry')
@@ -197,8 +205,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.__signal('')
 		# todo: receive cell or index?
 		reload(qshot.gui.thumbnail.thumbnail)#r
-		added, exists = thumbnail.ASSETFILE_DROP(self, self.current_entities[0],
-		                                         dropped, type=self.step.capitalize())
+
+		if self.get_filters().get('link_type')=='Project':
+			entity = self.config_page['project'].copy()
+			entity.update({'entity_type': 'Project',
+			               'projectname': entity['name']})
+		else:
+			entity = self.current_entities[0]
+
+
+		import qshot.config as CONFIG
+		if CONFIG.IS_DEV:
+			import qshot.api.gallery as api_gallery
+			reload(api_gallery)
+			added, exists, message = api_gallery.create(entity, dropped, type)
+			if self:
+				self.show_info_popup([message])
+		else:
+			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
+				                                     dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
@@ -206,9 +231,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			# it'll show up in filter combo and contectmenu
 			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 			assetfile_types.AssetFileTypes.add_item(
-			    self.current_entities[0]['projectname'], self.step.capitalize())
+			    entity['projectname'], self.step.capitalize())
 
 		self.load(self.current_entities, force=True, clear=False)
+		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
 	def show_info_popup(self, lines, timeout=4000):
@@ -229,7 +255,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def on_double_clicked(self, view, index):
 		from qshot import Path
-		# todo: receive cell or index?
+		col = index.internalPointer().columnConfig(index)
+		if col.code in ('comment', 'tag_str'):
+			return
+
 		self.__signal('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		if current_selection[0]['format'] == 'document'\
@@ -247,7 +276,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			path = current_selection[0]['path_origin']
 			if not path:
 				# imseq sorrows;
-				# u'N:/knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
+				# u'N /knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
 				path = current_selection[0]['path']
 			if Path(path).exists():
 				subprocess.Popen('"%s" "%s"' % (rv, path))

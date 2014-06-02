@@ -68,7 +68,7 @@ class AdressBar(QtGui.QToolBar):
 		self.adress_field = PathCompleterLineEdit(self)#QtGui.QLineEdit(self)
 		#self.adress_field.setText(r'N:\pelle2\footage')
 		self.adress_field.setMinimumWidth(180)
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 		self.addWidget(self.adress_field)
 
@@ -179,7 +179,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.create_context_menu_actions = \
 		    lambda: _override__create_context_menu_actions(self.treewidget)
 
-		#rootdir = rootdir or 'N:/pelle2/footage'
+		#rootdir = rootdir or 'N pelle2/footage'
 		#sself.treewidget.chdir(rootdir)
 
 		# Setup toolbar
@@ -195,7 +195,7 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.adress_field = QtGui.QLineEdit(self)
 ##		#self.adress_field.setText(r'N:\pelle2\footage')
 ##		self.adress_field.setMinimumWidth(180)
-##		if 'jj' in __file__:
+##		if 'jxj' in __file__:
 ##			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 ##		vlayout.addWidget(self.adress_field)
 ##
@@ -256,7 +256,7 @@ class ExplorerWidget(QtGui.QWidget):
 		#prinxt paths[0]
 		if paths:
 			if self.sub_panel.currentIndex() == 0:
-				self.tab_fileinfo.load(paths[0])
+				ok = self.tab_fileinfo.load(paths[0])
 			else:
 				self.tab_svn.load(paths[0])
 
@@ -396,7 +396,7 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			#self.adress_field.setText(r'N:\pelle2\footage')
 			self.adress_field.setMinimumWidth(180)
-			if 'jj' in __file__:
+			if CONFIG.IS_DEV:
 				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 			self.addWidget(self.adress_field)
 			#self.open_folder_action.setEnabled(False)
@@ -872,7 +872,6 @@ class FileInfoTab(QtGui.QWidget):
 		self
 		#self.treewidget.hide()
 		#self.image.hide()
-		#self.set_nuke_info('N:/pelle2/footage/q111.0/shots/q111.0_s037.0/comp/q111.0_s037.0_comp_v001.nk')
 
 
 	def showWidget(self, which):
@@ -883,7 +882,16 @@ class FileInfoTab(QtGui.QWidget):
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
-		if any ([path.lower().endswith(x) for x in TEXTFILES]):
+		if path.endswith('take.xml'):
+			import qshot.programs.dragon.untangle_xml as untangle
+			#reload(untangle)
+			data = untangle.extract(path)
+			import pprint
+			text = pprint.pformat(data)
+			self.text.setText(text)
+			self.showWidget('text')
+
+		elif any ([path.lower().endswith(x) for x in TEXTFILES]):
 			self.text.setText(Path(path).read())
 			self.showWidget('text')
 
@@ -925,6 +933,7 @@ class FileInfoTab(QtGui.QWidget):
 				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
+				return False
 
 		elif path.split('/')[-2] == 'output_comp':
 			files = Path(path).files(fast=True, guess=True)
@@ -942,9 +951,20 @@ class FileInfoTab(QtGui.QWidget):
 				self.image._imageViewer.pixmap = QtGui.QPixmap(previewframe)
 			else:
 				self.showWidget('nada')
+				return False
 
 		else:
+			# cheap solan hack
+			pth = Path(path)
+			if '/takes/' in path:
+				if Path(pth, 'take.xml').exists():
+					return self.load(pth/'take.xml')
+				elif Path(pth.parent, 'take.xml').exists():
+					return self.load(pth.parent/'take.xml')
 			self.showWidget('nada')
+			return False
+
+		return True
 
 
 	def set_maya_info(self, path):
@@ -998,7 +1018,7 @@ class FileInfoTab(QtGui.QWidget):
 ##				    'frame_rate_mode': 'Constant',
 ##				    'height': 288,
 ##				    'library': 'Apple QuickTime',
-##				    'path': u'N:/blast.mov',
+##				    'path': u'N  / blast.mov',
 ##				    'stream_size': '21.2 KiB (97%)',
 ##				    'video': '',
 ##				    'width': 512}

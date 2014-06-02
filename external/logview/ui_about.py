@@ -7,7 +7,7 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from qt import QtCore, QtGui
+from _qt import QtCore, QtGui
 
 class Ui_AboutDialog(object):
     def setupUi(self, AboutDialog):

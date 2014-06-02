@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(234, 373)
+		Form.resize(234, 463)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -189,6 +189,19 @@ class Ui_Form(object):
 		self.vfxComboBox.addItem(_fromUtf8(""))
 		self.vfxComboBox.addItem(_fromUtf8(""))
 		self.formLayout.setWidget(11, QtGui.QFormLayout.FieldRole, self.vfxComboBox)
+		self.dialogueLabel = QtGui.QLabel(Form)
+		self.dialogueLabel.setObjectName(_fromUtf8("dialogueLabel"))
+
+		self.formLayout.setWidget(13, QtGui.QFormLayout.LabelRole, self.dialogueLabel)
+		self.dialogueComboBox = QtGui.QComboBox(Form)
+		self.dialogueComboBox.setObjectName(_fromUtf8("dialogueComboBox"))
+
+		self.dialogueComboBox.addItem(_fromUtf8(""))
+		self.dialogueComboBox.setItemText(0, _fromUtf8(""))
+		self.dialogueComboBox.addItem(_fromUtf8(""))
+		self.dialogueComboBox.addItem(_fromUtf8(""))
+		self.dialogueComboBox.addItem(_fromUtf8(""))
+		self.formLayout.setWidget(13, QtGui.QFormLayout.FieldRole, self.dialogueComboBox)
 		self.verticalLayout.addLayout(self.formLayout)
 
 		self.retranslateUi(Form)
@@ -199,7 +212,7 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.animationLabel.setText(QtGui.QApplication.translate("Form", "Animation", None, QtGui.QApplication.UnicodeUTF8))
-		self.toDoNotesLabel.setText(QtGui.QApplication.translate("Form", "ToDo Notes", None, QtGui.QApplication.UnicodeUTF8))
+		self.toDoNotesLabel.setText(QtGui.QApplication.translate("Form", "Notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.cameraLabel.setText(QtGui.QApplication.translate("Form", "Camera", None, QtGui.QApplication.UnicodeUTF8))
 		self.cameraMoveLabel.setText(QtGui.QApplication.translate("Form", "Cam Move", None, QtGui.QApplication.UnicodeUTF8))
 		self.timeOfDayLabel.setText(QtGui.QApplication.translate("Form", "Time of day", None, QtGui.QApplication.UnicodeUTF8))
@@ -260,6 +273,10 @@ class Ui_Form(object):
 		self.vfxComboBox.setItemText(4, QtGui.QApplication.translate("Form", "Rig Removal", None, QtGui.QApplication.UnicodeUTF8))
 		self.vfxComboBox.setItemText(5, QtGui.QApplication.translate("Form", "Cg", None, QtGui.QApplication.UnicodeUTF8))
 		self.vfxComboBox.setItemText(6, QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
+		self.dialogueLabel.setText(QtGui.QApplication.translate("Form", "Dialogue", None, QtGui.QApplication.UnicodeUTF8))
+		self.dialogueComboBox.setItemText(1, QtGui.QApplication.translate("Form", "?", None, QtGui.QApplication.UnicodeUTF8))
+		self.dialogueComboBox.setItemText(2, QtGui.QApplication.translate("Form", "Yes", None, QtGui.QApplication.UnicodeUTF8))
+		self.dialogueComboBox.setItemText(3, QtGui.QApplication.translate("Form", "No", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":

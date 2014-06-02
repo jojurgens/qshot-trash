@@ -41,7 +41,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		SOLAN = 'solan' in projectname
 		SOLAN2 = 'solan2' in projectname
 		SOLAN12 = projectname in ('solan','solan2')
-		SOLAN_PROJ = projectname in ('solan','solan2')
+		SOLAN_PROJ = projectname in ('solan', 'solan2', 'solan2_animatic3')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
@@ -55,9 +55,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
-			('description',    '',         'str',      edit   , {'hidden': not SOLAN, 'width':50, 'showTooltip': True}),
-			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2', 'private': projectname!='solan2_animatic2',
-				                                                 'width':50, 'showTooltip': True,
+			('description',    '',         'str',      edit   , {'hidden': not SOLAN,
+		                                                         'lineBreaks': True,
+		                                                         'width':50,
+		                                                         'showTooltip': True}),
+			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
+		                                                         'private': projectname!='solan2_animatic2',
+				                                                 'width':50,
+		                                                         'showTooltip': True,
 				                                                 'cellDelegateClass': PriorityColorDelegate}),
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
@@ -76,21 +81,23 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
 		                                                         'private': 'solan2_animatic2' not in projectname,
-		                                                         'width':250, 'showTooltip': True}),
+		                                                         'width':250,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True}),
 
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
 		    ('has_dialogue',  '',              'bool',  True,   {'hidden': not SOLAN2}),
-		   # ('aspect_ratio',  'Aspect Ratio',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
-		    ('created_at',    'Created',       'str',  False,   {'wordwrap': 1, 'hidden': True}),
-		    ('updated_at',    'Updated',       'str',  False,   {'wordwrap': 1, 'hidden': True}),
-		    #('data',  '',  'str',  False,   {'wordwrap': 1, 'hidden': True}),
+
+		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
+			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_at',     'Updated on',   'str',      False, {'hidden': True, 'auditing':True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #VersionCountColumn('version_count', 'Count'),
 		    VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
 		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
-		    #('MOVIE_DATE',  'Movie Date', 'str', False, {}),
 		]
 
 		if SOLAN_PROJ:

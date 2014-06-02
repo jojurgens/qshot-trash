@@ -1,31 +1,48 @@
 import sys
-edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
+import qshot.qgrid.data
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+
 IS_DEV = False
+edit = True
+
+class SheMale(qshot.qgrid.data.Cell):
+	def set_data(self):
+		import qshot.entities.version.page.version_columns as kuk
+		reload(kuk)
+		try:
+			return kuk.SheMale_setDATA(self)
+		except Exception as err:
+			if CONFIG.IS_DEV:
+				self.value_display = repr(err)
+			else:
+				self.value_display = self._rowSourceData['code']
+			return self.value_display
 
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
 		_columns_config = [
-			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False,   {'hidden': not IS_DEV}),
-		    ('code',          '',          'str',      False  , {'wordwrap': 1}),
-		    ('name',          '',          'str',      False  , {'hidden': True, 'wordwrap': 1}),
-		    ('type',          '',          'str',      False  , {}),
-		    ('status',        '',          'str',      False  , {}),
-		    ('format',        '',          'str',      False  , {}),
-		    #('tag_str',       'Tags',      'str',      False  , {'wordwrap': 1}),
-		    ('file_modified', 'Modified',  'str',      False  , {}),
-		    ('file_size_pretty', 'Size',   'str',      False  , {}),
-		    ('created_at', 'Date Added',  'str',      False  , {}),
-		    ('created_by_str', 'Added By',   'str',      False  , {}),
-		    ('path_origin',    'Path',      'str',      False  , {'wordwrap': 1}),
-		    ('path',           'Path qShot Cache',      'str',      False  , {'wordwrap': 1, 'private':True})
+			('id',            '',          'id',       False,   {'hidden':True}),
+		    ('code',          '',          'str',      False  , {'hidden':True}),
+		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SheMale}),
+		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
+		    ('name',          '',          'str',      False  , {'hidden':True}),
+		    ('type',          '',          'str',      False  , {'hidden':True}),
+		    ('status',        '',          'str',      False  , {'hidden':True}),
+		    ('format',        '',          'str',      False  , {'hidden':True}),
+		    ('file_modified', 'Modified',  'str',      False  , {'hidden':True}),
+		    ('file_size_pretty', 'Size',   'str',      False  , {'hidden':True}),
+		    ('created_at',  'Date Added',  'str',      False  , {'hidden':True}),
+		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
+		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
+		    ('path',           'Path qShot Cache','str',False , {'hidden':True, 'wordwrap': 1, 'private':True})
 		]
 		_widths = {'code': 293,
 		           'file_modified': 65,
@@ -36,7 +53,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		           'path': 214,
 		           'status': 50,
 		           'tag_str': 50,
-		           'thumbnail': 27,
+		           'summary': 180,
+		           'thumbnail': 90,
 		           'type': 50}
 
 		self.columns = []
@@ -68,6 +86,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
+				if entry.code in _widths:
+					entry.width = _widths[entry.code]
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 

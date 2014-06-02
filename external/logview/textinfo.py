@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Copyright © 2011 by Vinay Sajip. All rights reserved. See accompanying LICENSE.txt for details.
-from qt import QtCore, QtGui
+from _qt import QtCore, QtGui
 from ui_textinfo import Ui_TextInfoDialog
 
 class TextInfoDialog(QtGui.QDialog, Ui_TextInfoDialog):

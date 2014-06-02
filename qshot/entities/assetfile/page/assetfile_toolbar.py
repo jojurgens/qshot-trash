@@ -25,6 +25,7 @@ class ToolBar(tb3.ToolBar):
 			self.link_type.addItem('Project')
 			self.link_type.addItem('Asset')
 			self.link_type.addItem('Sequence')
+			self.link_type.addItem('Shot')
 			self.link_type.addItem('All')
 			self.link_type.setCurrentIndex(1)
 			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)
@@ -42,7 +43,7 @@ class ToolBar(tb3.ToolBar):
 ##		self.filter_approved_checkbox.clicked[bool].connect(
 ##		    lambda: self.signal_assetfile_filters_changed.emit())
 
-		self.mainLayout.addWidget(QtGui.QLabel('Type: '))
+		self.mainLayout.addWidget(QtGui.QLabel('Type:  '))
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 		#self.mainLayout.addWidget(self.filter_approved_checkbox)
@@ -52,18 +53,45 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo = widgets.EntityCombo2(self,
 		                                config_tasks.GALLERY_STATUSES.statuses())
 		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
+		self.status_combo.setMaximumWidth(40)
+		self.status_combo.view().setMinimumWidth(100)
+		self.status_combo.view().setMinimumHeight(100)
 
-		self.mainLayout.addWidget(QtGui.QLabel('  Status:'))
+		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		self.mainLayout.addWidget(self.status_combo)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 
-		self.date_added_checkbox = QtGui.QCheckBox('Date Added')
+		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
 		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
 		self.date_added_edit.dateChanged.connect(self._emit_filters_changed)
+		self.date_added_checkbox.setToolTip('Date Added')
+		self.date_added_checkbox.setStatusTip('Date Added')
+		self.date_added_edit.setToolTip('Date Added')
+		self.date_added_edit.setStatusTip('Date Added')
+
+
+		from qshot.gui.widgetss.searchField import SearchField
+		self.text_search_path = SearchField(self)
+		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_path.setDelay(0.5)
+		self.text_search_path.setMaximumWidth(150)
+		self.text_search_path.setEnabled(True) # huh?
+		self.text_search_path.setPlaceholderText('Path')
+
+		self.text_search_code = SearchField(self)
+		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_code.setDelay(0.5)
+		self.text_search_code.setMaximumWidth(150)
+		self.text_search_code.setEnabled(True) # huh?
+		self.text_search_code.setPlaceholderText('Comment')
 
 		self.mainLayout.addWidget(self.date_added_checkbox)
 		self.mainLayout.addWidget(self.date_added_edit)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.text_search_path)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.text_search_code)
 
 
 	def _emit_filters_changed(self):

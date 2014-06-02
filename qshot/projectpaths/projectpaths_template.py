@@ -129,9 +129,7 @@ tpl['output_comp']             = Entry('self.shotdir / output_comp', 'render')
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'render')
 
-# block and anim blasts are saved to the same place, so anim will eventually overwrite all blocks
-# sync pp2
-for step in ('animatic','layout','block','anim'):
+for step in ('animatic','layout','block','anim','sim'):
 	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
 	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
 ##tpl['image_sequence_block']    = Entry('self.shotdir / output_anim / VERSION / SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')

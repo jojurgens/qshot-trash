@@ -32,7 +32,7 @@ body {
 <body>
 """
 
-SEQ_HEADER = """
+SEQ_HEADER = u"""
 <table width="100%" border="0">
   <tr>
     <td valign=right id="seqname"><strong> {seqname} - {seqtitle}
@@ -44,7 +44,7 @@ SEQ_HEADER = """
 <p>&nbsp;</p>
 """
 
-SHOT = """
+SHOT = u"""
 <table width="100%" height="100" border="0"  style="font-family:Arial, Geneva, sans-serif; font-size:14px; ">
   <tr>
     <td width="136"><table width="100%" border="0">
@@ -78,13 +78,14 @@ def shot_entry(shot):
 	if puppets:
 		puppets = puppets.split('\n')
 		puppets = map(get_shortname, puppets)
+
 	return SHOT.format(code = shot.code,
-	                   title = shot.title,
+	                   title = unicode(shot.title),
 	                   i = '',
 	                   frames = shot.cut_duration,
 	                   thumbnail = shot.thumbnail['thumbnail_path'] % 128,
 	                   location = shot.location,
-	                   puppets =  ' '.join(puppets))
+	                   puppets =  u' '.join(puppets))
 
 def get_shortname(code):
 	code = code.lower()
@@ -98,6 +99,8 @@ def get_shortname(code):
 		return u'Pl'
 	elif 'snerk' in code:
 		return u'Sn'
+	elif 'postmann' in code:
+		return u'Postmann'
 	else:
 		return code[:2].capitalize()
 

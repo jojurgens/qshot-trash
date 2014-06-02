@@ -1,6 +1,5 @@
 import sys
-edit = True#'jj' in __file__
-_MAYA = False#'maya' in sys.executable
+EDIT = True
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
@@ -18,25 +17,31 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': not IS_DEV}),
 
-			('code',          'Name',      'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
+			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
+		                                                    'delegate': 'shot'}),
 		    ('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
-			('title',         '',          'str',  edit,   {'wordwrap': 1, 'delegate': 'shot'}),
+			('title',         '',          'str',  EDIT,   {'wordwrap': True,
+		                                                    'delegate': 'shot'}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
 			('int_ext',        'Int/Ext',  'str',      True   , {}),
 			('time_of_day',    '',         'str',      True   , {}),
-	    	#('description',    '',         'str',      edit,  {'showTooltip': True}),
+	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
-			('description',   '',          'str',  edit,   {'wordwrap': True}),
+			('description',   '',          'str',  EDIT,   {'wordwrap': True, 'lineBreaks': True}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {'wordwrap': True}),
-			('movie_date',     '',          'int',  False, {'wordwrap': True, 'hidden': 'solan2_animatic' not in projectname}),
+			('movie_date',     '',          'int',  False, {'wordwrap': True,
+		                                                    'hidden': 'solan2_animatic' not in projectname}),
 			('asset_count',    '',          'int',  False, {'hidden': True}),
 			('shot_count',     '',          'int',  False, {}),
 
-			('path_root',      '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
-			('screenplay',     '',          'str',  True,  {'wordwrap': True, 'hidden': False, 'showTooltip':True}),
+			('path_root',      '',          'str',  True,  {'wordwrap': True,
+		                                                    'hidden': True}),
+			('screenplay',     '',          'str',  True,  {'hidden': False,
+		                                                    'showTooltip':True,
+		                                                    'lineBreaks': True}),
 			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]

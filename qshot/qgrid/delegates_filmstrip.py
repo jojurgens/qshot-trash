@@ -207,7 +207,6 @@ if 1:
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
-
 		if VIEW_TYPE=='boxView':
 			thumbBox_paintText(self, painter, option, index, data,
 			                   imageHeight, borderX1, borderX2)
@@ -374,8 +373,7 @@ if 1:
 		painter.drawRect(rect)
 		painter.restore()
 
-		# CONFIG.debug['show_thumbnailpath_tooltip']
-		if 'jj' in __file__:
+		if QCONFIG.IS_DEV:
 			self.count_calls += 1
 			data['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 		        % (self.count_calls, option.rect.left(), option.rect.top(),
@@ -503,25 +501,25 @@ _THUMBNAIL = {'created_at': datetime.datetime(2014, 2, 26, 10, 29, 0, 75000),
                'gapsize': 6L,
                'imageHeight': 180,
                'imageWidth': 8640,
-               'path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
+               'path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
                'sizes': '320'},
  'filmstrip_frames': 16,
  'filmstrip_gapsize': 6L,
- 'filmstrip_path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
+ 'filmstrip_path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
  'filmstrip_sizes': '320',
  'movie': {'height': 720,
-           'path': u'N:/rulletrappen/editorial/sequences/q001.0/shots/q001.0_s001.0_anim.mov',
+           'path': u'N rulletrappen/editorial/sequences/q001.0/shots/q001.0_s001.0_anim.mov',
            'width': 1280},
  'shot_id': 17027L,
- 'source': Path(u'N:/rulletrappen/footage/q001.0/shots/q001.0_s001.0/output_comp/v001/q001.0_s001.0_comp_v001.%04d.%s'),
+ 'source': Path(u'N rulletrappen/footage/q001.0/shots/q001.0_s001.0/output_comp/v001/q001.0_s001.0_comp_v001.%04d.%s'),
  'source_in': 1001L,
  'source_out': 1095L,
  'step': 'comp',
  'thumbnail': {'imageHeight': 72,
-               'path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
+               'path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
                'sizes': [64, 128, 240, 320, 512, 720],
                'sourceframe': None},
- 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
+ 'thumbnail_path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
  'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
  'thumbnail_sourceframe': None,
  'version_id': 17027L}

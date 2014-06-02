@@ -105,24 +105,14 @@ except:
 def refresh():
 	pass
 
-
 MAYA = 'maya' in sys.executable
 TEXTKEY = 'value'
-
-##dictKeys = {
-##    'rowNum': 'rownum',
-##    'colNum': 'colnum',
-##    'groupKey': 'key'
-##}
 GROUP_KEY = 'key' # decrepate
 COLNUM = 'colnum' # ?
 ROWNUM = 'rownum' # ?
 RAISE_ON = { # to defaults
              'missing_column': True
 }
-_username = os.environ.get('USERNAME', os.environ.get('USER'))
-_is_dev = False#_username in ('jo','jo')
-_reload_menus = (False, False)[_is_dev]
 
 def dark_scheme():
 	import qshot.config

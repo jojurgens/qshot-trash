@@ -9,7 +9,8 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-
+GROUPING = True
+SHOW_TEXT = False
 
 import MySQLdb
 import MySQLdb.cursors
@@ -17,6 +18,7 @@ import MySQLdb.cursors
 import database_config as qsconfig
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
+import qshot.qt.qtwidgets as qwidgets
 
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
@@ -27,7 +29,7 @@ import qshot.entities.task.page.task_columns as task_columns
 
 #PROJECTNAME = 'knutsen'
 #ENTITY_TYPE = 'Asset'
-def shotcount(ENTITY_TYPE, projectname):
+def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,
 	                     port = qsconfig.mysql_port,
@@ -47,6 +49,9 @@ def shotcount(ENTITY_TYPE, projectname):
 	               AND Task.link_type = 'Asset'
 	               GROUP BY Asset.id, Task.step, Task.status
 	               ORDER BY Asset.code, Task.step"""
+		cursor.execute(("SELECT id, type from Asset where retired=0 "
+		                "AND projectname='%s' ")% projectname)
+		all_records = cursor.fetchall()
 	else:
 		query = """SELECT Shot.id, Shot.code, Shot.seqname, Shot.cut_duration, Task.step, Task.status
 	           FROM Shot
@@ -57,29 +62,45 @@ def shotcount(ENTITY_TYPE, projectname):
 	               AND Task.link_type = 'Shot'
 	               GROUP BY Shot.id, Task.step, Task.status
 	               ORDER BY Shot.code, Task.step"""
-
+		cursor.execute(("SELECT id, seqname, cut_duration from Shot where retired=0 "
+		                "AND projectname='%s' ")% projectname)
+		all_records = cursor.fetchall()
 
 	cursor.execute(query  % projectname)
 	result = cursor.fetchall()
 
+
 	data = {}
 	shots = {}
+	found_tasks_on = []
 	for row in result:
-		step, status = row['step'], row['status']
+		step, status = row['step'].lower(), row['status']
+		if not status:
+			status = 'wtg'
 		data.setdefault(step, {})
 		data[step].setdefault(status, {'entities':[], 'frames':0})
 		data[step][status]['entities'].append(row)
 		if ENTITY_TYPE=='Shot':
 			if row['cut_duration']:
 				data[step][status]['frames'] += row['cut_duration']
+		found_tasks_on.append((step, row['id']))
 		shots[row['code']] = row
 
-	total_shots = len(shots)
+	total_shots = len(all_records)
 
+	for step, stepdata in data.items():
+		if 'wtg' not in stepdata:
+			stepdata['wtg'] = {'entities':[], 'frames':0}
+		for s in all_records:
+			if (step, s['id']) not in found_tasks_on:
+				stepdata['wtg']['entities'].append(s)
+				if ENTITY_TYPE == 'Shot':
+					stepdata['wtg']['frames'] += s['cut_duration']
 
 	if ENTITY_TYPE=='Shot':
-		total_frames = sum([s['cut_duration']
-		                    for s in shots.values() if s['cut_duration']])
+		if not total_frames:
+			total_frames = sum([s['cut_duration']
+				                for s in all_records if s['cut_duration']])
 		counts = {}
 		for step, by_status in data.items():
 			frames = sum([x['frames'] for x in by_status.values()])
@@ -89,11 +110,12 @@ def shotcount(ENTITY_TYPE, projectname):
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
+
 	elif ENTITY_TYPE=='Asset':
 		counts = {}
 		for step, by_status in data.items():
-			frames = sum([x['frames'] for x in by_status.values()])
-			counts[step] = frames
+			#frames = sum([x['frames'] for x in by_status.values()])
+			#counts[step] = frames
 			for status, entry in by_status.items():
 				entry['percent'] =  round((100.0 * len(entry['entities'])/total_shots), 2)
 				types = {}
@@ -120,12 +142,16 @@ def shotcount(ENTITY_TYPE, projectname):
 
 	return result
 
+
+
+
 class StatusGrid(Controller):
 
 	def __init__(self, parent, data, entity_type, project_name, app_id):
 		self._entity_type = entity_type
 		self._projectname = project_name
 		self._sourcedata = self.get_data(data)
+		self._assume_length = None
 
 		Controller.__init__(
 		    self, parent,
@@ -135,9 +161,15 @@ class StatusGrid(Controller):
 			columnConfig = self.columns()
 		)
 
+	def refresh(self, data):
+		#self._assume_length = assume_length
+		self._sourcedata = self.get_data(data)
+		self.updateView(self._sourcedata, True)
+
 	def columns(self):
 		if ENTITY_TYPE=='Shot':
 			columns = [
+				#{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				{'name': 'code',                             'datatype': 'str', 'hidden': True},
 				task_columns.TaskStepColumn(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
@@ -152,7 +184,7 @@ class StatusGrid(Controller):
 			]
 		else:
 			columns = [
-				{'name': 'code','datatype': 'str', 'hidden': True},
+				{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
 				task_columns.TaskStepColumn(editable=False, width=70),
 				task_columns.TaskStatusColumn(editable=False, width=110),
 				{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
@@ -165,7 +197,8 @@ class StatusGrid(Controller):
 		for c in columns:
 			if 'code' not in c:
 				c['code'] = c['name']
-			c['nicename'] = c['name']
+			if 'nicename' not in c:
+				c['nicename'] = c['name']
 
 		return columns
 
@@ -181,6 +214,8 @@ class StatusGrid(Controller):
 
 		#status_icons = qicons.StatusIcons()
 		def seqnum(seq):
+			if not seq:
+				return ''
 			if seq=='08_a-team':
 				return '8'
 			if seq=='09_tree_trunk':
@@ -193,7 +228,7 @@ class StatusGrid(Controller):
 
 		for step, statuses in data['data'].items():
 			for status, entry in statuses.items():
-				if self._entity_type == 'SHOTS':
+				if self._entity_type == 'Shot':
 					seqs = [s['seqname'] for s in entry['entities']]
 					seqs = sorted(set(seqs))
 					seqs = map(seqnum, sorted(list(seqs)))
@@ -227,6 +262,8 @@ class StatusGrid(Controller):
 				else:
 					types = []
 					for name, entities in entry['asset_types'].items():
+						if not name:
+							name = 'None'
 						if 'SubAsset' in name or 'setdress' in name.lower():
 							continue
 						s = ['','s'][len(entities)>1]
@@ -245,6 +282,7 @@ class StatusWindow(MainWindow):
 	#columns[1]['nicename']
 
 	def __init__(self, parent, entity_type, projectname):
+		self.DICT = self.__dict__
 		self._entity_type = entity_type
 		self._projectname = projectname
 		self.data = shotcount(entity_type, projectname)
@@ -275,18 +313,20 @@ class StatusWindow(MainWindow):
 		                       self._projectname,
 		                       self._app_id)
 
-		#self.grid.VIEW.setGrouping('Task')
-		#self.grid.updateView(self._data),#.setGrouping('Task')
-		try:
-			self.grid.VIEW.setFocusPolicy(Qt.NoFocus)
-		except:
-			pass
+		if GROUPING:
+			self.grid.VIEW.setGrouping('step')
+			#self.grid.updateView(self.data) #.setGrouping('Task')
+
+		label_hbox = QtGui.QHBoxLayout()
+		if ENTITY_TYPE=='Shot':
+			fc_layout = self._build_assume_length(x)
+			label_hbox.addLayout(fc_layout)
+
 		self.label_shots = QtGui.QLabel()
 		self.label_shots.setMinimumWidth(60)
 		self.label_shots.setAlignment(QtCore.Qt.AlignRight)
 		self.label_frames = QtGui.QLabel()
 
-		label_hbox = QtGui.QHBoxLayout()
 		label_hbox.addWidget(self.label_shots)
 		label_hbox.addWidget(self.label_frames)
 		self._add_spacer(label_hbox)
@@ -305,45 +345,69 @@ class StatusWindow(MainWindow):
 			label_hbox.addWidget(QtGui.QLabel(
 				'Total: %(total_shots)s assets' % self.data))
 
-		button = QtGui.QPushButton('Show Text')
-		label_hbox.addWidget(button)
-		button.clicked[bool].connect(self.show_text)
+		if SHOW_TEXT:
+			button = QtGui.QPushButton('Show Text')
+			label_hbox.addWidget(button)
+			button.clicked[bool].connect(self.show_text)
 
 
 		self.verticalLayout.addWidget(self.grid.views.gridView)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
-		#self.grid.views.gridView.hide()
 		self.verticalLayout.addLayout(label_hbox)
 		#self.verticalLayout.setContentsMargins(0,0,10,121)
-
-##		# single time message
-##		self.verticalLayout.addWidget(QtGui.QLabel(
-##		    ('\nThese numbers only reflect shots in sequences that have been handed out; '
-##		     '\nnot the entire movie. Percentages are based on 100 000 frames')))
 		self.resize(600, 600)
 
+
+	def _build_assume_length(self, x):
+		tip = ('Assume project to be of given length when '
+		       'calculating how many percent of work are done. '
+		       'Use this when not all shots exist in qShot yet.')
+		fc_layout = QtGui.QHBoxLayout(self)
+		self.assume_length_checkBox = QtGui.QCheckBox("Assume length:")
+		self.assume_length_checkBox.setToolTip(tip)
+		fc_layout.addWidget(self.assume_length_checkBox)
+
+		self.assume_length_spinBox = \
+		    qwidgets.SpinBox(self, value=75, suffix=' min',
+		                     maximumWidth=100, disabled=True,
+		                     toolTip = tip,
+		                     parentLayout = fc_layout,
+		                     onChanged = self.refresh)
+		self.assume_length_checkBox.clicked[bool].connect(
+	        lambda x: self.assume_length_spinBox.setEnabled(x))
+		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
+		return fc_layout
+
+	def refresh(self, assume_length=False):
+		if assume_length:
+			self.data = shotcount(self._entity_type, self._projectname,
+			                      self.assume_length_spinBox.value()*24*60)
+		else:
+			self.data = shotcount(self._entity_type, self._projectname)
+		self.grid.refresh(self.data)
+
 	#def onShow(self):
+	if SHOW_TEXT:
+		def show_text(self):
+			from qshot.qt.window import Dialog
+			text = shotcount(ENTITY_TYPE, self._projectname)['text']
 
-	def show_text(self):
-		from qshot.qgrid._dependencies.window2 import Dialog
-		text = shotcount(self._projectname)['text']
-
-		win = Dialog(self, title='Updates', text='\n'.join(text),
-			         buttons=False,
-			         width=500, height=650, font='courier',
-			         horizontalLayout=False)
-		win.show()
-		return win
+			win = Dialog(self, title='Updates', text='\n'.join(text),
+				         buttons=False,
+				         width=500, height=650, font='courier',
+				         horizontalLayout=False)
+			win.show()
+			return win
 
 
 	def initSlots(self):
 		self.grid.VIEW.signal_selectionChanged.connect(self.selectionChanged)
 
 
-	def selectionChanged(self, rows):
+	def selectionChanged(self, view, rows):
 		shots, frames, percent = 0,0,0
 		for sourcedata in [r.sourcedata for r in rows]:
-			if not r.item.isGroupingRow:
+			if not r.treeItemx.isGroupingRow:
 				shots   += sourcedata['entities']
 				if self._entity_type=='Shot':
 					frames  += sourcedata['Frames']

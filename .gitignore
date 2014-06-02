@@ -14,3 +14,12 @@
 /external/logview-orig
 /qshot/Splits a string by its name part and number.py
 /.SyncArchive
+/.SyncID
+/.SyncIgnore
+/qshot/no_pyc.py
+/_trash/viewButtonRow
+test_data
+*.doctree
+/docs_api_build
+*.pickle
+.idea

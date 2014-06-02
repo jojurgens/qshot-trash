@@ -12,7 +12,7 @@ class AssetFileTypes(object):
 	ITEMS = {}
 
 	def __init__(self):
-		self._default_types = ['Design', 'Reference']
+		self._default_types = ['Design', 'Reference', 'Test Render', 'Turnaround']
 		#self.projectname = projectname
 
 	def get_items(self, projectname):

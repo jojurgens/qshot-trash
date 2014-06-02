@@ -1,5 +1,4 @@
 import sys
-edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 import qshot.config_tasks as config_tasks
 import qshot.sql.helpers as sqh
@@ -10,7 +9,8 @@ import qshot.api.asset as api_asset
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
-IS_DEV = False#'jj' in __file__
+IS_DEV = False
+EDIT = True
 
 
 
@@ -90,15 +90,15 @@ class ColumnConfig(object):
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 
 		_columns_config = [
-			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False,   {'hidden': not IS_DEV}),
-			('projectname',   'Project',   'str',      edit , {'wordwrap': True, 'hidden': projectname != 'All'}),
+			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
+			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',      'str',      True  , {'wordwrap': 1}),
+			('code',          'Name',      'str',      True,  {'wordwrap': 1}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    ('status',        '',          'str',      True  , {'hidden': projectname!='knutsen'}),
-		    ('set_reuse',     'Set Reuse', 'str',      True  , {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),
+		    ('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
+		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),
 
 		    ('type', 'Type', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
@@ -134,22 +134,30 @@ class ColumnConfig(object):
 		        'hidden': True
 		    }),
 
-##			('tag_str',       'Tags',        'str',        edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('sequences',     '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##		    ('scenes',        '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
-##			('shots',         '',            'entitylist', edit , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('tag_str',       'Tags',        'str',        EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
+##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
 
-			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True, 'html':True,
+			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
+		                                                           'html':True,
 		                                                           'cellClass': PathCell}),
-			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True, 'html':True,
+			('path_ref',      'Master File', 'str',        True,  {'wordwrap': True,
+		                                                           'html':True,
 		                                                           'cellClass': PathCell}),
-			('url',           'Web Page',    'str',        True,  {'wordwrap': True, 'html':True, 'hidden':True}),
+			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
+		                                                           'html':True,
+		                                                           'hidden':True}),
 		    ##			('parents',       'Parent Asset','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
 ##			('sub_assets',    'Child Assets','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('created_by_str','Created By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('created_at',    'Created Date','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
-			('updated_at',    'Updated Date','str',        True,  {'wordwrap': True, 'hidden': not IS_DEV}),
+			('created_by_str','Created By',  'str',        True,  {'wordwrap': True,
+		                                                           'hidden': not IS_DEV}),
+			('created_at',    'Created Date','str',        True,  {'wordwrap': True,
+		                                                           'hidden': not IS_DEV}),
+			('updated_by_str','Updated By',  'str',        True,  {'wordwrap': True,
+		                                                           'hidden': not IS_DEV}),
+			('updated_at',    'Updated Date','str',        True,  {'wordwrap': True,
+		                                                           'hidden': not IS_DEV}),
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]

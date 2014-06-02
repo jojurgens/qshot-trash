@@ -1,4 +1,20 @@
 import time, os
+import socket as _socket
+#HOSTNAME = _socket.gethostname().lower()
+IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+
+FEATURE        = 'N:/'
+FEATURE_UNC    = r'\\qfile01\feature'
+COMMERCIAL     = 'P:/'
+COMMERCIAL_UNC = r'\\qfile01\commercial'
+PIPELINE       = 'S:/'
+PIPELINE_UNC   = r'\\qfile01\pipeline'
+RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+ARCHIVE        = 'R:/'
+ARCHIVE_INC    = r'\\qarchive01\archive'
+
+if os.getenv('USERDOMAIN').lower() == 'knut':
+	FEATURE = 'J:/N/'
 
 class ArgumentError(Exception):
 	pass
@@ -12,17 +28,13 @@ class ShotgunError(Exception):
 from config2 import look
 
 process_events = False
-
-#OLD_STYLE_SIGNALS_main_page = True
-#OLD_STYLE_SIGNALS_main = True
-
-SCOPED_SESSION = True
+SOLAN_NEW_LOAD = False
 
 LOAD_SETTINGS = {
     'defer_thumbs': False,
-    'defer_paint': False,
+    'defer_paint': 500,
     'extract_thumbs': 0,
-    'tasks': False,
+    'tasks': True,
     'task_thumbnails': {
         'defer': 'all'
         }
@@ -34,8 +46,6 @@ DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False
 LAZY_DATA_INIT     = False
-IS_DEV = 'jj' in __file__
-ENABLE_TICKETS = 1
 INJECT = True
 SPLIT_TAB_WIDGET = False
 
@@ -48,13 +58,15 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 VIEW_GROUPING = True
 
+_ddbdbdb = False
 debug = {
     'load_asset_sidebar': True,
-    'build_subtabs': True,
+    'build_subtabs':      True,
+    'hello':              39239309,
 
-    'print_query_timing':  True,
-    'print_build_timing':  True,
-    'print_load_time':     True,
+    'print_query_timing':  _ddbdbdb,
+    'print_build_timing':  _ddbdbdb,
+    'print_load_time':     _ddbdbdb,
 
     'reload_details_scratch': False,
     'reload_notes':        False,
@@ -67,14 +79,16 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
+    'reload_dragon_create': True,
+
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':  False,
-    'show_imseq_info_tooltip':   False,
-    'show_tooltip_cell_pformat': False,
+    'show_menu_labels':    _ddbdbdb,
+    'show_imseq_info_tooltip':   _ddbdbdb,
+    'show_tooltip_cell_pformat': _ddbdbdb,
     'joinload_entities_with_notes': False,
 
-    'show_request_as_tooltip': False
+    'show_request_as_tooltip': _ddbdbdb
 }
 if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'
@@ -109,7 +123,6 @@ fps = 24
 thumbnail_sizes = (64, 128, 240, 320, 512, 720)
 
 _username = os.environ.get('USERNAME', os.environ.get('USER'))
-_is_dev = _username in ('jo','jo') and 'jj' in __file__
 cachedir = 'S:/pipeline/qscripts/db'
 
 default_project =  {'type': 'Project',
@@ -119,11 +132,14 @@ default_project =  {'type': 'Project',
                     'status': 'ip',
                     'id': 408}
 
+def _set_color(widget, r,g,b):
+	if GUI_DEBUG:
+		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
+
 def _set_tooltip(widget, text):
-	if GUI_TIPS and text and 'jj' in __file__:
+	if GUI_TIPS and text and IS_DEV:
 		widget.setToolTip(text)
 		widget.setStatusTip(text)
-
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui

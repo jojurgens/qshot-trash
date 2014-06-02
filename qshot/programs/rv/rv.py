@@ -192,12 +192,12 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio_offset += options['audio_offset']
 
 				playback_shots.append({
-					'code': e['code'],
-				    'format': 'imseq',
-					'cut_in': cut_in,
+					'code':    e['code'],
+				    'format':  'imseq',
+					'cut_in':  cut_in,
 					'cut_out': cut_out,
-					'source': source,
-					'audio': audio,
+					'source':  source,
+					'audio':   audio,
 					'audio_offset_frames': audio_offset,
 					'hello-get_playlist_from_shotlist': 'ddje9ejk'
 				})
@@ -205,11 +205,11 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 
 		elif self.page_type == 'Version':
 			playback_shots.append({
-				'code': e['shot']['code'],
-				'cut_in': e['source_in'],
+				'code':    e['shot']['code'],
+				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
-				'source': e['path_proxy'],
-				'audio': e['audio'],
+				'source':  e['path_proxy'],
+				'audio':   e['audio'],
 				'audio_offset_frames': e['audio_offset'],
 				'hello-2sd2': '23-dmk'
 			})
@@ -431,7 +431,7 @@ class PlayList(sdict):
 				self.get_shotstring(shot, -1, head, tail, unc, rvpush=rvpush)
 				self.cuts.append(shot)
 
-			sessionfile = session.session(self.cuts)
+			sessionfile = session.session(self.cuts, options=self.rv_options)
 			return sessionfile
 		else:
 			self.shot_strings = []
@@ -686,9 +686,11 @@ class Rv(object):
 	             rvpush_operation = '',
 	             rvpush_tag = RVPUSH_TAG,
 	             fullscreen = False,
-	             audio = True,
+	             audio = -666,
 	             **kwargs):
 		self.__debug('')
+		if audio!=-666:
+			audio
 		self.port = port
 		self.connection = None
 		self.converted = []

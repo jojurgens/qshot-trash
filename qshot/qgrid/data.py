@@ -82,9 +82,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 ##			raise TypeError("row[%i]['%s'] is %s; expected number" \
 ##	                        % (rowNum, columnConfig.code, str(type(self.value)).split("'")[1]))
 
-##		if key != 'code':
-##			self._lazy = True
-
 		if not self.isLazy():
 			##			qshotConfig.LOAD_SETTINGS['defer_paint']\
 			##		   and (sourceData and len(sourceData)>500 and key!='code'):
@@ -363,7 +360,6 @@ class DisplayData(QtCore.QObject):
 									highlighted = True
 									cell.foregroundColor = Color2((191,110,41))
 								else:
-									highlighted = True
 									cell.foregroundColor = None
 				else:
 					# project creating passes lord knows what
@@ -371,7 +367,8 @@ class DisplayData(QtCore.QObject):
 					for item in row.values():
 						if isinstance(item, Cell):
 							if onOff:
-								item.foregroundColor = Color2((71,127,83))
+								highlighted = True
+								item.foregroundColor = Color2((191,110,41))
 							else:
 								item.foregroundColor = None
 			return highlighted
@@ -385,7 +382,7 @@ class DisplayData(QtCore.QObject):
 				self.emitLayoutChanged.emit()
 				#if callable(callback):
 				#	callback()
-			QtCore.QTimer.singleShot(4000, restore_color)
+			QtCore.QTimer.singleShot(1000, restore_color)
 
 ##
 ##	def highlight(self, settings=None):
@@ -416,20 +413,6 @@ class DisplayData(QtCore.QObject):
 		#try:
 		rowdata = rowdata
 		row = rowdata.copy()
-		# why? hm, not to mess with entity, i guess
-
-##		except: # sqlalchemy hack
-##			row = rowdata.__dict__.copy()
-##			for k in ('DATA', '_sa_instance_state'):
-##				row.pop(k,None)
-##		try:
-##			row = rowdata.copy() # don't DEEPCOPY HERE! should be done higher up
-##		except Exception as err:
-##			prinxt 'Data.copy() failed:', err
-##		row = rowdata
-		#row['isDAta'] = True
-##		if getattr(self, '___HACK_SHOW_CLOSED_NOTES', False):
-##			self
 
 		row = Row()
 
@@ -438,17 +421,6 @@ class DisplayData(QtCore.QObject):
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
-
-##			#coldata = row.get(cn, '!#!')
-##
-##			if isinstance(rowdata.get(cn), dict):
-##				# dude, this is an entity
-##				# only deepcopy in order to assert that is  depcopy, JUJST DONT CHANGE IT
-##				raise Exception("coldata_orig = coldata.copy() # seriously?")
-##			#else:
-##			#	coldata_orig = coldata
-##			# ------------------------------------------------------------------
-
 			cellClass = columnConfig.cellClass or Cell
 			row[cn] = cellClass(i, cn, rowdata, columnConfig,
 			                    gridConfig = self.gridConfig,
@@ -464,16 +436,6 @@ class DisplayData(QtCore.QObject):
 					raise TypeError('expected cell, got dict')
 
 		return row
-
-
-##			if getattr(columnConfig, 'cellClass', None) is not None:
-##				#if qshotConfig.LAZY_DATA_INIT:
-##				#	row[cn] = (columnConfig.cellClass, (i, columnConfig, rowdata, coldata_orig))
-##				#else:
-##			row[cn] = cellClass(i, cn, rowdata, columnConfig)
-##
-##			else:
-##				row[cn] = Cell(i, columnConfig, rowdata, coldata_orig)
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):

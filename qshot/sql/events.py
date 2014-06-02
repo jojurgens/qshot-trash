@@ -110,24 +110,25 @@ def get_user():
 	return username, user
 
 
-def before_update(mapper, connection, instance):
+def before_update(mapper, connection, target):
 	""" set the updated_at  """
 
-	if hasattr(instance, 'created_by_str'):
+	if hasattr(target, 'created_by_str'):
 		username, user = get_user()
-		instance.updated_by_str = username
+		target.updated_by_str = username
 
-	if hasattr(instance, '__TASK__CHANGED_NOTES__'):
-		set_count_notes(instance)
+	if hasattr(target, '__TASK__CHANGED_NOTES__'):
+		set_count_notes(target)
+		#set_note_thumbnail(target.notes)
 
 	if COUNT_NOTES:
-		if hasattr(instance, '__BEFORE_UPDATE__'):
-			#for func, args in instance.__BEFORE_UPDATE__:
-			func, args = instance.__BEFORE_UPDATE__
+		if hasattr(target, '__BEFORE_UPDATE__'):
+			#for func, args in target.__BEFORE_UPDATE__:
+			func, args = target.__BEFORE_UPDATE__
 			func(*args)
-			del(instance.__BEFORE_UPDATE__)
+			del(target.__BEFORE_UPDATE__)
 
-	instance.updated_at = dt.datetime.now()
+	target.updated_at = dt.datetime.now()
 
 
 def before_insert(mapper, connection, target):
@@ -181,7 +182,14 @@ def before_insert(mapper, connection, target):
 	   and not target.project_id\
 	   and target._force_project:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
-	#if target.__tablename__=='Task' and
+
+	if target.__tablename__=='Task':
+		# todo: need this on all not_null columns
+		if target.usernames is None:
+			target.usernames = ''
+		if target.status is None:
+			target.status = ''
+
 
 	if not NO_EVENTS:
 		event = eventlog_entry(target, None, 'create', None, None)
@@ -405,6 +413,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	if projectname:
 		ent_name = '%s/%s' % (projectname, entity.code)
 	else:
+		#if entity.__tablename__=='Recipient':
 		ent_name = entity.code
 
 	meta.update({
@@ -619,9 +628,10 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		   and child.__tablename__=='Note'\
 		   and key in ('notes', 'tasks'):
 			parent.__TASK__CHANGED_NOTES__ = True
-		elif parent.__tablename__=='Task':
-			print key
-			parent
+		elif parent.__tablename__=='Note'\
+			and key in ('tasks', 'shots', 'assets'):
+			key
+
 
 ##		if child.__tablename__=='Note' and key=='notes':
 ##			child.linked_entity_type = parent.__tablename__
@@ -697,6 +707,10 @@ def set_count_notes(target):
 	import qshot.sql.maintenance as maintenance # avoid circular import
 	maintenance.task_set_note_count(tasks=[target], commit=False)
 	del(target.__TASK__CHANGED_NOTES__)
+
+##def set_note_thumbnail(target):
+##	import qshot.sql.maintenance as maintenance # avoid circular import
+##	maintenance.note_set_thumbnail(target, commit=False)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):

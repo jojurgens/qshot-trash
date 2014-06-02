@@ -3,6 +3,7 @@ import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import icons as qicons
+import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.sql.helpers as sqh
 import qshot.qt.qthelpers as qth
@@ -22,8 +23,8 @@ def scan_versions(rows):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
 
-	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command.py"
-	command = '"'+pyfile+'" %s layout,block,anim,render,comp %s' % (project, ','.join(shotnames))
+	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command_4.py"
+	command = '"'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
 	bat.startfile()
@@ -89,15 +90,23 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		main_projects = []
 		more_projects = []
+		show_last = []
 		for p in projects1:
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
+			                 'aukrust_maaneferd',
 			                 'solan2_animatic3',
 			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
 				more_projects.append(p)
+
+		for p in projects2:
+			if p['code'] in ('rulletrappen',
+			                'solan',
+			                'hakkebakke_pilot'):
+				show_last.append(p)
 
 		self.addSeparator()
 
@@ -125,12 +134,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 		                         [p for p in projects2 if p and p['status'] == 'Test'])
 		self.addSeparator()
 
-		self.add_project_actions(self, [
-		    {u'code': u'solan',
-		     u'id': 213L,
-		     u'name': u'Solan & Ludvig - Jul i Fl\xe5klypa',
-		     u'project_type': u'Feature Film',
-		     u'status': u'Done'}])
+		for x in sorted(show_last, key=lambda x: x['code']):
+			self.add_project_actions(self, [x])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9735')
@@ -138,7 +143,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 	def add_project_actions(self, parent, projects):
 		for prj in projects:
-			name = self._HACK_NAME_OVERRIDES.get(prj['name'], prj['name'])
+			name = prj['name'] or prj['code']
+			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
 			icon = self._get_icon(prj)
 
@@ -223,6 +229,7 @@ class LoginMenu(QtGui.QMenu):
 class ConfigMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(str)
 	signal_restore_defaults = QtCore.pyqtSignal()
+	signal_save_settings = QtCore.pyqtSignal()
 	#changed_beta_settings = QtCore.pyqtSignal(str, bool)
 	#export_csv = QtCore.pyqtSignal()
 	#set_shotpage_version = QtCore.pyqtSignal(str)
@@ -264,7 +271,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qicons.ROOT + '/external/logview/logview2.pyw')
+		os.startfile(qshot.shitdir + '/external/logview/logview2.pyw')
 
 
 	def add_items(self):
@@ -288,10 +295,10 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
-		           icon=qicons.view.columnChart)
-		qth.makeAction(self, 'Show Rulletrappen Shot Status',
-		           lambda: show_tasks_status('Shot', 'rulletrappen'),
-		           icon=qicons.view.columnChart)
+		           icon=qicons2.view.bar_chart_grey)
+		qth.makeAction(self, 'Show Knutsen Shot Status',
+		           lambda: show_tasks_status('Shot', 'knutsen'),
+		           icon=qicons2.view.bar_chart_grey)
 		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()
@@ -369,6 +376,11 @@ class ConfigMenu(QtGui.QMenu):
 				    qicons.actions.undo_blue_16)
 
 		qth.makeAction(self,
+				    'Save Settings',
+				    lambda x: self._emit_save_settings(),
+				    qicons2.actions.save)
+
+		qth.makeAction(self,
 				    'Restart qShot',
 				    lambda *x: restart_command(self))
 
@@ -390,6 +402,11 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		self.signal_restore_defaults.emit()
 
+	def _emit_save_settings(self):
+		self.__debug('')
+		self.signal_save_settings.emit()
+
+
 	def resize_window(self, width, height):
 		self.owner.resize(width, height)
 
@@ -401,7 +418,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                self.show_logwindow,
-	                qicons.ROOT + '/external/logview/atagar.com__section_devLog.png')
+	                qshot.shitdir + '/external/logview/atagar.com__section_devLog.png')
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Show Database Queries',
@@ -420,11 +437,10 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Resize 1680x1050',
 	                lambda x: self.resize_window(1680,1050))
 
-		if CONFIG.ENABLE_TICKETS:
-			qth.makeAction(self,
-			               'Report Bug',
-			               self.report_bug,
-			               qicons.firebug.getQIcon())
+		qth.makeAction(self,
+	                   'Report Bug',
+	                   self.report_bug,
+	                   qicons.firebug.getQIcon())
 
 	def report_bug(self):
 		import qshot.apps.bug_report.bug_report as bug_report
@@ -478,6 +494,19 @@ def setup_restart_button(pyfile):
 		import os, sys, time
 		os.startfile(pyfile)
 		sys.exit()
+	button.clicked[bool].connect(command)
+	return button
+
+def setup_reload_button(pyfile):
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip('Restart')
+	button.setStatusTip('Restart')
+	def command(*x):
+		import qshot.lib.refresh
+		qshot.lib.refresh.refresh(None)
 	button.clicked[bool].connect(command)
 	return button
 
@@ -561,19 +590,10 @@ def show_database_queries(parent):
 
 def show_about_qshot(parent):
 	message = qshot.get_environment()
-	parent.show_message('qShot 2.0', message)
-
-##def show_about_qshot(parent):
-##	message = qshot.get_environment()
-##	from qshot.qt.window import Dialog
-##	win = Dialog(parent,
-##	             title='Environment',
-##	             text=message,
-##	             buttons=False,
-##	             width=620, height=400,
-##	             font='courier',
-##	             horizontalLayout=False)
-##	win.show()
+	dialog = Message(parent, 'Environment', message)
+	dialog.resize(1000, 646)
+	dialog.gui.plainTextEdit.setStyleSheet('font: 9pt "courier";')
+	dialog.show()
 
 
 def show_stacktrace(parent, err):
@@ -619,6 +639,26 @@ def show_database_error(parent, err):
 		                          "If the problem persists, email the message below to jo@qvisten.no and restart qShot.\n")))
 	win.show()
 
+
+class Message(QtGui.QDialog):
+	def __init__(self, parent=None, title='Message', message=""):
+		super(Message, self).__init__(parent)
+		unicorn = qicons2.qvisten.rails_unicorn
+		from qshot.ui.the_unicorn_says_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+
+		self.gui.unicorn.setPixmap(unicorn.getQPixmap())
+		self.setWindowIcon(unicorn.getQIcon())
+
+		self.setWindowTitle(title)
+		self.gui.plainTextEdit.setPlainText(message)
+		self.gui.okButton.clicked.connect(self.close)
+		self.show()
+
+	def resizeEvent(self, event):
+		super(Message, self).resizeEvent(event)
+		print self.width(), self.height()
 
 
 def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
@@ -675,184 +715,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 
 	if standalone:
 		app.exec_()
-##
-##
-##import qshot.sql.helpers as sqh
-##from qshot.qgrid.controller import Controller
-##import qshot.lib.helpers
-##
-##class TaskHistory(QtGui.QMainWindow):
-##	def __init__(self, parent=None):
-##		super(TaskHistory, self).__init__(parent)
-##		self.TASK_ID = None
-##
-##		widget = QtGui.QWidget(self)
-##		lay = QtGui.QVBoxLayout(widget)
-##		self.setCentralWidget(widget)
-##
-##		previous_monday = qshot.lib.helpers.days_in_week(offset=-1)[0]
-##
-##		self.f_date = QtGui.QDateEdit(self)
-##		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
-##		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
-##		self.f_date.setDate(QtCore.QDate(previous_monday))
-##		self.f_date.setCalendarPopup(True)
-##		self.f_date.dateChanged.connect(lambda *x: self.load())
-##
-##		self.f_skip_omni = QtGui.QCheckBox('Skip MsProject')
-##		self.f_skip_omni.setChecked(False)
-##		self.f_skip_omni.clicked.connect(lambda *x: self.load())
-##
-##		self.f_text = QtGui.QLineEdit()
-##		self.b_search = QtGui.QPushButton('Search')
-##		self.b_search.clicked.connect(lambda *x: self.load())
-##
-##		toolbar = QtGui.QHBoxLayout()
-##		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
-##		toolbar.addWidget(self.f_date)
-##		toolbar.addWidget(QtGui.QLabel('  '))
-##		toolbar.addWidget(self.f_skip_omni)
-##		toolbar.addWidget(QtGui.QLabel('  '))
-##		toolbar.addWidget(QtGui.QLabel(' Search Description: '))
-##		toolbar.addWidget(self.f_text)
-##		toolbar.addWidget(QtGui.QLabel('  '))
-##		toolbar.addWidget(self.b_search)
-##		lay.addLayout(toolbar)
-##
-##		lay2 = QtGui.QHBoxLayout()
-##		lay2.addWidget(QtGui.QLabel('Sql Query:  '))
-##		self.f_sql = QtGui.QLineEdit()
-##		self.f_sql.setStyleSheet('color:grey')
-##		self.sql_button = QtGui.QPushButton('Execute')
-##		self.sql_button.clicked.connect(self.execute_query)
-##		lay2.addWidget(self.f_sql)
-##		lay2.addWidget(self.sql_button)
-##
-##		self._add_grid()
-##		lay.addWidget(self.grid.gridView)
-##		lay.addLayout(lay2)
-##
-##
-##	def _add_grid(self):
-##			columns = []
-##			column_widths = {'attribute_name': 47,
-##				             'created_at': 116,
-##				             'time_ago': 75,
-##				             'description': 493,
-##				             'entity_name': 190,
-##				             'entity_type': 67,
-##				             'event_type': 71,
-##				             'id': 50,
-##				             'new_value': 100,
-##				             'old_value': 70,
-##				             'projectname': 56,
-##				             'user': 67}
-##
-##			for code, typ, hid in [
-##				('id', 'int', True),
-##				('code', 'str', True),
-##				('user', 'str', False),
-##				('created_at', 'str', False),
-##				('time_ago', 'str', False),
-##				('event_type', 'str', True),
-##				('entity_type', 'str', True),
-##				('entity_name', 'str', False),
-##				('attribute_name', 'str', False),
-##				('old_value', 'str', True),
-##				('new_value', 'str', True),
-##				('projectname', 'str', True),
-##				('description', 'str', False)
-##				]:
-##				columns.append({
-##					'code': code,
-##					'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
-##					'name': ' '.join([x.capitalize() for x in code.split('_')]),
-##					'datatype': typ,
-##					'hidden': hid,
-##					'width': column_widths.get(code, 50)
-##				})
-##
-##			self.grid = Controller(None,
-##			                  lazy = False,
-##			                  name = 'qshot_eventlog',
-##			                  app_id = ['qshot', 'eventlog'],
-##			                  columnConfig = columns)
-##			#data = data)
-##
-##	def load(self, task_id=None):
-##		self.setCursor(Qt.BusyCursor)
-##		if task_id:
-##			self.TASK_ID = task_id
-##		else:
-##			task_id = self.TASK_ID
-##
-##		date = self.f_date.date().toPyDate()
-##		text = self.f_text.text().replace('*','%')
-##		skip_omni = self.f_skip_omni.isChecked()
-##		skip_omni = ['', " AND USER != 'MsProject'"][skip_omni]
-##
-##		if task_id:
-##			task_id = ' AND entity_id=%i' % task_id
-##		else:
-##			task_id = ''
-##
-##		if text:
-##			text = " AND description LIKE '%"+text+"%'"
-##		query = (
-##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
-##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
-##		    " AND created_at > '%s'%s%s%s"
-##		    " ORDER BY id DESC") % (date, text, skip_omni, task_id)
-##
-##		#AND USER NOT IN ('jo','joju') %s
-##
-##		self.f_sql.setText(query)
-##		self.execute_query(query)
-##
-##
-##	def execute_query(self, query=''):
-##		query = query = query or self.f_sql.text()
-##		import qshot.lib.helpers as h
-##		data = sqh.execute(query)
-##		import datetime as dt
-##		for i, d in enumerate(data):
-##			d['time_ago'] = h.time_ago(d['created_at'])
-##			d['code'] = '%05d %s' % (i, d['created_at'])
-##		self.grid.updateView(data)
-##		self.setCursor(Qt.ArrowCursor)
-##
-##		self.setWindowTitle('Showing %i tasks'%len(data))
-##
-##
-##	def keyPressEvent(self, event):
-##		keyPress = QtCore.QEvent.KeyPress
-##		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-##			self.load()
-##		super(TaskHistory, self).keyPressEvent(event)
-##
-##
-##def show_task_history(standalone=False):
-##	if standalone:
-##		app = QtGui.QApplication([])
-##		app.dark = True
-##
-##	gui = TaskHistory(None)
-##
-##	if standalone:
-##		import qshot.qt.darkscheme
-##		qshot.qt.darkscheme.applyScheme(gui)
-##
-##	gui.resize(1200, 900)
-##	gui.show()
-##	QtGui.QApplication.processEvents()
-##	gui.load()
-##
-##	if standalone:
-##		app.exec_()
-##	else:
-##		return gui
-##
-##
+
 class HelpPage(QtGui.QWidget):
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
@@ -873,7 +736,7 @@ class HelpPage(QtGui.QWidget):
 
 	def load(self, *x, **xx):
 		import qshot
-		url = qshot.parentdir + '/docs/index.html'
+		url = qshot.shitdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 ##if __name__=='__main__':
@@ -977,7 +840,3 @@ class HelpPage(QtGui.QWidget):
 ##			except Exception as err:
 ##				prinxt err
 ##				return
-
-
-if __name__=='__main__':
-	show_task_history(True)

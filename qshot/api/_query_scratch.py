@@ -1,6 +1,29 @@
 from qshot.sql.model import *
 import qshot.sql.model as m
 
+def duplicate(link_to_type, link_to_id, record):
+	#if link_to_type == record['link_type']:
+	#	raise Exception('Item is already linked to )
+	record = base.resolve_entity('Assetfile', record)
+	link_to = base.resolve(link_to_type, link_to_id)
+	new_record = Assetfile()
+	data = {}
+	for c in record.columns().keys():
+		if c in ('id', 'link_type') or c.startswith('created_'):
+			continue
+		data[c] = getattr(record, c)
+		setattr(new_record, c, getattr(record, c))
+	new_record.link_type = link_to_type
+	if link_to_type == 'Project': # just to be on the safe side
+		new_record.project = link_to
+	if link_to_type == 'Asset': # ditto
+		new_record.asset = link_to
+	if link_to_type == 'Sequence': # etc
+		new_record.sequence = link_to
+	if link_to_type == 'Shot': # ibid
+		new_record.shot = link_to # SHOT NOT IMPLEMENTED
+
+
 def retire(entity_type, ids):
 	if isinstance(ids, (int, long)):
 		ids = [ids]

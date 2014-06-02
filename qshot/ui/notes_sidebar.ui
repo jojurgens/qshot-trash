@@ -946,9 +946,7 @@ QPushButton::checked {
    <header location="global">qshot.qt.widgets.lineEdit</header>
   </customwidget>
  </customwidgets>
- <resources>
-  <include location="S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/qrc.qrc"/>
- </resources>
+
  <connections>
   <connection>
    <sender>button_sentNotes</sender>

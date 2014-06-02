@@ -1,5 +1,6 @@
 from qshot.api._base import _auto_session, m, UniqueNameError
 import qshot.sql.helpers as sqh
+import qshot.config as CONFIG
 
 @_auto_session
 def create(code='', name='', commit=True, **kwargs):
@@ -14,7 +15,7 @@ def create(code='', name='', commit=True, **kwargs):
 class ProjectCache(object):
 	__shared_state__ = {'_active_projects': [], 'projects': {}}
 	_columns = ('project.id', 'project.code', 'project.status',
-	            'project.name', 'project.project_type')
+	            'project.name', 'project.project_type, project.technique')
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -25,7 +26,7 @@ class ProjectCache(object):
 	def get_active_projects(self, refresh=False):
 		assert refresh in (True,False,None)
 		if not self._active_projects or refresh:
-			_INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunnyXXXXX')['jj' in __file__]
+			_INCLUDE_BUNNY=("big_buck_XXXXbunny",'big_buck_bunnyXXXXX')[CONFIG.IS_DEV]
 			self._active_projects = sqh.execute(
 			    """SELECT %s
 			    FROM project
@@ -56,9 +57,8 @@ class ProjectCache(object):
 			if id in self.projects:
 				return self.projects[id]
 			else:
-				query = sqh.execute(('SELECT project.id, project.code, '
-				                     'project.name, project.project_type '
-				                     'FROM Project WHERE id=%i') % id)
+				query = sqh.execute(('SELECT %s FROM Project WHERE id=%i') \
+				                    % (', '.join(self._columns), id))
 				if query:
 					self.projects[id] = query[0]
 				else:

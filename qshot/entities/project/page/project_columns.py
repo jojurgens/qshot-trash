@@ -7,69 +7,69 @@ from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColum
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
-IS_DEV = 'jj' in __file__
 IS_DEV = False
-EDIT = False
+
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 		_columns_config = [
-		    # code            name           type        editable  hidden   html   config
-			('hack',          '  .',           'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			# code                name           type         editable  hidden   html   config
+			('hack',              '  .',           'str',    False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig, width=30),
-			('id',            'Database id', 'id',       False,   {'hidden': not IS_DEV}),
-			('sg',            'Shotgun id',  'int',      False,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
-			('project_id',    'Project id',  'int',      True,   None),
-			('timetracker_id','Harvest id',  'int',      True,   {'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('id',                'Database id',  'id',      False,  {'hidden': not IS_DEV}),
+			('sg',                'Shotgun id',   'int',     False,  {'hidden': not IS_DEV, 'private':not IS_DEV}),
+			('project_id',        'Project id',   'int',     True,   None),
 
-		    ProjectTypeColumn(gridConfig=gridConfig), # project_type
-			('client',        'Product', 'str',   EDIT,    None),
-			('agency',        '',            'str',      EDIT,    None),
-			('name',          'Name',        'str',      EDIT,    None),
-		    ProjectTechniqueColumn(gridConfig=gridConfig), # technique
-		    ProjectStatusColumn(gridConfig=gridConfig),    # status
-			('code',          'Code',        'str',      EDIT,    None),
-			('year',          '',            'str',      EDIT,    None),
+			ProjectTypeColumn(gridConfig=gridConfig), # project_type
+			('client',            'Product',     'str',      True,   None),
+			('agency',            '',            'str',      True,   None),
+			('name',              'Name',        'str',      True,   None),
+			ProjectTechniqueColumn(gridConfig=gridConfig), # technique
+			ProjectStatusColumn(gridConfig=gridConfig),    # status
+			('code',              'Code',        'str',      True,   None),
+			('year',              '',            'str',      True,   None),
 
-			('pitch',         '',            'bool',     False,   {'hidden': True, 'private':not IS_DEV}),
+			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
 
-			('resolution',    '',            'str',      EDIT,    {'hidden': not IS_DEV}),
-			('fps',           '',            'str',      EDIT,    {'hidden': not IS_DEV}),
-
-
-			('tag_str',       'Tags',      'str',   EDIT,    {'wordwrap':True}),
-			('description',   '',          'str',   EDIT,    {'wordwrap':True}),
+			#('resolution',       '',            'str',      True,  {'hidden': not IS_DEV}),
+			('fps',               '',            'int',      True,  {'hidden': True}),
 
 
-			('crew_director',      'Director',      'str',   False,   {'hidden': True}),
-			('crew_production_manager','Prod Mngr', 'str',   False,   {'hidden': True}),
-			('crew_art_director',  'Art Director',  'str',   False,   {'hidden': True}),
-
-			('start_date',    '',          'str',  False,   {'hidden': True}),
-			('due_date',      'Deadline',  'str',  False,   {'hidden': True}),
-
-			('created_by_str', 'Created by',  'str',      False,    {'hidden': True, 'auditing':True}),
-			('created_at',     'Created on',  'str',      False,    {'hidden': True, 'auditing':True}),
-			('updated_by_str', 'Updated by',  'str',      False,    {'hidden': True, 'auditing':True}),
-			('updated_at',     'Updated on',  'str',      False,    {'hidden': True, 'auditing':True}),
-
-		    ('youtube',        '',            'str',      True,    {'hidden': True}),
-		    ('vimeo',          '',            'str',      True,    {'hidden': True}),
-
-			('path_root',      '',            'str',      False,    {'wordwrap':True}),
-			('path_movie',     '',            'str',      False,    {'wordwrap':True, 'hidden': True}),
-		    ('path_online',    '',            'str',      False,    {'wordwrap':True, 'hidden': True}),
-		    ('path_offline',    '',           'str',      False,    {'wordwrap':True, 'hidden': True}),
-		    ('path_root_exists','',           'bool',     False,    {'hidden': True}),
-		    ('path_movie_exists','',          'bool',     False,    {'hidden': True}),
-		    ('path_online_exists','',         'bool',     False,    {'hidden': True}),
-		    ('path_offline_exists','',        'bool',     False,    {'hidden': True}),
-		    ('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
-		    ('path_online_exists','',         'bool',     False,    {'hidden': True}),
+			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
+			('description',       '',            'str',      True,  {'wordwrap':True,
+		                                                             'lineBreaks': False}),
 
 
-		    ('online_verified','',            'bool',    True,     {'hidden': True}),
+			('crew_director',     'Director',      'str',    True,  {'hidden': True}),
+			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True}),
+			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True}),
+			('credits',           'Art Director',  'str',    True,  {'hidden': True,
+		                                                             'lineBreaks': True}),
+
+			('start_date',        '',            'str',      False, {'hidden': True}),
+			('due_date',          'Deadline',    'str',      False, {'hidden': True}),
+
+		    ('created_by_str',    'Created by',  'str',      False, {'hidden': True, 'auditing':True}),
+			('created_at',        'Created on',  'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_by_str',    'Updated by',  'str',      False, {'hidden': True, 'auditing':True}),
+			('updated_at',        'Updated on',  'str',      False, {'hidden': True, 'auditing':True}),
+
+			('youtube',           '',            'str',      True,  {'hidden': True}),
+			('vimeo',             '',            'str',      True,  {'hidden': True}),
+
+			('path_root',         '',            'str',      True,  {'wordwrap':True}),
+			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
+			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
+			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
+			('path_root_exists',  '',            'bool',     False, {'hidden': True}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True}),
+			('path_online_exists','',            'bool',     False, {'hidden': True}),
+			('path_offline_exists','',           'bool',     False, {'hidden': True}),
+			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
+
+
+			('online_verified','',            'bool',    True,     {'hidden': True}),
 			('count_sequence', 'Sequence Count','int',   False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count', 'int',      False,    {'width': 30}),
@@ -80,46 +80,63 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		]
 
 		columns_width = {'agency': 80,
-		                 'client': 107,
-		                 'code': 80,
-		                 'crew_art_director': 62,
-		                 'crew_director': 59,
-		                 'crew_production_manager': 65,
-		                 'description': 150,
-		                 'due_date': 64,
-		                 'fps': 20,
-		                 'hack': 0,
-		                 'id': 27,
-		                 'name': 180,
-		                 'path_movie': 150,
-		                 'path_online': 150,
-		                 'path_root': 200,
-		                 'pitch': 35,
-		                 'project_id': 30,
-		                 'project_type': 98,
-		                 'resolution': 40,
-		                 'sg': 50,
-		                 'start_date': 73,
-		                 'status': 69,
-		                 'tag_str': 71,
-		                 'technique': 78,
-		                 'thumbnail': 111,
-		                 'timetracker_id': 50,
-		                 'year': 56}
+				         'client': 107,
+				         'code': 149,
+				         'count_sequence': 30,
+				         'count_shot': 30,
+				         'count_task': 30,
+				         'created_at': 65,
+				         'created_by_str': 50,
+				         'crew_art_director': 81,
+				         'crew_director': 101,
+				         'crew_production_manager': 100,
+				         'description': 150,
+				         'due_date': 64,
+				         'fps': 20,
+				         'hack': 0,
+				         'hack2': 10,
+				         'id': 27,
+				         'name': 180,
+				         'online_verified': 50,
+				         'path_movie': 150,
+				         'path_movie_exists': 50,
+				         'path_offline': 50,
+				         'path_offline_exists': 50,
+				         'path_online': 150,
+				         'path_online_exists': 50,
+				         'path_root': 108,
+				         'path_root_exists': 50,
+				         'path_thumbnail_source': 50,
+				         'pitch': 22,
+				         'project_id': 30,
+				         'project_type': 98,
+				         'resolution': 40,
+				         'sg': 22,
+				         'start_date': 66,
+				         'status': 68,
+				         'tag_str': 71,
+				         'technique': 72,
+				         'thumbnail': 111,
+				         'timetracker_id': 22,
+				         'updated_at': 64,
+				         'updated_by_str': 50,
+				         'vimeo': 50,
+				         'year': 34,
+				         'youtube': 50}
 
 		no_grouping = {'code': 80,
-		               'description': 150,
-		               'hack': 0,
-		               'id': 27,
-		               'name': 180,
-		               'path_movie': 150,
-		               'path_online': 150,
-		               'path_root': 200,
-		               'project_id': 30,
-		               'sg': 50,
-		               'tag_str': 71,
-		               'thumbnail': 111,
-		               'timetracker_id': 50}
+				       'description': 150,
+				       'hack': 0,
+				       'id': 27,
+				       'name': 180,
+				       'path_movie': 150,
+				       'path_online': 150,
+				       'path_root': 200,
+				       'project_id': 30,
+				       'sg': 50,
+				       'tag_str': 71,
+				       'thumbnail': 111,
+				       'timetracker_id': 50}
 
 
 		self.columns = []

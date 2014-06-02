@@ -65,8 +65,8 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('seqdir')
 
 	@property
-	def shoot_root(self):
-		return self.get('shoot_root')
+	def shot_root(self):
+		return self.get('shot_root')
 
 	@property
 	def shotdir(self):
@@ -83,6 +83,10 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def compfile(self):
 		return self.get('compfile')
+
+	@property
+	def platedir(self):
+		return self.get('platedir')
 
 	@property
 	def comp_template_project(self):
@@ -109,8 +113,24 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('audio_shot')
 
 	@property
+	def output_anim(self):
+		return self.get('output_anim')
+
+	@property
+	def output_render(self):
+		return self.get('output_render')
+
+	@property
+	def output_comp(self):
+		return self.get('output_comp')
+
+	@property
 	def image_sequence_animatic(self):
 		return self.get('image_sequence_animatic')
+
+	@property
+	def image_sequence_layout(self):
+		return self.get('image_sequence_layout')
 
 	@property
 	def image_sequence_block(self):
@@ -121,8 +141,8 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('image_sequence_anim')
 
 	@property
-	def image_sequence_tech(self):
-		return self.get('image_sequence_tech')
+	def image_sequence_sim(self):
+		return self.get('image_sequence_sim')
 
 	@property
 	def image_sequence_light(self):
@@ -145,41 +165,9 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('movie_sequence')
 
 	@property
+	def movie_shotdir(self):
+		return self.get('movie_shotdir')
+
+	@property
 	def movie_shot(self):
 		return self.get('movie_shot')
-
-	@property
-	def thumbnail_animatic(self):
-		return self.get('thumbnail_animatic')
-
-	@property
-	def thumbnail(self):
-		return self.get('thumbnail')
-
-	@property
-	def xmldir(self):
-		return self.get('xmldir')
-
-	@property
-	def xmlfile(self):
-		return self.get('xmlfile')
-
-	@property
-	def xml(self):
-		return self.get('xml')
-
-	@property
-	def csv(self):
-		return self.get('csv')
-
-	@property
-	def history(self):
-		return self.get('history')
-
-	@property
-	def maya_cache_dir(self):
-		return self.get('maya_cache_dir')
-
-	@property
-	def maya_cache_file(self):
-		return self.get('maya_cache_file')

@@ -43,7 +43,7 @@ shots = getShots()
 
 fileName = str(Path(p.sceneName()).stem)
 seqname = fileName.split('_')[0]
-cache = Path('n:/pelle2/edit/publish/maya/%s.py' % seqname)
+cache = Path('n pelle2/edit/publish/maya/%s.py' % seqname)
 
 cached_shots = imp.load_source('shots', cache).SHOTS
 cached_shots = sdict(dict([(s['shotName'],s) for s in cached_shots]))
@@ -80,7 +80,7 @@ for s in shots:
 
 shots = sorted(SHOTS.values(), key=lambda s: s['shotName'])
 print '\n'.join([ (s['shotName']+' '+s.get('scene','') + '(%i, %i)' % (s['startFrame'],s['endFrame'])) for s in shots])
-cache = Path('n:/pelle2/edit/publish/maya/%s.py' % seqname)
+cache = Path('n pelle2/edit/publish/maya/%s.py' % seqname)
 cache.write(pformat(shots))
 '''
 

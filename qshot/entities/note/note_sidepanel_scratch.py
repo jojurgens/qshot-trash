@@ -93,10 +93,10 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 		self.box.add_reply()
 	if hotkey=='Ctrl+E':
 		self.box.gui.f_subject.setFocus(True)
-	if hotkey=='Ctrl+D' and 'jj' in __file__:
+	if hotkey=='Ctrl+D' and CONFIG.IS_DEV:
 		reply = QtGui.QMessageBox.question(self,
 		                        'Did  you mean to press Control-S',
-		                        'Do you want to duplicate the selected note?',
+		                        'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
 

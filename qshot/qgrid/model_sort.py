@@ -17,10 +17,11 @@ if 1:
 		columnNames = self.COLUMNS.getColumnNames()
 		assert columnNames == parent.itemData
 
-		sortedRows = sdict()
-		if self.modelGroupBy and self.groupable:
+		groupedRows = {}
+		if self.modelGroupBy:
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
+				#  TASK GROUPING
 				if 'task:' in self.modelGroupBy:
 					# the step columns are keyed as task:step in the DisplayData
 					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
@@ -46,46 +47,49 @@ if 1:
 						groupValue = task[what]
 
 				else:
+					# OTHER GROUPING
 					colConfig = self.COLUMNS[self.modelGroupBy]
 
-					if colConfig['datatype'] == 'entitylist':
-						groupValue = sorted([e['name'] \
-						                     for e in row[self.modelGroupBy]['value']])
-						groupValue = ', '.join(groupValue)
-
-					elif colConfig['datatype'] == 'entity':
-						groupValue = ', '.join([e['name'] for e in groupValue])
-
-					else:
-						groupValue = row[self.modelGroupBy].get('value_grouping',
-						                 row[self.modelGroupBy]['value_display'])
+# some outdated delegates - Shot/Asset whatever
+##					if colConfig['datatype'] == 'entitylist':
+##						groupValue = sorted([e['name'] \
+##						                     for e in row[self.modelGroupBy]['value']])
+##						groupValue = ', '.join(groupValue)
+##
+##					elif colConfig['datatype'] == 'entity':
+##						groupValue = ', '.join([e['name'] for e in groupValue])
+##
+##					else:
+					groupValue = row[self.modelGroupBy].get('value_grouping',
+					                        row[self.modelGroupBy]['value_display'])
+					groupSortValue = row[self.modelGroupBy].get('value_sort') or groupValue
+					#print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
 
-				sortedRows.setdefault(groupValue, [])
-				sortedRows[groupValue].append(row)
+				groupedRows.setdefault((groupValue, groupSortValue), [])
+				groupedRows[(groupValue, groupSortValue)].append(row)
 
-			for key, rows in sortedRows.items():
-				parent = self.setupModelData_addGroupRow(key, len(rows),
-				                                         columnNames, parents)
+			for key, rows in groupedRows.items():
+				groupValue, groupSortValue = key
+				parent = self.setupModelData_addGroupRow(groupValue, groupSortValue,
+				                                         len(rows), columnNames, parents)
 				for row in rows:
-					self.setupModelData_addRow(
-							    rowData = row,
-							    parent = parent,
-							    columnNames = columnNames,
-							    isGroupingRow=False)
+					self.setupModelData_addRow(rowData = row,
+					                           parent = parent,
+					                           columnNames = columnNames,
+					                           isGroupingRow=False)
 		else:
 			for row in self.DATA:
 				# Add a standard row. If grouping is on, this will be child of the last added groupRow
-				child = self.setupModelData_addRow(
-			                rowData = row,
-			                parent = parent,
-			                columnNames = columnNames,
-			                isGroupingRow=False)
+				child = self.setupModelData_addRow(rowData = row,
+				                                   parent = parent,
+				                                   columnNames = columnNames,
+				                                   isGroupingRow=False)
 
 
-	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
+	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count, columnNames, parents):
 		#self.log2()
 		#groupValue = entry[self.modelGroupBy].get('value_grouping',
 		#                                          entry[self.modelGroupBy].get('value_display'))
@@ -120,7 +124,9 @@ if 1:
 				        'count': count,
 				        'type': itemType}
 			else:
-				groupText = '%s: <b>%s</b> (%s items)' % (self.modelGroupBy, groupValue, count)
+				groupByname = self.modelGroupBy.capitalize()
+				s = ['s',''][count==1]
+				groupText = '%s: <b>%s</b> %s (%s item%s)' % (groupByname, groupValue, groupSortValue, count, s)
 
 			# add the row
 			groupCellData = {
@@ -132,6 +138,7 @@ if 1:
 		            'value': groupText,
 		            'value_display': groupText,
 		            'value_edit': groupText,
+			        #'value_sort': groupSortValue,
 		            'editable': False,
 		            'font': {'bold': True},
 		            #'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
@@ -150,7 +157,8 @@ if 1:
 		                        rowData = rowData,
 		                        parent = parents[-1],
 		                        columnNames = columnNames,
-		                        isGroupingRow=True)
+		                        isGroupingRow=True,
+			                    groupSortValue=groupSortValue)
 
 			self.rows[groupValue] = row
 
@@ -160,7 +168,7 @@ if 1:
 		parent = self.rows[groupValue]
 		return parent
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
+	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue):#, key):
 		'''Called by setupModelData. Called with data dict for row and parent
 		TreeNode. Data may be string (if grouping row) or dict.'''
 
@@ -168,8 +176,8 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-		len_rowData     = rowData and len(rowData) or 0
-		len_columnNames = columnNames and len(columnNames) or 0
+		#len_rowData     = rowData and len(rowData) or 0
+		#len_columnNames = columnNames and len(columnNames) or 0
 		#self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
 
 		colConfig = None
@@ -187,6 +195,9 @@ if 1:
 			child.setData(num, data)
 
 		child.isGroupingRow = isGroupingRow
+		if isGroupingRow:
+			child.groupSortValue = groupSortValue
+		child.itemDataDict = rowData
 		return child
 
 

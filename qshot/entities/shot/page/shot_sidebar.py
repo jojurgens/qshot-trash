@@ -39,9 +39,9 @@ class SideBar(sidebar.SideBar):
 	def add_items(self, seqlist_height=120):
 		# very ugly code: gonna refactor this, baby
 		self.__debug2('')
-		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
-		                                       'knerten3','kurt','kutoppen','knutsen'):
-			seqlist_height = 250
+##		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
+##		                                       'knerten3','kurt','kutoppen','knutsen'):
+		seqlist_height = 250
 
 		add = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
@@ -50,9 +50,9 @@ class SideBar(sidebar.SideBar):
 		                               height=seqlist_height)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-##		if self.config_page['projectname'] in ('solan','solan2'):
-##			boxes['sm'] = Box_Sm(self, self.page_type, self._projectname)
-##			accordions['sm'] = add('Search', boxes['sm'], False)
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
+			boxes['sm_vfx'] = Box_SmVfx(self, self.page_type, self._projectname)
+			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
@@ -69,6 +69,19 @@ class SideBar(sidebar.SideBar):
 
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+		if 'sm_vfx' in self.boxes:
+			self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
+
+
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['tasks'].content.taskfilters_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+
 
 		"""
 		self.hide_deleted = QtGui.QCheckBox('Hide deleted shots')
@@ -76,18 +89,27 @@ class SideBar(sidebar.SideBar):
 		self.hide_deleted.setVisible('jj' in __file__)
 		self.mainLayout.addWidget(self.hide_deleted)
 		"""
+##	def emit_signal(self, signal, *args):
+##		signal.emit(*args)
 
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
 		filters = {}
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		linked_tasks = self.boxes['tasks'].content.get_values()
+
 		#filters['deleted'] = not self.hide_deleted.isChecked()
 		if sequences:
 			filters['sequences'] = sequences
 		if linked_tasks:
 			filters['linked'] = {'Task': linked_tasks}
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		if 'sm_vfx' in self.boxes:
+			bananas = self.boxes['sm_vfx'].get_values()
+			if bananas:
+				filters['fancyfilters'] = self.boxes['sm_vfx'].get_values()
+
 		return filters
 
 	def _on_clear_taskfilters(self, *x):
@@ -146,17 +168,45 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		self.content.selectAll()
 
-class Box_Sm(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_Sm').debug
+
+class Box_SmVfx(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 	def build(self):
 		self.__debug('')
-		super(Box_Sm, self).build()
-		import qshot.ui.shot_form_sm_search_ui as ui
+		super(Box_SmVfx, self).build()
+		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
-		ui = ui.Ui_Form()
-		ui.setupUi(Frame)
+		self.gui = ui.Ui_Form()
+		self.gui.setupUi(Frame)
+
+		for name, widget in self.gui.__dict__.items():
+			if isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_vfx.setDelay(0.3)
+		self.gui.f_sm_vfx.textEditedDelayed.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
+	def get_values(self):
+		conditions = []#{'operator': 'and', 'conditions': []}
+		if self.gui.f_sm_vfx.text():
+			conditions.append((['sm_vfx', 'contains', self.gui.f_sm_vfx.text()]))
+		for name, widget in self.gui.__dict__.items():
+			name = name.replace('f_','')
+			if isinstance(widget, QtGui.QCheckBox) and widget.isChecked():
+				conditions.append(([name, 'is', True]))
+		return conditions
+####		# todo: shouldnt have to return more than the actual list of condition dicts
+##		return {
+##	        'conditions': {
+##	            'operator': 'and',
+##	            'conditions': conditions
+##	            }
+##	        }
+
+
+
+
 
 class Box_VersionFilters(sidebar.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
@@ -195,15 +245,15 @@ class Box_QubeFilters(sidebar.Box):
 		ui.setupUi(Frame)
 
 
-import qshot.qgrid.simpleGrid as simpleGrid
-class NewThang(simpleGrid.View):
-	entitylist_selection_changed = QtCore.Signal()
-
-	def fill(self, sequences):
-		self.model.setupData(['seqname'], [x['code'] for x in sequences])
-
-	def selectionChanged(self, *x):
-		x
+##import qshot.qgrid.simpleGrid as simpleGrid
+##class NewThang(simpleGrid.View):
+##	entitylist_selection_changed = QtCore.Signal()
+##
+##	def fill(self, sequences):
+##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
+##
+##	def selectionChanged(self, *x):
+##		x
 
 
 def setupView(parent):
@@ -256,33 +306,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 
-
-"""
-	QList<QListWidgetItem*> MyListWidget::visibleItems() {
-    QList<QListWidgetItem>* output = new QList<QListWidgetItem*>();
-
-    // make sure we have some items
-    if ( !this->count() ) {
-        return output;
-    }
-
-    // calculate the beginning and end items in our range
-    QListWidgetItem* minimumItem = this->itemAt(5, 5);
-    QListWidgetItem* maximumItem = this->itemAt(5, this->height() - 5);
-
-    if ( !minimumItem ) { minimumItem = this->item(0); }
-    if ( !maximumItem ) { maximumItem = this->item(this->count() - 1); }
-
-    // get the start and end rows
-    int minimum_row = this->indexForItem(minimumItem)->row();
-    int maximum_row = this->indexForItem(maximumItem)->row();
-
-    for (int row = minimum_row; row <= maximum_row; row++) {
-        output->append(this->item(row));
-    }
-
-    return output;
-	}"""
 
 if __name__ == '__main__':
 	_demo()

@@ -1,11 +1,23 @@
 # -*- coding: utf-8-*-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+from qshot import Path
 import qshot.entities.project.page.ui.project_homepage_ui as ui
 from qshot.sql.model import Project
 from qshot.gui.pages.entity_page import EntityPage
 
 #self.project = Project.find_one(Project.code=='big_buck_bunny').extract()
+
+##class WebView(QWebView):
+##    def mousePressEvent(self, event):
+##        url = self.page().currentFrame().hitTestContent(event.pos()).linkUrl()
+##        if url.isValid():
+##			print url.toString()
+##        event.accept()
+##
+##    def contextMenuEvent(self, event):
+##        event.accept()
 
 
 class Page(EntityPage):
@@ -15,13 +27,10 @@ class Page(EntityPage):
 		# yeah baby, why aint build called (through after page selected)
 		self.project = Project.find_one(Project.code==self.projectname)
 		self.project = self.project.extract()
+		self._filebrowser_startdir = ''
+		if Path('S:/').exists():
+			self._filebrowser_startdir = 'S:/'
 		self.build()
-####		#----------------------------------------------------------------------
-####		# required on ALL pages:
-####		# should be done by EnttyPage - or maybe a Page superclass that is entity agnostic
-####		self.widget = EntityPage_mainWidget(parent, 'Overview')
-####		self._PAGE_NAME = '%s/%s' % (projectcode, self.__class__.__name__)
-####		#-----------------------------------------------------------------------
 
 	def build(self):
 		if hasattr(self, 'gui'):
@@ -35,13 +44,15 @@ class Page(EntityPage):
 
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+		self.load_image()
 
-		from qshot import Path
+		self.gui.button_change_picture.clicked[bool].connect(self.set_picture)
+
+
+	def load_image(self, cache=True):
 		images = Path('S:/pipeline/qshot_storage/project_banners').files(types=['jpg','png','jpeg'])
 		images = dict((f.stem,f) for f in images)
 		code = self.project['code']
-		#if code.startswith('solan'):
-		#	code = 'solan'
 		if code in images:
 			image = "file:///" + str(images[code])
 		else:
@@ -78,7 +89,10 @@ class Page(EntityPage):
 		                           resize = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/jquery.ez-bg-resize.js' % qshot.rootdir,
 		                           css    = 'file:///%s/entities/project/page/ui/jQuery-Ez-Background-Resize/lib.css' % qshot.rootdir
 		                           )
+		if not cache:
+			self.gui.webView.settings().setObjectCacheCapacities(0,0,0)
 		self.gui.webView.setHtml(html)
+
 
 	def _add_view_HACKSCHMACK(self):
 		import qshot.entities.assetfile.page.assetfile_page as page
@@ -94,6 +108,7 @@ class Page(EntityPage):
 		                         widget_name = config_page['name']+'/assetfileHACKSCHMACK',
 		                         #hide_toolbar = False,
 		                         subtab = True,
+		                         config_global = self.config_global,
 		                         config_page = {
 		                             'has_sidebar': False,
 		                             'has_details': False,
@@ -101,6 +116,9 @@ class Page(EntityPage):
 		                         })
 		self.content.build()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
+
+		qth.setValue(self.content.toolBar.link_type, 0, blockSignals=True)
+		#self.content.toolBar.link_type.hide()
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
@@ -115,6 +133,19 @@ class Page(EntityPage):
 		#self.setContentsMargins(0,0,0,0)
 		#self.content.widget.setContentsMargins(0,0,0,0)
 
+	def set_picture(self):
+		filename = QtGui.QFileDialog.getOpenFileName(self.widget,
+		                                             'Select Image',
+		                                             self._filebrowser_startdir)
+		if not filename:
+			return
+		filename = Path(filename)
+		self._filebrowser_startdir = filename.parent
+		target = Path('S:/pipeline/qshot_storage/project_banners',
+		              self.config_page['projectname']+filename.ext)
+		filename.copy(target, overwrite=True)
+		self.load_image(cache=False)
+
 
 
 	def _set_projectdata(self):
@@ -122,22 +153,7 @@ class Page(EntityPage):
 			icon = QtGui.QIcon()
 			icon.addPixmap(
 		        QtGui.QPixmap(self.project['path_thumbnail'].split('|')[0]%320))
-##			self.gui.thumbnail_placeholder.setIcon(icon)
-##		else:
-##			self.gui.thumbnail_placeholder.hide()
-
-		#self.gui.title_label.setText(self.project['name'])
-
 		values = self.project.copy()
-##		for k, v in values.items():
-##			if isinstance(v, basestring):
-##			unicode_fucker = []
-##			for x in v:
-##				try:
-##					unicode_fucker.append(str(v))
-##				except:
-##					unicode_fucker.append('#')
-##			values[k] = ''.join(unicode_fucker)
 
 
 		self.gui.label.setText(u'''

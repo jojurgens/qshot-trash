@@ -12,9 +12,9 @@ CRITICAL = _logger.critical
 
 def create(
        code        = '',
+       project = None,
        assert_unique = True,
        commit = True,
-       project = None,
        **kwargs):
 	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
 
@@ -32,15 +32,18 @@ def create(
 	'''
 	CRITICAL('create ASSET')
 
-	args = locals().copy()
+	args = kwargs.copy()
+	args['code'] = code
 
 	if not code:
 		raise ValueError('Code field is empty')
 	project = base.resolve_entity('Project', project)
+	args['project'] = project
 
 	if assert_unique:
 		if not project or project.id is None:
-			raise Exception('Cannot check uniqueness of asset name when no project'
+			# project must be comitted in order to check uniqueness. Probably stupid
+			raise Exception('Cannot check uniqueness of asset name when no project '
 			                'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = sqh.execute(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
@@ -50,7 +53,7 @@ def create(
 
 	ARGS = {}
 	columns = m.Asset.columns()
-	for k, v in locals().copy().items():
+	for k, v in args.items():
 		if k in columns:
 			ARGS[k] = v
 
@@ -152,49 +155,8 @@ class AssetCache(object):
 		return self._projects[projectname]
 
 
-# ------------------------------------------------------------------------------
-
-import qshot.sql.helpers as sqh
-import qshot.sql.events as events
-import qshot.sql.config as config
-import qshot.api.note as api_note
-from qshot.lib.helpers import assert_raises
-
-def _mysql_test_assets_w_same_code():
-	events.NO_EVENTS = True
-	#m.set_sqlite_session('sqlite', in_memory=config.UNITTEST_IN_MEMORY)
-	prj = m.Project('a')
-	#prj.add_to_session()
-	#prj.add_to_session()
-	ass1 = create('fish', project=prj, commit=False)
-	ass2 = create('fish2', project=prj, commit=False)
-	prj.commit()
-	try:
-		ass3 = create('fish', project=prj)
-		raise Exception('Shoulda raised')
-	except  base.UniqueNameError:
-		return
-	raise Exception('Shoulda raised')
-
-
-def _test_AssetCache():
-	c = AssetCache()
-	get_projects_with_subtypes = c.get_projects_with_subtypes()
-	get_projects_with_descriptions = c.get_projects_with_descriptions()
-	get_subtypes = c.get_subtypes()
-	get_techniques = c.get_techniques()
-	try:
-		get_assets = c.get_assets('big_buck_bunny')
-	except:
-		print 'get_assets still rasing'
-
-def _run_tests(mysql=False):
-	if mysql:
-		_mysql_test_assets_w_same_code()
-	_test_AssetCache()
-
-def _test_create():
-	1
-
 if __name__=='__main__':
-	_run_tests()
+	import imp, sys
+	import qshot
+	test = imp.load_module('test', *imp.find_module('api_asset', [qshot.testdir]))
+	test._run()

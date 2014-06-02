@@ -11,13 +11,17 @@ SELECT * FROM Task WHERE _metadata IS  NULL AND step!='design' AND  projectname=
 
 """
 import time
+import sys
+
 from qshot import Path
 from qshot import odict
 from qshot.loggers import register_logger
 __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 from qshot import LoggedInUser
-LoggedInUser.set_user('qShot 2.1')
+LoggedInUser.set_user('qShot 2.2')
+import qshot.api.task as api_task
+#sys.path.append(r'C:\qvisten_pipeline\qshot-dev\external')
 
 
 __debug('CLEAR_LOGVIEW!')
@@ -25,7 +29,7 @@ __debug('CLEAR_LOGVIEW!')
 here = Path(__file__).parent
 EXCEL_FILE = Path(r"D:\sync\Dropbox\nedbrekk\Prosjekter\_DRAMA\5003 K&L\NEDBREKK\5003_nedbrekk_v20_trainSplit.xlsx")
 EXCEL_DATE = EXCEL_FILE.modified().str
-CSV = Path(here, 'asset_21.csv')
+CSV = Path(here, '5003_nedbrekk_v21_propsAndNature.csv')
 CALCULATE_SHAPES = False
 #f = open(Path(here, 'asset_19d.csv'))
 ##lines = f.readlines()
@@ -112,9 +116,12 @@ def read_csv(projectcode='knutsen'):
 
 		if not any([row.get(k) for k in [u'Model*', u'Rig', u'Texture',
 	                                 u'Shading', 'SetDress', 'Sim', u'Mattepaint']]):
-			print 'SKIP', row['Code']
+			#print 'SKIP', row['Code']
+			#row['Code'] = 'KUK '+row['Code']
 			continue
-
+		if 'ignore' in row['Code'].lower():
+			print 'ignore',row['Code']
+			continue
 
 		lines.append(row)
 
@@ -137,8 +144,8 @@ def read_csv(projectcode='knutsen'):
 def print_pretty_table(headers, rows):
 	import copy
 	rows2 = copy.deepcopy(rows)
-	import external.prettytable
-	table = external.prettytable.PrettyTable(headers)
+	import qshot.lib.prettytable
+	table = qshot.lib.prettytable.PrettyTable(headers)
 	for k, v in rows[0].items():
 		if isinstance(v, float):
 			table.align[k] = "r"
@@ -218,13 +225,11 @@ def sync_tasks(rows):
 					__debug('Create %s task on %s' % (step, db_asset))
 					args.update({'linked_entities': [db_asset],
 					             'status': 'wtg'})
-					tasks = create_tasks('Asset', step,
-					                    entities = [db_asset],
-					                    duration = row[k1],
-					                    status = status,
-					                    _metadata = metadata,
-					                    commit = False)
-					new_tasks.append(tasks[0])
+					task = api_task.create(db_asset,
+					                       step,
+					                       bid_days = row[k1],
+					                       commit = False)
+					new_tasks.append(task)
 					#prinxt tasks[0].code, tasks[0].step, tasks[0].asset, tasks[0].duration
 				else: # skip
 					__debug('Skip %s task on %s' % (step, db_asset))
@@ -237,18 +242,19 @@ def sync_tasks(rows):
 ##				if row[k1] != db_task.duration\
 ##				   or status != status:
 ##					changed.append(db_task)
-				metadata = {'duration_old': db_task.duration,
-				            'duration_new': row[k1]}
-				tasks = api_task.update([db_task],
-				                        duration=row[k1],
-				                        #status=status, # feb
-				                        commit=False)
+				#metadata = {'duration_old': db_task.duration,
+				#            'duration_new': row[k1]}
+
+				updates = api_task.update([db_task], bid_days = row[k1], commit=False)
 ##				for t in tasks:
 ##					t._metadata = str(metadata)
 ##					#prinxt t, t._metadata
-				updated_tasks.append(tasks[0])
+				if updates:
+					updated_tasks.append(updates[0])
 
 	print 'Created %i tasks/Updated %i tasks in %i seconds' % (len(new_tasks), len(updated_tasks), time.time()-tm)
+	#for t in new_tasks:
+	#	print t.code, t.bid_days
 	tasks
 
 	1#Project.commit()
@@ -268,3 +274,4 @@ if __name__=='__main__':
 	else:
 		rows = cachefile.read(pickle=True)
 	sync_tasks(rows)
+

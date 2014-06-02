@@ -1,6 +1,6 @@
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path
@@ -8,6 +8,7 @@ from qshot.lib.qpath import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
 from qshot.gui.widgets import RotatedLabel
+import qshot.gui.actions as actions
 import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -22,7 +23,7 @@ class _ToolbarButtons(object):
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = tb3.make_iconbutton(
 		                                owner, layout, label,
-		                                qicons.film.play_darktheme,
+		                                qicons2.film.play_darktheme,
 		                                self._emit_play,
 		                                #iconWidth=18, iconHeight=18,
 		                                tooltip = 'Play Sequence in Rv (Control+Spacebar)')
@@ -32,8 +33,17 @@ class _ToolbarButtons(object):
 	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
 		self.play_selected_button = tb3.make_iconbutton(
 		                                owner, layout, label,
-		                                qicons.film.play_smallArrow_darktheme,
+		                                qicons2.film.play_smallArrow_darktheme,
 		                                self._emit_play_selected,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
+
+
+	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
+		self.play_selected_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.film.play_versions_darktheme_16,
+		                                self._emit_play_both_solan_hack,
 		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
 		return self.play_selected_button
 
@@ -45,6 +55,10 @@ class _ToolbarButtons(object):
 		self.__signal('emit play_selected')
 		self.play_selected.emit()
 
+	def _emit_play_both_solan_hack(self, *x):
+		self.__signal('emit play_both_solan_hack')
+		self.play_both_solan_hack.emit()
+
 
 
 class ToolBar(tb3.ToolBar, _ToolbarButtons):
@@ -54,6 +68,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
+	play_both_solan_hack = QtCore.pyqtSignal()
 	export        = QtCore.pyqtSignal()
 	show_panel    = QtCore.pyqtSignal(str)
 	set_playback_option = QtCore.pyqtSignal(str, str)
@@ -68,6 +83,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_items(self):
 		self.__debug('')
 		super(ToolBar, self).add_items()
+		projectname = self.config_page['project']['code']
 
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.addWidget(QtGui.QLabel(self.page_type+'_toolbar.Entity2Toolbar'))
@@ -81,6 +97,10 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 		tb3.add_spacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
+
+		if projectname in ('solan2','solan2_animatic3'):
+			self.add_play_both_button(None, self.mainLayout, label='')
+
 		#self.add_play_options_button(None, self.mainLayout, label='')
 
 		tb3.add_spacer(self.mainLayout, 1, 1, False)
@@ -89,10 +109,14 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-##		self.play_fullscreen = QtGui.QCheckBox('Fullscreen ')
-##		self.play_fullscreen.clicked[bool].connect(lambda x: self.set_rv_option('fullscreen', x))
-##		self.mainLayout.addWidget(self.play_fullscreen)
 		self.add_playback_menu()
+		self.addWidget(QtGui.QLabel('    '))
+
+		if projectname=='knutsen':
+			self.status_gui_button = actions._show_task_status_action(
+			    self, 'button', 'Shot', projectname)
+			self.addWidget(self.status_gui_button)
+
 		super(ToolBar, self).add_items()
 
 		tb3.add_spacer(self.mainLayout, 10, 1, True)
@@ -128,8 +152,13 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 	def add_step_combo(self, owner, layout):
 		self.__debug('')
 		import qshot.config_tasks
-		steps = qshot.config_tasks.get_steps('Shot', self.project['code'],
+		steps = qshot.config_tasks.get_steps3(self.page_type, self.project['code'],
 		                                     playable=True)
+
+##		# hack schmack, insert sim as playable step
+##		if self.project['code']=='knutsen':
+##			steps.insert(3, qshot.config_tasks.STEPS['sim'])
+
 		if self.project['code']=='rulletrappen' and 'light' in steps:
 			steps.pop(steps.index('layout'))
 			steps.pop(steps.index('block'))
@@ -284,7 +313,7 @@ class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):
 
 		self.showPanelButton = \
 		    tb3.make_iconbutton(None, self.layout, '',
-		                         qicons.view.thumb_and_text_grey,
+		                         qicons2.view.thumb_and_text_grey,
 		                         lambda x: self.show_panel.emit('take'),
 		                         tooltip = 'Show Take Info panel')
 
@@ -315,18 +344,18 @@ class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):
 
 		self.nukeMenuButton = QtGui.QPushButton('')
 		self.nukeMenuButton.setFlat(True)
-		self.nukeMenuButton.setIcon(qicons.apps.nuke_bw.getQIcon())
+		self.nukeMenuButton.setIcon(qicons2.apps.nuke_bw.getQIcon())
 		self.layout.addWidget(self.nukeMenuButton)
 		self.nukeMenuButton.clicked[bool].connect(nukeWiNdoWShiT)
 
 		self.mayaMenuButton = QtGui.QPushButton('')
 		self.mayaMenuButton.setFlat(True)
-		self.mayaMenuButton.setIcon(qicons.apps.qube_grey.getQIcon())
+		self.mayaMenuButton.setIcon(qicons2.apps.qube_grey.getQIcon())
 		self.layout.addWidget(self.mayaMenuButton)
 
 		self.mayaMenuButton = QtGui.QPushButton('')
 		self.mayaMenuButton.setFlat(True)
-		self.mayaMenuButton.setIcon(qicons.apps.rv_bw.getQIcon())
+		self.mayaMenuButton.setIcon(qicons2.apps.rv_bw.getQIcon())
 		self.layout.addWidget(self.mayaMenuButton)
 
 		self.qtrayButton = QtGui.QPushButton('')

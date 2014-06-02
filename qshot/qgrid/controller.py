@@ -29,6 +29,8 @@ class Controller(QtCore.QObject):
 	__signal = lambda *x: x
 	__error  = lambda *x: x
 
+	signal_load_called = QtCore.pyqtSignal(object, dict)
+
 	signal_command = QtCore.pyqtSignal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
 	semnd arbitrary signals from view contect menus to any parent gui widget.'''
@@ -61,6 +63,8 @@ class Controller(QtCore.QObject):
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
+	signal_injectedColumn = QtCore.pyqtSignal(str, dict)
+
 	def __init__(self,
 		         parent=None,
 		         classes = None,
@@ -80,6 +84,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
+	             enableGrouping = False,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = QGRID_CONFIG2.delegate_defaults['alternatingRowColors'],
@@ -143,7 +148,7 @@ class Controller(QtCore.QObject):
 			'hasGrid':    True,
 			'hasCards':   True,
 			'hasBoxes':   True,
-			'groupable':  False,
+			'enableGrouping':  enableGrouping,
 			'sortable':   False,
 			'editable':   None,
 
@@ -333,18 +338,19 @@ class Controller(QtCore.QObject):
 		#self.MODEL.layoutChanged.emit()
 
 
-	def _setupData(self, data, inject=False):
+	def _setupData(self, data, inject=False, highlightRows=True):
 		self.__debug('')
 		if inject:
 			new_rows = []
 			for i, row in enumerate(data):
 				new_rows.append(self.DATA.append(row))
-			#prinxt [r['id']['value'] for r in new_rows]
 			assert len(data)==len(new_rows)
 			for i, d in enumerate(data):
 				assert d['id']==int(new_rows[i]['id']['value'])
 
-			self.DATA.highlightRows(new_rows)
+			self.__debug('call highlightRows')
+			if highlightRows:
+				self.DATA.highlightRows(new_rows)
 
 		else:
 			data_class = self._classes['Data']
@@ -414,11 +420,11 @@ class Controller(QtCore.QObject):
 		self.DATA.ROWS = []
 		self.MODEL.clear()
 
-	def clearSelection(self, fousedOnly=False):
+	def clearSelection(self, focusedOnly=False):
 		self.__debug('')
-		if not fousedOnly or self.viewManager.gridView.hasFocus():
+		if not focusedOnly or self.viewManager.gridView.hasFocus():
 			self.viewManager.gridView.clearSelection()
-		if not fousedOnly or self.viewManager.boxView.hasFocus():
+		if not focusedOnly or self.viewManager.boxView.hasFocus():
 			self.viewManager.boxView.clearSelection()
 
 

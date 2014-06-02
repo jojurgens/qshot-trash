@@ -1,123 +1,86 @@
+import os
 from qshot import Path
+from qshot.api._base import resolve_entity
+import qshot.programs.dragon.path_template as tpl
+import qshot.programs.dragon.paths as take_paths
+##import qshot.sql.helpers as sqh
+##from qshot.sql.model import Take
 
-XML = """\
-<scen:scene
-        aspectMask="1.85"
-        stereoExposureR="1"
-        aspectMaskShow="true"
-        tvOverlayTitleSafe="false"
-        videoCompressionLevel="100"
-        gridVerticalSections="5"
-        aspectMaskOpacity="0.25"
-        tvOverlayActionSafe="false"
-        maskPushIn="0.025"
-        maskPushInEnabled="true"
-        xmlns:scen="http://caliri.com/motion/scene"
-        endFrame="99"
-        gridHorizontalSections="5"
-        cameraOperator=""
-        tvOverlayHD="true"
-        aspectMaskText="false"
-        aspectMaskCrosshairs="false"
-        stereoExposureL="1">
+DESKTOP_INI = 1
 
-  <scen:pass
-        name="X1"
-        automatic="true"
-        color="-13092808"
-        dmx="">
-
-    <scen:cameraSettings camera="UScreenCapture">
-      <scen:setting value="TIFF" property="Output Format"/>
-      <scen:setting value="No Averaging" property="Frame Averaging"/>
-      <scen:setting value="Off" property="Noise Reduction"/>
-    </scen:cameraSettings>
-
-    <scen:cameraSettings camera="Canon EOS 700D">
-      <scen:setting value="Off" property="External Flash"/>
-      <scen:setting value="0" property="Exposure Preview Offset"/>
-      <scen:setting value="5.6" property="Aperture"/>
-      <scen:setting value="1/15" property="Shutter Speed"/>
-      <scen:setting value="100" property="ISO"/>
-      <scen:setting value="Standard" property="Picture Style"/>
-      <scen:setting value="RAW + Large Fine JPG" property="Image Quality"/>
-      <scen:setting value="Tungsten" property="White Balance"/>
-    </scen:cameraSettings>
-
-  <scen:audio
-  	soundFileRelative="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav"
-  	soundFile="N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav">
-    <scen:segment
-    	clipLength="4124999"
-    	clipOffset="0"
-    	microsecondOffset="0"/>
-  </scen:audio>
-"""
-##.format(
-##	   endFrame = 99,
-##       soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-##       clipLength = 4124999)
-
-DESKTOP_INI_scene = '''\
-[.ShellClassInfo]
-IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
-IconIndex=0
-ConfirmFileOp=0'''
-
-DESKTOP_INI_take = '''\
-[.ShellClassInfo]
-IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\SceneFolder.ico
-IconIndex=0
-ConfirmFileOp=0'''
+def create_scene_folder(projectname='', seqname='', shotname='', paths=None,
+                        **swallow):
+	paths = paths or get_paths(projectname, seqname, shotname)
+	paths['scene'].mkdir()
+	if DESKTOP_INI:
+		Path(paths['scene'], 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
+	os.system('attrib +s "%s"' % paths['scene'])
+	return paths['scene']
 
 
-FILES = """\
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / Desktop.ini
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_backup / take.xml
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_feed / hq
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / {seqname}_{shotname}_t{takenum}_X1 / Desktop.ini
-{rootdir} / {seqname}_{shotname}.dgn / {seqname}_{shotname}_Take_{layer}_t{takenum} / take.xml
-{rootdir} / {seqname}_{shotname}.dgn / Tests
-{rootdir} / {seqname}_{shotname}.dgn / Desktop.ini
-""".split('\n')
+def create_take_folder(projectname='', seqname='', shotname='',
+                       layer='', takenum=1, exposure_num=1, paths=None, **swallow):
+	paths = paths or get_paths(projectname, seqname, shotname,
+	                           layer, takenum, exposure_num)
 
-FILES
+	create_scene_folder(paths=paths)
+	#paths['take'].mkdir()
+	if DESKTOP_INI:
+		Path(paths['take'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
+		Path(paths['exposure'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
+		os.system('attrib +s "%s"' % paths['take'])
+		os.system('attrib +s "%s"' % paths['exposure'])
+	else:
+		paths['take'].mkdir()
+		paths['exposure'].mkdir()
 
-def create(rootdir, seqname, shotname, layer, takenum, soundFile, endFrame, clipLength):
+
+def write_take_xml(takedir, length, head=0, tail=0,
+                   audio='', audio_length=0, overwrite=False, **swallow):
+	xml = Path(takedir, 'take.xml')
+	if not overwrite and xml.exists():
+		raise OSError('%s already exists'%xml)
+	xml.write(tpl.XML.format(endFrame=length+head+tail,
+	                         clipLength = audio_length,
+	                         soundFileRelative = audio))
+	return xml
+
+
+def create_take(projectname='solan2', seqname='', shotname='',
+                layer='', takenum=1, exposure_num=1,
+                length=24, head=0, tail=0,
+                audio='', audio_length=0,
+                overwrite=False, paths=None,
+                create_files=True, db=False):
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
+	                                      layer, takenum)
 	args = locals().copy()
-	files = []
-	for f in FILES:
-		f = Path(f.replace(' / ','/').format(**args))
-		files.append(f)
-		if 'Desktop.ini' in f:
-			print 'skip ', f
-			continue
-		elif f.endswith('.xml'):
-			print 'write', f
-			f.write(XML.format(**args))
-		else:
-			print 'mkdir', f
-			f.mkdir()
-	return files
+	if create_files:
+		create_scene_folder(paths=paths)
+		create_take_folder(paths=paths)
+		write_take_xml(paths['take'], **args)
+
+	if db:
+		import qshot.api.take as take_api
+		reload(take_api)
+		takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
+		take = take_api.create_if(**takedata)
+		args['take'] = take
+		args['take_new'] = take.NEW
+	return args
+
+def create_xsheet(projectname='', seqname='', shotname='',
+                  paths=None, overwrite=False, db=True, **swallow):
+	reload(take_paths)
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname, **swallow)
+	write_take_xml(paths['xsheet'], 100)
+	return Path(paths['xsheet'])
+
 
 if __name__=='__main__':
-	create(rootdir = r'N:/solan2/footage/q001.0/takes',
-	               seqname = 'q001-0',
-	               shotname = 's001-0',
-	               takenum = '01',
-	               layer = 'anim',
-	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-	               endFrame = 99,
-	               clipLength = 4124999)
-
-	create(rootdir = r'N:/solan2/footage/q001.0/takes',
-	               seqname = 'q001-0',
-	               shotname = 's001-0',
-	               takenum = '01',
-	               layer = 'clean',
-	               soundFile = 'N:/.SyncArchive/solan2/editorial/sequences/q005.0/audio/q005.0_s004.0_v001.wav',
-	               endFrame = 99,
-	               clipLength = 4124999)
+	create_take('solan2', 'q001.0', 'q001.0_s001.0', 'skrekk', 2,
+	            length=66, overwrite=True, db=True)
+##	paths = get_paths('solan2', 'q001.0', 'q001.0_s001.0', 'anim2', 2)
+##	create_scene_folder('solan2', 'q001.0', 'q001.0_s001.0').startfile()
+##	create_take_folder('solan2', 'q001.0', 'q001.0_s001.0', 'anim2', 2)
+##	write_take_xml(paths['take'], length=66, overwrite=True)

@@ -78,16 +78,20 @@ class _Icons(sdict):
 
 
 HERE = os.path.dirname(__file__).replace('\\', '/')
-ROOT = HERE.split('/packages/')[0]
+ROOT = HERE.split('/packages/')[0].lower()
 
-# STARTUP PATHS
-if 'qvisten_pipeline' in ROOT:
-	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
-		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
-	else:
-		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
-ICONS = Icon(ROOT + '/packages/gui/resources/')
+### STARTUP PATHS
+##if 'qvisten_pipeline' in ROOT:
+##	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
+##		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
+##	else:
+##		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
+#ICONS = Icon(ROOT + '/packages/gui/resources/')
+ICONS = Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/')
 del(HERE)
+
+if Path('C:/qvisten_pipeline/qicons').exists():
+	ICONS = Icon(r'C:/qvisten_pipeline/qicons/')
 
 
 
@@ -221,14 +225,15 @@ def icon(pth):
 
 
 def get_qvisten_icon():
-	if 'c:' in __file__.lower():
+	pth = __file__.lower()
+	if 'c:' in pth and 'qvisten_pipeline' not in pth:
 		systray_icon = qvistenIcons.qvistenBlue
-	elif 'beta' in __file__:
+	elif 'beta' in pth:
 		systray_icon = qvistenIcons.qvistenYellow
-	elif 'jj' in __file__:
-		systray_icon = qvistenIcons.qvistenRed
 	else:
 		systray_icon = qvistenIcons.qvistenGreen
+	if 'jj' in pth or '_dev' in pth:
+		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
 
 

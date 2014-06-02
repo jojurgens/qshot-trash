@@ -19,6 +19,8 @@ class Status(sdict):
 		self.name = name
 		if code=='tchk':
 			self.icon = _qicons.qshot.techCheck
+		#if code=='xsheet':
+		#	self.icon = _qicons.filetypes.xml
 		elif code=='view':
 			self.icon = _qicons.qshot.view
 		elif code=='tfix':
@@ -157,7 +159,7 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','light','render',CLEAN, VFX,'comp'],
+                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp'],
     page = _(
         default = 'Shot',
     ),
@@ -175,7 +177,8 @@ CONFIG = _(
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp')
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                Take     = ('anim', 'render', CLEAN)
             )
         ),
         default = _(
@@ -198,10 +201,18 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown'),
+                Shot = ('animatic2','breakdown','xsheet'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
+                ),
+            status = _solan_task_statuses_2
+        ),
+        aukrust_maaneferd = _(
+            steps = _(
+                Shot = ('layout','anim', 'fx', 'tech', 'light', 'render', 'comp'),
+                Asset = ('design', 'proxy', 'model', 'rig',
+                         'texture', 'shading', 'mattepaint')
                 ),
             status = _solan_task_statuses_2
         ),
@@ -210,7 +221,7 @@ CONFIG = _(
             status = _solan_task_statuses_2
         ),
         solan2_animatic3 = _(
-            steps = _(Shot = [], Sequence = ['anim']),
+            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
             status = _solan_task_statuses_2
         ),
         solan2_animatic = _(
@@ -243,7 +254,7 @@ CONFIG = _(
         knutsen = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'light', 'render',
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
                                'vfx', 'comp'),
                       Sequence = ('setup', 'layout', 'editorial',
                                   'block', 'anim', 'light', 'render',
@@ -406,8 +417,9 @@ class Steps3(Steps):
 		self['Asset'] = odict()
 		self['Shot'] = odict()
 		self['Sequence'] = odict()
+		self['Take'] = odict()
 
-		for entity_type in ('Asset', 'Sequence', 'Shot'):
+		for entity_type in ('Asset', 'Sequence', 'Shot', 'Take'):
 			for i, code in enumerate(CONFIG.tasks['all']['steps'][entity_type]):
 				step = Step(code)
 				step.used_in = entity_type

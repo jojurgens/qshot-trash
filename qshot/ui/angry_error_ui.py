@@ -1,0 +1,66 @@
+
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+utf8 = unicode
+utf = unicode
+_fromUtf8 = unicode
+
+class Ui_Form(object):
+	def setupUi(self, Form):
+		Form.setObjectName(_fromUtf8("Form"))
+
+		Form.setWindowModality(QtCore.Qt.ApplicationModal)
+		Form.resize(455, 256)
+		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.unicorn = QtGui.QLabel(Form)
+		self.unicorn.setText(_fromUtf8(""))
+		self.unicorn.setPixmap(QtGui.QPixmap(_fromUtf8("../../icons/rails_unicorn.png")))
+		self.unicorn.setObjectName(_fromUtf8("unicorn"))
+
+		self.horizontalLayout_2.addWidget(self.unicorn)
+		self.message = QtGui.QLabel(Form)
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.message.setFont(font)
+		self.message.setText(_fromUtf8(""))
+		self.message.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.message.setWordWrap(True)
+		self.message.setOpenExternalLinks(True)
+		self.message.setObjectName(_fromUtf8("message"))
+
+		self.horizontalLayout_2.addWidget(self.message)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem)
+		self.okButton = QtGui.QPushButton(Form)
+		self.okButton.setObjectName(_fromUtf8("okButton"))
+
+		self.horizontalLayout.addWidget(self.okButton)
+		self.verticalLayout.addLayout(self.horizontalLayout)
+
+		self.retranslateUi(Form)
+		QtCore.QMetaObject.connectSlotsByName(Form)
+
+	def retranslateUi(self, Form):
+		Form.setWindowTitle(QtGui.QApplication.translate("Form", "No no, Bobby", None, QtGui.QApplication.UnicodeUTF8))
+		self.okButton.setText(QtGui.QApplication.translate("Form", "Ok", None, QtGui.QApplication.UnicodeUTF8))
+
+
+if __name__ == "__main__":
+	import sys
+	app = QtGui.QApplication(sys.argv)
+	Form = QtGui.QWidget()
+	ui = Ui_Form()
+	ui.setupUi(Form)
+	Form.show()
+	sys.exit(app.exec_())
+

@@ -1,6 +1,5 @@
 import sys
-edit = True#'jj' in __file__
-_MAYA = False#'maya' in sys.executable
+edit = True
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.qgrid
@@ -79,7 +78,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 ##		      'align': 'right'}),
 
 		    #('progress',   '',   'int',      True  , {}),
-		    ('bid_days',     'Bid Days',     'float',      True  , {'hidden':True}),
+		    ('bid_days',     'Bid Days',     'float',      True  , {}),
 		    ('worked',     'Worked (days)',     'float',      True  , {}),
 
 			('start_date',    '',          'str',        False,
@@ -103,6 +102,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 			('updated_by_str','Updated By',  'str',        False, {'wordwrap': True, 'hidden': True}),
 			('updated_at',    'Updated On',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 			('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
+			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 

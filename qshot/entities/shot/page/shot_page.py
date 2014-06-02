@@ -42,16 +42,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'has_subtabs': True,
 	        'config overrides hello': __file__,
 	        'sidebar_width': 280,
-	        #'main_area_tabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777
 	        }
 	    }
 	}
 
-	__debug = register_logger(_LOGNAME+'Page').debug
-	__critical = register_logger(_LOGNAME+'Page').critical
-	__signal = register_logger(_LOGNAME+'Page.signals').warn
+	__debug = register_logger(_LOGNAME+'.Page').debug
+	__critical = register_logger(_LOGNAME+'.Page').critical
+	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 
 	def __init__(self, parent, projectname, **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
@@ -62,12 +61,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.sequences = []
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
-		#  {u'solan': {u'step': 'cleanup'}, u'pelle2': {'step': 'anim'}, u'rulletrappen': {'step': 'render'}}
 
-	def _get_module(self, projectname, what):
-		#if what in self._override_modules: # NOT IN USE, but it should befor project specific pages perhaps
-		#	return self._override_modules
-		return qshot._get_page_module(self.page_type, projectname, what)
 
 	def _on_sidebar_filters_changed(self):
 		self.__debug('')
@@ -232,7 +226,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def set_step(self, step):
 		self.__debug(step)
-		if step and '{' in step:
+		if not step:
+			step = 'anim'
+		if '{' in step:
 			# some srange bug that suddenly appeared 2014-05-06
 			try:
 				step = eval(step)
@@ -242,7 +238,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
-			print 'Status isnt string', step, type(step)
+			print 'Step isnt string', step, type(step)
+			step = 'anim'
+		#	try:
+		#		step = eval(step)['code']
 ##		if isinstance(step, int):
 ##			raise TypeError('passing step as int is decrepated')
 ##			if self.projectname=='pelle2':

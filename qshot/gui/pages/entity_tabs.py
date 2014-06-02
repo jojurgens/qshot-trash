@@ -13,6 +13,7 @@ del(imp, startup)
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
 from qshot.config2 import look
@@ -116,7 +117,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		self.__debug('')
 		self._DICT = self.__dict__
-		#qshot.qt.widgets.stateful.StatefulWidget.__init__(self, None, name)
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		super(EntityTabWidget, self).__init__(parent)
@@ -147,7 +147,7 @@ class EntityTabWidget(TearOffableTabWidget):
 	def build_tabs(self, page_type):
 		ADD_TAB = self.addTab
 
-		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task'):
+		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
 			tm = time.time()
 			self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
@@ -158,20 +158,19 @@ class EntityTabWidget(TearOffableTabWidget):
 			self
 
 		# todo: only import/load entity tabs when tab first shown
-		if page_type in ('Shot', 'Task'):
+		if page_type in ('Shot', 'Task', 'Take'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Version'],
 		            qicons.shotgun.Version.getQIcon(),
 		            "Versions")
 
-		elif page_type == 'Sequence':
-			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Shot'],
-		            qicons.shotgun.Shot.getQIcon(),
-		            "Shots")
+		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
+		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
 		                                          self.config_page,
 		                                          link_type=page_type)#, app_id, config_global)
@@ -252,14 +251,12 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Shot'].load(data)
 			self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
 
-
 		def load_exploretab(page_type, dev=False):
 			self.__info('ExploreTab.load start')
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
-
-
 
 		if page_type in ('Asset','Shot','Task'):
 			if visible_tab._widget_namex=='Task':
@@ -267,6 +264,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				return
 
 		tm = time.time()
+
 		if page_type=='Project':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Project')
@@ -286,6 +284,12 @@ class EntityTabWidget(TearOffableTabWidget):
 				_load_assetfile()
 
 			return
+
+		elif page_type=='Take':
+			if visible_tab._widget_namex=='Explore':
+				load_exploretab('Take')
+			else:
+				visible_tab.load(data)
 
 		elif page_type=='Task':
 			# just do this here for now, move to reader
@@ -313,15 +317,8 @@ class EntityTabWidget(TearOffableTabWidget):
 				import qshot.sql.model as m
 				if data[0]['link_type']=='Shot':
 					if data[0]['shot_id']:
-						#try:
 						# so fokking ugly - query for every click
 						shot = m.Shot.find_one(m.Shot.id==data[0]['shot_id'])
-##						except:
-##							# haha. this needs to be cleaned up big time
-##							shot = m.Shot.query_include_retired().filter(m.Shot.id==data[0]['shot_id'])
-##							if shot.all():
-##								print 'RETIRED SHOT!'
-##								return
 
 						shotdata = shot.extract()
 					self.current_sequence = shot['seqname']
@@ -457,9 +454,16 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]
 		# VERSION TAB REFACTOR THIS, MAN!
-		filters = {'conditions': {
-		    'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
-		    'operator': 'and'}}
+		# todo: Version.link_type/link_id
+		if data[0]['entity_type']=='Shot':
+			filters = {'conditions': {
+				'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
+				'operator': 'and'}}
+		else:
+			filters = {'conditions': {
+				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
+				'operator': 'and'}}
+
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
 
 
@@ -512,6 +516,9 @@ class LinkedVersionsTab(EntityTab):
 
 			self.content.widget.load_media_from_versionpage.connect(
 				self.sub_panel.load)
+
+	def load(self, data):
+		super(LinkedVersionsTab, self).load(data)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
@@ -583,30 +590,17 @@ class AssetfileTab(EntityTab):
 class LinkedAssetsTab(EntityTab):
 	_widget_namex = 'LinkedAssetsTab'
 
-	def __init__(self, parent, config_page, link_type):
+	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
-		#self.link_type = link_type
-		#self.content.link_type = link_type # hack hack hack
 		import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(LinkedAssetsTab, self).__init__(parent, 'Asset', config_page,
 		                                      initialView='gridView',
 		                                      toolbar_module = module)
 
-##	def build(self):
-##		import qshot.entities.asset.page.linked_assets_toolbar as module
-##		self.args['config_page']['classes2'] = {'toolbar': module}
-##		super(LinkedAssetsTab, self).build()
-
 	def load(self, data):
 		ids = [d['id'] for d in data]
 		from qshot.sql.model import Asset,Shot
 
-##		sess.query(Document).\
-##                filter(Document.tags.any(Tag.id.in_([t.id for t in tag_list])).\
-##                filter(~Document.tags.any(~Tag.id.in_([t.id for t in tag_list]))
-
-		# ['Asset.shots.path.Shot', 'in', [1,2,3]]
-		# ['Asset.shots.Shot', 'in', [1,2,3]]
 		assets = Asset.query(joinedload=['tasks'])\
 		    .filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
@@ -615,13 +609,21 @@ class LinkedAssetsTab(EntityTab):
 		self.content.GRID._on_data_loaded(assets)
 
 
-		##		alice_bob_books = Book.query.filter(Book.author.in_(all_authors)).all()
-##		# NotImplementedError: in_() not yet supported for relationships.
-##        For a simple many-to-one, use in_() against the set of foreign key values.
-##
-##		alice_bob_books = Book.query.filter(
-##		Book.author_id.in_([ i.id for i in all_authors ])).all()  #Works.
-##		http://paste.pound-python.org/show/3308/
+class LinkedTakesTab(EntityTab):
+	_widget_namex = 'LinkedTakesTab'
+
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
+		#import qshot.entities.asset.page.linked_assets_toolbar as module
+		super(LinkedTakesTab, self).__init__(parent, 'Take', config_page,
+		                                      initialView='gridView',
+		                                      toolbar_module = None)
+
+	def load(self, data):
+		import qshot.scratch as scratch
+		reload(scratch)
+		scratch.LinkedTakesTab__load(self, data)
+
 
 
 
@@ -726,8 +728,6 @@ class WevView(QtGui.QWidget):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	web = WevView()
-	web.show()
 	gui = EntityTabWidget(None, None, ('x','y'), {'a':1})
 	from qshot.qgrid._dependencies.window2 import applyScheme
 	applyScheme(gui)

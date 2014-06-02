@@ -1,0 +1,246 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp, os, sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+import qshot
+import qshot.config as CONFIG
+from qshot.qt import QtGui, QtCore, Qt
+from qshot import Path
+RESOURCES = os.path.dirname(__file__) + '/resources/'
+
+import qconfig.environment as qenv
+IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
+COMMAND = IMGCK + (' -background lightblue -fill blue -font Arial'
+                   ' -size 1056x704  -pointsize 120 -gravity center'
+                   r' label:{0}  {1}')
+here = Path(__file__).parent
+CALLBACK = here + '/dragon_callback.py'
+LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
+
+from qshot.ui.create_take_ui import Ui_Form
+#import qshot.programs.dragon.create_take as create
+import qshot.programs.dragon.paths as paths
+
+
+class Click(QtCore.QObject):
+
+	def __init__(self, soundFile, parent=None):
+		super(Click, self).__init__(parent)
+
+		self.soundFile = soundFile
+		from PyQt4.phonon import Phonon
+		self.mediaObject = Phonon.MediaObject(self)
+		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
+		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
+		self.mediaSource = Phonon.MediaSource(RESOURCES + 'camera-shutter-click-03.mp3')
+		self.mediaObject.setCurrentSource(self.mediaSource)
+
+	def play(self):
+		self.mediaObject.stop()
+		self.mediaObject.seek(0)
+		self.mediaObject.play()
+
+
+
+class CreateTakeGui(QtGui.QWidget):
+	take_created = QtCore.pyqtSignal(dict)
+
+	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname=''):
+		super(CreateTakeGui, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.take = None
+		self.fake = fake
+
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
+		self.gui.button_shoot.setIcon(icon)
+
+		if shotname:
+			self.gui.f_shot.setText(shotname)
+
+		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
+##		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
+		self.gui.button_create_take_db.clicked[bool].connect(
+		        lambda *x: self.create_take(create_db=True, create_files=False))
+		self.gui.button_create_takedir.clicked[bool].connect(
+		        lambda *x: self.create_take(create_db=False, create_files=True))
+		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
+
+		if not fake:
+			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
+			self.gui.label.setText(u"Create Take")
+		else:
+			from PyQt4.phonon import Phonon
+			self.click = Click(self)
+			self.gui.label.setText(u"FakeTake ™")
+			self.gui.button_shoot.clicked[bool].connect(self.shoot)
+
+		self.set_path()
+		self.gui.f_shot.textChanged.connect(self.set_path)
+		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		self.gui.f_takenum.valueChanged.connect(self.set_path)
+
+
+	def open_dir(self):
+		try:
+			Path(self.gui.f_path.toPlainText()).startfile()
+		except Exception as err:
+			err = AngryBobby(self,  title=err.__class__.__name__,
+			                 message=str(err))
+
+	def get_paths(self):
+		seq   = self.gui.f_shot.text().split('_')[0]
+		shot  = self.gui.f_shot.text()
+		layer = self.gui.f_layer.currentText()
+		num  = self.gui.f_takenum.value()
+		return paths.get_paths('solan2', seq, shot, layer, num)
+
+
+	def get_takedata(self):
+		takepaths = self.get_paths()
+		return paths.resolve_takedata_from_path(takepaths['takedir'])
+
+
+	def set_path(self, *x):
+		try:
+			paths = self.get_paths()
+			self.gui.f_path.setPlainText(paths['take'])
+		except:
+			self.gui.f_path.setPlainText('error')
+
+
+	def create_take(self, create_db=True, create_files=True):
+		paths = self.get_paths()
+
+		if create_files and paths['xml'].exists():
+			err = AngryBobby(self, message='Take already exists')
+			return
+		else:
+			import qshot.programs.dragon.create_take as create
+			reload(create)
+			result = create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
+			if not result['take_new']:
+				AngryBobby(self,  title='No Sir',
+				           message='Take already exists')
+			else:
+				self.take_created.emit(result)
+				self.gui.f_path.setPlainText(paths['take'])
+
+
+##	def create_xsheet(self):
+##		paths = self.get_paths()
+##		import qshot.programs.dragon.create_take as cr
+##		reload(cr)
+##		cr.create_xsheet(paths=paths)
+
+
+	def shoot(self):
+		if not self.fake:
+			raise Exception('This only works when in test mode')
+		import qshot.lib.qpath.qpath as qpath
+		reload(qpath)
+		self.setCursor(QtCore.Qt.BusyCursor)
+
+		for i in range(self.gui.shoot_frames_spinBox.value()):
+			self.click.play()
+
+			if not self.take:
+				self.create_take(False, True)
+
+			paths = self.get_paths()
+			files = paths['exposure'].files('*.jpg')
+			i = len(files)+1
+			jpg = qpath.Path(paths['frame'] % (i, 'jpg'))
+			cr2 = qpath.Path(paths['frame'] % (i, 'cr2'))
+
+			imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
+			import subprocess
+			process = subprocess.Popen(imagemagick)
+			# wait for ImageMagick process to finish before calling copy operations
+			process.communicate()
+
+			jpg.copy(qpath.Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
+			jpg.copy(qpath.Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+			cr2.write('')
+			#qpath.Path(paths['frame_hq'] % (i, 'cr2')).write('')
+
+			self.write_xml(paths, i)
+			"""
+			Production    : q004-0
+			Scene         : s001-0
+			Take          : clean-t1
+			Action        : CC
+			Frame         : 1
+			Exposure      : 1
+			Exposure Name : X1
+			Image Path    : D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_clean-t1\q004-0_s001-0_clean-t1_X1\q004-0_s001-0_clean-t1_X1_0001.cr2
+			"""
+			paths.update({'cr2': cr2, 'i':i})
+		callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+		process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+		#print process.communicate()
+		self.setCursor(QtCore.Qt.ArrowCursor)
+
+
+	def write_xml(self, paths, i):
+		text = paths['xml'].read()
+
+		if '<scen:edl/>' in text:
+			first, second = text.split('<scen:edl/>')
+			text = """%s
+  <scen:edl>
+    <scen:vframe vframe="1" file="1"/>
+  </scen:edl>%s""" % (first, second)
+		else:
+			first = text.split('<scen:edl>')[0]
+			second = text.split('</scen:edl>')[1]
+			frames = []
+			for y in range(i):
+				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
+			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
+
+		paths['xml'].write(text)
+
+
+class AngryBobby(QtGui.QDialog):
+	def __init__(self, parent=None, title='Error', message="I'm Angry Now"):
+		super(AngryBobby, self).__init__(parent)
+		from qshot.ui.angry_error_ui import Ui_Form
+		self.gui = Ui_Form()
+		self.gui.setupUi(self)
+		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png")
+		self.gui.unicorn.setPixmap(pix)
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png"))
+		self.setWindowIcon(icon)
+
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		self.gui.okButton.clicked.connect(self.close)
+		self.show()
+
+
+
+if __name__=='__main__':
+	from qshot.qt.darkscheme import applyScheme
+	app = QtGui.QApplication([])
+	take = CreateTakeGui(fake=True)
+	#applyScheme(take)
+	take.show()
+	sys.exit(app.exec_())

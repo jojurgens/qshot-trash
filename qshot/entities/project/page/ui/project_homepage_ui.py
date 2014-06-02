@@ -21,8 +21,22 @@ class Ui_Form(object):
 		self.webView.setObjectName(_fromUtf8("webView"))
 
 		self.verticalLayout_3.addWidget(self.webView)
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_3.addItem(spacerItem)
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem)
+		self.button_change_picture = QtGui.QPushButton(Form)
+		self.button_change_picture.setStyleSheet(_fromUtf8("color: rgb(141, 141, 141);"))
+		self.button_change_picture.setFlat(True)
+		self.button_change_picture.setObjectName(_fromUtf8("button_change_picture"))
+
+		self.horizontalLayout_2.addWidget(self.button_change_picture)
+		spacerItem1 = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem1)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
+		spacerItem2 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_3.addItem(spacerItem2)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -42,8 +56,8 @@ class Ui_Form(object):
 		self.label.setObjectName(_fromUtf8("label"))
 
 		self.verticalLayout.addWidget(self.label)
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem1)
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem3)
 		self.horizontalLayout.addWidget(self.frame_2)
 		self.tabWidget = QtGui.QTabWidget(Form)
 		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
@@ -64,6 +78,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_change_picture.setText(QtGui.QApplication.translate("Form", "Change Picture", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("Form", "<b>Client:</b>Skabb\n"
 "<b>Fisk:</b>Pung\n"
 "", None, QtGui.QApplication.UnicodeUTF8))

@@ -1,3 +1,87 @@
+
+
+##prinxt get_code_from_filepath('pelle2', 'render', 'q002.0_s004.0',
+##                             'N:/render/2012-05-14/q002.0_s004.0-beauty.1707.png')
+##prinxt get_code_from_filepath('', '', '',
+##            'N:/solan/dailies/2013-02-12/fx/snow_turbulence_v004_dof-beauty.0692.png')
+##prinxt get_code_from_filepath('', '', '',
+##            'J:/N/ftp/solan/dailies/2013-02-22/preview/slede_snow_comptest_v1.0043.png')
+##get_code_from_filepath
+
+
+
+#pelle2 code hack
+# code = metadata['shotname'] + '_render-' + Path(imseqs[0].files[0]).parent.name
+
+
+##class Walk(UserList):
+##
+##	def __init__(self, folders, imseq_class=Imseq, filetypes=FILETYPES):
+##		self.filetypes = filetypes
+##		if isinstance(folders, basestring):
+##			folders = [folders]
+##		elif isinstance(folders, tuple):
+##			folders = list(folders,)
+##		folders = map(Path, folders)
+##
+##		self.folders = folders
+##		self.imseq_class = imseq_class
+##		if 'solan' in folders[0]:
+##			self.minimum_size = 1
+##		else:
+##			self.minimum_size = 5
+##
+##		self.imseqs = []
+##		self.all_files = []
+##
+##
+##	def all(self):
+##		[q for q in self]
+##		return self.imseqs
+##
+##
+##	def __iter__(self):
+##		image_sequences = []
+##		for rootfolder in self.folders:
+##			files = rootfolder.files()
+##			for seq in extract_sequences(files):
+##				imseq = self.imseq_class(seq)
+##				self.imseqs.append(imseq)
+##				yield imseq
+##
+##			rootfolder = rootfolder,
+##
+##			for parentdir, files in self.walkdirs(rootfolder):
+##				for seq in find_sequences(files):
+##					imseq = self.imseq_class(seq)
+##					self.imseqs.append(imseq)
+##					yield imseq
+##
+##
+##	def __deepcopy__(self, memo):
+##		from copy import deepcopy
+##		return self.__class__(deepcopy(self.__dict__))
+##
+##
+##	def walkdirs(self, folders):
+##		for folder in folders:
+##			files = None
+##			current_dir = folder
+##			for subfolder in folder.walk(guess=True, fast=True, files=False):
+##				files = Path(subfolder).files()
+##				self.all_files.extend(files)
+##				imagefiles = [f for f in files if f.split('.')[-1] in self.filetypes]
+##				if len(imagefiles)>=self.minimum_size:
+##					yield subfolder, imagefiles
+
+Imseq
+
+
+
+
+
+
+
 qpatyh.imseq:
 	def _find_proxy(self, rootfolder, imseq):
 		frame = imseq.files[0]

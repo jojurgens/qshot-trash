@@ -37,7 +37,7 @@ import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
-RELOAD = True#'jj' in __file__
+RELOAD = False
 
 from qshot import loggers
 LOG_ALL = True
@@ -907,7 +907,7 @@ class ExportMovieWindow(MainWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG._is_dev:
+		if CONFIG.IS_DEV:
 			print 'settings_save:'
 			pprint.pprint(settings)
 
@@ -1262,8 +1262,8 @@ class Model(qshot.qgrid.model.TreeModel):
 				'value_display': '<font color=red>%s</font>' % output_name['value'],
 				'tooltip': self._dupe_file_warning % date})
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
-		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow)
+	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue=None):#, key):
+		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 
@@ -1384,9 +1384,6 @@ if __name__=='__main__':
 		    #'movie_age': shot.movie.modified_age
 		}
 		cutlist.append(cut)
-	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
-	#cache.write(cutlist, pickle=True)
-	#cutlist = cache.read(pickle=True)
 
 	ARGS = dict(projectname='rulletrappen',
 	            #seqname='q019.0',

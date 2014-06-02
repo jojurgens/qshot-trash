@@ -7,19 +7,12 @@ import qshot.lib.qpath.pathstr as pathstr
 
 import qshot.loggers as loggers
 import qshot.lib.helpers as hlp
+import qshot.lib.timedate as timedate
 import qconfig.naming
 import qconfig.environment as qenv
 
 #FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff')
 MINIMUM_LENGTH = 12
-
-
-class ImseqPlaceholder(object):
-	_placeholder = True
-	def __init__(self, files, **kwargs):
-		self.__dict__.update(kwargs)
-		self.missing = True
-		self.path = kwargs['path_template']
 
 class Imseq(object):
 	'''::
@@ -51,40 +44,20 @@ class Imseq(object):
 
 		base, num, ext, start, end = '', None, '', None, None
 		try:
-##			# ``files`` can be list of files, or tuple of file, date, size
-##			if isinstance(f, (list, tuple)):
-##				base, num, ext = pathstr.splitnum(files[0][0])
-##			else:
 			base, num, ext = pathstr.splitnum(files[0])
 			start = int(num)
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from first file in list: %s'%unicode(err))
 
 		try:
-##			if isinstance(f, (list, tuple)):
-##				# ibid
-##				end = int(pathstr.splitnum(files[-1])[0][1])
-##			else:
 			end = int(pathstr.splitnum(files[-1])[1])
 		except Exception as err:
 			raise err.__class__('Could not extract frame number from last file in list: %s'%unicode(err))
 
-##		if kwargs.get('missing'):
-##			start = kwargs['metadata'].get('cut_in',0)
-##			end   = kwargs['metadata'].get('cut_out',0)
-##		else:
-##			try:
-##				start, end = int(num), int(pathstr.splitnum(files[-1])[1])
-##			except Exception as err:
-##				start, end = None, None
-##				raise Exception('Extracting frame numbers failed: %s - %s - %s' \
-##								% (f, err.__class__.__name__, err))
 
 		filename = os.path.basename(base)
 		if filename.endswith('.'):
 			filename = filename[:-1]
-
-		#frameranges = extract_frameranges('both', files)
 
 		padding_str = padding(files, '%', errors='warn')
 		if padding_str == -1:
@@ -94,20 +67,14 @@ class Imseq(object):
 
 		self.__dict__.update({
 			'files': files,
-			#'missing_frames': frameranges[0][1],
-			#'framerange':     frameranges[1][1],
 			'name':           filename,
 			'start':          start,
 			'end':            end,
 			'length':         end-start+1,
 		    'frameranges':    extract_frameranges(files, start, end),
-			#'filecount':      len(files),
-			#'_modified':      None,
 			'filetype':       ext.lower()[1:],
 			'path':           path,
 			'padding':        padding(files, errors='warn')
-##		    yeah, we need missing, BUT WE SHOULDN'T FOR FUCKS SAKE
-##			'missing':        kwargs.pop('missing', None)
 		})
 
 		# Get file dates and sizes.
@@ -140,8 +107,8 @@ class Imseq(object):
 		if clear_cache:
 			self._cache['dates'] = {}
 		if self._cache['dates']:
-			return get_dates(epochs=self._cache['dates'].values())
-		return get_dates(self.files)
+			return timedate.get_dates(epochs=self._cache['dates'].values())
+		return timedate.get_dates(self.files)
 
 
 	def get_sizes(self, clear_cache=False):
@@ -161,10 +128,6 @@ class Imseq(object):
 		# perhaps use another name
 		# we have this functiomn here to remind us through auto complete. Deal with later
 		return len(self.files)
-
-##	def seconds(self, fps=24):
-##		if (self.start is None or self.end is None):
-##			raise ValueError('Missing start and/or end frame number')
 
 	def __deepcopy__(self, memo):
 		from copy import deepcopy
@@ -220,71 +183,7 @@ class Imseq(object):
 ##			self.files.extend(other)
 
 
-def epoch_to_datetime(epoch):
-	"""::
-	>>> epoch = 1366972117.4811699
-	>>> struct = time.localtime(epoch)
-	>>> struct
-	time.struct_time(tm_year=2013, tm_mon=4, tm_mday=26, tm_hour=12, tm_min=28, tm_sec=37, tm_wday=4, tm_yday=116, tm_isdst=1)
-	...
-	>>> dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
-	datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
-	...
-	>>> dt.datetime.fromtimestamp(time.mktime(struct)) # throws away microseconds
-	datetime.datetime(2013, 4, 26, 12, 28, 37)
-	...
-	>>> epoch_to_datetime(epoch)
-	datetime.datetime(2013, 4, 26, 12, 28, 37, 4)
-	"""
-	struct = time.localtime(epoch)
-	return dt.datetime.combine(dt.datetime(*struct[0:3]), dt.time(*struct[3:7]))
 
-
-def get_dates(files=None, epochs=None):
-	# epochs = list of file's epochs, as returned by os.path.getmtime
-	if not files and not epochs:
-		raise ValueError('Neither files or epochs specified')
-	elif files and epochs:
-		raise ValueError("Canot pass both 'files' and 'epochs' arguments")
-
-	datetimes = []
-	epochs = epochs or []
-
-	#f, d, t = None, None, None
-	if files:
-		for f in files:
-			epochs.append(os.path.getmtime(f))
-			#datetimes.append(dt.datetime.combine(dt.datetime(*tm[0:3]),
-			#	                             dt.time(*tm[3:7])))
-##	else:
-##		epochs =
-##		for d in dates:
-##			localtimes.append(time.localtime(d))
-##	#else:
-##	#	raise ValueError('files and dates not spei')
-	for t in epochs:
-		datetimes.append(epoch_to_datetime(t))
-	#del(f, d, t)
-
-	datetimes_sorted = sorted(datetimes)
-	dict_by_day = {}
-	# number of frames rendered per day
-	for d in datetimes:
-		date = str(d).split(' ')[0]
-		dict_by_day.setdefault(date, 0)
-		dict_by_day[date] += 1
-
-	yeah = {
-        'oldest': datetimes_sorted[0],
-        'newest': datetimes_sorted[-1],
-        'first':  datetimes[0],
-        'last':   datetimes[-1],
-        'days':   dict_by_day,
-	    #'checked':dt.datetime.now(),
-        'age_difference': datetimes_sorted[-1]-datetimes_sorted[0],
-	    'datetimes':  datetimes
-    }
-	return yeah
 
 
 def padding(files, format=None, errors='strict'):
@@ -315,9 +214,8 @@ def padding(files, format=None, errors='strict'):
 		return -1
 		# ERRORS APPEND: VARIABLE PADDING LENGTH
 		# TODO: separate imseqs per padding?
-		# [u'N:/pelle2/footage/q078.3/shots/q078.3_s066.0/output_render/mudparticles_v001/q078.3_s066.0_mudparticles_v001_Z Depth', u'16101', u'.exr']
-
 		return None
+
 	lenght = list(lengths)[0]
 	if format=='#':
 		return '#' * lenght
@@ -384,18 +282,11 @@ def extract_frameranges(files, start=None, end=None):
 	  'overshoot_frames': [3, 4]}
 
 	'''
-	# prinxt '\n'.join(['%s %s' % (f.splitnum()[1], f) for f in self.files])
-	# framenums = map(int, [f, f.splitnum()[1] for f in self.files])
-	#files = files[:]
 	framenums = []
 	missing_frames = []
 	missing_frameranges = ''
 	existing_frames = []
 	existing_frameranges = ''
-
-##	for i, f in enumerate(files):
-##		if not isinstance(f, basestring):
-##			files[i] = unicode(f)
 
 	for f in files:
 		if isinstance(f, (int, long)):
@@ -460,13 +351,6 @@ def extract_sequences(files, minimum_length=MINIMUM_LENGTH, return_split=False,
 	else:
 		files = sorted(set(files), key=lambda f: f) # get rid of duplicates
 
-##	# ``files`` can be list of files or tuple of file, date, size
-##	filelist, datelist, sizelist = None,None,None
-##	if all([isinstance(f, (list,tuple)) for f in files]):
-##	       filelist = files
-##	       datelist = [f[1] for f in filelist]
-##	       sizelist = [f[2] for f in filelist]
-##	       files    = [f[2] for f in filelist]
 	seqs = {}
 	for f in files:
 		# BANNED SUCKERS
@@ -538,7 +422,7 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	code = filepath.splitnum()[0].stem
 
 	# arnold render
-	# todfo: only beauty ha png, right? so make sure we're always using that
+	# todo: only beauty ha png, right? so make sure we're always using that
 	code = code.replace('-beauty','')
 
 	version_name = filepath.parent.stem
@@ -560,94 +444,14 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 
 	return code
 
-##prinxt get_code_from_filepath('pelle2', 'render', 'q002.0_s004.0',
-##                             'N:/render/2012-05-14/q002.0_s004.0-beauty.1707.png')
-##prinxt get_code_from_filepath('', '', '',
-##            'N:/solan/dailies/2013-02-12/fx/snow_turbulence_v004_dof-beauty.0692.png')
-##prinxt get_code_from_filepath('', '', '',
-##            'J:/N/ftp/solan/dailies/2013-02-22/preview/slede_snow_comptest_v1.0043.png')
-##get_code_from_filepath
-
-
-
-#pelle2 code hack
-# code = metadata['shotname'] + '_render-' + Path(imseqs[0].files[0]).parent.name
-
-
-##class Walk(UserList):
-##
-##	def __init__(self, folders, imseq_class=Imseq, filetypes=FILETYPES):
-##		self.filetypes = filetypes
-##		if isinstance(folders, basestring):
-##			folders = [folders]
-##		elif isinstance(folders, tuple):
-##			folders = list(folders,)
-##		folders = map(Path, folders)
-##
-##		self.folders = folders
-##		self.imseq_class = imseq_class
-##		if 'solan' in folders[0]:
-##			self.minimum_size = 1
-##		else:
-##			self.minimum_size = 5
-##
-##		self.imseqs = []
-##		self.all_files = []
-##
-##
-##	def all(self):
-##		[q for q in self]
-##		return self.imseqs
-##
-##
-##	def __iter__(self):
-##		image_sequences = []
-##		for rootfolder in self.folders:
-##			files = rootfolder.files()
-##			for seq in extract_sequences(files):
-##				imseq = self.imseq_class(seq)
-##				self.imseqs.append(imseq)
-##				yield imseq
-##
-##			rootfolder = rootfolder,
-##
-##			for parentdir, files in self.walkdirs(rootfolder):
-##				for seq in find_sequences(files):
-##					imseq = self.imseq_class(seq)
-##					self.imseqs.append(imseq)
-##					yield imseq
-##
-##
-##	def __deepcopy__(self, memo):
-##		from copy import deepcopy
-##		return self.__class__(deepcopy(self.__dict__))
-##
-##
-##	def walkdirs(self, folders):
-##		for folder in folders:
-##			files = None
-##			current_dir = folder
-##			for subfolder in folder.walk(guess=True, fast=True, files=False):
-##				files = Path(subfolder).files()
-##				self.all_files.extend(files)
-##				imagefiles = [f for f in files if f.split('.')[-1] in self.filetypes]
-##				if len(imagefiles)>=self.minimum_size:
-##					yield subfolder, imagefiles
-"""
-
-...
-"""
-
 
 if __name__=='__main__':
-##	import doctest
-##	try:
-##		doctest.testmod(verbose=False, raise_on_error=True)
-##		prinxt 'doctests passed'
-##	except:
-##		prinxt 'doctests failed'
-
-
+	import doctest
+	try:
+		doctest.testmod(verbose=False, raise_on_error=True)
+		print 'doctests passed'
+	except:
+		print 'doctests failed'
 
 
 	import string

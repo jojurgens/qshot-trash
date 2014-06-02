@@ -11,6 +11,95 @@ from qshot.api.project import ProjectCache
 import qshot.sql.helpers as sqh
 
 FLUSH = False
+if 1:
+	def GET_FUCKSHIT(entity_type, project, filters, joinedload=None, step=''):
+		tm = time.time()
+		if filters == -666:
+			print 'Warning: load filters not set'
+			filters = {}
+		filters = filters or {}
+
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+
+		if entity_type=='Shot':
+			result = find_shots(project = projectname,
+			                    joinedload = joinedload,
+			                    step = step,
+			                    **filters)
+		elif entity_type=='Take':
+			import qshot.scratch as skr
+			reload(skr)
+			result = skr.find_takes(**filters)
+
+		elif entity_type=='Version':
+			result = find_versions(project=projectname, **filters)
+
+		elif entity_type=='Project':
+			import qshot.entities.project.find as f
+			result = f.find(filters)
+
+		else:
+# TASKS ------------------------------------------------------------
+			if entity_type=='Task':
+
+				if CONFIG.LOAD_SETTINGS['tasks']:
+					result = find_tasks_new(filters)
+				else:
+					result = find_tasks_old(filters)
+
+			elif entity_type=='Assetfile':
+				import qshot.api.query
+				reload(qshot.api.query)
+				queryset = qshot.api.query.QuerySet(entity_type,
+				                                    project = projectname,
+				                                    joinedload = joinedload,
+				                                    **filters)
+				tm = time.time()
+				db_entities = queryset.query.all()
+				print 'DO NEW QUERY', round(time.time()-tm, 3)
+				result = [e.extract() for e in db_entities]
+
+				for i, e in enumerate(result):
+					for k, v in e.items():
+						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+							e[k] = v.replace('\\','/')
+
+			else:
+# OTHERS ------------------------------------------------------------
+				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
+
+				if isinstance(filters, int):
+					print 'WARNING: filters is int'
+					filters = {}
+				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
+				                                   project = projectname,
+				                                   joinedload = joinedload,
+				                                   **filters)
+				tm = time.time()
+				db_entities = queryset.query.all()
+				print 'DO OLD QUERY', round(time.time()-tm, 3)
+##					import qshot.sql.helpers as sqh
+##					tm = time.time()
+##					raw = sqh.execute(sqh.format_query(queryset.query))
+##					print 'RAW QUERY  ', round(time.time()-tm, 3)
+
+##				tm = time.time()
+				result = [e.extract() for e in db_entities]
+##				print 'SQA EXTRACT', round(time.time()-tm, 3)
+
+				# temp hack here, haha
+				for i, e in enumerate(result):
+					for k, v in e.items():
+						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+							e[k] = v.replace('\\','/')
+
+		return result
+
+
 
 def get_seqnames(projectname, title=False, status=False, caller=''):
 	Q = m.Sequence
@@ -34,22 +123,91 @@ def find_seqs(*args, **kwargs):
 
 
 
-def get_shots_in_sequences(sequences, versions=False, tasks=False, step='',
-                           assets='NOT IMPLEMENTED'):
+def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', assets='NOT IMPLEMENTED'):
 	# quick and ugly and hacky. used by Sequence>Rv
 	seq_ids = [e['id'] for e in sequences]
 	seqnames = [e['code'] for e in sequences]
+
 	shots = find_shots(
 	              project = sequences[0]['projectname'],
 	              step = step,
 	              seqnames = [e['code'] for e in sequences],
 	              joinedload=['versions'])
-
 	return shots
 
 
 
-def _add_master_version_to_shot(shots, step, inject=False):
+def add_master_version_to_shot(entities, step, inject=False):
+	if isinstance(step, basestring) and '{' in step:
+		# oh what the fuck
+		try:
+			step = eval(step)
+			step = step['code']
+		except:
+			if "'anim'" in step:
+				step = 'anim'
+			else:
+				print 'qshot.reader - step what the fuck 1', step
+				return {}
+
+	if isinstance(step, dict):
+		# oh what the fuck fuck
+		# todo: solve this!
+		if 'code' in step:
+			step = step['code']
+		else:
+			print 'qshot.reader - step what the fuck 2', step
+			return {}
+
+	PRINT = False
+	tm = time.time()
+	if FLUSH:
+		SESSION.flush()
+	ids = [s['id'] for s in entities]
+	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+	                                                   m.Version.step==step,
+	                                                   m.Version.master==True)
+##	raw = sqh.execute(sqh.format_query(versions))
+##	if PRINT:
+##		print 'VERSION RAW    ',round(time.time()-tm, 4)
+
+	if PRINT:
+		sqh.print_query(query)
+	tmq = time.time()
+	versions = query.all()
+	tmq = round(time.time()-tmq, 4)
+	if PRINT:
+		print 'VERSION QUERY  ',tmq
+
+	tme = time.time()
+	versions = [v.extract(extract_thumbnails=False) for v in versions]
+	tme = round(time.time()-tme, 4)
+	if PRINT:
+		print 'VERSION EXTRACT',tme
+
+	tm = time.time()
+	import qshot.entities.version.summary as summary
+	versions = map(summary.get_version_summary2, versions)
+	if PRINT:
+		print 'VERSION SUMMARY', time.time()-tm
+
+	if PRINT:
+		print 'VERSION TOTAL  ', tmq+tme
+	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
+	versions = {}
+	for s in entities:
+		versions[s['id']] = versions_by_shot_id.get(s['id'])
+		if inject:
+			s['version_latest'] = versions[s['id']]
+
+	if FLUSH:
+		SESSION.close()
+
+	return versions
+
+
+
+def add_master_version(entity_type, shots, step, inject=False):
 	##	if isinstance(step, dict):
 	##		# oh what the fuck
 	##		# todo: solve this!
@@ -64,7 +222,12 @@ def _add_master_version_to_shot(shots, step, inject=False):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in shots]
-	versions = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+
+	entity_id_attr = m.Version.shot_id
+	if entity_type=='Take':
+		entity_id_attr = m.Version.take_id
+
+	versions = m.Version.query(precommit=False).filter(entity_id_attr.in_(ids),
 	                                                   m.Version.step==step,
 	                                                   m.Version.master==True)
 ##	raw = sqh.execute(sqh.format_query(versions))
@@ -91,10 +254,13 @@ def _add_master_version_to_shot(shots, step, inject=False):
 
 	if PRINT:
 		print 'VERSION TOTAL  ', tmq+tme
-	versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
+	if entity_type=='Shot':
+		versions_by_parent_id = dict((v['shot_id'],v) for v in versions)
+	else:
+		versions_by_parent_id = dict((v['take_id'],v) for v in versions)
 	versions = {}
 	for s in shots:
-		versions[s['id']] = versions_by_shot_id.get(s['id'])
+		versions[s['id']] = versions_by_parent_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
 
@@ -111,14 +277,16 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entity_list]
+	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
-	tasks = sqh.execute(
-	    ('SELECT id, code, projectname, step, status, usernames, shot_id, '
-	     'start_date, due_date, duration_str, _note_count FROM `Task` '
-	     'WHERE (retired != 1 OR retired IS NULL) '
-	     'AND shot_id IN (%s) ORDER BY code' % ','.join(map(str, ids))))
-	#print 'TASK QUERY 2',round(time.time()-tm, 4), '-', len(tasks)
+	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, '
+	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
+	         'WHERE (retired != 1 OR retired IS NULL) '
+	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
+	                                            link_id_column = link_id_column,
+	                                            ids = ','.join(map(str, ids)))
+	tasks = sqh.execute(query)
 
 	tasks_by_id = {}
 	for t in tasks:
@@ -130,8 +298,8 @@ def _fetch_linked_tasks(entity_type, entity_list):
 			t['note_count'] = None
 
 		#del(t['_note_count'])
-		tasks_by_id.setdefault(t['shot_id'], [])
-		tasks_by_id[t['shot_id']].append(t)
+		tasks_by_id.setdefault(t[link_id_column], [])
+		tasks_by_id[t[link_id_column]].append(t)
 
 	tasks = {}
 	for e in entity_list:
@@ -164,9 +332,14 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	return versions
 
+def find_takes(fancyfilters=None,
+               text_search='', joinedload=-1):
+	import qshot.scratch as skr
+	reload(skr)
+	return skr.find_takes(fancyfilters, joinedload)
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, **kwargs):
+               text_search='', joinedload=-1, fancyfilters=-1, **kwargs):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
@@ -179,6 +352,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	query2 = api_query.QuerySet('Shot',
 	                            conditions = conditions,
+	                            fancyfilters = fancyfilters,
 	                            project = project,
 	                            sequences = sequences,
 	                            linked = linked,
@@ -216,9 +390,8 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		entities.append(data)
 
 	if 'versions' in joinedload:
-		versions = _add_master_version_to_shot(entities,
+		versions = add_master_version_to_shot(entities,
 		                                       kwargs.get('step', 'anim'), inject=True)
-
 
 	projectname = project
 	if isinstance(project, dict):
@@ -230,7 +403,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	return entities
 
 
-def find_tasks_new(self, filters):
+def find_tasks_new(filters):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
@@ -253,8 +426,14 @@ def find_tasks_new(self, filters):
 	from qshot import Path
 	for record in raw_result:
 		record['entity_type'] = 'Task'
-		projects = ProjectCache().get_project(record['project_id'])
-		record['project'] = projects
+		if not record['project_id'] or \
+		   (not record['shot_id'] and not not record['shot_id']):
+			# Orphan task! These are old leftovers from Shotgun
+			print 'Error: Task %s has no project and/or shot/asset' % record
+			continue
+		else:
+			projects = ProjectCache().get_project(record['project_id'])
+			record['project'] = projects
 
 		if record['link_type'] == 'Shot':
 			record['linked_entity'] = {'entity_type': 'Shot', 'id': record['shot_id']}
@@ -289,15 +468,15 @@ def find_tasks_new(self, filters):
 
 	statement = statement.split('\nFROM ')[1]
 
-	if CONFIG.debug['show_request_as_tooltip']:
-		import pprint
-		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
-		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
+##	if CONFIG.debug['show_request_as_tooltip']:
+##		import pprint
+##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
+##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
 
 	return result
 
 
-def find_tasks_old(self, filters):
+def find_tasks_old(filters):
 	import qshot.api.task as api_task
 	filters = {
 	    'conditions': filters['conditions'],

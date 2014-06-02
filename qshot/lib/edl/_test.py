@@ -1,8 +1,8 @@
 import os
 
-from qshot.edl import EDL as EditList
-from qshot.edl.util import *
-from qshot.edl.util import _getEdlObject
+from qshot.lib.edl import EDL as EditList
+from qshot.lib.edl.util import *
+from qshot.lib.edl.util import _getEdlObject
 
 
 

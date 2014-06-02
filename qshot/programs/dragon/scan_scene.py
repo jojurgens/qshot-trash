@@ -1,0 +1,121 @@
+import time
+from pprint import pformat
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp, os, sys
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+from qshot.config import FEATURE, COMMERCIAL
+from qshot import Path
+import qshot.api.take as api_take
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS = True
+import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.untangle_xml as untangle_xml
+
+import qshot.loggers as loggers
+logname = loggers.get_logname(__file__)
+log = loggers.register_logger(logname).debug
+
+
+def do_take_doodah(takedata, commit=True):
+	take = api_take.create_if(commit=False, **takedata)
+	if not take.id:
+		qshot.sql.events.NO_EVENTS = False
+	project = take.project
+	shot = take.shots[0]
+
+	# read various camera related data from thetake.xml file
+	try:
+		log('read xml')
+		xmldata = untangle_xml.extract(takedata['xml'])
+		cam = xmldata['X1']['cameraSettings']
+		take.aperture      = cam['Aperture']
+		take.iso           = cam['ISO']
+		take.shutter       = cam['Shutter Speed']
+		take.image_quality = cam['Image Quality']
+		log(str(cam))
+	except:
+		log('xml decode error')
+
+	files_fullres    = takedata['takedir'].files('*.jpg')
+	take.length_real = len(files_fullres)
+	if not take.status:
+		take.status  = ['created','shooting'][take.length_real > 0]
+
+	if take.length_real == 0:
+		log('No frames yet')
+	else:
+		import qshot.entities.version.scan_folders4 as scan
+		args = dict(step = 'shoot',
+		            render_subdirs = takedata['takedir'],
+		            metadata = None,
+		            cut_in = 1,
+		            cut_out = take.length_real,
+		            proper_versions_only=False,
+		            minimum_length = 1,
+		            get_dates = True,
+		            get_size = True,
+		            prnt = True)
+		file_versions = scan.find_versions_on_disk(**args)
+		log('Found version (%i files)' % len(file_versions[0].files))
+
+		# save versions on current shot
+		args = dict(projectdir = FEATURE+'solan2',
+		            versions_on_disk = file_versions,
+		            name = take.name+'_shoot',
+		            code = take.code+'_shoot',
+		            layer = take.layer,
+		            step = 'shoot',
+		            db_versions = take.versions,
+		            project = project,
+		            take = take,
+		            commit=False)
+		db_versions_new, db_versions_updated = scan.save_versions(**args)
+
+		db_versions = db_versions_new + db_versions_updated
+		if db_versions_new:
+			for v in db_versions_new:
+				v.add_to_session()
+			log('Create new version: %s' % db_versions_new[0])
+		else:
+			log('Update existing version' % db_versions_updated[0])
+
+	if not take.id:
+		take.add_to_session()
+
+	log('commit take: %s' % (take))
+	take.commit()
+	log('length full/real: %s/%s' % (take.length_full,take.length_real))
+
+	import qshot.gui.thumbnail.filmstrip as filmstrip
+	if db_versions:
+		thumbnail = db_versions[0].thumbnail
+		# hacky: create thumbnails for each second shot
+
+		#log('%s - %s' % (take.length_real, take.length_real % 24))
+		"""Only create thumbnail on first frame shot, and NOT filmstrip
+		Dragon hangs while this is done, so better to let the animator decide
+		when to do it inside qShot."""
+		if not db_versions[0]._thumbnail:# or take.length_real > 1:
+			tm = time.time()
+			log('Create thumbnail')
+			filmstrip.do_filmstrip_lalala(project,
+				                          print_= False,
+				                          refresh = True,
+				                          versions = db_versions)
+			log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
+
+if __name__=='__main__':
+	from qshot.programs.dragon import paths
+	TM = time.time()
+	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
+	takedata = paths.resolve_takedata_from_path(pth)
+	do_take_doodah(takedata)

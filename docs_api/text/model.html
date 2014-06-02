@@ -60,8 +60,11 @@
             <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="sql.html">SQL</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="sql.html#introduction">Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#sqlalchemy">SqlAlchemy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#setting-up-a-qshot-project">Setting up a qShot project</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sql.html#querying">Querying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sql.html#loading">Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#misc">Misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sql.html#advanced">Advanced</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="">Database Model Classes</a><ul>
@@ -76,6 +79,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#sequence">Sequence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#shot">Shot</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#tag">Tag</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#take">Take</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#task">Task</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#user">User</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version">Version</a></li>
@@ -97,6 +101,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/install.html">install</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.api.html">qshot.api</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api._base">_base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.asset">asset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.note">note</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.api.html#module-qshot.api.project">project</a></li>
@@ -123,7 +128,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html">qshot.apps.schedule</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.export_qshot_csv">export_qshot_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync">msproject_sync</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#msproject-sync-gui">msproject_sync_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.msproject_sync_gui">msproject_sync_gui</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.qshot_to_project_csv">qshot_to_project_csv</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.apps.schedule.html#module-qshot.apps.schedule.scratch">scratch</a></li>
 </ul>
@@ -144,7 +149,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html">qshot.gui.pages</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.completion_textedit">completion_textedit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#completion-textedit">completion_textedit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details">details</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.details_scratch">details_scratch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.gui.pages.html#module-qshot.gui.pages.entity_grid">entity_grid</a></li>
@@ -175,15 +180,15 @@
 <li class="toctree-l1"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html">qshot.programs.maya</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.commands">commands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.create_shot">create_shot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.events">events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#events">events</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.hud">hud</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.maya_overrides">maya_overrides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#menus">menus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.menus2">menus2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playback">playback</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast">playblast</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_gui">playblast_gui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.playblast_qube">playblast_qube</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast">playblast</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-gui">playblast_gui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playblast-qube">playblast_qube</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#playlist">playlist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.publish_shots">publish_shots</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.programs.maya.html#module-qshot.programs.maya.scene">scene</a></li>
@@ -203,7 +208,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.helpers">helpers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance">maintenance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.maintenance_files">maintenance_files</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.model">model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.save">save</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../generated/packages/qshot.sql.html#module-qshot.sql.session">session</a></li>
 </ul>
@@ -248,10 +252,10 @@
 <h2>Asset<a class="headerlink" href="#asset" title="Permalink to this headline">¶</a></h2>
 <p>Assets are the individual entities that make up a shot; such as characters,
 props and sets.</p>
-<p>We kind&#8217;a consider matte paintings, background plates and so on as elements,
+<p>We consider matte paintings, background plates and so on as elements,
 rather than assets. We do not have any definition or tracking of sub asset
 components, such as individdual Maya files and textures.</p>
-<p>All new assets must be initialized with a <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Project" title="qshot.sql.model.Project"><tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt></a>
+<p>All new assets must be initialized with a <tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt>
 link and a name (code). The name should preferably not have any spaces and
 none-standard characters, but this is not an absolute requirement.</p>
 <p>Assets can own tasks and gallery items, and can be linked to sequences, shots and scenes.</p>
@@ -259,148 +263,188 @@ none-standard characters, but this is not an absolute requirement.</p>
 such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_path_meta</strong></td>
 <td><em>VARCHAR</em></td>
 <td>Decrepating</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>Decrepating</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.assets</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>files</strong></td>
 <td><em>one_to_many</em></td>
 <td>Relationship between and Asset.files and Assetfile.asset</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>int_ext</strong></td>
-<td><em>Unicode</em></td>
-<td>Used on sets to denote if it&#8217;s an interior or exterior set</td>
-</tr>
-<tr class="row-even"><td><strong>notes</strong></td>
+<tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.assets</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>path_ref</strong></td>
+<tr class="row-even"><td><strong>path_ref</strong></td>
 <td><em>Unicode</em></td>
 <td>The path to the main Maya scene that is referenced into animation scenes</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>path_root</strong></td>
+<tr class="row-odd"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
 <td>The path to the main asset folder</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>project</strong></td>
+<tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>project_id</strong></td>
+<tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>projectname</strong></td>
+<tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>Same as project.code</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>retired</strong></td>
+<tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>scenes</strong></td>
+<tr class="row-even"><td><strong>scenes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.scenes</span></tt> and <tt class="docutils literal"><span class="pre">Scene.assets</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>sequences</strong></td>
+<tr class="row-odd"><td><strong>sequences</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.assets</span></tt></td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>set_reuse</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.assets</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>subtype</strong></td>
+<tr class="row-odd"><td><strong>status</strong></td>
+<td><em>String</em></td>
+<td>Takes a standard list of <a href="#id1"><span class="problematic" id="id2">``</span></a>status``es (in Progress, To Approval, etc). Not in use in gui</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>subtype</strong></td>
 <td><em>Unicode</em></td>
 <td>This will  probably be decrepated in favour of using <em>tags</em>.</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tags</strong></td>
+<tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Asset.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.assets</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>tasks</strong></td>
+<tr class="row-even"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.id&#8217;, &#8216;Task.asset_id&#8217;]</td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>technique</strong></td>
+<tr class="row-odd"><td><strong>technique</strong></td>
 <td><em>String</em></td>
 <td>3d, 3d rig, stop motion, etc</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>type</strong></td>
+<tr class="row-even"><td><strong>type</strong></td>
 <td><em>Unicode</em></td>
 <td>Distinguish between diferent asset categories, such as <em>char, prop, set, vehicle</em> and <em>setdress</em></td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>url</strong></td>
+<tr class="row-odd"><td><strong>url</strong></td>
 <td><em>String</em></td>
 <td>Link to web page.</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -409,148 +453,188 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <h2>Assetfile<a class="headerlink" href="#assetfile" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="14%" />
-<col width="10%" />
-<col width="76%" />
+<col width="17%" />
+<col width="9%" />
+<col width="68%" />
+<col width="6%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>asset</strong></td>
 <td><em>one_to_many</em></td>
 <td>Relationship between and Asset.files and Assetfile.asset</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>asset_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>file_created</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>file_modified</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>file_size</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>file_size_pretty</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>format</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>link_type</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>name</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_origin</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.sequence_id&#8217;, &#8216;Sequence.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>show_in_project_gallery</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>step</strong></td>
+<tr class="row-odd"><td><strong>step</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>tags</strong></td>
+<tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Assetfile.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.assetfiles</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>type</strong></td>
+<tr class="row-odd"><td><strong>type</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_at</strong></td>
+<tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by</strong></td>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_id</strong></td>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_str</strong></td>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -559,116 +643,143 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <h2>Element<a class="headerlink" href="#element" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.elements</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Element.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>filename</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.elements</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Element.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>scenes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.scenes</span></tt> and <tt class="docutils literal"><span class="pre">Scene.elements</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sequences</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.elements</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Element.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.elements</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>tag_str</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>type</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Element.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -677,156 +788,193 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <h2>Media<a class="headerlink" href="#media" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="16%" />
-<col width="9%" />
-<col width="75%" />
+<col width="15%" />
+<col width="8%" />
+<col width="70%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_errors</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>age_difference</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Media.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>end</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>length</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>missing_frameranges</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>newest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>oldest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>padding</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_base</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_full</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Media.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Media.shot_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>size</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>start</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Media.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>version</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.id&#8217;, &#8216;Media.version_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>version_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>workdays</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -835,493 +983,531 @@ such as <em>char, prop,set, vehicle</em> and <em>setdress</em>.</p>
 <h2>Note<a class="headerlink" href="#note" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="15%" />
-<col width="10%" />
-<col width="75%" />
+<col width="14%" />
+<col width="9%" />
+<col width="70%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>attachment</strong></td>
 <td><em>Text</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>author</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>closed</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>content</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>data</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>link_code</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>linked_entity_type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>replies</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.id&#8217;, &#8216;Reply.note_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>scenes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.scenes</span></tt> and <tt class="docutils literal"><span class="pre">Scene.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sequences</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>step</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>subject</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Note.tasks</span></tt> and <tt class="docutils literal"><span class="pre">Task.notes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>written_by</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section" id="project">
 <h2>Project<a class="headerlink" href="#project" title="Permalink to this headline">¶</a></h2>
-<p>Manages project related data.</p>
 <blockquote>
-<div><p>The Project class is in the center of the Asset Management system.
-Everything starts with the Project instance.</p>
-<p><strong>Creating a Project</strong></p>
-<p>All Projects have their own folder structure in the repository. Creating a
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Project" title="qshot.sql.model.Project"><tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt></a> instance is not enough to
-physically create the project folder structure. To make it happen the
-<tt class="xref py py-meth docutils literal"><span class="pre">create()</span></tt> should be called to
-finish the creation process. This will both create the project folder and
-the general structure of the project and a <tt class="docutils literal"><span class="pre">.metadata.db</span></tt> file. Any
-Project, which has a <tt class="docutils literal"><span class="pre">.metadata.db</span></tt> file (thus a folder with a name of
-<tt class="docutils literal"><span class="pre">Project.name</span></tt>) considered an existing Project and <tt class="docutils literal"><span class="pre">Project.exists</span></tt>
-returns <tt class="docutils literal"><span class="pre">True</span></tt>.</p>
-<p>A Project can not be created without a <cite>name</cite> or with a name which is None
-or with an invalid name. For example, a project with name &#8220;&#8217;^+&#8217;^&#8221; can not
-be created because the name will become an empty string after the name
-validation process.</p>
-<p>The name of the project can freely be changed, but the path of the project
-will not change after the name of the project is changed.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">param name:</th><td class="field-body"><p class="first">The name of the project. Should be a string or unicode. Name
-can not be None, a TypeError will be raised when it is given as None,
-can not be an empty string, a ValueError will be raised when it is an
-empty string.</p>
-<p>The given project name is validated against the following rules:</p>
-<blockquote>
-<div><ul class="simple">
-<li>The name can only have a-z, A-Z, 0-9 and &#8220;-_&#8221; characters, all the
-other characters will be filtered out.</li>
-<li>The name can only start with literals, no spaces, no numbers or any
-other character is not allowed.</li>
-<li>Numbers and underscores are only be allowed if they are not the first
-letter.</li>
-</ul>
-</div></blockquote>
-</td>
-</tr>
-<tr class="field-even field"><th class="field-name">param code:</th><td class="field-body"><p class="first">The code of the project. Should be a string or unicode. If
-given as None it will be generated from the
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Project.name" title="qshot.sql.model.Project.name"><tt class="xref py py-attr docutils literal"><span class="pre">name</span></tt></a> attribute. If it an
-empty string or become an empty string after validation a ValueError will
-be raised.</p>
-<blockquote>
-<div><ul class="simple">
-<li>The name can only have A-Z and 0-9 and &#8220;_&#8221; characters, all the other
-chars are going to be filtered out.</li>
-<li>The name can only start with literals, no spaces, no numbers or any
-other character is not allowed.</li>
-<li>Numbers and underscores are only be allowed if they are not the first
-letter.</li>
-<li>All the letters should be upper case.</li>
-<li>All the minus (&#8220;-&#8221;) signs will be converted to underscores (&#8220;_&#8221;)</li>
-<li>All the CamelCase formatting are expanded to underscore (CAMEL_CASE)</li>
-</ul>
-</div></blockquote>
-<p>The <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Project.code" title="qshot.sql.model.Project.code"><tt class="xref py py-attr docutils literal"><span class="pre">code</span></tt></a> is a read only
-attribute.</p>
-</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">param int fps:</th><td class="field-body"><p class="first last">The frame rate in frame per second format. It is an
-integer. The default value is 25. It can be skipped. If set to None.
-The default value will be used.</p>
-</td>
-</tr>
-</tbody>
-</table>
-</div></blockquote>
+<div>The Project entity is the center of the pipeline. Almost all entities except
+<tt class="docutils literal"><span class="pre">User</span></tt> are children of projects.</div></blockquote>
 <table border="1" class="docutils">
 <colgroup>
-<col width="19%" />
+<col width="18%" />
 <col width="9%" />
-<col width="72%" />
+<col width="67%" />
+<col width="6%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>silly monkey fucker</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_thumbnail_source_exists</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>agency</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>assetfiles</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Assetfile.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>assets</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>client</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Project.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>credits</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>crew_art_director</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>crew_director</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>crew_producer</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>crew_production_manager</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>crew_supervisor</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>due</strong></td>
 <td><em>Date</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>due_date</strong></td>
 <td><em>Date</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>elements</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Element.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>fps</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>medias</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Media.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>name</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Note.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>online_verified</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_movie</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_movie_exists</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_offline</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_offline_exists</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_online</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_online_exists</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_root_exists</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_thumbnail</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_thumbnail_source</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>pitch</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>resolution</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>scenes</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sequences</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shortname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>start_date</strong></td>
 <td><em>Date</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>tag_str</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Project.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.projects</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>tasks</strong></td>
+<tr class="row-odd"><td><strong>takes</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>technique</strong></td>
+<tr class="row-odd"><td><strong>technique</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>timetracker_id</strong></td>
+<tr class="row-even"><td><strong>timetracker_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_at</strong></td>
+<tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by</strong></td>
+<tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Project.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>users</strong></td>
+<tr class="row-odd"><td><strong>users</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Project.users</span></tt> and <tt class="docutils literal"><span class="pre">User.projects</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>versions</strong></td>
+<tr class="row-even"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>vimeo</strong></td>
+<tr class="row-odd"><td><strong>vimeo</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>year</strong></td>
+<tr class="row-even"><td><strong>year</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>youtube</strong></td>
+<tr class="row-odd"><td><strong>youtube</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -1330,88 +1516,108 @@ The default value will be used.</p>
 <h2>Reply<a class="headerlink" href="#reply" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
+<col width="12%" />
 <col width="9%" />
-<col width="78%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>author</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>content</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Reply.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>note</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Reply.note_id&#8217;, &#8216;Note.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>note_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Reply.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>written_by</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -1420,124 +1626,153 @@ The default value will be used.</p>
 <h2>Scene<a class="headerlink" href="#scene" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Scene.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.scenes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Scene.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.scenes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Scene.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.scenes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>path_base</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_root</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>seqname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Scene.sequence_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.scene_id&#8217;, &#8216;Scene.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Scene.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.scenes</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.id&#8217;, &#8216;Task.scene_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -1565,478 +1800,573 @@ Shots may be added later. Each sequence must have unique names on a per project 
 <tt class="docutils literal"><span class="pre">Assetfile</span></tt>, <tt class="docutils literal"><span class="pre">Task</span></tt></p>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Sequence.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.sequences</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>cut_duration</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Sequence.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.sequences</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>files</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Assetfile.sequence_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>int_ext</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>location</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>movie_date</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Sequence.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.sequences</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>scenes</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Scene.sequence_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>screenplay</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>seconds</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shot_count</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shots</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.sequence_id&#8217;, &#8216;Sequence.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Sequence.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.sequences</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Task.sequence_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>time_of_day</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>title</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Version.sequence_id&#8217;]</td>
+<td>False</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section" id="shot">
 <h2>Shot<a class="headerlink" href="#shot" title="Permalink to this headline">¶</a></h2>
-<p>The class that enables the system to manage shot data.</p>
-<blockquote>
-<div><p>The total of the handle attributes should not be bigger then duration-1, in
-which results no frame for the real shot.</p>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name">param sequence:</th><td class="field-body">The <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Sequence" title="qshot.sql.model.Sequence"><tt class="xref py py-class docutils literal"><span class="pre">Sequence</span></tt></a>
-instance that this Shot should belong to. The Sequence may not be created
-yet. Skipping it or passing None will raise TypeError, and anything
-other than a <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Sequence" title="qshot.sql.model.Sequence"><tt class="xref py py-class docutils literal"><span class="pre">Sequence</span></tt></a> will raise
-a TypeError.</td>
-</tr>
-<tr class="field-even field"><th class="field-name">param number:</th><td class="field-body">A string or integer holding the number of this shot. Can not
-be None or can not be skipped, a TypeError will be raised either way. It
-will be used to create the
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Shot.code" title="qshot.sql.model.Shot.code"><tt class="xref py py-attr docutils literal"><span class="pre">code</span></tt></a> attribute.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">param start_frame:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">The start frame of this shot. Should be an integer, any
-other type will raise TypeError. The default value is 1 and skipping it
-will result the start_frame to be set to 1.</td>
-</tr>
-<tr class="field-even field"><th class="field-name" colspan="2">param end_frame:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">The end frame of this shot. Should be an integer, any
-other type will raise TypeError. The default value is 1 and skipping it
-will result the end_frame to be set to 1.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">param description:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A string holding the short description of this shot.
-Can be skipped.</td>
-</tr>
-</tbody>
-</table>
-</div></blockquote>
 <table border="1" class="docutils">
 <colgroup>
-<col width="15%" />
-<col width="10%" />
-<col width="75%" />
+<col width="14%" />
+<col width="9%" />
+<col width="70%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>aspect_ratio</strong></td>
 <td><em>Float</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.shots</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>audio</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>audio_offset</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>cut_duration</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>cut_in</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>cut_order</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>cut_out</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>description</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>edit_in</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>edit_out</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>elements</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.elements</span></tt> and <tt class="docutils literal"><span class="pre">Element.shots</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>fps</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>id</strong></td>
+<tr class="row-odd"><td><strong>has_dialogue</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
-<tr class="row-even"><td><strong>int_ext</strong></td>
+<tr class="row-odd"><td><strong>int_ext</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>location</strong></td>
+<tr class="row-even"><td><strong>location</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>media</strong></td>
+<tr class="row-odd"><td><strong>media</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Media.shot_id&#8217;]</td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>movie_date</strong></td>
+<tr class="row-even"><td><strong>movie_date</strong></td>
 <td><em>Date</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>notes</strong></td>
+<tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.shots</span></tt></td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>path_root</strong></td>
+<tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>priority</strong></td>
+<tr class="row-odd"><td><strong>priority</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>project</strong></td>
+<tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>project_id</strong></td>
+<tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>projectname</strong></td>
+<tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>retired</strong></td>
+<tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
-<tr class="row-odd"><td><strong>scene</strong></td>
+<tr class="row-even"><td><strong>scene</strong></td>
 <td><em>one_to_many</em></td>
-<td>One to many: <tt class="docutils literal"><span class="pre">Scene.shots</span></tt> - <tt class="docutils literal"><span class="pre">Shot.scene</span></tt></td>
+<td>One to many: <tt class="docutils literal"><span class="pre">Scene.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.scene</span></tt> (relationship)</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>scene_id</strong></td>
+<tr class="row-odd"><td><strong>scene_id</strong></td>
 <td><em>Integer</em></td>
-<td>Many to one: <tt class="docutils literal"><span class="pre">Shot.scene</span></tt> - <tt class="docutils literal"><span class="pre">Scene.shots</span></tt></td>
+<td>One to many: <tt class="docutils literal"><span class="pre">Scene.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.scene</span></tt> (foreign key)</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>scenename</strong></td>
+<tr class="row-even"><td><strong>scenename</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>screenplay</strong></td>
+<tr class="row-odd"><td><strong>screenplay</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>seqname</strong></td>
+<tr class="row-even"><td><strong>seqname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sequence</strong></td>
+<tr class="row-odd"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
-<td>One to many: <tt class="docutils literal"><span class="pre">Sequence.shots</span></tt> - <tt class="docutils literal"><span class="pre">Shot.sequence</span></tt></td>
+<td>One to many: <tt class="docutils literal"><span class="pre">Sequence.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.sequence</span></tt> (relationship)</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sequence_id</strong></td>
+<tr class="row-even"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
-<td>Many to one: <tt class="docutils literal"><span class="pre">Shot.sequence</span></tt> - <tt class="docutils literal"><span class="pre">Sequence.shots</span></tt></td>
+<td>One to many: <tt class="docutils literal"><span class="pre">Sequence.shots</span></tt> / <tt class="docutils literal"><span class="pre">Shot.sequence</span></tt> (foreign key)</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sg</strong></td>
+<tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sm_anim</strong></td>
+<tr class="row-even"><td><strong>sm_anim</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sm_camera</strong></td>
+<tr class="row-odd"><td><strong>sm_camera</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>sm_cheese</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sm_moco</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sm_notes</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sm_prop_anim</strong></td>
+<tr class="row-odd"><td><strong>sm_passes</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sm_prop_special</strong></td>
+<tr class="row-even"><td><strong>sm_prop_anim</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sm_puppet</strong></td>
+<tr class="row-odd"><td><strong>sm_prop_special</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sm_rig</strong></td>
+<tr class="row-even"><td><strong>sm_puppet</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>sm_set</strong></td>
+<tr class="row-odd"><td><strong>sm_rig</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>sm_vfx</strong></td>
+<tr class="row-even"><td><strong>sm_set</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>status</strong></td>
+<tr class="row-odd"><td><strong>sm_vfx</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>tags</strong></td>
+<tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Shot.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.shots</span></tt></td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>takes</strong></td>
+<td><em>many_to_many</em></td>
+<td>Relationship between <tt class="docutils literal"><span class="pre">Shot.takes</span></tt> and <tt class="docutils literal"><span class="pre">Take.shots</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Task.shot_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>time_of_day</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>title</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>versions</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Version.shot_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>vfx_cg</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>vfx_chromakey</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>vfx_mattepainting</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>vfx_rigremoval</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-odd"><td><strong>vfx_setextension</strong></td>
+<tr class="row-odd"><td><strong>vfx_roto</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
-<tr class="row-even"><td><strong>vfx_tracking</strong></td>
+<tr class="row-even"><td><strong>vfx_setextension</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>vfx_tracking</strong></td>
+<td><em>Boolean</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -2045,92 +2375,353 @@ Can be skipped.</td>
 <h2>Tag<a class="headerlink" href="#tag" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="19%" />
-<col width="15%" />
-<col width="66%" />
+<col width="17%" />
+<col width="13%" />
+<col width="60%" />
+<col width="10%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>assetfiles</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.assetfiles</span></tt> and <tt class="docutils literal"><span class="pre">Assetfile.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>assets</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.assets</span></tt> and <tt class="docutils literal"><span class="pre">Asset.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Tag.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>projects</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.projects</span></tt> and <tt class="docutils literal"><span class="pre">Project.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>scenes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.scenes</span></tt> and <tt class="docutils literal"><span class="pre">Scene.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sequences</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.sequences</span></tt> and <tt class="docutils literal"><span class="pre">Sequence.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>shots</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>tasks</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.tasks</span></tt> and <tt class="docutils literal"><span class="pre">Task.tags</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Tag.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>users</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Tag.users</span></tt> and <tt class="docutils literal"><span class="pre">User.tags</span></tt></td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="take">
+<h2>Take<a class="headerlink" href="#take" title="Permalink to this headline">¶</a></h2>
+<table border="1" class="docutils">
+<colgroup>
+<col width="20%" />
+<col width="14%" />
+<col width="55%" />
+<col width="10%" />
+</colgroup>
+<thead valign="bottom">
+<tr class="row-odd"><th class="head">name</th>
+<th class="head">type</th>
+<th class="head">info</th>
+<th class="head">nullable</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr class="row-even"><td><strong>_thumbnail</strong></td>
+<td><em>VARCHAR</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>animator</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>aperture</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>aspect</strong></td>
+<td><em>Float</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>audio</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>camera</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>camera_assistant</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>camera_motion</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>code</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>created_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>created_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>exposure_num</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>finished</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>head</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>id</strong></td>
+<td><em>Integer</em></td>
+<td>The record&#8217;s primary key</td>
+<td>False</td>
+</tr>
+<tr class="row-odd"><td><strong>image_quality</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>iso</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>layer</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>length_full</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>length_real</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>lens</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>lighting_camera</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>name</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>path_root</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>project</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>project_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>projectname</strong></td>
+<td><em>Unicode</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>retired</strong></td>
+<td><em>Boolean</em></td>
+<td>Record is deleted</td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>seqname</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>sg</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>shotname</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>shots</strong></td>
+<td><em>many_to_many</em></td>
+<td>Relationship between <tt class="docutils literal"><span class="pre">Take.shots</span></tt> and <tt class="docutils literal"><span class="pre">Shot.takes</span></tt></td>
+<td>False</td>
+</tr>
+<tr class="row-even"><td><strong>shutter</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>status</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>tail</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>takenum</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_at</strong></td>
+<td><em>DateTime</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>updated_by_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>updated_by_str</strong></td>
+<td><em>String</em></td>
+<td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>versions</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.id&#8217;, &#8216;Version.take_id&#8217;]</td>
+<td>False</td>
+</tr>
+<tr class="row-odd"><td><strong>xml</strong></td>
+<td><em>PickleType</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -2139,168 +2730,208 @@ Can be skipped.</td>
 <h2>Task<a class="headerlink" href="#task" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_metadata</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_note_count</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>asset</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Asset.id&#8217;, &#8216;Task.asset_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>asset_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>due_date</strong></td>
-<td><em>Date</em></td>
+<td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>duration</strong></td>
 <td><em>Float</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>duration_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>link_type</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>notes</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.notes</span></tt> and <tt class="docutils literal"><span class="pre">Note.tasks</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>scene</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Scene.id&#8217;, &#8216;Task.scene_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>scene_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Task.sequence_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Task.shot_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>start_date</strong></td>
-<td><em>Date</em></td>
+<td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>step</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.tasks</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Task.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>usernames</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>users</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">Task.users</span></tt> and <tt class="docutils literal"><span class="pre">User.tasks</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>worked</strong></td>
 <td><em>Float</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -2309,459 +2940,443 @@ Can be skipped.</td>
 <h2>User<a class="headerlink" href="#user" title="Permalink to this headline">¶</a></h2>
 <table border="1" class="docutils">
 <colgroup>
-<col width="13%" />
-<col width="10%" />
-<col width="77%" />
+<col width="12%" />
+<col width="9%" />
+<col width="72%" />
+<col width="7%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_read_notes</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>active</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;User.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>email</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>email_private</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>firstname</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>info</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>lastname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>login</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>long_gone</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>name</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>phone</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>projects</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">User.projects</span></tt> and <tt class="docutils literal"><span class="pre">Project.users</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shortname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shotgun_status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>tags</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">User.tags</span></tt> and <tt class="docutils literal"><span class="pre">Tag.users</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>tasks</strong></td>
 <td><em>many_to_many</em></td>
 <td>Relationship between <tt class="docutils literal"><span class="pre">User.tasks</span></tt> and <tt class="docutils literal"><span class="pre">Task.users</span></tt></td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>timetracker_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;User.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section" id="version">
 <h2>Version<a class="headerlink" href="#version" title="Permalink to this headline">¶</a></h2>
-<p>Holds versions of assets or shots.</p>
-<blockquote>
-<div><p>In qShot a Version is the file created for an
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Asset" title="qshot.sql.model.Asset"><tt class="xref py py-class docutils literal"><span class="pre">Asset</span></tt></a> or
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Shot" title="qshot.sql.model.Shot"><tt class="xref py py-class docutils literal"><span class="pre">Shot</span></tt></a>. The placement of this file
-is automatically handled by the connected
-<tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> instance.</p>
-<p>For a newly created Version the
-<tt class="xref py py-attr docutils literal"><span class="pre">filename</span></tt> and the
-<tt class="xref py py-attr docutils literal"><span class="pre">path</span></tt> attributes are rendered
-from the associated <tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt>
-instance. The resultant
-<tt class="xref py py-attr docutils literal"><span class="pre">filename</span></tt> and
-<tt class="xref py py-attr docutils literal"><span class="pre">path</span></tt> values are stored and
-retrieved back from the Version instance itself, no re-rendering happens.
-It means, the Version class depends the
-<tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> class only at the
-initialization, any change made to the
-<tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> instance (like changing
-the <tt class="xref py py-attr docutils literal"><span class="pre">name</span></tt> or
-<tt class="xref py py-attr docutils literal"><span class="pre">code</span></tt> of the
-<tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt>) will not effect the
-Version instances created before this change. This is done in that way to
-be able to freely change the
-<tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> attributes and prevent
-loosing the connection between a Version and a file on the repository for
-previously created Versions.</p>
-<div class="versionadded">
-<p><span class="versionmodified">New in version 0.2.2: </span>Published Versions:</p>
-<p>After v0.2.2 Versions can be set published. It is a bool attribute
-holding information about if this Version is published or not.</p>
-</div>
-<table class="docutils field-list" frame="void" rules="none">
-<col class="field-name" />
-<col class="field-body" />
-<tbody valign="top">
-<tr class="field-odd field"><th class="field-name" colspan="2">param version_of:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A <tt class="xref py py-class docutils literal"><span class="pre">VersionableBase</span></tt>
-instance (<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Asset" title="qshot.sql.model.Asset"><tt class="xref py py-class docutils literal"><span class="pre">Asset</span></tt></a> or
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Shot" title="qshot.sql.model.Shot"><tt class="xref py py-class docutils literal"><span class="pre">Shot</span></tt></a>) which is the owner of this
-version. Can not be skipped or set to None.</td>
-</tr>
-<tr class="field-even field"><th class="field-name">type type:</th><td class="field-body"><a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Asset" title="qshot.sql.model.Asset"><tt class="xref py py-class docutils literal"><span class="pre">Asset</span></tt></a>,
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Shot" title="qshot.sql.model.Shot"><tt class="xref py py-class docutils literal"><span class="pre">Shot</span></tt></a> or
-<tt class="xref py py-class docutils literal"><span class="pre">VersionableBase</span></tt></td>
-</tr>
-<tr class="field-odd field"><th class="field-name">param type:</th><td class="field-body">A <tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> instance
-which is showing the type of the current version. The type is also
-responsible of the placement of this Version in the repository. So the
-<tt class="xref py py-attr docutils literal"><span class="pre">filename</span></tt> and the
-<tt class="xref py py-attr docutils literal"><span class="pre">path</span></tt> is defined by the
-related <tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt> and the
-<a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.Project" title="qshot.sql.model.Project"><tt class="xref py py-class docutils literal"><span class="pre">Project</span></tt></a> settings. Can not be
-skipped or can not be set to None.</td>
-</tr>
-<tr class="field-even field"><th class="field-name">type type:</th><td class="field-body"><tt class="xref py py-class docutils literal"><span class="pre">VersionType</span></tt></td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">param str base_name:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A string showing the base name of this Version
-instance. Generally used to create an appropriate
-<tt class="xref py py-attr docutils literal"><span class="pre">filename</span></tt> and a
-<tt class="xref py py-attr docutils literal"><span class="pre">path</span></tt> value. Can not be
-skipped, can not be None or empty string.</td>
-</tr>
-<tr class="field-even field"><th class="field-name" colspan="2">param str take_name:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A string showing the take name. The default value is
-&#8220;MAIN&#8221; and it will be used in case it is skipped or it is set to None
-or an empty string. Generally used to create an appropriate
-<tt class="xref py py-attr docutils literal"><span class="pre">filename</span></tt> and a
-<tt class="xref py py-attr docutils literal"><span class="pre">path</span></tt> value.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">param int revision_number:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">It is an integer number showing the client
-revision number. The default value is 0 and it is used when the argument
-is skipped or set to None. It should be an increasing number with the
-newly created versions.</td>
-</tr>
-<tr class="field-even field"><th class="field-name" colspan="2">param int version_number:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">An integer number showing the current version
-number. It should be an increasing number among the Versions with the
-same base_name and take_name values. If skipped a proper value will be
-used by looking at the previous versions created with the same base_name
-and take_name values from the database. If the given value already exists
-then it will be replaced with the next available version number from the
-database.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name">param str note:</th><td class="field-body">A string holding the related note for this version. Can be
-used for anything the user desires.</td>
-</tr>
-<tr class="field-even field"><th class="field-name" colspan="2">param created_by:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.User" title="qshot.sql.model.User"><tt class="xref py py-class docutils literal"><span class="pre">User</span></tt></a> instance
-showing who created this version. It can not be skipped or set to None or
-anything other than a <a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.User" title="qshot.sql.model.User"><tt class="xref py py-class docutils literal"><span class="pre">User</span></tt></a>
-instance.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">type created_by:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body"><a class="reference internal" href="../generated/packages/qshot.sql.html#qshot.sql.model.User" title="qshot.sql.model.User"><tt class="xref py py-class docutils literal"><span class="pre">User</span></tt></a></td>
-</tr>
-<tr class="field-even field"><th class="field-name" colspan="2">param str extension:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A string holding the file extension of this version.
-It may or may not include a dot (&#8221;.&#8221;) sign as the first character.</td>
-</tr>
-<tr class="field-odd field"><th class="field-name" colspan="2">param bool is_published:</th></tr>
-<tr><td>&nbsp;</td><td class="field-body">A bool value defining this Version as a published
-one.</td>
-</tr>
-</tbody>
-</table>
-</div></blockquote>
 <table border="1" class="docutils">
 <colgroup>
-<col width="17%" />
-<col width="9%" />
-<col width="74%" />
+<col width="16%" />
+<col width="8%" />
+<col width="69%" />
+<col width="6%" />
 </colgroup>
 <thead valign="bottom">
 <tr class="row-odd"><th class="head">name</th>
 <th class="head">type</th>
 <th class="head">info</th>
+<th class="head">nullable</th>
 </tr>
 </thead>
 <tbody valign="top">
 <tr class="row-even"><td><strong>_errors</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_filetypes</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>_id_passes</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>_render_passes</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>age_difference</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>audio</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>audio_offset</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>code</strong></td>
 <td><em>String</em></td>
 <td>The entity&#8217;s name. This is required on all entity types, and usually must be unique on a per project basis.</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>comment</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.created_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>created_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>created_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>current</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>days</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>equal_length</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>id</strong></td>
 <td><em>Integer</em></td>
 <td>The record&#8217;s primary key</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>layer</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>length</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>master</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>media</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.id&#8217;, &#8216;Media.version_id&#8217;]</td>
+<td>False</td>
 </tr>
 <tr class="row-even"><td><strong>missing_frameranges</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>name</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>newest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>oldest</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>overshoot</strong></td>
 <td><em>Boolean</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_base</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_root</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>path_thumbnail</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>path_thumbnail_source</strong></td>
 <td><em>VARCHAR</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>project</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.project_id&#8217;, &#8216;Project.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>project_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>projectname</strong></td>
 <td><em>Unicode</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>retired</strong></td>
 <td><em>Boolean</em></td>
 <td>Record is deleted</td>
+<td>False</td>
 </tr>
 <tr class="row-odd"><td><strong>sequence</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Sequence.id&#8217;, &#8216;Version.sequence_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>sequence_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>sg</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>shot</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Shot.id&#8217;, &#8216;Version.shot_id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>shot_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>size</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>source_in</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>source_out</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>status</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>step</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
+</tr>
+<tr class="row-odd"><td><strong>take</strong></td>
+<td><em>one_to_many</em></td>
+<td>[&#8216;Take.id&#8217;, &#8216;Version.take_id&#8217;]</td>
+<td>True</td>
+</tr>
+<tr class="row-even"><td><strong>take_id</strong></td>
+<td><em>Integer</em></td>
+<td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_at</strong></td>
 <td><em>DateTime</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by</strong></td>
 <td><em>one_to_many</em></td>
 <td>[&#8216;Version.updated_by_id&#8217;, &#8216;User.id&#8217;]</td>
+<td>True</td>
 </tr>
 <tr class="row-odd"><td><strong>updated_by_id</strong></td>
 <td><em>Integer</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 <tr class="row-even"><td><strong>updated_by_str</strong></td>
 <td><em>String</em></td>
 <td>&nbsp;</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>

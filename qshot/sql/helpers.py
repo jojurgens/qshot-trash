@@ -118,10 +118,6 @@ def setup_many_to_many(First, Second,
 		                 post_update = True,
 		                 lazy = lazy_first,
 	                     doc = doc))
-	#getattr(First, second_attr).HELP = \
-	#    ('Many to many relationship between %s.%s and %s.%s'\
-	#    % (First.__tablename__, second_attr, second_name, first_attr))
-
 
 	if prnt:
 		print '''setattr({Second}, {first_attr},
@@ -148,8 +144,7 @@ def setup_many_to_many(First, Second,
 			         Column(whore(second_name)+"_id", Integer, ForeignKey(second_name+".id"))
 			         )
 
-
-
+'''
 def setup_one_to_many(one, many):
 	"""Set up a one to many relationship.
 
@@ -190,7 +185,99 @@ def setup_one_to_many(one, many):
 		                 extension = _events.ChildrenAttributeExtension(),
 		                 post_update=True, uselist=False , backref = many_plural))
 	getattr(Shot, one_lower).__doc__ = doc
+'''
 
+def setup_one_to_many(One, Many, print_=False):
+	"""Set up a one to many relationship.
+
+	For example: ::
+
+		setup_one_to_many(Sequence, Shot)
+
+	is equivalent to ::
+
+		Shot.sequence_id = Column('sequence_id', Integer,
+		                          ForeignKey('Sequence.id', use_alter=True,
+		                          name='Shot_Sequence'))
+
+		Shot.sequence = relationship(Sequence,
+		                             primaryjoin='Shot.sequence_id==Sequence.id',
+		                             extension = _events.ChildrenAttributeExtension(),
+		                             post_update = True,
+		                             uselist = False,
+		                             backref = 'shots'))
+
+	This will create a foreign key column - ``sequence_id`` - on the Shot table.
+	Aditionally, Sequence will have a *shots* attribute, and Shot will have a
+	*sequence* attribute. These are 'virtual' attributes that do not exist on
+	the tables themself - SqlAlchemy does the join queries required automatically
+	when accessing shots on a Sequence or sequence on a Shot."""
+
+	from sqlalchemy import Column, Integer, ForeignKey
+	from sqlalchemy.orm import relationship, backref
+	import qshot.sql.events as _events
+
+	one_name  = One.__tablename__
+	many_name = Many.__tablename__
+	one_lower  = one_name.lower()
+	many_lower = many_name.lower()
+	one_plural  = '%ss' % one_lower
+	many_plural = '%ss' % many_name.lower()
+	x = locals()
+
+	if print_:
+		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
+		x['space'] = ' '*len(prent)
+		prent += """{one_lower}_id', Integer,
+{space}ForeignKey('{one_name}.id', use_alter=True,
+{space}            name='{many_name}_{one_name}'))""".format(**x)
+		print prent
+
+	# --------------------------------------------------------------------------
+	setattr(Many, one_lower+'_id',
+	        Column(one_lower+'_id', Integer,
+	               ForeignKey(one_name+'.id', use_alter=True,
+	                          name='{many_name}_{one_name}'.format(**x))))
+	# --------------------------------------------------------------------------
+	if print_:
+		prent = '{many_name}.{one_lower} = relationship('.format(**x)
+		x['space'] = ' '*len(prent)
+		prent += """{one_name},
+{space}primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id',
+{space}extension = _events.ChildrenAttributeExtension(),
+{space}post_update = True, uselist = False,
+{space}backref = '{many_plural}'))""".format(**x)
+		print prent
+	# --------------------------------------------------------------------------
+	setattr(Many, one_lower,
+	        relationship(one_name,
+	                     primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id'.format(**x),
+	                     extension = _events.ChildrenAttributeExtension(),
+	                     post_update = True,
+	                     uselist = False ,
+	                     backref = many_plural))
+	# --------------------------------------------------------------------------
+
+	doc = 'One to many: ``%s.%s`` / ``%s.%s``' \
+	    % (one_name, many_plural, many_name, one_lower)
+
+	getattr(Many, one_lower+'_id').__doc__ = doc + ' (foreign key)'
+	getattr(Many, one_lower).__doc__ = doc + ' (relationship)'
+	# titfuck, anal style
+
+
+
+
+
+##
+####def Shot_Sequence(Shot, Sequence):
+####	Shot.sequence_id = Column('sequence_id', Integer,
+####		                      ForeignKey('Sequence.id', use_alter=True,
+####		                                 name='shot_sequence_idik'))
+####
+####	Shot.sequence = relationship('Sequence', primaryjoin='Shot.sequence_id==Sequence.id',
+####		                         extension = _events.ChildrenAttributeExtension(),
+####		                         post_update=True, uselist=False , backref = 'shots')
 
 
 import logging, logging.handlers

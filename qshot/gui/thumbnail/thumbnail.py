@@ -31,14 +31,6 @@ def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		        '%s_%%s.png' % placeholder, [290])
 	return []
 
-def ASSETFILE_set_show_as_image_sequence(rows):
-	from qshot.sql.model import Assetfile
-	ids = [r['sourcedata']['id'] for r in rows]
-	records = Assetfile.find(Assetfile.id.in_(ids))
-	for r in records:
-		r.format = 'imseq'
-	Assetfile.commit()
-
 def SHOT_export_quciktime(self, shots):
 	from copy import deepcopy
 	import qshot.apps.export_movie.gui as export
@@ -174,7 +166,7 @@ def ASSETFILE_export_quicktime(self, rows):
 		}
 		"""
 		cutlist.append(cut)
-	#cache = Path('N:/rulletrappen/footage/.config/cutlist_test.pcw')
+	#cache = Path('N rulletrappen/footage/.config/cutlist_test.pcw')
 	#cache.write(cutlist, pickle=True)
 	#cutlist = cache.read(pickle=True)
 
@@ -198,21 +190,25 @@ def ASSETFILE_export_quicktime(self, rows):
 
 def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 	LOG(dropped)
-	#self.page_layout.topLevelWidget().raise_()
+	import qshot.config as CONFIG
+	if CONFIG.IS_DEV:
+		import qshot.api.gallery as api_gallery
+		reload(api_gallery)
+		records, existing = api_gallery.create(entity, dropped, type, **kwargs)
+		if self:
+			self.show_info_popup([message])
+
 	from qshot.sql.model import Assetfile as AF
-	#files = []
 	records = []
 	dropped = map(Path, dropped)
 	entity_type = entity['entity_type']
-
-##	BETTER_CHECK = True # decre
 
 	# get list of all existing asset files that belong to given entity.
 	# Exclude those that already exist. TODO: Pass list of assetfile records
 	relation_column = getattr(AF, entity_type.lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity_type,
-	                     retired = True)
+	                     retired = False)
 
 # needs improvements: unretire if retired entity already exists
 # comparing by size/date may not work; only compare path - OR only date/hour
@@ -282,9 +278,11 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		# SAVE MOVIE
 		if filetype == 'movie':
 			#extract an image from original quicktime, then pretend thats the Assetfile
-			from qshot.lib.video import video_thumbnail
+			from qshot.lib.video import create_video_thumbnail
 			import tempfile
-			movie_image = video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
+			movie_image = create_video_thumbnail(f, tempfile.gettempdir(), f.stem + '.jpg')
+			if not movie_image.exists():
+				movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
 		else:
 			movie_image = None
 
@@ -300,8 +298,10 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
 		    file_size     = f.size(),
-		    file_size_pretty = f.size_pretty(),
+		    file_size_pretty = f.size_pretty()
 		)
+		if entity['entity_type']=='Project':
+			args['show_in_project_gallery'] = True
 		args.update(kwargs)
 
 		#if 'approved' in f.lower():
@@ -324,7 +324,7 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		AF.session.add(record)
 		records.append(record)
 
-	if records:
+	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 ##		#self.load([entity], force=True, clear=False)
 
@@ -344,11 +344,18 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 					# else, use droppd image
 					thumbnail_source = movie_image or record['path']
 
-				thumb = save_thumbnail(None, 'Assetfile', record.id,
+				try:
+					thumb = save_thumbnail(None, 'Assetfile', record.id,
 				                       source = thumbnail_source,
 				                       fit = 'square',
 				                       save_to_database = False)
-				del(thumb['thumbnail'], thumb['filmstrip'])
+				except Exception as err:
+					print 'THUMBNAIL ERROR:', err
+					thumb = None
+					#return record.commit()
+
+				if thumb:
+					del(thumb['thumbnail'], thumb['filmstrip'])
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -363,8 +370,9 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 				if format=='movie':
 					# For movies, thumbnail souce is the extracted image
 					# this is copied from the users local temp folder
-					thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
-					thumb['thumbnail_source'] = thumbnail_source_copy
+					if thumb:
+						thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
+						thumb['thumbnail_source'] = thumbnail_source_copy
 
 					# Copy movies to storage if theyre smaller than 100 mb (Make
 					# this a user setting?). If movie is local, it's been copied
@@ -382,7 +390,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 					source_copy = copy_source_image('Assetfile', record.id, f)
 					if is_local(f):
 						# if local file, use source copy as original source path
-						thumb['thumbnail_source'] = source_copy
+						if thumb:
+							thumb['thumbnail_source'] = source_copy
 						record.path = source_copy
 						record.path_origin = f
 					else:
@@ -421,7 +430,8 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 ##					else:
 ##						record.path_origin = f
 ##				record.path = source_copy
-			record._thumbnail = str(thumb)
+			if thumb:
+				record._thumbnail = str(thumb)
 
 		record.commit()
 
@@ -567,7 +577,7 @@ def SAVE_MOVIE(entity_type, entity, movie, commit=True, set_frame_length=False):
 
 	SHOTS = m.Shot.find(m.Shot.projectname=='rulletrappen')
 	for s in SHOTS:
-		path = 'N:/rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
+		path = 'N rulletrappen/editorial/sequences/%s/shots/%s_anim.mov'\
 		    % (s.seqname, s.code)
 			print SAVE_MOVIE('Shot', s, path, commit=False, set_frame_length=False)
 	m.Shot.commit()
@@ -677,10 +687,11 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 
 	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
 	reload(thumbnail_scratch)
-	# HANDLE FFMPEG CRASH HERE
+	# HANDLE FFMPEG CRASH HERE?
 	convert = thumbnail_scratch.convert_thumbnail(self, source, target, fit,
-	                            width, height, fill=entity_type=='User',
-	                            target_width=target_width, target_height=target_height)
+                                                  width, height, fill=entity_type=='User',
+                                                  target_width=target_width, target_height=target_height)
+
 	if not convert:
 		return
 

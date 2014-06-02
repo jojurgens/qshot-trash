@@ -9,6 +9,7 @@ import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
 import qshot.qgrid.columns
 #import qshot.qgrid.data
+import qshot.config as CONFIG
 import qshot.gui.datatypes.status
 import qshot.gui.datatypes.thumbnail
 import qshot.entities.qgrid
@@ -109,10 +110,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
 	                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
 	                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
-	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration_str}{/td}{/tr}
+	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration}{/td}{/tr}
+	                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
 	        </table>
 	    '''
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			html = html.split('</table>')
 			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
 

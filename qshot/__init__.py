@@ -1,7 +1,10 @@
 import os as _os
 import sys as _sys
-opd = _os.path.dirname
 
+import socket as _socket
+HOSTNAME = _socket.gethostname()
+
+opd = _os.path.dirname
 from qshot.api import *
 
 _version = opd(opd(__file__)) + '/version.txt'
@@ -10,20 +13,16 @@ try:
 	_text = _FILE.read().split('\n')
 	_FILE.close()
 	__version__	 = _text[0]
-	__git__ = _text[1]
 except:
-	__version__ = '2.2.1'
-	__git__ = 'unknown'
+	__version__ = '2.2.2'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2'
-__version_code__ = '2020' # decrepate
-__version_letter__ = '2.2.1' # decrepate
+__previous_version__ = '2.2.1'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.1f'
+__doc_version__ = '2.2.2'
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2')
+__id__ = ('qshot', '2.2.2a')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
@@ -36,7 +35,7 @@ __email__ = 'jo@qvisten.no'
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'jj' in __file__ \
-   or ('c:' in _pth and 'qvisten_pipeline' not in _pth)\
+   or ('c:' in _pth and 'qvisten_pipeline' not in _pth.lower())\
    or 'qshot_dev' in _pth:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:
@@ -49,7 +48,8 @@ elif 'beta' in _pth:
 
 
 rootdir = opd(__file__).replace('\\','/')
-parentdir = opd(rootdir)
+shitdir = opd(rootdir)
+testdir = shitdir + '/tests'
 rootdir_qshot_releases = opd(opd(rootdir))
 rootdir_qscripts = opd(opd(rootdir_qshot_releases))
 del(opd)
@@ -121,16 +121,16 @@ def _get_page_module(page_type, projectname, what):
 ##		return override_module
 
 	module = None
-	parentdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (parentdir, page_type, what)
-	module_name = parentdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
+	shitdir = rootdir + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
+	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
 	if module_name in MODULES:
 		module = MODULES[module_name]
 	elif _os.path.exists(module_path):
 		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [parentdir]))
+		                         *imp.find_module(page_type+'_'+what, [shitdir]))
 		MODULES[module_name] = module
 	return module
 
@@ -144,7 +144,7 @@ def get_environment():
 	import database_config
 
 	try:
-		sys.path.insert(0, parentdir)
+		sys.path.insert(0, shitdir)
 		import launch
 		env = launch.get_versions(return_all=True)
 		import pprint
@@ -157,7 +157,6 @@ def get_environment():
 	syspath = '\n'.join(syspath)
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
-	           '{git}\n\n'
 	           '%s {pysideqt_version} (Qt {qt_version})\n'
 	           'Python {python_version}\n\n'
 	           '{qshot_path}\n'
@@ -170,7 +169,6 @@ def get_environment():
 	           )\
 	        .format(qshot_version_string = __version_string__,
 	                qscripts_version = __qscripts_version__,
-	                git = __git__,
 	                pysideqt_version = qt.__version__[0],
 	                qt_version = qt.__version__[1],
 	                python_version = _sys.version,

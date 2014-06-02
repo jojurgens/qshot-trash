@@ -14,6 +14,7 @@ from qshot.qt.color import Color2
 import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
+import qshot.config as CONFIG
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 RELOAD_THUMB = False
 
@@ -559,7 +560,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 				self._paintFilmStrip(painter, option, index)
 
 ##				if self.isUnderCursor(index):
-##					if 'jj' in __file__:
+##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##						if sourcedata:
 ##							self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
@@ -577,7 +578,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##
 ##			# draw thumbnail\
 ##			import qshot.qgrid.scratch as scratch
-##			if 'jj' in __file__:
+##			if 'jsj' in __file__:
 ##				reload(scratch)
 ##			scratch.doRemainingThing(**locals())
 
@@ -706,12 +707,11 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 	ADD_WIDTH_FUCKER = 0
 	def sizeHint(self, option, index):
-		#FIXME self.gridXConfig['showColumnBorders'] = True
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return QtCore.QSize(self.totalWidth-4, 4)
 
-		rowdata = index.internalPointer().sourceData()
+		rowdata = item.sourceData()
 		addHeight, addWidth = 0, 0
 		cardWidth = self.delegateConfig['cardWidth']
 
@@ -996,7 +996,7 @@ class CompleterDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if 'jj' in __file__:
+		if CONFIG.IS_DEV:
 			message += ' (CompleterDelegate.onUnknownEntered)'
 		show_message(self.parent(), message)
 		if reply==QtGui.QMessageBox.Yes:
