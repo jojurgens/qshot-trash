@@ -613,7 +613,12 @@ def extract_thumbnail(thumbnail_string, force=False):
 	if not thumbnail_string:
 		return {}
 	else:
-		data = eval(thumbnail_string)
+		try:
+			data = eval(thumbnail_string)
+		except:
+			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
+			return {}
+
 		if ',' in data.get('thumbnail_sizes', ''):
 			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 

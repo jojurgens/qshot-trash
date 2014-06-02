@@ -111,6 +111,8 @@ def do_condition(E, condition):
 			elif comparison == 'is_not':
 				clause = field != value
 			elif comparison == 'contains':
+				if value == '*':
+					clause = and_(field!='', field!=None)
 				if '*' in value:
 					value = value.replace('*','%')
 				if not value.startswith('%'):

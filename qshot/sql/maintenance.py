@@ -6,6 +6,7 @@ from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
+import qshot.api._base as api
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
@@ -52,7 +53,7 @@ def cleanup_task_users():
 				continue
 			print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
 			t.users = [users.get(t.usernames)]
-	commit()
+	_commit()
 
 
 @timing
@@ -76,7 +77,7 @@ def cleanup_projectname():
 			elif e.projectname:
 				e
 		if changed:
-			commit()
+			_commit()
 
 	for table in m._PROJECTABLE:
 		clean(table)
@@ -127,7 +128,7 @@ def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
 		tm = time.time()
 
 	if commit and changed:
-		commit()
+		_commit()
 
 		if prnt:
 			print 'Comitted in %i seconds' % (time.time()-TM)
@@ -161,7 +162,7 @@ def task_set_thumbnail__asset(projectname=''):
 				except:
 					print t.id
 
-	commit()
+	_commit()
 	qshot.sql.events.NO_EVENTS = False
 
 @timing
@@ -214,7 +215,28 @@ def task_set_thumbnail__shot(projectname=''):
 				except:
 					print 'NO THUMBNAIL', 'unicode error'
 
-	commit()
+	_commit()
+	qshot.sql.events.NO_EVENTS = False
+
+
+#@timing
+def note_set_thumbnail(notes=None, projectname='', commit=True):
+	qshot.sql.events.NO_EVENTS = True
+	#Note.attachment != None, Note.attachment != '',
+	if notes:
+		if not isinstance(notes, (list, tuple)):
+			notes = [notes]
+		notes = api.resolve('Note', notes, precommit=False)
+	else:
+		Note = m.Note
+		notes = Note.find(Note.projectname == 'solan2',
+			              joinedload=['tasks','assets','shots'],
+		                  precommit=False)
+	att = []
+	for n in notes:
+		n.set_thumbnail()
+	if commit:
+		_commit()
 	qshot.sql.events.NO_EVENTS = False
 
 @timing
@@ -278,7 +300,7 @@ def cleanup_files(projectname):
 ##			prinxt 'MISS ROOT', ass.code, ass.path_root
 ##		if ass.path_meta['ref_exists'] is False:
 ##			prinxt 'MISS REF ',ass.code, ass.path_ref
-	commit()
+	_commit()
 
 @timing
 def note_set_links():
@@ -347,7 +369,7 @@ def note_set_links():
 		elif n.tasks:
 			n.project = n.tasks[0].project
 
-	commit()
+	_commit()
 
 
 
@@ -405,7 +427,7 @@ def update_sequence_summaries(projectname):
 			      % (seq.projectname, seq.code, seq.shot_count, shot_count)
 			seq.shot_count = len(seq.shots)
 		#print seq, seq.shot_count, seq.frame_count
-	commit()
+	_commit()
 
 @timing
 def shot_set_thumbnail_from_version(projectnames=None):
@@ -449,31 +471,32 @@ def shot_set_thumbnail_from_version(projectnames=None):
 				print
 
 			if y == 100:
-				commit()
+				_commit()
 				y = 0
 			y += 1
-	commit()
+	_commit()
 	qshot.sql.events.NO_EVENTS = False
 
-def commit():
+def _commit():
 	m.Project.commit()
 
 if __name__=='__main__':
-	cleanup_task_users()
-	cleanup_projectname()
-	task_set_note_count()
-	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
-		update_sequence_summaries(prj)
-
-	note_set_links()
-	task_set_thumbnail__asset()
-	task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
-	cleanup_files('knutsen')
-	cleanup_files('rulletrappen')
-
-	print '-'*80
-	for k, v in TIMING.items():
-		print v, k
-	print '-'*80
-	raw_input('Done')
+##	cleanup_task_users()
+##	cleanup_projectname()
+##	task_set_note_count()
+##	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+##		update_sequence_summaries(prj)
+##
+##	note_set_links()
+	#task_set_thumbnail__asset()
+	#task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+	note_set_thumbnail()
+##	cleanup_files('knutsen')
+##	cleanup_files('rulletrappen')
+##
+##	print '-'*80
+##	for k, v in TIMING.items():
+##		print v, k
+##	print '-'*80
+##	raw_input('Done')
 

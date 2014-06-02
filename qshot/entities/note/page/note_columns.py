@@ -8,42 +8,64 @@ import qshot.entities.task.page.task_columns as task_columns
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
-import qshot.qt.icons as qicons
+from qshot.gui.datatypes.thumbnail import FilmStripColumn
+import qshot.icons2 as qicons2
 
 IS_DEV = False
 
 _iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
 _ICONS = {
     'type': {
-        'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
-        'comment': qicons.Icon(_iconpath+'/info.png'),
-        'todo':    qicons.Icon(_iconpath+'/todo.png')
+        'sticky':  qicons2.Icon(_iconpath+'/sticky.png'),
+        'comment': qicons2.Icon(_iconpath+'/info.png'),
+        'todo':    qicons2.Icon(_iconpath+'/todo.png')
     },
     'status': {
-        'unread': qicons.shotgun.rdy,
-        'read': qicons.shotgun.fin,
-        'ip': qicons.shotgun.ip,
-        'rev': qicons.shotgun.rev,
-        'apr': qicons.shotgun.apr,
-        'closed': qicons.shotgun.omt
+        'unread': qicons2.shotgun.rdy,
+        'read': qicons2.shotgun.fin,
+        'ip': qicons2.shotgun.ip,
+        'rev': qicons2.shotgun.rev,
+        'apr': qicons2.shotgun.apr,
+        'closed': qicons2.shotgun.omt
     }
 }
 _ICONS2 = {
     'type': [
-        ('sticky',  'Sticky', qicons.Icon(_iconpath+'/sticky.png')),
-        ('comment', 'Info',   qicons.Icon(_iconpath+'/info.png')),
-        ('todo',    'ToDo',   qicons.Icon(_iconpath+'/todo.png'))
+        ('sticky',  'Sticky', qicons2.Icon(_iconpath+'/sticky.png')),
+        ('comment', 'Info',   qicons2.Icon(_iconpath+'/info.png')),
+        ('todo',    'ToDo',   qicons2.Icon(_iconpath+'/todo.png'))
     ],
     'status': [
-        #('unread', 'Unread',      qicons.shotgun.rdy),
-        ('ready',   'Ready',        qicons.shotgun.rdy),
-        ('ip',     'In Progress', qicons.shotgun.ip),
-        ('rev',    'To Approval', qicons.shotgun.rev),
-        ('apr',    'Approved',    qicons.shotgun.apr),
-        ('apr',    'Rejected',    qicons.shotgun.rej),
-        ('closed', 'Closed',      qicons.shotgun.omt)
+        #('unread', 'Unread',      qicons2.shotgun.rdy),
+        ('ready',   'Ready',        qicons2.shotgun.rdy),
+        ('ip',     'In Progress', qicons2.shotgun.ip),
+        ('rev',    'To Approval', qicons2.shotgun.rev),
+        ('apr',    'Approved',    qicons2.shotgun.apr),
+        ('apr',    'Rejected',    qicons2.shotgun.rej),
+        ('closed', 'Closed',      qicons2.shotgun.omt)
     ]
 }
+
+import qshot.lib.helpers as h
+class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	lazy = True
+	def set_data(self):
+		self.value_display = ''
+		if self.value:
+			d = self.value
+			try:
+				self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
+			except:
+				pass
+		return self.value_display
+
+
+class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	lazy = True
+	def set_data(self):
+		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
+		return self.value_display
+
 
 class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 	def set_data(self):
@@ -72,10 +94,10 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 class EntityCell(qshot.qgrid.data.Cell):
 	_pixmaps = {}
 	_icons = {
-        'Asset':    qicons.shotgun.Asset,
-        'Shot':     qicons.shotgun.Shot,
-        'Sequence': qicons.shotgun.Sequence,
-        'Version':  qicons.qshot.Version
+        'Asset':    qicons2.shotgun.Asset,
+        'Shot':     qicons2.shotgun.Shot,
+        'Sequence': qicons2.shotgun.Sequence,
+        'Version':  qicons2.qshot.Version
     }
 
 	def set_data(self):
@@ -128,6 +150,8 @@ class ColumnConfig(object):
 		    ('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',          'id',     False,   {'hidden': not IS_DEV}),
 
+		    FilmStripColumn(width=30, hidden=junior),
+
 			('type',          '',          'str',    False,    {'cellClass': NoteIconCell,
 		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
@@ -136,25 +160,31 @@ class ColumnConfig(object):
 			('link_code',     'Entity',    'str',    False,    {'hidden':showHide('link_code'),
 		                                                       'cellClass': EntityCell,
 		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
-			('assets',     '',    'str',    False,    {'hidden':True}),
-			('shots',      '',    'str',    False,    {'hidden':True}),
-			('tasks',      '',    'str',    False,    {'hidden':True}),
+##			('assets',     '',    'str',    False,    {'hidden':True}),
+##			('shots',      '',    'str',    False,    {'hidden':True}),
+##			('tasks',      '',    'str',    False,    {'hidden':True}),
 
 		    task_columns.TaskStepColumn(gridConfig=666, width=(60,20)[junior]),
+		    ('author',        '',          'str',    False,    {}),
 
-			('status',        '',          'str',    False,    {'hidden': False,
+			('status',        '',          'str',    False,    {'hidden': True,
 		                                                        'cellClass': NoteIconCell,
 		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
 
 			('closed',        '',          'bool',    False,    {'hidden': True}),
+		    ('reply_count',   'Replies',   'int',    False,    {'hidden': showHide('replies'),
+		                                                        'cellClass': ReplyCell}),
+			('created_at',    'Date',      'str',    False,    {'cellClass': DateCell}),
 
-			('created_at',    'Date',      'str',    False,    {}),
+			('subject',       '',          'str',    True,    {}),
+			('content',       '',          'str',    True,    {'wordwrap': True,
+		                                                       'lineBreaks': True,
+		                                                       'showToolTip': True,
+		                                                       'hidden':showHide('content')}),
+
 			#('status',        'S',         'str',   False,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
-			('author',        '',          'str',    False,    {}),
 			#('to',            '',          'str',    False,    {}),
-			('reply_count',   'Replies',   'int',    False,    {'hidden': showHide('replies')}),
-			('subject',       '',          'str',    False,    {}),
-			('content',       '',          'str',    False,    {'hidden':showHide('content')})]
+			]
 
 
 	def __init__(self, projectname='', junior=False, **swallow):

@@ -155,11 +155,10 @@ def SheMale_setDATA(self):
 
 
 	text = """
-<b><font size=+1 color="lightBlue">{name}</font></b><br>
+<b><font color="lightBlue">{name}</font></b><br>
 <b>Type:</b> {type}, <b>Status:</b> {status}<br>
 <b>Date:</b> {date} ({age})<br>
-<b>Added By:</b> {created_by_str}<br>
-{ext}/{file_size_pretty}<br>"""
+<b>Added By:</b> {created_by_str}<br>"""
 	text = text.format(**data)
 	self.value = data['code']
 	self.value_display = text

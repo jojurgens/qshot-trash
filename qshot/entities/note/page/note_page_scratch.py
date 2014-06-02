@@ -31,7 +31,7 @@ WHERE (`Note`.retired = 0  OR `Note`.retired IS NULL)
 GROUP BY Note.id
 """
 
-COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`.code AS `Note_code`,
+COLUMNS = '''COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._thumbnail AS `Note__thumbnail`, `Note`.code AS `Note_code`,
 `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`,
 `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`,
 `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`,
@@ -121,8 +121,10 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 	if filters['text_search']:
 		import qshot.sql._find.fancy_find as fancy_find
 		text = filters['text_search'].replace('*','%')
-		text = fancy_find.expand_shotname(text)
-
+		try:
+			text = fancy_find.expand_shotname(text)
+		except:
+			pass
 		query += ("\tAND (Note.subject LIKE '%{text}%' "
 		          "OR Note.content LIKE '%{text}%' "
 		          "OR Note.projectname LIKE '%{text}%' "
