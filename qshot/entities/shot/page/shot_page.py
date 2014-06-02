@@ -238,7 +238,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
-			print 'Status isnt string', step, type(step)
+			print 'Step isnt string', step, type(step)
+			step = 'anim'
+		#	try:
+		#		step = eval(step)['code']
 ##		if isinstance(step, int):
 ##			raise TypeError('passing step as int is decrepated')
 ##			if self.projectname=='pelle2':

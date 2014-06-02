@@ -147,9 +147,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 			if "'anim'" in step:
 				step = 'anim'
 			else:
-				print 'qshot.reader - step what the fuck 1'
+				print 'qshot.reader - step what the fuck 1', step
 				return {}
-
 
 	if isinstance(step, dict):
 		# oh what the fuck fuck
@@ -157,7 +156,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if 'code' in step:
 			step = step['code']
 		else:
-			print 'qshot.reader - step what the fuck 2'
+			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
 	PRINT = False
@@ -172,6 +171,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 ##	if PRINT:
 ##		print 'VERSION RAW    ',round(time.time()-tm, 4)
 
+	if PRINT:
+		sqh.print_query(query)
 	tmq = time.time()
 	versions = query.all()
 	tmq = round(time.time()-tmq, 4)
