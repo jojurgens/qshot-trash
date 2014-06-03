@@ -32,6 +32,19 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(self.link_type)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
+		self.screenGrab = QtGui.QPushButton(self)
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png"))
+		self.screenGrab.setIcon(icon)
+		self.screenGrab.setFlat(True)
+		self.screenGrab.setMaximumWidth(20)
+		self.screenGrab.setToolTip('Create Gallery item from screengrab')
+		self.screenGrab.setStatusTip('Create Gallery item from screengrab')
+		self.screenGrab.clicked.connect(lambda *x:
+		    self.signal_command.emit('gallery_screengrab', {}))
+
+		self.mainLayout.addWidget(self.screenGrab)
+
 		self.filter_type = assetfile_types.TypeCombo(self)
 		self.filter_type.setMinimumWidth(100)
 		self.filter_type.view().setMinimumWidth(100)
@@ -43,7 +56,7 @@ class ToolBar(tb3.ToolBar):
 ##		self.filter_approved_checkbox.clicked[bool].connect(
 ##		    lambda: self.signal_assetfile_filters_changed.emit())
 
-		self.mainLayout.addWidget(QtGui.QLabel('Type:  '))
+		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 		#self.mainLayout.addWidget(self.filter_approved_checkbox)

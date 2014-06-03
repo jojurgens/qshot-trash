@@ -641,6 +641,7 @@ class EntityPage(object):
 				                self.GRID.reload(_caller='button', busyCursor=False))
 		toolbar.signal_open_dir.connect(self.cmd_open_dir)
 		toolbar.signal_create.connect(self.cmd_create)
+		toolbar.signal_command.connect(self._command_delegator)
 		return toolbar
 
 
@@ -1102,7 +1103,12 @@ class EntityPage(object):
 		"""Handle dropped thumbnail"""
 		print 'EntityPage received drop:',dropped
 		self.__debug('')
-		id = cell._rowSourceData['id']
+		if hasattr(cell, '_rowSourceData'):
+			sourcedata = cell._rowSourceData
+		else:
+			sourcedata = cell.sourcedata
+		id = sourcedata['id']
+
 		print '_on_received_drop', id, dropped
 		import qshot.gui.thumbnail
 		print 'reload qshot.gui.thumbnail'
@@ -1140,8 +1146,8 @@ class EntityPage(object):
 					return
 				# show message
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-					    % (Path(dropped[0]).name, cell._rowSourceData['entity_type'].lower(),
-					       cell._rowSourceData['code']), 3000)
+					    % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
+					       sourcedata['code']), 3000)
 				self.GRID.reload(_caller='_on_received_drop')
 				return
 			else:
@@ -1365,6 +1371,17 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.on_take_created(self, args['take'])
+		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
+			selected = self.view2().getSelected()
+			import qshot.qt.tank.thumbnail_widget as tankthumb
+			def grabbed(slef, path, selected):
+				if selected:
+					selected = selected[0]
+				slef._on_received_drop(None, selected, [path])
+			self.tankthumb = tankthumb.main(None)
+			w = self.tankthumb.centralWidget()
+			self.tankthumb.centralWidget().thumbnail_changed.connect(
+			                                    lambda: grabbed(self, w.path, selected))
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
