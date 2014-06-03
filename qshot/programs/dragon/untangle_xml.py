@@ -1,16 +1,12 @@
 #!/usr/bin/env python
 
 """
- untangle
+ Converts xml to python objects. The only method you need to call is parse()
 
- Converts xml to python objects.
-
- The only method you need to call is parse()
-
- Partially inspired by xml2obj
- (http://code.activestate.com/recipes/149368-xml2obj/)
+ Partially inspired by xml2obj (http://code.activestate.com/recipes/149368-xml2obj/)
 
  Author: Christian Stefanescu (http://0chris.com)
+
  License: MIT License - http://www.opensource.org/licenses/mit-license.php
 """
 

@@ -1,45 +1,42 @@
 """
 
-Rename file from dragonframe_script.bat.txt to dragonframe_script.bat
+In Dragonframe, go to the Advanced tab of Preferences and choose this file
+for Action Script.
 
-In Dragonframe, go to the Advanced tab of Preferences
-and choose this file for Action Script.
+Example script showing input arguments arguments should be obvious:
 
-Example script showing input arguments
- arguments should be obvious, except "Action"
- which can be one of the following:
 
-"POSITION" is sent whenever Dragonframe moves to a new frame.
-  This is probably what you want to use. After shooting
-  frame 10, when Dragonframe is ready to capture frame 11, it
-  sends "POSITION 11".
+  * Production
+  * Scene
+  * Take
+  * Action
+  * Frame
+  * Exposure
+  * Exposure Name
+  * Image Path
 
-"SHOOT" happens immediately before shooting.
+*Action* can be one of the following:
 
-"DELETE" happens immediately before deleting.
+ * **POSITION** is sent whenever Dragonframe moves to a new frame. This is
+   probably what you want to use. After shooting frame 10, when Dragonframe is
+   ready to capture frame 11, it sends *POSITION 11*.
 
-"CC" is capture complete. There is an additional argument,
-  the file name of the main downloaded image.
+ * **SHOOT** happens immediately before shooting.
 
-"FC" is frame complete. There is an additional argument,
-  the file name of the main downloaded image.
+ * **DELETE** happens immediately before deleting.
 
-"TEST" is test shot complete. There is an additional argument,
-  the file name of the main downloaded image.
+ * **CC** is capture complete. There is an additional argument, the file name of
+   the main downloaded image.
 
-"EDIT" means a timeline edit (cut/copy/paste frames) is
-  complete.
+ * **FC** is frame complete. There is an additional argument, the file name of the
+   main downloaded image.
 
-"CONFORM" means a conform edits is complete.
+ * **TEST** is test shot complete. There is an additional argument, the file name
+   of the main downloaded image.
 
-echo Production    : %1
-echo Scene         : %2
-echo Take          : %3
-echo Action        : %4
-echo Frame         : %5
-echo Exposure      : %6
-echo Exposure Name : %7
-echo Image Path    : %8
+ * **EDIT** means a timeline edit (cut/copy/paste frames) is complete.
+
+ * **CONFORM** means a conform edits is complete.
 """
 
 

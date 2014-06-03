@@ -598,6 +598,11 @@ class Audiofile(EntityBase, DeclarativeBase):
 	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
 	shot = sq.relationship("Shot", backref=sq.backref("audio_file", uselist=False))
 
+	@property
+	def path(self):
+		from qshot import Path
+		return Path(os.path.normpath('%s/%s' % (self.path_root, self.path_base)))
+
 # ==============================================================================
 
 

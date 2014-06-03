@@ -31,9 +31,9 @@ def get_solan_audio(projectname, seqname, shotname):
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, **swallow):
 	args = locals().copy()
-##	if not shotname:
-##		if 'code' in swallow and swallow.get('entity_type')!='Take':
-##			shotname = swallow['code']
+	if not shotname:
+		if 'code' in swallow and swallow.get('entity_type')!='Take':
+			shotname = swallow['code']
 
 	_orig_names = seqname, shotname
 

@@ -465,8 +465,8 @@ Note: By default this script will not overwrite already created files.""")
 
 
 if __name__ == '__main__':
-	from qlib.dicts import sdict
-	for pth in (r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts',):
+	from qshot.lib.dicts import sdict
+	for pth in (r'C:\qvisten_pipeline\qshot-dev\qshot',):
 		recurse_tree(pth, [],
 			         sdict(
 			             dryrun = None,

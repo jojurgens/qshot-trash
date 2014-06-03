@@ -14,7 +14,7 @@ ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
 if os.getenv('USERDOMAIN').lower() == 'knut':
-	FEATURE = 'J:/N/'
+	FEATURE = 'H:/N/'
 
 class ArgumentError(Exception):
 	pass

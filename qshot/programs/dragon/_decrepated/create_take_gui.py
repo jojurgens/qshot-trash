@@ -1,6 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.darkscheme import applyScheme
-import create_take
 from qshot.config import FEATURE, COMMERCIAL
 
 class TakeWindow(QtGui.QMainWindow):
@@ -80,7 +79,7 @@ class TakeWindow(QtGui.QMainWindow):
 			            tail = 10,
 			            clipLength = 4124999)
 
-			create_take.create(**args)
+			#create_take.create(**args)
 
 
 class TakeRow(QtGui.QWidget):
