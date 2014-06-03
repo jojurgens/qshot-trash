@@ -4,24 +4,25 @@ creating new Qshot ``Takes`` in the database.
 
 Most of these functions take a standard set of arguments:
 
-=================  =======  ============================================================================
-Name               Type     Help
-=================  =======  ============================================================================
-**arg1**           *mixed*  Projet name (string), ``Shot`` instance or dict.
-**seqname**        *str*    Sequence name (required if not passing QShot entity/dict)
-**shotname**       *str*    Sequence name (required if not passing QShot entity/dict)
-**layer**          *str*    The layer name - anim, fg, bg, clean, etc.
-**takenum**        *int*    The DragonFrame take number.
-**exposure_num**   *int*    The DragonFrame exposure number (X1, X2, etc). *NOT IMPLEMENTED.*
-**fps**            *int*    The project's frame rate.
-**frames**         *int*    Length of shot, excluding handles (head/tail).
-**head**           *int*    Frames before beginning of take.
-**tail**           *int*    Frames after end of take.
-**audio_file**     *bool*   Path to wav or aiff(?) file.
-**audio_length**   *bool*   Length of audio file (in frames? microseconds?).
-**overwrite**      *bool*   Overwrite any existing *take.xml* file.
-**paths**          *int*    Bunch of paths, man.
-=================  =======  ============================================================================
+=================  =======  ========== ============================================================================
+Name               Type     Default    Help
+=================  =======  ========== ============================================================================
+**arg1**           *mixed*  None       Project name (string), ``Shot`` instance or dict.
+**seqname**        *str*    None       Sequence name (required if not passing QShot entity/dict)
+**shotname**       *str*    None       Sequence name (required if not passing QShot entity/dict)
+**layer**          *str*    None       The layer name - anim, fg, bg, clean, etc.
+**takenum**        *int*    1          The DragonFrame take number.
+**exposure_num**   *int*    1          The DragonFrame exposure number (X1, X2, etc). *NOT IMPLEMENTED.*
+**fps**            *int*    24         The project's frame rate.
+**frames**         *int*    24         Length of shot, excluding handles (head/tail).
+**head**           *int*    6          Frames before beginning of take.
+**tail**           *int*    10         Frames after end of take.
+**audio_file**     *bool*   None       Path to wav or aiff(?) file.
+**audio_length**   *bool*   26568989   Length of audio file (in frames? microseconds?).
+**overwrite**      *bool*   False      Overwrite any existing *take.xml* file.
+**paths**          *dict*   None       Bunch of paths, man.
+**folder_icon**    *bool*   True       Show Dragon icons on folders. Windows only.
+=================  =======  ========== ============================================================================
 """
 
 import os
@@ -66,12 +67,11 @@ def create_take_db(arg1, seqname='', shotname='',
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	"""
 	loc = locals().copy()
+	del(loc['arg1'])
 	import qshot.api.take as take_api
 
 	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
 	audio = shot.audio_file
-	#if require_xsheet:
-	#	xtask = [t for t in shot.tasks if t.step=='xsheet']
 
 	take = create_take(shot, **loc)
 
@@ -91,8 +91,15 @@ def create_take(arg1, seqname='', shotname='', paths=None,
                 audio = '',
                 audio_length = 0,
                 overwrite = False,
-                create_files = True):
+                folder_icon = DESKTOP_INI,
+                require_xsheet = False,
+                require_audio = False,
+                **swallow):
 	"""Eh... create a take?
+
+	:param bool overwrite:      Overwrite any existing *take.xml* file.
+	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
+	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 
 	::
 
@@ -103,30 +110,36 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/take.xml
 	"""
-
+	# resolve here
+	if isinstance(arg1, basestring):
+		projectname = arg1
+	else:
+		projectname = arg1['projectname']
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
 		                                  layer, takenum)
 	args = locals().copy()
-	if create_files:
-		create_scene_folder(paths=paths)
-		create_take_folder(paths=paths)
-		write_take_xml(paths['take'], **args)
+
+	#if require_xsheet:
+
+	create_scene_folder(paths['scene'])
+	create_take_folder(paths=paths)
+	write_take_xml(paths['take'], **args)
 	return paths['take']
 
 
 
-def create_scene_folder(arg1, seqname='', shotname='', paths=None, **swallow):
+def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
-	paths = paths or get_paths(projectname, seqname, shotname)
-	paths['scene'].mkdir()
-	if DESKTOP_INI:
-		Path(paths['scene'], 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
-	os.system('attrib +s "%s"' % paths['scene'])
-	return paths['scene']
+	scenedir = Path(scenedir).mkdir()
+	if folder_icon:
+		Path(scenedir, 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
+		os.system('attrib +s "%s"' % scenedir)
+	return scenedir
 
 
 def create_take_folder(arg1, seqname='', shotname='', paths=None,
-                       layer='', takenum=1, exposure_num=1, **swallow):
+                       layer='', takenum=1, exposure_num=1,
+                       folder_icon=DESKTOP_INI, **swallow):
 	"""Create a take folder. This includes the default Dragon folder structure and
 	*desktop.ini* files. The *take.xml* file is not created - use ``write_take_xml()``
 	or ``create_take()`` for that.
@@ -145,7 +158,7 @@ def create_take_folder(arg1, seqname='', shotname='', paths=None,
 
 	create_scene_folder(paths=paths)
 
-	if DESKTOP_INI:
+	if folder_icon:
 		Path(paths['take'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
 		Path(paths['exposure'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
 		os.system('attrib +s "%s"' % paths['take'])
