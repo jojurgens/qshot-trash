@@ -29,6 +29,7 @@ class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
+	signal_command = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self, parent,
 	             page_type = '',

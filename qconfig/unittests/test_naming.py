@@ -1,6 +1,6 @@
 import unittest
-from qpath import Path
-from qlib.unittests import raises, run_test
+from qshot import Path
+from qshot.lib.helpers import assert_raises, run_test
 
 try:
 	from naming import *
@@ -30,9 +30,9 @@ class Test_AssetNames(unittest.TestCase):
 		assert b, b.entity_type == ('ollie', 'Asset')
 		assert c, c.entity_type == ('ollie', 'Asset')
 
-		raises(ResolveError, Name, 'assets/ollie/whatever/ollie.ma')
-		raises(ResolveError, Name, 'assets/ollie/dev/ollie.ma')
-		raises(ResolveError, Name, 'assets/ollie/work/head.tif')
+		assert_raises(ResolveError, Name, 'assets/ollie/whatever/ollie.ma')
+		assert_raises(ResolveError, Name, 'assets/ollie/dev/ollie.ma')
+		assert_raises(ResolveError, Name, 'assets/ollie/work/head.tif')
 
 
 	def test_get_assetname__search_folders(self):

@@ -208,6 +208,7 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	return text + ' ' + suffix_future
 
 if __name__=='__main__':
+	print 'TIME AGO'
 	now = dt.datetime(2013,5,4, 23,18,42)
 	print time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
 	print time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
