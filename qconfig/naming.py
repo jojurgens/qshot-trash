@@ -159,42 +159,9 @@ def is_shotname(name):
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
 
 
-def is_versionname(name):
-	#if '_' not in name or not len(name.partition('_')) == 3:
-	#	return False
-	splat = name.split('_')
-
-	if not len(splat)>2:
-		return False
-
-	if not is_shotname('{0}_{1}'.format(*splat)):
-		return False
-
-	VERSIONNAMES = ['block','anim','light','render','comp']
-	if not splat[2].split('-')[0] in VERSIONNAMES: # cleanup pelle solan version names xxx-v001 or xxx_v001
-		# maybe ok if v001 in name after shotname?
-		return False
-
-	if len(splat)>3:
-		if not splat[3][0]=='v' and [x.isdigit() for x in splat[3][1:]]:
-			# temp: pelle2
-			if not any([splat[3].startswith('2011'),
-			            splat[3].startswith('2012'),
-			            splat[3].startswith('2013')]):
-				return False
-	else:
-		splot = splat[2].split('-')[-1]
-		if not splot[0]=='v' and [x.isdigit() for x in splot[1:]]:
-			return False
-
-	return True
-
-
-
-
 
 def pad(num, errors='strict'):
-	'''pad a seq or shot'''
+	'''Pad a sequence or shot number.'''
 	if isinstance(num, basestring):
 		num = ''.join([x for x in num if x.isdigit() or x=='.'])
 		if '.' in num:
@@ -219,6 +186,7 @@ def pad(num, errors='strict'):
 
 #-------------------------------------------------------------------------------
 
+# NOT TESTED!
 def get_versionname_from_path(path):
 	from qpath import Path
 	path = Path(path)
@@ -240,6 +208,7 @@ def get_versionname_from_path(path):
 
 
 def get_assetname(pth):
+	#raise Exception('obsolete')
 	name = ''
 	pth = str(pth)
 	if any([x in pth.lower() for x in ASSET_SUBDIRS]):
@@ -337,6 +306,32 @@ class JobName(unicode):
 			return '2012' + name.split('2012')[1].split(' ')[0]
 
 		return ''
+
+def shotnum(shotname, always_float=False):
+	"""Returns a shot name as int or float. This assumes a more or less sensible
+	naming convention, such as... ::
+
+	  >>> shotnum('q001.0_s001.0')
+	  1
+	  >>> shotnum('q001.0_s001.1')
+	  1.1
+	  >>> shotnum('shot12')
+	  12
+	  >>> shotnum('s011_test')
+	  11
+	"""
+	import re
+	num = re.findall("\d+.\d+", shotname)
+	if not num:
+		num = re.findall("\d+", shotname)
+	num = float(num[-1])
+	if not always_float and int(num) == num:
+		return int(num)
+	return	num
+assert shotnum('q001_s001.0') == 1
+assert shotnum('q001_s001.1') == 1.1
+assert shotnum('s011_test2') == 11
+
 
 if __name__=='__main__':
 	n = Name('q054.0_s005.01')
