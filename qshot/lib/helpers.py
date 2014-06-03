@@ -6,36 +6,7 @@ __version__ = '2.0'
 
 import os, sys, time
 
-##def decrepated(func):
-##	'''Decorator to print decrepation warnings. **Not in use**'''
-##	def wrapper(*args, **kw):
-##		name = args[0].__class__.__name__ + '.' + func.func_name
-##
-##		prinxt name+'() is decrepated.'
-##
-##		res = func(*args, **kw)
-##		return res
-##	return wrapper
-
-##def notImplemented(func):
-##	'''Decorator to print warnings when method hasn't been implemented. Returns None.'''
-##	def wrapper(*args, **kw):
-##		name = args[0].__class__.__name__ + '.' + func.func_name
-##		prinxt name+'() has not been implemented yet.'
-##		return None
-##	return wrapper
-
-def import_module(name):
-	'''Import module of given name.
-
-	http://stackoverflow.com/questions/211100/pythons-import-doesnt-work-as-expected
-	'''
-	mod = __import__(name)
-	components = name.split('.')
-	for comp in components[1:]:
-		mod = getattr(mod, comp)
-	return mod
-
+def __lists():pass
 
 def list_unique(data, preserve_order=False, idfun=None):
 	'''Remove duplicate entries from list.
@@ -61,18 +32,18 @@ def list_unique(data, preserve_order=False, idfun=None):
 	return result
 
 
-def list_cleanup(data, unique=True, delNone=True, sort=True):# sortNumeric
+def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 	'''Cleans a ``list`` of duplicates and items with value None or ''
 
 	:param list data: The ``list`` to act upon.
 	:param bool unique: Remove duplicate entries. Default True.
-	:param bool delNone: Remove items with value ``None`` or ``""``. Default True.
+	:param bool remove_none: Remove items with value ``None`` or ``""``. Default True.
 	:param bool sort: Sort list. Default True.
 	'''
 
 	if unique:
 		data=list_unique(data)
-	if delNone:
+	if remove_none:
 		data = [item for item in data if item is not None and item is not '']
 	if sort:
 		data.sort()
@@ -100,10 +71,88 @@ def numsort( l ):
 ##prinxt sorted(data)
 ##prinxt numsort(data)
 
+##def flatten(*l):
+##	import collections
+##	for el in l:
+##		if isinstance(el, collections.Iterable) and not isinstance(el, basestring):
+##			for sub in flatten(el):
+##				yield sub
+##		else:
+##			yield el
+##print [x for x in flatten([1,2,3,[2,3,4,5]])]
+
+def flatten(x):
+	""" Flatten a list of lists recursively.
+
+	   >>> flatten([1, 2, [3, [3, 4, 5], 6], [[7]]])
+	   [1, 2, 3, 3, 4, 5, 6, 7]
+
+	http://stackoverflow.com/questions/2158395/flatten-an-irregular-list-of-lists-in-python
+	"""
+	result = []
+	for el in x:
+		if hasattr(el, "__iter__") and not isinstance(el, basestring):
+			result.extend(flatten(el))
+		else:
+			result.append(el)
+	return result
+
+
+def group_ranges(numbers):
+	'''Groups a series of numbers into ranges.::
+
+	  >>> group_ranges([1,2,3,6,7,8,11])
+	  [[1, 2, 3], [6, 7, 8], [11]]
+
+	If ``string``, returns a string formatted like this: ::
+	'1-3,6-8,11
+-	'''
+	def _group(numbers):
+		from itertools import groupby, count
+		def as_range(iterable): # not sure how to do this part elegantly
+			l = list(iterable)
+			return l
+		ranges = groupby(numbers,
+				         key=lambda n, c=count(): n-next(c))
+		return as_range, ranges
+
+	as_range, ranges = _group(numbers)
+	return [as_range(g) for _,g in ranges]
+
+
+def range_str(*numbers):
+	'''Given a list containing lists of numbers, returns a formatted string.::
+	>>> range_str([1,7], 11,12, [18,19,20])
+	'1, 7, 11-12, 18-20'
+	>>> range_str([1,2,3,4,10,11,12])
+	'1-4, 10-12'
+	>>> range_str(1,4, [2,3], [5, 11,10)
+	'1-5, 10-11'
+	>>> range_str(1,6, [2,3], [5, [11,10]])
+	'1-3, 5-6, 10-11'
+
+	'''
+	numbers = flatten(numbers)
+	numbers = sorted(set(numbers))
+	ranges = group_ranges(numbers)
+
+	range_strs = []
+	for r in ranges:
+		if isinstance(r, (int,long,float)):
+			r = [r]
+		if len(r)==1:
+			range_strs.append(str(r[0]))
+		else:
+			range_strs.append('{0}-{1}'.format(r[0], r[-1]))
+	return ', '.join(range_strs)
+
+
+def __string():pass
+
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
 	text = ''.join(random.choice(string.letters) \
-                   for i in xrange(random.randint(min_length,max_length)))
+		           for i in xrange(random.randint(min_length,max_length)))
 	if lowercase:
 		text = text.lower()
 	if prefix:
@@ -116,37 +165,37 @@ def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix='
 def strip_silly(text, scandinavian=False):
 	'''Return string with all none-English letters removed.'''
 	replaceStrings = {
-	    u'à': 'a',
-	    u'á': 'a',
-	    u'â': 'a',
-	    u'ã': 'a',
-	    u'ä': scandinavian and 'ae' or 'e',
-	    u'å': scandinavian and 'aa' or 'a',
-	    u'æ': scandinavian and 'ae' or 'e',
-	    u'ç': 'c',
-	    u'è': 'e',
-	    u'é': 'e',
-	    u'ê': 'e',
-	    u'ë': 'e',
-	    u'ì': 'i',
-	    u'í': 'i',
-	    u'î': 'i',
-	    u'ï': 'i',
-	    u'ð': 'o',
-	    u'ñ': 'n',
-	    u'ò': 'o',
-	    u'ó': 'o',
-	    u'ô': 'o',
-	    u'ö': scandinavian and 'oe' or 'o',
-	    u'ø': scandinavian and 'oe' or 'o',
-	    u'ù': 'u',
-	    u'ú': 'u',
-	    u'û': 'u',
-	    u'ü': 'u',
-	    u'ý': 'y',
-	    u'þ': 'p',
-	    u'ÿ': 'y',
-	    u'ß': 'ss'
+		u'à': 'a',
+		u'á': 'a',
+		u'â': 'a',
+		u'ã': 'a',
+		u'ä': scandinavian and 'ae' or 'e',
+		u'å': scandinavian and 'aa' or 'a',
+		u'æ': scandinavian and 'ae' or 'e',
+		u'ç': 'c',
+		u'è': 'e',
+		u'é': 'e',
+		u'ê': 'e',
+		u'ë': 'e',
+		u'ì': 'i',
+		u'í': 'i',
+		u'î': 'i',
+		u'ï': 'i',
+		u'ð': 'o',
+		u'ñ': 'n',
+		u'ò': 'o',
+		u'ó': 'o',
+		u'ô': 'o',
+		u'ö': scandinavian and 'oe' or 'o',
+		u'ø': scandinavian and 'oe' or 'o',
+		u'ù': 'u',
+		u'ú': 'u',
+		u'û': 'u',
+		u'ü': 'u',
+		u'ý': 'y',
+		u'þ': 'p',
+		u'ÿ': 'y',
+		u'ß': 'ss'
 	}
 	replaceStrings_upper = {}
 	for k, v in replaceStrings.items():
@@ -267,6 +316,7 @@ def str_plural(word):
 ##			kwargs[k]=v
 ##	return kwargs
 
+def __date_time(): pass
 
 class TimeFloat(float):
 	'''
@@ -352,7 +402,7 @@ class TimeFloat(float):
 			formatting = frm
 		return time.strftime(formatting, self.time)
 
-def time_ago(when, suffix='ago', shitFuck_on_one=True):
+def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None):
 	"""
 	Get a datetime object or an Epoch timestamp and return a
 	pretty string like *'an hour ago', 'Yesterday', '3 months ago',
@@ -363,7 +413,7 @@ def time_ago(when, suffix='ago', shitFuck_on_one=True):
 	from datetime import datetime
 	from datetime import timedelta
 	import time
-	now = datetime.now()
+	now = now or datetime.now()
 
 	suffix = suffix and ' '+suffix.strip() or ''
 
@@ -534,7 +584,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None):
 					text = '%s.0 %s' % (duration, suffix)
 
 	elif microseconds:
-			text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
+		text = "%02d:%02d:%02d.%02d" % (h,m,s,ms)
 	else:
 		text = "%02d:%02d:%02d" % (h,m,s)
 
@@ -598,7 +648,7 @@ def assert_raises(exception, function, *args, **kw):
 	def assert_message(err):
 		if error_message and err.args[0] != error_message:
 			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
-			                     % (err.args[0], error_message))
+						         % (err.args[0], error_message))
 
 	if isinstance(exception, basestring):
 		# We may pass the name of the exception we want, as isinstance may not
@@ -612,7 +662,7 @@ def assert_raises(exception, function, *args, **kw):
 				return True
 			else:
 				raise AssertionError("Expected %s; caught %s" \
-				                     % (exception, err.__class__.__name__))
+								     % (exception, err.__class__.__name__))
 		raise AssertionError("Function didn't raise any exceptions")
 	else:
 		try:
@@ -623,7 +673,7 @@ def assert_raises(exception, function, *args, **kw):
 			return True
 		except Exception as err:
 			raise AssertionError("expected %s; got %s"
-			                     % (exception.__name__, err.__class__.__name__))
+						         % (exception.__name__, err.__class__.__name__))
 		raise AssertionError("Function didn't raise any exceptions")
 
 
@@ -702,5 +752,3 @@ if __name__=='__main__':
 		print sec2str(val, True, False, True)
 		print sec2str(val, False, False)
 	1
-
-
