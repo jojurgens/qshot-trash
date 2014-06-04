@@ -81,8 +81,8 @@ class PathStr(_base):
 	Any method that requires accessing the file system is kept outside this class
 	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
 
-	On Windows, the default behaviour is to use forward slashes, except with
-	unc paths (eg ``\\server\myFolder`).
+	On Windows, the default behaviour is to use forward slashes, except when passed
+	string contains backslashes, or is a unc path (eg ``\\server\myFolder`).
 
 	"""
 	os = os
@@ -227,18 +227,14 @@ class PathStr(_base):
 
 		It's possible that this ought to be decrepated. 'very long text ' + Path will give
 		us a new path object, even though what we probably expect is a text string.
-		Then again, people should just use 'very long text %s' % path
-
-		fun fact:
-		using add 1 million times: 1.266 seconds
-		using join 1 million time: 1.172 seconds'''
+		Then again, people should just use 'very long text %s' % path'''
 		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
 
 		try:
 			resultStr = _base.__add__(self, more)
-		except TypeError:  #Python bug
+		except TypeError:  #Python bug --- 2014: huh?
 			resultStr = NotImplemented
 		if resultStr is NotImplemented:
 			return resultStr
@@ -257,7 +253,6 @@ class PathStr(_base):
 		Join two path components, adding a separator character if
 		needed.
 		"""
-		#o: return self.__class__(os_path.join(self, rel))
 		return self.__class__(self.str, rel)
 
 	# Make the / operator work even when true division is enabled.
@@ -278,11 +273,6 @@ class PathStr(_base):
 		return self.__dict__#.__class__(self)
 
 	def __setstate__(self, memo):
-		#self.__unpickled__ = True
-		#prinxt self
-		#prinxt _base(self)
-		#new = self.__class__(self)
-		#new.__dict__ = self.__dict__
 		self.__dict__.update(memo)
 
 	def __enter__(self):
@@ -295,7 +285,7 @@ class PathStr(_base):
 		  with Path().temdir() as temp:
 		    # do stuff
 
-		__exit__ is called when exiting conytect, and the temp dir/file is deleted.'''
+		__exit__ is called when exiting context, and the temp dir/file is deleted.'''
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
 			if self.isdir():
@@ -310,9 +300,7 @@ class PathStr(_base):
 
 	# --------------------------------------------------------------------------
 	# Properies: parts of the path.
-	def ___path_elements(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
-		pass
+	def ___path_elements(self): pass
 
 	@property
 	def drive(self):
@@ -336,22 +324,18 @@ class PathStr(_base):
 		"""The final component of the path.
 		   Example: path('/usr/lib/libpython.so').name => Path('libpython.so')
 		"""
-		# os.path lame - x/x/ = ''
-		#return self.__class__(os_path.basename(self))
 		return os_path.basename(self)
 
 	@property
 	def stem(self):
 		"""Same as path.name but with one file extension stripped off.
-		   Example: path('/home/guido/python.tar.gz').stem => Path('python.tar')
+		   Example: Path('/home/guido/python.tar.gz').stem => 'python.tar'
 		"""
-		#return self.__class__(os_path.splitext(os_path.basename(self))[0])
 		return os_path.splitext(os_path.basename(self))[0]
 
 	@property
 	def ext(self):
 		"""The file extension, for example '.py'."""
-		#return self.__class__(os_path.splitext(self)[1])
 		return os_path.splitext(self)[1]
 
 	def up(self, levels):
@@ -372,7 +356,7 @@ class PathStr(_base):
 	environ = _ClassProperty(_os_environ_getvar,None)
 
 #-------------------------------------------------------------------------------
-	# os.path function that do nothing more than string manipulation
+	# os.path functions that only do string manipulation
 
 	def ___string(self):
 		'''Just a helper for easier IDE navigation, mkay?'''
@@ -382,7 +366,6 @@ class PathStr(_base):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
 		slashes into backslashes on Windows. Probably decrepate, even if it's in
 		os.path.'''
-		# todo: decrepate?
 		return self.__class__(os_path.normcase(self))
 
 	def normpath(self):
@@ -404,7 +387,7 @@ class PathStr(_base):
 	#---------------------------------------------------------------------------
 	# str like methods - these have their equivalent in the standard str/unicode,
 	# only they return PathStr objects here
-	# havent imeplented all here; only those that we're likely to use
+	# Haven't imeplented all here; only those that we're likely to use
 
 	def lower(self):
 		return self.__class__(self.str.lower())
@@ -451,9 +434,7 @@ class PathStr(_base):
 	############################################################################
 
 	# splitting paths
-	def ___splitting_paths(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
-		pass
+	def ___splitting_paths(self): pass
 
 	def splitall(self, stripFirstSlash=NT): # AbstractPath
 		r""" Return a list of the path components in this path.
@@ -1382,11 +1363,11 @@ class FileOperations(object):
 		:param bool overwrite_old:
 		   Overwrites destination file if it exists *and* is older. Default False.
 		:param bool rename: ``bool``
-		  If file with the same name exists in the target location, rename
-		  the one being copied.
+		  If file with the same name exists in the target location, rename the one
+		  being copied.
 		:param bool rename_existing: ``bool``
-		  If file with the same name exists in the target location, rename the
-		  one that already exists in the target location.
+		  If file with the same name exists in the target location, rename the one
+		  in the target location.
 		:param bool rename_source:
 		  If file with the same name exists in the target location, rename the one
 		  being copied.
@@ -1443,7 +1424,6 @@ class FileOperations(object):
 
 			if compare_age=='destination newer' and not overwrite:
 				raise OSError('A newer file with the same name exists in the target destination')
-				#return self # or RAISE
 
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
@@ -1537,7 +1517,6 @@ class FileOperations(object):
 
 	def _do_copy_shutil(self, copy2, shutil, destination):
 		shutil_copy = [shutil.copy, shutil.copy2][copy2]
-		#return shutil_copy(self, (destination + '-TEMP'))
 
 		# todo: Deal with speed of shutil, buffer size
 		# http://blogs.blumetech.com/blumetechs-tech-blog/2011/05/faster-python-file-copy.html
