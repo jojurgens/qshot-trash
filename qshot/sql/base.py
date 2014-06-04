@@ -179,7 +179,7 @@ class Base(object):
 		keys = sorted(self.__dict__.keys())
 		for k in keys:
 			if k=='notes' and self.notes:
-				data['notes'] = [n.extract() for n in notes]
+				data['notes'] = [n.extract() for n in self.notes]
 			if isinstance(self.__dict__[k], InstrumentedList):
 				#prinxt 'A', k
 				data[k] = []
@@ -325,14 +325,14 @@ class Base(object):
 			session = cls.session
 
 		# create the query
-		try:
-			if args: # passing columns or whatever
-				query = session.query(*args)
-			else:
-				query = session.query(cls)
-		except Exception as err:
-			ERROR(err)
-			return
+		#try:
+		if args: # passing columns or whatever
+			query = session.query(*args)
+		else:
+			query = session.query(cls)
+##		except Exception as err:
+##			ERROR(err)
+##			return
 
 		if not kwargs.get('retired') is True:
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
@@ -613,7 +613,12 @@ def extract_thumbnail(thumbnail_string, force=False):
 	if not thumbnail_string:
 		return {}
 	else:
-		data = eval(thumbnail_string)
+		try:
+			data = eval(thumbnail_string)
+		except:
+			print 'Thumbnail extraction failed'# failed on %s %i' % (self.__tablename__, self.id)
+			return {}
+
 		if ',' in data.get('thumbnail_sizes', ''):
 			data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
 

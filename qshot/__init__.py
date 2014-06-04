@@ -22,7 +22,7 @@ __version_string__ = '%s' % __version__
 __doc_version__ = '2.2.2'
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2.2')
+__id__ = ('qshot', '2.2.2a')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
@@ -35,7 +35,7 @@ __email__ = 'jo@qvisten.no'
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'jj' in __file__ \
-   or ('c:' in _pth and 'qvisten_pipeline' not in _pth)\
+   or ('c:' in _pth and 'qvisten_pipeline' not in _pth.lower())\
    or 'qshot_dev' in _pth:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:

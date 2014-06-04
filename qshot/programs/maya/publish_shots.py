@@ -16,6 +16,7 @@ if 'maya' not in sys.executable.lower():
 	del(startup)
 # ------------------------------------------------------------------------------
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 reload(qshot.loggers)
 from qshot.loggers import get_logname, register_logger

@@ -26,6 +26,16 @@ from qshot.entities.version.model import Version
 def commit():
 	EntityBase.commit()
 
+def _local_paths_hack(key, data):
+	if os.getenv('USERDOMAIN').lower() == 'knut': # joju at home hack
+		from qshot.config import FEATURE, COMMERCIAL
+		if data[key]:
+			data[key] = data[key].replace('N:/', FEATURE)
+			data[key] = data[key].replace('n:/', FEATURE)
+			data[key] = data[key].replace('P:/', COMMERCIAL)
+			data[key] = data[key].replace('p:/', COMMERCIAL)
+	return data
+
 
 class Project(EntityBase, DeclarativeBase):
 	"""
@@ -83,6 +93,11 @@ class Project(EntityBase, DeclarativeBase):
 
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
+
+	def extract(self, extract_thumbnails=True):
+		data = super(Project, self).extract(extract_thumbnails)
+		_local_paths_hack('path_root', data)
+		return data
 
 # ==============================================================================
 
@@ -239,6 +254,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 			data['path_root'] = data['ppaths'].root
 			data['path_ref'] = data['ppaths'].ref
 		data['path_meta'] = data['ppaths']._meta
+		_local_paths_hack('path_root', data)
 		return data
 
 	@property
@@ -306,18 +322,16 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	status         = sq.Column(sq.Unicode(16), nullable=True)
 	link_type      = sq.Column(sq.Unicode(32), nullable=True)
 	format         = sq.Column(sq.Unicode(8), nullable=True)
-	#path_thumbnail = sq.Column(sq.String(256),  nullable=True)
-	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True)
 	path           = sq.Column(sq.Unicode(256), nullable=True)
 	path_origin    = sq.Column(sq.Unicode(256), nullable=True)
-	#path_root      = sq.Column(sq.Unicode(256), nullable=True)
-	#path_base      = sq.Column(sq.Unicode(256), nullable=True)
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
+	comment        = sq.Column(sq.VARCHAR(6666))
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
+	link_code      = sq.Column(sq.Unicode(256))
 
 	def extract(self):
 		data = super(Assetfile, self).extract()
@@ -453,12 +467,9 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
 # ==============================================================================
 
 
+
 class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
-
 	__tablename__ =  whore('Shot')
-
-
-	#assets2 = association_proxy('asset_links', 'asset')
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -468,7 +479,6 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(8), nullable=True)
 	priority    = sq.Column(sq.Integer, nullable=True)
-	#data        = sq.Column(sq.Unicode(6000), nullable=True)
 
 	# solan
 	time_of_day = sq.Column(sq.String(64), nullable=True)
@@ -566,9 +576,27 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails=extract_thumbnails)
 		data['seconds'] = self.seconds
+		_local_paths_hack('audio', data)
 		return data
 
 
+
+class Audiofile(EntityBase, DeclarativeBase):
+	"""Represents an audio file connected to a shot"""
+	__tablename__ =  whore('Audiofile')
+	sourcefile = sq.Column(sq.String(256))
+	source_in  = sq.Column(sq.Integer)
+	source_out = sq.Column(sq.Integer)
+	length     = sq.Column(sq.Integer)
+	head       = sq.Column(sq.Integer)
+	tail       = sq.Column(sq.Integer)
+	fps        = sq.Column(sq.Integer)
+	file_created = sq.Column(sq.DateTime)
+	path_root  = sq.Column(sq.String(256))
+	path_base  = sq.Column(sq.String(256))
+
+	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	shot = sq.relationship("Shot", backref=sq.backref("audio_file", uselist=False))
 
 # ==============================================================================
 
@@ -588,8 +616,20 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	content        = sq.Column(sq.String(4444), nullable=True)
 	data           = sq.Column(sq.String(6000), nullable=True)
 	attachment     = sq.Column(sq.Text)
+	_thumbnail     = sq.Column(sq.VARCHAR(2048))
+
+
+	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
+	def _validate_set_thumbnail(self, key, value):
+		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
+			if key=='attachment':
+				self.set_thumbnail(value)
+			else:
+				self.set_thumbnail()
+		return value
 
 	def link_tasks_to_note(note, tasks, append=False):
+		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
 		#if not isinstance(tasks,
@@ -621,9 +661,12 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		note.linked_entity_type = task_entity_type[0]
 		note.step = task_step[0]
 
+		del(self.DONT_SET_THUMBNAIL)
+		self.set_thumbnail()
 		return True
 
 	def set_task_step(self, step, auto_create_tasks=False):
+		self.DONT_SET_THUMBNAIL =  True
 		if not step:
 			self.tasks = []
 			self.step = None
@@ -643,7 +686,39 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 		self.tasks = tasks
 		self.step = step
+
+		del(self.DONT_SET_THUMBNAIL)
+		self.set_thumbnail()
 		return tasks
+
+	def set_thumbnail(self, attachment=None):
+		import qshot.sql.maintenance as maint
+		print self._thumbnail
+		n = self
+		attachment = attachment or n.attachment
+		if attachment:
+			try:
+				from qshot import Path
+				import datetime
+				attached = eval(attachment)[0][0]
+				if n._thumbnail != str(attached):
+					n._thumbnail = str(attached)
+					return
+			except:
+				pass
+		elif n.tasks:
+			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
+				n._thumbnail = n.tasks[0]._thumbnail
+				return
+		if n.shots:
+			if n._thumbnail != n.shots[0]._thumbnail:
+				n._thumbnail = n.shots[0]._thumbnail
+		elif n.assets:
+			if n._thumbnail != n.assets[0]._thumbnail:
+				n._thumbnail = n.assets[0]._thumbnail
+
+		print self._thumbnail
+		print
 
 
 
@@ -726,7 +801,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	#pushin   = sq.Column(sq.Float) # 'pushIn',
 	#fps      = sq.Column(sq.Integer)
 	#omit     = sq.Column(sq.Integer)
-	#shoot_notes    = sq.Column(sq.Unicode(2048))
+	comment   = sq.Column(sq.Unicode(2048))
 	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
@@ -871,8 +946,9 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
 class Retired(EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
-	entity_id       = sq.Column(sq.Integer, nullable=False)
+	projectname     = sq.Column(sq.Unicode(256), nullable=False)
 	code            = sq.Column(sq.Unicode(256), nullable=False)
+	entity_id       = sq.Column(sq.Integer, nullable=False)
 	data            = sq.Column(sq.PickleType, nullable=True)
 
 
@@ -881,7 +957,7 @@ class Retired(EntityBase, DeclarativeBase):
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-def __many_to_many():pass
+def __relations():pass
 
 # Version/Shot
 Shot.versions = sq.orm.relationship(whore('Version'), back_populates='shot', lazy=_config.lazy_load['Shot.versions'])

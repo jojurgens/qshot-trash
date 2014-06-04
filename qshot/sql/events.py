@@ -119,6 +119,7 @@ def before_update(mapper, connection, target):
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		set_count_notes(target)
+		#set_note_thumbnail(target.notes)
 
 	if COUNT_NOTES:
 		if hasattr(target, '__BEFORE_UPDATE__'):
@@ -627,9 +628,10 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		   and child.__tablename__=='Note'\
 		   and key in ('notes', 'tasks'):
 			parent.__TASK__CHANGED_NOTES__ = True
-		elif parent.__tablename__=='Task':
-			print key
-			parent
+		elif parent.__tablename__=='Note'\
+			and key in ('tasks', 'shots', 'assets'):
+			key
+
 
 ##		if child.__tablename__=='Note' and key=='notes':
 ##			child.linked_entity_type = parent.__tablename__
@@ -705,6 +707,10 @@ def set_count_notes(target):
 	import qshot.sql.maintenance as maintenance # avoid circular import
 	maintenance.task_set_note_count(tasks=[target], commit=False)
 	del(target.__TASK__CHANGED_NOTES__)
+
+##def set_note_thumbnail(target):
+##	import qshot.sql.maintenance as maintenance # avoid circular import
+##	maintenance.note_set_thumbnail(target, commit=False)
 
 import __main__
 if not getattr(__main__, 'CREATING_DATABASE', False):

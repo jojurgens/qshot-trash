@@ -69,7 +69,8 @@ CUT_IN_OUT_TEMPLATE = '''
 # proxy_cut_out + 1
 
 
-def session(cutlist, write=True, path=''):
+def session(cutlist, write=True, path='', options=None):
+	options = options or {}
 	session_cuts = []
 
 	for i, cut in enumerate(cutlist):
@@ -84,7 +85,8 @@ def session(cutlist, write=True, path=''):
 			if cut.get('audio_offset_seconds') in ('',None, '-1',-1):
 				cut['audio_offset_seconds'] = 0
 
-			if cut.get('audio') in ('',None, '-1',-1):
+			if cut.get('audio') in ('',None, '-1',-1)\
+			   or options.get('play_audio') is False:
 				cut['audio'] = ''
 
 			if not cut['source']:

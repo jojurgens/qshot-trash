@@ -42,23 +42,40 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		r = option.rect
 		value = data['value_display']
-		if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
-			# cheap hack - dont draw both lines pof text when row height is < 30
-			value = value.split('\n')[0]
-		if r.width() > 50:
+		if self.columnSingle.code=='project_entity':
+			d = data._rowSourceData
 			painter.drawText(r.x() + 22,
-				             r.y() + 2,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             value)
-		elif r.height() > 30 and r.width() > 30:
+			                 r.y() + 2,
+			                 r.width() - 6,
+			                 r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 d['link_code'] or '')
+			fontColor = QtGui.QColor(155,155,155)
+			painter.setPen(fontColor.toRgb())
 			painter.drawText(r.x() + 2,
-				             r.y() + 20,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             value)
+			                 r.y() + 22,
+			                 r.width() - 6,
+			                 r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 '(%s)' % d['projectname'])
+		else:
+			if r.height()<30 and data['_columnConfig']['code'] in ('start_date','due_date'):
+				# cheap hack - dont draw both lines pof text when row height is < 30
+				value = value.split('\n')[0]
+			if r.width() > 50:#hack
+				painter.drawText(r.x() + 22,
+					             r.y() + 2,
+					             r.width() - 6,
+					             r.height() - 2,
+					             Qt.AlignLeft | Qt.AlignTop,
+					             value)
+			elif r.height() > 30 and r.width() > 30:
+				painter.drawText(r.x() + 2,
+					             r.y() + 20,
+					             r.width() - 6,
+					             r.height() - 2,
+					             Qt.AlignLeft | Qt.AlignTop,
+					             value)
 		painter.restore()
 		self.drawGrid(painter, option, index)
 

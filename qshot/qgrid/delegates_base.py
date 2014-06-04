@@ -144,28 +144,26 @@ class EditDelegate_mixin(object):
 	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
 
 	def createEditor(self, parent, option, index):
-		"""
-		:param option: use an option with version 5 to indicate the widget
-		will be put onto a form
-		"""
-		print 'createEditor'
 		self.__debug('')
 		if not self.editable:
 			return
+
 		if index.internalPointer().isGroupingRow:
 			return
 
-		#if self.delegateConfig['rowHeight'] > 35:
-		#	self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent)
-		self.eeditor = qshot.qgrid.editors.TextLineEditor(parent)
+		if self.delegateConfig['rowHeight'] > 35:
+			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
+			                                        self.columnSingle.lineBreaks) # readOnly = not self.editable
+		else:
+			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent) # readOnly = not self.editable
 
-		horizontalAlign = QtCore.Qt.AlignLeft
-		if self.columnSingle['datatype'] in ('float', 'int') \
-	       or self.columnSingle.get('align')=='right':
-			horizontalAlign = QtCore.Qt.AlignRight
+			horizontalAlign = QtCore.Qt.AlignLeft
+			if self.columnSingle['datatype'] in ('float', 'int') \
+			   or self.columnSingle.get('align')=='right':
+				horizontalAlign = QtCore.Qt.AlignRight
 
-		self.eeditor.setAlignment(
-	        horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+			self.eeditor.setAlignment(
+				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		#                           completer=self.columnSingle.get('completer'))
 
 ##		font = QtGui.QFont()
@@ -239,25 +237,8 @@ class EditDelegate_mixin(object):
 
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
-	'''
-	Base class for implementing custom delegates.
-
-	Based partly on Camelot's CustomDelegate.
-
-	class attribute specifies the editor class that should be used
-
-	'''
-	# This class is partly based on Camelot's CustomDelegate.
-
-	#extLineEditor = qshot.qgrid.editors.TextLineEditor
-	#TextLineEditor = qshot.qgrid.editors.TextLineEditor
-	_groupRow_textOffset_left = 5
-	_groupRow_textOffset_top = 5
-	_groupRow_height = 30
-	_groupRow_color = (50,50,50)
-
 	def paint(self, painter, option, index, data=None):
-
+		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 		item = index.internalPointer()
 		if qsconfig.LAZY_DATA_INIT:
 			data = item.itemData[index.column()]
@@ -266,8 +247,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		else:
 			data = data or index.internalPointer().itemData[index.column()]
 
-		# so i guess THIS is where the shitfick gets painted?
-
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, data)
 
@@ -275,6 +254,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		fontColor, backgroundColor = self.getColors(painter, option, index, data)
 
+		#r = option.rect
+		#rect = QtCore.QRect(r.x()-12, r.y()-1, r.width()-1, r.height()-1)
 		painter.fillRect(option.rect, backgroundColor)
 
 ##		if data._columnSingle.code=='qtcolor': # hack, used by demo only
@@ -290,11 +271,54 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		self.paintText(painter, option, index, fontColor, data, value)
 		self.drawGrid(painter, option, index) # blur
+		option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
 
-##		if FIXME['gradiated']:
-##			self.drawGradient(painter, option, index)
+##		option.state &= ~QtGui.QStyle.State_HasFocus
+##		style = QtGui.QApplication.style()
+##		style.drawControl( QtGui.QStyle.CE_ItemViewItem, option, painter)
 
 
+	'''
+	# https://github.com/hlamer/qutepart/blob/master/qutepart/htmldelegate.py
+	def paint(self, painter, option, index):
+		"""QStyledItemDelegate.paint implementation
+		"""
+		QStyle = QtGui.QStyle
+		option.state &= ~QStyle.State_HasFocus  # never draw focus rect
+
+		options = QtGui.QStyleOptionViewItemV4(option)
+		self.initStyleOption(options,index)
+
+		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
+
+		doc = QtGui.QTextDocument()
+		doc.setDocumentMargin(1)
+		doc.setHtml(options.text)
+		if options.widget is not None:
+			doc.setDefaultFont(options.widget.font())
+		#  bad long (multiline) strings processing doc.setTextWidth(options.rect.width())
+
+		options.text = ""
+		style.drawControl(QtGui.QStyle.CE_ItemViewItem, options, painter);
+
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+
+		# Highlighting text if item is selected
+		if option.state & QtGui.QStyle.State_Selected:
+			ctx.palette.setColor(QtGui.QPalette.Text,
+			                     option.palette.color(QtGui.QPalette.Active, QtGui.QPalette.HighlightedText))
+
+		textRect = style.subElementRect(QtGui.QStyle.SE_ItemViewItemText, options)
+		painter.save()
+		painter.translate(textRect.topLeft())
+		"""Original example contained line
+			painter.setClipRect(textRect.translated(-textRect.topLeft()))
+		but text is drawn clipped with it on kubuntu 12.04
+		"""
+		doc.documentLayout().draw(painter, ctx)
+
+		painter.restore()
+	'''
 	def paintEmptyCell(self, painter, option, index):
 		fontColor, backgroundColor = self.getColors(painter, option, index)
 		painter.fillRect(option.rect, backgroundColor)
@@ -359,11 +383,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		data = data or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = self.getColors(painter, option, index, data,
 		                                            alternatingRowColors, hover)
+
+##		r = option.rect # godamn rectum
+##		fuck = 1
+##		rect = QtCore.QRect(r.x()-fuck, r.y()-fuck, r.width()-fuck, r.height()-fuck)
+
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
-##		if FIXME['gradiated']:
-##			self.drawGradient(painter, option, index)
-		#painter.restore()
 
 
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
@@ -428,6 +454,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		elif self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
+			#option.state = option.state ^ QtGui.QStyle.State_HasFocus
+			#self.parent().style().drawPrimitive(QtGui.QStyle.PE_FrameFocusRect, option, painter)
+			#option.state = QtGui.QStyle.State_Selected
+			#option.state = option.state = 0
+
 			#backgroundColor = option.palette.highlight()
 			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
 			if index.row()%2==0:
@@ -480,6 +511,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		return fontColor, backgroundColor
 
+	_groupRow_textOffset_left = 5
+	_groupRow_textOffset_top = 10
+	_groupRow_height = 35
+	_groupRow_color = (50,50,50)
+	_groupRow_lineColor = (72,100,178)
 
 	def paintGroupRow(self, painter, option, index, data):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
@@ -489,10 +525,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		Derrived from http://new-vistrails.googlecode.com/svn/gui/module_palette.py
 		GNU GPL v3
 		"""
-		self._groupRow_textOffset_top = 10
-		self._groupRow_height = 35
-		self.groupRow_lineColor = (72,100,178)
-
 		model = index.model()
 		if model.parent(index).isValid():
 			self.paint(self, painter, option, index)
@@ -512,17 +544,20 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			text = model.data(index, QtCore.Qt.DisplayRole)
 			self._doc.setHtml(text)
 
-			#painter.restore()
-			#painter.save()
-
-			pen = QtGui.QPen(QtGui.QColor(*self.groupRow_lineColor)) # light if light theme
+			pen = QtGui.QPen(QtGui.QColor(*self._groupRow_lineColor)) # light if light theme
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			#painter.drawLine(x, h-1, w, h-1)
 
-			lines = []
-			lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
-			painter.drawLines(lines)
+			#lines = []
+			#lines.append(QtCore.QLine(x, option.rect.bottom(), w, option.rect.bottom()))
+			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
+
+			pen = QtGui.QPen(QtGui.QColor(44,44,44)) # light if light theme
+			pen.setWidthF(0.6)
+			painter.setPen(pen)
+			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
 ##			text = model.data(index, QtCore.Qt.DisplayRole)
 ##			title, value = text.split(' <b>')
@@ -563,10 +598,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 	def sizeHint(self, option, index):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
-			return self.sizeHint_groupRow(option, index)
+			#print 'sizeHint_groupRow', self._groupRow_height
+			return QtCore.QSize(1, self._groupRow_height)
 		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
 
 
 	def sizeHint_groupRow(self, option, index): # decrepate - use super calls
+		#print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 

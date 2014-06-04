@@ -13,11 +13,11 @@ SELECT * FROM EventLog WHERE
 	  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
 	  OR  	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
 	)
-	AND created_at>'2014-05-18' AND projectname = 'knutsen' ORDER BY created_at DESC
+	AND created_at>'2014-05-13' AND projectname = 'knutsen' ORDER BY created_at DESC
 
 
 """
-class TaskHistory(QtGui.QMainWindow):
+class TaskHistory(QtGui.QWidget):
 	def __init__(self, parent=None, what='Task', projectname=''):
 		super(TaskHistory, self).__init__(parent)
 		self.what = what
@@ -26,7 +26,8 @@ class TaskHistory(QtGui.QMainWindow):
 
 		widget = QtGui.QWidget(self)
 		self._layout = QtGui.QVBoxLayout(widget)
-		self.setCentralWidget(widget)
+		self.setLayout(self._layout)
+		#self.setCentralWidget(widget)
 		self.build()
 
 	def build(self):
@@ -120,6 +121,14 @@ class TaskHistory(QtGui.QMainWindow):
 			                  columnConfig = columns)
 			#data = data)
 
+	def query(self, **kwargs):
+		return (
+		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
+		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
+		    " AND created_at > '{date}'{text}{projectname}{skip_omni}{task_id}"
+		    " ORDER BY id DESC").format(**kwargs)
+
+
 	def load(self, task_id=None):
 		self.setCursor(Qt.BusyCursor)
 		if task_id:
@@ -144,11 +153,14 @@ class TaskHistory(QtGui.QMainWindow):
 		if text:
 			text = " AND description LIKE '%"+text+"%'"
 
-		query = (
-		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
-		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
-		    " AND created_at > '%s'%s%s%s%s"
-		    " ORDER BY id DESC") % (date, text, projectname, skip_omni, task_id)
+		kwargs = locals().copy()
+		kwargs.pop('self')
+		kwargs['projectname'] = self.projectname
+		query = self.query(**kwargs)
+##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
+##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
+##		    " AND created_at > '%s'%s%s%s%s"
+##		    " ORDER BY id DESC") % (date, text, projectname, skip_omni, task_id)
 
 		#AND USER NOT IN ('jo','joju') %s
 
@@ -169,13 +181,49 @@ class TaskHistory(QtGui.QMainWindow):
 
 		self.setWindowTitle('Showing %i tasks'%len(data))
 
-
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.load()
 		super(TaskHistory, self).keyPressEvent(event)
 
+"""
+SELECT Task.code AS "Task.code",  Version.code AS "Version.code",  Shot.code AS "Shot.code",
+EventLog.user, EventLog.description, EventLog.event_type, EventLog.entity_type, EventLog.entity_name, EventLog.created_at
+FROM EventLog
+LEFT OUTER JOIN `Task` ON (EventLog.entity_type = 'Task' AND Task.id = Eventlog.entity_id)
+LEFT OUTER JOIN `Version` ON (EventLog.entity_type = 'Version' AND Version.id = Eventlog.entity_id)
+LEFT OUTER JOIN `Shot` ON (EventLog.entity_type = 'Shot' AND Shot.id = Eventlog.entity_id)
+WHERE
+ /*
+	(	( EventLog.attribute_name = 'retired' AND entity_type != 'Assetfile' )
+	  OR	( EventLog.event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
+	  OR  	( EventLog.entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR 	( EventLog.entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'audio', 'scene') AND old_value IS NOT NULL )
+	  OR 	( EventLog.entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR  	( EventLog.entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	)
+	AND */
+	EventLog.created_at >= '2014-05-15' AND EventLog.projectname = 'knutsen' ORDER BY EventLog.created_at DESC
+"""
+
+class EventLog(TaskHistory):
+	def query(self, **kwargs):
+		kwargs['user'] = "AND USER != 'jo'"
+		kwargs['project'] = "AND projectname = '%s'" % kwargs['projectname']
+		query = """SELECT * FROM EventLog WHERE
+(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
+  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile','AudioFile') {user}  )
+  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('path_base') {user})
+  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
+  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+  OR 	( entity_type = 'Project' )
+  OR  	( entity_type = 'Version' AND attribute_name = 'newest' {user} )
+	)
+	AND created_at >= '{date}' {project} {text} {skip_omni}
+	ORDER BY created_at DESC""".format(**kwargs)
+		print query
+		return query
 
 class EditorialHistory(TaskHistory):
 	def __init__(self, parent, projectname=''):
@@ -266,8 +314,6 @@ class EditorialHistory(TaskHistory):
 		    " ORDER BY id DESC").format(**locals())
 		query = query.replace(',)', ')')
 
-		#AND USER NOT IN ('jo','joju') %s
-
 		self.f_sql.setText(query)
 		self.execute_query(query)
 
@@ -277,17 +323,21 @@ def show_history(what, standalone=False, projectname=''):
 		app = QtGui.QApplication([])
 		app.dark = True
 
+	window = QtGui.QMainWindow()
 	if what=='Task':
 		gui = TaskHistory(None, projectname=projectname)
+	elif what=='EventLog':
+		gui = EventLog(None, projectname=projectname)
 	else:
 		gui = EditorialHistory(None, projectname=projectname)
+	window.setCentralWidget(gui)
 
 	if standalone:
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(gui)
 
-	gui.resize(1200, 900)
-	gui.show()
+	window.resize(1200, 900)
+	window.show()
 	QtGui.QApplication.processEvents()
 	gui.load()
 
@@ -296,5 +346,8 @@ def show_history(what, standalone=False, projectname=''):
 	else:
 		return gui
 
+
+
 if __name__=='__main__':
-	show_history('Task', True)
+	show_history('EventLog', True, 'knutsen')
+	Eve

@@ -3,6 +3,7 @@ import imp
 from copy import deepcopy
 _now = datetime.datetime.now
 
+
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
@@ -268,11 +269,15 @@ class EntityPage(object):
 
 
 	def _get_module(self, projectname, what):
+		if self.page_type=='Shot' and what=='details':
+			import qshot.gui.pages.details
+			return qshot.gui.pages.details
 		if what in self.config_page['classes2']:
 			return self.config_page['classes2'][what]
 		elif what.capitalize() in self.config_page['classes2']:
 			print 'WARNING: Capitalized class name'
 			return self.config_page['classes2'][what.capitalize()]
+		import qshot
 		return qshot._get_page_module(self.page_type, projectname, what)
 
 	#---------------------------------------------------------------------------
@@ -548,14 +553,6 @@ class EntityPage(object):
 		def lazy_build():
 			tm = time.time()
 			module = self._get_module(self.projectname, 'details')
-			if not module:
-				if self.page_type == 'Task': # ahck 2014-01
-					import qshot.entities.task.page.task_details_tab as module # a/s
-				elif self.page_type == 'Sequence': # ahck 2014-01
-					import qshot.entities.shot.page.shot_details as module # a/s
-				else:
-					import qshot.entities.asset.page.asset_details as module # hacketi
-
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self)
 
@@ -796,17 +793,14 @@ class EntityPage(object):
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
 
-##		if _caller=='_on_sidebar_filters_changed' \
-##		   and self.page_layout.main_area_t@@abs \
-##		   and self.page_layout.shitTab.currentIndex()==1:
-##			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-##			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
-
 	def _onDataLoaded(self, sourceData):
-		if self.config_page['main_area_tabs_for_fucks_sake']\
-		   and self.page_layout.shitTab.currentIndex()==1:
-			self.tab_details.set_entity(self.ENTITY_LIST2[0])
-			self.tab_details.GRID.select_rows_by_id([self.ENTITY_LIST2[0]['id']])
+		if self.config_page['main_area_tabs_for_fucks_sake']:
+			try:
+				self.tab_details._load_shot_grid
+			except: # TypeError
+				# probably not built yet
+				return
+			self.tab_details._load_shot_grid(self.ENTITY_LIST2)
 
 
 	def clear_subtabs(self):
@@ -1097,6 +1091,12 @@ class EntityPage(object):
 			                                        sourcedata)
 		self.__debug('_after_grid_selection_changed done')
 
+		if self.config_page['main_area_tabs_for_fucks_sake']\
+		   or self.config_page['solan_sidebar_hack']:
+			import qshot.gui.pages.details_scratch as details_scratch
+			reload(details_scratch)
+			details_scratch._after_grid_selection_changed(self, view, rows)
+
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
@@ -1348,10 +1348,23 @@ class EntityPage(object):
 	def __commands():pass
 
 	def _command_delegator(self, what, args):
+		self.__debug(what)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
+		elif what == 'create_xsheet':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.create_xsheets(self, args)
+		elif what == 'create_take':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.create_take(self, args)
+		elif what == 'take_created':
+			import qshot.entities.shot.page.shot_actions as ac
+			reload(ac)
+			ac.on_take_created(self, args['take'])
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
@@ -1360,6 +1373,7 @@ class EntityPage(object):
 		print 'RELOAD thumbnail_scratch'
 		reload(thumbnail_scratch)
 		thumbnail_scratch.refresh_thumbnails(self, entities, fit)
+		self.GRID.reload('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
@@ -1471,7 +1485,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page.page_layout.sidebar_widget.hide()
 			self.tearoff_widget.layout().addWidget(self.page.widget)
 
-			self.parent_page.CONTROLLER.signal_load_called.connect(self.load_shitbang)
+			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
 ##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
 
 		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
@@ -1482,21 +1496,11 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page.clear()
 
 
-	def load_shitbang(self, x, filters):
-		if not self.isVisible():
-			return
-		from qshot.sql.model import Sequence
-		if not filters.get('sequences'):
-			print 'no sequence filters'
-			self.page.clear()
-			return
-		seqs = [q['code'] for q in filters['sequences']]
-		seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
-	                          Sequence.code.in_(seqs))
-		if seqss:
-			self.page.load({'sequences': [q.extract() for q in seqss]})
-		else:
-			self.page.clear()
+	def load_shitbang(self, data):
+		import qshot.gui.pages.details_scratch as details_scratch
+		reload(details_scratch)
+		details_scratch.load_shitbang(self, data)
+
 
 ##			def sync_selection(self, view, indexes):
 ##				import qshot.gui.pages.entity_page_scratch as scratch

@@ -12,7 +12,9 @@ import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.config_tasks
+from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -88,13 +90,18 @@ class ViewContextMenu(QtGui.QMenu):
 			self.data = {}
 			self.entity_type = ''
 
-		#self.setup_menu()
-		#self.addSeparator()
 		def open_version_folder(*x):
+			# whats this doing here? Appearantly, this is called from Version menu.
+			# Same command in shotmemnu calls something else
 			for s in self.selected:
-				path = self.first.sourcedata['parent']
-				if path and os.path.exists(path):
-					os.startfile(path)
+				data = self.first.sourcedata
+				#if data['entity_type'] == 'Version':
+				path = Path(data['path_root'], data['path_base']).parent
+				#else:
+				# what the hell is this good for
+				#path = self.first.sourcedata['parent']
+				if path and path.exists():
+					path.startfile()
 		if self.first.sourcedata['entity_type']=='Version':
 			self.makeAction('Open Version Folder', open_version_folder,
 			                qicons.folder_open)
@@ -133,6 +140,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def add_items_last(self):
+		if self.first.sourcedata['entity_type'] in CONFIG2.pages['has_retire']:
+			entity_type = self.first.sourcedata['entity_type']
+			self.makeAction("Delete "+entity_type, self.retire, qicons2.actions.kill)
+
 		if isinstance(self.parent(), QtGui.QListView):
 			if self.entity_type=='Task':
 				import qshot.entities.task.page.task_menu as task_menu
@@ -162,8 +173,6 @@ class ViewContextMenu(QtGui.QMenu):
 			                qicons.icons.publish)
 		self.makeAction('Show History',
 		                self.SHOW_HISTORY_FUCK_YEAH)
-		#self.makeAction('Delete',
-		#                self.retire_entity)
 
 		if CONFIG.debug['show_menu_labels']:
 			self.makeAction('m-6328')
@@ -172,15 +181,31 @@ class ViewContextMenu(QtGui.QMenu):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
-	def retire_entity(self, *x):
-		typ = self.first.sourcedata['entity_type'].lower()
-		typ += ['','s'][len(self.selected)>1]
-		reply = QtGui.QMessageBox.question(self,
-		                        'Delete',
-		                        ('Are you really really really sure you want to '
-		                         'delete the selected %s') % typ,
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
+
+
+	def retire(self, *x):
+		entity_type = self.first.sourcedata['entity_type']
+		import qshot.api.retire as retire
+		reload(retire)
+		reply = QtGui.QMessageBox.warning(self,
+		                'Delete '+entity_type,
+		                 retire.retire_message(entity_type, self.first.sourcedata['code']),
+		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                 QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.Yes:
+			message2 = 'Are you really absolutely goddamn sure?'
+			if self.first.sourcedata['entity_type']=='Sequence':
+				message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
+				             "sequence, and all tasks, notes and versions that are linked "
+				             "to those shots.")
+			reply = QtGui.QMessageBox.warning(self,
+				            'You will be punished if you fuck up!',
+				             'Are you really absolutely goddamn sure?',
+				             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				             QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.Yes:
+				retire.retire(entity_type, self.first.sourcedata)
+				self.signal__reload_data.emit()
 
 		if reply==QtGui.QMessageBox.Yes:
 			print 'FOCK YWAH'
@@ -203,7 +228,7 @@ class ViewContextMenu(QtGui.QMenu):
 				    qicons.film.play_darktheme)
 
 
-	def setup_thumbnail_actions(self, refresh=True):
+	def setup_thumbnail_actions(self, refresh=True, submenu=True):
 		self.__debug('')
 		def open_thumbnail_parent():
 			pth = self.first.sourcedata['thumbnail']#
@@ -215,24 +240,31 @@ class ViewContextMenu(QtGui.QMenu):
 		#	self.first.treeItemx.get('thumbnail').get('value')['thumbnail_path']
 
 		#if refresh:
+		if submenu:
+			submenu = QtGui.QMenu(self)
+			submenu.setTitle('Thumbnails')
+			self.addMenu(submenu)
+		else:
+			submenu = self
+
 		if self.entity_type=='Shot':
-			self.makeAction('Use as Sequence Thumbnail',
+			makeAction(submenu, 'Use as Sequence Thumbnail',
 				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
 				        qicons.gui.jpg,
 				        enabled=self.single)
 			self.addSeparator()
 
-		self.makeAction('Refresh Thumbnail',
+		makeAction(submenu, 'Refresh Thumbnail',
 		                lambda x: self.signal_refresh_thumbnails.emit(None),
 				        qicons.gui.thumbnail_refresh,
 		                enabled=True)
 
-		self.makeAction('Clear Thumbnail',
+		makeAction(submenu, 'Clear Thumbnail',
 		                lambda x: self.signal_thumbnail_command.emit('clear'),
 		                qicons2.actions.kill,
 		                enabled=True)
 
-		self.makeAction('Open Thumbnail Folder',
+		makeAction(submenu, 'Open Thumbnail Folder',
 	                    open_thumbnail_parent,
 	                    qicons.folder_open,
 	                    enabled=True)
@@ -240,17 +272,17 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		self.makeAction('Thumbnail: Fit All',
+		makeAction(submenu, 'Thumbnail: Fit All',
 		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
 				        qicons.gui.thumbnail_fit_square,
 		                enabled=0)
 
-		self.makeAction('Thumbnail: Fit Width',
+		makeAction(submenu, 'Thumbnail: Fit Width',
 		                lambda x: self.signal_refresh_thumbnails.emit('width'),
 				        qicons.gui.thumbnail_fit_width,
 		                enabled=0)
 
-		self.makeAction('Thumbnail: Fit Height',
+		makeAction(submenu, 'Thumbnail: Fit Height',
 		                lambda x: self.signal_refresh_thumbnails.emit('height'),
 				        qicons.gui.thumbnail_fit_height,
 		                enabled=0)

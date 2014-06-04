@@ -12,6 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.sql.events
@@ -67,7 +68,7 @@ def do_take_doodah(takedata, commit=True):
 		log('Found version (%i files)' % len(file_versions[0].files))
 
 		# save versions on current shot
-		args = dict(projectdir = 'N:/solan2',
+		args = dict(projectdir = FEATURE+'solan2',
 		            versions_on_disk = file_versions,
 		            name = take.name+'_shoot',
 		            code = take.code+'_shoot',

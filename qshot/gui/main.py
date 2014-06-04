@@ -604,7 +604,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
+			QtGui.QApplication.processEvents()
 		return self.popup
 
 	def hide_info_popup(self):
@@ -639,7 +639,6 @@ class QshotWindow(qtwindow.MainWindow):
 		                        title, message,
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
-
 		return reply==QtGui.QMessageBox.Yes
 
 
@@ -727,7 +726,7 @@ class Config(DictMixin):
 	        'quicktime_in_rv': True,
 	        'session_beta': True,
             'format':    'proxy',
-            'audio':      True,
+            'play_audio':      True,
             'rvpush':     'set',
 	        'audio_offset': 0
         },
@@ -847,9 +846,9 @@ class Config(DictMixin):
 			    'loop': False,
 			    'play_audio': True
 		}
-		self.playback['quicktime']['auto_load'] = False
-		if 'play_audio' not in self.playback['quicktime']:
-			self.playback['quicktime']['play_audio'] = True
+		self.playback.setdefault('play_audio', True)
+		self.playback.pop('audio', None)
+		self.playback['quicktime'].setdefault('play_audio', True)
 
 
 	def save(self):
@@ -1337,13 +1336,12 @@ class Header(qshot_ui.Ui_MainWindow):
 					button.setStyleSheet(CONFIG.look['stylesheets']['subheader_buttons'])
 				else:
 					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-					#button.setMinimumWidth(button.minimumWidth()+80)
 
 		if not getattr(QtGui.QApplication.instance(), 'dark', True):
 			for k, v in self.__dict__.items():
 				if k.startswith('pageLink_'):
 					button = getattr(self, k)
-					button.setPalette(palette)
+					#button.setPalette(palette)
 					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
 
 

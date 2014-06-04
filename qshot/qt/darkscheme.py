@@ -242,9 +242,10 @@ class DarkScheme(object):
 	def applyViewScheme(self, widget):
 		'''Apply dark scheme to View widgets (TreeView etc)'''
 		self.__debug('')
-
+		WHERES_MY_FUCKING_COLOR = True
 		#return
 		palette = Qg.QPalette()
+
 		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Active, Qg.QPalette.Base, brush)
@@ -253,15 +254,17 @@ class DarkScheme(object):
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
 
-		brush = Qg.QBrush(Qg.QColor(*VIEW_DARK))
+		if WHERES_MY_FUCKING_COLOR:
+			# grud background when disabled (doesnt cover row colors)
+			brush = Qg.QBrush(Qg.QColor(50,50,50))
+		else:
+			brush = Qg.QBrush(Qg.QColor(*VIEW_DARK))
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
-##		brush = Qg.QBrush(Qg.QColor(color, color, color))
-##		brush.setStyle(Qt.SolidPattern)
-##		palette.setBrush(QPalette.Highlight, brush)
-		palette.setBrush(QPalette.Highlight, QBrush(QColor(55,69,104)))
-		#palette.setBrush(QPalette.HighlightedText, QBrush(QColor(254, 1, 1)))
+		# God, this is annoying. Setting HighLight to 200 or somewhere around there
+		# removes the godamn focus border, BUT it won't work with grouping.
+		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
 
 		widget.setPalette(palette)
 
@@ -273,7 +276,7 @@ class DarkScheme(object):
 
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-		         (1, 1, 255))
+	             (222, 1, 1))
 
 
 	def applyStyle(self, target=QApplication):

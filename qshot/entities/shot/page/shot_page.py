@@ -63,12 +63,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
 
-	def _get_module(self, projectname, what):
-		#if what in self._override_modules: # NOT IN USE, but it should befor project specific pages perhaps
-		#	return self._override_modules
-		return qshot._get_page_module(self.page_type, projectname, what)
-
-
 	def _on_sidebar_filters_changed(self):
 		self.__debug('')
 		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
@@ -244,7 +238,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
-			print 'Status isnt string', step, type(step)
+			print 'Step isnt string', step, type(step)
+			step = 'anim'
+		#	try:
+		#		step = eval(step)['code']
 ##		if isinstance(step, int):
 ##			raise TypeError('passing step as int is decrepated')
 ##			if self.projectname=='pelle2':

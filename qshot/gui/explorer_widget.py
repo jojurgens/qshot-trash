@@ -179,7 +179,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.treewidget.create_context_menu_actions = \
 		    lambda: _override__create_context_menu_actions(self.treewidget)
 
-		#rootdir = rootdir or 'N:/pelle2/footage'
+		#rootdir = rootdir or 'N pelle2/footage'
 		#sself.treewidget.chdir(rootdir)
 
 		# Setup toolbar
@@ -872,7 +872,6 @@ class FileInfoTab(QtGui.QWidget):
 		self
 		#self.treewidget.hide()
 		#self.image.hide()
-		#self.set_nuke_info('N:/pelle2/footage/q111.0/shots/q111.0_s037.0/comp/q111.0_s037.0_comp_v001.nk')
 
 
 	def showWidget(self, which):
@@ -1019,7 +1018,7 @@ class FileInfoTab(QtGui.QWidget):
 ##				    'frame_rate_mode': 'Constant',
 ##				    'height': 288,
 ##				    'library': 'Apple QuickTime',
-##				    'path': u'N:/blast.mov',
+##				    'path': u'N  / blast.mov',
 ##				    'stream_size': '21.2 KiB (97%)',
 ##				    'video': '',
 ##				    'width': 512}

@@ -14,6 +14,7 @@ import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 
 
 class CreateEntity(qtwindow.MainWindow):
@@ -255,8 +256,8 @@ class CreateAsset(CreateEntity):
 			self.setValue(lineEdit, h.str_random())
 		if hasattr(self.gui, 'f_description'):
 			self.setValue(self.gui.f_description, rand_text())
-		self.setValue(self.gui.f_path_root, 'N:/'+rand_text('/',5))
-		self.setValue(self.gui.f_path_ref, 'N:/'+rand_text('/',5)+'.mb')
+		self.setValue(self.gui.f_path_root, FEATURE+rand_text('/',5))
+		self.setValue(self.gui.f_path_ref, FEATURE+rand_text('/',5)+'.mb')
 		self.setValue(self.gui.f_type, randint(1,6))
 		self.setValue(self.gui.f_subtype, randint(1,len(self.gui.f_subtype.children())))
 

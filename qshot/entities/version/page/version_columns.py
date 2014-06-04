@@ -13,63 +13,64 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
 		_columns_config = [
-		    # code            name           type        editable  hidden   html   config
-			('hack',          '.',           'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+		    # code            name            type     edit     config
 
 		    FilmStripColumn(gridConfig=gridConfig, width=320),
-		    ('id',            'id',          'id',       False,   {'hidden': True}),
+		    ('id',            'id',           'id',    False,   {'hidden': True}),
 
 
-		    ('master',        '',            'bool',     False,    {
+		    ('master',        '',             'bool',  False,   {
 		        'cellDelegateClass':  VersionMasterDelegate,
 		        'width': 22,
 		        'valign': 'top',
 		        'offsetLeft': 2,
 		        'offsetTop': 5
 		        }),
-		    ('shotname',      'Shot',        'str',      False, {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
+		    ('shotname',      'Shot',          'str',  False,   {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
-		    ('step',          '',            'str',      False,    {'hidden': True, 'wordwrap': True}),
-		    ('layer',          '',            'str',      False,   {'hidden': True, 'wordwrap': True}),
-			('name',          'Name',        'str',      False,    {'hidden': True,'wordwrap': True}),
-			('status',        'Status',      'str',      False,    {'hidden': True}),
+		    ('step',          '',              'str',  False,   {'hidden': True, 'wordwrap': True}),
+		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
+		    ('name',          'Name',          'str',  False,   {'hidden': True,'wordwrap': True}),
+		    ('status',        'Status',        'str',  False,   {'hidden': True}),
 
-		    ('code',          'Code',        'str',      False,    {
+		    ('code',          'Code',          'str',  False,    {
 		        'html': True,
 		        'cellClass':version_cell.VersionCodeCell,
 		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
-		    }),
+		        }),
+
+		    ('comment',        '',             'str',  True,    {'wordwrap': True,
+		                                                         'lineBreaks': True}),
 
 		    #version_cell.VersionCodeColumn(),
-		    #('code',        '',            'bool',     False,     {'cellDelegateClass':  VersionCodeDelegate}),
+		    #('code',        '',               'bool', False,   {'cellDelegateClass':  VersionCodeDelegate}),
 		    #VersionMasterDelegate('master', 'Master')
 
-			('_html_summary_dates', 'Dates',       'str',      False,    {'html': True}),
-			('_html_summary_frames','Frames',      'str',      False,    {'html': True}),
+		    ('_html_summary_dates', 'Dates',   'str',  False,   {'html': True}),
+		    ('_html_summary_frames','Frames',  'str',  False,   {'html': True}),
 
 
-			('source_in',     'In',           'int',      False,    {'hidden': True}),
-			('source_out',    'Out',          'int',      False,    {'hidden': True}),
-			('length',        'Length',      'int',      False,     {'hidden': True}),
+		    ('source_in',     'In',            'int',  False,   {'hidden': True}),
+		    ('source_out',    'Out',           'int',  False,   {'hidden': True}),
+		    ('length',        'Length',        'int',  False,    {'hidden': True}),
 
-			('oldest',      'Oldest frame',   'str',     False,    {'hidden': True}),
-			('newest',      'Newest frame',   'str',     False,    {'hidden': True}),
-			#('age_difference','Render Time Range', 'str',False,    {'hidden': True}),
-			#('days',        'Render Days',    'int',     False,    {'hidden': True}),
+		    ('oldest',      'Oldest frame',    'str',  False,   {'hidden': True}),
+		    ('newest',      'Newest frame',    'str',  False,   {'hidden': True}),
+		    #('age_difference','Render Time Range', 'str',False,   {'hidden': True}),
+		    #('days',        'Render Days',    'int',  False,   {'hidden': True}),
 
-			('size',           'Size',         'int',     False,    {'hidden': True}),
-			('missing_frameranges', 'Missing', 'str',     False,    {'hidden': True}),
-		    #('layer',          '',             'str',     False,    {}),
-		    ('_render_passes', 'Render Passes','str',     False,    {}),
-			#('equal_length',  'Equal Length', 'str',     False,    {'hidden': True}),
-			#('overshoot',     'Overshoot',    'str',     False,    {'hidden': True}),
-
-			('comment',        '',            'str',     True,    {'wordwrap': True}),
-			('audio_offset',   '',            'int',     False,    {'wordwrap': True, 'hidden': True}),
-			('audio',          '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
-			('path_root',      '',            'str',     False,    {'wordwrap': True, 'hidden': True}),
-			('path_base',      '',            'str',     False,    {'wordwrap': True, 'hidden': False}),
-		    #('updated_at',     'Database Updated','str',     False,    {}),
+		    ('size',           'Size',         'int',  False,   {'hidden': True}),
+		    ('missing_frameranges', 'Missing', 'str',  False,   {'hidden': True}),
+		    #('layer',          '',            'str',  False,   {}),
+		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),
+		    #('equal_length',  'Equal Length', 'str',  False,   {'hidden': True}),
+		    #('overshoot',     'Overshoot',    'str',  False,   {'hidden': True}),
+		    ('audio_offset',   '',             'int',  False,   {'wordwrap': True, 'hidden': True}),
+		    ('audio',          '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
+		    ('path_root',      '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
+		    ('path_base',      '',             'str',  False,   {'wordwrap': True,
+		                                                         'showTooltip': True,
+		                                                         'hidden': False})
 		]
 ##		if 'jj' in __file__:
 ##			_columns_config.insert(12, VersionErrorsColumn('errors',
@@ -114,15 +115,15 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				config = config or {}
 
 				col = {
-					'code':     code,
-					'name':     code,
-					#'grouping': code not in  no_grouping,
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
+				    'code':     code,
+				    'name':     code,
+				    #'grouping': code not in  no_grouping,
+				    'nicename': name or self.get_nicename(code),
+				    'datatype': datatype,
+				    'editable': editable,
 				    'width':    columns_width.get(code, 50),
-					'hidden':   config.get('hidden', False),
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+				    'hidden':   config.get('hidden', False),
+				    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 				}
 				if config:
 					col.update(config)
@@ -137,6 +138,31 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		self.columns_by_name = dict([(c['code'], c) for c in self.columns])
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
+
+import qshot.lib.helpers as h
+def SheMale_setDATA(self):
+	#def tr(k, v):
+	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	data = self._rowSourceData.copy()
+	data.update({'date':'?', 'ext': '?', 'age': '?'})
+	if data['file_modified']:
+		data['date'] = str(data['file_modified']).split(' ')[0]
+	data['age'] = h.time_ago(data['file_modified'])
+	if data['path_origin']:
+		data['ext']  = data['path_origin'].split('.')[-1]
+	elif data['path']:
+		data['ext']  = data['path'].split('.')[-1]
+
+
+	text = """
+<b><font color="lightBlue">{name}</font></b><br>
+<b>Type:</b> {type}, <b>Status:</b> {status}<br>
+<b>Date:</b> {date} ({age})<br>
+<b>Added By:</b> {created_by_str}<br>"""
+	text = text.format(**data)
+	self.value = data['code']
+	self.value_display = text
+	return text
 
 
 
@@ -166,13 +192,13 @@ def CODE_setDATA(self):
 		#text = text.replace(shotname, '<font color=lightblue>%s</font>'%shotname)
 		if 's00' in shotname:
 			shotname = ('<font color=lightblue>%s<b>%s</b>'
-				        '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+			            '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
 		elif 's0' in shotname:
 			shotname = ('<font color=lightblue>%s<b>%s</b>'
-				        '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+			            '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
 		else:
 			shotname = ('<font color=lightblue>%s<b>%s</b>'
-				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+			            '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
 		text = shotname + text
 
 

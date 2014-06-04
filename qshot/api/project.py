@@ -15,7 +15,7 @@ def create(code='', name='', commit=True, **kwargs):
 class ProjectCache(object):
 	__shared_state__ = {'_active_projects': [], 'projects': {}}
 	_columns = ('project.id', 'project.code', 'project.status',
-	            'project.name', 'project.project_type')
+	            'project.name', 'project.project_type, project.technique')
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -57,9 +57,8 @@ class ProjectCache(object):
 			if id in self.projects:
 				return self.projects[id]
 			else:
-				query = sqh.execute(('SELECT project.id, project.code, '
-				                     'project.name, project.project_type '
-				                     'FROM Project WHERE id=%i') % id)
+				query = sqh.execute(('SELECT %s FROM Project WHERE id=%i') \
+				                    % (', '.join(self._columns), id))
 				if query:
 					self.projects[id] = query[0]
 				else:

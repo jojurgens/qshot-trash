@@ -105,6 +105,9 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 ##		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
+		if 'version_latest' not in self._rowSourceData:
+			self.value_display = 'no version'
+			return self.value_display
 		VERSION = self._rowSourceData['version_latest']
 		if VERSION=='deferred_load':
 			return ''
@@ -251,6 +254,7 @@ class EntityCell(qshot.qgrid.data.Cell):
 			self.value = 'Error: Not linked to shot'
 
 		return self.value_display
+
 
 def _get_master_icon(step):
 	if step in ('layout','block','anim'):

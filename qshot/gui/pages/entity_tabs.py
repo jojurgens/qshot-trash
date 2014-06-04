@@ -13,6 +13,7 @@ del(imp, startup)
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
 from qshot.config2 import look
@@ -163,11 +164,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		            qicons.shotgun.Version.getQIcon(),
 		            "Versions")
 
-		elif page_type == 'Sequence':
-			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Shot'],
-		            qicons.shotgun.Shot.getQIcon(),
-		            "Shots")
+		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
+		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
@@ -517,8 +517,8 @@ class LinkedVersionsTab(EntityTab):
 			self.content.widget.load_media_from_versionpage.connect(
 				self.sub_panel.load)
 
-##	def load(self, data):
-##		super(LinkedVersionsTab, self).load(data)
+	def load(self, data):
+		super(LinkedVersionsTab, self).load(data)
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
@@ -620,15 +620,9 @@ class LinkedTakesTab(EntityTab):
 		                                      toolbar_module = None)
 
 	def load(self, data):
-		ids = [d['id'] for d in data]
-		from qshot.sql.model import Take,Shot
-
-		takes = Take.query().filter(Take.shots.any(Shot.id.in_(ids))).all()
-		takes = [t.extract() for t in takes]
-		for t in takes:
-			t['shotname'] = t['code'][:13]
-
-		self.content.GRID._on_data_loaded(takes)
+		import qshot.scratch as scratch
+		reload(scratch)
+		scratch.LinkedTakesTab__load(self, data)
 
 
 
@@ -734,8 +728,6 @@ class WevView(QtGui.QWidget):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	web = WevView()
-	web.show()
 	gui = EntityTabWidget(None, None, ('x','y'), {'a':1})
 	from qshot.qgrid._dependencies.window2 import applyScheme
 	applyScheme(gui)

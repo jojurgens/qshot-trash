@@ -216,8 +216,11 @@ class TreeItem(object):
 
 		self.itemData[column] = value
 
-		self._asDict_[value._columnConfig.code] = value
-		self._sourceData_ = value._rowSourceData
+		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
+		if value['isGroupingRow']:
+			self._sourceData = None
+		else:
+			self._sourceData_ = value._rowSourceData
 
 		return True
 
@@ -483,16 +486,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self._call_counter['flags'] += 1
 
 		if not index.isValid():
-			#prinxt '0 - invalid index'
 			return 0
 
-		data = index.internalPointer().itemData[0]
-		
-		# decrepate ItemIsUserCheckable?
-		value = Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
-			Qt.ItemIsSelectable | Qt.ToolTip
-		#prinxt value
-		return value
+		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
+		        Qt.ItemIsSelectable | Qt.ToolTip
 
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
@@ -780,7 +777,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self.removeRows(0, self.rowCount())
 
 		return success
-		
+
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
 		'''On models that support this, removes ``count`` rows starting with the given
 		row under parent parent from the model.
@@ -870,6 +867,7 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False):
 
 		#self.modelSortTaskBy = sortTasks
+		self.DICT = self.__dict__
 		self._initial_sort_done = False
 
 		super(TreeModel, self).__init__(parent)
@@ -945,11 +943,26 @@ class TreeModel(TreeModelCore):
 
 	def setupModelData(self):#, data, parent):
 		'''Takes the original data in self.DATA and sets it up with the grouping it
-		will be shown with.'''
+		will be shown with.
+
+		No, thats not quite true. This is called twice when using grouping. Or actually model is reset'''
 		self.__debug('')
 		import qshot.qgrid.model_sort as model_sort
 		if RELOAD_SORT: reload(model_sort)
 		model_sort.setupModelData(self)
+
+		if self.modelGroupBy:
+			groupChildrenSorted = {}
+			childItems = sorted(self.rootItem.childItems, key=lambda x:x.groupSortValue)
+			self.rootItem.childItems = childItems
+			for x in self.rootItem.childItems:
+				print x.groupSortValue, x.itemData[0]['value']
+##			for child in self.rootItem.childItems:
+##				data = child.itemData[0]
+##				groupChildrenSorted
+##			self
+
+		model_sort
 
 
 
@@ -958,16 +971,20 @@ class TreeModel(TreeModelCore):
 ##		self.endInsertRows()
 
 
-	def setupModelData_addGroupRow(self, groupValue, count, columnNames, parents):
+	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
+	                               count, columnNames, parents):
 		if RELOAD_SORT: reload(model_sort)
-		return model_sort.setupModelData_addGroupRow(self, groupValue, count, columnNames, parents)
+		return model_sort.setupModelData_addGroupRow(self, groupValue, groupSortValue,
+		                                             count, columnNames, parents)
 
 
 
-	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow):#, key):
+	def setupModelData_addRow(self, rowData, parent, columnNames,
+	                          isGroupingRow, groupSortValue=None):#, key):
 		import qshot.qgrid.model_sort as model_sort
 		if RELOAD_SORT: reload(model_sort)
-		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow)
+		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
+		                                        isGroupingRow, groupSortValue)
 
 
 

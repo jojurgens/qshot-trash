@@ -126,8 +126,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if filters.get('path'):
 			conditions.append(['path_origin', 'contains', filters['path']])
 
-		if filters.get('code'):
-			conditions.append(['code', 'contains', filters['code']])
+		if filters.get('comment'):
+			conditions.append(['comment', 'contains', filters['comment']])
 
 
 		self.__debug(str(conditions))
@@ -168,14 +168,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		    'link_type': self.toolBar.link_type.currentText(),
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
-			'code': self.toolBar.text_search_code.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
 		return {
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
-			'code': self.toolBar.text_search_code.text(),
+			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
 		    'status': status}
 
@@ -213,8 +213,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			entity = self.current_entities[0]
 
-		added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-	                                             dropped, type=self.step.capitalize())
+
+		import qshot.config as CONFIG
+		if CONFIG.IS_DEV:
+			import qshot.api.gallery as api_gallery
+			reload(api_gallery)
+			added, exists, message = api_gallery.create(entity, dropped, type)
+			if self:
+				self.show_info_popup([message])
+		else:
+			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
+				                                     dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
@@ -246,7 +255,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def on_double_clicked(self, view, index):
 		from qshot import Path
-		# todo: receive cell or index?
+		col = index.internalPointer().columnConfig(index)
+		if col.code in ('comment', 'tag_str'):
+			return
+
 		self.__signal('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		if current_selection[0]['format'] == 'document'\
@@ -264,7 +276,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			path = current_selection[0]['path_origin']
 			if not path:
 				# imseq sorrows;
-				# u'N:/knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
+				# u'N /knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
 				path = current_selection[0]['path']
 			if Path(path).exists():
 				subprocess.Popen('"%s" "%s"' % (rv, path))

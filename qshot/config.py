@@ -3,6 +3,19 @@ import socket as _socket
 #HOSTNAME = _socket.gethostname().lower()
 IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
+FEATURE        = 'N:/'
+FEATURE_UNC    = r'\\qfile01\feature'
+COMMERCIAL     = 'P:/'
+COMMERCIAL_UNC = r'\\qfile01\commercial'
+PIPELINE       = 'S:/'
+PIPELINE_UNC   = r'\\qfile01\pipeline'
+RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+ARCHIVE        = 'R:/'
+ARCHIVE_INC    = r'\\qarchive01\archive'
+
+if os.getenv('USERDOMAIN').lower() == 'knut':
+	FEATURE = 'J:/N/'
+
 class ArgumentError(Exception):
 	pass
 
@@ -66,6 +79,7 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
+    'reload_dragon_create': True,
 
     'load_time_total':     False,
     'show_layout_labels':  False,

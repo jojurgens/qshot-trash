@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
@@ -18,6 +19,65 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 
+def _after_grid_selection_changed(self, view, rows):
+	if not rows:
+		return
+	ids = [r.sourcedata['id'] for r in rows]
+
+	if getattr(self, 'solan_hacktab', None):
+		try:
+			codes = [r.sourcedata['code'] for r in rows]
+			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2
+				          if e['code'] in codes]
+			self.solan_hacktab.page.GRID.select_rows_by_id(right_rows,
+				                                           emit_selection_changed=True)
+		except:
+			pass
+
+	if self._parentPage:
+		# row was clicked on ShotDetails subpage
+		self._parentPage.GRID.select_rows_by_id(ids, emit_selection_changed=True)
+		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
+	else:
+		try:
+			self.tab_details.GRID
+		except:
+			return # hack - ShotDetails not built yet
+		same_selection = sorted(ids) == sorted([x.get('id')['value']
+		                for x in self.tab_details.GRID.view().getSelectedItems()])
+		if not same_selection:
+			self.tab_details.GRID.select_rows_by_id(ids, emit_selection_changed=False)
+
+		# set-entity is called in other ways too, but we need this for the gridCombo
+		# TODO: this will set the entity when page isnt visible, fix that (visibility)
+		self.tab_details.set_entity(rows[0].sourcedata)
+
+
+
+
+def load_shitbang(self, data):
+	if not self.isVisible():
+		return
+	daddy_filters = self.parent_page.get_filters()
+	if daddy_filters.get('fancyfilters') or daddy_filters.get('text_search'):
+		shotnames = [s['code'] for s in self.parent_page.ENTITY_LIST2]
+		self.page.load({'fancyfilters': ['code','is', shotnames]})
+		return
+
+	if not daddy_filters.get('sequences'):
+		self.page.clear()
+		return
+
+	from qshot.sql.model import Sequence
+	seqs = [q['code'] for q in daddy_filters['sequences']]
+	seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
+                          Sequence.code.in_(seqs))
+	if seqss:
+		self.page.load({'sequences': [q.extract() for q in seqss]})
+	else:
+		self.page.clear()
+
+
 def set_webviewBABY(self, rows):
 	LOG('')
 	change_movie = False
@@ -30,7 +90,7 @@ def set_webviewBABY(self, rows):
 			#movie_path = self._current_quicktime
 			pass
 		elif rows and self.projectname=='solan':
-			movie_path = 'N:/solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 			if movie_path != self._current_quicktime:
 				change_movie = True
 		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
@@ -185,9 +245,9 @@ def set_webviewBABY(self, rows):
 		if rows == -666:
 			pass
 		elif rows and self.projectname=='solan':
-			movie_path = 'N:/solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
+			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']
 		elif rows and self.projectname=='solan2':
-			movie_path = 'N:/solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' % (rows[0]['seqname'], rows[0]['code'])
+			movie_path = FEATURE+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' % (rows[0]['seqname'], rows[0]['code'])
 		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
 			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
 		else:

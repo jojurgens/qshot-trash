@@ -23,7 +23,7 @@ def scan_versions(rows):
 	project = rows[0]['sourcedata']['project']['code']
 	shotnames = [row['sourcedata']['code'] for row in rows]
 
-	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command.py"
+	pyfile = qshot.rootdir + r"/entities/version/scan_folders_command_4.py"
 	command = '"'+pyfile+'" %s layout,block,anim,sim,render,comp %s' % (project, ','.join(shotnames))
 	bat = Path().tempfile(suffix='.bat').write(command)
 	print command
@@ -96,6 +96,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			                 'rulletrappen',
 			                 'aukrust_maaneferd',
 			                 'solan2_animatic3',
+			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
@@ -294,10 +295,10 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Show Knutsen Asset Status',
 		           lambda: show_tasks_status('Asset', 'knutsen'),
-		           icon=qicons.view.columnChart)
-		qth.makeAction(self, 'Show Rulletrappen Shot Status',
-		           lambda: show_tasks_status('Shot', 'rulletrappen'),
-		           icon=qicons.view.columnChart)
+		           icon=qicons2.view.bar_chart_grey)
+		qth.makeAction(self, 'Show Knutsen Shot Status',
+		           lambda: show_tasks_status('Shot', 'knutsen'),
+		           icon=qicons2.view.bar_chart_grey)
 		qth.makeAction(self, 'Export Solan Shotlist', export_solan_shotlist)
 
 		self.addSeparator()

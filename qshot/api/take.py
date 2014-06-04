@@ -44,6 +44,7 @@ def create_if(project = '',
 		            take = takenum,
 		            layer = layer,
 		            exposure = exposure,
+		            status = 'Created',
 		            head = head,
 		            tail = tail,
 		            length_full = length_full,
@@ -52,6 +53,7 @@ def create_if(project = '',
 		            shotname = shot.code)
 		take.add_to_session()
 		created = True
+	take.NEW = created
 
 	if commit and created:
 		take.commit()

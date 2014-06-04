@@ -30,7 +30,9 @@ if 1:
 			                    step = step,
 			                    **filters)
 		elif entity_type=='Take':
-			result = find_takes(project = projectname, **filters)
+			import qshot.scratch as skr
+			reload(skr)
+			result = skr.find_takes(**filters)
 
 		elif entity_type=='Version':
 			result = find_versions(project=projectname, **filters)
@@ -145,9 +147,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 			if "'anim'" in step:
 				step = 'anim'
 			else:
-				print 'qshot.reader - step what the fuck 1'
+				print 'qshot.reader - step what the fuck 1', step
 				return {}
-
 
 	if isinstance(step, dict):
 		# oh what the fuck fuck
@@ -155,7 +156,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if 'code' in step:
 			step = step['code']
 		else:
-			print 'qshot.reader - step what the fuck 2'
+			print 'qshot.reader - step what the fuck 2', step
 			return {}
 
 	PRINT = False
@@ -163,15 +164,17 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
-	versions = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
+	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
 	                                                   m.Version.step==step,
 	                                                   m.Version.master==True)
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
 ##		print 'VERSION RAW    ',round(time.time()-tm, 4)
 
+	if PRINT:
+		sqh.print_query(query)
 	tmq = time.time()
-	versions = versions.all()
+	versions = query.all()
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
@@ -329,17 +332,11 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 	return versions
 
-def find_takes(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, **kwargs):
-	from qshot.sql.model import Take
-	query = Take.find(Take.projectname==project,
-	                  Take.seqname.in_([q['code'] for q in sequences]))
-	entities = [q.extract() for q in query]
-
-	versions = add_master_version('Take', entities,
-	                              kwargs.get('step', 'shoot'), inject=True)
-	return entities
-
+def find_takes(fancyfilters=None,
+               text_search='', joinedload=-1):
+	import qshot.scratch as skr
+	reload(skr)
+	return skr.find_takes(fancyfilters, joinedload)
 
 def find_shots(conditions=None, project=None, sequences=None, linked=None,
                text_search='', joinedload=-1, fancyfilters=-1, **kwargs):

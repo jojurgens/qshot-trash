@@ -78,16 +78,20 @@ class _Icons(sdict):
 
 
 HERE = os.path.dirname(__file__).replace('\\', '/')
-ROOT = HERE.split('/packages/')[0]
+ROOT = HERE.split('/packages/')[0].lower()
 
-# STARTUP PATHS
-if 'qvisten_pipeline' in ROOT:
-	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
-		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
-	else:
-		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
-ICONS = Icon(ROOT + '/packages/gui/resources/')
+### STARTUP PATHS
+##if 'qvisten_pipeline' in ROOT:
+##	if os.path.exists('C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'):
+##		ROOT = 'C:/Users/joju/OneDrive/pipeline/qscripts/qscripts_jj2/qscripts'
+##	else:
+##		ROOT = 'S:/pipeline/qscripts/qscripts_current/qscripts'
+#ICONS = Icon(ROOT + '/packages/gui/resources/')
+ICONS = Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/')
 del(HERE)
+
+if Path('C:/qvisten_pipeline/qicons').exists():
+	ICONS = Icon(r'C:/qvisten_pipeline/qicons/')
 
 
 

@@ -410,8 +410,8 @@ class PlaybackOptions(QtGui.QMenu):
 ##		           lambda x: self.set_rv_option('fullscreen', x),
 ##		           enabled=True)
 		# audio
-		add_action('Load Audio', 'audio', None,
-		           lambda x: self.set_rv_option('audio', x))
+		add_action('Load Audio', 'play_audio', None,
+		           lambda x: self.set_rv_option('play_audio', x))
 		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
 		self.addSeparator()
 
@@ -466,9 +466,9 @@ class PlaybackOptions(QtGui.QMenu):
 		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
 		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
 
-		self.actions['audio'].setChecked(options['audio'])
-		self.actions['audio'].setDisabled(options['rvpush']=='merge')
-##		if options['audio']:
+		self.actions['play_audio'].setChecked(options['play_audio'])
+		self.actions['play_audio'].setDisabled(options['rvpush']=='merge')
+##		if options['play_audio']:
 ##			self.actions['rvpush_new'].setChecked(True)
 ##			self.actions['rvpush_replace'].setDisabled(True)
 ##			self.actions['rvpush_merge'].setDisabled(True)

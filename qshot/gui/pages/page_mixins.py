@@ -8,6 +8,7 @@ from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
 import qshot.config_tasks
 import qshot.config as CONFIG
+from qshot.config import FEATURE, COMMERCIAL
 
 import qshot.qt.icons as qicons
 import qshot.qgrid.controller
@@ -108,9 +109,9 @@ class PlaybackMixin(object):
 		#slec = slected[0]
 		for slec in slected:
 			code = slec.sourcedata['code']
-			animatic2 = 'N:/solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
+			animatic2 = FEATURE+'solan2/editorial/sequences/%s/shots/animatic2/%s_animatic2.mov' \
 				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
-			animatic3 = 'N:/solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
+			animatic3 = FEATURE+'solan2_animatic3/editorial/sequences/%s/shots/anim/%s_anim_v001.mov' \
 				% (slec.sourcedata['seqname'], slec.sourcedata['code'])
 			import qconfig.environment as qenv
 			rv = qenv.get_rv()

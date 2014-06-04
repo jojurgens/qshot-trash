@@ -313,6 +313,9 @@ class ViewManager(object):
 	def setSelectionMode(self, mode):
 		[v.setSelectionMode(mode) for v in self.views()]
 
+	def selectRows(self, *args, **kwargs):
+		self.currentView.selectRows(*args, **kwargs)
+
 
 ##import menus
 ##class ViewToolbar(QtGui.QFrame):

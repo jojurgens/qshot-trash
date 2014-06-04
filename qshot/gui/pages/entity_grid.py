@@ -74,6 +74,7 @@ class Grid(object):
 			columnConfig = columnconfig.columns,
 		    **self.gridConfig
 		)
+		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(self._on_data_edited)
 		def modelSorted(*x):
@@ -90,8 +91,8 @@ class Grid(object):
 	         select_rows=None, emit_selection_changed=False):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
-		ffilters = filters
-
+##		ffilters = filters
+##
 
 		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed
@@ -355,7 +356,7 @@ class Grid(object):
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
 						          for x in self.view().getSelected()\
-						          if not x.item.isGroupingRow]
+						          if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
 
@@ -546,6 +547,7 @@ class Grid(object):
 
 
 	def INJECT_NEW_PROJECT_LALALA(self, new):
+		self.__debug('')
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
 		self._on_data_loaded(new, inject=True)
@@ -556,11 +558,10 @@ class Grid(object):
 
 		for row_index in rows:
 			item = row_index.internalPointer()
-			print "   item.get('id')['value']", item.get('id')['value'], item
+			#print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id')['value'], basestring):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
-				#prinxt 'YEAH', item, item.get('id')['value']
 				new_rows.append(row_index)
 		self.view2().scrollTo(new_rows[0])
 		self.view2().selectRows(new_rows)
