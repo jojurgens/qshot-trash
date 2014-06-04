@@ -18,7 +18,7 @@ class Ui_Form(object):
 		self.f_sm_vfx.setObjectName(_fromUtf8("f_sm_vfx"))
 
 		self.verticalLayout.addWidget(self.f_sm_vfx)
-		self.f_sm_mattepaint = QtGui.QComboBox(Form)
+		self.f_sm_mattepaint = ComboBox(Form)
 		self.f_sm_mattepaint.setEditable(True)
 		self.f_sm_mattepaint.setObjectName(_fromUtf8("f_sm_mattepaint"))
 
@@ -105,6 +105,7 @@ class Ui_Form(object):
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.gui.pages.details_widgets import ComboBox
 
 if __name__ == "__main__":
 	import sys

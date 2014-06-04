@@ -625,7 +625,6 @@ class Form(object):
 		    lambda *x: self.add_puppet(self.gui.puppet_combo))
 
 
-
 		puppet_names = []
 		for pu in cnf.PUPPET:
 			puppet_names.extend(pu.split(' '))
@@ -649,6 +648,10 @@ class Form(object):
 		for st in sorted(cnf.SETS):
 			self.gui.f_location.addItem(st)
 		self.gui.f_location.blockSignals(False)
+
+		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+
 
 
 	def _on_widget_lost_focus(self, widget, value):

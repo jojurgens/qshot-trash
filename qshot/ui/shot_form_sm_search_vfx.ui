@@ -18,7 +18,7 @@
     <widget class="ClearableLineEdit" name="f_sm_vfx"/>
    </item>
    <item>
-    <widget class="QComboBox" name="f_sm_mattepaint">
+    <widget class="ComboBox" name="f_sm_mattepaint">
      <property name="editable">
       <bool>true</bool>
      </property>
@@ -178,6 +178,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
   <customwidget>
    <class>ClearableLineEdit</class>
    <extends>QLineEdit</extends>

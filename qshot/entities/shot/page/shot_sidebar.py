@@ -180,17 +180,34 @@ class Box_SmVfx(sidebar.Box):
 		self.mainLayout.addWidget(Frame)
 		self.gui = ui.Ui_Form()
 		self.gui.setupUi(Frame)
+		self.gui.f_sm_mattepaint.setInsertPolicy(QtGui.QComboBox.NoInsert)
+
+		import qshot.gui.pages.details_config as cnf
+		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
 
 		for name, widget in self.gui.__dict__.items():
 			if isinstance(widget, QtGui.QCheckBox):
-				widget.clicked.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+				widget.clicked.connect(
+				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_mattepaint.valueChanged.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
 		self.gui.f_sm_vfx.setDelay(0.3)
-		self.gui.f_sm_vfx.textEditedDelayed.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_vfx.textEditedDelayed.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
+
+		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
+		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
+
 
 	def get_values(self):
 		conditions = []#{'operator': 'and', 'conditions': []}
 		if self.gui.f_sm_vfx.text():
 			conditions.append((['sm_vfx', 'contains', self.gui.f_sm_vfx.text()]))
+
+		if self.gui.f_sm_mattepaint.getValue():
+			conditions.append(self.gui.f_sm_mattepaint.getCondition())
+
 		for name, widget in self.gui.__dict__.items():
 			name = name.replace('f_','')
 			if isinstance(widget, QtGui.QCheckBox) and widget.isChecked():

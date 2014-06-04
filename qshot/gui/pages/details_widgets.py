@@ -98,6 +98,7 @@ class ComboBox(QtGui.QComboBox):
 	             valueKey='code'):
 		super(ComboBox, self).__init__(parent)
 		self.setLineEdit(QtGui.QLineEdit(self))
+		#self.setLineEdit( Clearable
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
 		#self.lineEdit().textChanged.connect(self.onTextChanged)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
@@ -121,15 +122,30 @@ class ComboBox(QtGui.QComboBox):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
 		print 'onEditingFinished',self.objectName(), text
+
+		# this is auto inserted
 		print self.getItems()
 		if self.lineEdit().text() not in self.getItems():
-			if self._updateListWithEdit:
-				self.addItem(text)
 			self.valueChanged.emit(self, self.lineEdit().text())
+##			# dont think this is ever called
+##			if self._updateListWithEdit and :
+##				self.addItem(text)
+		#self.valueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
 		m = self.model()
 		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
+
+	def addItem(self, *x):
+		super(ComboBox, self).addItem(*x)
+
+	def getValue(self):
+		return self.lineEdit().text()
+
+	def getCondition(self, key='sm_mattepaint'):
+		# todo: use contains if this is partial value; is if its same as original values
+		value = self.getValue()
+		return ([key, 'contains', value])
 
 	def fill(self, data, displayKey=None, firstEmpty=None):
 		self._data = data
