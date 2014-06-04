@@ -85,7 +85,12 @@ class LineEdit(QtGui.QLineEdit):
 
 
 class ComboBox(QtGui.QComboBox):
+	"""ComboBo that emits the same signal - ``valueChanged`` - when the
+	selection is changed (``currentIndexChanged``) AND when it is edited
+	manually (``lineEdit().editingFinished``)."""
+	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = QtCore.pyqtSignal(object, unicode)
+
 	def __init__(self, parent):
 		super(ComboBox, self).__init__(parent)
 		self.setLineEdit(QtGui.QLineEdit(self))

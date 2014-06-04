@@ -102,12 +102,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		if SOLAN_PROJ:
 			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
-						 'sm_rig sm_camera sm_moco sm_cheese sm_vfx vfx_chromakey vfx_mattepainting '
+						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('_', ' ').capitalize()
 				type = ['str','bool'][code.startswith('vfx_')]
 
-				cellClass = [None, ListOfThings][code in ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
+				cellClass = [None, ListOfThings][code in
+				                ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
 
 				self._columns_config.append([code, name, type, True,
 				                             {'private': not SOLAN_PROJ,
@@ -183,7 +184,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		if SOLAN_PROJ:# and 'jj' in __file__:
 			import qshot.gui.pages.details as det
 			contextmenus = {
-	            #'sm_puppet':       det.AssetContextMenu ,
+	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
 			    'sm_cheese':       det.AssetContextMenu ,

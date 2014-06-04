@@ -274,6 +274,13 @@ Type: Question
 '''.split('\n')
 
 
+
+MATTEPAINT = ['Paint This',
+               'Paint That']
+_matttepaint = sqh.execute("SELECT sm_mattepaint FROM shot WHERE projectname='solan2'"
+                          "AND sm_mattepaint NOT IN %s GROUP BY sm_mattepaint" % str(tuple(MATTEPAINT)))
+MATTEPAINT.extend([x['sm_mattepaint'] for x in _matttepaint])
+
 MOCO = '''
 crane
 dolly

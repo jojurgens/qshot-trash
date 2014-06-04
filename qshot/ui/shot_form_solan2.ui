@@ -1560,7 +1560,7 @@ p, li { white-space: pre-wrap; }
                      <x>0</x>
                      <y>0</y>
                      <width>364</width>
-                     <height>272</height>
+                     <height>285</height>
                     </rect>
                    </property>
                    <layout class="QVBoxLayout" name="verticalLayout">
@@ -2399,16 +2399,6 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="QCheckBox" name="f_vfx_mattepainting">
-                           <property name="focusPolicy">
-                            <enum>Qt::NoFocus</enum>
-                           </property>
-                           <property name="text">
-                            <string>Matte P</string>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
                           <widget class="QCheckBox" name="f_vfx_setextension">
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
@@ -2425,6 +2415,16 @@ p, li { white-space: pre-wrap; }
                            </property>
                            <property name="text">
                             <string>Rig Rem</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QCheckBox" name="f_vfx_cg">
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="text">
+                            <string>CG</string>
                            </property>
                           </widget>
                          </item>
@@ -2448,17 +2448,27 @@ p, li { white-space: pre-wrap; }
                             <enum>Qt::NoFocus</enum>
                            </property>
                            <property name="text">
-                            <string>Tracking</string>
+                            <string>KUK</string>
                            </property>
                           </widget>
                          </item>
                          <item>
-                          <widget class="QCheckBox" name="f_vfx_cg">
+                          <widget class="QCheckBox" name="f_vfx_comp">
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
                            <property name="text">
-                            <string>CG</string>
+                            <string>Comp</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QCheckBox" name="f_vfx_prep">
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="text">
+                            <string>Prep</string>
                            </property>
                           </widget>
                          </item>
@@ -2491,6 +2501,33 @@ p, li { white-space: pre-wrap; }
                         </spacer>
                        </item>
                       </layout>
+                     </item>
+                     <item>
+                      <widget class="ComboBox" name="f_sm_mattepaint">
+                       <property name="editable">
+                        <bool>true</bool>
+                       </property>
+                       <item>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Good Painting</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Bad Painting</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Ugly Painting</string>
+                        </property>
+                       </item>
+                      </widget>
                      </item>
                      <item>
                       <widget class="CompletionTextEdit" name="f_sm_vfx">

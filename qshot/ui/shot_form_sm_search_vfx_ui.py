@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(187, 155)
+		Form.resize(187, 170)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -18,6 +18,16 @@ class Ui_Form(object):
 		self.f_sm_vfx.setObjectName(_fromUtf8("f_sm_vfx"))
 
 		self.verticalLayout.addWidget(self.f_sm_vfx)
+		self.f_sm_mattepaint = QtGui.QComboBox(Form)
+		self.f_sm_mattepaint.setEditable(True)
+		self.f_sm_mattepaint.setObjectName(_fromUtf8("f_sm_mattepaint"))
+
+		self.f_sm_mattepaint.addItem(_fromUtf8(""))
+		self.f_sm_mattepaint.setItemText(0, _fromUtf8(""))
+		self.f_sm_mattepaint.addItem(_fromUtf8(""))
+		self.f_sm_mattepaint.addItem(_fromUtf8(""))
+		self.f_sm_mattepaint.addItem(_fromUtf8(""))
+		self.verticalLayout.addWidget(self.f_sm_mattepaint)
 		self.horizontalLayout_10 = QtGui.QHBoxLayout()
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
@@ -29,11 +39,6 @@ class Ui_Form(object):
 		self.f_vfx_chromakey.setObjectName(_fromUtf8("f_vfx_chromakey"))
 
 		self.verticalLayout_13.addWidget(self.f_vfx_chromakey)
-		self.f_vfx_mattepainting = QtGui.QCheckBox(Form)
-		self.f_vfx_mattepainting.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
-
-		self.verticalLayout_13.addWidget(self.f_vfx_mattepainting)
 		self.f_vfx_setextension = QtGui.QCheckBox(Form)
 		self.f_vfx_setextension.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_vfx_setextension.setObjectName(_fromUtf8("f_vfx_setextension"))
@@ -44,6 +49,11 @@ class Ui_Form(object):
 		self.f_vfx_rigremoval.setObjectName(_fromUtf8("f_vfx_rigremoval"))
 
 		self.verticalLayout_13.addWidget(self.f_vfx_rigremoval)
+		self.f_vfx_cg = QtGui.QCheckBox(Form)
+		self.f_vfx_cg.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
+
+		self.verticalLayout_13.addWidget(self.f_vfx_cg)
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_13.addItem(spacerItem)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_13)
@@ -60,11 +70,16 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setObjectName(_fromUtf8("f_vfx_tracking"))
 
 		self.verticalLayout_14.addWidget(self.f_vfx_tracking)
-		self.f_vfx_cg = QtGui.QCheckBox(Form)
-		self.f_vfx_cg.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
+		self.f_vfx_prep = QtGui.QCheckBox(Form)
+		self.f_vfx_prep.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
 
-		self.verticalLayout_14.addWidget(self.f_vfx_cg)
+		self.verticalLayout_14.addWidget(self.f_vfx_prep)
+		self.f_vfx_comp = QtGui.QCheckBox(Form)
+		self.f_vfx_comp.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
+
+		self.verticalLayout_14.addWidget(self.f_vfx_comp)
 		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_14.addItem(spacerItem1)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_14)
@@ -77,13 +92,17 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_chromakey.setText(QtGui.QApplication.translate("Form", "Chroma Key", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_mattepainting.setText(QtGui.QApplication.translate("Form", "Matte Paint", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_setextension.setText(QtGui.QApplication.translate("Form", "Set Extension", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_rigremoval.setText(QtGui.QApplication.translate("Form", "Rig Removal", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_roto.setText(QtGui.QApplication.translate("Form", "Roto", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 

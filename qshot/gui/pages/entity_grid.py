@@ -640,22 +640,25 @@ class Grid(object):
 			entity = [e for e in sourceData if e['id']==record['id']][0]
 			row = self.data().find_one('id', record['id'])
 
-			# first inject the actual cell that was changed
+			# Inject the actual cell that was changed
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
-			cell.inject(record[colname], self.model(), highlight=False)
+			if cell:
+				cell.inject(record[colname], self.model(), highlight=False)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
+				# This may happen if the record has changed in the database since it was
+				# loaded in current grid, or with asuto calculated fileds (eg
+				# cut_in/out>cut_length)
 				# Note that we're only highlighting the cell that was explictely
 				# altered; not those that may be updated automatically.
-				# That may be lame, not sure
 				for c in self.columns().getColumnNames():
 					if c in entity and c in record\
 					   and entity[c] != record[c]:
 						cell = row.get(c) # cell data
-						if cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-							continue
+						if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
+								continue
 						cell.inject(record[c], self.model(), False)
 						entity[c] = record[c]
 

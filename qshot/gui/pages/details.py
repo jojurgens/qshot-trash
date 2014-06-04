@@ -1,5 +1,10 @@
 # -*- coding: utf-8-*-
 
+"""
+hugo
+Re shotting town pass
+
+"""
 import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.qt.qthelpers as qth
@@ -22,8 +27,6 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
     'has_taskbox': False
 }
-
-FORM = True
 
 
 class Details(QtGui.QWidget):
@@ -78,16 +81,12 @@ class Details(QtGui.QWidget):
 		import qshot.ui.shot_form_solan2_ui as ui
 		self.gui = self._setupUi(ui)
 		self.form.gui = self.gui
-		#self.clear()
-
-		# 39398383
-		# 34893978387
 
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
-##		self._initial_grid_load()
+
 
 	def __build():pass
 
@@ -591,7 +590,9 @@ class Form(object):
 				DADDY.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
-				# do we need editFInished or does it emit currentIndexChanged
+				# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(
 				    lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
 
@@ -648,8 +649,6 @@ class Form(object):
 		for st in sorted(cnf.SETS):
 			self.gui.f_location.addItem(st)
 		self.gui.f_location.blockSignals(False)
-
-
 
 
 	def _on_widget_lost_focus(self, widget, value):
@@ -1021,6 +1020,12 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 			for entry in cnf.TIME_OF_DAY:
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('time_of_day', value)
+				self.makeAction(entry, callback)
+
+		if code =='sm_mattepaint':
+			for entry in cnf.MATTEPAINT:
+				callback = lambda x, value=entry: \
+			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
 				self.makeAction(entry, callback)
 
 		self.addSeparator()
