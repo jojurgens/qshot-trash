@@ -1611,8 +1611,11 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		self.blockSignals(True)
 		for i, col in enumerate(self.columns()):
-			if col.get('width'):
-				self.setColumnWidth(i, col['width'])
+			width = col.get('width')
+			if width == 0:
+				width = 30
+			if width:
+				self.setColumnWidth(i, width)
 			elif resizeTheRest:
 				self.resizeColumnToContents(i)
 				if self.columnWidth(i) > 300: # widths: minimumDefaltWidth

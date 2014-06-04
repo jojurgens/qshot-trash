@@ -214,6 +214,8 @@ def save(self, widget, key, value):
 
 	if key=='time_of_day' and value not in cnf.TIME_OF_DAY:
 		cnf.TIME_OF_DAY.append(value)
+	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
+		cnf.MATTEPAINT.append(value)
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
@@ -361,6 +363,7 @@ def wheelEvent(self, event):
 			self.gui.gridCombo.selectNext()
 		else:
 			self.gui.gridCombo.selectPrevious()
+
 
 def copy_solan_data(self):
 	id   = self.DADDY.current_entity['id']

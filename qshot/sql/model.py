@@ -520,6 +520,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	sm_moco           = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_vfx            = sq.Column(sq.Unicode(1111), nullable=True)
 	sm_cheese         = sq.Column(sq.Unicode(256), nullable=True)
+	sm_mattepaint     = sq.Column(sq.Unicode(256), nullable=True)
 	vfx_chromakey     = sq.Column(sq.Boolean, nullable=True)
 	vfx_mattepainting = sq.Column(sq.Boolean, nullable=True)
 	vfx_setextension  = sq.Column(sq.Boolean, nullable=True)
@@ -528,6 +529,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
 	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
+	vfx_prep          = sq.Column(sq.Boolean, nullable=True)
+	vfx_comp          = sq.Column(sq.Boolean, nullable=True)
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):

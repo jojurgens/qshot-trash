@@ -255,6 +255,7 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 		return self.value_display
 
+
 def _get_master_icon(step):
 	if step in ('layout','block','anim'):
 		icon = qicons.gui.checkbox_12_grey

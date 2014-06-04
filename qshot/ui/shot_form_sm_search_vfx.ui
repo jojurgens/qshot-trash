@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>187</width>
-    <height>155</height>
+    <height>170</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,6 +16,33 @@
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="ClearableLineEdit" name="f_sm_vfx"/>
+   </item>
+   <item>
+    <widget class="ComboBox" name="f_sm_mattepaint">
+     <property name="editable">
+      <bool>true</bool>
+     </property>
+     <item>
+      <property name="text">
+       <string/>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Good Painting</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Bad Painting</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Ugly Painting</string>
+      </property>
+     </item>
+    </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_10">
@@ -28,16 +55,6 @@
          </property>
          <property name="text">
           <string>Chroma Key</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QCheckBox" name="f_vfx_mattepainting">
-         <property name="focusPolicy">
-          <enum>Qt::NoFocus</enum>
-         </property>
-         <property name="text">
-          <string>Matte Paint</string>
          </property>
         </widget>
        </item>
@@ -58,6 +75,16 @@
          </property>
          <property name="text">
           <string>Rig Removal</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="f_vfx_cg">
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string>CG</string>
          </property>
         </widget>
        </item>
@@ -99,12 +126,22 @@
         </widget>
        </item>
        <item>
-        <widget class="QCheckBox" name="f_vfx_cg">
+        <widget class="QCheckBox" name="f_vfx_prep">
          <property name="focusPolicy">
           <enum>Qt::NoFocus</enum>
          </property>
          <property name="text">
-          <string>CG</string>
+          <string>Prep</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="f_vfx_comp">
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string>Comp</string>
          </property>
         </widget>
        </item>
@@ -141,6 +178,11 @@
   </layout>
  </widget>
  <customwidgets>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
   <customwidget>
    <class>ClearableLineEdit</class>
    <extends>QLineEdit</extends>

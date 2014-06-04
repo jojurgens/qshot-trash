@@ -85,17 +85,32 @@ class LineEdit(QtGui.QLineEdit):
 
 
 class ComboBox(QtGui.QComboBox):
+	"""ComboBo that emits the same signal - ``valueChanged`` - when the
+	selection is changed (``currentIndexChanged``) AND when it is edited
+	manually (``lineEdit().editingFinished``)."""
+	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = QtCore.pyqtSignal(object, unicode)
-	def __init__(self, parent):
+
+	def __init__(self, parent=None,
+	             updateListWithEdit=True,
+	             firstEmpty=False,
+	             displayKey='name',
+	             valueKey='code'):
 		super(ComboBox, self).__init__(parent)
 		self.setLineEdit(QtGui.QLineEdit(self))
+		#self.setLineEdit( Clearable
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
 		#self.lineEdit().textChanged.connect(self.onTextChanged)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
+		self._updateListWithEdit = updateListWithEdit
+		self._firstEmpty = firstEmpty
+		self._displayKey = displayKey
+		self._valueKey = valueKey
+		self._data = None
 
 
-	def onIndexChanged(self, *x):
-		print 'onIndexChanged',x,self.lineEdit().text()
+	def onIndexChanged(self, value):
+		print 'onIndexChanged',value
 		#self.setStyleSheet('')
 		self.valueChanged.emit(self, self.lineEdit().text())
 
@@ -105,17 +120,67 @@ class ComboBox(QtGui.QComboBox):
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
-		print 'onEditingFinished',x,self.lineEdit().text()
+		text = self.lineEdit().text()
+		print 'onEditingFinished',self.objectName(), text
+
+		# this is auto inserted
 		print self.getItems()
 		if self.lineEdit().text() not in self.getItems():
-			#self.setStyleShe	et('')
 			self.valueChanged.emit(self, self.lineEdit().text())
+##			# dont think this is ever called
+##			if self._updateListWithEdit and :
+##				self.addItem(text)
+		#self.valueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
 		m = self.model()
 		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
 
+	def addItem(self, *x):
+		super(ComboBox, self).addItem(*x)
 
+	def getValue(self):
+		return self.lineEdit().text()
+
+	def getCondition(self, key='sm_mattepaint'):
+		# todo: use contains if this is partial value; is if its same as original values
+		value = self.getValue()
+		return ([key, 'contains', value])
+
+	def fill(self, data, displayKey=None, firstEmpty=None):
+		self._data = data
+		displayKey = displayKey or self._displayKey
+		firstEmpty = firstEmpty or self._firstEmpty
+
+		self.blockSignals(True)
+		self.clear()
+		if firstEmpty:
+			self.addItem('')
+
+		for entry in data:
+			if isinstance(entry, basestring):
+				self.addItem(entry)
+			elif 'icon' in entry:
+				icon = qicons.Icon(entry['icon']).getQIcon()
+				self.addItem(icon, entry[displayKey])
+			else:
+				self.addItem(entry[displayKey])
+		self.blockSignals(False)
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = ComboBox()
+	widget.fill([
+	    {'code': 'a', 'name': 'A'},
+	    {'code': 'b', 'name': 'B'},
+	    {'code': 'c', 'name': 'C'}])
+	widget.show()
+	widget2 = ComboBox()
+	widget2.fill([
+	    {'code': 'a', 'name': 'A'},
+	    {'code': 'b', 'name': 'B'},
+	    {'code': 'c', 'name': 'C'}])
+	app.exec_()
 
 
 class DictionaryCompleter(QtGui.QCompleter):
