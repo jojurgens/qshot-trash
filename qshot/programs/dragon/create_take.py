@@ -27,10 +27,9 @@ Name               Type     Default    Help
 
 import os
 from qshot import Path
+from qshot.programs.dragon import HEAD, TAIL, DESKTOP_INI
 import qshot.programs.dragon.path_template as tpl
 import qshot.programs.dragon.paths as take_paths
-
-DESKTOP_INI = 1
 
 
 
@@ -86,8 +85,8 @@ def create_take(arg1, seqname='', shotname='', paths=None,
                 layer='', takenum=1, exposure_num=1,
                 fps = 24,
                 frames = 24,
-                head = 0,
-                tail = 0,
+                head = 10,
+                tail = 10,
                 audio = '',
                 audio_length = 0,
                 overwrite = False,
@@ -119,8 +118,6 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 		                                  layer, takenum)
 	args = locals().copy()
 
-	#if require_xsheet:
-
 	create_scene_folder(paths['scene'])
 	create_take_folder(paths=paths)
 	write_take_xml(paths['take'], **args)
@@ -137,7 +134,7 @@ def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
 	return scenedir
 
 
-def create_take_folder(arg1, seqname='', shotname='', paths=None,
+def create_take_folder(arg1='', seqname='', shotname='', paths=None,
                        layer='', takenum=1, exposure_num=1,
                        folder_icon=DESKTOP_INI, **swallow):
 	"""Create a take folder. This includes the default Dragon folder structure and
@@ -156,7 +153,7 @@ def create_take_folder(arg1, seqname='', shotname='', paths=None,
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
 		                                  layer, takenum, exposure_num)
 
-	create_scene_folder(paths=paths)
+	create_scene_folder(paths['scene'], folder_icon)
 
 	if folder_icon:
 		Path(paths['take'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
@@ -169,7 +166,8 @@ def create_take_folder(arg1, seqname='', shotname='', paths=None,
 	return paths['take']
 
 
-def write_take_xml(takedir, frames, head=0, tail=0,
+def write_take_xml(takedir,
+                   start, end, head=0, tail=0,
                    audio_file='', audio_length=0,
                    overwrite=False, **swallow):
 	xml = Path(takedir, 'take.xml')

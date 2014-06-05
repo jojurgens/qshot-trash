@@ -13,7 +13,7 @@ import sys
 import tempfile
 import subprocess
 
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
 
 class ThumbnailWidget(QtGui.QWidget):
@@ -272,6 +272,7 @@ class ThumbnailWidget(QtGui.QWidget):
 
 def main(parent, callback=None):
     win = QtGui.QMainWindow(parent)
+    win.setWindowFlags(Qt.WindowStaysOnTopHint)
     win.resize(340,355)
     widget = ThumbnailWidget()
     if callback:

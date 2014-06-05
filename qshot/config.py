@@ -1,6 +1,5 @@
 import time, os
 import socket as _socket
-#HOSTNAME = _socket.gethostname().lower()
 IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 FEATURE        = 'N:/'

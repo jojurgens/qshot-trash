@@ -114,4 +114,4 @@ def take_xml(endFrame, cut_in, cut_out, soundFile, clipLength):
     * clipLength
 
     """
-    return XML.format(**local())
+    return XML.format(**locals())

@@ -51,14 +51,13 @@ def cleanup_project_files():
 				pr['path_'+key] = path.replace('/','\\')
 			path = Path(path)
 			if path in (None, '', '.'):
-				_print('nada',key,pr, path)
+				#_print('nada',key,pr, path)
 				if pr['path_'+key+'_exists'] is not None:
 					pr['path_'+key+'_exists'] = None
 				continue
-			continue
 
 			if path.exists():
-				_print('exists',key,pr, path)
+				#_print('exists',key,pr, path)
 				pr['path_'+key+'_exists'] = True
 			else:
 				_print('missing',key,pr, path)

@@ -320,6 +320,10 @@ def shotnum(shotname, always_float=False):
 	  >>> shotnum('s011_test')
 	  11
 	"""
+	if 'qshot.sql.model.Shot' in str(type(shotname)):
+		shotname = shotname.code
+	elif isinstance(shotname, dict):
+		shotname = shotname['code']
 	import re
 	num = re.findall("\d+.\d+", shotname)
 	if not num:

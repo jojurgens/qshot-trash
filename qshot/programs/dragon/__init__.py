@@ -50,3 +50,10 @@ The xsheet project contains one take for each shot:
    N:/solan2/footage/q002.0/xsheets/xsheet_q002.0.dgn/xsheet_q002.0_Take_s002-0
 
 """
+
+HEAD = 10
+TAIL = 10
+DESKTOP_INI = True
+
+# dragon starts on 1, premiere/qshot on 0, what to do
+ADD_ONE = 1

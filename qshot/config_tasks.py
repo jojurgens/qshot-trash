@@ -331,8 +331,9 @@ class Step(Status):
 	STEP_IDS = 0
 	def __init__(self, code):
 		self.code = code
-		self.name = ' '.join(
-		    map(str.capitalize, code.replace('_',' ').split(' ')))
+		self.name = code.capitalize()
+		#' '.join(
+		#    map(str.capitalize, code.replace('_',' ').split(' ')))
 		self.icon =  get_step_icon(code)
 
 		self.id = self.__class__.STEP_IDS
@@ -343,6 +344,14 @@ class Step(Status):
 	def qicon(self):
 		from qshot.qt import QtGui
 		return QtGui.QIcon(self.icon) # todo: cache this
+
+#	def __repr__(self):
+#		return self.code
+
+
+##	def __cmp__(self, other):
+##		#if self.__class__ is other.__class__:
+##		return self.weight < other.weight
 
 class Steps(sdict):
 	class NoneStep(object):
