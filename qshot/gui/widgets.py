@@ -1,5 +1,6 @@
 from qshot.qt import QtGui, QtCore
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.loggers
 import qshot.config as CONFIG
@@ -408,6 +409,7 @@ class StepCombo(QtGui.QComboBox):
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.view().setMinimumWidth(63)
+		self.view().setMinimumHeight(45 + len(steps)*15)
 
 		if layout:
 			layout.addWidget(self)
@@ -420,10 +422,38 @@ class StepCombo(QtGui.QComboBox):
 			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
 
+		if len(steps)>1:
+			self.addItem('')
+##			self.addItem(qicons2.view.calendar.getQIcon(), 'Date')
+##			self.addItem(qicons2.shotgun.apr.getQIcon(), 'Status')
+##			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Date')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Status')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+
+	tooltips = {
+	    'date': ("Always play the newest version. If an Anim blast "
+	             "is newer than a render, for example, the anim "
+	             "blast will be played."),
+	    'status': ("Always play the version that has the highest status. "
+	               "If the Anim task is Approved, and a Lighttask is "
+	               "In Progress, the blast will be played."),
+	    'step': ("Always play the version that exists for the highest step. "
+	             "If there's a new, approved Anim blast, and an old, "
+	             "rejected render, the render will still be played.")
+	}
 
 	def setValue(self, step, blockSignals=True):
 		self.__debug('')
+		tip = self.tooltips.get(step, '')
+		self.setToolTip(tip)
+		self.setStatusTip(tip)
+
 		#step = step or ''
+		if step.lower() in ('date','status', 'step'):
+			qth.setValue(self, step.capitalize(), True)
+			return
+
 		if isinstance(step, basestring):
 			step = {'code': step}
 		if step:
