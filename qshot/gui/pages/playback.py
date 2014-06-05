@@ -213,9 +213,138 @@ class PlaybackMixin(object):
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)
 
-class SeqShotPage_Base(EntityPage):
-	__debug = register_logger('.SeqShotPage_Base').debug
-	__signal = register_logger('.SeqShotPage_Base.signals').warn
+
+
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
+
+class PlaybackOptionsMenu(QtGui.QMenu):
+
+	def __init__(self, parent, config_global):
+		super(PlaybackOptionsMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.config_global = config_global
+
+		self.actions = {}
+		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_proxy_fullres.setExclusive(True)
+		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_rvpush.setExclusive(True)
+
+		def add_action(label, rv_options_key, action_group, callback, enabled=True,
+		               checked=False, tooltip=''):
+			action = qth.makeAction(self, label, callback, checkable=True,
+			                        checked=checked, tooltip=tooltip)
+			self.actions[rv_options_key] = action
+			if action_group:
+				action_group.addAction(action)
+			self.addAction(action)
+			action.setEnabled(enabled)
+			return action
+
+
+##		add_action('Play Fullscreen', 'fullscreen', None,
+##		           lambda x: self.set_rv_option('fullscreen', x),
+##		           enabled=True)
+
+
+
+##		add_action('Mixed Playback: Date priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'date'),
+##                   tooltip = ("Always play the newest version. If an Anim blast "
+##                              "is newer than a render, for example, the anim "
+##                              "blast will be played."))
+##
+##		add_action('Mixed Playback: Status priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'status'),
+##                   tooltip = ("Always play the version that has the highest status. "
+##		                      "If the Anim task is Approved, and a Lighttask is "
+##		                      "In Progress, the blast will be played."))
+##
+##		add_action('Mixed Playback: Step priority', 'play_audio', None,
+##                   lambda x: self.set_rv_option('version_priority', 'step'),
+##                   tooltip = ("Always play the version that exists for the highest step. "
+##		                      "If there's a new, approved Anim blast, and an old, "
+##		                      "rejected render, the render will still be played."))
+
+		self.addSeparator()
+
+		# audio
+		add_action('Load Audio', 'play_audio', None,
+		           lambda x: self.set_rv_option('play_audio', x))
+		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
+		self.addSeparator()
+
+		# proxy
+		add_action('Use Proxy (jpg/png)',   'proxy', actionGroup_proxy_fullres,
+		           lambda x: self.set_rv_option('format', 'proxy'),
+		           checked=self.config_global['playback']['format']!='fullres')
+
+		# fullres
+		add_action('Use Fullres (exr/dpx)', 'fullres', actionGroup_proxy_fullres,
+		           lambda x: self.set_rv_option('format', 'fullres'),
+		           checked=self.config_global['playback']['format']=='fullres')
+		self.addSeparator()
+
+		# rvpush_new
+		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
+		           lambda x: self.set_rv_option('rvpush', ''))
+
+		# rvpush_replace
+		add_action('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
+		           lambda x: self.set_rv_option('rvpush', 'set'))
+
+		# rvpush_merge
+		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
+		           lambda x: self.set_rv_option('rvpush', 'merge'))
+		self.addSeparator()
+
+		# quicktime_in_rv
+		quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
+		                       lambda x: self.set_rv_option('quicktime_in_rv', x))
+		quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
+
+##		# session_beta
+##		quicktime = add_action('Fancy Playback Beta', 'session_beta', None,
+##		                       lambda x: self.set_rv_option('session_beta', x))
+##		quicktime.setChecked(self.config_global['playback']['session_beta'])
+
+		if CONFIG.debug['show_menu_labels']:
+			qth.makeAction(self, 'm-2232')
+
+	def set_audio_offset(self, *x):
+		import qshot.gui.misc as misc
+		misc.audioPrompt(self)
+
+	def set_rv_option(self, what, value, blockSignals=False):
+		self.config_global['playback'][what] = value
+		if not blockSignals:
+			self.update()
+
+	def update(self):
+		options = self.config_global['playback']
+		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
+		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
+
+		self.actions['play_audio'].setChecked(options['play_audio'])
+		self.actions['play_audio'].setDisabled(options['rvpush']=='merge')
+##		if options['play_audio']:
+##			self.actions['rvpush_new'].setChecked(True)
+##			self.actions['rvpush_replace'].setDisabled(True)
+##			self.actions['rvpush_merge'].setDisabled(True)
+##			self.set_rv_option('rvpush', '', blockSignals=True)
+##		else:
+##			self.actions['rvpush_replace'].setEnabled(True)
+##			self.actions['rvpush_merge'].setEnabled(True)
+##			self.actions['rvpush_new'].setChecked(options['rvpush']=='')
+##			self.actions['rvpush_replace'].setChecked(options['rvpush']=='set')
+##			self.actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
+
+		self.actions['proxy'].setChecked(options['format']!='fullres')
+		self.actions['fullres'].setChecked(options['format']=='fullres')
+
+	def showEvent(self, event):
+		self.update()
 
 
 	def __commands():
