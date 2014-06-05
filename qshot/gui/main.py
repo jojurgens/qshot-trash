@@ -801,9 +801,10 @@ class Config(DictMixin):
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
-		if settings.get('last_version_used') != qshot.__version__:
+		if settings.get('last_version_used') != qshot.__doc_version__:
+			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
+		settings['last_version_used'] = qshot.__version__
 
 		self._saved_settings = settings
 

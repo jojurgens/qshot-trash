@@ -19,7 +19,7 @@ except:
 __packagename__ = 'qShot'
 __previous_version__ = '2.2.1'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.2'
+__doc_version__ = '2.2.2b'
 
 # used when saving qt settings
 __id__ = ('qshot', '2.2.2a')
