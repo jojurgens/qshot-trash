@@ -1,3 +1,16 @@
+if __name__=='__main__':
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+
+	print '\n'.join(sys.path)
+	print '-'*80
+# ------------------------------------------------------------------------------
+
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot import Path
@@ -6,6 +19,8 @@ def create(entity, dropped, type=None, **kwargs):
 	#LOG(dropped)
 	records = []
 	entity_type = entity['entity_type']
+	if isinstance(dropped, basestring):
+		dropped = [dropped]
 
 	files = map(Path, dropped)
 	files, existing = _exclude_existing(entity, files)
@@ -244,3 +259,27 @@ def copy_source_image(entity_type, entity_id, source):
 		print 'MISSING', source
 
 	return source_backup
+
+
+if __name__=='__main__':
+	print 'startup'
+	from qshot.sql.model import Shot
+	entity_type, projectname, code, imagetype, path = sys.argv[1:]
+	entity = Shot.find_one(Shot.projectname==projectname,
+	                       Shot.code==code)
+	print 'Found database entity:', entity
+	# Shot big_buck_bunny 08_a-team_001 "C:\_drive\pix_SATAN\21925_578058922210310_1438382948_n.jpg"
+	print 'start app'
+	print 'baby yeah;'
+
+##	entity = {
+##	    'entity_type': 'Shot',
+##	    'id': 1757,
+##	    'code': '08_a-team_001',
+##	    'projectname':'big_buck_bunny',
+##	    'project_id': 98
+##	}
+	print 'go for it, bitch'
+	x = create(entity, path, imagetype)
+	print 'Result:', x
+
