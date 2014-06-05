@@ -428,7 +428,7 @@ class StepCombo(QtGui.QComboBox):
 ##			self.addItem(qicons2.shotgun.apr.getQIcon(), 'Status')
 ##			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Date')
-			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Status')
+			#self.addItem(qicons2.shotgun.Task.getQIcon(), 'Status')
 			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 
 	tooltips = {

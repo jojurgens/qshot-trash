@@ -221,6 +221,12 @@ class Grid(object):
 					versions # bug 387
 
 				self.inject_column('version_latest', versions)
+				thumbnails = []
+				for shot_id, v in versions.items():
+					if v and v['_thumbnail']:
+						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
+
+				self.inject2(thumbnails)
 				tm, time_build = self._print_timing	('inject %i versions'
 					                    % len(versions), tm, time_build=time_build)
 

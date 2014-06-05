@@ -164,9 +164,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
+
 	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
-	                                                   m.Version.step==step,
-	                                                   m.Version.master==True)
+                                                    m.Version.master==True)
+	if step not in ('date','status','step'):
+		query = query.filter(m.Version.step==step)
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
 ##		print 'VERSION RAW    ',round(time.time()-tm, 4)
@@ -179,8 +181,45 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
 
-	tme = time.time()
+	if step in ('date','status','step'):
+		versions_by_shot = dict((v.shot_id, []) for v in versions)
+		for v in versions:
+			versions_by_shot[v.shot_id].append(v)
+		if step == 'date':
+			versions = []
+			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
+			for shot_versions in versions_by_shot.values():
+				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
+				versions.append(shot_versions[-1])
+
+		elif step == 'step':
+			versions = []
+			from qshot.config_tasks import STEPS
+			for shot_versions in versions_by_shot.values():
+				by_step = []
+				for v in shot_versions:
+					if v.step in (None,'', 'sim'):
+						by_step.append((-1, v.step, v.newest, v))
+					else:
+						by_step.append((STEPS[v.step].weight, v.step, v.newest, v))
+				versions.append(sorted(by_step)[-1][-1])
+
 	versions = [v.extract(extract_thumbnails=False) for v in versions]
+
+##		elif step == 'status':
+##			from qshot.config_tasks import STATUSES
+##			for shot_versions in versions_by_shot.values():
+##				by_status = []
+##				for v in shot_versions:
+##					if v.status in (None,''):
+##						by_status.append((-1, v.status, v.newest, v))
+##					else:
+##						by_status.append((STATUSES[v.status].weight, v.status, v.newest, v))
+##				by_status
+
+
+	tme = time.time()
+	#versions = [v.extract(extract_thumbnails=False) for v in versions]
 	tme = round(time.time()-tme, 4)
 	if PRINT:
 		print 'VERSION EXTRACT',tme
@@ -199,6 +238,8 @@ def add_master_version_to_shot(entities, step, inject=False):
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
+			s['_thumbnail'] = versions[s['id']]['_thumbnail']
+			s['thumbnail'] = versions[s['id']]['thumbnail']
 
 	if FLUSH:
 		SESSION.close()
@@ -374,13 +415,14 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	entities = []
 	for e in shots:
 		#data = e.extract(extract_thumbnails=not CONFIG.LOAD_SETTINGS['defer_thumbs'])
-		data = e.extract(extract_thumbnails=True)
+		data = e.extract(extract_thumbnails=False)
 		data.update({
 		    'hello': 'edkw30wm',
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    #'thumbnail': 'deferred'
+		    '_thumbnail': 'deferred',
+		    'thumbnail': 'deferred'
 		})
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
