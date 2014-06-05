@@ -13,90 +13,98 @@ del(imp, startup)
 
 from qshot.sql.model import Shot, Audiofile
 from qshot import Path
+from qshot.programs.dragon import HEAD, TAIL, ADD_ONE
 import qshot.programs.dragon.paths as drpaths
 import qshot.apps.export_movie.export as export
 
 import qconfig.environment as env
 ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
-rvio   = env.get_rv(rvio=True)
+rvio   = env.get_rv(rvio_hw=True)
 import subprocess
 from qshot.lib.edl import f2t
 
 
-def get_shot_audio(shots, head=6, tail=10, print_=False):
-	if print_:
-		import qshot.lib.prettytable
-		headers = ('shotname,cut_in,cut_out,length,start,'
-			       'end,head,tail,full_length,offset_sec').split(',')
-		table = qshot.lib.prettytable.PrettyTable(headers)
-		for h in headers:
-			table.align[h] = 'r'
-
+def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
 	cutlist = []
 	hhead = head
 
 	for i, shot in enumerate(shots):#[:2]:
 		paths = drpaths.get_paths(shotname=shot.code, **shot.__dict__)
 		if i == 0:
+			pre_silence = head # + ADD_ONE
 			head = 0
 		else:
 			head = hhead
+			pre_silence = 0
 		start = shot.cut_in - head
-		end   = shot.cut_out + tail
+		end   = shot.cut_out + tail# + pre_silence
 
 		if i == len(shots)-1:
 			tail = 0
 			end = shot.cut_out + 0
 
-		full_length = end - start + 1
-		real_length = shot.cut_out - shot.cut_in + 1
+		length_full = end - start + 1
+		length_real = shot.cut_out - shot.cut_in + 1
 
+		start += ADD_ONE
+		end += ADD_ONE
 		args = {
-		    'shot': shot,
-		    'shotname': paths['shotname'],
-		    'cut_in':    shot.cut_in,
-		    'cut_out':   shot.cut_out,
-		    'start':    start,
-		    'end':      end,
-		    'offset_sec': float(start)/-24.0,
-		    'fps':      shot.project.fps,
-		    'length':   shot.cut_duration,
-		    'full_length': full_length,
-		    'head':      head,
-		    'tail':      tail,
-		    'audio_seq': paths['audio_seq'].replace('.wav','-44khz-mono.wav'),
-		    'audio_shot': Path(paths['audio_shot'] % (start,end, head, tail)),
-		    'path_root': shot.project.path_root,
-		    'path_base': paths['audio_shot'].replace(shot.project.path_root+'/',''),
-			'rvio':      rvio
+		    'shot':        shot,
+		    'shotname':    shot.code,
+		    'start':       start,
+		    'end':         end,
+		    'cut_in':      shot.cut_in + ADD_ONE,
+		    'cut_out':     shot.cut_out + ADD_ONE,
+		    'offset_sec':  float(start)/-24.0,
+		    'fps':         shot.project.fps,
+		    'length_full': length_full,
+		    'length_real': length_real,
+		    'dur':         shot.cut_duration,
+		    'pre_silence': pre_silence,
+		    'head':        head,
+		    'tail':        tail,
+		    'audio_seq':   paths['audio_seq'],#.replace('.wav','-44khz-mono.wav'),
+		    'audio_shot':  Path(paths['audio_shot'] % (start+pre_silence,end+pre_silence,
+		                                               head, tail)),
+		    'path_root':   shot.project.path_root,
+		    'path_base':   paths['audio_shot'].replace(shot.project.path_root+'/',''),
+			'rvio':        rvio
  		}
-		args['movieproc'] = 'solid,red=.5,green=.5,blue=.5,start={start},end={end},fps=24.movieproc'.format(**args)
+		args['movieproc'] = 'solid,red=1,green=1,blue=1,start={start},end={end},fps={fps}.movieproc'.format(**args)
+		args['rv_command'] = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}"'
+				              '-ao {offset_sec} ] '
+		                      '-fps {fps} -o "{audio_shot}"').format(**args)
 		cutlist.append(args)
-		if print_:
-			row = [args[k] for k in headers]
-			table.add_row(row)
-
-	if print_:
-		print(table)
 
 	return cutlist
 
 
-def do_shot(shot,  db=True, commit=True, **args):
-	#ff_command = '{ffmpeg} -i "{audio_seq}" -r 24 -ss {start_sec} -t {full_length_sec}  "{audio_shot}"'.format(**args)
-	rv_command = '{rvio} [ {movieproc} {start}-{end} "{audio_seq}" -ao {offset_sec} ]  -fps 24 -o "{audio_shot}"'.format(**args)
-	print rv_command
+def export_shot_audio(audio_shot,  rv_command, skip_existing=True, overwrite=False):
+##	if args['pre_silence']:
+##		# if this is the first shot and we're using handles, add the pre_silence
+##		# for the corresponding number of frames before the shot's audio
+##		rv_command = ('{rvio} '
+##		              '[ solid,red=1,green=1,blue=1,start=0,end={pre_silence},fps={fps}.movieproc ] '
+##		              '[ {movieproc} {cut_in}-{end} "{audio_seq}" -ao {offset_sec} ] '
+##		              '-fps {fps} -o "{audio_shot}"').format(**args)
+##	else:
+##	rv_command = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}" -ao {offset_sec} ] '
+##                  '-fps {fps} -o "{audio_shot}"').format(**args)
 
-	if args['audio_shot'].exists():
-		args['audio_shot'].remove()
-	else:
-		args['audio_shot'].parent.mkdir()
+	audio_shot.parent.mkdir()
+
+	if audio_shot.exists():
+		if skip_existing:
+			return False
+		elif not overwrite:
+			raise OSError(audio_shot+' exists')
 	pr = subprocess.Popen(rv_command)
 	print pr.communicate()
-	if not db:
-		return ff_command
 
+	return True
 
+def create_audiofile_db(args, commit=True):
+	shot = args['shot']
 	audiofile = None
 	path_root = shot.project.path_root,
 	path_base = args['audio_shot'].lower().replace('n:/solan2','')
@@ -105,27 +113,46 @@ def do_shot(shot,  db=True, commit=True, **args):
 		#shot.audio_file.retired = True
 		audiofile = shot.audio_file
 
-	if not audiofile:
-		audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
-	                          shot = shot,
-	                          sourcefile = args['audio_seq'],
-	                          source_in = args['start'],
-	                          source_out = args['end'],
-	                          length = args['full_length'],
-	                          head = args['head'],
-	                          tail = args['tail'],
-	                          fps = args['fps'],
-	                          path_root = shot.project.path_root,
-	                          path_base = path_base
-	                          )
-		audiofile.add_to_session()
+	#if not audiofile:
+	audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
+                          shot       = shot,
+                          sourcefile = args['audio_seq'],
+                          source_in  = args['start'],
+                          source_out = args['end'],
+                          cut_in     = args['cut_in'],
+                          cut_out    = args['cut_out'],
+                          length     = args['length_full'],
+                          head       = args['head'],
+                          tail       = args['tail'],
+                          fps        = args['fps'],
+                          path_root  = shot.project.path_root,
+                          path_base  = path_base)
+	audiofile.add_to_session()
+
 	shot.audio = args['audio_shot']
 	shot.audio_offset = args['head']
 	audiofile.file_created = args['audio_shot'].created().datetime
 
 	if commit:
 		Shot.commit()
-	return rv_command, audiofile
+	return audiofile
+
+
+def print_table(cutlist):
+	import qshot.lib.prettytable
+	headers = ('shotname,cut_in,cut_out,length_real,length_full,'
+	           'start,end,head,tail,audio_name').split(',')
+	table = qshot.lib.prettytable.PrettyTable(headers)
+	for h in headers:
+		table.align[h] = 'r'
+
+	for cut in cutlist:
+		cut = cut.copy()
+		cut['audio_name'] = cut['audio_shot'].name
+		row = [cut[k] for k in headers]
+		table.add_row(row)
+	print table
+
 
 if __name__=='__main__':
 	shots = Shot.find(Shot.projectname=='solan2',
@@ -134,4 +161,10 @@ if __name__=='__main__':
 	cutlist = get_shot_audio(shots, print_=True)
 
 	for cut in cutlist:
-		do_shot(**cut)
+		cut['written'] = export_shot_audio(args['audio_shot'],
+		                                   args['rv_command'],
+		                                   skip_existing=True)
+		cut['db'] = create_audiofile_db(cut, False)
+	Shot.commit()
+
+	print_table(cutlist)
