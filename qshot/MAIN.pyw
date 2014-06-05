@@ -36,10 +36,16 @@ class SwallowStdOut:
 
 def main(no_chrome=True, dark=True):
 	import qshot
-	logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
+	#logdir = os.path.join(qshot.__file__.lower().split('qscripts_')[0],  'logs')
+	logdir = r'S:\pipeline\qscripts\logs'
 	if not os.path.exists(logdir):
 		try:
 			os.mkdir(logdir)
+		except:
+			pass
+
+	if os.path.exists(logdir):
+		try:
 			fname =  '%s/qshot_%s_%s_%s_%s.txt' %\
 				(logdir, qshot.__version__, gethostname(),
 				 os.environ.get('USER', os.environ.get('USERNAME')),

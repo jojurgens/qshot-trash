@@ -216,6 +216,9 @@ class Grid(object):
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
 				tm, time_load = self._print_timing	('fetch %i versions'
 					                    % len(versions), tm, time_load=time_load)
+				if self.projectname=='knutsen'\
+				  and all([x is None for x in versions.values()]):
+					versions # bug 387
 
 				self.inject_column('version_latest', versions)
 				tm, time_build = self._print_timing	('inject %i versions'

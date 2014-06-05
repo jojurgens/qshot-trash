@@ -179,10 +179,13 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 	def set_step(self, step, blockSignals):
 		self.__debug(step)
-		try:
+		if CONFIG.IS_DEV:
 			self.stepCombo.setValue(step, blockSignals)
-		except:
-			self.__debug('stepCombo error')
+		else:
+			try:
+				self.stepCombo.setValue(step, blockSignals)
+			except:
+				self.__debug('stepCombo error')
 
 
 	if CONFIG.SHOT_TOOLBAR_SEQCOMBO:

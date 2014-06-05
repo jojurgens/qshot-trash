@@ -424,13 +424,15 @@ class StepCombo(QtGui.QComboBox):
 	def setValue(self, step, blockSignals=True):
 		self.__debug('')
 		#step = step or ''
+		if isinstance(step, basestring):
+			step = {'code': step}
 		if step:
 			text = step['code']
 		else:
 			text = ''
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
-			if comboStep.lower() == step['code']:
+			if comboStep['code'].lower() == step['code']:
 				self.setCurrentIndex(i)
 				self.blockSignals(False)
 				return
