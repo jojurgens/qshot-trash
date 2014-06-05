@@ -211,7 +211,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    step = step,
 						                    hidden = step == 'animatic2',
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-			if self.projectname=='knutsen' and step not in ('layout','block','anim'):
+			if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 				task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)
 
