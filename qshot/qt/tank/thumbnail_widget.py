@@ -240,7 +240,7 @@ class ThumbnailWidget(QtGui.QWidget):
             # to be cross-platform and python 2.5 compliant, we can't use
             # tempfile.NamedTemporaryFile with delete=False.  Instead, we
             # use tempfile.mkstemp which does practically the same thing!
-            tf, path = tempfile.mkstemp(suffix=".png", prefix="tanktmp")
+            tf, path = tempfile.mkstemp(suffix=".png", prefix="screengrab_")
             if tf:
                 os.close(tf)
 
@@ -270,22 +270,43 @@ class ThumbnailWidget(QtGui.QWidget):
 
         return pm
 
-def main(parent, callback=None):
+def main(parent, callback=None, thumbnailButton=False, galleryButton=False):
     win = QtGui.QMainWindow(parent)
     win.setWindowFlags(Qt.WindowStaysOnTopHint)
-    win.resize(340,355)
-    widget = ThumbnailWidget()
-    if callback:
-        widget.thumbnail_changed.connect(lambda: callback(widget.path))
+    win.resize(22,22)
+    thumbWidget = ThumbnailWidget()
+    thumbWidget.setMinimumWidth(320)
+    thumbWidget.setMinimumHeight(320)
+    thumbWidget.setMaximumWidth(320)
+    thumbWidget.setMaximumHeight(320)
 
-    win.setCentralWidget(widget)
+    if thumbnailButton or galleryButton:
+        widget =    QtGui.QWidget(win)
+        win.setCentralWidget(widget)
+        lay = QtGui.QVBoxLayout(widget)
+        lay.addWidget(thumbWidget)
+        butt_thumb = QtGui.QPushButton('Set as thumbnail')
+        butt_gallery = QtGui.QPushButton('Add to Gallery')
+        for what, b, visible in (('gallery_screengrab', butt_gallery, galleryButton),
+                                 ('thumbnail_screengrab', butt_thumb, thumbnailButton)):
+            b.setEnabled(False)
+            b.setVisible(visible)
+            lay.addWidget(b)
+            thumbWidget.thumbnail_changed.connect(
+                lambda butt=b: butt.setEnabled(True))
+            b.clicked[bool].connect(lambda w=what: callback(w, thumbWidget.path))
+    else:
+        if callback:
+            thumbWidget.thumbnail_changed.connect(lambda: callback(thumbWidget.path))
+        win.setCentralWidget(widget)
+
     win.show()
     return win
 
 
 if __name__=='__main__':
     app = QtGui.QApplication([])
-    widget = ThumbnailWidget()
+    widget = main(None)
     #widget.layout().addWidget(QtGui.QLabel('Try to make your selection as sq'))
     widget.show()
     app.exec_()

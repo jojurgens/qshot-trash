@@ -1173,6 +1173,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
+		self.GRID.reload(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1374,14 +1375,18 @@ class EntityPage(object):
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
 			selected = self.view2().getSelected()
 			import qshot.qt.tank.thumbnail_widget as tankthumb
-			def grabbed(slef, path, selected):
+			def grabbed(slef, what, path):
+				selected = self.view2().getSelected()
 				if selected:
 					selected = selected[0]
 				slef._on_received_drop(None, selected, [path])
-			self.tankthumb = tankthumb.main(None)
-			w = self.tankthumb.centralWidget()
-			self.tankthumb.centralWidget().thumbnail_changed.connect(
-			                                    lambda: grabbed(self, w.path, selected))
+			self.tankthumb = tankthumb.main(None,
+			                                callback=lambda what, path: grabbed(self, what, path),
+			                                thumbnailButton=what=='thumbnail_screengrab',
+			                                galleryButton=what=='gallery_screengrab')
+			#w = self.tankthumb.centralWidget()
+			#self.tankthumb.centralWidget().thumbnail_changed.connect(
+			#                                    lambda: grabbed(self, w.path, selected))
 
 
 	def cmd_refresh_thumbnails(self, fit=None):

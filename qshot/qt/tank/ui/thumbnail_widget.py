@@ -17,7 +17,7 @@ class Ui_ThumbnailWidget(object):
         self.thumbnail.setGeometry(QtCore.QRect(210, 190, 81, 61))
         self.thumbnail.setMinimumSize(QtCore.QSize(0, 0))
         self.thumbnail.setMaximumSize(QtCore.QSize(16777215, 16777215))
-        self.thumbnail.setStyleSheet("")
+        self.thumbnail.setStyleSheet("border: 1px solid black")
         self.thumbnail.setText("")
         self.thumbnail.setScaledContents(False)
         self.thumbnail.setAlignment(QtCore.Qt.AlignCenter)
