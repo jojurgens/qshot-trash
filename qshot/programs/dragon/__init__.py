@@ -56,4 +56,4 @@ TAIL = 10
 DESKTOP_INI = True
 
 # dragon starts on 1, premiere/qshot on 0, what to do
-ADD_ONE = 1
+OFFSET = 1

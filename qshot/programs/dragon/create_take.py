@@ -33,7 +33,8 @@ import qshot.programs.dragon.paths as take_paths
 
 
 
-def _resolve_first_arg(arg1, seqname, shotname, code='', *swallow):
+def _resolve_first_arg(arg1, seqname, shotname, code='',
+                       joinedload=None, *swallow):
 	from qshot.sql.model import Shot
 	from qshot.api._base import resolve_entity
 
@@ -48,6 +49,7 @@ def _resolve_first_arg(arg1, seqname, shotname, code='', *swallow):
 				shotname = swallow['code']
 			else:
 				raise ValueError('shotname missing')
+		joinedload = joinedload or ['audio_file']
 		shot = resolve_entity('Shot', shotname, arg1, joinedload=['audio_file'])
 	return shot
 
@@ -165,42 +167,76 @@ def create_take_folder(arg1='', seqname='', shotname='', paths=None,
 		paths['exposure'].mkdir()
 	return paths['take']
 
+"""
+shot   pre_silence  head   cut_in   cut_out   tail   post_silence
+1      10           0      11 (0)   111 (100) 10     0
+2      0            10     11 (0)   111 (100) 10     0
+3      0            10     11 (0)   111 (100) 0      10
 
-def write_take_xml(takedir,
-                   start, end, head=0, tail=0,
-                   audio_file='', audio_length=0,
-                   overwrite=False, **swallow):
-	xml = Path(takedir, 'take.xml')
-	if not overwrite and xml.exists():
-		raise OSError('%s already exists'%xml)
-	text = tpl.take_xml(endFrame = frames,
-	                    clipLength = audio_length,
-	                    cut_in = (0, head+1)[head>0],
-	                    cut_out = frames-tail,
-	                    soundFile = audio_file)
-	xml.write(text)
-	return xml
+('shot,start,pre_silence,head,cut_in,cut_out,tail,post_silence,end,'
+'length_shot,length_take,length_audio').split(',')
+
+"""
+
+from qshot.programs.dragon import HEAD, TAIL, OFFSET
+def get_frameshit(cut_length, head=HEAD, tail=TAIL,
+                  offset=OFFSET, is_first=False, is_last=False):
+	pre_silence = 0
+	post_silence = 0
+	if is_first:
+		pre_silence = 10
+		head = 0
+	elif is_last:
+		post_silence = 10
+		tail = 0
+
+	#cut_length = cut_out - cut_in + 1
+	data = {
+	    'start':   0 + offset,
+	    'pre_silence': pre_silence,
+	    'head':    head,
+	    'cut_in':  pre_silence + head + 0          + offset,
+	    'cut_out': pre_silence + head + cut_length + offset,
+	    'tail':    tail,
+	    'post_silence': post_silence,
+	    'end':     pre_silence + head + cut_length + tail + post_silence + offset,
+	    'offset':  offset,
+	    'length_shot': cut_length
+	}
+	data['length_take'] = data['end'] - data['start'] + 1
+	data['length_audio'] = data['length_take'] - pre_silence - post_silence
+	return data
 
 
 
-def create_xsheet(arg1, seqname='', shotname='', paths=None,
-                  overwrite=False, db=True, **swallow):
+def create_audio(projectname, seqname):
+	import qshot.programs.dragon.solan_audio as aud
+	reload(aud)
+	aud.main(projectname, seqname)
 
+
+def create_xsheet(arg1='', seqname='', shotname='', paths=None,
+                  overwrite=True, db=True, **swallow):
 	from qshot.api._base import resolve_entity
 	reload(take_paths)
 
-	paths = paths or take_paths.get_paths(projectname, seqname, shotname, **swallow)
-	if not shot.audio_file:
-		raise OSError('audio does not exist') # hack
+	shot = _resolve_first_arg(arg1, seqname, shotname)
+	if not shot.audio_file or overwrite:
+		create_audio(shot.projectname, shot.seqname)
+		#raise OSError('audio does not exist') # hack
+
+	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
+	                                      shot.code, **swallow)
 	audio = shot.audio_file
 	audio_length = int((audio.length / 24.0) * 1000000)
 
 	#(takedir, length, head=0, tail=0,
 	# audio='', audio_length=0, overwrite=False, **swallow):
 
-
+	# AUDIO HELL
 	write_take_xml(takedir = paths['xsheet'],
-		           frames = audio.length,
+	               start = 1,
+		           end = audio.length,
 		           head = audio.head,
 		           tail = audio.tail,
 		           audio_file = audio.path,
@@ -209,9 +245,49 @@ def create_xsheet(arg1, seqname='', shotname='', paths=None,
 	return Path(paths['xsheet'])
 
 
+def write_take_xml(takedir,
+                   start, end, head=0, tail=0,
+                   audio_file='', audio_length=0,
+                   overwrite=False, **swallow):
+	xml = Path(takedir, 'take.xml')
+	if not overwrite and xml.exists():
+		raise OSError('%s already exists'%xml)
+	text = tpl.take_xml(endFrame = end + tail,
+	                    clipLength = audio_length,
+	                    cut_in = (0, head+1)[head>0],
+	                    cut_out = frames-tail,
+	                    soundFile = audio_file)
+	xml.write(text)
+	return xml
+
+##if __name__=='__main__':
+##	create_take_db('solan2', 'q002.0', 'q002.0_s001.0',
+##                   layer='anim', takenum=1, exposure_num=1,
+##                   overwrite=True,
+##                   require_xsheet=False,
+##                   require_audio=False)
+
 if __name__=='__main__':
-	create_take_db('solan2', 'q002.0', 'q002.0_s001.0',
-                   layer='anim', takenum=1, exposure_num=1,
-                   overwrite=True,
-                   require_xsheet=False,
-                   require_audio=False)
+	from qshot.sql.model import Shot
+	shots = Shot.find(Shot.projectname=='solan2',
+	                  Shot.seqname=='q002.0')
+	cutlist = []
+	for i, s in enumerate(shots):
+		cut = get_frameshit(s.cut_duration,
+		                    is_first = (i==0),
+		                    is_last = (i==len(shots)-1))
+		cut['shot'] = s.code
+		cut['shot_in'] = s.cut_in
+		cut['shot_out'] = s.cut_out
+		cutlist.append(cut)
+
+	import qshot.lib.prettytable
+	headers = ('shot,shot_in,shot_out,start,pre_silence,head,cut_in,cut_out,tail,post_silence,end,'
+	           'length_shot,length_take,length_audio').split(',')
+	table = qshot.lib.prettytable.PrettyTable(headers)
+	for h in headers:
+		table.align[h] = 'r'
+	for cut in cutlist:
+		row = [cut[k] for k in headers]
+		table.add_row(row)
+	print table

@@ -72,8 +72,8 @@ def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
  		}
 		args['movieproc'] = 'solid,red=1,green=1,blue=1,start={start},end={end},fps={fps}.movieproc'.format(**args)
 		args['rv_command'] = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}"'
-				              '-ao {offset_sec} ] '
-		                      '-fps {fps} -o "{audio_shot}"').format(**args)
+				              ' -ao {offset_sec} ]'
+		                      ' -fps {fps} -o "{audio_shot}"').format(**args)
 		cutlist.append(args)
 
 	return cutlist
@@ -153,18 +153,22 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
+def main(projectname, seqname):
 
-if __name__=='__main__':
-	shots = Shot.find(Shot.projectname=='solan2',
-	                  Shot.seqname=='q002.0',
+	shots = Shot.find(Shot.projectname==projectname,
+	                  Shot.seqname==seqname,
 	                  joinedload='audio_file')
 	cutlist = get_shot_audio(shots, print_=True)
 
 	for cut in cutlist:
-		cut['written'] = export_shot_audio(args['audio_shot'],
-		                                   args['rv_command'],
+		cut['written'] = export_shot_audio(cut['audio_shot'],
+		                                   cut['rv_command'],
 		                                   skip_existing=True)
 		cut['db'] = create_audiofile_db(cut, False)
 	Shot.commit()
 
 	print_table(cutlist)
+	return cutlist
+
+if __name__=='__main__':
+	main('solan2', 'q002.0')
