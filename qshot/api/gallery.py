@@ -16,7 +16,7 @@ from qshot.sql.model import Assetfile as AF
 import qshot.api.thumbnail as thumbnail
 from qshot import Path
 
-def create(entity, dropped, type=None, **kwargs):
+def create(entity, dropped, type=None, errors='warn', **kwargs):
 	#LOG(dropped)
 	records = []
 	entity_type = entity['entity_type']
@@ -106,25 +106,20 @@ def create(entity, dropped, type=None, **kwargs):
 				else:
 					thumbnail_source = record['path']
 
-				args = dict(entity_type='Assetfile',
-				            entity_id=record.id,
-				            source = thumbnail_source,
-				            fit = 'square',
-				            save_to_database = False)
-				import qshot.config as CONFIG
-				if CONFIG.IS_DEV:
-					thumb = thumbnail.create(**args)
-					del(thumb['thumbnail'], thumb['filmstrip'])
-				else:
-					try:
-						thumb = thumbnail.create(entity_type='Assetfile',
-							                     entity_id=record.id,
-							                     source = thumbnail_source,
-							                     fit = 'square',
-							                     save_to_database = False)
-					except Exception as err:
-						print 'THUMBNAIL ERROR:', err
-						thumb = None
+					args = dict(entity_type='Assetfile',
+					            entity_id=record.id,
+					            source = thumbnail_source,
+					            fit = 'square',
+					            save_to_database = False)
+
+					if errors=='strict':
+						thumb = thumbnail.create(**args)
+					else:
+						try:
+							thumb = thumbnail.create(**args)
+						except Exception as err:
+							print 'THUMBNAIL ERROR 9895:', err
+							thumb = None
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -275,8 +270,8 @@ if __name__=='__main__':
 	print 'startup'
 	from qshot.sql.model import TABLES
 	if len(sys.argv)==1:
-		entity_type, projectname, code, imagetype, path = ('Asset','knutsen','alfred','pikk',
-		                            r"D:\Google Drive\pix_SATAN\S4-Bob'sBasement003.jpg")
+		entity_type, projectname, code, imagetype, path = ('Asset','knutsen','alfred_props','qshot_test',
+		                            r"S:\pipeline\qshot_storage\attachments\Assetfile\2562\0215.gif")
 	else:
 		entity_type, projectname, code, imagetype, path = sys.argv[1:]
 
@@ -296,6 +291,6 @@ if __name__=='__main__':
 ##	    'project_id': 98
 ##	}
 	print 'go for it, bitch'
-	x = create(entity, path, imagetype)
+	x = create(entity, path, imagetype, errors='strict')
 	print 'Result:', x
 
