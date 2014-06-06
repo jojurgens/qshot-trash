@@ -66,11 +66,10 @@ from qshot.lib.qpath import Path
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
 	cmd = u'%sidentify.exe "%s"' % (IMAGEMAGICK, img)
-	print cmd
 	tm = time.time()
 	process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 	result = process.communicate()#[0]
-	print time.time()-tm
+	print time.time()-tm, cmd
 	if result[1]:
 		if errors=='strict':
 			raise OSError(result[1])

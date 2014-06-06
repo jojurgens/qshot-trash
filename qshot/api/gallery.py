@@ -13,6 +13,7 @@ if __name__=='__main__':
 
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
+import qshot.api.thumbnail as thumbnail
 from qshot import Path
 
 def create(entity, dropped, type=None, **kwargs):
@@ -105,16 +106,25 @@ def create(entity, dropped, type=None, **kwargs):
 				else:
 					thumbnail_source = record['path']
 
-				try:
-					from qshot.gui.thumbnail.thumbnail import save_thumbnail
-					thumb = save_thumbnail(None, 'Assetfile', record.id,
-				                       source = thumbnail_source,
-				                       fit = 'square',
-				                       save_to_database = False)
+				args = dict(entity_type='Assetfile',
+				            entity_id=record.id,
+				            source = thumbnail_source,
+				            fit = 'square',
+				            save_to_database = False)
+				import qshot.config as CONFIG
+				if CONFIG.IS_DEV:
+					thumb = thumbnail.create(**args)
 					del(thumb['thumbnail'], thumb['filmstrip'])
-				except Exception as err:
-					print 'THUMBNAIL ERROR:', err
-					thumb = None
+				else:
+					try:
+						thumb = thumbnail.create(entity_type='Assetfile',
+							                     entity_id=record.id,
+							                     source = thumbnail_source,
+							                     fit = 'square',
+							                     save_to_database = False)
+					except Exception as err:
+						print 'THUMBNAIL ERROR:', err
+						thumb = None
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
@@ -263,10 +273,16 @@ def copy_source_image(entity_type, entity_id, source):
 
 if __name__=='__main__':
 	print 'startup'
-	from qshot.sql.model import Shot
-	entity_type, projectname, code, imagetype, path = sys.argv[1:]
-	entity = Shot.find_one(Shot.projectname==projectname,
-	                       Shot.code==code)
+	from qshot.sql.model import TABLES
+	if len(sys.argv)==1:
+		entity_type, projectname, code, imagetype, path = ('Asset','knutsen','alfred','pikk',
+		                            r"D:\Google Drive\pix_SATAN\S4-Bob'sBasement003.jpg")
+	else:
+		entity_type, projectname, code, imagetype, path = sys.argv[1:]
+
+	table = TABLES[entity_type]
+	entity = table.find_one(table.projectname==projectname,
+	                        table.code==code)
 	print 'Found database entity:', entity
 	# Shot big_buck_bunny 08_a-team_001 "C:\_drive\pix_SATAN\21925_578058922210310_1438382948_n.jpg"
 	print 'start app'

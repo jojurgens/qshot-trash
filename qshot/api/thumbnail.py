@@ -1,6 +1,10 @@
+# -*- coding: utf-8-*-
+
 import time
+from qshot.api._base import resolve_entity
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
+import qshot.lib.image as image
 
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
@@ -13,75 +17,59 @@ STORAGE_SERVER = 'S:/pipeline/qshot_storage/'
 
 
 
-def thumbnail_path2(entity_type='', id=None):
-	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
 
-
-def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
-	if id:
-		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
-		if thumbnail:
-			return (thumbdir[0],
-			        thumbdir[1] + 'thumbnail_%i.{0}',
-			        sizes)
-	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
-		        '%s_%%s.png' % placeholder, [290])
-	return []
-
-
-def is_local(f):
-	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
-
-
-def save_thumbnail(self, entity_type, id=None, source='', fit='width',
-                   widget=None, target_width=320, target_height=320,
-                   ENTITY=None, format='',
-                   thumbnail_data=None, save_to_database=True,
-                   fancy_return='DECREPATED'):
+def create(entity=None, entity_type='', entity_id=None,
+           source='',
+           target = '',
+           fit='width',
+           source_width=None,
+           source_height=None,
+           target_width=320,
+           target_height=320,
+           format='',
+           callback = None,
+           error_callback=None,
+           thumbnail_data=None,
+           save_to_database=True):
 	LOG('%s, %s, %s' % (entity_type, id, source))
+	if entity:
+		entity_type = entity['entity_type']
+		entity_id = entity['id']
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 
-	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, id, [target_width]) # oh darn, was saving everything to Project
+	thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
 	target = thumbdir + thumbfile % target_width
 
 	try:
+		# TODO: Do Ã¦Ã¸Ã¥ handling here!
 		str(source)
 	except Exception as err:
-		# TODO: DO ÆØÅ  HANDLING HERE!
-		if widget:
-			QtGui.QMessageBox.critical(widget, u'ÆØÅ',
-				    (u'The selected image or a parent folder contains silly characters,\n'
-				     u'such as æ, ø, å. Please rename it first.'),
-				    QtGui.QMessageBox.Ok)
+		message = (u'The selected image or a parent folder contains silly characters,\n'
+		           u'such as Ã¦, Ã¸, Ã¥. Please rename it first.')
+		if error_callback:
+			error_callback('Ã†Ã˜Ã…',message)
 			return False
 		else:
+			print message
 			raise err
-
-	# i THINK this is decrepated
-##	thumb_tpl = '%s%s|%s' % (thumbdir, thumbfile, ','.join(map(str, sizes)))
 
 	# get width/height of source image
 	# TODO: Option to use Qt or ImageMagick	identify
 	if not source.lower().endswith('.psd'):
-		width, height = get_dimensions(source)
+		if not source_width:
+			source_width, source_height = get_dimensions(source)
 	else:
 		if fit!= 'square':
 			print 'Dont know width/height'
-		width, height = 0, 0
+		source_width, source_height = 0, 0
 
 	if format:
-##		thumb_tpl = thumb_tpl.format(format) # need transparency, so silly
 		target    = target.format(format)
 	else:
-		if fit=='square' and width != height:
-##			thumb_tpl = thumb_tpl.format('png') # need transparency, so silly
+		if fit=='square' and source_width != source_height:
 			target    = target.format('png')
 		else:
-##			thumb_tpl = thumb_tpl.format('jpg')
 			target    = target.format('jpg')
 
 ##	if Path(target).parent.exists():
@@ -89,12 +77,11 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 ##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
 
-	import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-	reload(thumbnail_scratch)
-	# HANDLE FFMPEG CRASH HERE?
-	convert = thumbnail_scratch.convert_thumbnail(source, target, fit,
-                                                  width, height, fill=entity_type=='User',
-                                                  target_width=target_width, target_height=target_height)
+	convert = convert_image(source, target, fit,
+	                        source_width, source_height,
+	                        fill=entity_type=='User',
+	                        target_width=target_width,
+	                        target_height=target_height)
 
 	if not convert:
 		return
@@ -116,25 +103,29 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
         'thumbnail_sizes': [size],
         'thumbnail_origin': str(source).replace('//','/'),
         'thumbnail_source': str(source).replace('//','/'),
-        'thumbnail_source_dimensions': (width, height),
+        'thumbnail_source_dimensions': (source_width, source_height),
         'thumbnail_source_filesize': source.size_kb(),
         'thumbnail_source_date': source.modified().str
     })
 
 	if save_to_database:
-		if ENTITY is None and id:
-			# remove this? shouldnt save directly from here
-			table = m.TABLES[entity_type]
-			ENTITY = table.query().filter(table.id==id).one()
+		if entity:
+			entity = resolve_entity(entity_type, entity)
+		else:
+			entity = resolve_entity(entity_type, entity_id)
 
-			source_copy = copy_source_image(entity_type, ENTITY.id, source)
-			thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
+		# why do we need to copy source to qshot storage here?
+		# Should be able to do as long as we have the entity__id, right?
+		# well, we'll need the projectname as well
+		source_copy = copy_source_image(entity_type, entity_id, source)
+		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
-		if ENTITY is not None:
-			ENTITY._thumbnail = str(thumbnail_data)
-			ENTITY.session.commit()
+		entity._thumbnail = str(thumbnail_data)
+		entity.session.commit()
 
 		# do in caller
+		if callback:
+			callback('Saved', 'Saved "%s" to "%s"' % (source, target))
 		try:
 			self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
 		except:
@@ -147,166 +138,42 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 			                     for k, v in thumbnail_data.items() \
 			                     if k.startswith(x+'_'))
 
-	# do in caller
-	if self is not None and hasattr(self, 'GRID'):
-		self.GRID.inject2(
-		    [[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
-##		# hacky: inject directly if this in dropped into grid; emit signal if
-##		# this is dropped on thumbnail box in details pane
-##		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
-##			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-##			(ENTITY.ID, 'path_thumbnail', source)])
-	elif widget:
-		self._sig_detailpage_save_updates.emit([
-		    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
-		    (ENTITY.ID, 'path_thumbnail', source)])
+	if callback:
+		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
+		         (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
+		         (ENTITY.ID, 'path_thumbnail', source))
 
-##	thumbnail_data['thumbnail'] = dict((k.replace('thumbnail_',''),v) \
-##	                                   for k,v in thumbnail_data.items() \
-##	                                   if k.startswith('thumbnail_'))
-##	thumbnail_data['thumb_template'] = thumb_tpl
+
+##		self.GRID.inject2([[ENTITY.ID, 'thumbnail', str(thumbnail_data)]])
+####		# hacky: inject directly if this in dropped into grid; emit signal if
+####		# this is dropped on thumbnail box in details pane
+####		self.GRID.INJECT_PROJECT_CHANGES_LALALA([
+####			(ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
+####			(ENTITY.ID, 'path_thumbnail', source)])
+##	self._sig_detailpage_save_updates.emit([
+##		    (ENTITY.ID, 'path_thumbnail_source', thumb_tpl),
+##		    (ENTITY.ID, 'path_thumbnail', source)])
+
 
 	import pprint
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
 
 
-def get_dimensions(imagepath):
-	pixmap = QtGui.QPixmap(imagepath)
-	width = pixmap.width()
-	height = pixmap.height()
-	return width, height
-
-
-def copy_source_image(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
-	source = Path(source)
-
-	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
-		                     entity_type, entity_id, source.name)
-	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
-		                     entity_type, entity_id, source.name)
-
-	source_exists = source!= '.' and source.exists()
-
-	if source_exists and not source_backup.exists():
-		try:
-			source.copy(source_backup)
-		except:
-			print 'FAIL', ent, source
-	elif not source_exists:
-		print 'MISSING', source
-
-	return source_backup
-
-
-
-def version_thumbnails():
-	#VERSIONS = m.Version.find(m.Version.projectname==u'pelle2',
-	#                          m.Version.code.like(u'q019%'))
-	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
-	                          m.Version.path_root.like('%hydro%'))
-	for v in VERSIONS:
-		source = v.pathXX() % (v.source_in + 24)
-		if Path(source).exists():
-			try:
-				save_thumbnail(None, 'Version', v.id, source, ENTITY=v)
-			except Exception as err:
-				print 'ERROR', err
-		else:
-			source = v.pathXX() % (v.source_in)
-			try:
-				save_thumbnail(None, 'Version', v.id, source, ENTITY=v)
-			except Exception as err:
-				print 'ERROR', err
-####		try:
-####			str(f)
-####			stem = f.stem
-####		except:
-####			#ff = f.decode('utf8')
-####			f = f.encode(sys.getfilesystemencoding())
-####			stem = f.split('/')[-1]
-####			stem = '.'.join(stem.split('.')[:-1])
-####
-##		try:
-##			str(f)
-##			stem = f.stem
-##		except:
-##			stem = bytearray(f.stem, sys.getfilesystemencoding())
-##			f = bytearray(f, sys.getfilesystemencoding())
-##			#stem = f.split('/')[-1]
-##			#stem = '.'.join(stem.split('.')[:-1])
-##			#tempname = f.stem.encode('ascii', errors='@')
-##
-##				Path.write_bytes
-##		width, height = get_dimensions(f)
-##		import subprocess
-##		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
-##		command = (bytearray('convert ') + f + \
-##		           bytearray(' -thumbnail 300x300 -gravity center -background transparent -extent 300x300  ') + \
-##		           target)
-##		subprocess.Popen(u'convert %s -thumbnail 300x300 -gravity center -background transparent -extent 300x300   %s'\
-##		                 % (f, target))
-
-
-##def convert_photoshop(source, target, target_width=320, target_height=200, fit='square', fill=True):
-##	source, target = map(Path, (source, target))
-##	tempdir = Path().tempdir()
-##	temptarget = tempdir / target.name
-##	#source = source.copy_to(tempdi
-##	convert_thumbnail(None, f, temptarget,
-##	                  fit='square', fill=True,
-##	                  target_width=target_width, target_height=target_height,
-##	                  )
-##	result_files = tempdir.files('*'+target.ext)
-##	result_files = sorted(result_files)
-##	if len(result_files)>1:
-##		target = target.parent /  target.stem+'_LAYER0' +target.ext
-##	result_files[0].copy(target, overwrite=True)
-
-"""
-def save_thumbnail(self, entity_type, id, source, fit='width', widget=None,
-			   target_width=320, target_height=320,
-			   ENTITY=None, fancy_return=False, format=''):
-
-"""
-def __fix_photoshop_thumbnails():
-	from qshot.sql.model import Assetfile
-	entities = Assetfile.find(Assetfile.path.like('%.psd'))
-	for ent in entities:
-		#targetdir = thumbnail_path2('Assefile', ent.id)
-		if not ent['path']:
-			continue
-		save_thumbnail(self = None,
-		               entity_type = 'Assetfile',
-		               id = ent['id'],
-		               source = ent['path'],
-		               fit = 'square',
-		               target_width = 320,
-		               target_height = 320,
-		               format = 'png',
-		               ENTITY=ent)
-
-
-
-
-def convert_thumbnail(self, source, target, fit='16:9',
-                      source_width=0, source_height=0,
-                      target_width=0, target_height=0,
-                      fill=None, crop=False, errors='strict'):
+def convert_image(source, target, fit='16:9',
+                  source_width=0, source_height=0,
+                  target_width=0, target_height=0,
+                  fill=None, crop=False, errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
-	print 'convert_thumbnail(**%s)' % locals()
+	print 'convert_image(**%s)' % locals()
 
 	if Path(target).exists():
 		Path(target).remove()
 	#Path(target).parent.mkdir()
 
-	import qshot.lib.image as image
 	result_width, result_height = 0, 0
 	if not target_width and not target_height:
-		target_width = target_height = 320\
+		target_width = target_height = 320
 
 	args = {
 	    'w': target_width,
@@ -450,6 +317,152 @@ FUCK THIS GODDAMN SHITBANG COCK
 		return False
 """
 
+
+
+def get_dimensions(imagepath):
+	info = image.identify(imagepath)
+	return info['width'], info['height']
+##	pixmap = QtGui.QPixmap(imagepath)
+##	width = pixmap.width()
+##	height = pixmap.height()
+##	return width, height
+
+
+def thumbnail_path2(entity_type='', id=None):
+	# used by filmstrip
+	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
+
+
+def thumbnail_path(entity_type='', id=None, sizes=None, thumbnail=True,
+                   placeholder='drop_image'):
+	if id:
+		thumbdir = (STORAGE_SERVER + 'thumbnails/',
+		            '{entity_type}/{id}/'.format(**locals()))
+		if thumbnail:
+			return (thumbdir[0],
+			        thumbdir[1] + 'thumbnail_%i.{0}',
+			        sizes)
+	elif placeholder:
+		return (STORAGE_SERVER + 'placeholders/',
+		        '%s_%%s.png' % placeholder, [290])
+	return []
+
+
+def is_local(f):
+	return f[:2].lower() in ('c:', 'd:', 'e:', 'f:', 'h:', 'i:', 'j:', 'k:')
+
+
+def copy_source_image(entity_type, entity_id, source):
+	LOG('%s, %s, %s' % (entity_type, id, source))
+	source = Path(source)
+
+	if entity_type == 'Assetfile':
+		source_backup = Path('S:/pipeline/qshot_storage/attachments',
+		                     entity_type, entity_id, source.name)
+	else:
+		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
+		                     entity_type, entity_id, source.name)
+
+	source_exists = source!= '.' and source.exists()
+
+	if source_exists and not source_backup.exists():
+		try:
+			source.copy(source_backup)
+		except:
+			print 'FAIL', ent, source
+	elif not source_exists:
+		print 'MISSING', source
+
+	return source_backup
+
+
+
+def version_thumbnails():
+	import qshot.sql.model as m
+	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
+	                          m.Version.path_root.like('%hydro%'))
+	for v in VERSIONS:
+		source = v.pathXX() % (v.source_in + 24)
+		if Path(source).exists():
+			try:
+				create(None, 'Version', v.id, source, ENTITY=v)
+			except Exception as err:
+				print 'ERROR', err
+		else:
+			source = v.pathXX() % (v.source_in)
+			try:
+				create(None, 'Version', v.id, source, ENTITY=v)
+			except Exception as err:
+				print 'ERROR', err
+####		try:
+####			str(f)
+####			stem = f.stem
+####		except:
+####			#ff = f.decode('utf8')
+####			f = f.encode(sys.getfilesystemencoding())
+####			stem = f.split('/')[-1]
+####			stem = '.'.join(stem.split('.')[:-1])
+####
+##		try:
+##			str(f)
+##			stem = f.stem
+##		except:
+##			stem = bytearray(f.stem, sys.getfilesystemencoding())
+##			f = bytearray(f, sys.getfilesystemencoding())
+##			#stem = f.split('/')[-1]
+##			#stem = '.'.join(stem.split('.')[:-1])
+##			#tempname = f.stem.encode('ascii', errors='@')
+##
+##				Path.write_bytes
+##		width, height = get_dimensions(f)
+##		import subprocess
+##		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
+##		command = (bytearray('convert ') + f + \
+##		           bytearray(' -thumbnail 300x300 -gravity center -background transparent -extent 300x300  ') + \
+##		           target)
+##		subprocess.Popen(u'convert %s -thumbnail 300x300 -gravity center -background transparent -extent 300x300   %s'\
+##		                 % (f, target))
+
+
+##def convert_photoshop(source, target, target_width=320, target_height=200, fit='square', fill=True):
+##	source, target = map(Path, (source, target))
+##	tempdir = Path().tempdir()
+##	temptarget = tempdir / target.name
+##	#source = source.copy_to(tempdi
+##	convert_image(None, f, temptarget,
+##	                  fit='square', fill=True,
+##	                  target_width=target_width, target_height=target_height,
+##	                  )
+##	result_files = tempdir.files('*'+target.ext)
+##	result_files = sorted(result_files)
+##	if len(result_files)>1:
+##		target = target.parent /  target.stem+'_LAYER0' +target.ext
+##	result_files[0].copy(target, overwrite=True)
+
+"""
+def create(self, entity_type, id, source, fit='width', widget=None,
+			   target_width=320, target_height=320,
+			   ENTITY=None, fancy_return=False, format=''):
+
+"""
+def __fix_photoshop_thumbnails():
+	from qshot.sql.model import Assetfile
+	entities = Assetfile.find(Assetfile.path.like('%.psd'))
+	for ent in entities:
+		#targetdir = thumbnail_path2('Assefile', ent.id)
+		if not ent['path']:
+			continue
+		create(self = None,
+		               entity_type = 'Assetfile',
+		               id = ent['id'],
+		               source = ent['path'],
+		               fit = 'square',
+		               target_width = 320,
+		               target_height = 320,
+		               format = 'png',
+		               ENTITY=ent)
+
+
 def clear_thumbnails(SELF, entities):
 	entity_type = list(set([e['entity_type'] for e in entities]))
 	if len(entity_type) != 1:
@@ -490,7 +503,7 @@ def refresh_thumbnails(SELF, entities, fit=None):
 			if not thumbnail_source.exists():
 				thumbnail_source = Path(ent['path_origin'])
 			import qshot.gui.thumbnail.thumbnail as thumbnail
-			thumbnail.save_thumbnail(None, 'Assetfile', ent['id'],
+			thumbnail.create(None, 'Assetfile', ent['id'],
 			                         source = thumbnail_source,
 			                         fit = fit,
 			                         save_to_database = True)
@@ -530,7 +543,7 @@ def refresh_thumbnails(SELF, entities, fit=None):
 		import qshot.gui.thumbnail.thumbnail as qthumb
 		reload(qthumb)
 
-		qthumb.save_thumbnail(SELF,
+		qthumb.create(SELF,
 		                         entity_type = ent['entity_type'],
 		                         id = ent['id'],
 		                         source = source,
@@ -540,3 +553,34 @@ def refresh_thumbnails(SELF, entities, fit=None):
 ##			prinxt err
 		if die:
 			break
+
+
+if __name__=='__main__':
+
+##	{
+##	    'entity_type': 'Assetfile',
+##	    'fancy_return': 'DECREPATED',
+##	    'fit': 'square',
+##	    'format': '',
+##	    'id': 4115L,
+##	    'save_to_database': False,
+##	    'self': None,
+##	    'source': u'D:/Google Drive/pix_SATAN/art/man ray 1926 noir et blanche b fb.jpg',
+##	    'target_height': 320,
+##	    'target_width': 320,
+##	    'thumbnail_data': None,
+##	    'widget': None}
+	args = {'entity_type': 'Shot',
+	        'fit': '16:9',
+	        'entity_id': 17513,
+	        'save_to_database': True,
+	        'source': u'D:/Google Drive/pix_SATAN/art/moholynagy3 17-516.gif',
+	        'target_height': 180,
+	        'target_width': 320}
+	args = {'entity_type': 'Asset',
+	        'entity_id': 4216,
+	        'save_to_database': True,
+	        'source': u'D:/Google Drive/pix_SATAN/art/moholynagy3 17-516.gif',
+	        'target_height': 320,
+	        'target_width': 320}
+	create(**args)
