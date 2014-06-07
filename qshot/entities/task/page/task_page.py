@@ -69,6 +69,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.__debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(
 			    rows[0]['sourcedata']['project'], False)
+		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
+		self.toolBar.playback_menu_button.setEnabled(shots_selected)
+		self.toolBar.play_selected_button.setEnabled(shots_selected)
+
+
 
 
 
