@@ -15,6 +15,7 @@ import pprint
 
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
+import qshot.qt.delayedSignalProxy
 from qshot import Path
 
 from _import_modules import *
@@ -735,7 +736,17 @@ class ViewBase(DragDropMixin):
 			    'indexAt': None,
 			    'isDragging': False
 			}
-		#self.installEventFilter(self)
+		if 	KEYPRESS:
+			self._delayedSignalProxy = \
+				qshot.qt.delayedSignalProxy.SignalProxy(
+				        self._delayedSignalReceiver, 0.3, self._emitDelayedSignal)
+
+
+	def _emitDelayedSignal(self):
+		self.__debug('')
+		scle = self.getSelected()
+		print scle[0].sourcedata['code']
+		self.signal_afterSelectionChanged_delayed.emit(self, self.getSelected())
 
 
 	def initSlots(self):
@@ -1498,16 +1509,22 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.__debug('')
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
-		if event.modifiers():# == Qt.ControlModifier:
 			if event.type() == keyPress:
+			if event.modifiers():# == Qt.ControlModifier:
 				if event.key() == Qt.Key_A:
 					self.selectAll()
 ##				elif event.key() == Qt.Key_Alt:
 ##					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
-		elif event.type() == keyPress and event.key() == Qt.Key_Escape:
-			if self.hasFocus():
+			elif event.key() == Qt.Key_Escape and self.hasFocus():
 				self.clearSelection()
+			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down):
+				self._delayedSignalReceiver.emit('keyPress')
+
 		super(TreeView, self).keyPressEvent(event)
+
+	def keyReleaseEvent(self, event):
+		super(TreeView, self).keyReleaseEvent(event)
+		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
 
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
@@ -1675,6 +1692,10 @@ class ListView(QtGui.QListView, ViewBase):
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+
+	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
+	_delayedSignalReceiver = QtCore.pyqtSignal(object)
+
 	signal_command = QtCore.pyqtSignal(str, dict)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
