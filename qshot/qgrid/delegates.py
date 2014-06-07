@@ -15,6 +15,7 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 import qshot.config as CONFIG
+import qshot.config2 as guiConfig
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 RELOAD_THUMB = False
 
@@ -33,6 +34,7 @@ class HtmlDelegate(BaseDelegate):
 			#self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
 
 		self._doc.setDefaultFont(option.font)
+
 		option.displayAlignment = Qt.AlignTop
 
 		if not self.columnSingle['wordwrap']:
@@ -47,6 +49,8 @@ class HtmlDelegate(BaseDelegate):
 			raise Exception('Cannot use textColor with html and wordwrap')
 
 		if self.columnSingle['html']:
+			#if guiConfig.PRETTY_BLUE:
+			#	text = '<font color=blue>'+text+'</font>'
 			self._doc.setHtml(text)
 		else:
 			self._doc.setPlainText(text)

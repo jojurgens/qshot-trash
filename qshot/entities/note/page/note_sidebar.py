@@ -28,6 +28,7 @@ import qshot.qt.icons as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot import odict
 import qshot.config as CONFIG
+import qshot.config2 as config_gui
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -116,6 +117,14 @@ class SideBar(sidebar.SideBar):
 		self.gui.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
 		self.gui.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
 		self.gui.pushButton_type_info.setIcon(qicons.qshot.info.getQIcon())
+
+		if config_gui.SCHEME=='motif':
+			for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
+			             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,
+			             self.gui.pushButton_type_all, self.gui.pushButton_type_todo,
+			             self.gui.pushButton_type_sticky, self.gui.pushButton_type_info):
+				butt.setStyleSheet('')
+
 
 		for butt in (self.gui.button_inBox, self.gui.button_sentNotes, self.gui.button_allNotes,
 		             self.gui.checkBox_showClosedNotes, self.gui.checkBox_activeProjectsOnly,

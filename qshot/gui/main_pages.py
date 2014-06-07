@@ -242,6 +242,7 @@ class PageManager(QtGui.QWidget):
 					self.__debug('same page 1')
 					return
 			elif page_type not in top_pages\
+				 and project\
 			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return

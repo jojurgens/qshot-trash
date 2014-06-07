@@ -6,11 +6,12 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 from darkscheme import DarkScheme, applyScheme
+import qshot.config2
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = 'Plastique'
-import qshot.config
-if qshot.config.SCHEME=='motif':
+
+if qshot.config2.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
 
 def qApplication(app=None):

@@ -354,7 +354,6 @@ proj.directory-list = [{'dirloc': loc('../tests'),
                         'recursive': True,
                         'watch_for_changes': True}]
 proj.file-type = 'shared'
-proj.launch-config = {loc('entities/version/scan_folders_command_4.py'): ('p'\
-        'roject',
-        (u'knutsen render q002.5_s007.0',
+proj.launch-config = {loc('api/gallery.py'): ('project',
+        (u'Shot big_buck_bunny 08_a-team_001 TestRender "C:\\_drive\\pix_SATAN\\21925_578058922210310_1438382948_n.jpg"',
          ''))}

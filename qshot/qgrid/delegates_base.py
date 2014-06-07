@@ -9,6 +9,7 @@ after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
 import qshot.config as qsconfig
+import qshot.config2 as guiConfig
 from qshot.qgrid._import_modules import *
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -462,8 +463,10 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			#backgroundColor = option.palette.highlight()
 			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
 			if index.row()%2==0:
-				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 10, 15)
+				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 0, 20)
 				backgroundColor = backgroundColor.qbrush
+			if guiConfig.PRETTY_BLUE==1:
+				fontColor = QtGui.QColor(245,245,245)
 			self.__colorWhere = 2
 
 		# hover

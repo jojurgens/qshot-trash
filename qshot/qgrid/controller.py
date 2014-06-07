@@ -3,7 +3,8 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
 import qshot.config as qshotConfig
-import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config2 as guiConfig
+import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
 import model as _model
@@ -87,21 +88,21 @@ class Controller(QtCore.QObject):
 	             enableGrouping = False,
 		         thumbnailRatio = 1,
 
-		         alternatingRowColors = QGRID_CONFIG2.delegate_defaults['alternatingRowColors'],
-		         highlightSelectedRow = QGRID_CONFIG2.delegate_defaults['highlightSelectedRow'],
-		         hoverCells           = QGRID_CONFIG2.delegate_defaults['hoverCells'],
-		         hoverRows            = QGRID_CONFIG2.delegate_defaults['hoverRows'],
-		         minimumColumnWidth   = QGRID_CONFIG2.delegate_defaults['minimumColumnWidth'],
-		         minimumRowHeight     = QGRID_CONFIG2.delegate_defaults['minimumRowHeight'],
+		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
+		         highlightSelectedRow = qgrid_config.delegate_defaults['highlightSelectedRow'],
+		         hoverCells           = qgrid_config.delegate_defaults['hoverCells'],
+		         hoverRows            = qgrid_config.delegate_defaults['hoverRows'],
+		         minimumColumnWidth   = qgrid_config.delegate_defaults['minimumColumnWidth'],
+		         minimumRowHeight     = qgrid_config.delegate_defaults['minimumRowHeight'],
 		         maximumRowHeight     = None,
-		         rowHeight            = None,#QGRID_CONFIG2.delegate_defaults['minimumRowHeight'],
-		         cardWidth            = QGRID_CONFIG2.delegate_defaults['cardWidth'],
+		         rowHeight            = None,#qgrid_config.delegate_defaults['minimumRowHeight'],
+		         cardWidth            = qgrid_config.delegate_defaults['cardWidth'],
 	             #forceRowHeight       = None,
 
 		         # grid delegate
-		         showHorizontalLines  = QGRID_CONFIG2.delegate_defaults['showHorizontalLines'],
-		         showVerticalLines    = QGRID_CONFIG2.delegate_defaults['showVerticalLines'],
-		         showGridLines        = QGRID_CONFIG2.delegate_defaults['showGridLines'],
+		         showHorizontalLines  = qgrid_config.delegate_defaults['showHorizontalLines'],
+		         showVerticalLines    = qgrid_config.delegate_defaults['showVerticalLines'],
+		         showGridLines        = qgrid_config.delegate_defaults['showGridLines'],
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
@@ -215,7 +216,7 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if QGRID_CONFIG2.fancy_tooltip:
+		if guiConfig.fancy_tooltip:
 			import qshot.qgrid._dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
@@ -279,7 +280,7 @@ class Controller(QtCore.QObject):
 		model = self._setupModel()
 		self.MODEL = model
 
-		if QGRID_CONFIG2.fancy_tooltip:
+		if guiConfig.fancy_tooltip:
 			import qshot.qgrid._dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView

@@ -55,16 +55,16 @@ SIDEBAR     = look['colors']['base'] #?
 ##BOX_BORDER = True
 ##BOX_BORDER_COLOR = [(11,11,11), (200,200,200)][qshot.config.SCHEME == 'white']
 ##HEADER_COLOR = [(58,58,58), (136,201,134)][qshot.config.SCHEME == 'white']
-##HEADER_BORDER_COLOR = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
+##borderColor = [(40,40,40), (93,174,90)][qshot.config.SCHEME == 'white']
 
 
 c67 = 77
-TEXT = text
-GRID_LINES = (51,51,51)
-GRID_TEXT = TEXT
-GRID_ROW_DARK = (65,65,65)
-GRID_ROW_LIGHT = (57,57,57)
-GRID_ROW_HOVER = (36,50,87)
+#TEXT = text
+#GRID_LINES = (51,51,51)
+#GRID_TEXT = TEXT
+##GRID_ROW_DARK = (65,65,65)
+##GRID_ROW_LIGHT = (57,57,57)
+##GRID_ROW_HOVER = (36,50,87)
 
 #CONFIG.SIDEBAR_DARK
 #look['colors']['base']        = (39,43,48)
@@ -81,7 +81,7 @@ GRID_ROW_HOVER = (36,50,87)
 ##SIDEBAR_BOX_CONTENT = (251,251,251)
 ##BOX_BORDER_COLOR = (254, 1, 1)
 ##HEADER_COLOR = (1, 254, 1)
-##HEADER_BORDER_COLOR = (1, 1, 254)
+##borderColor = (1, 1, 254)
 ##text = (22,22,22)
 ##c67 = 1
 ##highlight = (161,134,190) # pastel violet
@@ -115,16 +115,11 @@ class DarkScheme(object):
 	             **kwargs):
 		self.__debug('')
 
-	##		if highlight_orange:
-	##			highlightColor = Qg.QColor(247,147,30)
-	##		elif highlight_blue:
-	##			highlightColor = Qg.QColor(103,141,178)
-
 		self.style = style
 		self.palette = QPalette()
 		self.baseColor_foreGround = baseColor
 		kwargs = {}
-		self.text = kwargs.get('text', text)
+		#self.text = look['colors']['text']
 		self.highlightColor = kwargs.get('highlightColor', highlight)
 		self.spread = spread
 		self.generateScheme()
@@ -181,7 +176,7 @@ class DarkScheme(object):
 		self.palette.setBrush(QPalette.ToolTipBase, QBrush(BASE_COLOR))
 		self.palette.setBrush(QPalette.ToolTipText, QBrush(BASE_COLOR.lighter(SPREAD)))
 
-		TEXTCOLOR = QBrush(Qg.QColor(*self.text))
+		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text']))
 		#TEXTCOLOR_disabled = QBrush(Qg.QColor(*text_disabled=))
 		#TEXTCOLOR = QBrush(BASE_COLOR.lighter(SPREAD*1.2))
 

@@ -4,6 +4,7 @@ from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config2 as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
 from columns import *
@@ -366,9 +367,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role == Qt.ToolTipRole:
 			#self.underCursor
 
-			if QGRID_CONFIG2.fancy_tooltip:
+			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
-			elif QGRID_CONFIG2.fancy_tooltip2:
+			elif guiConfig.fancy_tooltip2:
 				if data['_columnConfig']['showTooltip']:
 					return data['tooltip']
 			else:

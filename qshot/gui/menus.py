@@ -287,7 +287,7 @@ class ViewContextMenu(QtGui.QMenu):
 				        qicons.gui.thumbnail_fit_height,
 		                enabled=0)
 
-		makeAction(submenu, 'Screenhgrab to Thumbnail',
+		makeAction(submenu, 'Screengrab to Thumbnail',
 		           lambda x: self.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
 		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 		self.addSeparator()

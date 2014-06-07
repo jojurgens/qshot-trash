@@ -6,36 +6,38 @@ _whatever = (67, 107, 150)
 _niceGreenSaturated = (61,81,53)
 
 import qshot.qt.darkscheme as sc
-colors = {
-    'gridLines': [sc.GRID_LINES, sc.GRID_LINES],
-    'gradient1': [(245,245,245), (245,245,245)],
-    'gradient2': [(255,255,255), (22,88,111)],
-    'text':      [sc.GRID_TEXT, sc.GRID_TEXT],
-    'hoverCells': [((_dark+2),(_dark+2),(_dark+2)), (62,76,52)],
-    'rowSelected': [(199,217,255), _niceGreenSaturated],
-    'rowDark':  [sc.GRID_ROW_DARK,  sc.GRID_ROW_DARK],
-    'rowLight': [sc.GRID_ROW_LIGHT, sc.GRID_ROW_LIGHT],
-    'rowHover': [sc.GRID_ROW_HOVER, sc.GRID_ROW_HOVER]
-}
-import qshot.config
-if qshot.config.SCHEME == 'white':
-	_dark, _light = 250,242
-	_rowSelectBlue = (155,169,204)
-	_dark, _light, _grid = 200,200,200
+import qshot.config2
+clr = qshot.config2.look['colors']['grid']
 
-	colors = {
-		'gridLines': [(221,221,221), (_grid,_grid,_grid)],
-		'gradient1': [(1,1,1), (245,245,245)],
-		'gradient2': [(1,1,1), (22,88,111)],
-		'text':      [(1,1,1), (12,12,12)],
-		'hoverCells': [((_dark+2),(_dark+2),(_dark+2)), (255,1,1)],
-		'rowSelected': [(200,212,233), (205,212,233)],
-		'rowDark':  [(244,244,244), (222,1,1)],
-		'rowLight': [(250,250,250), (1,222,1)],
-		'rowHover': [(122,221,111), (1,1,222)]
-	}
-fancy_tooltip = False
-fancy_tooltip2 = False
+colors = {
+    'gridLines':   [clr['gridLines'], clr['gridLines']],
+    'gradient1':   [(245,245,245), (245,245,245)],
+    'gradient2':   [(255,255,255), (22,88,111)],
+    'text':        [sc.COLORS['text'], sc.COLORS['text']],
+    'hoverCells':  [clr['hoverCells'], clr['hoverCells']],
+    'rowSelected': [clr['rowSelected'], clr['rowSelected']],
+    'rowDark':     [clr['rowDark'],  clr['rowDark']],
+    'rowLight':    [clr['rowDark'], clr['rowLight']],
+    'rowHover':    [clr['rowDark'], clr['rowHover']]
+}
+##if qshot.config2.SCHEME == 'white':
+##	_dark, _light = 250,242
+##	_rowSelectBlue = (155,169,204)
+##	_dark, _light, _grid = 200,200,200
+##
+##	colors = {
+##		'gridLines': [(221,221,221), (_grid,_grid,_grid)],
+##		'gradient1': [(1,1,1), (245,245,245)],
+##		'gradient2': [(1,1,1), (22,88,111)],
+##		'text':      [(1,1,1), (12,12,12)],
+##		'hoverCells': [((_dark+2),(_dark+2),(_dark+2)), (255,1,1)],
+##		'rowSelected': [(200,212,233), (205,212,233)],
+##		'rowDark':  [(244,244,244), (244,244,244)],
+##		'rowLight': [(250,250,250), (250,250,250)],
+##		'rowHover': [(122,221,111), (122,122,222)]
+##	}
+##fancy_tooltip = False
+##fancy_tooltip2 = False
 
 delegate_defaults = {'alternatingRowColors': True,
                      'highlightSelectedRow': True,

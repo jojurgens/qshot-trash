@@ -197,6 +197,7 @@ def ASSETFILE_DROP(self, entity, dropped, type=None, **kwargs):
 		records, existing = api_gallery.create(entity, dropped, type, **kwargs)
 		if self:
 			self.show_info_popup([message])
+		return
 
 	from qshot.sql.model import Assetfile as AF
 	records = []
@@ -638,6 +639,22 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DECREPATED'):
 	LOG('%s, %s, %s' % (entity_type, id, source))
+	import qshot.config as CONFIG
+
+	if CONFIG.IS_DEV:
+		import qshot.api.thumbnail as api_thumbnail
+		api_thumbnail.create(entity=ENTITY,
+		                     entity_type=entity_type,
+		                     entity_id=id,
+		                     source=source,
+		                     fit=fit,
+		                     target_width=target_width,
+		                     target_height=target_height,
+		                     format=format,
+		                     thumbnail_data=thumbnail_data,
+		                     save_to_database=save_to_database)
+		return
+
 	if not source: # clear thumbnail
 		raise Exception('path not set')
 
