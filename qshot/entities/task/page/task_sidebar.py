@@ -3,7 +3,8 @@
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
-RELOAD = False
+import qshot.config as CONFIG
+RELOAD = CONFIG.IS_DEV
 if RELOAD:
 	print 'RELOADING TASK_SIDEBAR'
 import os, sys
@@ -35,10 +36,10 @@ import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-import qshot.loggers
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
-_LOGNAME = 'qgui.pages.task.task_sidebar.'
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 import os
 MYTASKS_ONLY = True
@@ -67,10 +68,10 @@ _BLUE_BUTTON_CSS = """
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = register_logger(_LOGNAME+'.SideBar').debug
+	__critical = register_logger(_LOGNAME+'.SideBar').critical
+	__signal = register_logger(_LOGNAME+'.SideBar.signals').warn
 
 
 	def build(self):
@@ -150,13 +151,11 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(label, BOX, collapsed)
 
 		# signals
-		if what=='date':
-			BOX.signal_boxfilters_changed.connect(self.FILTERS_CHANGED)
-		elif isinstance(BOX, sidebar.FilterBox2):
-
+		if isinstance(BOX, sidebar.FilterBox2)\
+		     or what=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self.set_dirty(self.accordions[what], dirty))
+				lambda dirty: self.set_sidebar_dirty(self.accordions[what], dirty))
 			self.accordions[what].clear_selection.connect(BOX.clear_selection)
 			self.accordions[what].clear_selection.connect(self._set_box_height)
 
@@ -226,6 +225,7 @@ class SideBar(sidebar.SideBar):
 
 	def FILTERS_CHANGED(self, called_from='', resize_boxes_after_load=False):#, changed_what):
 		self.__signal('')
+		self.__signal('things happening here')
 
 		# set self.loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong
@@ -282,7 +282,7 @@ class SideBar(sidebar.SideBar):
 		self.__debug('')
 		return self.get_filters('TaskSideBar.has_filters') != {}
 
-	def set_dirty(self, accordion, state):
+	def set_sidebar_dirty(self, accordion, state):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
@@ -291,7 +291,10 @@ class SideBar(sidebar.SideBar):
 
 
 class ShowWhatBoxes(QtGui.QFrame):
+	__debug = register_logger(_LOGNAME+'.ShowWhatBoxes').debug
+
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
+		self.__debug('')
 		super(ShowWhatBoxes, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setMaximumWidth(210)
@@ -341,6 +344,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def set_show_type(self, gui_values, blockSignals=True):
+		self.__debug('')
 		self.show_asset.blockSignals(blockSignals)
 		self.show_shot.blockSignals(blockSignals)
 		self.show_all.blockSignals(blockSignals)
@@ -358,6 +362,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
+		self.__debug('')
 		self.show_my_tasks.blockSignals(blockSignals)
 		self.show_my_tasks.setChecked(gui_values.get('my_tasks') is not False)
 		if gui_values.get('my_tasks') is False:
@@ -366,6 +371,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 	def on_toggle_show_my_tasks(self, state, blockSignals=False):
+		self.__debug('')
 		acc = self.accordions[kUSERS]
 		self.accordions[kUSERS].setCollapsed(state)
 		self.accordions[kUSERS].setDisabled(state)
@@ -381,6 +387,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			                     resize_boxes_after_load=True)
 
 	def set_highlights(self, *x):
+		self.__debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)
 
@@ -401,8 +408,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox2(sidebar.FilterBox2):
 	signal_show_work_steps = QtCore.pyqtSignal()
+	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
 
 	def build(self):
+		self.__debug('')
 		super(StatusBox2, self).build()
 		self.work_only = QtGui.QCheckBox('Show Work Steps Only')
 		self.work_only.setChecked(True)
@@ -413,6 +422,7 @@ class StatusBox2(sidebar.FilterBox2):
 
 	def _load_data_in_grid(self):
 		# sort status by weight
+		self.__debug('')
 		self.records = sorted(self.records, key=lambda x: x['weight'])
 		for rec in self.records:
 			rec['code'] = 'SORTHACK:%02d-%s' % (rec['weight'], rec['code'])
@@ -435,7 +445,8 @@ class StepBox2(sidebar.FilterBox2):
 
 
 class DateBox(QtGui.QWidget):
-	signal_boxfilters_changed = QtCore.pyqtSignal()
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+	signal_boxfilters2_changed = QtCore.pyqtSignal()
 
 	def __init__(self, parent):
 		super(DateBox, self).__init__(parent)
@@ -448,15 +459,19 @@ class DateBox(QtGui.QWidget):
 		self.gui.verticalLayout_2.insertWidget(1, Separator())
 		self.gui.verticalLayout_2.insertWidget(3, Separator())
 
-		SIGNAL = self.signal_boxfilters_changed
+		SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, QtGui.QRadioButton):
 				v.toggled.connect(lambda x: SIGNAL.emit())
-		self.gui.comboBox.currentIndexChanged.connect(lambda x: SIGNAL.emit())
-		self.gui.calendarWidget.selectionChanged.connect(lambda: SIGNAL.emit())
-		self.gui.enable_filters.clicked[bool].connect(lambda *x: SIGNAL.emit())
+		self.gui.comboBox.currentIndexChanged.connect(self._emit_signal)
+		self.gui.calendarWidget.selectionChanged.connect(self._emit_signal)
+		self.gui.enable_filters.clicked[bool].connect(self._emit_signal)
 
 		self.gui.selectToday.clicked[bool].connect(self.select_today)
+
+	def _emit_signal(self, *x):
+		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
+		self.signal_boxfilters2_changed.emit()
 
 
 	def get_filters(self):
@@ -504,6 +519,7 @@ class DateBox(QtGui.QWidget):
 		self.gui.enable_filters.blockSignals(blockSignals)
 		self.gui.enable_filters.setChecked(False)
 		self.gui.enable_filters.blockSignals(False)
+		self._emit_signal()
 
 
 

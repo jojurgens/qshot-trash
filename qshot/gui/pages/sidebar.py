@@ -9,13 +9,16 @@ import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.qt.widgets.stateful as stateful
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-import qshot.loggers
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
-	__debug = lambda *x: x
+
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
@@ -79,12 +82,15 @@ class SideBar(stateful.StatefulScrollArea):
 			if self.CALLBACK_WHEN_BUILT:
 				self.CALLBACK_WHEN_BUILT()
 
+
 	def has_filters(self):
 		return self.get_filters('SideBar.has_filters') != {}
+
 
 	def _emit_filters_changed(self):
 		self.__debug2('')
 		self.sidebar_filters_changed.emit()
+
 
 	def _set_box_height(self, caller=None):
 		self.__debug('_set_box_height start - called from %s'%caller)
@@ -242,11 +248,11 @@ class FilterBox(Box):
 			self.setMaximumHeight(height)
 
 		try:
-			self.listWidget.signal_selection_changed.connect(self._set_dirty)
+			self.listWidget.signal_selection_changed.connect(self.set_box_dirty)
 		except:
 			print 'LALALALALALALALAL'
 
-	def _set_dirty(self):
+	def set_box_dirty(self):
 		self.dirty = len(self.listWidget.selectedItems())>0
 
 
@@ -266,7 +272,10 @@ class FilterBox(Box):
 
 
 class FilterBox2(QtGui.QFrame):
-	__debug = lambda *x: x
+	#__debug = lambda *x: x
+
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
+
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -333,7 +342,7 @@ class FilterBox2(QtGui.QFrame):
 		self.grid.signal_afterSelectionChanged.connect(
 		    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 
-		self.grid.signal_afterSelectionChanged_INDEXES.connect(self._set_dirty)
+		self.grid.signal_afterSelectionChanged.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
@@ -346,6 +355,7 @@ class FilterBox2(QtGui.QFrame):
 	def load(self, gui_values):
 		"""If any rows are currently selected, make sure that theyre still shown
 		after applying filters, even if no matches"""
+		self.__debug('')
 		current_selection = self.get_selected()
 		if len(current_selection)>2:
 			self.get_selected_text()
@@ -378,6 +388,7 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def _load_data_in_grid(self):
+		self.__debug('')
 		#self.set_height()
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
@@ -385,11 +396,13 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def get_selected(self): # move to daddy
+		self.__debug('')
 		return self.grid.VIEW.getSelected()
 
 
 	def get_selected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
+		self.__debug('')
 		text = []
 		#if not hasattr(
 		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
@@ -404,8 +417,9 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def clear_selection(self, blockSignals=False):
+		self.__debug('')
 		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
-		self._set_dirty(None, None, [])
+		self.set_box_dirty(None, None, [])
 
 
 	def select_rows(self, ids):
@@ -435,7 +449,8 @@ class FilterBox2(QtGui.QFrame):
 		view.selectRows(select_indexes)
 
 
-	def _set_dirty(self, x=None, y=None, selection=None):
+	def set_box_dirty(self, x=None, y=None, selection=None):
+		self.__debug('')
 		if selection is not None:
 			self.dirty = len(selection)>0
 		else:
