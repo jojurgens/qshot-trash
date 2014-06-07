@@ -235,10 +235,12 @@ class DragDropMixin(QtCore.QObject):
 			except:
 				pass
 			mimeData.setData('dragSource', str(id(self)))
+			mimeData.setData('entity_type', sourcedata['entity_type'])
+			#mimeData.setData('sourcedata', sourcedata)
 
 			if sourcedata['entity_type'] == 'Version':
 				i = 0
-				mimeData_entries = []
+				nuke_readNode_text = []
 				passes = []
 				if sourcedata['_render_passes']:
 					passes = sourcedata['_render_passes'].split(',')
@@ -272,9 +274,9 @@ class DragDropMixin(QtCore.QObject):
 					while '  ' in entry:
 						entry = entry.replace('  ', ' ')
 					i += 150
-					mimeData_entries.append(entry)
-					print entry
-				mimeData.setText('\n'.join(mimeData_entries))
+					nuke_readNode_text.append(entry)
+
+				mimeData.setText('\n'.join(nuke_readNode_text))
 
 
 			else:

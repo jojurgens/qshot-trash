@@ -133,10 +133,13 @@ class DroppableFrame(QtGui.QFrame):
 	#def __init__(self, parent):
 	#	super(DropTargetFrame, self).__init__(parent)
 	def dragEnterEvent(slef, e):
-		if e.mimeData().hasFormat('application/qgrid_dragdrop'):
+		mime = e.mimeData()
+		if str(mime.data('entity_type'))=='Version':
+			e.ignore()
+		elif mime.hasFormat('application/qgrid_dragdrop'):
 			e.accept()
-		if e.mimeData().hasUrls():
-			url = e.mimeData().urls()[0].toLocalFile().lower()
+		elif mime.hasUrls():
+			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
 				e.accept()
 		super(slef.__class__, slef).dragEnterEvent(e)
