@@ -213,6 +213,10 @@ def refresh_thumbnails(SELF, entities, fit=None):
 ##		   or not Path(ent['path_thumbnail_source']).exists():
 ##			continue
 		thumbnail = ent['thumbnail']
+		if thumbnail == 'deferred':
+			print 'thumbnail still deferred'
+			thumbnail = ent['thumbnail'] = eval(ent['_thumbnail'])
+
 		if ent['entity_type'] == 'Assetfile':
 			thumbnail_source = Path(ent['path'])
 			if not thumbnail_source.exists():
@@ -227,11 +231,9 @@ def refresh_thumbnails(SELF, entities, fit=None):
 			#record = Assetfile.find(Assetfile.id==ent['id'])
 
 		source_origin = Path(thumbnail.get('thumbnail_origin',
-		                                   thumbnail.get('thumbnail_origin',
-		                                                 thumbnail.get('source'))))
+		                                   thumbnail.get('source')))
 		source_path   = Path(thumbnail.get('thumbnail_source',
-		                                   thumbnail.get('thumbnail_source',
-		                                                 thumbnail.get('thumbnail_path'))))
+		                                   thumbnail.get('thumbnail_path')))
 
 		if fit:
 			source = source_path
