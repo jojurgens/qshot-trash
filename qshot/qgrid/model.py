@@ -365,8 +365,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# tooltip
 		if role == Qt.ToolTipRole:
-			#self.underCursor
-
 			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
 			elif guiConfig.fancy_tooltip2:
@@ -892,14 +890,10 @@ class TreeModel(TreeModelCore):
 			'setupModelData_addRow': 0
 		}
 
-		#self.thumbnails = {}
 		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
-		#@self.modelSortBy = sortBy# or sortBy_default
-		self.modelSortConfig = sortConfig#self.setSorting(columns=columns,
-		#sortConfig=sortConfig)# or sortBy_default
+		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
-		self.underCursor = None
 
 		self._initModel(columns, data)
 

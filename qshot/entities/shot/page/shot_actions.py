@@ -14,13 +14,13 @@ def create_xsheets(page, args):
 	errors = []
 	for s in args['shots']:
 		s = s.sourcedata
-		try:
-			xsheet = create_take.create_xsheet(**s)
-			created.append((xsheet, s))
-		except OSError:
-			exists.append((None, s))
-		except Exception as err:
-			errors.append((err, s))
+		#try:
+		xsheet = create_take.create_xsheet(s)
+		created.append((xsheet, s))
+		#except OSError:
+		#	exists.append((None, s))
+		#except Exception as err:
+		#	errors.append((err, s))
 
 	shot_ids = [('Shot', s['id']) for x,s in created]
 	page.set_task_value(shot_ids, 'xsheet', 'status', 'rdy')

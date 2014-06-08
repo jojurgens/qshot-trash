@@ -421,9 +421,14 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    '_thumbnail': 'deferred',
 		    'thumbnail': 'deferred'
 		})
+		try:
+			if 'solan' not in project:
+				data['_thumbnail'] = 'deferred'
+		except:
+			pass
+
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
 		if data['cut_duration'] in (None, ''):

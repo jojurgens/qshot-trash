@@ -33,6 +33,7 @@ import qshot
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
+import qshot.config2 as config_gui
 SPLASH.showMessage('Loaded config', True)
 import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)
@@ -151,11 +152,13 @@ class QshotWindow(qtwindow.MainWindow):
 		if CONFIG.look['colors']['MainWindow']:
 			self.setStyleSheet(CONFIG.look['colors']['MainWindow'])
 
+		if config_gui.SCHEME=='motif':
+			self.setStyleSheet('font-weight:bold')
+
 		# window things
 		self.setWindowTitle(qshot.__window_title__)
 
-		# select what to show initially
-		self.set_project(set_page=False)
+		# select what to show initiallyself.set_project(set_page=False)
 		self._set_initial_page()
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
@@ -299,10 +302,11 @@ class QshotWindow(qtwindow.MainWindow):
 		            'Overview', 'Asset', 'Sequence', 'Shot', 'Task', 'Version',
 		            'Cut', 'Take'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
-
+			def set_page_w_project_fix(t):
+				project = self.project or self.config_global['initial_project']
+				self.pages.set_page(project, t)
 			if button:
-				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
-				button.clicked[bool].connect(callback)
+				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
 
 		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
 
@@ -345,17 +349,11 @@ class QshotWindow(qtwindow.MainWindow):
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint
 		def seqPromp(*x):
-			from qshot import Path
-			Path().COUNT()
 			page = self.current_page()
-##			if page.page_type=='Shot':
-##				self.current_page()._set_seq_combo_focus()
-##			elif page.page_type=='Project':
 			page.set_focus_searchfield()
 
 		def open_dir(*x):
 			page = self.current_page()
-			#paths = [e['path_root'] for e in page.grid.get_selected_entities2()]
 			page.cmd_open_dir()
 
 		def hotkey_pressed(key):
@@ -497,11 +495,11 @@ class QshotWindow(qtwindow.MainWindow):
 	def _set_initial_page(self):
 		# add the initial page
 		initial_page = self.config_global.get('initial_page')
-		if self.gui._note_count[1]:
-			if initial_page!='Help':
-				initial_page = 'Note'
-			#self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 10)
-		elif 'rv' in sys.executable:
+##		if self.gui._note_count[1]:
+##			if initial_page!='Help':
+##				initial_page = 'Note'
+##			#self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 10)
+		if 'rv' in sys.executable:
 			initial_page = 'Shot'
 		else:# or  # default initial page> move
 			if 'maya' in sys.executable and not initial_page:
@@ -801,10 +799,11 @@ class Config(DictMixin):
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
-		if settings.get('last_version_used') != qshot.__doc_version__:
+		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
 		settings['last_version_used'] = qshot.__version__
+		settings['doc_version'] = qshot.__doc_version__
 
 		self._saved_settings = settings
 
@@ -1328,8 +1327,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _setup_buttons_stylesheet(self):
-		if CONFIG.SCHEME=='white':
-			return
 		for k, v in self.__dict__.items():
 			if k.startswith('pageLink_'):
 				button = getattr(self, k)

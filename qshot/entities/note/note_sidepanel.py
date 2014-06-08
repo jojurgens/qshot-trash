@@ -114,18 +114,7 @@ class NoteWidget(QtGui.QWidget):
 		self.splitter.addWidget(self.note_edit_0_frame)
 		self.splitter.setStretchFactor(1,100)
 
-		S = self.splitter
-##		policy = S.sizePolicy();
-##		policy.setHorizontalStretch(stretch);
-##		policy.setVerticalStretch(stretch);
-##		widget->setSizePolicy(policy);
-
 		self._add_bottom_shit()
-
-
-
-##		reloax(sidepanel_scratch)
-##		sidepanel_scratch.PANEL_setup_hotkeys(self)
 
 
 	def _build_header(self):

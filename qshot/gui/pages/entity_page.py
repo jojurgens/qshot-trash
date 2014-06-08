@@ -717,7 +717,8 @@ class EntityPage(object):
 			self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
 			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
+			#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
+			#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_command.connect(self._command_delegator)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)

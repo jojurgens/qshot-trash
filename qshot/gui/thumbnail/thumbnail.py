@@ -643,17 +643,17 @@ def save_thumbnail(self, entity_type, id=None, source='', fit='width',
 
 	if CONFIG.IS_DEV:
 		import qshot.api.thumbnail as api_thumbnail
-		api_thumbnail.create(entity=ENTITY,
-		                     entity_type=entity_type,
-		                     entity_id=id,
-		                     source=source,
-		                     fit=fit,
-		                     target_width=target_width,
-		                     target_height=target_height,
-		                     format=format,
-		                     thumbnail_data=thumbnail_data,
-		                     save_to_database=save_to_database)
-		return
+		thumb = api_thumbnail.create(entity=ENTITY,
+		                             entity_type=entity_type,
+		                             entity_id=id,
+		                             source=source,
+		                             fit=fit,
+		                             target_width=target_width,
+		                             target_height=target_height,
+		                             format=format,
+		                             thumbnail_data=thumbnail_data,
+		                             save_to_database=save_to_database)
+		return thumb
 
 	if not source: # clear thumbnail
 		raise Exception('path not set')
