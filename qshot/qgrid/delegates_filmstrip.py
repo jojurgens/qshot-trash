@@ -42,7 +42,7 @@ if 1:
 			VIEW_TYPE = None
 
 		if VIEW_TYPE=='boxView':
-			borderX1,borderX2,borderY = 7,7,6
+			borderX1,borderX2,borderY = 5,5,5
 		elif VIEW_TYPE=='cardView':
 			borderX1,borderX2,borderY = 5,0,6
 		else:
@@ -135,6 +135,7 @@ if 1:
 			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
 
 		elif VIEW_TYPE=='boxView':
+			#rectWidth -= 10
 			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
 		else:
 			# standard grid view
@@ -179,18 +180,21 @@ if 1:
 
 		if VIEW_TYPE=='cardView':
 			centerImageOffset = 0
+		elif VIEW_TYPE=='boxView':
+			centerImageOffset = 0
 		else:
 			centerImageOffset = int((w - pixmap_width)/2)
 			if centerImageOffset < 0:
 				centerImageOffset = 0
 
+		# i dont think offsetting with bordeX is correct; maybe image is squashed - fix later
 		clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 		                        y + borderY,
-		                        w, h)
+		                        w - borderX2, h)
 
 		imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
 		                        y + borderY,
-		                        pixmap_width,
+		                        pixmap_width - borderX2,
 		                        imageHeight)
 		painter.setClipRect(clipRect)
 		painter.drawPixmap(imageRect, pixmap)
