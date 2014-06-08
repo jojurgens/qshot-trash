@@ -17,7 +17,7 @@ import qshot.qgrid.editors
 import qshot.config as CONFIG
 import qshot.config2 as guiConfig
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-RELOAD_THUMB = False
+RELOAD_THUMB = 1
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -409,7 +409,8 @@ class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]
-		if data['isGroupingRow']: # This must be at beginning of all paint methods, if they call super
+		if data['isGroupingRow']:
+			# This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index, data)
 
 		# draw grid
@@ -555,12 +556,13 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##				import qshot.qgrid.scratch as scratch
 ##				scratch.doOldStyleThing(**locals())
 
-			if not img or img == 'Loading...': # decrepate Loading...
-				html = self._get_html__thumbBox_empty(item, doc)
-				return
-			else:
+##			if not img or img == 'Loading...': # decrepate Loading...
+##				html = self._get_html__thumbBox_empty(item, doc)
+##				return
+##			else:
 				#sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 				#if sourcedata:
+			if 1:
 				self._paintFilmStrip(painter, option, index)
 
 ##				if self.isUnderCursor(index):

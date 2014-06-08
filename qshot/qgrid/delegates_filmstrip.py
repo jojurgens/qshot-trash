@@ -21,8 +21,8 @@ if 1:
 			if data.value == 'deferred':
 				# todo: this should all have been handled by cell data class, but shit on that
 				data.set_data()
-			if not data.value:
-				return
+			#if not data.value:
+			#	return
 
 			value = data.value
 	##		if isinstance(data.value, basestring):
@@ -54,6 +54,8 @@ if 1:
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
+		#-----------------------------------------------------------------------
+		pixmap, clipRect = None, None
 		if is_filmstrip:
 			frameWidth = 320
 			pixmap = QtGui.QPixmap(filmstrip['path']%frameWidth)
@@ -78,7 +80,7 @@ if 1:
 				thumbOrigWidth = None
 
 		# else
-		if is_thumbnail:
+		if is_thumbnail and thumbnail:
 			currentWidth = rect.width() # - offset if thumbbox
 			thumbOrigWidth, thumbOrigHeight = None, None
 			if len(thumbnail['sizes'])==1:
@@ -129,6 +131,7 @@ if 1:
 
 			imageHeight = thumbOrigHeight / scaleFactor
 		# end of thumbnail path & size getting
+		#-----------------------------------------------------------------------
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
@@ -137,7 +140,7 @@ if 1:
 		elif VIEW_TYPE=='boxView':
 			#rectWidth -= 10
 			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
-		else:
+		elif pixmap:
 			# standard grid view
 			if self.isUnderCursor(index) and filmstrip:
 				imageHeight = thumbOrigHeight / scaleFactor
@@ -157,7 +160,7 @@ if 1:
 				           .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 				                   Qt.IgnoreAspectRatio,
 				                   Qt.SmoothTransformation)
-		else:
+		elif thumbnail:
 			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
 			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
 			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
@@ -172,32 +175,33 @@ if 1:
 		painter.save()
 
 		x,y,w,h = rect.x(), rect.y(), rect.width(), rect.height()
-		pixmap_width = pixmap.width()
+		if pixmap:
+			pixmap_width = pixmap.width()
 
-		if thumbOrigWidth == thumbOrigHeight:
-			# square thumbnail
-			centerImageOffset = int((w - pixmap_width)/2)
+			if thumbOrigWidth == thumbOrigHeight:
+				# square thumbnail
+				centerImageOffset = int((w - pixmap_width)/2)
 
-		if VIEW_TYPE=='cardView':
-			centerImageOffset = 0
-		elif VIEW_TYPE=='boxView':
-			centerImageOffset = 0
-		else:
-			centerImageOffset = int((w - pixmap_width)/2)
-			if centerImageOffset < 0:
+			if VIEW_TYPE=='cardView':
 				centerImageOffset = 0
+			elif VIEW_TYPE=='boxView':
+				centerImageOffset = 0
+			else:
+				centerImageOffset = int((w - pixmap_width)/2)
+				if centerImageOffset < 0:
+					centerImageOffset = 0
 
-		# i dont think offsetting with bordeX is correct; maybe image is squashed - fix later
-		clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
-		                        y + borderY,
-		                        w - borderX2, h)
+			# i dont think offsetting with bordeX is correct; maybe image is squashed - fix later
+			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
+				                    y + borderY,
+				                    w - borderX2, h)
 
-		imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
-		                        y + borderY,
-		                        pixmap_width - borderX2,
-		                        imageHeight)
-		painter.setClipRect(clipRect)
-		painter.drawPixmap(imageRect, pixmap)
+			imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
+				                    y + borderY,
+				                    pixmap_width - borderX2,
+				                    imageHeight)
+			painter.setClipRect(clipRect)
+			painter.drawPixmap(imageRect, pixmap)
 
 		#draw_debug_text(locals())
 		#def draw_debug_text(locals_):
@@ -227,7 +231,8 @@ if 1:
 
 			#doc = QtGui.QTextDocument(self)
 			#painter.save()
-			painter.setClipRect(clipRect)
+			if clipRect:
+				painter.setClipRect(clipRect)
 			painter.translate(QtCore.QPoint(x+rectWidth+5, y));
 			#painter.setClipRect(rect.translated(-rect.topLeft()))
 
