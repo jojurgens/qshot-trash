@@ -28,11 +28,13 @@ import data
 import menus
 
 CHECKBOX_BETA = False
-NO_FOCUS = False
+KEYPRESS = False
 import qshot.loggers
 
 EMIT_DATA = QCONFIG.EMIT_DATA
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
+
+# ==============================================================================
 
 class GroupingMixin(object):
 
@@ -100,6 +102,7 @@ class GroupingMixin(object):
 			self.collapse(index)
 
 
+# ==============================================================================
 
 class DragDropMixin(QtCore.QObject):
 
@@ -115,10 +118,10 @@ class DragDropMixin(QtCore.QObject):
 		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in self.getSelectedIndexes()]
 
 		if self.isDraggable(event, indexAt, itemAt):
-			# If clicked row is among those already selected, do not change
-			# selection, so that all selected rows will be dragged.
-			# If another set of rows are selected than the one clicked,
-			# change selection to clicked row
+			"""If clicked row is among those already selected, do not change
+			selection, so that all selected rows will be dragged.
+			If another set of rows are selected than the one clicked,
+			change selection to clicked row."""
 			selected = self.getSelectedIndexes()
 			selectedRows = [x.row() for x in selected]
 			if indexAt.row() not in selectedRows:
@@ -137,10 +140,6 @@ class DragDropMixin(QtCore.QObject):
 			}
 		else:
 			super(self.__class__, self).mousePressEvent(event)
-			if NO_FOCUS:
-				self.setFocus()
-				self.setFocusPolicy(Qt.NoFocus)
-				self.clearFocus()
 
 		if self._popupMessage and self._popupMessage.showWhileMouseDown: # middlemouse Release didnt work,so just kill it now
 			self._popupMessage.hide()
@@ -148,11 +147,7 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def mouseReleaseEvent(self, event):
-		print 'DragDropMixin.mouseReleaseEvent'
 		super(self.__class__, self).mouseReleaseEvent(event)
-##		if self._popupMessage and self._popupMessage.showWhileMouseDown:
-##			self._popupMessage.hide()
-##			self._popupMessage.showWhileMouseDown = False
 		self.stopDrag()
 
 
@@ -160,7 +155,6 @@ class DragDropMixin(QtCore.QObject):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor.'''
 		# This is pointless until we know for sure if file exists
-		#import qshot.qgrid.view_drag_scratch as scratch
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
 			self._drag['isDragging'] = True
@@ -193,7 +187,6 @@ class DragDropMixin(QtCore.QObject):
 		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
 
 
-	#def _startDragging(self, indexAt, event):
 	def _startDragging(self, event):
 		from qshot import Path
 
@@ -310,7 +303,6 @@ class DragDropMixin(QtCore.QObject):
 					paths = [p.get('path', p.get('filepath')) for p in paths]
 					urls = map(QtCore.QUrl.fromLocalFile, paths)
 					mimeData.setUrls(urls)
-				#    r"P:\fjordland\fjordland_alver\footage\q001.0_alvefilm2013\q001.0_s002.0\output_comp\v003\q001.0_s002.0_comp_v003.0325.png")])
 
 			# create the drag
 			drag = QtGui.QDrag(self)
@@ -358,25 +350,17 @@ class DragDropMixin(QtCore.QObject):
 
 			if not filepath or filepath=='.':
 				entry['error'] = ("<b>%s:</b> No master file." % x['code'])
-				#self.showPopupMessage(entry['error'])
-				#return
 
 			elif not Path(filepath).exists():
-				#pos = self.mapToGlobal(self.cursor().pos())
-				#self.showPopupMessage(
 				entry['error'] = ("<b>%s:</b> File not found." % x['code'])
 				#return
 
 			elif Path(filepath).size_bytes()==0:
 				entry['error'] = ("<b>%s:</b> File is 0 kb." % x['code'])
-				#return
-
-			#else:
-			#	entry['path'] = unicode(filepath)
 
 			if entity_type=='Asset':
 				entry['namespace'] = x['code']
-			#if not filepath:
+
 			paths.append(entry)
 		return paths
 
@@ -396,17 +380,14 @@ class DragDropMixin(QtCore.QObject):
 		#icon2 = icon2.scaled(QSize(12,12),Qt::KeepAspectRatio, Qt::SmoothTransformation);
 		if len(slected)>1:
 			painter = QtGui.QPainter(pixmap)
-			#painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-			#painter.fillRect(pixmap.rect(), QtGui.QColor(10, 110, 220, 200))
 			r = pixmap.rect()
 			painter.fillRect(pixmap.rect(), QtGui.QColor(110, 110, 110, 210))
 			paintRect = QtCore.QRect(r.x(), r.y(), r.width()+30, r.height()+30)
-			#painter.setcol
 			painter.drawText(r,
 		                     Qt.AlignLeft | Qt.AlignBottom, '%i files' % len(slected))
-			#painter.fillRect(paintRect, QtGui.QColor(220, 220, 220, 223))
 			painter.end()
 		return pixmap
+
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
 		"""The DragArea is the part of the row that can be clicked in order to
@@ -462,13 +443,8 @@ class DragDropMixin(QtCore.QObject):
 		       and itemAt.columnConfig(indexAt).datatype \
 		       in ('filmstrip','thumbnail','image')
 
-	def dragEnterEvent(self, event):
-##		if event.mimeData().hasFormat('application/qgrid_dragdrop'):
-##			# don't accept drops from other grids (for now)
-##			print 'Rejecting drop from another grid'
-##			event.ignore()
-##			return
 
+	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls():
 			# only accept drags that have urls - ie dragged from
 			# file system or a web browser
@@ -586,6 +562,9 @@ class DragDropMixin(QtCore.QObject):
 			event.ignore()
 
 
+# ==============================================================================
+
+
 class ResizeImage_mixin(object):
 
 	__logname = 'qgrid.view.ResizeImage_mixin'
@@ -600,8 +579,7 @@ class ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
 		if qshot.loggers.annoying_logging['TreeView.onColumnResized']:
-			self.__nag(self._call_counter['onColumnResized'])
-			self._call_counter['onColumnResized'] += 1
+			self.__nag('onColumnResized')
 
 		# todo: setting for whether grid has thumbnail or not
 		imageColNum = self.resizableImage()
@@ -619,8 +597,7 @@ class ResizeImage_mixin(object):
 
 	def _updateThumbnailSize(self, num=None):
 		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
-			self.__nag(self._call_counter['_updateThumbnailSize'])
-			self._call_counter['_updateThumbnailSize'] += 1
+			self.__nag('_updateThumbnailSize')
 
 		column = None
 		if num:
@@ -667,16 +644,13 @@ class ResizeImage_mixin(object):
 		                 and columnWidth or minimumWidth)
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-		# thumbnail temp hack!
-		# very very cheap - switch to square images for certain entity types
-		# qshot only - totally incompetent
+		# very very cheap hack - switch to square images for certain entity types
 		try:
 			if self.paXrent().page.page_type in ('Asset', 'User'):
 				ratio = 1
 		except:
 			pass
 
-		# get height
 		rowHeight = int((displayWidth/ratio))
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
@@ -690,8 +664,7 @@ class ResizeImage_mixin(object):
 
 	def getThumbnailSize(self, column, rowHeight=None):
 		if qshot.loggers.annoying_logging['TreeView.thumbnail_resize']:
-			self.__nag(self._call_counter['getThumbnailSize'])
-			self._call_counter['getThumbnailSize'] += 1
+			self.__nag('getThumbnailSize')
 
 		sizes = CONFIG.thumbnail_sizes[:]
 		sizes = column.get('thumbnail_sizes', sizes)[:]
@@ -713,6 +686,8 @@ class ResizeImage_mixin(object):
 			if c.datatype in ('image', 'filmstrip'):
 				return c
 
+
+# ==============================================================================
 
 class ViewBase(DragDropMixin):
 
@@ -1143,9 +1118,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 		    logicalIndexAt,
 		    self.model().headerData(logicalIndexAt, Qt.Horizontal))
 
-	#def paint(self, *args):
-	#	super(TreeViewHeader, self).paint(*args)
-
+# ==============================================================================
 
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
@@ -1154,6 +1127,9 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+
+	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
+	_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 
@@ -1192,8 +1168,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		ViewBase.__init__(self, gridConfig)
 
 		self.__debug('')
-		if NO_FOCUS:
-			self.setFocusPolicy(Qt.NoFocus)
 
 		self.CONTROLLER = controller
 		self.classes = classes or {}
@@ -1202,13 +1176,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		self.viewConfig = locals().copy()
 		del(self.viewConfig['self'])
-
-		self._call_counter = {
-			'onColumnResized': 0,
-			'getThumbnailSize': 0,
-			'_updateThumbnailSize': 0,
-			'resizableImage': 0
-		}
 
 		header = TreeViewHeader(Qt.Horizontal, self)
 		header.setMovable(True)
@@ -1384,11 +1351,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.DELEGATE_WITH_EDITOR = None
 
 
-
-	def keyReleaseEvent(self, event):
-		super(TreeView, self).keyReleaseEvent(event)
-		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
-
 	def onDoubleClicked(self, index):
 		# show contextMenu if required
 		columnConfig = index.internalPointer().cell(index)._columnConfig
@@ -1511,14 +1473,14 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.__debug('')
 		#(event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
 		keyPress = QtCore.QEvent.KeyPress
-			if event.type() == keyPress:
+		if event.type() == keyPress:
 			if event.modifiers():# == Qt.ControlModifier:
 				if event.key() == Qt.Key_A:
 					self.selectAll()
 ##				elif event.key() == Qt.Key_Alt:
 ##					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
-				self.clearSelection()
+					self.clearSelection()
 			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down):
 				self._delayedSignalReceiver.emit('keyPress')
 
@@ -1687,6 +1649,11 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		return level
 
 
+
+
+
+
+# ==============================================================================
 
 
 class ListView(QtGui.QListView, ViewBase):
