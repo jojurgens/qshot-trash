@@ -179,9 +179,11 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	def resizeThumbnail(self):
+		# BUG: When resizing Note panel, only the FIRST picture box is called, so
+		# the remaining boxes arent resized. Just skip this for now.
 		if RELOAD:reload(widget_scratch)
-		# TODO: DelayedSignalProxy
 		widget_scratch.THUMBNAIL_resizeThumbnail(self)
+
 
 	def enterEvent(self, event):
 		self.mouseIsOver = True

@@ -30,7 +30,8 @@ def THUMBNAIL_onClicked(self):
 """
 
 def THUMBNAIL_resizeThumbnail(self):
-	LOG('')
+	# BUG: When resizing Note panel, only the FIRST picture box is called, so
+	# the remaining boxes arent resized. Just skip this for now.
 	if not hasattr(self, 'PIXMAP'):
 		return
 	pixmap = self.PIXMAP
@@ -71,6 +72,7 @@ def THUMBNAIL_mousePressEvent(self, event):
 		THUMBNAIL_onClicked(self)
 """
 
+"""
 def THUMBNAIL_scribble(self):
 	LOG('')
 	import qshot.qt.scribble as scribble
