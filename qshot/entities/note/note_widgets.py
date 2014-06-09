@@ -76,11 +76,10 @@ class MenuButton(QtGui.QMenu):
 		self.button = button
 		self.DICT = self.__dict__
 
-
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-				print 'BUTTON SHITFUCKERS DISABLED ON NOTE PAGE'
+				print 'BUTTONS DISABLED ON NOTE PAGE'
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
@@ -194,17 +193,18 @@ class ThumbnailButton(QtGui.QPushButton):
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def mousePressEvent(self, event):
-		#self.__debu
+		"""Launch the Scribble window if mouse press is in upper right corner"""
 		pos = event.pos()
 		x, y = pos.x(), pos.y()
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
 		if pos.x() >= rect.width()-20 and pos.y() <= rect.height()+20:
-			self.scribble()
+			self.show_scribble_window()
 		else:
 			self.onClicked()
 
 	def onClicked(self):
+		"""Launch the ImageViewer window if mouse press is in upper right corner"""
 		images, startAt = [], 0
 		for i, img in enumerate(self.THUMBNAILSSSS):
 			if img == self.THUMBNAIL:
@@ -225,9 +225,14 @@ class ThumbnailButton(QtGui.QPushButton):
 			painter.drawPixmap(w-20, y+5, self.pixmap)
 			painter.end()
 
-	def scribble(self):
-		if RELOAD:reload(widget_scratch)
-		widget_scratch.THUMBNAIL_scribble(self)
+
+	def show_scribble_window(self):
+		import qshot.qt.scribble as scribble
+		#re load(scribble)
+		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
+		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
+		self.scribbleWindow.show()
+		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()

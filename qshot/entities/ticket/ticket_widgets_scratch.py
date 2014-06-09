@@ -71,14 +71,6 @@ def THUMBNAIL_mousePressEvent(self, event):
 		THUMBNAIL_onClicked(self)
 """
 
-def THUMBNAIL_scribble(self):
-	LOG('')
-	import qshot.qt.scribble as scribble
-	#re load(scribble)
-	sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
-	self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
-	self.scribbleWindow.show()
-	self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 
 
 _textedit_grow = 15

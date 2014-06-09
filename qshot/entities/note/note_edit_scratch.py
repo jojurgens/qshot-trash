@@ -248,6 +248,7 @@ def NOTEEDIT_load_images(note, self):
 	if note['attachment']:
 		if isinstance(note['attachment'], basestring):
 			note['attachment'] = eval(note['attachment'])
+			#button.PIXMAPS = []
 
 		for i, attached in enumerate(note['attachment']):
 			if i == len(self.picture_boxes):

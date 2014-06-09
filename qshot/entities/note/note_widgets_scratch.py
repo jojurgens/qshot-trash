@@ -54,7 +54,7 @@ def THUMBNAIL_resizeThumbnail(self):
 	self.setFixedWidth(max_width)
 	self.setFixedHeight(max_height)
 	self.setIconSize(QtCore.QSize(max_width, max_height))
-	#prinxt max_height, max_height, os.path.basename(self.THUMBNAIL[-1]['path'])
+	#print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
 
 """
 def THUMBNAIL_mousePressEvent(self, event):
@@ -81,7 +81,7 @@ def THUMBNAIL_scribble(self):
 	self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
 	self.scribbleWindow.show()
 	self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
-
+"""
 
 _textedit_grow = 15
 def TEXTEDIT_on_textedit_sizechange(textedit):
