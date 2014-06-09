@@ -13,11 +13,16 @@ class Status(sdict):
 	STATUS_IDS = 0
 	def __init__(self, code, name, weight=None, icon=None, steps=None):
 		import qshot.icons as _qicons
+		import qshot.icons2 as _qicons2
 		_status_icons = _qicons.Shotgun().status
 
 		self.code = code
 		self.name = name
-		if code=='tchk':
+		if code=='wtg':
+			self.icon = _qicons2.qshot.waiting_to_start
+		elif code=='ip':
+			self.icon = _qicons2.qshot.sg_ip
+		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		#if code=='xsheet':
 		#	self.icon = _qicons.filetypes.xml
@@ -58,7 +63,7 @@ class Statuses(sdict):
 	_none = NoneStatus()
 
 	_statuses = [
-		('wtg',  'Waiting to Start'),
+		('wtg',  'Not Ready'),
 		('rdy',  'Ready to Start'),
 		('dlvr', 'Delivered'),
 		('slap', 'Slap', {'steps': ['comp']}),
