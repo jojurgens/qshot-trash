@@ -19,19 +19,19 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('sg',            'Shotgun id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 			('timetracker_id','Harvest id',   'int',  False,    {'hidden': not IS_DEV, 'private':not IS_DEV}),
 
-			('firstname',     'First Name',   'str',  False,    {'hidden': True}),
-			('lastname',      'Last Name',    'str',  False,    {'hidden': True}),
-			('name',          '',             'str',  False,    None),
-		    ('code',          '',             'str',  False,    {'hidden': not IS_DEV}),
-		    ('shortname',     'Short Name',   'str',  False,    {'hidden': not IS_DEV}),
+			('firstname',     'First Name',   'str',  True,     {'hidden': True}),
+			('lastname',      'Last Name',    'str',  True,     {'hidden': True}),
+			('name',          '',             'str',  True,     None),
+		    ('code',          '',             'str',  True,     {'hidden': not IS_DEV}),
+		    ('shortname',     'Short Name',   'str',  True,     {'hidden': not IS_DEV}),
 			('login',         'Windows Login','str',  True,     None),
 			('email',         '',            'str',   True,     None),
 			('email_private', 'Email Private','str',  True,     None),
 			('phone',         '',             'str',  True,     None),
 			('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
 			('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
-			('active',        '',            'bool',  False,    None),
-		    ('long_gone',     '',            'bool',  False,    {}),
+			('active',        '',            'bool',  True,    None),
+		    ('long_gone',     '',            'bool',  True,    {}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

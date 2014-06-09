@@ -146,17 +146,23 @@ class EditDelegate_mixin(object):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
-		if not self.editable:
+		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
 			return
+		if self.columnSingle.showMenuOnDoubleClick:
+			return
+		#if not self.editable and self.columnSingle.datatype == 'bool':
+		#	return
 
 		if index.internalPointer().isGroupingRow:
 			return
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
-			                                        self.columnSingle.lineBreaks) # readOnly = not self.editable
+			                                        self.columnSingle.lineBreaks,
+			                                        readOnly = not self.editable)
 		else:
-			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent) # readOnly = not self.editable
+			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent,
+			                                        readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft
 			if self.columnSingle['datatype'] in ('float', 'int') \
@@ -203,6 +209,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		print 'setEditorData', editor
 		value = index.model().data(index, QtCore.Qt.EditRole)
+		if not value and not self.editable:
+			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
 			print 'IS EDITING'
 			return

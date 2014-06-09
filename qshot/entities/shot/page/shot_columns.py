@@ -115,6 +115,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                              'hidden': not SOLAN_PROJ,
 				                              'wordwrap': False,
 				                              #'cellContextMenu': contextmenus.get(code),
+				                              'lineBreaks': code.startswith('sm_'),
 				                              'cellClass': cellClass,
 				                              'width': 50}])
 

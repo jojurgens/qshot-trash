@@ -123,7 +123,7 @@ class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 		self._editing = True
 
 	def setValue(self, value):
-		if isinstance(value, (int,float,long)):
+		if value is not None and not isinstance(value, basestring):
 			value = str(value)
 		self.setText(('',value)[value is not None])
 		self.selectAll()
@@ -132,13 +132,23 @@ class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 	def getValue(self):
 		return self.text()
 
+	def paintEvent(self, event):
+		super(TextLineEditor, self).paintEvent(event)
+		painter = QtGui.QPainter(self)
+		#painter.drawLine(10, 10, 200, 10)
+		if self.isReadOnly():
+			import qshot.icons2 as qicons2
+			pixmap = qicons2.shotgun.na.getQPixmap()
+			rect = self.rect()
+			iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
+				                    12, 12)
+			painter.drawPixmap(iconRect, pixmap)
+
 
 
 class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, allowLineBreaks, readOnly=False):
 		super(PlainTextEditor, self).__init__(parent)
-		#print 'TextLineEditor'
-		#self.setStyleSheet('background-color:red;color:yellow')
 		self._editing = False
 		self._allowLineBreaks = allowLineBreaks
 		if readOnly:
@@ -150,6 +160,8 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 		self._editing = True
 
 	def setValue(self, value):
+		if not isinstance(value, basestring):
+			value = str(value)
 		self.setPlainText(('',value)[value is not None])
 		self.selectAll()
 		return value
@@ -167,36 +179,22 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 			self.parent().setFocus()
 			return
 		super(PlainTextEditor, self).keyPressEvent(event)
-##
-##class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
-##    def setValue(self, value):
-##        self.setText(('',value)[value is not None])
-##        self.selectAll()
-##        return value
-##
-##    def getValue(self):
-##        return self.text()
+
+	def paintEvent(self, event):
+		super(PlainTextEditor, self).paintEvent(event)
+		painter = QtGui.QPainter(self.viewport())
+		#painter.drawLine(10, 10, 200, 10)
+		if self.isReadOnly():
+			import qshot.icons2 as qicons2
+			pixmap = qicons2.shotgun.na.getQPixmap()
+			rect = self.rect()
+			iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
+				                    12, 12)
+			painter.drawPixmap(iconRect, pixmap)
 
 
-class TextLineEditorX(QtGui.QLineEdit, EditorMixin):#, AbstractCustomEditor):
-
-	def __init__(self, parent, completer=False):
-		QtGui.QLineEdit.__init__(self, parent)
-		if completer:
-			self.addCompleter()
-		#AbstractCustomEditor.__init__(self)
-# jj, bad idea:
-##        if length:
-##            self.setMaxLength(length)
-
-	def setValue(self, value):
-		self.setText(('',value)[value is not None])
-		self.selectAll()
-		return value
-
-
-	def getValue(self):
-		return self.text()
+##	def getValue(self):
+##		return self.text()
 ##        value_loading = AbstractCustomEditor.get_value(self)
 ##        if value_loading is not None:
 ##            return value_loading
