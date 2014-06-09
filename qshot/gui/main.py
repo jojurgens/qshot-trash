@@ -140,8 +140,6 @@ class QshotWindow(qtwindow.MainWindow):
 		self._unMaximisedSize = None
 
 		self.popup = None
-		self.project = None
-		self.projectname = ''
 
 		self.config_global = Config(self)
 		self.config_global.error_log = error_log
@@ -158,7 +156,11 @@ class QshotWindow(qtwindow.MainWindow):
 		# window things
 		self.setWindowTitle(qshot.__window_title__)
 
-		# select what to show initiallyself.set_project(set_page=False)
+		# select what to show initially
+		self.project = None
+		self.projectname = ''
+		self.set_project(set_page=False)
+
 		self._set_initial_page()
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
@@ -302,11 +304,14 @@ class QshotWindow(qtwindow.MainWindow):
 		            'Overview', 'Asset', 'Sequence', 'Shot', 'Task', 'Version',
 		            'Cut', 'Take'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
-			def set_page_w_project_fix(t):
-				project = self.project or self.config_global['initial_project']
-				self.pages.set_page(project, t)
+			#def set_page_w_project_fix(t):
+			#	project = self.project or self.config_global['initial_project']
+			#	self.pages.set_page(project, t)
+			#if button:
+			#	button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
 			if button:
-				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
+				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
+				button.clicked[bool].connect(callback)
 
 		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
 
@@ -815,7 +820,7 @@ class Config(DictMixin):
 		self.__debug('')
 		def set_values(slef, values):
 			for k, v in values.items():
-				if k in slef:
+				if k in slef and slef[k] is not None:
 					continue
 				if k=='initial_project':
 					slef[k] = v

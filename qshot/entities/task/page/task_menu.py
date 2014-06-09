@@ -296,7 +296,10 @@ class TaskDateMenu(TaskSummaryMenu):
 			self.close()
 			self.emit_signal(None, None, x)
 
-		self.form = Ui_Form(self, **self.data)
+		kwargs = {}
+		for k,v in self.data.items():
+			kwargs[str(k)] = v
+		self.form = Ui_Form(self, **kwargs)
 		self.form.signal_set_task_multiple_values.connect(on_set_date)
 
 		wac=QtGui.QWidgetAction(self)

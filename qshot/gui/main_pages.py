@@ -163,10 +163,8 @@ class PageManager(QtGui.QWidget):
 	        lambda *x: EMIT(self.signal_database_error, *x))
 
 		def emit_set_dirty(*x):
-			#EMIT(self.signal_set_dirty, *x)
 			self.signal_set_dirty.emit(*x)
 		page.widget.signal_set_dirty.connect(emit_set_dirty)
-	    #    lambda *x: EMIT(self.signal_set_dirty, *x))
 
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT(self.signal_show_message, *x))
@@ -242,7 +240,6 @@ class PageManager(QtGui.QWidget):
 					self.__debug('same page 1')
 					return
 			elif page_type not in top_pages\
-				 and project\
 			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return

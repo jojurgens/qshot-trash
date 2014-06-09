@@ -164,13 +164,13 @@ look = sdict(**{
     }
 })
 
-PRETTY_BLUE = 0
+PRETTY_BLUE = 3
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68, 121, 186)
 elif PRETTY_BLUE==2:
-	look['colors']['grid']['rowSelected'] = (57, 102, 157)
-elif PRETTY_BLUE==3:
 	look['colors']['grid']['rowSelected'] = (76, 128, 191)
+elif PRETTY_BLUE==3:
+	look['colors']['grid']['rowSelected'] = (57, 102, 157)
 
 
 
@@ -179,6 +179,7 @@ if SCHEME=='darker':
 	    'base': 60,
 	    'view_background': 56
 	})
+	look['colors']['grid']['rowDark'] = (63,63,63)
 ##	look['colors']['accordion'].update({
 ##	            'headerColor': (136,201,134),
 ##	            'textColor': (93,174,90),
