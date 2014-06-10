@@ -451,7 +451,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _setup_buttons(self):
 		self.buttons = {}
-		self.buttons2 = {'Asset':{},'Shot':{}}
+		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}}
 ##		if self.SUBTAB_ARGS['page_type']=='Project':
 ##			#names_codes, switch_dir = self._setup_buttons__project()
 ##			return
@@ -478,6 +478,7 @@ class ToolBar(QtGui.QToolBar):
 		self.buttonGroup= QtGui.QActionGroup(self)
 
 		for entity_type, category in (('Asset',self._get_buttons__asset()),
+		                              ('Sequence', self._get_buttons__sequence()),
 		                              ('Shot', self._get_buttons__shot())):
 			#for entity_type, category in [('Shot', self._get_buttons__shot())]:
 
@@ -538,10 +539,21 @@ class ToolBar(QtGui.QToolBar):
 			               ('Anim','animdir'), ('Comp','compdir'),
 			               ('Render','output_render'),
 			               ('Comp Output','output_comp')]
-##		if projectname=='pelle2':
-##			names_codes.append(('Editorial','movie_shotdir'))
 
-		return names_codes#, switch_dir
+		return names_codes
+
+	def _get_buttons__sequence(self):
+		#switch_dir = self.parent().set_shot
+		projectname = self.SUBTAB_ARGS['projectname']
+
+		names_codes = []
+		if projectname=='solan2':
+			names_codes = (('Sequence','seqdir'),
+			               ('X-Sheets','xsheet'),
+			               ('Editorial','editorial'),
+			               ('Audio','audio'))
+
+		return names_codes
 
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
