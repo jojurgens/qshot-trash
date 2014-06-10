@@ -138,7 +138,8 @@ look = sdict(**{
         'MainWindow': '',#'background-color:rgb(38,38,38)',
 
         'base': 68,
-	    'text': (220,220,220),
+        'text': (220,220,220),
+        'text_grid': (220,220,220),
         'view_background': 60, # QTreeView, part with no rows
 
         'grid': {
@@ -164,7 +165,7 @@ look = sdict(**{
     }
 })
 
-PRETTY_BLUE = 3
+PRETTY_BLUE = 0
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68, 121, 186)
 elif PRETTY_BLUE==2:
@@ -172,33 +173,46 @@ elif PRETTY_BLUE==2:
 elif PRETTY_BLUE==3:
 	look['colors']['grid']['rowSelected'] = (57, 102, 157)
 elif PRETTY_BLUE==4:
-	look['colors']['grid']['rowSelected'] = (40, 87, 146)
+	look['colors']['grid']['rowSelected'] = (52,74,104) # steven's color
 
+# ------------------------------------------------------------------------------
+def _copy_look_dict():
+	lookcopy = look.copy()
+	lookcopy['colors'] = look['colors'].copy()
+	lookcopy['colors']['grid'] = look['colors']['grid'].copy()
+	lookcopy['colors']['accordion'] = look['colors']['accordion'].copy()
+	return lookcopy
+
+
+_very_dark = False
+_look_darker = _copy_look_dict()
+
+_look_darker['colors'].update({
+        'base': [66, 60][_very_dark],
+        'view_background': [60, 56][_very_dark]
+    })
+_look_darker['colors']['grid']['rowDark'] = [(64,64,64), (63,63,63)][_very_dark]
+_look_darker['colors']['grid']['rowLight'] = [(58,58,58), (1,63,63)][_very_dark]
+_look_darker['colors']['text_grid'] = (1,230,230)
 
 
 if SCHEME=='darker':
-	look['colors'].update({
-	    'base': 60,
-	    'view_background': 56
-	})
-	look['colors']['grid']['rowDark'] = (63,63,63)
-##	look['colors']['accordion'].update({
-##	            'headerColor': (136,201,134),
-##	            'textColor': (93,174,90),
-##	            'highlightColor': (255,245,130), # (68, 121, 186))
-##	            'textColor_disabled': 150
-##	        })
+	look = _look_darker
+
+# ------------------------------------------------------------------------------
+
+
 
 
 if SCHEME=='white':
 	a,b = 240,200
 	look['stylesheets'].update({
 	        'header': '''
-	                    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-	                                                      stop:0 rgba({a}, {a}, {a}, 255),
-	                                                      stop:1 rgba({b}, {b}, {b}, 255));
+	        background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
+	                                          stop:0 rgba({a}, {a}, {a}, 255),
+	                                          stop:1 rgba({b}, {b}, {b}, 255));
 
-	                    border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
+	        border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
 
 	        'header_subBar': 'background-color: rgb(159,182,205);', # (159,182,205) -- 185
 

@@ -478,7 +478,7 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 	date_color = None
 	DATE_RED = (255,76,76)
 	if CONFIG2.PRETTY_BLUE:
-		DATE_RED = (255,111,111)
+		DATE_RED = (255,76,76)
 
 	if due and status not in ('omt','fin','cmpt'):
 		try:

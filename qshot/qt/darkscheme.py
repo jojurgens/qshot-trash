@@ -13,7 +13,9 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 
-highlight = (103,141,178)
+highlight = (103,141,178) # maya highlight color
+highlight = (52,74,104)
+
 text = (200,200,200)
 disabled_text = (115, 115, 115)
 disabled_background = (60, 60, 60)
@@ -112,6 +114,7 @@ class DarkScheme(object):
 	             #highlight_orange=False,
 	             #highlight_blue=True,
 	             style='',
+	             lazy = False,
 	             **kwargs):
 		self.__debug('')
 
@@ -122,7 +125,8 @@ class DarkScheme(object):
 		#self.text = look['colors']['text']
 		self.highlightColor = kwargs.get('highlightColor', highlight)
 		self.spread = spread
-		self.generateScheme()
+		if not lazy:
+			self.generateScheme()
 
 
 	def lightness(self, color):
@@ -182,11 +186,11 @@ class DarkScheme(object):
 
 		# textColor (groupBox, checBox cross on Platique,  NOT checkBox, butttons)
 		#self.palette.setBrush(QPalette.Text, QBrush(BASE_COLOR.lighter(SPREAD*1.2)))
-		self.palette.setBrush(QPalette.Text, TEXTCOLOR)
+		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
 		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
 
-		self.palette.setBrush(QPalette.Text, TEXTCOLOR)
+		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
 		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.BrightText, QBrush(QColor(240, 240, 240)))
@@ -195,11 +199,11 @@ class DarkScheme(object):
 		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
 		#self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
 
-		self.palette.setBrush(QPalette.Light, QBrush(BASE_COLOR.lighter(SPREAD)))
+		self.palette.setBrush(QPalette.Light,    QBrush(BASE_COLOR.lighter(SPREAD)))
 		self.palette.setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
-		self.palette.setBrush(QPalette.Dark, QBrush(BASE_COLOR.darker(SPREAD)))
-		self.palette.setBrush(QPalette.Mid, QBrush(BASE_COLOR))
-		self.palette.setBrush(QPalette.Shadow, QBrush(BASE_COLOR.darker(SPREAD * 2)))
+		self.palette.setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
+		self.palette.setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
+		self.palette.setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
 
 		self.palette.setBrush(QPalette.Highlight, QBrush(HIGHLIGHT_COLOR))
 		#self.palette.setBrush(QPalette.HighlightedText, QBrush(HIGHLIGHTEDTEXT_COLOR))
@@ -239,7 +243,7 @@ class DarkScheme(object):
 		self.__debug('')
 		WHERES_MY_FUCKING_COLOR = True
 		#return
-		palette = Qg.QPalette()
+		palette = self.palette
 
 		brush = Qg.QBrush(Qg.QColor(*COLORS['view_background']))
 		brush.setStyle(Qt.SolidPattern)
@@ -249,17 +253,27 @@ class DarkScheme(object):
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Inactive, Qg.QPalette.Base, brush)
 
-		if WHERES_MY_FUCKING_COLOR:
-			# grud background when disabled (doesnt cover row colors)
-			brush = Qg.QBrush(Qg.QColor(50,50,50))
-		else:
-			brush = Qg.QBrush(Qg.QColor(*VIEW_DARK))
+		# grid background when disabled (doesnt cover row colors)
+		brush = Qg.QBrush(Qg.QColor(50,50,50))
+
 		brush.setStyle(Qt.SolidPattern)
 		palette.setBrush(Qg.QPalette.Disabled, Qg.QPalette.Base, brush)
 
 		# God, this is annoying. Setting HighLight to 200 or somewhere around there
 		# removes the godamn focus border, BUT it won't work with grouping.
+		# no, baby, we solved that. Keeping this for reference
 		palette.setBrush(QPalette.Highlight, Qg.QBrush(Qg.QColor(*COLORS['view_background'])))
+
+		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text_grid']))
+		palette.setBrush(QPalette.Text, TEXTCOLOR)
+		palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
+		palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+
+		palette.setBrush(QPalette.Text, TEXTCOLOR)
+		palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
+		palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+		palette.setBrush(QPalette.BrightText, QBrush(QColor(1, 255, 255)))
+		palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
 
 		widget.setPalette(palette)
 
