@@ -28,7 +28,7 @@ import data
 import menus
 
 CHECKBOX_BETA = False
-KEYPRESS = False
+KEYPRESS = True
 import qshot.loggers
 
 EMIT_DATA = QCONFIG.EMIT_DATA
@@ -818,8 +818,9 @@ class ViewBase(DragDropMixin):
 			return
 		self.__debug('self.model().layoutChanged.emit()')
 		self.model().layoutChanged.emit()
-		self.__debug('QtGui.QApplication.processEvents()')
-		QtGui.QApplication.processEvents()
+		if QCONFIG.process_events_on_row_select:
+			self.__debug('QtGui.QApplication.processEvents()')
+			QtGui.QApplication.processEvents()
 		self._emit_ON_selectionChanged()
 
 
@@ -1195,7 +1196,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		# set darker base color for view
 		if dark_scheme():
 			import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-			colorScheme = qshot.qt.darkscheme.DarkScheme()
+			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
 			colorScheme.applyViewScheme(self)
 
 		self.setDefaults()

@@ -606,7 +606,7 @@ class QshotWindow(qtwindow.MainWindow):
 		left_pos = (parent.width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		if CONFIG.process_events:
+		if CONFIG.process_events_on_row_select:
 			QtGui.QApplication.processEvents()
 		return self.popup
 

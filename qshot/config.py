@@ -27,6 +27,7 @@ class ShotgunError(Exception):
 from config2 import look
 
 process_events = False
+process_events_on_row_select = False
 SOLAN_NEW_LOAD = False
 
 LOAD_SETTINGS = {
