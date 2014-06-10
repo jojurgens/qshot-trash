@@ -636,7 +636,7 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 				self.set_thumbnail()
 		return value
 
-	def link_tasks_to_note(note, tasks, append=False):
+	def link_tasks_to_note(self, tasks, append=False):
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -662,12 +662,12 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 			raise Exception('no matching tasks')
 
 		if append:
-			note.tasks.extend([t for t in tasks if t not in note.tasks])
+			self.tasks.extend([t for t in tasks if t not in note.tasks])
 		else:
-			note.tasks = tasks
+			self.tasks = tasks
 
-		note.linked_entity_type = task_entity_type[0]
-		note.step = task_step[0]
+		self.linked_entity_type = task_entity_type[0]
+		self.step = task_step[0]
 
 		del(self.DONT_SET_THUMBNAIL)
 		self.set_thumbnail()
