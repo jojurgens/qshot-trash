@@ -97,6 +97,7 @@ class Controller(QtCore.QObject):
 		         maximumRowHeight     = None,
 		         rowHeight            = None,#qgrid_config.delegate_defaults['minimumRowHeight'],
 		         cardWidth            = qgrid_config.delegate_defaults['cardWidth'],
+	             prettyBlue           = False,
 	             #forceRowHeight       = None,
 
 		         # grid delegate
@@ -169,7 +170,8 @@ class Controller(QtCore.QObject):
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
-				'showBottomBorder': showBottomBorder
+				'showBottomBorder': showBottomBorder,
+		        'prettyBlue': prettyBlue,
 			}
 		}
 		self.savedSettings = self.getSavedSettings()

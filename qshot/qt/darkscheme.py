@@ -14,7 +14,7 @@ _LOGNAME = get_logname(__file__)
 
 
 highlight = (103,141,178) # maya highlight color
-highlight = (52,74,104)
+highlight = (57, 102, 157)
 
 text = (200,200,200)
 disabled_text = (115, 115, 115)

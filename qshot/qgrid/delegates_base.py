@@ -442,6 +442,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			# version_latest error wtf
 			return fontColor, QtGui.QBrush(QtGui.QColor('red'))
 
+		HOVER = self.delegateConfig['hoverRows']\
+			 and hover is not False\
+		     and (option.state & QtGui.QStyle.State_MouseOver)\
+		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+
 		if data.foregroundColor:
 			return fontColor, data.foregroundColor.qbrush
 
@@ -455,33 +460,38 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# selected
 		elif self.delegateConfig.get('verticalHighlight') == columnCode:
-			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
+			color = COLORS['rowSelected']
+			if self.delegateConfig['prettyBlue']:
+				color =  (57, 102, 157)
+			backgroundColor = QtGui.QBrush(QtGui.QColor(*color))
+
 			if index.row()%2==0:
-				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 10, 15)
+				backgroundColor = Color2(color).hsvChange(0, 10, 10)
 				backgroundColor = backgroundColor.qbrush
 			self.__colorWhere = 1
 
 		elif self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
-			#option.state = option.state ^ QtGui.QStyle.State_HasFocus
-			#self.parent().style().drawPrimitive(QtGui.QStyle.PE_FrameFocusRect, option, painter)
-			#option.state = QtGui.QStyle.State_Selected
-			#option.state = option.state = 0
 
-			#backgroundColor = option.palette.highlight()
-			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
-			if index.row()%2==0:
-				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 0, 20)
-				backgroundColor = backgroundColor.qbrush
-			if guiConfig.PRETTY_BLUE==1:
-				fontColor = QtGui.QColor(245,245,245)
+			color = COLORS['rowSelected']
+			if self.delegateConfig['prettyBlue']:
+				color =  (57, 102, 157)
+
+			if index.row() % 2==0:
+				if HOVER:
+					backgroundColor = Color2(color).hsvChange(0, 0, 23)
+				else:
+					backgroundColor = Color2(color).hsvChange(0, 0, 10)
+			else:
+				backgroundColor = Color2(color)
+				if HOVER:
+					backgroundColor = backgroundColor.hsvChange(0, 0, 23)
+
+			backgroundColor = backgroundColor.qbrush
 			self.__colorWhere = 2
 
 		# hover
-		elif self.delegateConfig['hoverRows']\
-			 and hover is not False\
-		     and (option.state & QtGui.QStyle.State_MouseOver)\
-		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value):
+		elif HOVER:
 			# show row hover color. Requires TreeView.setMouseTracking(True) to be set
 			backgroundColor = self.colors['rowHover'].qbrush
 			self.__colorWhere = 8

@@ -15,7 +15,7 @@ colors = {
     'gradient2':   [(255,255,255), (22,88,111)],
     'text':        [sc.COLORS['text'], sc.COLORS['text']],
     'hoverCells':  [clr['hoverCells'], clr['hoverCells']],
-    'rowSelected': [clr['rowSelected'], clr['rowSelected']],
+    'rowSelected': clr['rowSelected'],
     'rowDark':     [clr['rowDark'],  clr['rowDark']],
     'rowLight':    [clr['rowDark'], clr['rowLight']],
     'rowHover':    [clr['rowDark'], clr['rowHover']]
