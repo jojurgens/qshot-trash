@@ -389,7 +389,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role == Qt.EditRole:
 			# The data to show when editing the field
 			#return QtCore.QVariant(data['value_edit'])
-			return data.get('value_edit')
+			return data.get('value_edit', data.get('value'))
 
 
 		return None
@@ -515,6 +515,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
+			if 'headerName' in columnConfig:
+				return columnConfig['headerName']
 			return columnConfig['nicename']
 
 		if role==Qt.TextAlignmentRole:

@@ -171,6 +171,8 @@ elif PRETTY_BLUE==2:
 	look['colors']['grid']['rowSelected'] = (76, 128, 191)
 elif PRETTY_BLUE==3:
 	look['colors']['grid']['rowSelected'] = (57, 102, 157)
+elif PRETTY_BLUE==4:
+	look['colors']['grid']['rowSelected'] = (40, 87, 146)
 
 
 

@@ -28,6 +28,7 @@ from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.config as CONFIG
+import qshot.config2 as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
 from qshot.entities.task.page.task_cell import pretty_date
@@ -475,18 +476,22 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 	line_height = 18
 
 	date_color = None
+	DATE_RED = (255,76,76)
+	if CONFIG2.PRETTY_BLUE:
+		DATE_RED = (255,111,111)
+
 	if due and status not in ('omt','fin','cmpt'):
 		try:
 			if due < THIS_WEEK[0]:
 				# due before this week
-				date_color = (255,76,76) # desaturated red
+				date_color = DATE_RED # desaturated red
 			elif is_this_week(due):
 				date_color = (249,227,107)
 		except:
 			# TASK DATETIME SCHEMA
 			if due < dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time()):
 				# due before this week
-				date_color = (255,76,76) # desaturated red
+				date_color = DATE_RED # desaturated red
 			elif is_this_week(due):
 				date_color = (249,227,107)
 	elif due:
