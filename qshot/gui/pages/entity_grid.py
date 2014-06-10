@@ -197,20 +197,6 @@ class Grid(object):
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
-			if not self.model().modelSortConfig['name'].startswith('task'):
-				tm = time.time()
-				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
-
-				tm, time_load = self._print_timing('fetch %i tasks'
-			                        % len(tasks), tm, time_load=time_load)
-
-				# inject tasks
-				self.inject_column('tasks', tasks)
-				QtGui.QApplication.processEvents()
-				tm, time_build = self._print_timing	('inject %i tasks'
-			                            % len(tasks), tm, time_build=time_build)
-
-			if CONFIG.debug['reload_reader']: reload(read)
 
 			if entity_type=='Shot':
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
@@ -227,8 +213,24 @@ class Grid(object):
 						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
 
 				self.inject2(thumbnails)
+				QtGui.QApplication.processEvents()
 				tm, time_build = self._print_timing	('inject %i versions'
 					                    % len(versions), tm, time_build=time_build)
+
+			if not self.model().modelSortConfig['name'].startswith('task'):
+				tm = time.time()
+				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
+
+				tm, time_load = self._print_timing('fetch %i tasks'
+			                        % len(tasks), tm, time_load=time_load)
+
+				# inject tasks
+				self.inject_column('tasks', tasks)
+				QtGui.QApplication.processEvents()
+				tm, time_build = self._print_timing	('inject %i tasks'
+			                            % len(tasks), tm, time_build=time_build)
+
+			if CONFIG.debug['reload_reader']: reload(read)
 
 			print entity_type+' TOTAL', time.time()-TM
 			print '      load', time_load
