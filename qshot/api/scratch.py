@@ -52,37 +52,53 @@ def text_search(self, entity_type, text):
 		q = q.filter(m.Task.code.like(text))
 
 	elif entity_type=='Shot':
-		text = text.replace('*','%').replace('%%','%')
-		text = expand_shotname(text)
-		text = '%{0}%'.format(text)
-		text = text.replace('%%','%')
+		# qvisten specific
+		if text.startswith('q') and all([x.isdigit() for x in text[1:]]):
+			# string is q1, q01, q001
+			num = int(text[1:])
+			if num < 10:
+				q = q.filter(m.or_(m.Shot.code.like('%%q%03d%%' % num),
+				                   m.Shot.code.like('%%q%02d%%' % num),
+				                   m.Shot.code.like('%%%s%%' % text)))
+			elif num < 100:
+				q = q.filter(m.or_(m.Shot.code.like('%%q%02d%%' % num),
+				                   m.Shot.code.like('%%%s%%' % text)))
+			else:
+				q = q.filter(m.Shot.code.like('%%%s%%' % text))
 
-
-		if self.args.get('project') == 'solan2':
-			q = q.filter(m.or_(
-						m.Shot.code.like(text),
-						m.Shot.title.like(text),
-						m.Shot.description.like(text),
-						m.Shot.location.like(text),
-						m.Shot.time_of_day.like(text),
-
-			            m.Shot.sm_notes.like(text),
-			            m.Shot.sm_anim.like(text),
-			            m.Shot.sm_puppet.like(text),
-			            m.Shot.sm_rig.like(text),
-			            m.Shot.sm_vfx.like(text),
-			            m.Shot.sm_set.like(text),
-			            m.Shot.sm_camera.like(text),
-			            m.Shot.sm_moco.like(text),
-			            m.Shot.sm_prop_anim.like(text),
-			            m.Shot.sm_prop_special.like(text)))
 		else:
-			q = q.filter(m.or_(
-						m.Shot.code.like(text),
-						m.Shot.title.like(text),
-						m.Shot.description.like(text),
-						m.Shot.location.like(text),
-						m.Shot.time_of_day.like(text)))
+
+			text = text.replace('*','%').replace('%%','%')
+			text = expand_shotname(text)
+			text = '%{0}%'.format(text)
+			text = text.replace('%%','%')
+
+
+			if self.args.get('project') == 'solan2':
+				q = q.filter(m.or_(
+					        m.Shot.code.like(text),
+					        m.Shot.title.like(text),
+					        m.Shot.description.like(text),
+					        m.Shot.location.like(text),
+					        m.Shot.time_of_day.like(text),
+
+					        m.Shot.sm_notes.like(text),
+					        m.Shot.sm_anim.like(text),
+					        m.Shot.sm_puppet.like(text),
+					        m.Shot.sm_rig.like(text),
+					        m.Shot.sm_vfx.like(text),
+					        m.Shot.sm_set.like(text),
+					        m.Shot.sm_camera.like(text),
+					        m.Shot.sm_moco.like(text),
+					        m.Shot.sm_prop_anim.like(text),
+					        m.Shot.sm_prop_special.like(text)))
+			else:
+				q = q.filter(m.or_(
+					        m.Shot.code.like(text),
+					        m.Shot.title.like(text),
+					        m.Shot.description.like(text),
+					        m.Shot.location.like(text),
+					        m.Shot.time_of_day.like(text)))
 
 
 
