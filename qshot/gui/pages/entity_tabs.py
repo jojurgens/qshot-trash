@@ -132,7 +132,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.tabs = {}
 
 		# store the arguments to each call to self.load, so that we can auto load
-		# the correct content whenevr user changes tab
+		# the correct content whenever user changes tab
 		self._last_load_data = {}
 		self.currentChanged.connect(self._on_current_changed)
 
@@ -168,6 +168,15 @@ class EntityTabWidget(TearOffableTabWidget):
 		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+
+		if page_type == 'Sequence':
+			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+
+			if self.config_page['projectname'] == 'solan2':
+				#import qshot.programs.dragon.cutlist_gui as cutlist_gui
+				self.tabs['SmCuts'] = SmCutsTab(self, self.config_page)
+				ADD_TAB(self.tabs['SmCuts'], qicons2.shotgun.Cut.getQIcon(), 'Cuts')
 
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
@@ -354,6 +363,9 @@ class EntityTabWidget(TearOffableTabWidget):
 				_load_assetfile()
 			elif visible_tab._widget_namex == 'LinkedShotsTab':
 				_load_shots()
+			elif visible_tab._widget_namex == 'SmCutsTab':
+				seqname = data[-1]['code']
+				self.tabs['SmCuts'].load(seqname)
 
 		# temp page hack
 		elif page_type=='Shot':
@@ -624,8 +636,18 @@ class LinkedTakesTab(EntityTab):
 		reload(scratch)
 		scratch.LinkedTakesTab__load(self, data)
 
+class SmCutsTab(EntityTab):
+	_widget_namex = 'SmCutsTab'
 
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
+		#import qshot.entities.asset.page.linked_assets_toolbar as module
+		super(SmCutsTab, self).__init__(parent, 'SmCuts', config_page,
+		                                      initialView='gridView',
+		                                      toolbar_module = None)
 
+	def load(self, seqname):
+		self.content.load('solan2', seqname)
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'Explore'
