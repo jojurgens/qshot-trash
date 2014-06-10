@@ -61,6 +61,8 @@ class Controller(QtCore.QObject):
 	'''Emits view instance and seected row indexes *after* selection has changed (when
 	mouse is released). During drag operations, this is only emitted once..'''
 
+	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
+
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
 
@@ -312,6 +314,8 @@ class Controller(QtCore.QObject):
 									              self.signal_selectionChanged, *x))
 			view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
 									              self.signal_afterSelectionChanged, *x))
+			view.signal_afterSelectionChanged_delayed.connect(lambda *x: self.emitSignal('1254 afterSelectionChanged_delayed',
+									              self.signal_afterSelectionChanged_delayed, *x))
 			view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
 									              self.signal_selectionChanged_INDEXES, *x))
 			view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',

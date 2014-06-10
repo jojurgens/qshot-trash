@@ -726,6 +726,8 @@ class EntityPage(object):
 			# selection changed slots in this class
 			self.CONTROLLER.signal_afterSelectionChanged.connect(
 				self._after_grid_selection_changed)
+			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
+				self._after_grid_selection_changed)
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(

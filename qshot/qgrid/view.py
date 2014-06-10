@@ -716,7 +716,7 @@ class ViewBase(DragDropMixin):
 		if 	KEYPRESS:
 			self._delayedSignalProxy = \
 				qshot.qt.delayedSignalProxy.SignalProxy(
-				        self._delayedSignalReceiver, 0.3, self._emitDelayedSignal)
+				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
 
 	def _emitDelayedSignal(self):
