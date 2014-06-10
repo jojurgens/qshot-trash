@@ -178,37 +178,6 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 
 """
 
-from qshot.programs.dragon import HEAD, TAIL, OFFSET
-def get_frameshit(cut_length, head=HEAD, tail=TAIL,
-                  offset=OFFSET, is_first=False, is_last=False):
-	pre_silence = 0
-	post_silence = 0
-	if is_first:
-		pre_silence = 10
-		head = 0
-	elif is_last:
-		post_silence = 10
-		tail = 0
-
-	#cut_length = cut_out - cut_in + 1
-	data = {
-	    'start':   0 + offset,
-	    'pre_silence': pre_silence,
-	    'head':    head,
-	    'cut_in':  pre_silence + head + 0          + offset,
-	    'cut_out': pre_silence + head + cut_length + offset,
-	    'tail':    tail,
-	    'post_silence': post_silence,
-	    'end':     pre_silence + head + cut_length + tail + post_silence + offset,
-	    'offset':  offset,
-	    'length_shot': cut_length
-	}
-	data['length_take'] = data['end'] - data['start'] + 1
-	data['length_audio'] = data['length_take'] - pre_silence - post_silence
-	return data
-
-
-
 def create_audio(projectname, seqname):
 	import qshot.programs.dragon.solan_audio as aud
 	reload(aud)
@@ -249,6 +218,9 @@ def write_take_xml(takedir,
                    start, end, head=0, tail=0,
                    audio_file='', audio_length=0,
                    overwrite=False, **swallow):
+	# check for existing xsheet if this is an anim take. If it exists, make a
+	# copy of that rather than creating a new take.xml
+
 	xml = Path(takedir, 'take.xml')
 	if not overwrite and xml.exists():
 		raise OSError('%s already exists'%xml)
@@ -260,12 +232,6 @@ def write_take_xml(takedir,
 	xml.write(text)
 	return xml
 
-##if __name__=='__main__':
-##	create_take_db('solan2', 'q002.0', 'q002.0_s001.0',
-##                   layer='anim', takenum=1, exposure_num=1,
-##                   overwrite=True,
-##                   require_xsheet=False,
-##                   require_audio=False)
 
 if __name__=='__main__':
 	from qshot.sql.model import Shot

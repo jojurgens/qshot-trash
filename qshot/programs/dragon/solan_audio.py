@@ -13,15 +13,16 @@ del(imp, startup)
 
 from qshot.sql.model import Shot, Audiofile
 from qshot import Path
-from qshot.programs.dragon import HEAD, TAIL, ADD_ONE
+from qshot.programs.dragon import HEAD, TAIL, OFFSET
 import qshot.programs.dragon.paths as drpaths
 import qshot.apps.export_movie.export as export
 
 import qconfig.environment as env
 ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
-rvio   = env.get_rv(rvio_hw=True)
+RVIO   = env.get_rv(rvio_hw=True)
 import subprocess
 from qshot.lib.edl import f2t
+
 
 
 def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
@@ -31,7 +32,7 @@ def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
 	for i, shot in enumerate(shots):#[:2]:
 		paths = drpaths.get_paths(shotname=shot.code, **shot.__dict__)
 		if i == 0:
-			pre_silence = head # + ADD_ONE
+			pre_silence = head # + OFFSET
 			head = 0
 		else:
 			head = hhead
@@ -46,15 +47,15 @@ def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
 		length_full = end - start + 1
 		length_real = shot.cut_out - shot.cut_in + 1
 
-		start += ADD_ONE
-		end += ADD_ONE
+		start += OFFSET
+		end += OFFSET
 		args = {
 		    'shot':        shot,
 		    'shotname':    shot.code,
 		    'start':       start,
 		    'end':         end,
-		    'cut_in':      shot.cut_in + ADD_ONE,
-		    'cut_out':     shot.cut_out + ADD_ONE,
+		    'cut_in':      shot.cut_in + OFFSET,
+		    'cut_out':     shot.cut_out + OFFSET,
 		    'offset_sec':  float(start)/-24.0,
 		    'fps':         shot.project.fps,
 		    'length_full': length_full,
@@ -79,7 +80,8 @@ def get_shot_audio(shots, head=HEAD, tail=TAIL, print_=False):
 	return cutlist
 
 
-def export_shot_audio(audio_shot,  rv_command, skip_existing=True, overwrite=False):
+def export_shot_audio(audio_seq, audio_shot, start, end, offset_sec, fps,
+                      skip_existing=True, overwrite=False, **swallow):
 ##	if args['pre_silence']:
 ##		# if this is the first shot and we're using handles, add the pre_silence
 ##		# for the corresponding number of frames before the shot's audio
@@ -90,6 +92,11 @@ def export_shot_audio(audio_shot,  rv_command, skip_existing=True, overwrite=Fal
 ##	else:
 ##	rv_command = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}" -ao {offset_sec} ] '
 ##                  '-fps {fps} -o "{audio_shot}"').format(**args)
+	rvio = RVIO
+	movieproc = 'solid,red=1,green=1,blue=1,start={start},end={end},fps={fps}.movieproc'.format(**locals())
+	rv_command = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}"'
+				              ' -ao {offset_sec} ]'
+		                      ' -fps {fps} -o "{audio_shot}"').format(**locals())
 
 	audio_shot.parent.mkdir()
 
@@ -98,6 +105,8 @@ def export_shot_audio(audio_shot,  rv_command, skip_existing=True, overwrite=Fal
 			return False
 		elif not overwrite:
 			raise OSError(audio_shot+' exists')
+
+	print rv_command
 	pr = subprocess.Popen(rv_command)
 	print pr.communicate()
 
@@ -153,17 +162,16 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
-def main(projectname, seqname):
+def main(projectname, seqname, shots=None):
+	shots = shots or Shot.find(Shot.projectname==projectname,
+	                           Shot.seqname==seqname,
+	                           joinedload='audio_file')
 
-	shots = Shot.find(Shot.projectname==projectname,
-	                  Shot.seqname==seqname,
-	                  joinedload='audio_file')
-	cutlist = get_shot_audio(shots, print_=True)
+	import qshot.programs.dragon.cuts as cuts
+	cutlist = cuts.get_cutlist(projectname, seqname)
 
 	for cut in cutlist:
-		cut['written'] = export_shot_audio(cut['audio_shot'],
-		                                   cut['rv_command'],
-		                                   skip_existing=True)
+		cut['written'] = export_shot_audio(skip_existing=True, **cut)
 		cut['db'] = create_audiofile_db(cut, False)
 	Shot.commit()
 
@@ -171,4 +179,4 @@ def main(projectname, seqname):
 	return cutlist
 
 if __name__=='__main__':
-	main('solan2', 'q002.0')
+	main('solan2', 'q349.8')
