@@ -339,24 +339,35 @@ if 1:
 		bold = False
 		grey = QtGui.QColor(120,120,120)
 
+		GREY = {
+			'default': (66,66,66),
+			'blue': (99,99,99),
+			'blueSelected':  (155,155,155),
+		}
+		scheme = 'default'
+		if CONFIG2.PRETTY_BLUE:
+			scheme = 'blue'
+			if (option.state & QtGui.QStyle.State_Selected):
+				scheme = 'blueSelected'
+
 		if data.highlighted:
 			grey = QtGui.QColor(66,66,66)
 
 		if r.width() > 27:
 			if status in ('fin','omt'):
-				fontColor = grey
+				fontColor = QtGui.QColor(*GREY[scheme])
 				painter.setPen(fontColor.toRgb())
 			else:
 				GREY_WTG = False
 				try:
 					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
-						fontColor = grey
+						fontColor = QtGui.QColor(*GREY[scheme])
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 				       and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = grey
+						fontColor = QtGui.QColor(*GREY[scheme])
 						GREY_WTG = True
 
 				if not GREY_WTG:
@@ -476,24 +487,38 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 	line_height = 18
 
 	date_color = None
+	DUE_BEFORE = {
+	    'default': (255,76,76),
+	    'blue': (255,76,76),
+	    'blueSelected': (255,111,111),
+	}
+	DUE_NOW = {
+	    'default': (249,227,107),
+	    'blue': (249,227,107),
+	    'blueSelected': (255,255,1)
+	}
+
+	scheme = 'default'
 	DATE_RED = (255,76,76)
 	if CONFIG2.PRETTY_BLUE:
-		DATE_RED = (255,76,76)
+		scheme = 'blue'
+		if (option.state & QtGui.QStyle.State_Selected):
+			scheme = 'blueSelected'
 
 	if due and status not in ('omt','fin','cmpt'):
 		try:
 			if due < THIS_WEEK[0]:
 				# due before this week
-				date_color = DATE_RED # desaturated red
+				date_color = DUE_BEFORE[scheme]
 			elif is_this_week(due):
-				date_color = (249,227,107)
+				date_color = DUE_NOW[scheme]
 		except:
 			# TASK DATETIME SCHEMA
 			if due < dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time()):
 				# due before this week
-				date_color = DATE_RED # desaturated red
+				date_color = DUE_BEFORE[scheme]
 			elif is_this_week(due):
-				date_color = (249,227,107)
+				date_color = DUE_NOW[scheme]
 	elif due:
 		date_color
 
