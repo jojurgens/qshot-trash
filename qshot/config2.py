@@ -166,7 +166,7 @@ look = sdict(**{
     }
 })
 
-PRETTY_BLUE = 0
+PRETTY_BLUE = 3
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68, 121, 186)
 elif PRETTY_BLUE==2:
@@ -292,7 +292,7 @@ if SCHEME=='motif':
 	    'accordion':{
 	            'show_border': NOISY,
 	            'border_color': 11, # w:200
-
+	            'highlightColor':  (22,192,192),
 	            'fill_header': True,
 	            'headerColor': 50, # w (136,201,134)
 	            'borderColor': 58, # w (136,201,134)

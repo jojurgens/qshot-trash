@@ -334,6 +334,7 @@ class FilterBox2(QtGui.QFrame):
 		                       app_id = ['asdas', 'asd'],
 		                       columnConfig = self._columns,
 		                       showGridLines = False,
+		                       prettyBlue = True,
 		                       #minimumRowHeight = 18,
 		                       #maximumRowHeight = 18,
 		                       alternatingRowColors = False)

@@ -722,7 +722,6 @@ class ViewBase(DragDropMixin):
 	def _emitDelayedSignal(self):
 		self.__debug('')
 		scle = self.getSelected()
-		print scle[0].sourcedata['code']
 		self.signal_afterSelectionChanged_delayed.emit(self, self.getSelected())
 
 
@@ -1482,7 +1481,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 ##					self.setEditTriggers(QtGui.QAbstractItemView.AllEditTriggers)
 			elif event.key() == Qt.Key_Escape and self.hasFocus():
 					self.clearSelection()
-			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down):
+			elif KEYPRESS and event.key() in (Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp,
+			                                  Qt.Key_PageDown, Qt.Key_Home, Qt.Key_End):
 				self._delayedSignalReceiver.emit('keyPress')
 
 		super(TreeView, self).keyPressEvent(event)

@@ -6,7 +6,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.config2 import look
+from qshot.config2 import look, SCHEME
 COLORS = look['colors']
 
 from qshot.loggers import register_logger, get_logname
@@ -20,8 +20,6 @@ text = (200,200,200)
 disabled_text = (115, 115, 115)
 disabled_background = (60, 60, 60)
 
-
-
 BASE_LIGHT = 60
 #VIEW = 250
 VIEW_DARK = 42
@@ -29,6 +27,10 @@ VIEW_DARK = 42
 SIDEBAR_BOX = 59
 SIDEBAR_BOX_CONTENT = 54
 
+if SCHEME == 'motif':
+	highlight = (122,296,200)
+	disabled_text = (1, 215, 215)
+	disabled_background = (1, 215, 215)
 # slightly darker
 ##look['colors']['base'] = 58
 ##BASE_LIGHT = 160

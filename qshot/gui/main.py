@@ -1005,7 +1005,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self._debug_stuff()
 		self._hide_stuff()
 		self._set_stylesheet()
-		self._linux_adjustments()
+		self._adjust_button_widths()
 		self._add_test_db_warning()
 
 		MENU = QtGui.QMenu(self.centralwidget)
@@ -1348,8 +1348,14 @@ class Header(qshot_ui.Ui_MainWindow):
 					button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
 
 
-	def _linux_adjustments(self):
-		if os.name=='posix' or 'nuke' in sys.executable.lower()\
+	def _adjust_button_widths(self):
+		if config_gui.SCHEME == 'motif':
+			for k in dir(self):
+				if 'pageLink_' in k and 'Sep' not in k:
+					widget = getattr(self, k)
+					widget.setMinimumWidth(widget.width()+30)
+		elif os.name=='posix' \
+		   or 'nuke' in sys.executable.lower()\
 	       or not getattr(QtGui.QApplication.instance(), 'dark', True):
 			for k in dir(self):
 				if 'pageLink_' in k and 'Sep' not in k:
@@ -1439,29 +1445,23 @@ class StatusBarContents(object):
 ##		self.memory_thingy.setMinimumWidth(130)
 ##		self.memory_thingy.setMaximumWidth(130)
 
-		self.qt_version = QtGui.QLabel('')
-		self.qt_version.setStyleSheet('border: 0px solid black; color:grey')
+		self.qshot_version = QtGui.QLabel('')
+		self.qshot_version.setStyleSheet('border: 0px solid black; color:grey')
 
-		qtqtqt = False
-		if qtqtqt :
-			versionstr = 'qshot %s (%s) - X %s/%s' \
-				% (qshot.__version_string__, qshot.__qscripts_version__,
-				   qshot.qt.__version__[0], qshot.qt.__version__[1])
-			if QtCore.PYSIDE:
-				versionstr = versionstr.replace('X', 'PySide')
-			else:
-				versionstr = versionstr.replace('X', 'PyQt')
+		versionstr = 'qshot %s' % (qshot.__version_string__)
+		self.qshot_version.setMinimumWidth(100)
+		self.qshot_version.setMaximumWidth(100)
 
-			self.qt_version.setMinimumWidth(240)
-			self.qt_version.setMaximumWidth(240)
-		else:
-			versionstr = 'qshot %s (%s)' % (qshot.__version_string__, qshot.__qscripts_version__)
-			self.qt_version.setMinimumWidth(100)
-			self.qt_version.setMaximumWidth(100)
+		if CONFIG.IS_DEV:
+			import datetime
+			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
+			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
+			self.qshot_version.setMinimumWidth(150)
+			self.qshot_version.setMaximumWidth(150)
 
-		self.qt_version.setText(versionstr)
+		self.qshot_version.setText(versionstr)
 
-		self.statusbar.addPermanentWidget(self.qt_version)
+		self.statusbar.addPermanentWidget(self.qshot_version)
 		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
 
 ##		self.statusbar.addPermanentWidget(self.memory_thingy)

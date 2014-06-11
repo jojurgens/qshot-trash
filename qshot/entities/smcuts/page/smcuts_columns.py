@@ -13,7 +13,7 @@ class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 		code = self.columnSingle.code
 		if code in ('shotname', 'seq_in', 'seq_out', 'length_shot'):
 			fontColor = QtGui.QColor(117,244,255)
-		elif code in ('audio_in', 'audio_out', 'length_audio', 'offset_sec_str', 'audio_shot_name'):
+		elif code in ('seq_audio_in', 'seq_audio_out', 'length_audio', 'offset_sec_str', 'audio_shot_name'):
 			fontColor = QtGui.QColor(255,194,160)
 		elif code in ('pre_silence', 'head', 'tail', 'post_silence'):
 			fontColor = QtGui.QColor(178,255,160)
@@ -36,8 +36,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('start',         '',         'int',   False,   {'headerName': '\nStart'}),
 			('pre_silence',   '',         'int',   False,   {'headerName': 'Pre\nSilence'}),
 			('head',          '',         'int',   False,   {'headerName': '\nHead'}),
-			('audio_in',      '',         'int',   False,   {'headerName': 'Audio\nIn'}),
-			('audio_out',     '',         'int',   False,   {'headerName': 'Audio\nOut'}),
+			('seq_audio_in',  '',         'int',   False,   {'headerName': 'Seq Audio\nIn'}),
+			('seq_audio_out', '',         'int',   False,   {'headerName': 'Seq Audio\nOut'}),
 			('shot_in',       '',         'int',   False,   {'headerName': 'Shot\nIn'}),
 			('shot_out',      '',         'int',   False,   {'headerName': 'Shot\nOut'}),
 			('tail',          '',         'int',   False,   {'headerName': '\nTail'}),
@@ -51,8 +51,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('audio_shot_name', '',       'str',   False,   {'headerName': 'Audio\nName'}),
 		]
 
-		columns_width = {'audio_in': 39,
-		                 'audio_out': 40,
+		columns_width = {'seq_audio_in': 39,
+		                 'seq_audio_out': 40,
 		                 'audio_shot_name': 464,
 		                 'end': 31,
 		                 'hack': 0,

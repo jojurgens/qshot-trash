@@ -654,7 +654,7 @@ class SmCutsTab(EntityTab):
 
 			def setRoot(self, path):
 				if not os.path.exists(path):
-					path = r'N:\solan2\editorial\sequences'
+					path = CONFIG.FEATURE +  r'solan2/editorial/sequences'
 				index = self.model().setRootPath(path)
 				self.setRootIndex(index)
 
@@ -671,12 +671,12 @@ class SmCutsTab(EntityTab):
 				self.audioButton.setAudio(files[0], True)
 
 		self.sub_panel = AudioFileView(self)
-		self.sub_panel.setRoot(r'N:\solan2\editorial\sequences\q349.8\audio\shots')
+		self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots')
 		audioPanel = QtGui.QWidget(self)
 		audioLayout = QtGui.QVBoxLayout(audioPanel)
 		import qshot.qt.phonon as phonon
 		self.audioButton = phonon.PlayAudioButton()
-		self.audioButton.setAudio(r"N:\solan2\editorial\sequences\q349.8\audio\shots\q349.8_s001.0_v001__0000-0073__00-10.wav")
+		self.audioButton.setAudio(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots/q349.8_s001.0_v001__0000-0073__00-10.wav')
 		audioLayout.addWidget(self.sub_panel)
 		audioLayout.addWidget(self.audioButton)
 
@@ -688,7 +688,7 @@ class SmCutsTab(EntityTab):
 
 	def load(self, seqname):
 		self.content.load('solan2', seqname)
-		self.sub_panel.setRoot(r'N:\solan2\editorial\sequences\%s\audio\shots' % seqname)
+		self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % seqname)
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'Explore'

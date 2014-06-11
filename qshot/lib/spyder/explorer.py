@@ -1482,16 +1482,17 @@ class ProjectExplorerTest(QWidget):
 
 
 if __name__ == "__main__":
-	from spyder.lib.qthelpers import qapplication
+	#from qshot.qt.spyspyder.lib.qthelpers import qapplication
 	print 'import shit:',time.time()-tm
 	tm = time.time()
-	app = qapplication()
+	app = QtGui.QApplication([])
+	#test = FileExplorerTest(rootdir=r'C:/')
 	test = FileExplorerTest(rootdir=r'C:/')
 #    test = ProjectExplorerTest()
 	test.resize(640, 480)
 	test.show()
 
-	from qshot.qgrid._dependencies.darkscheme import applyScheme
+	from qshot.qt.darkscheme import applyScheme
 	applyScheme(test)
 
 	print 'show shit:',time.time()-tm

@@ -14,10 +14,10 @@ try:
 	_FILE.close()
 	__version__	 = _text[0]
 except:
-	__version__ = '2.2.2'
+	__version__ = '2.2.3x'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.1'
+__previous_version__ = '2.2.2'
 __version_string__ = '%s' % __version__
 __doc_version__ = '2.2.2b'
 
