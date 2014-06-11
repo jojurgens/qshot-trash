@@ -3569,7 +3569,7 @@ QPushButton:hover{color:orange;}</string>
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/icons/actions/config_dark.png</normaloff>../../../../../gui/resources/icons/actions/config_dark.png</iconset>
+                   <normaloff>../../icons/icons/actions/config_dark.png</normaloff>../../icons/icons/actions/config_dark.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -8201,6 +8201,30 @@ QPushButton:focus:pressed {
             </property>
             <property name="flat">
              <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton">
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
             </property>
            </widget>
           </item>

@@ -376,11 +376,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('`',      lambda: self._hideThings(),   'Only show shit'),
 		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
 
-		    ('Ctrl+Left',  lambda: self.current_page().set_sequence_prev(), 'Go to previous sequence (left arrow button)'),
-		    ('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
+		    #('Ctrl+Left',  lambda: self.pages.history_go(-1)(), 'Go to previous sequence (left arrow button)'),
+		    #('Ctrl+Right', lambda: self.current_page().set_sequence_next(), 'Go to next sequence (right arrow button)'),
 
-		    ('Alt+Left Arrow',  lambda: self.pages.history_go(-1), 'Go to previous page'),
-		    ('Alt+Right Arrow', lambda: self.pages.history_go(1), 'Go to previous page'),
+		    ('Alt+Left',  lambda: self.pages.history_go(-1), 'Go to previous page'),
+		    ('Alt+Right', lambda: self.pages.history_go(1), 'Go to previous page'),
 
 		    ('-','-','-'),
 		    #('F',          seqPromp, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
@@ -487,9 +487,19 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.signal_project_changed.emit(project)
 
-	def set_page(self, projectname, page_type):
+	def set_page(self, projectname, page_type, set_project=False):
 		#self.gui.set_link_visibility(projectname)
 		self.pages.set_page(projectname, page_type)
+		if set_project:
+			self.set_project()
+
+	def set_page2(self, project, page_type, set_project=True):
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		if set_project:
+			self.set_project(project, set_page=False)
+		#self.gui.set_link_visibility(projectname)
+		self.pages.set_page(project, page_type)
 
 	def current_page(self):
 		return self.pages.current_page()
@@ -1034,9 +1044,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		if NOTE_COUNT_THREAD:
 			self.note_count_thread.start()
 
-		self.history_menu = HistoryMenu(self._parent)
-		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
-		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
+##		self.history_menu = HistoryMenu(self._parent)
+##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
+##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
 		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
@@ -1090,6 +1100,11 @@ class Header(qshot_ui.Ui_MainWindow):
 			                                     padding: 2px""")
 				self.noteCountLabel.show()
 
+##		self._setup_bookmarks_menu()
+##
+##	def _setup_bookmarks_menu(self):
+##		self._bookmarkMenu = BookmarkMenu(self.centralwidget, self._parent)
+##		self.pushButton.setMenu(self._bookmarkMenu)
 
 	def mark_notes_as_read(self):
 		import qshot.entities.note.page.note_page_scratch as scratch
@@ -1321,6 +1336,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Task.hide()
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
+		self.pushButton.hide()
 
 	def _set_stylesheet(self):
 		if CONFIG.SCHEME=='white':
@@ -1390,16 +1406,60 @@ class Header(qshot_ui.Ui_MainWindow):
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 
-
-class HistoryMenu(QtGui.QMenu):
+"""
+class __HistoryMenu(QtGui.QMenu):
 ##	def __init__(self, parent):
 ##		super(HistoryMenu, self).__init__(parent)
 ##		#self.DADDY = daddy
 
 	def showMenu(self, pos):
-		import qshot.gui.misc as misc
 		misc.historyMenu__showMenu(self,pos)
 
+class BookmarkMenu(QtGui.QMenu):
+	set_bookmarked_page = QtCore.pyqtSignal(str, str)
+
+	def __init__(self, parent, parent_window):
+		super(BookmarkMenu, self).__init__(parent)
+		self._inited = False
+		self._parent_window = parent_window
+
+	def showEvent(self, x):
+		misc._BookmarkMenu__showEvent(self)
+		super(BookmarkMenu, self).showEvent(x)
+
+	def	setPage(self, project, page):
+		self._parent_window.set_page2(project, page)
+
+	def addBookmark(self, *x):
+		reload(misc)
+		misc._BookmarkMenu__addBookmark(self)
+
+	def editBookmarks(self, *x):
+		reload(misc)
+		misc._BookmarkMenu__editBookmarks(self)
+def _BookmarkMenu__showEvent(self):
+
+	if not self._inited:
+		from qshot.qt.qthelpers import makeAction
+		bookmarks = [
+			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
+			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
+			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
+
+		for project, page in bookmarks:
+			makeAction(self, '%s - %s' % (project['name'], page),
+			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
+		self.addSeparator()
+		makeAction(self, 'Add bookmark')
+		makeAction(self, 'Edit bokkmarks...')
+		self._inited = True
+
+
+def _BookmarkMenu__addBookmark(self):
+	self
+def _BookmarkMenu__editBookmarks(self):
+	self
+"""
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):

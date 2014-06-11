@@ -1299,7 +1299,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon6)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -2963,6 +2963,20 @@ class Ui_MainWindow(object):
 		self.projectButton.setObjectName(_fromUtf8("projectButton"))
 
 		self.horizontalLayout_4.addWidget(self.projectButton)
+		self.pushButton = QtGui.QPushButton(self.subTopBar)
+		self.pushButton.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.pushButton.setStyleSheet(_fromUtf8("QPushButton{\n"
+"               color:rgb(64,64,64);\n"
+"               background-color: transparent;\n"
+"}\n"
+"QPushButton:hover{color:orange;}"))
+		self.pushButton.setText(_fromUtf8(""))
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/view/bookmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.pushButton.setIcon(icon9)
+		self.pushButton.setObjectName(_fromUtf8("pushButton"))
+
+		self.horizontalLayout_4.addWidget(self.pushButton)
 		self.verticalLayout_3.addWidget(self.subTopBar)
 		self.verticalLayout.addWidget(self.widget)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -3027,9 +3041,9 @@ class Ui_MainWindow(object):
 		self.actionConform.setObjectName(_fromUtf8("actionConform"))
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionRestore_Defaults.setIcon(icon9)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionRestore_Defaults.setIcon(icon10)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
 		self.actionExport_Csv = QtGui.QAction(MainWindow)
@@ -3039,15 +3053,15 @@ class Ui_MainWindow(object):
 		self.actionExport_Html.setObjectName(_fromUtf8("actionExport_Html"))
 
 		self.actionShow_Log_Window = QtGui.QAction(MainWindow)
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../../../../../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Log_Window.setIcon(icon10)
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../../../../../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionShow_Log_Window.setIcon(icon11)
 		self.actionShow_Log_Window.setObjectName(_fromUtf8("actionShow_Log_Window"))
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
-		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Database_Connections.setIcon(icon11)
+		icon12 = QtGui.QIcon()
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../C:/qvisten_pipeline/qshot-dev/qshotpackages/gui/resources/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionShow_Database_Connections.setIcon(icon12)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
 		self.actionSubmit_Slap = QtGui.QAction(MainWindow)

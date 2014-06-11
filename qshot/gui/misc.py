@@ -48,7 +48,7 @@ def history_go(self, where): # self.history_current, self.history = -1,[]
 
 	self.history_current = self.history_current + where
 
-def historyMenu__showMenu(self, pos):
+def __historyMenu__showMenu(self, pos):
 	for ac in self.actions():
 		self.removeAction(ac)
 	from qshot.qt.qthelpers import makeAction
@@ -58,13 +58,15 @@ def historyMenu__showMenu(self, pos):
 	history = history[:-1]
 	history.reverse()
 	for entry in history:
-		if entry[1] in ('Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+		if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			projectname = ''
 		else:
 			projectname = entry[0]['name'] + ' - '
 		makeAction(self, '%s%s' % (projectname, entry[1]))
 
 	self.exec_(QtGui.QCursor.pos())
+
+
 
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
@@ -168,6 +170,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 	def _get_icon(self, prj):
 		from qshot.gui.datatypes.project import get_icon
+		prj = self.projects.get(prj['id'], prj)
 		icon = prj['project_type'] and get_icon('project_type', prj['project_type']) or None
 		if prj.get('status')=='Test':
 			icon = get_icon('status', 'test')
