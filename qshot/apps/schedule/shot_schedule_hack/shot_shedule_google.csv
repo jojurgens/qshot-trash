@@ -1,0 +1,117 @@
+Sequence name in Qshot  (Jo sin kolonne)	Scene description	Location index	Sequence length Animatic 4 (sec)	Sequence length to layout	Sequence length in animation	No. Shots	SeqLengthAnimatic	start frame Animatic4	Prio	Finklipp deadline	Assignment	sjekk weekly load	Layout deadline	Layout artist	Sequence status	SEQNAME	Lyd ok?	Layout budget in days	LAyFinStatusThing	Animatør	Anim Budget	anim days spent	Estimated days remaining	Lighter	Lighting budget in Days	Light Days spent	Comper	Comp budget in Days
+q001.0	På togskinner til teater gardiner v hulen og " nei dæh" dialog.	2	33,04	33,13	33,16	1	33,04	0	3	DONE					RASMUS FERDIG	q001.0	OK	0,00	IN ANIMATION	Olve	4,00			Raymond	0,50		TBA	0,25
+q002.0	Grevling i taket - shot 1-12	1	106,58	108,96	61,67	12	106,58	794	1	DONE					RUNE FERDIG	q002.0	OK	0,00	IN BLOCKING	Vibeke	15,42	9	5	Borja	2,56		TBA	1,92
+q002.0	Grevling i taket - shot 13-25				47,25	13			1						RUNE FERDIG	q002.0		0,00	IN BLOCKING	Morten	11,81	11		Borja	2,77		TBA	2,08
+q002.5	Kranglin og legging - shot 2-25				56,33	22			1							q002.5		0,00	IN ANIMATION	Yaprak	14,08	13		Raymond	4,69		TBA	3,52
+q002.5	Kranglin og legging - shot 24-37	1	139,29	142,04	81,25	14	139,29	3353	1	DONE					RASMUS FERDIG	q002.5	OK	0,00	ANIM APPROVED	Vibeke	20,31	18	0	Raymond	2,99		TBA	2,24
+q003.0	Amanda og Felle jages av PR	3	98,04	93,92	98,13	36	98,04	6697	3	DONE					RUNE FERDIG	q003.0	OK	0,00	IN BLOCKING	David	24,53	13		TBA	7,68		TBA	5,76
+q004.0	Amanda på tog alene	3	12,75	12,75	12,79	6	12,75	9051	3	DONE					RASMUS FERDIG	q004.0	OK	0,00	IN ANIMATION	Olve	3,20	2		TBA	1,28		TBA	0,96
+q005.0	Våkning og krangel	1	93,38	95,04	93,42	23	93,38	9358	1	DONE					RUNE FERDIG	q005.0	OK	0,00	ANIM APPROVED	Morten	23,36	23	0	Raymond	4,91		TBA	3,68
+q006.0	Inn i tunell med lykter	1,5	29,25	29,38	29,38	8	29,25	11600	1,1	DONE					RUNE FERDIG	q006.0	OK	0,00	ANIM APPROVED	David	7,35	10?	0	Raymond	1,71		TBA	1,28
+q008.0	Amanda våkner til frem til at dresin bringes inn.	1	63,54	63,54	63,58	13	63,54	12303	1	DONE					RASMUS FERDIG	q008.0	OK	0,00	IN ANIMATION	Olve	15,90	20?		Borja	2,77		TBA	2,08
+q008.4		1	53,58	53,58	53,63	17	53,58	13829	1	DONE					RASMUS FERDIG	q008.4	OK	0,00	LAYOUT APPROVED	Dani	13,41	?		Borja	3,63		TBA	2,72
+q008.7		1	65,29	65,29	65,33	17	65,29	15116	1	DONE					RASMUS FERDIG	q008.7	OK	0,00	LAYOUT APPROVED	Olve	16,33	0		TBA	3,63		TBA	2,72
+	Intro av Bergen	8	30,38				30,38	16684	5	8.8.2014	Rasmus 12				RASMUS	q9		0,76	WAITING		7,59				2,23		TBA	1,68
+q010.0	Inn borg og Trapp	10	40,04	46,58	46,63	18	40,04	17414	9	DONE					RASMUS FERDIG	q010.0	OK	0,00	IN ANIMATION	Dani	11,66	?		TBA	3,84		TBA	2,88
+q011.0	Lab - Felle trues "Finn Amanda"!	9	91,83	91,83	97,88	33	91,83	18376	2	DONE					RASMUS FERDIG	q011.0	OK	0,00	LAYOUT APPROVED	Vibeke	24,47	0		Borja	7,04		TBA	5,28
+q012.0	Start flyttet til scene 8 (etter 13 B). Pakking av Dresin	1	53,75	63,08	53,79	15	3 266,63	20581	1	DONE					RUNE FERDIG	q012.0	OK	0,00	IN BLOCKING	David	13,45	0		Borja	3,20		TBA	2,40
+	Dresin på vei ut. Del av god morgen norge??	1,5						98981	1,1	8.29.2014	Rune 15				RUNE	q13		0,00	WAITING		0,00				0,00			0,00
+	GOD MORGEN NORGE	100	98,00				98,00	21872	1,5	8.29.2014	Rune 15				RUNE	q14		2,45	WAITING		24,50				7,21			5,41
+q015.0	Dere synger fint. Toget høres - Tog rute krangel	3	31,00	31	31,04	7	31,00	24225	3	DONE					RUNE FERDIG	q015.0: ext,	OK	0,00	LAYOUT APPROVED	Yaprak	7,76	0		Raymond	1,49		TBA	1,12
+q015.5		3	44,92	50,71	44,96	19	44,92	24970	3						RUNE FERDIG	q015.5: tunnel int	OK	0,00	IN ANIMATION	Yaprak	11,24	4		Raymond	4,05		TBA	3,04
+q016.0	Kan slås sammen med 18 - Toget tar innpå - vi kommer til å dø!	3	26,38	26,54	26,59	14	26,38	26049	3	DONE					MARIUS FERDIG	q016.0: - jakt	OK	0,00	IN ANIMATION	Dani	6,65	?		Raymond	2,99		TBA	2,24
+q016.5		3	30,71	30,71	30,75	22	30,71	26683	3	DONE					MARIUS FERDIG	q016.5: sporveksler	OK	0,00	IN ANIMATION	Dani	7,69	?		Raymond	4,69		TBA	3,52
+	NB mangler en bit 16.7 slutten av manus scene 19	3	31,75				31,75	27421	3	6.13.2014	Marius 065		6.30.2014	Marius 04	MARIUS	q16.7		0,79	WAITING		7,94				2,34			1,75
+	Int ext av tog og dresin side ved side. Pzz og Roret krangler	4,5	39,17				39,17	28184	14	6.20.2014	Marius 07		7.9.2014	Marius 09	MARIUS	q17		0,98	WAITING		9,79				2,88			2,16
+	Pizz og Roret går langs skinnene for å følge etter dresinen.	4	7,29				7,29	29125	13	6.27.2014	Marius 08				MARIUS	q18		0,18	WAITING		1,82				0,54			0,40
+q019.0	Dresin har ikke bremser!	3,5	44,08	44,08	44,13	24	44,08	29301	12	DONE					RASMUS FERDIG	q019.0		1,10	LAYOUT IN PROGRESS		11,03			TBA	5,12		TBA	3,84
+	Lander på skinner og ruller inn i hvalen - NB det mangler en bit på 19.... så legg den her	5	17,50				17,50	30360	15	6.10.2014	Marius 06				MARIUS	q20		0,44	WAITING		4,38				1,29			0,97
+	Fordøyelseskanal, rare dyr og hai	6	51,21				51,21	30781	17	8.15.2014	Rasmus 13				RASMUS	q21		1,28	WAITING		12,80				3,77			2,83
+	KLIPPET I TO DELER - fordøyelses kanal. Spøkelse og Skjellettet. Del to er 26.5	6	32,00				32,00	32011	17	8.22.2014	Rasmus 14				RASMUS	q22		0,80	WAITING		8,00				2,35			1,77
+	Ror pizz på stupet ser hvaltivoli og går ned	5	8,67				8,67	32780	15	8.29.2014	Rune 15				RUNE	q23		0,22	WAITING		2,17				0,64			0,48
+	Andre del av scene 26	6	74,38				74,38	32989	17	8.29.2014	Rasmus 15				RASMUS	q25		1,86	WAITING		18,59				5,47			4,10
+	Pizz og Roret løper ut av hvalkjeften og stenger gitteret	5	5,29				5,29	34775	15	8.8.2014	Rune 315				RUNE	q26		0,13	WAITING		1,32				0,39			0,29
+	Hvalkjeften, Knutsen roper etter Grevling. Skjelettet foreslår kortspill.	6,7	45,00				45,00	34903	8	8.8.2014	Rune 32				RUNE	q27		1,13	WAITING		11,25				3,31			2,48
+	Roret og pizzatryne må betale penger for å komme inn i borgen	8	12,13				12,13	35984	5	8.15.2014	Rune 33				RUNE	q28		0,30	WAITING		3,03				0,89			0,67
+q029.0	Grevling biter av Rorets nese	9	56,96	57	57	32	56,96	36276	2	DONE					ARNT EGIL FERDIG	q029.0	OK	0,00	LAYOUT APPROVED	Dani	14,25			TBA	6,83		TBA	5,12
+q029.5		9	52,13	53,67	53,67	16	52,13	37644	2	DONE					ARNT EGIL FERDIG	q029.5	OK	0,00	IN ANIMATION	Øyvind	13,42	10	5	Borja	3,41		TBA	2,56
+	Gråter når jeg vil	6,7	81,42				81,42	38896	8	8.15.2014	Rune 34				RUNE	q30		2,04	WAITING		20,35				5,99			4,49
+	"Maskinrom"	6,7	15,50				15,50	40851	8	9.5.2014	Rasmus 16				RASMUS	q31		0,39	WAITING		3,88				1,14			0,86
+	Enden på musikk nummeret	6,7	20,33				20,33	41224	8	9.5.2014	Rasmus 17				RASMUS	q32		0,51	WAITING		5,08				1,50			1,12
+	Amanda ute av tivoliet	5	5,38				5,38	41713	15	6.20.2014	Rune 10				RUNE	q33		0,13	WAITING		1,34				0,40			0,30
+	K&L leter etter Amanda	6,7	16,71				16,71	41843	8	6.20.2014	Rune 10				RUNE	q34		0,42	WAITING		4,18				1,23			0,92
+	Ext hval	5	9,54				9,54	42245	15	6.20.2014	Rune 10				RUNE	q35		0,24	WAITING		2,39				0,70			0,53
+	Knutsen sparker	6,7	5,75				5,75	42475	8	6.20.2014	Rune 10				RUNE	q36		0,14	WAITING		1,44				0,42			0,32
+	Ext hval - Ludvigsen flyr mot kamera	5	8,04				8,04	42614	15	6.20.2014	Rune 10				RUNE	q37		0,20	WAITING		2,01				0,59			0,44
+	K&l lander	3	70,58				70,58	42808	3	6.20.2014	Rune 10				RUNE	q38		1,76	WAITING		17,65				5,19			3,89
+	rebruk av gammelt scene nummer		4,21				4,21	44503		6.27.2014	Rune 10				RUNE	q38.5 NY!!!!!		0,11	WAITING		1,05				0,31			0,23
+	På bakke topp - Amanda drar	6,5	60,50				60,50	44605	7	6.27.2014	Rune 12				RUNE	q39		1,51	WAITING		15,13				4,45			3,34
+	krangel	6,5	66,25				66,25	46058	7	6.27.2014	Rune 12				RUNE	q40		1,66	WAITING		16,56				4,87			3,66
+	Rotter i robåt	7,5	58,96				58,96	47649	16	8.29.2014	Rune 50				RUNE	q42		1,47	WAITING		14,74				4,34			3,25
+	Rottekoloni til kidnapping	7	127,96				127,96	49065	4	9.5.2014	Rune 51				RUNE	q43		3,20	WAITING		31,99				9,41			7,06
+	Knutsen slått tærene	6,5	53,08				53,08	52137	7	7.4.2014	Rune 12				RUNE	q45		1,33	WAITING		13,27				3,90			2,93
+	Rottekoloni - kroning av grevling	7	71,83				71,83	53412	4	9.12.2014	Rune 52				RUNE	q46		1,80	WAITING		17,96				5,28			3,96
+	Amanda over åskam	8	14,71				14,71	55137	5	6.27.2014	Marius 10				MARIUS	q47		0,37	WAITING		3,68				1,08			0,81
+	Grevl og Rotter ut av kloakk	8	25,13				25,13	55491	5	6.27.2014	Marius 11				MARIUS	q48		0,63	WAITING		6,28				1,85			1,39
+	Amanda Hemmelig inngang.	8	16,46				16,46	56095	5	6.27.2014	Marius 09				MARIUS	q49		0,41	WAITING		4,11				1,21			0,91
+	Rottefengsel int ext	9,5	19,88				19,88	56491	11	7.4.2014	Marius 12				MARIUS	q50		0,50	WAITING		4,97				1,46			1,10
+	Amanda i sjakt	8	6,00				6,00	56969	5	7.4.2014	Marius 13				MARIUS	q51		0,15	WAITING		1,50				0,44			0,33
+q052.0	Rasputin demonstrerer serum	9	24,29	30,33	31,21	10	24,29	57114	2	DONE					RUNE FERDIG	q052.0	OK	0,76	LAYOUT APPROVED	Dani	7,80	0		TBA	2,13		TBA	1,60
+q052.3		9	39,88	39,88	39,92	22	39,88	57698	2	DONE					RUNE FERDIG	q052.3	OK	1,00	LAYOUT IN PROGRESS	Olve	9,98	0		TBA	4,69		TBA	3,52
+q052.7		9	39,13	39,13	39,17	12	39,13	58656	2	DONE					RUNE FERDIG	q052.7	OK	0,98	LAYOUT IN PROGRESS	Yaprak	9,79	0		TBA	2,56		TBA	1,92
+q053.0	Amanda Redder felle	9	68,75	68,71	68,75	15	68,75	59596	2	DONE					RASMUS FERDIG	q053.0	OK	0,00	LAYOUT APPROVED	Øystein	17,19	0		TBA	3,20		TBA	2,40
+	Ludvigsen mangler penger til å komme inn	8	59,25				59,25	61247	5	7.4.2014	Rune 12				RUNE	q55		1,48	WAITING		14,81				4,36			3,27
+	Pizzatrynet på top av borg med kikkert	8	8,54				8,54	62670	5	7.11.2014	Rune 12				RUNE	q56		0,21	WAITING		2,14				0,63			0,47
+	Knudsen røper Felle og Amanda og saboterer	8	38,83				38,83	62876	5	7.11.2014	Rune 12				RUNE	q57		0,97	WAITING		9,71				2,86			2,14
+	Rottefengsel int ext	8	8,50				8,50	63809	5	7.11.2014	Rune 12				RUNE	NY		0,21	WAITING		2,13				0,63			0,47
+	Pizza bærer inn Amanda og Felle	8	11,92				11,92	64014	5	7.11.2014	Rune 12				RUNE	NY		0,30	WAITING		2,98				0,88			0,66
+	Savnevise	6,5	127,21				127,21	64301	7	8.8.2014	Rune 12				RUNE	q58		3,18	WAITING		31,80				9,36			7,02
+q059.0	Amanda i torturstol. Urin vits	9	90,50	90,46	90,5	46	90,50	67355	2	DONE					ARNT EGIL FERDIG	q059.0	OK	0,00	LAYOUT APPROVED	Morten	22,63	0		TBA	9,81		TBA	7,36
+	Dum og deilig	10,5	83,96				83,96	69528	6	9.5.2014	Rasmus 18				RASMUS	q60		2,10	WAITING		20,99				6,18			4,63
+	Vil te Bergen. Delt i to	10,5	76,92				76,92	71544	6	8.22.2014	Rune 39				RUNE	q61		1,92	WAITING		19,23				5,66			4,24
+	Dynamitt	7	20,46				20,46	73391	4	8.22.2014	Rune 40				RUNE	q69		0,51	WAITING		5,11				1,50			1,13
+	Ve te Bergen del to	10,5	51,04				51,04	73883	6	8.29.2014	Rune 41				RUNE	NY		1,28			12,76				3,75			2,82
+	Pizz/roret på Borgen	8	28,29				28,29	75109	5	8.29.2014	Rune 26				RUNE	q62		0,71	WAITING		7,07				2,08			1,56
+q067.0	Lab - Rasputin får beskjed at Bergenserene kommer. Serums kanon flyttet til 78	9	36,21				36,21	75789	2	6.13.2014	Rune 07		7.4.2014	Marius 07	RASMUS FERDIG	q63		0,91	WAITING		9,05				2,66			2,00
+	Knutsen og Ludvigsen ved betalings automaten	8	36,21				36,21	76659	5	8.8.2014	Rune 27				RUNE	q64		0,91	WAITING		9,05				2,66			2,00
+	K&L fanges	10	12,46				12,46	77529	9	8.8.2014	Rune 28				RUNE	q65		0,31	WAITING		3,11				0,92			0,69
+q071.0	K&L i stativ. DELT OPP - serums kanon flyttet til start av 74	9	28,33	31,67	31,71	13	28,33	77829	2	DONE					RUNE FERDIG	q071.0	MANGLER	0,79	LAYOUT APPROVED	Yaprak	7,93	0			2,77		TBA	2,08
+	Statue veltes og brukes som rambukk	8	16,29				16,29	78510	5	6.13.2014	Rasmus 02				RASMUS	q66		0,41	WAITING		4,07				1,20			0,90
+	Serums kanon bringes inn flyttet hit. Rasputin tar over drillen og truer Amanda	9	24,29				24,29	78902	2	6.13.2014	Rasmus 03		7.1.2014	Marius 05	RASMUS	q67		0,61	WAITING		6,07				1,79			1,34
+	Bergenserene bryter ned hinderet og bruker Rasputin statuen som bro.	8	7,75				7,75	79486	5	6.13.2014	Rasmus 04				RASMUS	q68		0,19	WAITING		1,94				0,57			0,43
+	K&L i stativ.	9	8,54				8,54	79673	2	6.13.2014	Rasmus 05		7.2.2014	Marius 06	RASMUS	NY		0,21			2,14				0,63			0,47
+	Bergensere i trapp (velter statuer etc)	10	8,96				8,96	79879	9	6.20.2014	Rasmus 06				RASMUS	q70		0,22	WAITING		2,24				0,66			0,49
+	Int Lab Bergensere hamrer på døren	9	2,88				2,88	80095	2	6.20.2014	Rasmus 07		7.10.2014	Marius 10	RASMUS	NY		0,07			0,72				0,21			0,16
+	Bergensere i trapp (v døren)	10	1,29				1,29	80165	9	6.20.2014	Rasmus 08				RASMUS	q72		0,03	WAITING		0,32				0,10			0,07
+	Start av 80A? Professor felle får akkurat serumet ferdig i det Rasputin er på vei til å borre i tennene til Amanda	9	15,92				15,92	80197	2	6.20.2014	Rasmus 09		7.10.2014	Marius 11	RASMUS	NY		0,40	WAITING		3,98				1,17			0,88
+	Bergensere i trapp utenfor døren	10	2,13				2,13	80580	9	6.20.2014	Rasmus 10				RASMUS	NY		0,05	WAITING		0,53				0,16			0,12
+	Baluba i lab	9	242,58				242,58	80632	2	6.10.2014	Rasmus 01		6.27.2014	Marius 03	RASMUS	q73		6,06	WAITING		60,65				17,85			13,38
+	Rotte fengsel - frigjøring	9,5	21,21				21,21	86455	11	8.8.2014	Rasmus 11				RASMUS	q74		0,53	WAITING		5,30				1,56			1,17
+	Rasputin slår ut Grevling og stikker av med serum.	9	37,83				90,54	86965	2	6.13.2014	Rune 08		7.7.2014	Marius 08	RUNE	q75		0,95	WAITING		9,46				2,78			2,09
+	Hele Romskip sekvensen fra trapp til og med romskip tar av		52,28				198,50	86965	10	8.15.2014	Rune 14				RUNE	q76		1,31	WAITING		13,07				3,85			2,88
+	romskip slossing fra Rasputin forklarer serum til Rasputin har blitt en bæsj		107,50				-3 714,17	89139	10	8.15.2014	Rune 14				RUNE			2,69	WAITING		26,88				7,91			5,93
+	Alene i verdensrommet		55,63				-3 822,13	91730	10	8.22.2014	Rune 14				RUNE			1,39	WAITING		13,91				4,09			3,07
+	Bergensere strømmer over bruen	8	12,96						5	6.6.2014	Marius 01				MARIUS	q93		0,32	WAITING		3,24				0,95			0,71
+	Felle skrur av maskin. Amanda med Grevling	9	11,46				11,46	93380	2	6.6.2014	Marius 02				MARIUS			0,29	WAITING		2,86				0,84			0,63
+	Ext - skyene letter - Bergensere hvet ikke hva solen er for no	8	24,13				24,13	93656	5	6.6.2014	Marius 03				MARIUS	NY		0,60	WAITING		6,03				1,77			1,33
+	Int Lab - amanda holder grevling, det rister og vi hører et stort kræsj	9	2,75				2,75	94236	2	6.6.2014	Marius 04				MARIUS	NY		0,07	WAITING		0,69				0,20			0,15
+	Romskip har landet/kræsjet. Big reunion.	8	64,42				68,54	94303	5	6.6.2014	Marius 05				MARIUS	q94		1,61	WAITING		16,10				4,74			3,55
+	Kanskje kommer kongen. Fest i tunellen - pimpa dresin.	1	130,37				-3 997,92	95949	1	6.6.2014	Rune 01		6.13.2014	Marius 02	RUNE	q96		3,26	WAITING		32,59				9,59			7,19
+	Ext Romskip tar av	8							5	SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN			0,00	SLÅTT SAMMEN		0,00				0,00			0,00
+	Utenfor tunellen - postkasse	2					-3 993,79	95850	3	SLÅTT SAMMEN	SLÅTT SAMMEN		6.9.2014	Marius 01	RUNE	q95		0,00	SLÅTT SAMMEN		0,00				0,00			0,00
+	Int romskip - vil dere se, sette i bane	11							2,5	SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN	NY			SLÅTT SAMMEN		0,00				0,00			0,00
+	Ext romskip - vi klipper like før romskipet kolliderer med asteroiden	11,5							10	SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN	NY			SLÅTT SAMMEN		0,00				0,00			0,00
+	Raputin i trapp mot romskip	10							9	SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	I romskip - rasputin skvetter serum men det treffer  Roret og Pizzatrynet	11							2,5	SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Ext Romskip - nasa shot	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Basketak som medfører at håndspaken rives av, starten av vektløshet.	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Ext romskip på kollisjonskurs mot en asteoride	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Int - vektløse, tank flyter vekk. De "svømmer" alle etter den	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Int - Rasputin får tanken i munnen	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Ext romskip - romskip endrer retning	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Int - Rasputin med tank i munnen	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN	NY			SLÅTT SAMMEN		0,00				0,00			0,00
+	Ext romskipet på helt feil vei	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN	NY			SLÅTT SAMMEN		0,00				0,00			0,00
+	Int - Rasputin blir til en bæsj	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Romskip  ext stjærner. Alene	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
+	Inn i romskip - klem	11								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN	NY			SLÅTT SAMMEN		0,00				0,00			0,00
+	Kræsjer i månen	11,5								SLÅTT SAMMEN	SLÅTT SAMMEN				SLÅTT SAMMEN				SLÅTT SAMMEN		0,00				0,00			0,00
