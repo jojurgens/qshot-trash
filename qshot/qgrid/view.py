@@ -767,6 +767,11 @@ class ViewBase(DragDropMixin):
 			return True
 		return False
 
+	def selectAll(self):
+		self.__class__.selectAll(self)
+		self._emit_ALL_selectionChanged()
+
+
 	def selectRows(self, indexes, blockSignals=False):
 		self.__debug('')
 		#visibleTop = self.indexAt(self.rect().topLeft())
