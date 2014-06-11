@@ -24,10 +24,10 @@ HELP = {
     'tail':     ('Frames to shoot after shot ends (except on the last shot,'
                  'where we use ``post_silence``'),
 
-    'audio_in': ('The point to start extracting shot audio from the sequence audio'
-                 '(beginning of shot, minus <i>head</i>)'),
-    'audio_out': ('The point to stop extracting shot audio from the sequence audio'
-                 '(end of shot, plus <i>tail</i>)'),
+    'seq_audio_in': ('The point to start extracting shot audio from the sequence audio'
+                     '(beginning of shot, minus <i>head</i>)'),
+    'seq_audio_out': ('The point to stop extracting shot audio from the sequence audio'
+                      '(end of shot, plus <i>tail</i>)'),
 
     'shot_in':  'The point where the real animation starts (preceeded by <i>head</i> frames)',
     'shot_out':  'The point where the real animation ends (followed by <i>tail</i> frames)',
@@ -40,7 +40,7 @@ HELP = {
 }
 
 
-def get_frameshit(proectname, seqname, shotname, seq_in, seq_out,
+def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
                   projectdir = '',
                   head=HEAD, tail=TAIL, fps=FPS, offset=OFFSET,
                   is_first=False, is_last=False):
@@ -52,11 +52,13 @@ def get_frameshit(proectname, seqname, shotname, seq_in, seq_out,
 	elif is_last:
 		post_silence = 10
 		tail = 0
-	start = 0 + offset
-
-	paths = drpaths.get_paths(proectname, seqname, shotname)
 
 	shot_length = seq_out - seq_in + 1
+	start = 0 + offset
+	end = pre_silence + head + shot_length + tail + post_silence + offset
+
+	paths = drpaths.get_paths(projectname, seqname, shotname)
+
 
 	data = {
 	    # Shot instance
@@ -77,10 +79,12 @@ def get_frameshit(proectname, seqname, shotname, seq_in, seq_out,
 	    'head':         head,
 
 	    # The point to start extracting the seq audio (beginning of shot, minus *head*)
-	    'audio_in':     seq_in - head,
+	    'seq_audio_in':     seq_in - head,
+	    'shot_audio_in':    start + pre_silence,
+	    'shot_audio_out':   end - post_silence,
 
 	    # The point to stop extracting the seq audio (end of shot plus head)
-	    'audio_out':   seq_out + tail,
+	    'seq_audio_out':   seq_out + tail,
 
 	    # The point where the real animation starts (preceeded by head frames)
 	    'shot_in':       pre_silence + head + 0          + offset,
@@ -90,7 +94,7 @@ def get_frameshit(proectname, seqname, shotname, seq_in, seq_out,
 
 	    'tail':         tail,
 	    'post_silence': post_silence,
-	    'end':          pre_silence + head + shot_length + tail + post_silence + offset,
+	    'end':          end,
 	    'offset':       offset,
 
 	    'length_shot':  shot_length,
@@ -102,19 +106,22 @@ def get_frameshit(proectname, seqname, shotname, seq_in, seq_out,
 	    'audio_seq':   paths['audio_seq'],#.replace('.wav','-44khz-mono.wav'),
 	    'path_root':   projectdir,
 	    'path_base':   paths['audio_shot'].replace(projectdir+'/',''),
+
+	    #'projectname': projectname,
+	    #'seqname':  seqname
 	}
 
-	data['audio_shot'] =  Path(paths['audio_shot'] % (data['audio_in'], data['audio_out'], head, tail))
+	data['audio_shot'] =  Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
 	data['audio_shot_name'] = data['audio_shot'].name
 	data['length_take'] = data['end'] - data['start'] + 1
 	data['length_audio'] = data['length_take'] - pre_silence - post_silence
 	return data
 
-def get_cutlist(projectname, seqname):
+def get_cutlist(projectname, seqname, shots=None):
 	from qshot.sql.model import Shot
-
-	shots = Shot.find(Shot.projectname==projectname,
-	                  Shot.seqname==seqname)
+	# use resolve here
+	shots = shots or Shot.find(Shot.projectname==projectname,
+	                           Shot.seqname==seqname)
 	cutlist = []
 	for i, s in enumerate(shots):
 		cut = get_frameshit(s.projectname,
@@ -125,23 +132,28 @@ def get_cutlist(projectname, seqname):
 		                    s.project.path_root,
 		                    is_first = (i==0),
 		                    is_last = (i==len(shots)-1))
+		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
+		# we wnat that to be completely independent of database
+		cut['shot'] = s
 		cutlist.append(cut)
 	return cutlist
 
-
-if __name__=='__main__':
+def print_table(cutlist, print_=True):
 	import qshot.lib.prettytable
-
 	headers = ('shotname,seq_in,seq_out,'
 	           'start,pre_silence,head,shot_in,'
 	           'shot_out,tail,post_silence,end,'
 	           'length_shot,length_take,length_audio,'
-	           'audio_in,audio_out,offset_sec,'
+	           'seq_audio_in,seq_audio_out,offset_sec,'
 	           'audio_shot_name').split(',')
 	table = qshot.lib.prettytable.PrettyTable(headers)
 	for h in headers:
 		table.align[h] = 'r'
+
 	for cut in cutlist:
 		row = [cut[k] for k in headers]
 		table.add_row(row)
+
+	if not print_:
+		return table
 	print table

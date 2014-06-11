@@ -34,9 +34,12 @@ import qshot.programs.dragon.paths as take_paths
 
 
 def _resolve_first_arg(arg1, seqname, shotname, code='',
-                       joinedload=None, *swallow):
+                       joinedload=None, shot=None, **swallow):
 	from qshot.sql.model import Shot
 	from qshot.api._base import resolve_entity
+
+	if shot and isinstance(shot, Shot):
+		return shot
 
 	shotname = shotname or code
 	if isinstance(arg1, Shot):
@@ -183,21 +186,58 @@ def create_audio(projectname, seqname):
 	reload(aud)
 	aud.main(projectname, seqname)
 
+"""
+##def create_xsheet(projectname='', seqname='', shotname='',
+##                  paths=None,
+##                  overwrite=False, db=True, **swallow):
+##	from qshot.api._base import resolve_entity
+##	reload(take_paths)
+##
+##	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
+##	cut
+##
+##	if not shot.audio_file or overwrite:
+##		create_audio(shot.projectname, shot.seqname)
+##		#raise OSError('audio does not exist') # hack
+##
+##	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
+##	                                      shot.code, **swallow)
+##	audio = shot.audio_file
+##	audio_length = int((audio.length / 24.0) * 1000000)
+##
+##	#(takedir, length, head=0, tail=0,
+##	# audio='', audio_length=0, overwrite=False, **swallow):
+##
+##	# AUDIO HELL
+##	write_take_xml(takedir = paths['xsheet'],
+##	               start = 1,
+##		           end = audio.length,
+##		           head = audio.head,
+##		           tail = audio.tail,
+##		           audio_file = audio.path,
+##		           audio_length = audio_length,
+##		           overwrite = True)
+##	return Path(paths['xsheet'])
 
-def create_xsheet(arg1='', seqname='', shotname='', paths=None,
-                  overwrite=True, db=True, **swallow):
+
+def create_xsheet(projectname='', seqname='', shotname='',
+                  audio_file = '',
+                  audio_length = 0,
+                  fps=24,
+                  overwrite=False, db=True, **swallow):
 	from qshot.api._base import resolve_entity
 	reload(take_paths)
 
-	shot = _resolve_first_arg(arg1, seqname, shotname)
-	if not shot.audio_file or overwrite:
-		create_audio(shot.projectname, shot.seqname)
-		#raise OSError('audio does not exist') # hack
+	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
+	cut
+
+	if not Path(audio_file).exists():
+		raise OSError('audio does not exist')
 
 	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
 	                                      shot.code, **swallow)
-	audio = shot.audio_file
-	audio_length = int((audio.length / 24.0) * 1000000)
+	#audio = shot.audio_file
+	audio_length = int((audio.length / float(fps))) * 1000000)
 
 	#(takedir, length, head=0, tail=0,
 	# audio='', audio_length=0, overwrite=False, **swallow):
@@ -205,14 +245,55 @@ def create_xsheet(arg1='', seqname='', shotname='', paths=None,
 	# AUDIO HELL
 	write_take_xml(takedir = paths['xsheet'],
 	               start = 1,
-		           end = audio.length,
+		           end = audio_length,
 		           head = audio.head,
 		           tail = audio.tail,
 		           audio_file = audio.path,
 		           audio_length = audio_length,
 		           overwrite = True)
 	return Path(paths['xsheet'])
+"""
 
+def create_xsheet(projectname, seqname, shotname,
+                  takedir = '',
+                  audio_shot = '',
+                  length_audio = 0,
+                  pre_silence = 0,
+                  head = HEAD,
+                  start = 1,
+                  shot_audio_in = 0,
+                  #shot_audio_out = -1,
+                  shot_in = -1,
+                  shot_out = -1,
+                  tail = TAIL,
+                  post_silence = 0,
+                  end = -1,
+                  fps = 24,
+                  paths = None,
+                  overwrite=False, **swallow):
+
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname)
+	takedir = takedir or paths['xsheet']
+	if not Path(audio_shot).exists():
+		raise OSError('audio does not exist')
+
+
+	#audio = shot.audio_file
+	length_audio = int((length_audio / float(fps)) * 1000000)
+
+	#(takedir, length, head=0, tail=0,
+	# audio='', audio_length=0, overwrite=False, **swallow):
+
+	# AUDIO HELL
+	write_take_xml(takedir = takedir,
+	               start = start,
+		           end = end,
+		           head = head,
+		           tail = tail,
+		           audio_file = audio_shot,
+		           audio_length = length_audio,
+		           overwrite = True)
+	return Path(paths['xsheet'])
 
 def write_take_xml(takedir,
                    start, end, head=0, tail=0,
@@ -236,7 +317,7 @@ def write_take_xml(takedir,
 if __name__=='__main__':
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname=='solan2',
-	                  Shot.seqname=='q002.0')
+	                  Shot.seqname=='q349.8')
 	cutlist = []
 	for i, s in enumerate(shots):
 		cut = get_frameshit(s.cut_duration,
