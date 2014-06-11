@@ -11,8 +11,8 @@ HELP = {
                  'same as the Premiere/FinalCut frame numbers. Each sequence starts on 0'),
     'length_shot':   ('The length of the shot in the edit, excluding handles'),
 
-    'start':    'The start frame of the shot. This is always 1 in DragonFrame',
-    'end':      'The end frame of the shot.',
+    'take_in':    'The start frame of the take. This is always 1 in DragonFrame',
+    'take_out':   'The end frame of the take.',
 
     'pre_silence': ('Use <i>pre_silence</i> instead of <i>head</i> on first shot in sequence. '
                     'Offset audio in Dragon the same amount.'),
@@ -54,8 +54,8 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 		tail = 0
 
 	shot_length = seq_out - seq_in + 1
-	start = 0 + offset
-	end = pre_silence + head + shot_length + tail + post_silence + offset
+	take_in = 0 + offset
+	take_out = pre_silence + head + shot_length + tail + post_silence + offset
 
 	paths = drpaths.get_paths(projectname, seqname, shotname)
 
@@ -70,7 +70,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	    'seq_out':      seq_out,
 
 	    # Start frame in Dragon is always 1
-	    'start':        start,
+	    'take_in':        take_in,
 
 	    # Use pre_silence instead of tail on first shot in sequence. Offset audio in Dragon the same amount.
 	    'pre_silence':  pre_silence,
@@ -80,10 +80,10 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	    # The point to start extracting the seq audio (beginning of shot, minus *head*)
 	    'seq_audio_in':     seq_in - head,
-	    'shot_audio_in':    start + pre_silence,
-	    'shot_audio_out':   end - post_silence,
+	    'shot_audio_in':    take_in + pre_silence,
+	    'shot_audio_out':   take_out - post_silence,
 
-	    # The point to stop extracting the seq audio (end of shot plus head)
+	    # The point to stop extracting the seq audio (take_out of shot plus head)
 	    'seq_audio_out':   seq_out + tail,
 
 	    # The point where the real animation starts (preceeded by head frames)
@@ -94,7 +94,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	    'tail':         tail,
 	    'post_silence': post_silence,
-	    'end':          end,
+	    'take_out':     take_out,
 	    'offset':       offset,
 
 	    'length_shot':  shot_length,
@@ -113,7 +113,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	data['audio_shot'] =  Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
 	data['audio_shot_name'] = data['audio_shot'].name
-	data['length_take'] = data['end'] - data['start'] + 1
+	data['length_take'] = data['take_out'] - data['take_in'] + 1
 	data['length_audio'] = data['length_take'] - pre_silence - post_silence
 	return data
 
@@ -141,8 +141,8 @@ def get_cutlist(projectname, seqname, shots=None):
 def print_table(cutlist, print_=True):
 	import qshot.lib.prettytable
 	headers = ('shotname,seq_in,seq_out,'
-	           'start,pre_silence,head,shot_in,'
-	           'shot_out,tail,post_silence,end,'
+	           'take_in,pre_silence,head,shot_in,'
+	           'shot_out,tail,post_silence,take_out,'
 	           'length_shot,length_take,length_audio,'
 	           'seq_audio_in,seq_audio_out,offset_sec,'
 	           'audio_shot_name').split(',')

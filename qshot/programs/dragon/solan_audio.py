@@ -24,11 +24,12 @@ import subprocess
 from qshot.lib.edl import f2t
 
 
-def export_shot_audio(audio_seq, audio_shot, start, end, offset_sec, fps,
+def export_shot_audio(audio_seq='', audio_shot='',
+                      start=0, length_audio=-1, offset_sec=-1, fps=-1,
                       skip_existing=True, overwrite=False, **swallow):
 	rvio = RVIO
-	movieproc = 'solid,red=1,green=1,blue=1,start={start},end={end},fps={fps}.movieproc'.format(**locals())
-	rv_command = ('{rvio} [ {movieproc} {start}-{end} "{audio_seq}" -ao {offset_sec} ]'
+	movieproc = 'solid,red=1,green=1,blue=1,start={start},end={length_audio},fps={fps}.movieproc'.format(**locals())
+	rv_command = ('{rvio} [ {movieproc} {start}-{length_audio} "{audio_seq}" -ao {offset_sec} ]'
 	              ' -fps {fps} -o "{audio_shot}"').format(**locals())
 
 	audio_shot.parent.mkdir()
@@ -59,8 +60,8 @@ def create_audiofile_db(args, commit=True):
 	audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
                           shot       = shot,
                           sourcefile = args['audio_seq'],
-                          #source_in  = args['start'],
-                          #source_out = args['end'],
+                          #source_in  = args['take_in'],
+                          #source_out = args['take_out'],
                           #shot_in    = args['shot_in'],
                           #shot_out   = args['shot_out'],
                           length     = args['length_audio'],
@@ -84,7 +85,7 @@ def create_audiofile_db(args, commit=True):
 
 def print_table(cutlist):
 	import qshot.lib.prettytable
-	headers = ('code,length,head,tail,offset_seconds,offset_microseconds,'
+	headers = ('code,take_in,take_out,length_audio,head,tail,offset_seconds,offset_microseconds,'
 	           'shot_id,path_base').split(',')
 	table = qshot.lib.prettytable.PrettyTable(headers)
 	for h in headers:
@@ -92,8 +93,17 @@ def print_table(cutlist):
 
 	for cut in cutlist:
 		cut = cut.copy()
-		cut['audio_name'] = cut['audio_shot'].name
-		row = [cut['db'][k] for k in headers]
+		for k, v in cut['db'].DATA.items():
+			cut[k] = v
+		cut['code'] = cut['db'].code # wtf
+		cut['offset_seconds'] = cut['db'].offset_seconds # wtf
+		cut['offset_microseconds'] = cut['db'].offset_microseconds # wtf
+		cut['shot_id'] = cut['db'].shot_id # wtf
+
+		#line = cut['db'].DATA.copy()
+		#line['audio_name'] = cut['audio_shot'].name
+		#line.update(cut['db'].DATA)
+		row = [cut[k] for k in headers]
 		table.add_row(row)
 	print table
 

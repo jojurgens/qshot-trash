@@ -176,7 +176,7 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 2      0            10     11 (0)   111 (100) 10     0
 3      0            10     11 (0)   111 (100) 0      10
 
-('shot,start,pre_silence,head,cut_in,cut_out,tail,post_silence,end,'
+('shot,take_in,pre_silence,head,cut_in,cut_out,tail,post_silence,take_out,'
 'length_shot,length_take,length_audio').split(',')
 
 """
@@ -210,8 +210,8 @@ def create_audio(projectname, seqname):
 ##
 ##	# AUDIO HELL
 ##	write_take_xml(takedir = paths['xsheet'],
-##	               start = 1,
-##		           end = audio.length,
+##	               take_in = 1,
+##		           take_out = audio.length + post_silence,
 ##		           head = audio.head,
 ##		           tail = audio.tail,
 ##		           audio_file = audio.path,
@@ -244,8 +244,8 @@ def create_xsheet(projectname='', seqname='', shotname='',
 
 	# AUDIO HELL
 	write_take_xml(takedir = paths['xsheet'],
-	               start = 1,
-		           end = audio_length,
+	               take_in = 1,
+		           take_out = audio_length,
 		           head = audio.head,
 		           tail = audio.tail,
 		           audio_file = audio.path,
@@ -260,14 +260,14 @@ def create_xsheet(projectname, seqname, shotname,
                   length_audio = 0,
                   pre_silence = 0,
                   head = HEAD,
-                  start = 1,
+                  take_in = 1,
                   shot_audio_in = 0,
                   #shot_audio_out = -1,
                   shot_in = -1,
                   shot_out = -1,
                   tail = TAIL,
                   post_silence = 0,
-                  end = -1,
+                  take_out = -1,
                   fps = 24,
                   paths = None,
                   overwrite=False, **swallow):
@@ -286,8 +286,8 @@ def create_xsheet(projectname, seqname, shotname,
 
 	# AUDIO HELL
 	write_take_xml(takedir = takedir,
-	               start = start,
-		           end = end,
+	               take_in = take_in,
+		           take_out = take_out,
 		           head = head,
 		           tail = tail,
 		           audio_file = audio_shot,
@@ -295,8 +295,8 @@ def create_xsheet(projectname, seqname, shotname,
 		           overwrite = True)
 	return Path(paths['xsheet'])
 
-def write_take_xml(takedir,
-                   start, end, head=0, tail=0,
+def write_take_xml(takedir, take_in, take_out,
+                   head=0, tail=0,
                    audio_file='', audio_length=0,
                    overwrite=False, **swallow):
 	# check for existing xsheet if this is an anim take. If it exists, make a
@@ -305,7 +305,7 @@ def write_take_xml(takedir,
 	xml = Path(takedir, 'take.xml')
 	if not overwrite and xml.exists():
 		raise OSError('%s already exists'%xml)
-	text = tpl.take_xml(endFrame = end + tail,
+	text = tpl.take_xml(endFrame = take_out,
 	                    clipLength = audio_length,
 	                    cut_in = (0, head+1)[head>0],
 	                    cut_out = frames-tail,
@@ -329,7 +329,7 @@ if __name__=='__main__':
 		cutlist.append(cut)
 
 	import qshot.lib.prettytable
-	headers = ('shot,shot_in,shot_out,start,pre_silence,head,cut_in,cut_out,tail,post_silence,end,'
+	headers = ('shot,shot_in,shot_out,take_in,pre_silence,head,cut_in,cut_out,tail,post_silence,take_out,'
 	           'length_shot,length_take,length_audio').split(',')
 	table = qshot.lib.prettytable.PrettyTable(headers)
 	for h in headers:
