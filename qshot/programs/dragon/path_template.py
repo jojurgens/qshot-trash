@@ -32,11 +32,11 @@ XML = u"""\
     </scen:cameraSettings>
   </scen:pass>
   <scen:xnote name="NOTES">
-    <scen:note alert="false" message="start" frame="{cut_in}"/>
-    <scen:note alert="false" message="end" frame="{ cut_out}"/>
+    <scen:note alert="false" message="start" frame="{shot_in}"/>
+    <scen:note alert="false" message="end" frame="{shot_out}"/>
   </scen:xnote>  <scen:edl/>
   <scen:audio soundFileRelative="{soundFile}" soundFile="{soundFile}">
-    <scen:segment microsecondOffset="249999" clipLength="{clipLength}" clipOffset="0"/>
+    <scen:segment microsecondOffset="{microsecondOffset}" clipLength="{clipLength}" clipOffset="0"/>
   </scen:audio>
   <scen:stereoSetup underslung="false" p0="0" leftEyeDominant="true" p1="10" p2="0" p3="0" p2Enabled="false" p3Enabled="false" p1Enabled="true"/>
   <scen:dmx3Setup logicOut="" relayEvent="" liveViewX="0" liveViewY="0" soundLevel="0" logicIn="" liveViewWidth="0">
@@ -102,14 +102,14 @@ ConfirmFileOp=0'''
 ##             "'thumbnail_sourceframe': 31, 'source': Path(u'N:/solan/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.%04d.%s'), "
 ##             "'ext': u'jpeg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 20, 'shot_id': 7574L}")
 
-def take_xml(endFrame, cut_in, cut_out, soundFile, clipLength):
+def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
     """Builds the contents of a DragonFrame ``take.xml`` file.
 
     The following substutition strings are required:
 
     * endFrame
-    * cut_in
-    * cut_out
+    * shot_in
+    * shot_out
     * soundFile
     * clipLength
 

@@ -254,62 +254,53 @@ def create_xsheet(projectname='', seqname='', shotname='',
 	return Path(paths['xsheet'])
 """
 
-def create_xsheet(projectname, seqname, shotname,
-                  takedir = '',
+def create_xsheet(xsheet_takedir=None,
                   audio_shot = '',
                   length_audio = 0,
                   pre_silence = 0,
-                  head = HEAD,
+                  #head = HEAD,
                   take_in = 1,
                   shot_audio_in = 0,
-                  #shot_audio_out = -1,
+                  shot_audio_out = -1,
                   shot_in = -1,
                   shot_out = -1,
-                  tail = TAIL,
-                  post_silence = 0,
+                  #tail = TAIL,
+                  #post_silence = 0,
                   take_out = -1,
                   fps = 24,
                   paths = None,
                   overwrite=False, **swallow):
 
-	paths = paths or take_paths.get_paths(projectname, seqname, shotname)
-	takedir = takedir or paths['xsheet']
 	if not Path(audio_shot).exists():
 		raise OSError('audio does not exist')
 
-
 	#audio = shot.audio_file
-	length_audio = int((length_audio / float(fps)) * 1000000)
+	length_audio_ms = int((length_audio / float(fps)) * 1000000)
+	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
 
 	#(takedir, length, head=0, tail=0,
 	# audio='', audio_length=0, overwrite=False, **swallow):
 
-	# AUDIO HELL
-	write_take_xml(takedir = takedir,
-	               take_in = take_in,
-		           take_out = take_out,
-		           head = head,
-		           tail = tail,
-		           audio_file = audio_shot,
-		           audio_length = length_audio,
-		           overwrite = True)
-	return Path(paths['xsheet'])
+##	# AUDIO HELL
+##	write_take_xml(**locals())
+##	return Path(paths['xsheet'])
+##
+##def write_take_xml(xsheet_takedir, take_in, take_out,
+##                   shot_audio_in=-1,
+##                   audio_file='', audio_length=0,
+##                   overwrite=False, **swallow):
+##	# check for existing xsheet if this is an anim take. If it exists, make a
+##	# copy of that rather than creating a new take.xml
 
-def write_take_xml(takedir, take_in, take_out,
-                   head=0, tail=0,
-                   audio_file='', audio_length=0,
-                   overwrite=False, **swallow):
-	# check for existing xsheet if this is an anim take. If it exists, make a
-	# copy of that rather than creating a new take.xml
-
-	xml = Path(takedir, 'take.xml')
+	xml = Path(xsheet_takedir, 'take.xml')
 	if not overwrite and xml.exists():
 		raise OSError('%s already exists'%xml)
-	text = tpl.take_xml(endFrame = take_out,
-	                    clipLength = audio_length,
-	                    cut_in = (0, head+1)[head>0],
-	                    cut_out = frames-tail,
-	                    soundFile = audio_file)
+	text = tpl.take_xml(endFrame    = take_out,
+	                    clipLength  = length_audio_ms,
+	                    shot_in = shot_in,
+	                    shot_out = shot_out,
+	                    soundFile = audio_shot,
+	                    microsecondOffset = pre_silence_ms)
 	xml.write(text)
 	return xml
 

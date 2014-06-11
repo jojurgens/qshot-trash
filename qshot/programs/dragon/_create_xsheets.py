@@ -8,7 +8,11 @@ if __name__=='__main__':
 	cuts.print_table(cutlist)
 
 	for cut in cutlist:
-		crt.create_xsheet('solan2', 'q349.8', **cut)
+		paths = take_paths.get_paths('solan2', 'q349.8', **cut)
+		crt.create_xsheet(xsheet_takedir=paths['xsheet'],
+		                  overwrite=True,
+		                  **cut)
+
 		#takedir=paths['xsheet'],
 ##		paths = take_paths.get_paths('solan2', 'q349.8', cut['shotname'])
 ##		#paths = cut['paths']
