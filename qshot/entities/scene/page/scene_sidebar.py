@@ -1,0 +1,328 @@
+# -*- coding: utf-8 -*-
+
+NEW_THANHG = False
+
+import os, sys
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.widgets.accordion as accordion
+accordion.AccordionWidget.NoDragDrop = True
+
+import qshot.qt.icons as qicons
+import qshot.gui.taskfilters as taskfilters
+import qshot.gui.pages.sidebar as sidebar
+import qshot.loggers
+import qshot.config as CONFIG
+_LOGNAME = qshot.loggers.get_logname(__file__)
+
+# Shot
+class SideBar(sidebar.SideBar):
+	page_type = 'Shot'
+
+	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
+	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
+	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+
+
+	def add_items(self, seqlist_height=120):
+		# very ugly code: gonna refactor this, baby
+		self.__debug2('')
+##		if self.config_page['projectname'] in ('pelle1', 'pelle2','solan', 'solan2', 'knerten2',
+##		                                       'knerten3','kurt','kutoppen','knutsen'):
+		seqlist_height = 250
+
+		add = self.accordion_widget.addItem
+		boxes, accordions = self.boxes, self.accordions
+
+		boxes['seqlist'] = Box_SeqList(self, self.page_type, self._projectname,
+		                               height=seqlist_height)
+		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
+
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
+			boxes['sm_vfx'] = Box_SmVfx(self, self.page_type, self._projectname)
+			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
+
+		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
+
+##		if self.config_page['projectname'] in ('solan','solan2'):
+##			accordions['tasks'].hide()
+
+		for name in ('seqlist', 'tasks'):
+			accordions[name].clear_selection.connect(
+			        lambda: boxes[name].content.clear_selection())
+
+			accordions['tasks'].clear_selection.connect(
+			        lambda: boxes['tasks'].content.clear_selection())
+
+		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
+		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+		if 'sm_vfx' in self.boxes:
+			self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
+
+
+##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['tasks'].content.taskfilters_changed.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+##
+##		self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(
+##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+
+
+		"""
+		self.hide_deleted = QtGui.QCheckBox('Hide deleted shots')
+		self.hide_deleted.setChecked(True)
+		self.hide_deleted.setVisible('jj' in __file__)
+		self.mainLayout.addWidget(self.hide_deleted)
+		"""
+##	def emit_signal(self, signal, *args):
+##		signal.emit(*args)
+
+	def get_filters(self):
+		self.__critical('get database filters from sidebar')
+		filters = {}
+		sequences = self.boxes['seqlist'].content.selected_entities()
+		linked_tasks = self.boxes['tasks'].content.get_values()
+
+		#filters['deleted'] = not self.hide_deleted.isChecked()
+		if sequences:
+			filters['sequences'] = sequences
+		if linked_tasks:
+			filters['linked'] = {'Task': linked_tasks}
+		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+
+		if 'sm_vfx' in self.boxes:
+			bananas = self.boxes['sm_vfx'].get_values()
+			if bananas:
+				filters['fancyfilters'] = self.boxes['sm_vfx'].get_values()
+
+		return filters
+
+	def _on_clear_taskfilters(self, *x):
+		self.__debug('')
+		self.taskfilters.clear()
+		self.sidebar_filters_changed.emit()
+
+	def fill_seqlist(self, seqnames):
+		self.__debug2('')
+		if CONFIG.BETA_DELAYED_BUILD:
+			if not self.boxes: # delayed load
+				self.SEQUENCES = seqnames
+			else:
+				self.boxes['seqlist'].content.fill(seqnames)
+		else:
+			self.boxes['seqlist'].content.fill(seqnames)
+
+
+	def set_seqnames(self, seqnames, blockSignals=True):
+		self.__debug2('')
+		self.boxes['seqlist'].set_value(seqnames, blockSignals)
+
+	def add_comments_filter(self):
+		self.__debug2('')
+		self.gui.field_comments_placeholder.hide()
+		self.field_comments = PlainTextEdit(self)
+		self.field_comments.setFixedHeight(40)
+		self.gui.verticalLayout_4.addWidget(self.field_comments)
+
+
+##	def _emit_signal(self, signal, *args):
+##		self.__signal('Sidebar emit %s(%s)' % (signal, args))
+##		signal.emit(*args)
+
+
+class Box_SeqList(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SeqList').debug
+	def build(self):
+		self.__debug('')
+		super(Box_SeqList, self).build()
+		if NEW_THANHG:
+			self.content = setupView(self)
+		else:
+			self.content = SeqListWidget(self, self._projectname, **self._kwargs)
+		self.mainLayout.addWidget(self.content)
+
+	def set_value(self, seqs, blockSignals=True):
+		self.__debug('')
+		self.content.select_items(seqs, blockSignals)
+
+	def get_sequences(self):
+		self.__debug('')
+		return self.content.sequences
+
+	def select_all(self):
+		self.__debug('')
+		self.content.selectAll()
+
+
+class Box_SmVfx(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
+	def build(self):
+		self.__debug('')
+		super(Box_SmVfx, self).build()
+		import qshot.ui.shot_form_sm_search_vfx_ui as ui
+
+		Frame = QtGui.QWidget()
+		self.mainLayout.addWidget(Frame)
+		self.gui = ui.Ui_Form()
+		self.gui.setupUi(Frame)
+		self.gui.f_sm_mattepaint.setInsertPolicy(QtGui.QComboBox.NoInsert)
+
+		import qshot.gui.pages.details_config as cnf
+		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+
+		for name, widget in self.gui.__dict__.items():
+			if isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(
+				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_mattepaint.valueChanged.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.f_sm_vfx.setDelay(0.3)
+		self.gui.f_sm_vfx.textEditedDelayed.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
+
+		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
+		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
+
+
+	def get_values(self):
+		conditions = []#{'operator': 'and', 'conditions': []}
+		if self.gui.f_sm_vfx.text():
+			conditions.append((['sm_vfx', 'contains', self.gui.f_sm_vfx.text()]))
+
+		if self.gui.f_sm_mattepaint.getValue():
+			conditions.append(self.gui.f_sm_mattepaint.getCondition())
+
+		for name, widget in self.gui.__dict__.items():
+			name = name.replace('f_','')
+			if isinstance(widget, QtGui.QCheckBox) and widget.isChecked():
+				conditions.append(([name, 'is', True]))
+		return conditions
+####		# todo: shouldnt have to return more than the actual list of condition dicts
+##		return {
+##	        'conditions': {
+##	            'operator': 'and',
+##	            'conditions': conditions
+##	            }
+##	        }
+
+
+
+
+
+class Box_VersionFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_VersionFilters').debug
+	def build(self):
+		self.__debug('')
+		super(Box_VersionFilters, self).build()
+		import qshot.gui.ui.scratch.filter_versions_ui as v_ui
+
+		Frame = QtGui.QFrame()
+		self.mainLayout.addWidget(Frame)
+		ui = v_ui.Ui_Frame()
+		ui.setupUi(Frame)
+
+
+class Box_TakeFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_TakeFilters').debug
+	def build(self):
+		super(Box_TakeFilters, self).build()
+		import qshot.gui.ui.scratch.filter_takes_ui as v_ui
+
+		Frame = QtGui.QFrame()
+		self.mainLayout.addWidget(Frame)
+		ui = v_ui.Ui_Frame()
+		ui.setupUi(Frame)
+
+
+class Box_QubeFilters(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_QubeFilters').debug
+	def build(self):
+		super(Box_QubeFilters, self).build()
+		import qshot.gui.ui.scratch.filter_qube_ui as v_ui
+
+		Frame = QtGui.QFrame()
+		self.mainLayout.addWidget(Frame)
+		ui = v_ui.Ui_Frame()
+		ui.setupUi(Frame)
+
+
+##import qshot.qgrid.simpleGrid as simpleGrid
+##class NewThang(simpleGrid.View):
+##	entitylist_selection_changed = QtCore.Signal()
+##
+##	def fill(self, sequences):
+##		self.model.setupData(['seqname'], [x['code'] for x in sequences])
+##
+##	def selectionChanged(self, *x):
+##		x
+
+
+def setupView(parent):
+	model = simpleGrid.Model(parent)
+	seqs = ['q%03d.0'%i for i in range(20)]
+	model.setupData(['gaga'], seqs)
+	view = NewThang()
+	view.setRootIsDecorated(False)
+	view.setModel(model)
+	view.header().hide()
+	return view
+
+
+class SeqListWidget(sidebar.EntityListWidget):
+	def __init__(self, *args, **kwargs):
+		super(SeqListWidget, self).__init__(*args, **kwargs)
+		self.items = []
+		self.sequences = []
+
+	def fill(self, sequences):
+		self.clear()
+		self.sequences =  sequences
+		self.items = []
+		for i, seq in enumerate(sequences):
+			item = QtGui.QListWidgetItem(self)
+			item.DATA = seq
+			self.items.append(item)
+			if seq['title']:
+				self.item(i).setText('%s - %s' % (seq['code'], seq['title']))
+			else:
+				self.item(i).setText(seq['code'])
+
+	def selected_entities(self):
+		return [x.DATA for x in self.selectedItems()]
+
+
+	def select_items(self, seqnames, blockSignals=True):
+		if blockSignals:
+			self.blockSignals(True)
+		seqnames = map(unicode, seqnames)
+		items = []
+		for item in self.items:
+			text = unicode(item.text()).split(' ')[0]
+			item.setSelected(text in seqnames)
+			if text in seqnames:
+				items.append(item)
+		if not seqnames or seqnames==['']:
+			self.clear_selection()
+		else:
+			self.scrollToItem(items[0])
+		self.blockSignals(False)
+
+
+if __name__ == '__main__':
+	_demo()

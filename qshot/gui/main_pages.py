@@ -35,6 +35,7 @@ class PageManager(QtGui.QWidget):
 	         'Overview': {},
 	         'Asset':{},
 	         'Sequence': {},
+	         'Scene':{},
 	         'Shot':{},
 	         'Take':{},
 	         'Assetfile':{},

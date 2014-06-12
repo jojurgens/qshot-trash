@@ -1081,6 +1081,15 @@ for table in TASKABLE_ENTITIES:
 	setattr(Task, name+'_id', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy=lazy))
 
+"""setattr(Task, name,       sq.orm.relationship(Name,
+	                                              back_populates='tasks',
+	                                              lazy=lazy,
+	                                              primaryjoin='Task.{name}_id=={Name}.id'.format(**locals())))
+
+
+
+"""
+
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

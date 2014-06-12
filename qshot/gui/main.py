@@ -301,7 +301,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('super > QshotWindow')
 
 		for typ in ('Home', 'Project', 'MyTasks', 'User', 'Note', 'Assetfile',
-		            'Overview', 'Asset', 'Sequence', 'Shot', 'Task', 'Version',
+		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
 		            'Cut', 'Take'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
 			#def set_page_w_project_fix(t):
