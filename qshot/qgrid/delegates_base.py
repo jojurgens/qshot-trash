@@ -532,6 +532,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		return fontColor, backgroundColor
 
+# not in use yet
+##	def isHovered(self, option, data):
+##		return self.delegateConfig['hoverRows']\
+##		     and (option.state & QtGui.QStyle.State_MouseOver)\
+##		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+
+
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35

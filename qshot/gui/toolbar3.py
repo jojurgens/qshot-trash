@@ -299,6 +299,10 @@ class ViewButtonRow(QtGui.QFrame):
 		button.setChecked(True)
 		button.blockSignals(False)
 
+	def set_viewButtons_visibility(self, state):
+		for k in ('setView_grid', 'setView_cards', 'setviewLayout_box'):
+			self.buttons[k].setVisible(state)
+
 
 
 def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):

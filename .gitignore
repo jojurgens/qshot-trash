@@ -23,3 +23,5 @@ test_data
 /docs_api_build
 *.pickle
 .idea
+*.mov
+*.pcw

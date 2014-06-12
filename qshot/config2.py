@@ -166,7 +166,7 @@ look = sdict(**{
     }
 })
 
-PRETTY_BLUE = 3
+PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
 	look['colors']['grid']['rowSelected'] = (68, 121, 186)
 elif PRETTY_BLUE==2:

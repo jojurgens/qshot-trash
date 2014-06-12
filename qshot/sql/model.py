@@ -127,7 +127,7 @@ class User(EntityBase, DeclarativeBase):
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_read_notes     = sq.Column(sq.String(777), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-
+	#bookmarks      = sq.deferred(sq.Column(sq.PickleType))
 
 
 	@sq.orm.validates('firstname')
