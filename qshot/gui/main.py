@@ -1337,6 +1337,9 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLink_Cut.hide()
 		self.pageLinkSep_Cut.hide()
 		self.pushButton.hide()
+		if not CONFIG.IS_DEV:
+			self.pageLink_Scene.hide()
+			self.pageLinkSep_Scene.hide()
 
 	def _set_stylesheet(self):
 		if CONFIG.SCHEME=='white':

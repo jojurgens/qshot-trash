@@ -76,7 +76,7 @@ if 1:
 					print 'WARNING: filters is int'
 					filters = {}
 				if entity_type=='Scene':
-					joinedload = ['tasks', 'shots']
+					joinedload = ['tasks']
 				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
 				                                   project = projectname,
 				                                   joinedload = joinedload,

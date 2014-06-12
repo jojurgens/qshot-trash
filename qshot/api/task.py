@@ -412,6 +412,8 @@ def create_or_update(step, entities, **kwargs):
 			entities.extend(m.Asset.find(m.Asset.id.in_(linked_entity_ids)))
 		elif entity_type=='Sequence':
 			entities.extend(m.Sequence.find(m.Sequence.id.in_(linked_entity_ids)))
+		elif entity_type=='Scene':
+			entities.extend(m.Scene.find(m.Scene.id.in_(linked_entity_ids)))
 		else:
 			raise NotImplementedError(entity_type)
 
