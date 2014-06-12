@@ -173,11 +173,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
-			if self.config_page['projectname'] == 'solan2':
-				#import qshot.programs.dragon.cutlist_gui as cutlist_gui
-				self.tabs['SmCuts'] = SmCutsTab(self, self.config_page)
-				ADD_TAB(self.tabs['SmCuts'], qicons2.shotgun.Cut.getQIcon(), 'Cuts')
-
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
@@ -208,6 +203,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Tasks')
+
+		if page_type == 'Sequence':
+			if self.config_page['projectname'] == 'solan2':
+				import qshot.entities.smcuts.page.smcuts_tab as tab
+				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
+				ADD_TAB(self.tabs['SmCuts'], qicons2.shotgun.Cut.getQIcon(), 'Solan Editorial')
 
 
 	def get_visible_tab(self):
@@ -636,59 +637,7 @@ class LinkedTakesTab(EntityTab):
 		reload(scratch)
 		scratch.LinkedTakesTab__load(self, data)
 
-class SmCutsTab(EntityTab):
-	_widget_namex = 'SmCutsTab'
 
-	def __init__(self, parent, config_page):
-		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTakesTab'
-		#import qshot.entities.asset.page.linked_assets_toolbar as module
-		super(SmCutsTab, self).__init__(parent, 'SmCuts', config_page,
-		                                      initialView='gridView',
-		                                      toolbar_module = None)
-
-		class AudioFileView(QtGui.QTreeView):
-			def __init__(self, parent=None):
-				super(AudioFileView, self).__init__(parent)
-				model = QtGui.QFileSystemModel()
-				self.setModel(model)
-
-			def setRoot(self, path):
-				if not os.path.exists(path):
-					path = CONFIG.FEATURE +  r'solan2/editorial/sequences'
-				index = self.model().setRootPath(path)
-				self.setRootIndex(index)
-
-			def selectionChanged(self, *x):
-				super(AudioFileView, self).selectionChanged(*x)
-				files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-				files = sorted(set(files))
-				self.audioButton.setAudio(files[0], False)
-
-			def mouseDoubleClickEvent(self, event):
-				super(AudioFileView, self).mouseDoubleClickEvent(event)
-				files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
-				files = sorted(set(files))
-				self.audioButton.setAudio(files[0], True)
-
-		self.sub_panel = AudioFileView(self)
-		self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots')
-		audioPanel = QtGui.QWidget(self)
-		audioLayout = QtGui.QVBoxLayout(audioPanel)
-		import qshot.qt.phonon as phonon
-		self.audioButton = phonon.PlayAudioButton()
-		self.audioButton.setAudio(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots/q349.8_s001.0_v001__0000-0073__00-10.wav')
-		audioLayout.addWidget(self.sub_panel)
-		audioLayout.addWidget(self.audioButton)
-
-		self.sub_panel.audioButton = self.audioButton
-		#self.sub_panel.setContentsMargins(35,35,35,35)
-
-		#self.addWidget(self.content.widget)
-		self.addWidget(audioPanel)
-
-	def load(self, seqname):
-		self.content.load('solan2', seqname)
-		self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % seqname)
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'Explore'

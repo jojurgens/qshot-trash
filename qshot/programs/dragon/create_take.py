@@ -187,7 +187,7 @@ def create_audio(projectname, seqname):
 	aud.main(projectname, seqname)
 
 """
-##def create_xsheet(projectname='', seqname='', shotname='',
+##def create_xsheets(projectname='', seqname='', shotname='',
 ##                  paths=None,
 ##                  overwrite=False, db=True, **swallow):
 ##	from qshot.api._base import resolve_entity
@@ -220,7 +220,7 @@ def create_audio(projectname, seqname):
 ##	return Path(paths['xsheet'])
 
 
-def create_xsheet(projectname='', seqname='', shotname='',
+def create_xsheets(projectname='', seqname='', shotname='',
                   audio_file = '',
                   audio_length = 0,
                   fps=24,
@@ -254,7 +254,7 @@ def create_xsheet(projectname='', seqname='', shotname='',
 	return Path(paths['xsheet'])
 """
 
-def create_xsheet(xsheet_takedir=None,
+def create_xsheets(xsheet_takedir=None,
                   audio_shot = '',
                   length_audio = 0,
                   pre_silence = 0,
@@ -269,37 +269,29 @@ def create_xsheet(xsheet_takedir=None,
                   take_out = -1,
                   fps = 24,
                   paths = None,
-                  overwrite=False, **swallow):
+                  overwrite=False,
+                  error_callback=None,
+                  **swallow):
 
 	if not Path(audio_shot).exists():
-		raise OSError('audio does not exist')
+		if error_callback:
+			return error_callback('Audio file missing: %s' % Path(audio_shot).name)
+		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
 
-	#audio = shot.audio_file
 	length_audio_ms = int((length_audio / float(fps)) * 1000000)
 	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
 
-	#(takedir, length, head=0, tail=0,
-	# audio='', audio_length=0, overwrite=False, **swallow):
-
-##	# AUDIO HELL
-##	write_take_xml(**locals())
-##	return Path(paths['xsheet'])
-##
-##def write_take_xml(xsheet_takedir, take_in, take_out,
-##                   shot_audio_in=-1,
-##                   audio_file='', audio_length=0,
-##                   overwrite=False, **swallow):
-##	# check for existing xsheet if this is an anim take. If it exists, make a
-##	# copy of that rather than creating a new take.xml
-
 	xml = Path(xsheet_takedir, 'take.xml')
 	if not overwrite and xml.exists():
-		raise OSError('%s already exists'%xml)
+		if error_callback:
+			return error_callback('Error: %s already exists' % xml.parent.name)
+		raise OSError('%s already exists' % xml.parent.name)
+
 	text = tpl.take_xml(endFrame    = take_out,
 	                    clipLength  = length_audio_ms,
-	                    shot_in = shot_in,
-	                    shot_out = shot_out,
-	                    soundFile = audio_shot,
+	                    shot_in     = shot_in,
+	                    shot_out    = shot_out,
+	                    soundFile   = audio_shot,
 	                    microsecondOffset = pre_silence_ms)
 	xml.write(text)
 	return xml

@@ -5,7 +5,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
-	        'has_toolbar': 1,
+	        'has_toolbar': True,
 	        'has_sidebar': False,
 	        'has_subtabs': False,
 	    }

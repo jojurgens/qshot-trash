@@ -26,7 +26,8 @@ from qshot.lib.edl import f2t
 
 def export_shot_audio(audio_seq='', audio_shot='',
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
-                      skip_existing=True, overwrite=False, **swallow):
+                      skip_existing=True, overwrite=False, error_callback=None,
+                      **swallow):
 	rvio = RVIO
 	movieproc = 'solid,red=1,green=1,blue=1,start={start},end={length_audio},fps={fps}.movieproc'.format(**locals())
 	rv_command = ('{rvio} [ {movieproc} {start}-{length_audio} "{audio_seq}" -ao {offset_sec} ]'
@@ -38,7 +39,15 @@ def export_shot_audio(audio_seq='', audio_shot='',
 		if skip_existing:
 			return False
 		elif not overwrite:
-			raise OSError(audio_shot+' exists')
+			if error_callback:
+				return error_callback('Shot audio already exists: ' + audio_shot)
+			raise OSError('Shot audio already exists: ' + audio_shot)
+
+	if not audio_seq.exists():
+		if error_callback:
+			return error_callback('Sequence audio missing: ' + audio_seq)
+		raise OSError('Sequence audio missing: ' + audio_seq)
+
 
 	print rv_command
 	pr = subprocess.Popen(rv_command)
@@ -107,7 +116,7 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
-def main(projectname, seqname, shots=None, skip_existing=True, overwrite=False):
+def main(projectname, seqname, shots=None, skip_existing=True, overwrite=False, error_callback=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')
@@ -118,6 +127,7 @@ def main(projectname, seqname, shots=None, skip_existing=True, overwrite=False):
 	for cut in cutlist:
 		cut['written'] = export_shot_audio(overwrite=overwrite,
 		                                   skip_existing=skip_existing,
+		                                   error_callback=error_callback,
 		                                   **cut)
 		cut['db'] = create_audiofile_db(cut, False)
 	Shot.commit()
