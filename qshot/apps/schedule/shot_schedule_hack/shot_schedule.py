@@ -95,12 +95,14 @@ if __name__=='__main__':
 	qshot_2_ms()
 
 """
-5003s-q002.0(13-25)_anim	Morten Overlie	q002.0
 5003s-q002.0(1-12)_anim	Vibeke Cleaverley	q002.0
-5003s-q002.0(13-25)_block	Morten Overlie	q002.0
-5003s-q002.0(1-12)_block	Vibeke Cleaverley	q002.0
-5003s-q002.5(24-37)_anim	Vibeke Cleaverley	q002.5
+5003s-q002.0(13-25)_anim	Morten Overlie	q002.0
+                   5003s-q002.0(13-25)_block	Morten Overlie	q002.0
+				   5003s-q002.0(1-12)_block	Vibeke Cleaverley	q002.0
+
 5003s-q002.5(1-23)_anim	Yaprak Morali	q002.5
+5003s-q002.5(24-37)_anim	Vibeke Cleaverley	q002.5
+
 5003s-q002.5(24-37)_block	Vibeke Cleaverley	q002.5
 5003s-q002.5(1-23)_block	Yaprak Morali	q002.5
 5003s-q002.5(5-6)_layout	Liliana Swirska	q002.5
@@ -121,17 +123,18 @@ if __name__=='__main__':
 5003s-q001.0_vfx	Frode	q001.0
 5003s-q001.0_comp		q001.0
 5003s-q002.0_layout	Marius	q002.0
-5003s-q002.0(1-12)_block	Vibeke Cleaverley	q002.0
+5003s-q002.0(1-12)_block	Vibeke Cleaverley	q002.0  ip/apr   ip(4)/apr(10)
 5003s-q002.0(1-12)_anim	Vibeke Cleaverley	q002.0
 5003s-q002.0_light	None	q002.0
 5003s-q002.0_render	Borja	q002.0
 5003s-q002.5(1-4,7-37)_layout	Marius Vibe	q002.5
 5003s-q002.5(1-23)_block	Yaprak Morali	q002.5
+5003s-q002.5(1-23)_block	Yaprak Morali	q002.5
 5003s-q002.5(1-23)_anim	Yaprak Morali	q002.5
 5003s-q002.5_light	Raymond	q002.5
 5003s-q002.5(2-37)_render	Raymond Kreppene	q002.5
-5003s-q002.5_vfx		q002.5
-5003s-q002.5_comp		q002.5
+5003s-q002.5_vfx		q002.5  omt
+5003s-q002.5_comp		q002.5 wtg
 5003s-q003.0_layout	Marius	q003.0
 5003s-q003.0_block	David	q003.0
 5003s-q003.0_anim	David	q003.0
