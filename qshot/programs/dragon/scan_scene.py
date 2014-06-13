@@ -15,6 +15,7 @@ del(imp, startup)
 from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
+import qshot.api._base as api
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS = True
 import qshot.programs.dragon.paths as paths
@@ -25,37 +26,56 @@ logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
 
-def do_take_doodah(takedata, commit=True):
-	take = api_take.create_if(commit=False, **takedata)
-	if not take.id:
-		qshot.sql.events.NO_EVENTS = False
-	project = take.project
-	shot = take.shots[0]
+def do_take_doodah(takedata, refresh_thumbnail=False, commit=True):
+	project = api.resolve('Project', takedata['projectname'])
+	shot = api.resolve('Shot', takedata['shotname'], project, joinedload=['sequence'])
+	code = api_take.get_code(**takedata)
+	TAKE = api_take.create_if(project, shot, code, commit=False)
 
-	# read various camera related data from thetake.xml file
+	if not TAKE.id:
+		qshot.sql.events.NO_EVENTS = False
+
+	# todo: maybe put update function on model
+	api_take.update(TAKE,
+	                code = code,
+	                name = code,
+	                shots = [shot],
+	                sequence = shot.sequence,
+	                #seqname = shot.seqname,
+	                layer = takedata['layer'],
+	                takenum = takedata['takenum'],
+	                exposure_num = takedata['exposure'],
+	                commit = False)
+	# todo: what about xml path and such?
+
+	# read various camera related data from the TAKE.xml file
 	try:
 		log('read xml')
 		xmldata = untangle_xml.extract(takedata['xml'])
 		cam = xmldata['X1']['cameraSettings']
-		take.aperture      = cam['Aperture']
-		take.iso           = cam['ISO']
-		take.shutter       = cam['Shutter Speed']
-		take.image_quality = cam['Image Quality']
+
+		api_take.update(TAKE,
+		                aperture = cam['Aperture'],
+		                iso      = cam['ISO'],
+		                shutter  = cam['Shutter Speed'],
+		                audio    = xmldata['audio']['soundFile'],
+		                image_quality = cam['Image Quality'])
 		# Audio may be mismatch with auto path template data, but whatever
-		# exists in the file take spriority. Or is that lame?
-		take.audio         = xmldata['audio']['soundFile']
+		# exists in the file TAKE spriority. Or is that lame?
 		audio_offset       = xmldata['audio']['segment']['microsecondOffset']
-		take.audio_offset  = round(audio_offset * 24 /  1000000.0, 0)
+		TAKE.audio_offset  = round(audio_offset * 24 /  1000000.0, 0)
 		log(str(cam))
 	except:
 		log('xml decode error')
 
+	# no no, use version
 	files_fullres    = takedata['takedir'].files('*.jpg')
-	take.length_real = len(files_fullres)
-	if not take.status:
-		take.status  = ['created','shooting'][take.length_real > 0]
+	TAKE.length_real = len(files_fullres)
 
-	if take.length_real == 0:
+	if not TAKE.status:
+		TAKE.status  = ['created','shooting'][TAKE.length_real > 0]
+
+	if TAKE.length_real == 0:
 		log('No frames yet')
 	else:
 		import qshot.entities.version.scan_folders4 as scan
@@ -63,7 +83,7 @@ def do_take_doodah(takedata, commit=True):
 		            render_subdirs = takedata['takedir'],
 		            metadata = None,
 		            cut_in = 1,
-		            cut_out = take.length_real,
+		            cut_out = TAKE.length_real,
 		            proper_versions_only=False,
 		            minimum_length = 1,
 		            get_dates = True,
@@ -75,17 +95,20 @@ def do_take_doodah(takedata, commit=True):
 		# save versions on current shot
 		args = dict(projectdir = FEATURE+'solan2',
 		            versions_on_disk = file_versions,
-		            name = take.name+'_shoot',
-		            code = take.code+'_shoot',
-		            layer = take.layer,
+		            name = TAKE.name+'_shoot',
+		            code = TAKE.code+'_shoot',
+		            layer = TAKE.layer,
 		            step = 'shoot',
-		            db_versions = take.versions,
+		            db_versions = TAKE.versions,
 		            project = project,
 		            shot = shot,
-		            # SEQUENCE NOT IMPLEMENTED
-		            take = take,
+		            TAKE = TAKE,
 		            commit=False)
 		db_versions_new, db_versions_updated = scan.save_versions(**args)
+		# xsheet_q349.8_s001-0_X1_shoot (hardlink conform)
+		# xsheet_q349.8_s001-0_X1_conform (resized?)
+		# xsheet_q349.8_s001-0_X1_convert (exr)
+		# xsheet_q349.8_s001-0_X1_clean (argentina)
 
 		db_versions = db_versions_new + db_versions_updated
 		if db_versions_new:
@@ -95,23 +118,23 @@ def do_take_doodah(takedata, commit=True):
 		else:
 			log('Update existing version' % db_versions_updated[0])
 
-	if not take.id:
-		take.add_to_session()
+	if not TAKE.id:
+		TAKE.add_to_session()
 
-	log('commit take: %s' % (take))
-	take.commit()
-	log('length full/real: %s/%s' % (take.length_full,take.length_real))
+	log('commit TAKE: %s' % (TAKE))
+	TAKE.commit()
+	log('length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real))
 
 	import qshot.gui.thumbnail.filmstrip as filmstrip
 	if db_versions:
 		thumbnail = db_versions[0].thumbnail
 		# hacky: create thumbnails for each second shot
 
-		#log('%s - %s' % (take.length_real, take.length_real % 24))
+		#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
 		"""Only create thumbnail on first frame shot, and NOT filmstrip
 		Dragon hangs while this is done, so better to let the animator decide
 		when to do it inside qShot."""
-		if not db_versions[0]._thumbnail:# or take.length_real > 1:
+		if not db_versions[0]._thumbnail or refresh_thumbnail:# or TAKE.length_real > 1:
 			tm = time.time()
 			log('Create thumbnail')
 			filmstrip.do_filmstrip_lalala(project,
@@ -119,6 +142,11 @@ def do_take_doodah(takedata, commit=True):
 				                          refresh = True,
 				                          versions = db_versions)
 			log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
+
+		TAKE._thumbnail = db_versions[0]._thumbnail
+		log('commit TAKE: %s' % (TAKE))
+		TAKE.commit()
+		log('length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real))
 
 if __name__=='__main__':
 	from qshot.programs.dragon import paths
@@ -131,10 +159,11 @@ if __name__=='__main__':
 	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
 	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
 
-		takedata = paths.resolve_takedata_from_path(pth)
+		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 		takedata.update({
-		   'layer': 'xsheet',
-		   'seqname': 'q349.8',
-		   'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
+		    'layer': 'xsheet',
+		    'takenum': 1,
+		    'seqname': 'q349.8',
+		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
 		})
 		do_take_doodah(takedata)
