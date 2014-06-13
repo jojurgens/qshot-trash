@@ -26,7 +26,7 @@ def create_if(project = '',
 	#takepaths = paths.get_paths(**takedata)
 
 	project = resolve('Project', project)
-	shot = resolve('Shot', shot, project)
+	shot = resolve('Shot', shot, project, joinedload=['audio_file'])
 	if not code:
 		code = '%s_%s_t%s_x%s' % (shot.code, layer, takenum, exposure)
 	take = resolve('Take', code, project, errors='ignore')
@@ -41,10 +41,11 @@ def create_if(project = '',
 		            name = name or code,
 		            project = project,
 		            shots = [shot],
+		            audio_file = shot.audio_file,
 		            take = takenum,
 		            layer = layer,
 		            exposure = exposure,
-		            status = 'Created',
+		            #status = 'Created',
 		            head = head,
 		            tail = tail,
 		            length_full = length_full,
@@ -53,6 +54,8 @@ def create_if(project = '',
 		            shotname = shot.code)
 		take.add_to_session()
 		created = True
+	take.audio_file = shot.audio_file
+	take.audio = take.audio_file.path
 	take.NEW = created
 
 	if commit and created:
