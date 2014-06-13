@@ -89,4 +89,4 @@ class ToolBar(tb3.ToolBar):
 		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()
 
 	def _open_xsheets_dir(self, *x):
-		Path(CONFIG.FEATURE+'solan2/footage/%s/xsheet' % self.SEQNAME).startfile()
+		Path(CONFIG.FEATURE+'solan2/footage/%s/xsheets' % self.SEQNAME).startfile()

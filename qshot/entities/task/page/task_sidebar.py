@@ -4,7 +4,7 @@ SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND lin
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 """
 import qshot.config as CONFIG
-RELOAD = CONFIG.IS_DEV
+RELOAD = False#CONFIG.IS_DEV
 if RELOAD:
 	print 'RELOADING TASK_SIDEBAR'
 import os, sys

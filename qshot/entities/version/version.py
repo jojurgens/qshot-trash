@@ -101,6 +101,9 @@ class FileSystemVersion(object):
 
 		self._detect_errors()
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def _detect_errors(self):
 		if self.missing_frames:
 			# todo: missing frames in proxy/fullres

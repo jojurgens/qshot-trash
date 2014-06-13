@@ -372,8 +372,13 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 	versions = version.find(extract=True, **locals())
 	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
-	versions = map(summary.get_version_summary2, versions)
-
+	if CONFIG.IS_DEV:
+		versions = map(summary.get_version_summary2, versions)
+	else:
+		try:
+			versions = map(summary.get_version_summary2, versions)
+		except:
+			pass
 	return versions
 
 def find_takes(fancyfilters=None,

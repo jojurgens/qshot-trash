@@ -358,11 +358,16 @@ if __name__=='__main__':
 ##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
 def _path_banana(projectdir, path_full):
 	path_root = projectdir
-	path_base = path_full.replace(projectdir, '')
-	if path_root.endswith('/'):
-		path_root = path_root[:-1]
-	if path_base.startswith('/'):
-		path_base = path_base[1:]
+	path_full = path_full.replace('\\','/')
+	if path_root not in path_full:
+		path_root = ''
+		path_base = path_full
+	else:
+		path_base = path_full.replace(projectdir, '')
+		if path_root.endswith('/'):
+			path_root = path_root[:-1]
+		if path_base.startswith('/'):
+			path_base = path_base[1:]
 
 	# oh but what the FUCK, man. Fix this bug. Using path_full above, and that HAS extension
 	for ext in FILETYPES:
@@ -379,7 +384,7 @@ def save_versions(projectdir,
                   layer = None,
                   step = None,
                   project = None,
-                  sequence = None,
+                  sequence = None, # not implemented, you monkey 2014-06-13
                   shot = None,
                   take = None,
                   commit = True):
@@ -436,7 +441,7 @@ def save_versions(projectdir,
 	                        step         = step,
 	                        #type        = v.type
 	                        project      = project,
-	                        sequence     = sequence,
+	                        # sequence     = sequence, # not implemented, you monkey 2014-06-13
 	                        shot         = shot,
 	                        take         = take)
 

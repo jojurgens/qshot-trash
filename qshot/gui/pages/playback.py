@@ -130,6 +130,7 @@ class PlaybackMixin(object):
 
 		if self.projectname in ('solan2_animatic','solan2_animatic2')\
 		   and not self.config_global['playback'].get('quicktime_in_rv'):
+			# QVISTEN HACK 2014-04
 			print 'SOLAN HACK: Playing Quicktimes'
 			entities = self.get_selected_entities()
 			options, playlist = rv.get_playlist_from_shotlist(self, entities, quicktime_TEMP_HACK=True)

@@ -54,8 +54,8 @@ def create_if(project = '',
 		            shotname = shot.code)
 		take.add_to_session()
 		created = True
-	take.audio_file = shot.audio_file
-	take.audio = take.audio_file.path
+	#take.audio_file = shot.audio_file
+	#take.audio = take.audio_file.path
 	take.NEW = created
 
 	if commit and created:

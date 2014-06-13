@@ -120,13 +120,14 @@ def text_search(self, entity_type, text):
 
 import qshot.api._base as api_base
 def make_project_clause(table, project):
-	'''Constructs a  a project clause. This assumes that given table
-	is linked to :sql.model.Project:, using project_id as foreign key.
+	'''Constructs a project clause. This assumes that given table
+	is linked to ``sql.model.Project``, using ``project_id`` as foreign key.
 
 	``table`` may be the actual sqlalchemy table class, or just its name.
 
 	Project argument may be ``id``, ``code``, an instance of :sql.model.Project:
 	or an ID dict.
+	::
 
 	   prj = m.Project.find(code='my_project', id=1234)
 

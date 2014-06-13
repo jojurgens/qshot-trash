@@ -41,6 +41,11 @@ def do_take_doodah(takedata, commit=True):
 		take.iso           = cam['ISO']
 		take.shutter       = cam['Shutter Speed']
 		take.image_quality = cam['Image Quality']
+		# Audio may be mismatch with auto path template data, but whatever
+		# exists in the file take spriority. Or is that lame?
+		take.audio         = xmldata['audio']['soundFile']
+		audio_offset       = xmldata['audio']['segment']['microsecondOffset']
+		take.audio_offset  = round(audio_offset * 24 /  1000000.0, 0)
 		log(str(cam))
 	except:
 		log('xml decode error')
@@ -76,6 +81,8 @@ def do_take_doodah(takedata, commit=True):
 		            step = 'shoot',
 		            db_versions = take.versions,
 		            project = project,
+		            shot = shot,
+		            # SEQUENCE NOT IMPLEMENTED
 		            take = take,
 		            commit=False)
 		db_versions_new, db_versions_updated = scan.save_versions(**args)
@@ -116,6 +123,18 @@ def do_take_doodah(takedata, commit=True):
 if __name__=='__main__':
 	from qshot.programs.dragon import paths
 	TM = time.time()
-	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
-	takedata = paths.resolve_takedata_from_path(pth)
-	do_take_doodah(takedata)
+	for pth in [
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
+
+		takedata = paths.resolve_takedata_from_path(pth)
+		takedata.update({
+		   'layer': 'xsheet',
+		   'seqname': 'q349.8',
+		   'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
+		})
+		do_take_doodah(takedata)

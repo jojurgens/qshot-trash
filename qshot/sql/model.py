@@ -816,6 +816,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	comment   = sq.Column(sq.Unicode(2048))
 	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
+	audio_offset = sq.Column(sq.Integer) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	xml       = sq.Column(sq.PickleType)
 

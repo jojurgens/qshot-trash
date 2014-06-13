@@ -43,12 +43,17 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	else:
 		path = Path(v.path_root, v.path_base)
 
-	# dirty DragonFrame take hack - use hq
+	# Dirty DragonFrame take hack - use hq frames (usually smaller, so quicker conversion)
+	# This may fail on dragons folders that arent in their stanard locations
+	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 	if v.take_id:
 		import qshot.programs.dragon.paths as dragonpaths
 		takedata = dragonpaths.resolve_takedata_from_path(path.parent)
 		takepaths = dragonpaths.get_paths(**takedata)
-		path = takepaths['hq'] + '/' + path.name
+		path_hq = takepaths['hq'] + '/' + path.name
+		if Path(path_hq).parent.exists():
+			path = Path(path_hq)
+
 
 	length = length or v.length
 	"""

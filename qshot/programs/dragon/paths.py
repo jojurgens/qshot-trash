@@ -70,7 +70,7 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
 	args['xml'] = args['take'] + '/take.xml'
-	args['xsheet'] = DRIVE+'{projectname}/footage/{seqname}/xsheet/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+	args['xsheet'] = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 
 
 	# qvisten pipeline specific - gonna move this
