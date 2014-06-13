@@ -164,7 +164,8 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp'],
+                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp',
+                      'shoot', 'conform','convert','clean','slap',],
     page = _(
         default = 'Shot',
     ),
@@ -206,7 +207,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown','xsheet'),
+                Shot = ('animatic2','breakdown','xsheet','shoot', 'conform','convert','clean','slap','comp'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')

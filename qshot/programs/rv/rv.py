@@ -159,6 +159,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'cut_out': v['source_out'],
 				'source':  v.pathXX(),
 			    'audio':   take.audio,
+			    # todo 2014-06-13: cleanup audio_offset
 			    'audio_offset_frames': audio_offset_hack,
 				'hello-2sd2': '234122mk'
 			})

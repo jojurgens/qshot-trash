@@ -85,6 +85,7 @@ class Grid(object):
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
+	def __load(): pass
 
 	def load(self, filters=None, clear=False, force=False, inject=None,
 		     maintain_selection=True, clear_subtabs=True, _caller='',
@@ -197,7 +198,6 @@ class Grid(object):
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
-
 			if entity_type=='Shot':
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
 				tm, time_load = self._print_timing	('fetch %i versions'
@@ -441,22 +441,6 @@ class Grid(object):
 
 		#self.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
-
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.__debug('maintain selection: %s'%ids)
-
-		indexes = []
-		view = self.view2()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-
-		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
 
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
@@ -709,7 +693,7 @@ class Grid(object):
 			self.inject_update_records(colname, changed_records)
 		self._emit_layoutChanged()
 
-	def __misc(): pass
+	def __qgrid(): pass
 
 	def _emit_layoutChanged(self):
 		self.__debug('')
@@ -725,6 +709,24 @@ class Grid(object):
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
+	def select_rows_by_id(self, ids, emit_selection_changed=False):
+		self.__debug('maintain selection: %s'%ids)
+
+		indexes = []
+		view = self.view2()
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.get('id')['value']
+			if id in ids:
+				indexes.append(index)
+
+		view.clearSelection(blockSignals=True)
+		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
+
+	def __misc(): pass
 
 	def show_info_popup(self, lines, timeout=2000):
 		self.__debug('')

@@ -87,7 +87,8 @@ def get_paths(projectname='', seqname='', shotname='',
 	del(args['seq-name'], args['swallow'])
 	return args
 
-
+# fixme: resolves takenum wrong
+#N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming convetions."""

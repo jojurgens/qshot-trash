@@ -384,7 +384,7 @@ def save_versions(projectdir,
                   layer = None,
                   step = None,
                   project = None,
-                  sequence = None, # not implemented, you monkey 2014-06-13
+                  sequence = None,
                   shot = None,
                   take = None,
                   commit = True):
@@ -431,8 +431,8 @@ def save_versions(projectdir,
 	                        source_out   = v.end, # clean up!
 	                        equal_length = v.equal_length,
 	                        _errors      = v.errors,
-	                        _filetypes   = v.filetypes,
-	                        length       = v.length,
+	                        _filetypes   = v.filetypes, #!!!
+	                        length       = v.length, #!
 	                        missing_frameranges = v.missing_frameranges,
 	                        path_root    = v.path_root,
 	                        path_base    = v.path_base,
@@ -441,9 +441,11 @@ def save_versions(projectdir,
 	                        step         = step,
 	                        #type        = v.type
 	                        project      = project,
-	                        # sequence     = sequence, # not implemented, you monkey 2014-06-13
+	                        sequence     = sequence,
 	                        shot         = shot,
 	                        take         = take)
+		if not sequence and shot:
+			version_args['sequence_id'] = shot.sequence_id
 
 		if v.dates['newest']:
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):

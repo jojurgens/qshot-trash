@@ -431,8 +431,11 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		    'thumbnail': 'deferred'
 		})
 		try:
-			if 'solan' not in project:
-				data['_thumbnail'] = 'deferred'
+			if sequences:
+				if 'solan' not in project or sequences[0]['code']=='q349.8':
+					data['_thumbnail'] = 'deferred'
+			elif 'solan' not in project:
+					data['_thumbnail'] = 'deferred'
 		except:
 			pass
 

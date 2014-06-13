@@ -225,7 +225,7 @@ def create(entity,
 	#artist = artist or []
 
 	if not isinstance(entity, m.Base): # msut improve
-		raise TypeError("'entity' must be an SqlALchemy instance")
+		raise TypeError("'entity' must be an SqlAlchemy instance")
 
 	if not code:
 		code = entity.code+'_'+step.lower()
