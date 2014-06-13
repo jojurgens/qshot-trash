@@ -134,7 +134,6 @@ def DO_VERSION_BANG(e, proxy=True):
 def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
 	options = self.config_global['playback'].copy()
-	playback_shots = []
 	#step = step or self.step
 	if self.page_type == 'Sequence':
 		import qshot.reader2
@@ -142,9 +141,37 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 		entities = qshot.reader2.get_shots_in_sequences(
 		    entities, versions=True, step=self.step)
 
+	if any([e['entity_type']=='Take' for e in entities]):
+		print 'Quick and dirty play take hack' # 2014-06-13
+		from qshot.sql.model import Take
+		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
+		                  joinedload=['versions','audio_file'])
+
+		playback_shots = []
+		for take in takes:
+			v = take.versions[-1]#.extract()
+			# silly billy 2014-06-13: normally offset is negative, but on takes
+			# it is positive. This needs mega improve, man
+			audio_offset_hack = take.audio_offset * -1
+			playback_shots.append({
+				'code':    v['code'],
+				'cut_in':  v['source_in'],
+				'cut_out': v['source_out'],
+				'source':  v.pathXX(),
+			    'audio':   take.audio,
+			    'audio_offset_frames': audio_offset_hack,
+				'hello-2sd2': '234122mk'
+			})
+
+		options.pop('playback_format', None)
+		options = dict((str(k), v) for k,v in options.items())
+		return options, playback_shots
+
+
+	playback_shots = []
 	for e in entities:
 		# todo: head/tail (from version)
-		if e['entity_type']=='Shot':
+		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
 			if quicktime_TEMP_HACK:
 				movie = e['thumbnail'].get('movie')
 				if movie:
@@ -305,7 +332,8 @@ class PlayList(sdict):
 			if k not in self.rv_options:
 				self.rv_options[k] = v
 
-		self.outres = self.get_outres()
+# 2014-06-13 dont think this is in use
+##		 self.outres = self.get_outres()
 		self.audio_only = audio_only
 
 
@@ -588,7 +616,7 @@ class PlayList(sdict):
 		self.__debug('')
 
 		if cut.get('audio'):
-			if cut['audio_offset_frames']:
+			if cut.get('audio_offset_frames'):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
@@ -651,17 +679,17 @@ class PlayList(sdict):
 	def has_audio(self):
 		return self.args['AUDIO'] not in ('', None)
 
-
-	def get_outres(self, flag=False):
-		result = ''
-		if not self.args['width']:
-			result = ''
-		else:
-			result = '%s %s' % (self.args['width'], self.args['height'])
-			if flag:
-				result = '-outres ' + result
-		self.__debug("get_outres > '%s'"%result)
-		return result
+# 2014-06-13 dont think this is in use
+##	def get_outres(self, flag=False):
+##		result = ''
+##		if not self.args['width']:
+##			result = ''
+##		else:
+##			result = '%s %s' % (self.args['width'], self.args['height'])
+##			if flag:
+##				result = '-outres ' + result
+##		self.__debug("get_outres > '%s'"%result)
+##		return result
 
 
 	def use_session(self):
