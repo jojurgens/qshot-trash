@@ -84,7 +84,7 @@ class Ui_Form(object):
 "", None, QtGui.QApplication.UnicodeUTF8))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QtGui.QApplication.translate("Form", "Project Gallery", None, QtGui.QApplication.UnicodeUTF8))
 
-from PyQt4 import QtWebKit
+from qshot.qt import QtWebKit
 
 if __name__ == "__main__":
 	import sys

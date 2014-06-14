@@ -1054,7 +1054,7 @@ class Ui_Form(object):
 		self.tearOff_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.tearOff_2.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/gui/open_in_new_window.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.tearOff_2.setIcon(icon)
 		self.tearOff_2.setFlat(True)
 		self.tearOff_2.setObjectName(_fromUtf8("tearOff_2"))
@@ -1363,7 +1363,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setText(QtGui.QApplication.translate("Form", "setFocus_anim", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionSetFocus_anim.setShortcut(QtGui.QApplication.translate("Form", "Alt+A", None, QtGui.QApplication.UnicodeUTF8))
 
-from PyQt4 import QtWebKit
+from qshot.qt import QtWebKit
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import CompletionTextEdit, LineEdit, ComboBox
