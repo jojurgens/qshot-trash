@@ -276,6 +276,14 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                        self.signal_modelSorted, *x))
+		if qshotConfig.IS_DEV:
+			print 'Install ModelTest'
+			tm = time.time()
+			import qshot.qgrid._ModelTest as m
+			model._running_modelTest = True
+			m.ModelTest(model)
+			model._running_modelTest = False
+			print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
 		return model
 
 

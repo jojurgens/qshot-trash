@@ -1690,7 +1690,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		super(TreeView, self).mousePressEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
-		print '_super_mouseMoveEvent'
 		super(QTreeView, self).mouseMoveEvent(event)
 
 	def mouseReleaseEvent(self, event):
