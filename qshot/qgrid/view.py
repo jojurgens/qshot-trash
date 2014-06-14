@@ -754,6 +754,7 @@ class ViewBase(DragDropMixin):
 
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
+		self._super_mouseReleaseEvent(event)
 	"""
 	knut 14 apr removed
 	def _setDragState(self, mouseDown=-1, indexAt=-1, isDragging=-1):
@@ -1682,22 +1683,22 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	# otherwise.
 
 	def mousePressEvent(self, event):
-		print 'mousePressEvent'
 		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
-		print '_super_mousePressEvent'
 		super(TreeView, self).mousePressEvent(event)
 
-	def _super_mouseMoveEvent(self, event):
-		super(QTreeView, self).mouseMoveEvent(event)
-
 	def mouseReleaseEvent(self, event):
-		print 'mouseReleaseEvent'
 		self._mouseReleaseEvent(event)
+
+	def _super_mouseReleaseEvent(self, event):
+		super(TreeView, self).mouseReleaseEvent(event)
 
 	def mouseMoveEvent(self, event):
 		self._mouseMoveEvent(event)
+
+	def _super_mouseMoveEvent(self, event):
+		super(QTreeView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
 		self._selectionChanged(deselected, selected)
@@ -1797,23 +1798,22 @@ class ListView(QtGui.QListView, ViewBase):
 	# otherwise.
 
 	def mousePressEvent(self, event):
-		print 'mousePressEvent'
 		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
-		print '_super_mousePressEvent'
-		super(TreeView, self).mousePressEvent(event)
-
-	def _super_mouseMoveEvent(self, event):
-		print '_super_mouseMoveEvent'
-		super(QTreeView, self).mouseMoveEvent(event)
+		super(ListView, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
-		print 'mouseReleaseEvent'
 		self._mouseReleaseEvent(event)
+
+	def _super_mouseReleaseEvent(self, event):
+		super(ListView, self).mouseReleaseEvent(event)
 
 	def mouseMoveEvent(self, event):
 		self._mouseMoveEvent(event)
+
+	def _super_mouseMoveEvent(self, event):
+		super(ListView, self).mouseMoveEvent(event)
 
 	def selectionChanged(self, deselected, selected):
 		self._selectionChanged(deselected, selected)
