@@ -61,9 +61,11 @@ class GroupingMixin(object):
 		self.expandAll()
 		self.spanAll()
 
+
 	def setTaskGrouping(self, step, what):
 		step, what = str(step), str(what)
 		self.setGrouping('task:%s/%s'%(step, what))
+
 
 	def setGroupingOff(self, groupingHACK=False):
 		self.__debug('')
@@ -110,8 +112,9 @@ class DragDropMixin(QtCore.QObject):
 	__debug   = qshot.loggers.register_logger(__logname).debug
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
-	def mousePressEvent(self, event):
+	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
+		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
@@ -127,7 +130,9 @@ class DragDropMixin(QtCore.QObject):
 			if indexAt.row() not in selectedRows:
 				# select the row
 				self.__debug('clicked draggable area; select clicked row (call mouseClickEvent %s/%s)' % (indexAt.row(), selectedRows))
-				super(self.__class__, self).mousePressEvent(event)
+				# calls to super mousePressEvent have to go through QTreeView/QListView classes
+				# (PySide stupidity)
+				self._super_mousePressEvent(event)
 				selected = [indexAt]
 			else:
 				self.__debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
@@ -139,27 +144,26 @@ class DragDropMixin(QtCore.QObject):
 				'isDragging': False
 			}
 		else:
-			super(self.__class__, self).mousePressEvent(event)
+			# calls to super mousePressEvent have to go through QTreeView/QListView classes
+			# (PySide stupidity)
+			self._super_mousePressEvent(event)
 
 		if self._popupMessage and self._popupMessage.showWhileMouseDown: # middlemouse Release didnt work,so just kill it now
 			self._popupMessage.hide()
 			self._popupMessage.showWhileMouseDown = False
 
 
-	def mouseReleaseEvent(self, event):
-		super(self.__class__, self).mouseReleaseEvent(event)
-		self.stopDrag()
-
-
-	def mouseMoveEvent(self, event):
+	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor.'''
+		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
+
 		# This is pointless until we know for sure if file exists
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
 			self._drag['isDragging'] = True
 		else:
-			super(self.__class__, self).mouseMoveEvent(event)
+			self._super_mouseMoveEvent(event)
 			indexAt = self.indexAt(event.pos())
 			if not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
@@ -421,8 +425,10 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def isDraggable(self, event, indexAt, itemAt):
-		'''Returns True if currently selected cell can be dragged. Usually at least
-		one of the following has to be true for a cell to be draggable:
+		'''Returns True if currently selected cell can be dragged.
+
+		Usually at least one of the following has to be true for a cell to be
+		draggable:
 
 		 * The view is a QListView.
 		 * The middle mouse button is down.
@@ -736,16 +742,18 @@ class ViewBase(DragDropMixin):
 		self.__debug('')
 		self.CONTROLLER.clear()
 
-	def mouseReleaseEvent(self, event):
-		self.__class__.mouseReleaseEvent(self, event)
-		self.____mouseReleaseEvent(event) # knut 14 apr removed
-
-	def ____mouseReleaseEvent(self, event): # knut 14 apr removed
+	# --------------------------------------------------------------------------
+	# Various slots that exist on both views. The actual slots have to be set
+	# on each view, as putting them on mixin classes doesn't work with PySide
+	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
 		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
 		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
+
+		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
+			self.stopDrag()
 	"""
 	knut 14 apr removed
 	def _setDragState(self, mouseDown=-1, indexAt=-1, isDragging=-1):
@@ -766,10 +774,6 @@ class ViewBase(DragDropMixin):
 				self._popupMessage.showWhileMouseDown = False
 			return True
 		return False
-
-	def selectAll(self):
-		self.__class__.selectAll(self)
-		self._emit_ALL_selectionChanged()
 
 
 	def selectRows(self, indexes, blockSignals=False):
@@ -815,7 +819,8 @@ class ViewBase(DragDropMixin):
 		self.model().layoutChanged.emit()
 
 
-	def selectionChanged(self, deselected, selected):
+	def _selectionChanged(self, deselected, selected):
+		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 		#print 'selectionChanged', deselected, selected
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self.__debug('Dragging; cancel selectionChanged')
@@ -1313,6 +1318,14 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.clicked.connect(self.onClicked)
 		self.doubleClicked.connect(self.onDoubleClicked)
 
+
+
+
+
+	def __click(): pass
+
+
+
 	def  scrollTo(self, index, hint):
 		hor = self.horizontalScrollBar().value()
 		super(TreeView, self).scrollTo(index, hint)
@@ -1373,6 +1386,12 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				self.gridConfig['delegates']['verticalHighlight'] = code
 			self.model().layoutChanged.emit()
 
+	def __select(): pass
+
+	def selectAll(self):
+		super(TreeView, self).selectAll()
+		self._emit_ALL_selectionChanged()
+
 
 	def clearSelection(self, blockSignals=False):
 		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
@@ -1428,8 +1447,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			elif col['datatype']=='icon':
 				delegate = delegates.ImageDelegate(**args)
 
-			elif col['datatype']=='link':
-				delegate = delegates.LinkItemDelegate(**args)
+##			elif col['datatype']=='link':
+##				delegate = delegates.LinkItemDelegate(**args)
 
 			elif col['datatype']=='bool':
 				delegate = delegates.CheckBoxDelegate(**args)
@@ -1470,7 +1489,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			col['delegate'] = delegate
 			if delegate:
 				self.setItemDelegateForColumn(col['num'], delegate)
-		self.setDelegateHover(False)
+		self.setDelegateHover(False) # not in use
 
 
 	def keyPressEvent(self, event):
@@ -1495,7 +1514,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def keyReleaseEvent(self, event):
 		super(TreeView, self).keyReleaseEvent(event)
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
-
 
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
 		'''Stupid hack: can't show columns that are initially hidden, unless
@@ -1552,6 +1570,8 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def data(self):
 		return self.CONTROLLER.COLUMNS
 
+
+	def __columns(): pass
 
 	def showHideColumn(self, name):
 		name = str(name) #sip
@@ -1654,6 +1674,35 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			level += 1
 		return level
 
+	# --------------------------------------------------------------------------
+	def __super(): pass
+	# Various slots that exist on both views. Most of these are implemented on
+	# ViewBase or DragDrop_mixin, but we still have to override the actual slots
+	# on the QTreeView/QList View classes, as they won't work in stupid PySide
+	# otherwise.
+
+	def mousePressEvent(self, event):
+		print 'mousePressEvent'
+		self._mousePressEvent(event)
+
+	def _super_mousePressEvent(self, event):
+		print '_super_mousePressEvent'
+		super(TreeView, self).mousePressEvent(event)
+
+	def _super_mouseMoveEvent(self, event):
+		print '_super_mouseMoveEvent'
+		super(QTreeView, self).mouseMoveEvent(event)
+
+	def mouseReleaseEvent(self, event):
+		print 'mouseReleaseEvent'
+		self._mouseReleaseEvent(event)
+
+	def mouseMoveEvent(self, event):
+		self._mouseMoveEvent(event)
+
+	def selectionChanged(self, deselected, selected):
+		self._selectionChanged(deselected, selected)
+
 
 
 
@@ -1731,7 +1780,41 @@ class ListView(QtGui.QListView, ViewBase):
 		return self.CONTROLLER.COLUMNS
 
 	def clearSelection(self, blockSignals=False):
-		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
 		super(ListView, self).clearSelection()
 		if not blockSignals:
 			self._emit_ALL_selectionChanged()
+
+	def __super(): pass
+
+	def selectAll(self):
+		super(ListView, self).selectAll()
+		self._emit_ALL_selectionChanged()
+
+	# --------------------------------------------------------------------------
+	def __super(): pass
+	# Various slots that exist on both views. Most of these are implemented on
+	# ViewBase or DragDrop_mixin, but we still have to override the actual slots
+	# on the QTreeView/QList View classes, as they won't work in stupid PySide
+	# otherwise.
+
+	def mousePressEvent(self, event):
+		print 'mousePressEvent'
+		self._mousePressEvent(event)
+
+	def _super_mousePressEvent(self, event):
+		print '_super_mousePressEvent'
+		super(TreeView, self).mousePressEvent(event)
+
+	def _super_mouseMoveEvent(self, event):
+		print '_super_mouseMoveEvent'
+		super(QTreeView, self).mouseMoveEvent(event)
+
+	def mouseReleaseEvent(self, event):
+		print 'mouseReleaseEvent'
+		self._mouseReleaseEvent(event)
+
+	def mouseMoveEvent(self, event):
+		self._mouseMoveEvent(event)
+
+	def selectionChanged(self, deselected, selected):
+		self._selectionChanged(deselected, selected)
