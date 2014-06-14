@@ -375,12 +375,12 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self,
 				    'Restore Defaults',
-				    lambda x: self._emit_restore_defaults(),
+				    lambda *x: self._emit_restore_defaults(),
 				    qicons.actions.undo_blue_16)
 
 		qth.makeAction(self,
 				    'Save Settings',
-				    lambda x: self._emit_save_settings(),
+				    lambda *x: self._emit_save_settings(),
 				    qicons2.actions.save)
 
 		qth.makeAction(self,
@@ -388,7 +388,7 @@ class ConfigMenu(QtGui.QMenu):
 				    lambda *x: restart_command(self))
 
 		qth.makeAction(self, 'About QShot',
-	                lambda x: self.show_about_qshot.emit(),
+	                lambda *x: self.show_about_qshot.emit(),
 	                qicons.film.clapper_blue)
 		#qicons.actions.close_circle)
 

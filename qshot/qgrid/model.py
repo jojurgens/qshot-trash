@@ -1081,6 +1081,21 @@ class TreeModel(TreeModelCore):
 	def getItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
 
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	from qshot.qgrid.controller import Controller
+	grid = Controller(None,
+		              lazy = False,
+		              name = 'asdfasf',
+		              app_id = ['asdfasd', 'asdfasdf'],
+		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
+		              data = [{'a': 'a1', 'b': 'b1'},
+		                      {'a': 'a2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'a1', 'b': 'b1'}])
+	grid.gridView.show()
+	app.exec_()
+
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

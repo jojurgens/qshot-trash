@@ -1,8 +1,8 @@
 # -*- coding: utf-8-*-
 import sys, os
-from qscripts_config import icondir
+#from qscripts_config import icondir
 from qshot.qt import QtCore, QtGui
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 dirname = os.path.dirname
 here = dirname(dirname(dirname(dirname(__file__))))
@@ -17,10 +17,11 @@ if not any(['qshot' in x for x in sys.path]):
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
-import gui as gui
+#import gui as gui
 
-icon = 'S:/pipeline/qScripts/qScripts_jj/qscripts/packages/qshot/qcut_1_1/qshot/ui/icons/'
-iconpath = icondir+'icons/ball'
+#icon = 'S:/pipeline/qScripts/qScripts_jj/qscripts/packages/qshot/qcut_1_1/qshot/ui/icons/'
+iconpath = qicons._ROOT / 'icons/ball'
+#qicons._ROOT
 
 def veryVerify(old_value, new_value):
 	return iconpath + '/red_16-128/red_128.png'
@@ -204,7 +205,7 @@ class DemoWindow(QtGui.QMainWindow):
 			app_id = ['demo', '1'],
 			data = DATA,
 			columnConfig = COLUMNS,
-		    globalGridConfig = {'showGridLines': True, 'hoverCells': True}
+		    #globalGridConfig = {'showGridLines': True, 'hoverCells': True}
 		)
 
 		self.verticalLayout.addWidget(self.grid.VIEW)
@@ -236,10 +237,12 @@ def _profile():
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
-	DarkScheme().generateScheme()
+	#app = QtGui.QApplication([])
+	#from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
+	#DarkScheme().generateScheme()
+	from qshot.qt.launch import launch
 	launch(DemoWindow, dark=True)
+#	launch(DemoWindow, dark=True)
 ##	app = QtGui.QApplication([])
 ##	window = DemoWindow()
 ##
