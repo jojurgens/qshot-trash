@@ -91,22 +91,30 @@ def get_paths(projectname='', seqname='', shotname='',
 #N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
-	This *only* works with Qvisten naming convetions."""
-	if '.cr2' in takedir or '.jpg' in takedir:
-		takedir      = Path(takedir).parent
-	else:
-		takedir      = Path(takedir)
-	projectname = takedir.splitall()[1]
-##	config       = CONFIG.get(projectname, {})
+	This *only* works with Qvisten naming conventions."""
+	if takedir[-2] != 'X':
+		raise ArithmeticError('resolve_takedata_from_path() only accepts the exposure folder as argument')
+	takedir = Path(takedir)
+
+	projectname = takedir.splitall()[1] # ugly hack
 	seqname      = takedir.name[:6].replace('-','.')
 	shotname     = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
-	exposure     = int(takedir[-1])
+	exposure_num = int(takedir[-1])
 	takenum      = int(takedir[-4])
-	takestr      = 't%0'+str(1)+'d'
+	#takestr      = 't%0'+str(1)+'d'
 	code         = takedir.name
 	name         = takedir.name[14:].lower()
 	xml          = takedir.parent / 'take.xml'
+
+	if 'xsheet' in takedir:
+		seqname = takedir.name[7:13].replace('-','.')
+		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
+		layer = 'xsheet'
+		exposure_num = 0
+		takenum = 0
+		code = shotname + '_xsheet'
+		name = code
 
 	return locals()
 
