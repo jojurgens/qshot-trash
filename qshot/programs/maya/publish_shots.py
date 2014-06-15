@@ -731,7 +731,7 @@ def project_from_path(path=''):
 		raise Exception('No scene loaded, or current scene not saved')
 
 	path = Path(str(path).replace('\\','/'))
-	if path.lower().startswith('n:/'):
+	if path.lower().startswith(FEATURE):
 		splat = path.splitall()
 		entity = ContextEntity(entity_type = 'Project',
 		                       code = splat[1],
@@ -785,7 +785,7 @@ def mayaPublish():
 	publish = MayaPublish()
 	project = -666
 	pth = publish.scenePath.lower()
-	if 'n:/knutsen' in pth:
+	if FEATURE+'knutsen' in pth:
 		project = 'knutsen'
 	elif 'solan2_animatic3' in pth:
 		project = 'solan2_animatic3'
