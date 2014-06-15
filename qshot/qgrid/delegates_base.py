@@ -150,18 +150,10 @@ class EditDelegate_mixin(object):
 			return
 		if self.columnSingle.showMenuOnDoubleClick:
 			return
-		#if not self.editable and self.columnSingle.datatype == 'bool':
-		#	return
-
+		if not self.editable and self.columnSingle.datatype == 'bool':
+			return
 		if index.internalPointer().isGroupingRow:
 			return
-# should use Qlabel for ReadOnly columns, but delegate is visible behind it.
-# Deal with next year
-##		if not self.editable:
-##			self.eeditor = qshot.qgrid.editors.Label(parent,
-##			                                        self.columnSingle.lineBreaks)
-##			return self.eeditor
-
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
