@@ -714,20 +714,25 @@ class EntityPage(object):
 
 			# selection changed signals
 
-			self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
-			#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
-			#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
+			if CONFIG.EMIT_DATA:
+				self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
+				self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
+			if CONFIG.EMIT_INDEXES:
+				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
+				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
+				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_command.connect(self._command_delegator)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
 			# selection changed slots in this class
-			self.CONTROLLER.signal_afterSelectionChanged.connect(
-				self._after_grid_selection_changed)
+			if CONFIG.EMIT_DATA:
+				self.CONTROLLER.signal_afterSelectionChanged.connect(
+				    self._after_grid_selection_changed)
+
 			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
 				self._after_grid_selection_changed)
+
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(

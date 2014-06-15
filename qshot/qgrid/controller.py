@@ -47,7 +47,8 @@ class Controller(QtCore.QObject):
 		'''Emits view instance and data for seected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and row data when selection changes. During drag
 	operations, this is emitted for every row that is selected, while the mouse
 	is til down.'''
@@ -57,7 +58,8 @@ class Controller(QtCore.QObject):
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
-	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and seected row indexes *after* selection has changed (when
 	mouse is released). During drag operations, this is only emitted once..'''
 
@@ -316,18 +318,21 @@ class Controller(QtCore.QObject):
 		)
 		self.viewManager = view_manager.ViewManager(**args)
 
+
 		for view in self.viewManager.views():
-			#if qshotConfig.EMIT_DATA:
-			view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
-									              self.signal_selectionChanged, *x))
-			view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
-									              self.signal_afterSelectionChanged, *x))
+			if qshotConfig.EMIT_DATA:
+				view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
+					                                  self.signal_selectionChanged, *x))
+				view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
+					                                  self.signal_afterSelectionChanged, *x))
+			if qshotConfig.EMIT_INDEXES:
+				view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
+					                                  self.signal_selectionChanged_INDEXES, *x))
+				view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
+					                                  self.signal_selectionChanged_INDEXES, *x))
+
 			view.signal_afterSelectionChanged_delayed.connect(lambda *x: self.emitSignal('1254 afterSelectionChanged_delayed',
-									              self.signal_afterSelectionChanged_delayed, *x))
-			view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
-									              self.signal_selectionChanged_INDEXES, *x))
-			view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
-									              self.signal_selectionChanged_INDEXES, *x))
+		                                          self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore)

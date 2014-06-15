@@ -188,7 +188,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		combo.currentSelection
 
 	def onGridDataLoaded(data):
-		log('onGridSelectionChanged %s' % len(data))
+		log('onGridDataLoaded %s' % len(data))
 		values = [row[key] for row in data]
 		selected = grid.VIEW.getSelected()
 		if selected:
@@ -200,8 +200,36 @@ def connectComboToGrid(grid, combo, key='code'):
 	data = grid.DATA.sourceData
 	items = [row[key] for row in grid.DATA.sourceData]
 	combo.fill(None, items)
-	grid.signal_selectionChanged_INDEXES.connect(onGridSelectionChanged)
-	grid.signal_dataLoaded.connect(onGridDataLoaded)
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+grid.signal_selectionChanged_INDEXES.connect(onGridSelectionChanged)
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+grid.signal_dataLoaded.connect(onGridDataLoaded)
 	combo.signal_changed.connect(onComboSelectionChanged)
 
 

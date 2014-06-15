@@ -20,7 +20,7 @@ from qshot import Path
 
 from _import_modules import *
 import _import_modules as CONFIG
-import qshot.config as QCONFIG
+import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import delegates
 from model import TreeModel
@@ -31,7 +31,7 @@ CHECKBOX_BETA = False
 KEYPRESS = True
 import qshot.loggers
 
-EMIT_DATA = QCONFIG.EMIT_DATA
+EMIT_DATA = qshotConfig.EMIT_DATA
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 
 # ==============================================================================
@@ -843,7 +843,9 @@ class ViewBase(DragDropMixin):
 		selected = self.getSelected()
 		selectedIndexes = self.getSelectedIndexes()
 
+		if qshotConfig.EMIT_DATA:
 		self.signal_selectionChanged.emit(self, selected)
+		if qshotConfig.EMIT_INDEXES:
 		self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_AFTER_selectionChanged(self):
@@ -851,7 +853,9 @@ class ViewBase(DragDropMixin):
 		selected = self.getSelected()
 		selectedIndexes = self.getSelectedIndexes()
 
+		if qshotConfig.EMIT_DATA:
 		self.signal_afterSelectionChanged.emit(self, selected)
+		if qshotConfig.EMIT_INDEXES:
 		self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_ALL_selectionChanged(self):
@@ -1133,9 +1137,11 @@ class TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
+	if qshotConfig.EMIT_DATA:
 	signal_selectionChanged              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
 	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 
+	if qshotConfig.EMIT_INDEXES:
 	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 

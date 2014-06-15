@@ -234,7 +234,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_data_loaded.connect(self._on_data_loaded)
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
-		self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
+		#self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
 		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 

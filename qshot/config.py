@@ -42,6 +42,7 @@ LOAD_SETTINGS = {
 
 
 EMIT_DATA = True # decr
+EMIT_INDEXES = False # decr
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False
