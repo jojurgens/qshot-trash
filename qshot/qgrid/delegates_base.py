@@ -155,6 +155,13 @@ class EditDelegate_mixin(object):
 
 		if index.internalPointer().isGroupingRow:
 			return
+# should use Qlabel for ReadOnly columns, but delegate is visible behind it.
+# Deal with next year
+##		if not self.editable:
+##			self.eeditor = qshot.qgrid.editors.Label(parent,
+##			                                        self.columnSingle.lineBreaks)
+##			return self.eeditor
+
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
@@ -229,6 +236,8 @@ class EditDelegate_mixin(object):
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
+		if not self.editable:
+			return
 		value = self.eeditor.getValue()
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing edtor on code column

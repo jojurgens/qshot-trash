@@ -192,6 +192,32 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 				                    12, 12)
 			painter.drawPixmap(iconRect, pixmap)
 
+class Label(QtGui.QLabel):
+	def __init__(self, parent, allowLineBreaks):
+		super(Label, self).__init__(parent)
+		self.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		self._editing = False
+
+	def setValue(self, value):
+		print 'FITTTE'
+		if not isinstance(value, basestring):
+			value = str(value)
+		self.setText(('',value)[value is not None])
+		return value
+
+	def paintEvent(self, event):
+		super(Label, self).paintEvent(event)
+		painter = QtGui.QPainter(self)#.viewport())
+		#painter.drawLine(10, 10, 200, 10)
+		#if self.isReadOnly():
+		import qshot.icons2 as qicons2
+		pixmap = qicons2.shotgun.na.getQPixmap()
+		rect = self.rect()
+		iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
+	                            12, 12)
+		painter.drawPixmap(iconRect, pixmap)
+
+
 
 ##	def getValue(self):
 ##		return self.text()
