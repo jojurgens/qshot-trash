@@ -30,6 +30,7 @@ from qshot import Path
 from qshot.programs.dragon import HEAD, TAIL, DESKTOP_INI
 import qshot.programs.dragon.path_template as tpl
 import qshot.programs.dragon.paths as take_paths
+import qshot.programs.dragon.cuts as take_cuts
 
 
 def _handle_error(message, error_callback, exception_type=Exception):
@@ -58,15 +59,20 @@ def _resolve_first_arg(arg1, seqname, shotname, code='',
 			else:
 				raise ValueError('shotname missing')
 		joinedload = joinedload or ['audio_file']
-		shot = resolve_entity('Shot', shotname, arg1, joinedload=['audio_file'])
+		shot = resolve_entity('Shot', shotname, arg1, joinedload=joinedload)
 	return shot
 
 
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
+                   paths = None,
                    overwrite=False,
-                   require_xsheet=False,
-                   require_audio=False, **swallow):
+                   include_audio = None,
+                   copy_xsheet = None,
+                   require_xsheet = None,
+                   require_audio = False,
+                   error_callback = None,
+                   **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
 	record to the database.
@@ -78,17 +84,18 @@ def create_take_db(arg1, seqname='', shotname='',
 	loc = locals().copy()
 	del(loc['arg1'])
 	import qshot.api.take as take_api
+	import qshot.programs.dragon.cuts as take_cuts
 
-	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
-	audio = shot.audio_file
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
+		                                  layer, takenum)
 
-	take = create_take(shot, **loc)
+	shot = _resolve_first_arg(arg1, seqname, shotname,
+	                          joinedload=['audio_file', 'tasks', 'takes'],
+	                          **swallow)
 
-	takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
+	cuts = take_cuts.get_cutlist(shot.projectname, shot.seqname)
+	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
 
-	import qshot.api.take as take_api
-	take = take_api.create_if(**takedata)
-	return take
 
 	#---------------------------------------------------------------------------
 	# AUDIO/XSHEET
@@ -96,24 +103,10 @@ def create_take_db(arg1, seqname='', shotname='',
 	if not audio_shot:
 		audio_shot = paths['audio_shot']+'*TISS'
 
-def create_take(arg1, seqname='', shotname='', paths=None,
-                layer='', takenum=1, exposure_num=1,
-                fps = 24,
-                frames = 24,
-                head = 10,
-                tail = 10,
-                audio = '',
-                audio_length = 0,
-                overwrite = False,
-                folder_icon = DESKTOP_INI,
-                require_xsheet = False,
-                require_audio = False,
-                **swallow):
-	"""Eh... create a take?
+	if include_audio is not False \
+	   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
+		include_audio = True
 
-	:param bool overwrite:      Overwrite any existing *take.xml* file.
-	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
-	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	# Kinda temp'ish
 	if include_audio and copy_xsheet is not False:
 		# or xsheet exists, alalala
@@ -127,18 +120,31 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 			return False
 	#---------------------------------------------------------------------------
 
-	::
+	args = locals().copy()
 
-	   create_take('my_movie', 'q001', 'q001_s001', 'anim', 1)
+	create_scene_folder(paths['scene'])
+	create_take_folder(paths=paths)
+	write_take_xml(paths['take'], **args)
 
-	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/Desktop.ini
-	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
-	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
-	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/take.xml
-	"""
-	# resolve here
-	if isinstance(arg1, basestring):
-		projectname = arg1
+
+	#take = create_take(shot, **loc)
+
+	#takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
+
+	##	import qshot.api.take as take_api
+	##	take = take_api.create_if(**takedata)
+
+	tm = time.time()
+	takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
+	takedata.update({
+		    'layer': 'xsheet',
+		    'takenum': 1,
+		    'seqname': 'q349.8',
+		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
+		})
+	return take
+
+
 def _verify_xsheet(path, error_callback):
 	if not Path(path).exists():
 		if error_callback:
@@ -148,16 +154,10 @@ def _verify_xsheet(path, error_callback):
 			    "actual animation take."
 			    "\n\nX-Sheet takes can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
 			return False
-	else:
-		projectname = arg1['projectname']
-	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
-		                                  layer, takenum)
-	args = locals().copy()
+		else:
+			raise OSError('X-Sheet not found')
+	return True
 
-	create_scene_folder(paths['scene'])
-	create_take_folder(paths=paths)
-	write_take_xml(paths['take'], **args)
-	return paths['take']
 def _verify_audio(path, error_callback):
 	if not path:
 		if error_callback:
@@ -178,6 +178,47 @@ def _verify_audio(path, error_callback):
 	return True
 
 
+##def __create_take(arg1=None, seqname='', shotname='', paths=None,
+##                layer='', takenum=1, exposure_num=1,
+##                fps = 24,
+##                frames = 24,
+##                head = 10,
+##                tail = 10,
+##                audio = '',
+##                audio_length = 0,
+##                overwrite = False,
+##                folder_icon = DESKTOP_INI,
+##                **swallow):
+##	"""Eh... create a take?
+##
+##	:param bool overwrite:      Overwrite any existing *take.xml* file.
+##	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
+##	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
+##
+##	::
+##
+##	   create_take('my_movie', 'q001', 'q001_s001', 'anim', 1)
+##
+##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/Desktop.ini
+##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
+##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
+##	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/take.xml
+##	"""
+##	# resolve here
+##	if isinstance(arg1, basestring):
+##		projectname = arg1
+##	else:
+##		projectname = arg1['projectname']
+##	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
+##		                                  layer, takenum)
+##	args = locals().copy()
+##
+##	create_scene_folder(paths['scene'])
+##	create_take_folder(paths=paths)
+##	write_take_xml(paths['take'], **args)
+##	return paths['take']
+
+
 def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
 	scenedir = Path(scenedir).mkdir()
@@ -186,10 +227,12 @@ def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
 		os.system('attrib +s "%s"' % scenedir)
 	return scenedir
 
-
-def create_take_folder(arg1='', seqname='', shotname='', paths=None,
+# todo: Should this be called w specific paths, or just path dict?
+def create_take_folder(arg1='', seqname='', shotname='',
                        layer='', takenum=1, exposure_num=1,
+                       paths=None,
                        folder_icon=DESKTOP_INI, **swallow):
+
 	"""Create a take folder. This includes the default Dragon folder structure and
 	*desktop.ini* files. The *take.xml* file is not created - use ``write_take_xml()``
 	or ``create_take()`` for that.
@@ -303,31 +346,84 @@ def create_xsheets(projectname='', seqname='', shotname='',
 """
 
 def create_xsheets(xsheet_takedir=None,
-                  audio_shot = '',
-                  length_audio = 0,
-                  pre_silence = 0,
-                  #head = HEAD,
-                  take_in = 1,
-                  shot_audio_in = 0,
-                  shot_audio_out = -1,
-                  shot_in = -1,
-                  shot_out = -1,
-                  #tail = TAIL,
-                  #post_silence = 0,
-                  take_out = -1,
-                  fps = 24,
-                  paths = None,
-                  overwrite=False,
-                  error_callback=None,
-                  **swallow):
+                   is_xsheet = False,
+                   #layer = '',
+                   #takenum = 1,
+                   #exposure_num = 1,
+
+                   #include_audio = None,
+                   #copy_xsheet = None,
+                   audio_shot = '',
+                   length_audio = 0,
+                   pre_silence = 0,
+                   #shot_audio_in = 0,
+                   #shot_audio_out = -1,
+
+                   #take_in = 1,
+                   shot_in = -1,
+                   shot_out = -1,
+                   #tail = TAIL,
+                   #post_silence = 0,
+                   take_out = -1,
+                   fps = 24,
+                   #paths = None,
+                   overwrite=False,
+                   error_callback=None,
+                   **swallow):
 
 	if not Path(audio_shot).exists():
 		if error_callback:
 			return error_callback('Audio file missing: %s' % Path(audio_shot).name)
 		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
 
-	length_audio_ms = int((length_audio / float(fps)) * 1000000)
-	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+	return write_take_xml(xsheet_takedir, **locals())
+##	length_audio_ms = int((length_audio / float(fps)) * 1000000)
+##	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+##
+##	xml = Path(xsheet_takedir, 'take.xml')
+##	if not overwrite and xml.exists():
+##		if error_callback:
+##			return error_callback('Error: %s already exists' % xml.parent.name)
+##		raise OSError('%s already exists' % xml.parent.name)
+##
+##	text = tpl.take_xml(endFrame    = take_out,
+##	                    clipLength  = length_audio_ms,
+##	                    shot_in     = shot_in,
+##	                    shot_out    = shot_out,
+##	                    soundFile   = audio_shot,
+##	                    microsecondOffset = pre_silence_ms)
+##	xml.write(text)
+	return xml
+
+
+def write_take_xml(takedir,
+                   is_xsheet = False,
+                   #layer = '',
+                   #takenum = 1,
+                   #exposure_num = 1,
+
+                   #include_audio = None,
+                   #copy_xsheet = None,
+                   audio_shot = '',
+                   length_audio = 0,
+                   pre_silence = 0,
+                   #shot_audio_in = 0,
+                   #shot_audio_out = -1,
+
+                   #take_in = 1,
+                   shot_in = -1,
+                   shot_out = -1,
+                   #tail = TAIL,
+                   #post_silence = 0,
+                   take_out = -1,
+                   fps = 24,
+                   #paths = None,
+                   overwrite=False,
+                   error_callback=None,
+                   **swallow):
+	if length_audio:
+		length_audio_ms = int((length_audio / float(fps)) * 1000000)
+		pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
 
 	xml = Path(xsheet_takedir, 'take.xml')
 	if not overwrite and xml.exists():
@@ -341,8 +437,6 @@ def create_xsheets(xsheet_takedir=None,
 	                    shot_out    = shot_out,
 	                    soundFile   = audio_shot,
 	                    microsecondOffset = pre_silence_ms)
-	xml.write(text)
-	return xml
 
 
 if __name__=='__main__':

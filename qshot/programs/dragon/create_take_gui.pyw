@@ -1,6 +1,15 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+"""
+http://en.wikipedia.org/wiki/Kernel_panic
+http://en.wikipedia.org/wiki/Sleeping_barber_problem
+http://en.wikipedia.org/wiki/Cigarette_smokers_problem
+http://en.wikipedia.org/wiki/Dining_philosophers_problem
+http://en.wikipedia.org/wiki/Lock_convoy
+http://en.wikipedia.org/wiki/Thundering_herd_problem
+"""
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -74,9 +83,9 @@ class CreateTakeGui(QtGui.QWidget):
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 ##		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
 		self.gui.button_create_take_db.clicked[bool].connect(
-		        lambda *x: self.create_take(create_db=True, create_files=False))
-		self.gui.button_create_takedir.clicked[bool].connect(
-		        lambda *x: self.create_take(create_db=False, create_files=True))
+		        lambda *x: self.create_take(create_db=True, create_files=True))
+##		self.gui.button_create_takedir.clicked[bool].connect(
+##		        lambda *x: self.create_take(create_db=False, create_files=True))
 		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
 
 		if not fake:
@@ -93,6 +102,7 @@ class CreateTakeGui(QtGui.QWidget):
 		self.set_path()
 		self.gui.f_shot.textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		#self.gui.f_layer.currentIndexChanged.connect(self._set_audio_checkBox)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
 
 
@@ -133,15 +143,28 @@ class CreateTakeGui(QtGui.QWidget):
 		else:
 			import qshot.programs.dragon.create_take as create
 			reload(create)
-			result = create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
+			# temp hack
+			print 'create take temp arg hack'
+			projectname = 'solan2'
+			seqname = paths['seqname']
+			shotname = paths['shotname']
+			result = create.create_take_db(projectname, seqname, shotname,
+			                               layer = self.gui.f_layer.currentText(),
+			                               takenum = self.gui.f_takenum.value(),
+			                               create_files = create_files,
+			                               paths = paths,
+			                               error_callback=lambda m: AngryBobby(self, 'Create Take Error', m))
 			if not result or isinstance(result, AngryBobby):
 				return
+
 			if not result['take_new']:
 				AngryBobby(self,  title='No Sir',
 				           message='Take already exists')
 			else:
 				self.take_created.emit(result)
 				self.gui.f_path.setPlainText(paths['take'])
+
+	#def handle_errors(self,
 
 
 ##	def create_xsheet(self):
@@ -161,11 +184,9 @@ class CreateTakeGui(QtGui.QWidget):
 		if not self.take:
 			AngryBobby(self, 'Oh dear lord', 'Create the take first, you mongrel')
 			return
+
 		for i in range(self.gui.shoot_frames_spinBox.value()):
 			self.click.play()
-
-			if not self.take:
-				self.create_take(False, True)
 
 			paths = self.get_paths()
 			files = paths['exposure'].files('*.jpg')
@@ -221,6 +242,20 @@ class CreateTakeGui(QtGui.QWidget):
 
 		paths['xml'].write(text)
 
+##	def _set_audio_checkBox(self, *x):
+##		layer = self.gui.f_layer.currentText()
+##		self.f_lay
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == QtCore.QEvent.KeyPress\
+		   and event.key() == Qt.Key_Enter:
+			if event.modifiers() & Qt.ControlModifier:
+				self.create_take()
+			else:
+				self.shoot()
+
+		super(CreateTakeGui, self).keyPressEvent(event)
+
 
 class AngryBobby(QtGui.QDialog):
 	def __init__(self, parent=None, title='Error', message="I'm Angry Now"):
@@ -244,6 +279,7 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
 	take = CreateTakeGui(fake=True)
-	#applyScheme(take)
+	take.move(QtCore.QPoint(1600, 50))
+	applyScheme(take)
 	take.show()
 	sys.exit(app.exec_())

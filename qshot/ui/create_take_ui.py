@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(233, 718)
+		Form.resize(233, 657)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -125,19 +125,10 @@ class Ui_Form(object):
 		self.f_path.setObjectName(_fromUtf8("f_path"))
 
 		self.verticalLayout.addWidget(self.f_path)
-		self.button_create_xsheet = QtGui.QPushButton(Form)
-		self.button_create_xsheet.setEnabled(False)
-		self.button_create_xsheet.setObjectName(_fromUtf8("button_create_xsheet"))
-
-		self.verticalLayout.addWidget(self.button_create_xsheet)
 		self.button_create_take_db = QtGui.QPushButton(Form)
 		self.button_create_take_db.setObjectName(_fromUtf8("button_create_take_db"))
 
 		self.verticalLayout.addWidget(self.button_create_take_db)
-		self.button_create_takedir = QtGui.QPushButton(Form)
-		self.button_create_takedir.setObjectName(_fromUtf8("button_create_takedir"))
-
-		self.verticalLayout.addWidget(self.button_create_takedir)
 		self.button_open_dir = QtGui.QPushButton(Form)
 		self.button_open_dir.setObjectName(_fromUtf8("button_open_dir"))
 
@@ -146,13 +137,19 @@ class Ui_Form(object):
 		self.button_open_logwindow.setObjectName(_fromUtf8("button_open_logwindow"))
 
 		self.verticalLayout.addWidget(self.button_open_logwindow)
+		self.checkBox_3 = QtGui.QCheckBox(Form)
+		self.checkBox_3.setEnabled(False)
+		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
+
+		self.verticalLayout.addWidget(self.checkBox_3)
 		self.checkBox = QtGui.QCheckBox(Form)
+		self.checkBox.setEnabled(False)
 		self.checkBox.setObjectName(_fromUtf8("checkBox"))
 
 		self.verticalLayout.addWidget(self.checkBox)
 		self.checkBox_2 = QtGui.QCheckBox(Form)
 		self.checkBox_2.setEnabled(False)
-		self.checkBox_2.setChecked(True)
+		self.checkBox_2.setChecked(False)
 		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 
 		self.verticalLayout.addWidget(self.checkBox_2)
@@ -180,13 +177,12 @@ class Ui_Form(object):
 		self.takeLabel.setText(QtGui.QApplication.translate("Form", "Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.lengthLabel.setText(QtGui.QApplication.translate("Form", "Length", None, QtGui.QApplication.UnicodeUTF8))
 		self.addAudioLabel.setText(QtGui.QApplication.translate("Form", "Add Audio", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_xsheet.setText(QtGui.QApplication.translate("Form", "Create X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db.setText(QtGui.QApplication.translate("Form", "Create Take in Qshot", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_takedir.setText(QtGui.QApplication.translate("Form", "Create Take Folder", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take_db.setText(QtGui.QApplication.translate("Form", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setText(QtGui.QApplication.translate("Form", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_logwindow.setText(QtGui.QApplication.translate("Form", "Open LogWindow", None, QtGui.QApplication.UnicodeUTF8))
-		self.checkBox.setText(QtGui.QApplication.translate("Form", "Include Audio", None, QtGui.QApplication.UnicodeUTF8))
-		self.checkBox_2.setText(QtGui.QApplication.translate("Form", "Require X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_3.setText(QtGui.QApplication.translate("Form", "Include Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox.setText(QtGui.QApplication.translate("Form", "Ignore Missing Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_2.setText(QtGui.QApplication.translate("Form", "Ignore Missing X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":
