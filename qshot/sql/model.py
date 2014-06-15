@@ -13,8 +13,8 @@ func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _base
-from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, ProjectLink_mixin
-#from sqlalchemy.ext.associationproxy import association_proxy
+from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase
+from qshot.sql.base import ProjectLink_mixin, SequenceLink_mixin
 
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
@@ -778,7 +778,7 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 # ==============================================================================
 
-class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
+class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 	__tablename__ =  whore('Take')
 
 	code     = sq.Column(sq.String(64)) # name
@@ -1011,7 +1011,7 @@ x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # t
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
 x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
-x_Sequence_Take  = sqh.setup_many_to_many(Sequence, Take,     lazy='select')
+#x_Sequence_Take  = sqh.setup_many_to_many(Sequence, Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
