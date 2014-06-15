@@ -68,7 +68,6 @@ def update(take,
 	return take
 
 
-
 if __name__=='__main__':
 	from qshot.sql.model import set_sqlite_session
 	set_sqlite_session()

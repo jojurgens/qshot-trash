@@ -1,5 +1,5 @@
 if __name__=='__main__':
-	import os,sys, imp
+	import os,sys,time,imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -9,4 +9,4 @@ if __name__=='__main__':
 
 	import qshot.qt._build_ui
 	qshot.qt._build_ui.build(__file__)
-	raw_input('Done')
+	time.sleep(2)

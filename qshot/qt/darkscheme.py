@@ -17,6 +17,9 @@ highlight = (103,141,178) # maya highlight color
 highlight = (57, 102, 157) # first blue
 highlight = (70,99,140)
 
+BRIGHT_TEXT = (1, 255, 255)
+BRIGHT_TEXT2 = (240, 240, 240)
+WINDOW_BUTTON_TEXT = (222, 1, 1)
 
 text = (200,200,200)
 disabled_text = (115, 115, 115)
@@ -197,7 +200,7 @@ class DarkScheme(object):
 		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
 		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
-		self.palette.setBrush(QPalette.BrightText, QBrush(QColor(240, 240, 240)))
+		self.palette.setBrush(QPalette.BrightText, QBrush(QColor(*BRIGHT_TEXT2)))
 		self.palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
 
 		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
@@ -276,7 +279,7 @@ class DarkScheme(object):
 		palette.setBrush(QPalette.Text, TEXTCOLOR)
 		palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
 		palette.setBrush(QPalette.WindowText, TEXTCOLOR)
-		palette.setBrush(QPalette.BrightText, QBrush(QColor(1, 255, 255)))
+		palette.setBrush(QPalette.BrightText, QBrush(QColor(*BRIGHT_TEXT)))
 		palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
 
 		widget.setPalette(palette)
@@ -288,8 +291,8 @@ class DarkScheme(object):
 				self.palette.setBrush(QPalette.Active, what, brush)
 
 
-		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-	             (222, 1, 1))
+		setBrush((QPalette.WindowText, QPalette.Dark,
+		          QPalette.Text, QPalette.ButtonText), WINDOW_BUTTON_TEXT)
 
 
 	def applyStyle(self, target=QApplication):

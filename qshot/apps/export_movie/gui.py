@@ -1246,6 +1246,8 @@ class Model(qshot.qgrid.model.TreeModel):
 	                      'click this cell to change the output name')
 
 	def setData(self, index, newValue, role):
+		if newValue is None:
+			newValue = ''
 		if not str(newValue).endswith('.mov') and not str(newValue).endswith('.mp4'):
 			newValue +=  '.mov'
 
@@ -1253,6 +1255,9 @@ class Model(qshot.qgrid.model.TreeModel):
 
 		# highlight if file exists
 		treeItem = index.internalPointer()
+		if not index.isValid():
+			print 'invalid index'
+			return
 		outputpath = Path(treeItem.get('output_dir')['value'], newValue)
 
 		if outputpath.exists():

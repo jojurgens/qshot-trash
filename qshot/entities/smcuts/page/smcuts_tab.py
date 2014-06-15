@@ -47,7 +47,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 	def load(self, seqname):
 		self.content.load('solan2', seqname)
 		self.audioFileView.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % seqname)
-		self.xsheetFileView.setRoot(CONFIG.FEATURE+'solan2/footage/%s/xsheet/xsheet_%s.dgn' % (seqname,seqname))
+		self.xsheetFileView.setRoot(CONFIG.FEATURE+'solan2/footage/%s/xsheets/xsheet_%s.dgn' % (seqname,seqname))
 		self.content.toolBar.PROJECTNAME = 'solan2'
 		self.content.toolBar.SEQNAME = seqname
 

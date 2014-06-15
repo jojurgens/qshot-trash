@@ -5,6 +5,7 @@ import qconfig.environment as qenv
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
+from qshot.config import FEATURE, COMMERCIAL
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -927,7 +928,7 @@ def kill(self):
 if __name__=='__main__':
 	# solan: cut_in is 47, but footage starts on 1
 	rv = Rv(
-		[{'audio': u'N:/solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
+		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
 	      'audio_offset_frames': 0,
 	      'code': u'q002.0_s002.0',
 	      'cut_in': 47,

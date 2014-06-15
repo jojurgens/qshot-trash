@@ -235,6 +235,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 			if thumbnail == 'deferred':
 				print 'thumbnail still deferred'
+				import datetime # *may* need it for thummbnail eval
 				thumbnail = eval(self.first.sourcedata['_thumbnail'])
 
 			#pth = self.first.sourcedata['thumbnail']

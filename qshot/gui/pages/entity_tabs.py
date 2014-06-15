@@ -208,7 +208,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			if self.config_page['projectname'] == 'solan2':
 				import qshot.entities.smcuts.page.smcuts_tab as tab
 				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
-				ADD_TAB(self.tabs['SmCuts'], qicons2.shotgun.Cut.getQIcon(), 'Solan Editorial')
+				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 
 	def get_visible_tab(self):

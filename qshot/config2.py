@@ -193,8 +193,8 @@ _look_darker['colors'].update({
         'view_background': [60, 56][_very_dark]
     })
 _look_darker['colors']['grid']['rowDark'] = [(64,64,64), (63,63,63)][_very_dark]
-_look_darker['colors']['grid']['rowLight'] = [(58,58,58), (1,63,63)][_very_dark]
-_look_darker['colors']['text_grid'] = (1,230,230)
+_look_darker['colors']['grid']['rowLight'] = [(58,58,58), (57,57,57)][_very_dark]
+_look_darker['colors']['text_grid'] = (220,220,220)
 
 
 if SCHEME=='darker':
