@@ -118,14 +118,14 @@ class DragDropMixin(QtCore.QObject):
 
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
-		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in self.getSelectedIndexes()]
+		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
+		self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in selectedIndexes]
 
 		if self.isDraggable(event, indexAt, itemAt):
 			"""If clicked row is among those already selected, do not change
 			selection, so that all selected rows will be dragged.
 			If another set of rows are selected than the one clicked,
 			change selection to clicked row."""
-			selected = self.getSelectedIndexes()
 			selectedRows = [x.row() for x in selected]
 			if indexAt.row() not in selectedRows:
 				# select the row
@@ -133,7 +133,7 @@ class DragDropMixin(QtCore.QObject):
 				# calls to super mousePressEvent have to go through QTreeView/QListView classes
 				# (PySide stupidity)
 				self._super_mousePressEvent(event)
-				selected = [indexAt]
+				selectedIndexes = [indexAt]
 			else:
 				self.__debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
 			# 2014-04-14 self._setDragState(mouseDown=True, indexAt=indexAt, isDragging=False)
@@ -188,7 +188,8 @@ class DragDropMixin(QtCore.QObject):
 		if self.resizingColumns:
 			self._updateThumbnailSize()
 
-		self.selectedRowsOnMouseDown = [idx.row() for idx in self.getSelectedIndexes()]
+		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mouseMoveEvent')
+		self.selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 
 	def _startDragging(self, event):
@@ -196,8 +197,8 @@ class DragDropMixin(QtCore.QObject):
 
 		indexAt = self._drag['indexAt']
 
-		selectedIndexes = self.getSelectedIndexes()
-		if indexAt.row() not in [x.row() for x in self.getSelectedIndexes()]:
+		selectedIndexes = self.getSelectedIndexes('DragDropMixin._startDragging')
+		if indexAt.row() not in [x.row() for x in selectedIndexes]:
 			print 'SELECT DRAG ROW', indexAt.row()
 			itemAt = indexAt.internalPointer()
 			if not itemAt:
@@ -828,7 +829,7 @@ class ViewBase(DragDropMixin):
 			return
 		self.__debug('self.model().layoutChanged.emit()')
 		self.model().layoutChanged.emit()
-		if QCONFIG.process_events_on_row_select:
+		if qshotConfig.process_events_on_row_select:
 			self.__debug('QtGui.QApplication.processEvents()')
 			QtGui.QApplication.processEvents()
 		self._emit_ON_selectionChanged()
@@ -841,35 +842,34 @@ class ViewBase(DragDropMixin):
 		rely on the grid selection.'''
 		self.__debug('')
 		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes()
+		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-		self.signal_selectionChanged.emit(self, selected)
+			self.signal_selectionChanged.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
-		self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
+			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_AFTER_selectionChanged(self):
 		self.__debug('')
 		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes()
+		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
-		self.signal_afterSelectionChanged.emit(self, selected)
+			self.signal_afterSelectionChanged.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
-		self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
+			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def _emit_ALL_selectionChanged(self):
 		self.__debug('')
 		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes()
+		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
 
-		self.signal_selectionChanged.emit(self, selected)
-		self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
-		selected = self.getSelected()
-		selectedIndexes = self.getSelectedIndexes()
-
-		self.signal_afterSelectionChanged.emit(self, selected)
-		self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
+		if qshotConfig.EMIT_DATA:
+			self.signal_selectionChanged.emit(self, selected)
+			self.signal_afterSelectionChanged.emit(self, selected)
+		if qshotConfig.EMIT_INDEXES:
+			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
+			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
 	def __getRows(): pass
 
@@ -953,8 +953,8 @@ class ViewBase(DragDropMixin):
 		return rows
 
 
-	def getSelectedIndexes(self): # rename
-		self.__debug('')
+	def getSelectedIndexes(self, caller=''): # rename
+		self.__debug(caller)
 		return self.selectionModel().selectedRows()
 
 
@@ -998,7 +998,7 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			if QCONFIG.debug['reload_menu'] \
+			if qshotConfig.debug['reload_menu'] \
 			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
 				import qshot.entities.task.page.task_cell as cell
 				import qshot.entities.task.page.task_menu as task_menu
@@ -1017,7 +1017,7 @@ class ViewBase(DragDropMixin):
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-				if QCONFIG.IS_DEV:
+				if qshotConfig.IS_DEV:
 					menu = first.columnConfig.cellContextMenu(self, position,
 					                        selected, columnConfig=first.columnConfig)
 				else:
@@ -1032,8 +1032,8 @@ class ViewBase(DragDropMixin):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			#if QCONFIG.debug['reload_menu']
-			if QCONFIG.debug['reload_menu']:
+			#if qshotConfig.debug['reload_menu']
+			if qshotConfig.debug['reload_menu']:
 				entity_type = first.sourcedata.get('entity_type')
 				if entity_type=='Shot':
 					import qshot.entities.shot.page.shot_menu as module
@@ -1056,7 +1056,7 @@ class ViewBase(DragDropMixin):
 		menu.exec_(globalPosition)
 
 	def _setupViewContextMenu(self, parent, colname):
-		if QCONFIG.debug['reload_menu']:
+		if qshotConfig.debug['reload_menu']:
 			reload(menus) #r
 
 		menu = menus.ViewMenu(
@@ -1138,12 +1138,12 @@ class TreeViewHeader(QtGui.QHeaderView):
 
 class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	if qshotConfig.EMIT_DATA:
-	signal_selectionChanged              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
-	signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
+		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 
 	if qshotConfig.EMIT_INDEXES:
-	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
-	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 
 	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
