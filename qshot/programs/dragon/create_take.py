@@ -32,6 +32,11 @@ import qshot.programs.dragon.path_template as tpl
 import qshot.programs.dragon.paths as take_paths
 
 
+def _handle_error(message, error_callback, exception_type=Exception):
+	if error_callback:
+		return error_callback(message)
+	raise exception_type(message)
+
 
 def _resolve_first_arg(arg1, seqname, shotname, code='',
                        joinedload=None, shot=None, **swallow):
@@ -85,6 +90,11 @@ def create_take_db(arg1, seqname='', shotname='',
 	take = take_api.create_if(**takedata)
 	return take
 
+	#---------------------------------------------------------------------------
+	# AUDIO/XSHEET
+	audio_shot = shot.audio_file.path
+	if not audio_shot:
+		audio_shot = paths['audio_shot']+'*TISS'
 
 def create_take(arg1, seqname='', shotname='', paths=None,
                 layer='', takenum=1, exposure_num=1,
@@ -104,6 +114,18 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 	:param bool overwrite:      Overwrite any existing *take.xml* file.
 	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
+	# Kinda temp'ish
+	if include_audio and copy_xsheet is not False:
+		# or xsheet exists, alalala
+		ok = _verify_xsheet(paths['xsheet'], error_callback)
+		if not ok:
+			return False
+		copy_xsheet = True
+	if include_audio:
+		ok = _verify_audio(audio_shot, error_callback)
+		if not ok:
+			return False
+	#---------------------------------------------------------------------------
 
 	::
 
@@ -117,6 +139,15 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 	# resolve here
 	if isinstance(arg1, basestring):
 		projectname = arg1
+def _verify_xsheet(path, error_callback):
+	if not Path(path).exists():
+		if error_callback:
+			error_callback(("Could not find any X-Sheet take in the expected location:\n%s"
+			    "\n\nYou can still create the take by turning off the 'Copy X-Sheet' checkbox,\n"
+			    "but you will then have to create any required X-Sheet data in the\n"
+			    "actual animation take."
+			    "\n\nX-Sheet takes can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
+			return False
 	else:
 		projectname = arg1['projectname']
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
@@ -127,7 +158,24 @@ def create_take(arg1, seqname='', shotname='', paths=None,
 	create_take_folder(paths=paths)
 	write_take_xml(paths['take'], **args)
 	return paths['take']
+def _verify_audio(path, error_callback):
+	if not path:
+		if error_callback:
+			error_callback("No audio file specified")
+		else:
+			raise ArithmeticError("No audio file specified")
 
+	if not Path(path).exists():
+		if error_callback:
+			error_callback(("Could not find any audio file in the expected location:\n%s"
+			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
+			    "but you will then have to import any required audio in the\n"
+			    "actual animation take"
+			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
+			return False
+		else:
+			raise OSError('Audio file not found')
+	return True
 
 
 def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):

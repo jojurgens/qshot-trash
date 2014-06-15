@@ -134,6 +134,8 @@ class CreateTakeGui(QtGui.QWidget):
 			import qshot.programs.dragon.create_take as create
 			reload(create)
 			result = create.create_take(create_files=create_files, paths=paths, length=100, db=create_db)
+			if not result or isinstance(result, AngryBobby):
+				return
 			if not result['take_new']:
 				AngryBobby(self,  title='No Sir',
 				           message='Take already exists')
@@ -156,6 +158,9 @@ class CreateTakeGui(QtGui.QWidget):
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
+		if not self.take:
+			AngryBobby(self, 'Oh dear lord', 'Create the take first, you mongrel')
+			return
 		for i in range(self.gui.shoot_frames_spinBox.value()):
 			self.click.play()
 
@@ -223,12 +228,10 @@ class AngryBobby(QtGui.QDialog):
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
-		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png")
-		self.gui.unicorn.setPixmap(pix)
-
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\rails_unicorn.png"))
-		self.setWindowIcon(icon)
+		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		import qshot.icons2 as qicons2
+		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
+		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
 
 		self.setWindowTitle(title)
 		self.gui.message.setText(message)
