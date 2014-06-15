@@ -142,26 +142,38 @@ class PageManager(QtGui.QWidget):
 
 		# todo: maybe bump this up to mainwindow
 		page.widget.signal_go_to_project.connect(
-	        lambda *x: self.emit_signal(self.signal_go_to_project, *x))
+	        lambda *x: self.emit_signal('signal_go_to_project',
+		                                self.signal_go_to_project, *x))
 		# old style
 		w = page.widget
 		EMIT = self.emit_signal
 
 		w.signal_view_selection_changed_INDEXES.connect(
-	        lambda *x: EMIT(self.signal_view_selection_changed_INDEXES, *x))
+	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
+		                    self.signal_view_selection_changed_INDEXES, *x))
 		#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
-		w.signal_after_view_selection_changed_INDEXES.connect(lambda *x: EMIT(self.signal_after_view_selection_changed_INDEXES, *x))
-		w.signal_data_loaded.connect(                         lambda *x: EMIT(self.signal_data_loaded, *x))
-		w.signal_view_doubleclicked.connect(                  lambda *x: EMIT(self.signal_view_doubleclicked, *x))
+
+		w.signal_after_view_selection_changed_INDEXES.connect(
+		    lambda *x: EMIT('signal_after_view_selection_changed_INDEXES',
+		                    self.signal_after_view_selection_changed_INDEXES, *x))
+
+		w.signal_data_loaded.connect(
+		    lambda *x: EMIT('signal_data_loaded',
+		                    self.signal_data_loaded, *x))
+
+		w.signal_view_doubleclicked.connect(
+		    lambda *x: EMIT('signal_view_doubleclicked',
+		                    self.signal_view_doubleclicked, *x))
 
 		page.widget.signal_set_window_title.connect(
-	        lambda *x: EMIT(self.signal_set_window_title, *x))
+	        lambda *x: EMIT('signal_set_window_title',
+		                    self.signal_set_window_title, *x))
 
 		page.widget.signal_set_url.connect(
-	        lambda *x: EMIT(self.signal_set_url, *x))
+		    lambda *x: EMIT('signal_set_url', self.signal_set_url, *x))
 
 		page.widget.signal_database_error.connect(
-	        lambda *x: EMIT(self.signal_database_error, *x))
+	        lambda *x: EMIT('signal_database_error', self.signal_database_error, *x))
 
 		def emit_set_dirty(*x):
 			self.signal_set_dirty.emit(*x)
@@ -175,14 +187,18 @@ class PageManager(QtGui.QWidget):
 
 
 
-	def emit_signal(self, signal, *args):
-		name = str(signal).split(' ')[2]
+	def emit_signal(self, name, signal, *args):
+##		if 'PySide' in str(signal):
+##			name = 'Signal'
+##		else:
+##			name = str(signal).split(' ')[2]
 		try:
-			self.__signal(u'emit %s(*%s)' % (name, args))
+			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
 		except:
 			self.__signal(u'emit %s(...)' % name)
 
 		signal.emit(*args)
+		self.__signal(u'emit %s done' % name)
 
 
 	def _get_module(self, entity_type, projectname):

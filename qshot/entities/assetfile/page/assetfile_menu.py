@@ -88,7 +88,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _emit_doubleClicked(self):
 		#self.__debug('')
-		index = self.parent().getSelectedIndexes()[0]
+		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 
 def export_quicktime(self):
