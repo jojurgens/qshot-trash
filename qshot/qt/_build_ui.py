@@ -1,26 +1,26 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
+import os
+from PyQt4 import QtCore, QtGui, uic
+from qshot.lib.qpath import Path
 
 PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
 
-def build(path):
-	from PyQt4 import QtCore, QtGui, uic
+def build(uidir):
+	uidir = Path(uidir)
+	if uidir.isfile():
+		uidir = uidir.parent
 
-	from qshot.lib.qpath import Path
-	for f in Path('.').files('*.ui'):
-		doIt(f, f.replace('.ui', '_ui.py'))
-	print 'Done'
+	result = []
+	for ui in uidir.files('*.ui'):
+		py = ui.replace('.ui', '_ui.py')
+		if py.exists() and py.newer(ui):
+			result.append('Up to date: ' + py.name)
+			continue
+		doIt(ui, py)
+		result.append('Generated:  ' + py.name)
+	print '-' * 80
+	print '\n'.join(result)
 
 ##	print(r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
 ##	          r'-o "C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.py" '

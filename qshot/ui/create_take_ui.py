@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(233, 682)
+		Form.resize(233, 718)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -126,6 +126,7 @@ class Ui_Form(object):
 
 		self.verticalLayout.addWidget(self.f_path)
 		self.button_create_xsheet = QtGui.QPushButton(Form)
+		self.button_create_xsheet.setEnabled(False)
 		self.button_create_xsheet.setObjectName(_fromUtf8("button_create_xsheet"))
 
 		self.verticalLayout.addWidget(self.button_create_xsheet)
@@ -145,8 +146,19 @@ class Ui_Form(object):
 		self.button_open_logwindow.setObjectName(_fromUtf8("button_open_logwindow"))
 
 		self.verticalLayout.addWidget(self.button_open_logwindow)
+		self.checkBox = QtGui.QCheckBox(Form)
+		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+
+		self.verticalLayout.addWidget(self.checkBox)
+		self.checkBox_2 = QtGui.QCheckBox(Form)
+		self.checkBox_2.setEnabled(False)
+		self.checkBox_2.setChecked(True)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
+
+		self.verticalLayout.addWidget(self.checkBox_2)
 
 		self.retranslateUi(Form)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.checkBox_2.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
@@ -155,7 +167,7 @@ class Ui_Form(object):
 		self.shoot_frames_label1.setText(QtGui.QApplication.translate("Form", "Shoot", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_label2.setText(QtGui.QApplication.translate("Form", "frames", None, QtGui.QApplication.UnicodeUTF8))
 		self.shotLabel.setText(QtGui.QApplication.translate("Form", "Shot", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_shot.setText(QtGui.QApplication.translate("Form", "q004.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_shot.setText(QtGui.QApplication.translate("Form", "q349.8_s001.0", None, QtGui.QApplication.UnicodeUTF8))
 		self.layerLabel.setText(QtGui.QApplication.translate("Form", "Layer", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_layer.setItemText(0, QtGui.QApplication.translate("Form", "anim", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_layer.setItemText(1, QtGui.QApplication.translate("Form", "anim2", None, QtGui.QApplication.UnicodeUTF8))
@@ -173,6 +185,8 @@ class Ui_Form(object):
 		self.button_create_takedir.setText(QtGui.QApplication.translate("Form", "Create Take Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setText(QtGui.QApplication.translate("Form", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_logwindow.setText(QtGui.QApplication.translate("Form", "Open LogWindow", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox.setText(QtGui.QApplication.translate("Form", "Include Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_2.setText(QtGui.QApplication.translate("Form", "Require X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":
