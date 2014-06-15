@@ -1,53 +1,76 @@
 if __name__=='__main__':
-    # run this in Hiero:
-    import os, sys # sys.version
-    import __main__
-    if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
-        sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-        sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\python_more_shit')
-        print 'Added that shit'
+# run this in Hiero:
+import os, sys # sys.version
+import __main__
+if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
+    sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+    sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\python_more_shit')
+    print 'Added that shit'
 
-    # PYSIDE OR PYQT
-    if 0:
-        import sip
-        sip.setapi(u'QDate', 2)
-        sip.setapi(u'QDateTime', 2)
-        sip.setapi(u'QString', 2)
-        sip.setapi(u'QTextStream', 2)
-        sip.setapi(u'QTime', 2)
-        sip.setapi(u'QUrl', 2)
-        sip.setapi(u'QVariant', 2)
-        from PyQt4 import QtGui, QtCore
-        __main__.QT_VERSION = 'PyQt4'
-    else:
-        from PySide import QtGui, QtCore
-        __main__.QT_VERSION = 'PySide'
+# PYSIDE OR PYQT
+if 0:
+    import sip
+    sip.setapi(u'QDate', 2)
+    sip.setapi(u'QDateTime', 2)
+    sip.setapi(u'QString', 2)
+    sip.setapi(u'QTextStream', 2)
+    sip.setapi(u'QTime', 2)
+    sip.setapi(u'QUrl', 2)
+    sip.setapi(u'QVariant', 2)
+    from PyQt4 import QtGui, QtCore
+    __main__.QT_VERSION = 'PyQt4'
+else:
+    from PySide import QtGui, QtCore
+    __main__.QT_VERSION = 'PySide'
 
-    import qshot.gui.main
-    QSHOT = qshot.gui.main.QshotWindow()
-    QSHOT.show()
+import qshot.gui.main
+QSHOT = qshot.gui.main.QshotWindow()
+QSHOT.show()
 
 
-    QSHOT = qshot.gui.main.QshotWindow()
-    PAGE = QSHOT.current_page()
+PAGE = QSHOT.current_page()
 
-    import hiero.ui as hiero_ui
-    wm = hiero_ui.windowManager()
+import hiero.ui as hiero_ui
+wm = hiero_ui.windowManager()
 
-    sideBar = PAGE.sidebar
-    sideBar.setWindowTitle("Qshot Search")
-    sideBar.setObjectName( 'qshot_search')
-    wm.addWindow(sideBar)
+sideBar = PAGE.sidebar
+sideBar.setWindowTitle("q Search")
+sideBar.setObjectName( 'qshot_search')
+wm.addWindow(sideBar)
 
-    grid = PAGE.view().parent()
-    grid.setWindowTitle("Qshot Grid")
-    grid.setObjectName('qshot_grid')
-    wm.addWindow(grid)
+grid = PAGE.view().parent()
+grid.setWindowTitle("q Shots")
+grid.setObjectName('qshot_grid')
+wm.addWindow(grid)
 
-    notes = PAGE.note_widget
-    notes.setWindowTitle('Qshot Notes')
-    notes.setObjectName('qshot_notes')
-    wm.addWindow(notes)
+notes = PAGE.note_widget
+notes.setWindowTitle('q Notes')
+notes.setObjectName('qshot_notes')
+wm.addWindow(notes)
+
+explore = PAGE.sub_tabs.tabs['Explore']
+explore.setWindowTitle('q File Browser')
+explore.setObjectName('qshot_explore')
+wm.addWindow(explore)
+
+versions = PAGE.sub_tabs.tabs['Version']
+versions.setWindowTitle('q Versions')
+versions.setObjectName('qshot_shot_versions')
+wm.addWindow(versions)
+
+tasks = PAGE.sub_tabs.tabs['Task']
+tasks.setWindowTitle('q Tasks')
+tasks.setObjectName('qshot_shot_tasks')
+wm.addWindow(tasks)
+
+
+"""
+sys.path.insert(0,r'S:\PYTHON_PIPELINE\westernx\remotecontrol')
+sys.path.insert(1,r'S:\PYTHON_PIPELINE\westernx\uitools')
+import remotecontrol.interpreter
+>>> thread = remotecontrol.interpreter.spawn(('', 12345))
+"""
+
 ##
 ##
 ##    QSHOT.signal_main_view_selection_changed.connect(lambda *x: view_selection_changed(QSHOT, *x))
