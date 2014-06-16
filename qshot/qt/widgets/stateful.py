@@ -10,7 +10,7 @@ class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-		self.__debug('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
+		self.__debug(_WIDGETNAMEX)
 		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
 		if not hasattr(self, 'config_page'):
