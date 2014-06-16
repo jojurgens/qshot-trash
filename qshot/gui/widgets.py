@@ -408,28 +408,40 @@ class StepCombo(QtGui.QComboBox):
 
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
-		self.view().setMinimumWidth(63)
+		self.setMinimumWidth(78)
+		self.setMaximumWidth(78)
+		self.view().setFocusPolicy(QtCore.Qt.NoFocus)
+		self.view().setMinimumWidth(84)
 		self.view().setMinimumHeight(45 + len(steps)*15)
 
 		if layout:
 			layout.addWidget(self)
 
 		self.fill(steps)
+		self.setStyleSheet("""
+				        QComboBox {
+				           background-color: transparent;
+
+				        }
+		                QComboBox::hover {
+		                    background: rgb(68,68,68);
+		                 }
+
+		                QAbstractItemView {
+		                     border: 1px solid rgb(28,28,28);
+		                 }""")
 
 	def fill(self, steps):
 		self.steps = steps
+
+		if len(steps)>1:
+			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem('')
+		#self.addSe
 		for step in steps:
 			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
-
-		if len(steps)>1:
-			self.addItem('')
-##			self.addItem(qicons2.view.calendar.getQIcon(), 'Date')
-##			self.addItem(qicons2.shotgun.apr.getQIcon(), 'Status')
-##			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
-			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
-			#self.addItem(qicons2.shotgun.Task.getQIcon(), 'Status')
-			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 
 	tooltips = {
 	    'date': ("Always play the newest version. If an Anim blast "
@@ -449,7 +461,6 @@ class StepCombo(QtGui.QComboBox):
 		self.setToolTip(tip)
 		self.setStatusTip(tip)
 
-		#step = step or ''
 		if step.lower() in ('date','status', 'step'):
 			qth.setValue(self, step.capitalize(), True)
 			return
@@ -463,7 +474,7 @@ class StepCombo(QtGui.QComboBox):
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
 			if comboStep['code'].lower() == step['code']:
-				self.setCurrentIndex(i)
+				self.setCurrentIndex(i+3)
 				self.blockSignals(False)
 				return
 		self.setCurrentIndex(0)
@@ -790,3 +801,27 @@ class RotatedLabel(QtGui.QLabel):
 		painter.rotate(self.direction)
 		painter.drawText(0, 0, self.text)
 		painter.end()
+
+class FlatHoverButt(QtGui.QPushButton):
+	def __init__(self, parent, text='', tip='', icon=None, width=0):
+		super(FlatHoverButt, self).__init__(parent)
+		self.setFlat(True)
+		self.setMouseTracking(True)
+		if text:
+			self.setText(text)
+		if tip:
+			self.setToolTip(tip)
+			self.setStatusTip(tip)
+		if icon:
+			self.setIcon(icon)
+		if width:
+			self.setMinimumWidth(width)
+			self.setMaximumWidth(width)
+
+	def enterEvent(self, e):
+		super(FlatHoverButt, self).enterEvent(e)
+		self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(FlatHoverButt, self).leaveEvent(e)
+		self.setFlat(True)

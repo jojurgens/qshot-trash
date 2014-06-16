@@ -1,6 +1,7 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
+import qshot.gui.widgets as widgets
 
 def show_task_status_window(entity_type, projectname):
 	import subprocess
@@ -11,7 +12,7 @@ def show_task_status_window(entity_type, projectname):
 
 def _show_task_status_action(parent, qtype, entity_type, projectname, text=''):
 	if qtype=='button':
-		b = QtGui.QPushButton(parent)
+		b = widgets.FlatHoverButt(parent)
 		b.clicked.connect(
             lambda: show_task_status_window(entity_type, projectname))
 		b.setFlat(True)

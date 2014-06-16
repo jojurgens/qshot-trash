@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
+import qshot.gui.widgets as widgets
 
 import qshot.loggers
 import qshot.config as CONFIG
@@ -48,16 +49,6 @@ class ToolBar(QtGui.QToolBar):
 		self.project = project
 		self.DADDY = DADDY_DECREPATE
 
-		try:
-			if width:
-				self.setFixedWidth(width)
-			if height:
-				self.setFixedHeight(height)
-			if color:
-				self.setStyleSheet("background-color: rgb(%i,%i,%i);"%(color,color,color))
-		except:
-			pass
-
 		self.mainLayout = self
 		self.add_items_first()
 		self.add_items()
@@ -80,24 +71,23 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config2.pages['has_add_entity']:
-			butt = QtGui.QPushButton('')
-			butt.setFlat(True)
-			butt.setIcon(qicons.actions.new.getQIcon())
+			butt = widgets.FlatHoverButt(self,
+			                             icon=qicons.actions.new.getQIcon())
 			butt.clicked[bool].connect(self.signal_create)
 			self.mainLayout.addWidget(butt)
 
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config2.pages['has_open_dir']:
-			butt = QtGui.QPushButton('')
-			butt.setFlat(True)
-			butt.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
+			butt = widgets.FlatHoverButt(self,
+			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
 
 	def add_playback_menu(self):
 		from qshot.gui.pages.playback import PlaybackOptionsMenu
-		self.playback_menu_button = butt = QtGui.QPushButton('Playback')
+		self.playback_menu_button = butt = widgets.FlatHoverButt(self, 'Playback',
+		                                                   tip='Rv playback settings')
 		self.playback_menu_button.setMenu(PlaybackOptionsMenu(self, self.config_global))
 		self.mainLayout.addWidget(self.playback_menu_button)
 		#butt.setFlat(True)
@@ -128,10 +118,10 @@ class _PlaybackButtons(object):
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = make_iconbutton(owner, layout, label,
-		                                       qicons2.film.play_darktheme,
-		                                       self._emit_play,
-		                                       #iconWidth=18, iconHeight=18,
-		                                       tooltip = 'Play Sequence in Rv (Control+Spacebar)')
+		                                   qicons2.film.play_darktheme,
+		                                   self._emit_play,
+		                                   #iconWidth=18, iconHeight=18,
+		                                   tooltip = 'Play Sequence in Rv (Control+Spacebar)')
 		return self.play_button
 
 
@@ -171,6 +161,9 @@ ICON_SIZE = 'small'
 class ViewButton(QtGui.QPushButton):
 	def __init__(self, parent, icon, doc, flat=FLAT, size=ICON_SIZE):
 		super(ViewButton, self).__init__(parent)
+		self._flat = flat
+		if flat:
+			self.setMouseTracking(True)
 		if size=='large':
 			if flat:
 				self.setMaximumSize(QtCore.QSize(20, 20))
@@ -208,6 +201,17 @@ class ViewButton(QtGui.QPushButton):
 		else:
 			icon = icon.getQIcon(disabled = (icondir+icon_disabled))
 		button.setIcon(icon)
+
+
+	def enterEvent(self, e):
+		super(ViewButton, self).enterEvent(e)
+		if self._flat:
+			self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(ViewButton, self).leaveEvent(e)
+		if self._flat:
+			self.setFlat(True)
 
 ##	def mouseEvent(self, event):
 ##		pos = event.pos()
@@ -402,7 +406,7 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
                     width=None, height=None, focusPolicy=Qt.NoFocus):
 	#self.__debug('')
-	button = QtGui.QPushButton(owner)
+	button = widgets.FlatHoverButt(owner)
 	button.setText(text)
 
 	if iconPath:
