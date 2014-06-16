@@ -290,7 +290,6 @@ class DarkScheme(object):
 			for what in whats:
 				self.palette.setBrush(QPalette.Active, what, brush)
 
-
 		setBrush((QPalette.WindowText, QPalette.Dark,
 		          QPalette.Text, QPalette.ButtonText), WINDOW_BUTTON_TEXT)
 
@@ -324,12 +323,22 @@ def applyScheme(gui, dark=True, style='plastique'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 	return colorScheme
 
+'''Menu with modified palette, where disabled actions only have dimmed text,
+	 not dark background'''
 def applyMenuPalette(menu):
 	palette = QtGui.QPalette()
 	brush = QtGui.QBrush(QtGui.QColor(68,68,68))
 	brush.setStyle(Qt.SolidPattern)
 	palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
 	menu.setPalette(palette)
+##		try:
+##			bg = self.palette().background().color()
+##			brush = QtGui.QBrush(QtGui.QColor(1,256,bg.blue()))
+##			brush.setStyle(Qt.SolidPattern)
+##			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+##			self.setPalette(palette)
+##		except Exception as err:
+##			print 'pyside error',393931, err
 
 if __name__=='__main__':
 	from window2 import MainWindow, launch

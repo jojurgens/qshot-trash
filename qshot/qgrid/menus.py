@@ -28,22 +28,24 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
 
+import qshot.qt.darkscheme as scheme
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
 	def __init__(self, parent, *args, **kwargs):
 		super(BaseMenu, self).__init__(parent)
-		palette = QtGui.QPalette()
+		#palette = QtGui.QPalette()
 
 		# get current palette's background color
-		try:
-			bg = self.palette().background().color()
-			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
-			brush.setStyle(Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-			self.setPalette(palette)
-		except Exception as err:
-			print 'pyside error',393931, err
+		scheme.applyMenuPalette(self)
+##		try:
+##			bg = self.palette().background().color()
+##			brush = QtGui.QBrush(QtGui.QColor(1,256,bg.blue()))
+##			brush.setStyle(Qt.SolidPattern)
+##			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+##			self.setPalette(palette)
+##		except Exception as err:
+##			print 'pyside error',393931, err
 
 
 
