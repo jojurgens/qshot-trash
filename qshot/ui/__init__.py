@@ -9,4 +9,13 @@ if __name__=='__main__':
 
 	import qshot.qt._build_ui
 	qshot.qt._build_ui.build(__file__)
+
+
+	import subprocess
+	pr = subprocess.Popen(
+	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
+	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
+	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
+
+
 	time.sleep(2)

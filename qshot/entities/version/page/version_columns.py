@@ -140,6 +140,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
 import qshot.lib.helpers as h
+import qshot.ui.icons.qrc
 def SheMale_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
@@ -155,15 +156,14 @@ def SheMale_setDATA(self):
 
 	data['f'] = '<b><font color=grey>'
 	data['ff'] = '<font></b>'
-	text = '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+	text = ' '
+	if data['status']:
+		text = '<img src=":/status/{status}"> '.format(**data)
+	text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
 	if data['version']:
 		text += '{f}Version:{ff} {version}<br>'.format(**data)
-	if data['type'] and data['status']:
-		text += '{f}Type:{ff} {type}, {f}Status:{ff} {status}<br>'.format(**data)
-	elif data['type']:
+	if  data['type']:
 		text += '{f}Type:{ff} {type}<br>'.format(**data)
-	elif data['status']:
-		text += '{f}Status:{ff} {status}<br>'.format(**data)
 	text += ('{f}Date:{ff} {date} ({age})<br>'
 	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 	self.value = data['code']
