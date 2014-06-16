@@ -25,13 +25,6 @@ if 1:
 			#	return
 
 			value = data.value
-	##		if isinstance(data.value, basestring):
-	##			filmstrip = None
-	##			thumbnail = {'path': data.value}
-	##		else:
-##			if data.value=='deferred':
-##				# todo: this should all have been handled by cell data class, but shit on that
-##				data.set_data()
 			filmstrip = data.value.get('filmstrip', {})
 			thumbnail = data.value.get('thumbnail', {})
 
@@ -50,7 +43,6 @@ if 1:
 
 		rectWidth = rect.width() - borderX1#-borderX2
 
-		#try:
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
@@ -75,7 +67,6 @@ if 1:
 				if crop is None:
 					return
 				pixmap = pixmap.copy(*crop)
-				#imageHeight = 180 # oh lordie lord
 				thumbOrigHeight = 180 # oh lordie lord
 				thumbOrigWidth = None
 
@@ -124,8 +115,6 @@ if 1:
 			else:
 				# HACK! ugly temp if missing thumb
 				pixmap = self._transparent_png
-				#				QtGui.QPixmap(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\BigBuckBunny_640.png")
-				#thumbnail['imageHeight'] = 100 # fixarooni
 				scaleFactor = 1
 				thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
 
@@ -209,7 +198,8 @@ if 1:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if entity_type=='Assetfile':
+		if entity_type=='Assetfile' and VIEW_TYPE=='boxView':
+			self.parent()
 			_paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
@@ -219,22 +209,13 @@ if 1:
 			thumbBox_paintText(self, painter, option, index, data,
 			                   imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
-			#self._get_html__infoBox
 			import qshot.qgrid.delegates_scratch as scratch
-			#print 'reload delegates_scratch'
-			#re load(scratch)
-
 			doc, HTML = scratch._paintCardText(self, '', index, None)
-			#except:
-			#	return
 			doc.setHtml(HTML)
 
-			#doc = QtGui.QTextDocument(self)
-			#painter.save()
 			if clipRect:
 				painter.setClipRect(clipRect)
-			painter.translate(QtCore.QPoint(x+rectWidth+5, y));
-			#painter.setClipRect(rect.translated(-rect.topLeft()))
+			painter.translate(QtCore.QPoint(x+rectWidth+5, y))
 
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
@@ -242,6 +223,7 @@ if 1:
 		painter.restore()
 		if index:
 			self.drawGrid(painter, option, index)
+
 
 	def _paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
@@ -253,7 +235,7 @@ if 1:
 
 			pixmap = STATUSES[status].icon.getQPixmap()
 			iconRect = QtCore.QRect(leftPos,
-		                            y + 10,
+		                            y + 5,
 		                            pixmap.width(),
 		                            pixmap.height())
 			painter.drawPixmap(iconRect, pixmap)
@@ -299,18 +281,6 @@ if 1:
 		mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
 		mouseLocalX -= option.rect.x()
 
-##		if not QtCore.PYSIDE and stupidArgumentWeDontNeed:
-##			# Dont think this matters, but what does it mean?
-##			_parent_x = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-##			_option_x = option.widget.mapFromGlobal(QtGui.QCursor.pos()).x()
-##			if _parent_x != _option_x:
-##				print 'self.parent() != option.widget', (self.parent(), option.widget,
-##				       self.parent().mapFromGlobal(QtGui.QCursor.pos()).x(),
-##				       option.widget.mapFromGlobal(QtGui.QCursor.pos()).x())
-
-		# start, end = 0, option.rect.width()
-		#isInDragArea = mouseLocalX >= start and mouseLocalX <= end
-
 		frameWidth = 320#filmstrip['sizes'][320]#[option.rect.width()>320]
 		if 'imageWidth' not in filmstrip:
 			filmstrip['imageWidth'] = decrepated_pixmap_arg.width()
@@ -323,16 +293,11 @@ if 1:
 		unitsPerFrame = frameWidth / filmstrip['frames']#12#config['unitsPerFrame'].value()# / scaleFactor
 		scaleFactor = float(filmstrip['imageHeight']) / float(option.rect.height())
 
-##		if not mouseLocalX:
-##			mouseLocalX = self.parent().mapFromGlobal(QtGui.QCursor.pos()).x()
-##			mouseLocalX -= option.rect.x()
-
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:
 			mouseLocalX_scaled = 1
 
 		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
-		##rectWidth = frameWidth / scaleFactor
 
 		# hacky: just make sure we dont move past the width of image
 		if offset > filmstrip['imageWidth']-frameWidth:
@@ -367,7 +332,6 @@ if 1:
 		"""
 		# load all at once
 		if pth not in self.PIXMAPS:
-			#self.PIXMAPS[pth] = QtGui.QPixmap('S:/pipeline/qshot_storage/thumbnails/Asset/4216/thumbnail_320.png')
 			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
 
 		rect = QtCore.QRect(option.rect.left(),
@@ -393,30 +357,6 @@ if 1:
 
 		#QPaintDevice: Cannot destroy paint device that is being painted
 		#Process terminated with an exit code of -1073741819
-
-##		if '%' in pth: # elif sizes
-##			# Using multiple resolutions. The View will have decided the best
-##			# one for current column width
-##			pth = pth % self._delegatesSharedConfig['thumbSize']
-##
-##		if pth in self.PIXMAPS:
-##			pixmap = self.PIXMAPS[pth]
-##			if pixmap is None:
-##				return
-##		else:
-##			PIXFUCK = self.PIXMAPS
-##
-##			class PixThread(QtCore.QThread):
-##				def __init__(self, parent, pth):
-##					super(PixThread, self).__init__(parent)
-##					self.pth = pth
-##
-##				def run(self):
-##					pixmap = QtGui.QPixmap(pth)
-##					pixmap = QtGui.QPixmap(pth) # shold we store this somewhere or keep redrawing?
-##					PIXFUCK[pth] = pixmap
-##			PixThread(self, pth).start()
-##			return
 
 
 	def draw_filmstrip_data(self, painter, x, y, kw):
@@ -476,10 +416,6 @@ if 1:
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,
 		                 text)
-##		painter.drawText(textPoint,
-##		                 Qt.AlignCenter | Qt.AlignTop,
-##		                 text)
-
 
 
 ##	def rectum(self, indexAt, event):
@@ -499,54 +435,3 @@ if 1:
 ##			self.setCursor(Qt.OpenHandCursor)
 ##		else:
 ##			self.setCursor(Qt.ArrowCursor)
-##
-
-# ------------------------------------------------------------------------------
-
-import datetime
-_THUMBNAIL = {'created_at': datetime.datetime(2014, 2, 26, 10, 29, 0, 75000),
- 'ext': u'jpeg',
- 'filmstrip': {'frames': 16,
-               'gapsize': 6L,
-               'imageHeight': 180,
-               'imageWidth': 8640,
-               'path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
-               'sizes': '320'},
- 'filmstrip_frames': 16,
- 'filmstrip_gapsize': 6L,
- 'filmstrip_path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
- 'filmstrip_sizes': '320',
- 'movie': {'height': 720,
-           'path': u'N rulletrappen/editorial/sequences/q001.0/shots/q001.0_s001.0_anim.mov',
-           'width': 1280},
- 'shot_id': 17027L,
- 'source': Path(u'N rulletrappen/footage/q001.0/shots/q001.0_s001.0/output_comp/v001/q001.0_s001.0_comp_v001.%04d.%s'),
- 'source_in': 1001L,
- 'source_out': 1095L,
- 'step': 'comp',
- 'thumbnail': {'imageHeight': 72,
-               'path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
-               'sizes': [64, 128, 240, 320, 512, 720],
-               'sourceframe': None},
- 'thumbnail_path': u'S pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
- 'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
- 'thumbnail_sourceframe': None,
- 'version_id': 17027L}
-
-
-imageWidth = 240
-frames = 20
-
-class _Rect(object):
-	def x(self):
-		return self.rect.x()
-	def y(self):
-		return self.rect.y()
-	def width(self):
-		return self.rect.width()
-	def height(self):
-		return self.rect.height()
-##
-class _Option(object):
-	def __init__(self):
-		self.rect = _Rect()
