@@ -153,13 +153,19 @@ def SheMale_setDATA(self):
 	elif data['path']:
 		data['ext']  = data['path'].split('.')[-1]
 
-
-	text = """
-<b><font color="lightBlue">{name}</font></b><br>
-<b>Type:</b> {type}, <b>Status:</b> {status}<br>
-<b>Date:</b> {date} ({age})<br>
-<b>Added By:</b> {created_by_str}<br>"""
-	text = text.format(**data)
+	data['f'] = '<b><font color=grey>'
+	data['ff'] = '<font></b>'
+	text = '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+	if data['version']:
+		text += '{f}Version:{ff} {version}<br>'.format(**data)
+	if data['type'] and data['status']:
+		text += '{f}Type:{ff} {type}, {f}Status:{ff} {status}<br>'.format(**data)
+	elif data['type']:
+		text += '{f}Type:{ff} {type}<br>'.format(**data)
+	elif data['status']:
+		text += '{f}Status:{ff} {status}<br>'.format(**data)
+	text += ('{f}Date:{ff} {date} ({age})<br>'
+	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 	self.value = data['code']
 	self.value_display = text
 	return text
