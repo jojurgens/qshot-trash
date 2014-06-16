@@ -204,15 +204,13 @@ class ColumnConfig(object):
 		    air""") }
 		self._clean_tooltips(tooltips)
 
-		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
+		no_grouping = ['code', 'thumbnail','id','hack','path_ref']
 		columns_width = {'code': 126,
 				         'description': 196,
 				         'hack': 0,
 				         'id': 30,
 				         'path_ref': 184,
 				         'path_root': 165,
-				         'path_thumbnail': 132,
-				         'path_thumbnail_source': 110,
 				         'scenes': 70,
 				         'scenes': 50,
 				         'sequences': 56,
