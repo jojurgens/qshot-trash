@@ -13,7 +13,6 @@ edit = True
 class SheMale(qshot.qgrid.data.Cell):
 	def set_data(self):
 		import qshot.entities.version.page.version_columns as kuk
-		reload(kuk)
 		try:
 			return kuk.SheMale_setDATA(self)
 		except Exception as err:
@@ -26,15 +25,17 @@ class SheMale(qshot.qgrid.data.Cell):
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
+		# TODO: Need to pass ENTIRE project dict, WITH future implementation of projectConfig
 		_columns_config = [
 			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
-			('id',            '',          'id',       False,   {'hidden':True}),
+			('id',            '',          'id',       False  , {'hidden':True}),
 		    ('code',          '',          'str',      False  , {'hidden':True}),
 		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SheMale}),
 		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
-		    ('name',          '',          'str',      False  , {'hidden':True}),
-		    ('type',          '',          'str',      False  , {'hidden':True}),
+		    ('name',          '',          'str',      True   , {'hidden':True}),
+		    ('type',          '',          'str',      True   , {'hidden':True}),
+		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
 		    ('status',        '',          'str',      False  , {'hidden':True}),
 		    ('format',        '',          'str',      False  , {'hidden':True}),
 		    ('file_modified', 'Modified',  'str',      False  , {'hidden':True}),
@@ -52,7 +53,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		           'name': 271,
 		           'path': 214,
 		           'status': 50,
-		           'tag_str': 50,
+		           'tagstr': 50,
 		           'summary': 180,
 		           'thumbnail': 90,
 		           'type': 50}
