@@ -1,3 +1,27 @@
+""" ::
+
+  import sys
+  import pymel.all as p
+  if not any(['qrender_2_2' in x for x in sys.path]):
+	  sys.path.insert(1, r'S:\pipeline\qscripts\qScripts_jj2\qscripts\packages\qrender\qrender_2_2')
+
+  import qrender.submit.maya_submit_arnold as arnie
+  reload(arnie)
+
+  arnie.PROJECTNAME = 'knutsen'
+  test_name = 'qshot_test_v003'
+  renderdir = 'N:/knutsen/footage/q005.0/testrenders/'+test_name
+
+  for shot in p.sequenceManager(listShots=1):
+	  arnie.submitShots(shot,
+						paths ={
+							  'renderdir':  renderdir,
+							  'filename':   shot.shotName.get() + '_' + test_name},
+						single_frame='middle',
+						gallery = True,
+						package = {'nolicense': False,
+								   'antialias': 1})
+"""
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)
@@ -11,14 +35,29 @@ if __name__=='__main__':
 	print '-'*80
 # ------------------------------------------------------------------------------
 
+import time
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 import qshot.api.thumbnail as thumbnail
 from qshot import Path
 
-def create(entity, dropped, type=None, errors='warn', **kwargs):
+def _log(level, text, verbosity, start_time=0):
+	if level <= verbosity:
+		if start_time:
+			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
+		else:
+			print '[qshot.api.gallery] ' + text
+
+def create(entity, dropped, type=None, errors='warn', verbosity=0, start_time=None, **kwargs):
 	#LOG(dropped)
+	if start_time is None:
+		start_time = time.time()
+	_log(2, '-'*80, verbosity, start_time)
+	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
 	records = []
+	if str(type) == "<type 'type'>": # goddamn, rename this
+		#_log("Replace <type 'type'> with ''", verbosity, start_time)
+		type = ''
 	entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
@@ -27,7 +66,9 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 	files, existing = _exclude_existing(entity, files)
 
 	for f in files:
+		_log(1, f, verbosity, start_time)
 		if f.size()==0:
+			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
 			continue # todo: message
 
 		# Make database entry *before* creating thumbnail. We'll need to know the
@@ -82,13 +123,18 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 				print 'AssetFile drop: keywords must be strings:',k
 			no_fucking_unicode[str(k)] = v
 
+		if verbosity == 3:
+			for k, v in no_fucking_unicode.items():
+				_log(3, '{0:>16} - {1}'.format(k,v), 3)
+
 		record = AF(**no_fucking_unicode)
+		_log(3, 'Created database record %s'%record, verbosity, start_time)
 		AF.session.add(record)
 		records.append(record)
 
 	if records: # todo: extract thumbnail shit to separate function
-		print 'SHITBANG'
 		AF.commit()
+		_log(2, 'Comitted database record %s'%record, verbosity, start_time)
 ##		#self.load([entity], force=True, clear=False)
 
 		# create thumbnails and add to database records
@@ -101,11 +147,17 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 				# use default thumbnail for pdf, doc, etc
 				if ext in ('calc pdf doc xls csv odf txt rtf').split(' '):
 					# no-thumbnail file type
+					_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
 					thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
+
 				elif filetype == 'movie':
+					_log(2, '_extract_video_thumbnail()', verbosity, start_time)
 					thumbnail_source = _extract_video_thumbnail(f)
+
 				else:
 					thumbnail_source = record['path']
+
+				_log(1, 'thumbnail_source = '+thumbnail_source, verbosity, start_time)
 
 				args = dict(entity_type='Assetfile',
 			                entity_id=record.id,
@@ -114,9 +166,11 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 			                save_to_database = False)
 
 				if errors=='strict':
+					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
 					thumb = thumbnail.create(**args)
 				else:
 					try:
+						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)
 						thumb = thumbnail.create(**args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
@@ -147,8 +201,11 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 							record.path_origin = f
 				else:
 					# copy file to cache
+					_log(2, 'copy_source_image()', verbosity, start_time)
 					source_copy = copy_source_image('Assetfile', record.id, f)
+					_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 					if is_local(f):
+						_log(1, 'Source file is local', verbosity, start_time)
 						# if local file, use source copy as original source path
 						if thumb:
 							thumb['thumbnail_source'] = source_copy
@@ -159,6 +216,11 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 						record.path = source_copy
 
 			if thumb:
+				_log(2, 'Set thumbnail', verbosity, start_time)
+				if verbosity == 3:
+					for k, v in no_fucking_unicode.items():
+						_log(3, '{0:>16} - {1}'.format(k,v), 3)
+
 				record._thumbnail = str(thumb)
 
 		record.commit()
@@ -177,6 +239,7 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 	else:
 		message = 'Whatev'
 
+	_log(1, message, verbosity, start_time)
 	return records, existing, message
 
 def _extract_video_thumbnail(f):
@@ -226,7 +289,6 @@ def _exclude_existing(entity, files):
 
 ##		if BETTER_CHECK:
 		if (f.stem, str(file_modified).split('.')[0]) in assetfiles:
-			print 'ALREADY EXISTS 1', f
 			existing.append(f)
 		else:
 			new.append(f)
@@ -268,8 +330,11 @@ def copy_source_image(entity_type, entity_id, source):
 
 
 if __name__=='__main__':
-	print 'startup'
+	start_time = time.time()
+	_log(1, str(sys.argv), 1, start_time)
+
 	from qshot.sql.model import TABLES
+	_log(1, 'Import database model', 1, start_time)
 	if len(sys.argv)==1:
 		entity_type, projectname, code, imagetype, path = ('Asset','knutsen','alfred_props','qshot_test',
 		                            r"S:\pipeline\qshot_storage\attachments\Assetfile\2562\0215.gif")
@@ -279,19 +344,32 @@ if __name__=='__main__':
 	table = TABLES[entity_type]
 	entity = table.find_one(table.projectname==projectname,
 	                        table.code==code)
-	print 'Found database entity:', entity
-	# Shot big_buck_bunny 08_a-team_001 "C:\_drive\pix_SATAN\21925_578058922210310_1438382948_n.jpg"
-	print 'start app'
-	print 'baby yeah;'
+	_log(1, 'Found database entity: %s' % entity, 1, start_time)
 
-##	entity = {
-##	    'entity_type': 'Shot',
-##	    'id': 1757,
-##	    'code': '08_a-team_001',
-##	    'projectname':'big_buck_bunny',
-##	    'project_id': 98
-##	}
-	print 'go for it, bitch'
-	x = create(entity, path, imagetype, errors='strict')
-	print 'Result:', x
+	orig_path = path = Path(path).replace('.exr', '.png')
 
+	if not path.exists() and 'beauty' not in path:
+		# temp beauty hack
+		parent, num, ext = path.splitnum()
+		if parent[-1] == '.':
+			parent = parent[:-1]
+		path = Path('{parent}-beauty.{num}{ext}'.format(**locals()))
+		_log(1, "Add 'beauty' to filename", 1, start_time)
+
+	if not path.exists():
+		# try with different padding
+		parent, num, ext = path.splitnum()
+		if len(num)==4:
+			num = int(num)
+			path = Path('{parent}-beauty.{num:05d}.png'.format(**locals()))
+			_log(1, "Use 4 digit padding", 1, start_time)
+		else:
+			num = int(num)
+			path = Path('{parent}-beauty.{num}.png'.format(**locals()))
+			_log(1, "Use 5 digit padding", 1, start_time)
+	if not path.exists():
+			_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
+			raise OSError('File not found '+orig_path)
+
+	x = create(entity, path, imagetype, errors='strict', verbosity=3, start_time=start_time)
+	_log(1, 'Done', 1, start_time)
