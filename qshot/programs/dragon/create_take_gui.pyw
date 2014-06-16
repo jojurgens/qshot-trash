@@ -24,6 +24,7 @@ del(imp, startup)
 import qshot
 import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.window2 as window2
 from qshot import Path
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
@@ -61,17 +62,19 @@ class Click(QtCore.QObject):
 
 
 
-class CreateTakeGui(QtGui.QWidget):
+class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname=''):
-		super(CreateTakeGui, self).__init__(parent)
+		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.DICT = self.__dict__
 		self.take = None
 		self.fake = fake
 
+		widget = QtGui.QWidget(self)
+		self.setCentralWidget(widget)
 		self.gui = Ui_Form()
-		self.gui.setupUi(self)
+		self.gui.setupUi(widget)
 
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
@@ -105,6 +108,13 @@ class CreateTakeGui(QtGui.QWidget):
 		#self.gui.f_layer.currentIndexChanged.connect(self._set_audio_checkBox)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
 
+	def settingsWrite(self):
+		settings = super(CreateTakeGui, self).settingsWrite()
+		settings.beginGroup('guiValues')
+		settings.setValue('f_shot', self.gui.f_shot.text())
+		settings.setValue('f_path', self.gui.f_path.toPlainText())
+		settings.endGroup()
+
 
 	def open_dir(self):
 		try:
@@ -135,14 +145,14 @@ class CreateTakeGui(QtGui.QWidget):
 
 
 	def create_take(self, create_db=True, create_files=True):
+		import qshot.programs.dragon.create_take as create
+		reload(create)
 		paths = self.get_paths()
 
-		if create_files and paths['xml'].exists():
+		if create_files and paths['xml'].exists() and not create.OVERWRITE:
 			err = AngryBobby(self, message='Take already exists')
 			return
 		else:
-			import qshot.programs.dragon.create_take as create
-			reload(create)
 			# temp hack
 			print 'create take temp arg hack'
 			projectname = 'solan2'
@@ -279,7 +289,7 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
 	take = CreateTakeGui(fake=True)
-	take.move(QtCore.QPoint(1600, 50))
+	#take.move(QtCore.QPoint(1600, 50))
 	applyScheme(take)
 	take.show()
 	sys.exit(app.exec_())
