@@ -69,7 +69,7 @@ def do_take_doodah(takedata, refresh_thumbnail=False, commit=True):
 	                sequence = shot.sequence,
 	                layer = takedata['layer'],
 	                takenum = takedata['takenum'],
-	                exposure_num = takedata['exposure'],
+	                exposure_num = takedata['exposure_num'],
 	                commit = False)
 
 	# read various camera related data from the take.xml file
@@ -109,6 +109,7 @@ def do_take_doodah(takedata, refresh_thumbnail=False, commit=True):
 
 	if not TAKE.length_real:
 		log('No frames yet')
+		db_versions = None
 	else:
 		db_versions = _version_balooba(project, shot, TAKE, takedata)
 

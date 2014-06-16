@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(233, 657)
+		Form.resize(233, 680)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -125,18 +125,12 @@ class Ui_Form(object):
 		self.f_path.setObjectName(_fromUtf8("f_path"))
 
 		self.verticalLayout.addWidget(self.f_path)
-		self.button_create_take_db = QtGui.QPushButton(Form)
-		self.button_create_take_db.setObjectName(_fromUtf8("button_create_take_db"))
+		self.line_2 = QtGui.QFrame(Form)
+		self.line_2.setFrameShape(QtGui.QFrame.HLine)
+		self.line_2.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line_2.setObjectName(_fromUtf8("line_2"))
 
-		self.verticalLayout.addWidget(self.button_create_take_db)
-		self.button_open_dir = QtGui.QPushButton(Form)
-		self.button_open_dir.setObjectName(_fromUtf8("button_open_dir"))
-
-		self.verticalLayout.addWidget(self.button_open_dir)
-		self.button_open_logwindow = QtGui.QPushButton(Form)
-		self.button_open_logwindow.setObjectName(_fromUtf8("button_open_logwindow"))
-
-		self.verticalLayout.addWidget(self.button_open_logwindow)
+		self.verticalLayout.addWidget(self.line_2)
 		self.checkBox_3 = QtGui.QCheckBox(Form)
 		self.checkBox_3.setEnabled(False)
 		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
@@ -153,6 +147,68 @@ class Ui_Form(object):
 		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
 
 		self.verticalLayout.addWidget(self.checkBox_2)
+		self.line = QtGui.QFrame(Form)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+
+		self.verticalLayout.addWidget(self.line)
+		self.button_create_take_db = QtGui.QPushButton(Form)
+		self.button_create_take_db.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"    color:  white;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }"))
+		self.button_create_take_db.setObjectName(_fromUtf8("button_create_take_db"))
+
+		self.verticalLayout.addWidget(self.button_create_take_db)
+		self.button_open_dir = QtGui.QPushButton(Form)
+		self.button_open_dir.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
+		self.button_open_dir.setObjectName(_fromUtf8("button_open_dir"))
+
+		self.verticalLayout.addWidget(self.button_open_dir)
+		self.button_open_logwindow = QtGui.QPushButton(Form)
+		self.button_open_logwindow.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+" }"))
+		self.button_open_logwindow.setObjectName(_fromUtf8("button_open_logwindow"))
+
+		self.verticalLayout.addWidget(self.button_open_logwindow)
 
 		self.retranslateUi(Form)
 		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.checkBox_2.setEnabled)
@@ -177,12 +233,12 @@ class Ui_Form(object):
 		self.takeLabel.setText(QtGui.QApplication.translate("Form", "Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.lengthLabel.setText(QtGui.QApplication.translate("Form", "Length", None, QtGui.QApplication.UnicodeUTF8))
 		self.addAudioLabel.setText(QtGui.QApplication.translate("Form", "Add Audio", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db.setText(QtGui.QApplication.translate("Form", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_dir.setText(QtGui.QApplication.translate("Form", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_logwindow.setText(QtGui.QApplication.translate("Form", "Open LogWindow", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_3.setText(QtGui.QApplication.translate("Form", "Include Audio", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox.setText(QtGui.QApplication.translate("Form", "Ignore Missing Audio", None, QtGui.QApplication.UnicodeUTF8))
 		self.checkBox_2.setText(QtGui.QApplication.translate("Form", "Ignore Missing X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take_db.setText(QtGui.QApplication.translate("Form", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_dir.setText(QtGui.QApplication.translate("Form", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_logwindow.setText(QtGui.QApplication.translate("Form", "Open LogWindow", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":

@@ -139,27 +139,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
 	scan.do_take_doodah(takedata, refresh_thumbnail=False, commit=True)
-##	if shot.seqname == 'q349.8':
-##		takedata.update({
-##		    'seqname': 'q349.8',
-##		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
-##		})
-	#code  = get_code(shotname, layer, takenum=1, exposure=1, **swallow):
-	#take = api_take create_take(shot, **loc)
 
-	#takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
-
-	##	import qshot.api.take as take_api
-	##	take = take_api.create_if(**takedata)
-
-##	tm = time.time()
-##	takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
-##	takedata.update({
-##		    'layer': 'xsheet',
-##		    'takenum': 1,
-##		    'seqname': 'q349.8',
-##		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
-##		})
 	return take
 
 

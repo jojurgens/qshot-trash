@@ -173,15 +173,7 @@ class CreateTakeGui(window2.MainWindow):
 			else:
 				self.take_created.emit(result)
 				self.gui.f_path.setPlainText(paths['take'])
-
-	#def handle_errors(self,
-
-
-##	def create_xsheet(self):
-##		paths = self.get_paths()
-##		import qshot.programs.dragon.create_take as cr
-##		reload(cr)
-##		cr.create_xsheet(paths=paths)
+				self.showInformation('Happy', 'Take created')
 
 
 	def shoot(self):
