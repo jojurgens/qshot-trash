@@ -31,6 +31,8 @@ from qshot.programs.dragon import HEAD, TAIL, DESKTOP_INI
 import qshot.programs.dragon.path_template as tpl
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
+import qshot.config as CONFIG
+OVERWRITE = CONFIG.IS_DEV
 
 
 def _handle_error(message, error_callback, exception_type=Exception):
@@ -93,7 +95,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	                          joinedload=['audio_file', 'tasks', 'takes'],
 	                          **swallow)
 
-	cuts = take_cuts.get_cutlist(shot.projectname, shot.seqname)
+	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
 
 
@@ -124,24 +126,40 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	create_scene_folder(paths['scene'])
 	create_take_folder(paths=paths)
-	write_take_xml(paths['take'], **args)
 
+	if copy_xsheet:
+		source = paths['xsheet'] / 'take.xml'
+		dest = paths['take'] / 'take.xml'
+		source.copy_to(paths['take'], overwrite=OVERWRITE)
+	else:
+		write_take_xml(paths['take'], **args)
 
-	#take = create_take(shot, **loc)
+	# Run scan_scene right away after creating folders. Just wanna create the take
+	import qshot.programs.dragon.scan_scene as scan
+	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
+	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
+	scan.do_take_doodah(takedata, refresh_thumbnail=False, commit=True)
+##	if shot.seqname == 'q349.8':
+##		takedata.update({
+##		    'seqname': 'q349.8',
+##		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
+##		})
+	#code  = get_code(shotname, layer, takenum=1, exposure=1, **swallow):
+	#take = api_take create_take(shot, **loc)
 
 	#takedata = take_paths.resolve_takedata_from_path(paths['exposure'])
 
 	##	import qshot.api.take as take_api
 	##	take = take_api.create_if(**takedata)
 
-	tm = time.time()
-	takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
-	takedata.update({
-		    'layer': 'xsheet',
-		    'takenum': 1,
-		    'seqname': 'q349.8',
-		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
-		})
+##	tm = time.time()
+##	takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
+##	takedata.update({
+##		    'layer': 'xsheet',
+##		    'takenum': 1,
+##		    'seqname': 'q349.8',
+##		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
+##		})
 	return take
 
 
