@@ -87,6 +87,7 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 		records.append(record)
 
 	if records: # todo: extract thumbnail shit to separate function
+		print 'SHITBANG'
 		AF.commit()
 ##		#self.load([entity], force=True, clear=False)
 
@@ -106,30 +107,30 @@ def create(entity, dropped, type=None, errors='warn', **kwargs):
 				else:
 					thumbnail_source = record['path']
 
-					args = dict(entity_type='Assetfile',
-					            entity_id=record.id,
-					            source = thumbnail_source,
-					            fit = 'square',
-					            save_to_database = False)
+				args = dict(entity_type='Assetfile',
+			                entity_id=record.id,
+			                source = thumbnail_source,
+			                fit = 'square',
+			                save_to_database = False)
 
-					if errors=='strict':
+				if errors=='strict':
+					thumb = thumbnail.create(**args)
+				else:
+					try:
 						thumb = thumbnail.create(**args)
-					else:
-						try:
-							thumb = thumbnail.create(**args)
-						except Exception as err:
-							print 'THUMBNAIL ERROR 9895:', err
-							thumb = None
+					except Exception as err:
+						print 'THUMBNAIL ERROR 9895:', err
+						thumb = None
 
 				# Copy the source image to qshot storage.
 				# If dropped is movie, we will be copying the extracted image from
 				# the users temp folder
 				# TODO: Should we copy movies as well, maybe not if theyre huge
 
-				if format=='movie':
+				if filetype=='movie':
 					# For movies, thumbnail souce is the extracted image
 					# this is copied from the users local temp folder
-					if thumb:
+					if thumb: # this should be handled same way as when dropping local images
 						thumbnail_source_copy = copy_source_image('Assetfile', record.id, thumbnail_source)
 						thumb['thumbnail_source'] = thumbnail_source_copy
 

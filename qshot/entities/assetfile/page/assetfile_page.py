@@ -182,6 +182,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		if dropped[0].startswith('\\\\') \
+		   or os.name=='nt' and dropped[0].startswith('//'):
+			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
+			return
 		if not self.config_page['is_subtab']\
 		   and not self.get_filters()['link_type'] == 'Project':
 			things = ['images','movies'][any([x in dropped[0].lower()
@@ -218,7 +222,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if CONFIG.IS_DEV:
 			import qshot.api.gallery as api_gallery
 			reload(api_gallery)
-			added, exists, message = api_gallery.create(entity, dropped, type)
+			added, exists, message = api_gallery.create(entity, dropped,
+			                                            type, errors='strict')
 			if self:
 				self.show_info_popup([message])
 		else:
