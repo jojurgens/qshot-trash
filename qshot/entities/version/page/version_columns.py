@@ -171,6 +171,32 @@ def SheMale_setDATA(self):
 	return text
 
 
+def FistFuck_setDATA(self):
+	#def tr(k, v):
+	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
+	if not self._rowSourceData['data']:
+		self.value_display = ''
+		return ''
+	data = self._rowSourceData['data'].copy()
+
+	data['f'] = '<b><font color=grey>'
+	data['ff'] = '<font></b>'
+
+	#import qshot.lib.helpers as h
+	#data['time'] = h.time_pretty(data['duration']['total'],shortnames=True, s=False)
+	data['time2'] = data['duration']['total']
+	data['highest'] =  data['memory']['highest']
+	data['sampling'] =  data['package']['arnold_flags']['antialias']
+
+	text = ('{f}Time:{ff} {time2}<br>'
+	        '{f}Memory:{ff} {highest} mb<br>'
+	        '{f}Sampling:{ff} {sampling} mb<br>'
+	        '{f}id: {ff}{id}').format(**data)
+
+	self.value = data['id']
+	self.value_display = text
+	return text
+
 
 def CODE_setDATA(self):
 	data = self._rowSourceData

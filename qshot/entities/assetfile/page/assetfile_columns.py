@@ -22,6 +22,48 @@ class SheMale(qshot.qgrid.data.Cell):
 				self.value_display = self._rowSourceData['code']
 			return self.value_display
 
+class FistFuck(qshot.qgrid.data.Cell):
+	def set_data(self):
+		import qshot.entities.version.page.version_columns as kuk
+		if 0:
+			if not self._rowSourceData['data']:
+				self.value_display = ''
+				return ''
+			data = self._rowSourceData['data'].copy()
+
+			data.update({'date':'?', 'ext': '?', 'age': '?'})
+			if data['file_modified']:
+				data['date'] = str(data['file_modified']).split(' ')[0]
+			data['age'] = h.time_ago(data['file_modified'])
+			if data['path_origin']:
+				data['ext']  = data['path_origin'].split('.')[-1]
+			elif data['path']:
+				data['ext']  = data['path'].split('.')[-1]
+
+			data['f'] = '<b><font color=grey>'
+			data['ff'] = '<font></b>'
+			text = ' '
+			if data['status']:
+				text = '<img src=":/status/{status}"> '.format(**data)
+			text += '<b><font color="lightBlue">%s<font></b><br>' % data['name']
+			if data['version']:
+				text += '{f}Version:{ff} {version}<br>'.format(**data)
+			if  data['type']:
+				text += '{f}Type:{ff} {type}<br>'.format(**data)
+			text += ('{f}Date:{ff} {date} ({age})<br>'
+					 '{f}Added By:{ff} {created_by_str}<br>').format(**data)
+			self.value = data['code']
+			self.value_display = text
+			return text
+		try:
+			return kuk.FistFuck_setDATA(self)
+		except Exception as err:
+			if CONFIG.IS_DEV:
+				self.value_display = repr(err)
+			else:
+				self.value_display = self._rowSourceData['code']
+			return self.value_display
+
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 	def __init__(self, projectname='', gridConfig=None,  **swallow):
@@ -32,6 +74,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('id',            '',          'id',       False  , {'hidden':True}),
 		    ('code',          '',          'str',      False  , {'hidden':True}),
 		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SheMale}),
+		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': FistFuck}),
 		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
 		    ('name',          '',          'str',      True   , {'hidden':True}),
 		    ('type',          '',          'str',      True   , {'hidden':True}),
@@ -45,18 +88,23 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
 		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1, 'private':True})
 		]
-		_widths = {'code': 293,
+		_widths = {'code': 244,
+		           'comment': 278,
+		           'created_at': 111,
+		           'created_by_str': 50,
 		           'file_modified': 65,
 		           'file_size_pretty': 84,
-		           'hack': 0,
-		           'id': 0,
-		           'name': 271,
-		           'path': 214,
+		           'format': 50,
+		           'id': 30,
+		           'name': 231,
+		           'path': 0,
+		           'path_origin': 10,
+		           'render': 111,
 		           'status': 50,
-		           'tagstr': 50,
-		           'summary': 180,
-		           'thumbnail': 90,
-		           'type': 50}
+		           'summary': 237,
+		           'thumbnail': 142,
+		           'type': 73,
+		           'version': 85}
 
 		self.columns = []
 		columnconfig = []
