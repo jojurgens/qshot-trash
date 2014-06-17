@@ -1,27 +1,3 @@
-""" ::
-
-  import sys
-  import pymel.all as p
-  if not any(['qrender_2_2' in x for x in sys.path]):
-	  sys.path.insert(1, r'S:\pipeline\qscripts\qScripts_jj2\qscripts\packages\qrender\qrender_2_2')
-
-  import qrender.submit.maya_submit_arnold as arnie
-  reload(arnie)
-
-  arnie.PROJECTNAME = 'knutsen'
-  test_name = 'qshot_test_v003'
-  renderdir = 'N:/knutsen/footage/q005.0/testrenders/'+test_name
-
-  for shot in p.sequenceManager(listShots=1):
-	  arnie.submitShots(shot,
-						paths ={
-							  'renderdir':  renderdir,
-							  'filename':   shot.shotName.get() + '_' + test_name},
-						single_frame='middle',
-						gallery = True,
-						package = {'nolicense': False,
-								   'antialias': 1})
-"""
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)
@@ -48,7 +24,8 @@ def _log(level, text, verbosity, start_time=0):
 		else:
 			print '[qshot.api.gallery] ' + text
 
-def create(entity, dropped, type=None, errors='warn', verbosity=0, start_time=None, **kwargs):
+def create(entity, dropped, type=None, version='', first_middle_last='',
+           errors='warn', verbosity=0, start_time=None, **kwargs):
 	#LOG(dropped)
 	if start_time is None:
 		start_time = time.time()
@@ -74,6 +51,7 @@ def create(entity, dropped, type=None, errors='warn', verbosity=0, start_time=No
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
+
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -101,7 +79,8 @@ def create(entity, dropped, type=None, errors='warn', verbosity=0, start_time=No
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
 		    file_size     = f.size(),
-		    file_size_pretty = f.size_pretty()
+		    file_size_pretty = f.size_pretty(),
+		    link_name     = '12121232'
 		)
 		if entity['entity_type']=='Project':
 			args['show_in_project_gallery'] = True
@@ -335,11 +314,9 @@ if __name__=='__main__':
 
 	from qshot.sql.model import TABLES
 	_log(1, 'Import database model', 1, start_time)
-	if len(sys.argv)==1:
-		entity_type, projectname, code, imagetype, path = ('Asset','knutsen','alfred_props','qshot_test',
-		                            r"S:\pipeline\qshot_storage\attachments\Assetfile\2562\0215.gif")
-	else:
-		entity_type, projectname, code, imagetype, path = sys.argv[1:]
+
+	# Shot knutsen q016.0_s015.0 RenderTest SviskeBalle middle N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
+	entity_type, projectname, code, imagetype, version, first_middle_last, path = sys.argv[1:]
 
 	table = TABLES[entity_type]
 	entity = table.find_one(table.projectname==projectname,
@@ -354,6 +331,11 @@ if __name__=='__main__':
 		if parent[-1] == '.':
 			parent = parent[:-1]
 		path = Path('{parent}-beauty.{num}{ext}'.format(**locals()))
+		if not path.exists():
+			filler = path.parent.files('*.exr')
+			if filler and '_beauty' in filler[0]:
+			# even more temp hack until changing path template in submitter
+				path = Path('{parent}.{num}_beauty{ext}'.format(**locals()))
 		_log(1, "Add 'beauty' to filename", 1, start_time)
 
 	if not path.exists():
@@ -368,8 +350,9 @@ if __name__=='__main__':
 			path = Path('{parent}-beauty.{num}.png'.format(**locals()))
 			_log(1, "Use 5 digit padding", 1, start_time)
 	if not path.exists():
-			_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
-			raise OSError('File not found '+orig_path)
+		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
+		raise OSError('File not found '+orig_path)
 
-	x = create(entity, path, imagetype, errors='strict', verbosity=3, start_time=start_time)
+	x = create(entity, path, imagetype, version, first_middle_last=first_middle_last,
+	           errors='strict', verbosity=3, start_time=start_time)
 	_log(1, 'Done', 1, start_time)
