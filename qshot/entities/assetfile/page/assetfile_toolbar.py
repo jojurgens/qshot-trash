@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.gui.widgetss.statusCombo as cbCombo
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
@@ -19,6 +20,9 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		self.__debug('')
+		#try:
+		# haha, what a joke
+		is_shot = self.parent().parent().parent().config_page['page_type'] == 'Shot'
 
 		if not self.config_page['is_subtab']:
 			self.link_type = QtGui.QComboBox(self)
@@ -32,37 +36,33 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(self.link_type)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
-		self.screenGrab = QtGui.QPushButton(self)
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png"))
-		self.screenGrab.setIcon(icon)
-		self.screenGrab.setFlat(True)
-		self.screenGrab.setMaximumWidth(20)
-		self.screenGrab.setToolTip('Create Gallery item from screengrab')
-		self.screenGrab.setStatusTip('Create Gallery item from screengrab')
+		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
+		            icon = qicons2.shotgun.tank_camera.getQIcon(),
+		            tip = 'Create Gallery item from screengrab')
 		self.screenGrab.clicked.connect(lambda *x:
 		    self.signal_command.emit('gallery_screengrab', {}))
 
 		self.mainLayout.addWidget(self.screenGrab)
 
+		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
 		self.filter_type = assetfile_types.TypeCombo(self)
 		self.filter_type.setMinimumWidth(100)
 		self.filter_type.view().setMinimumWidth(100)
 		self.filter_type.view().setMinimumHeight(100)
-
 		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
-
-##		self.filter_approved_checkbox = QtGui.QCheckBox('Show approved only')
-##		self.filter_approved_checkbox.clicked[bool].connect(
-##		    lambda: self.signal_assetfile_filters_changed.emit())
-
-		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
-		#self.mainLayout.addWidget(self.filter_approved_checkbox)
 
-		#self.status_combo = widgets.EntityCombo2(self)
-		#for status in config_tasks.GALLERY_STATUSES
+		if is_shot:
+			self.mainLayout.addWidget(QtGui.QLabel('  Version:  '))
+			self.filter_version = assetfile_types.VersionCombo(self)
+			self.filter_version.setMinimumWidth(140)
+			self.filter_version.view().setMinimumWidth(100)
+			self.filter_version.view().setMinimumHeight(100)
+			self.filter_version.signal_combo_changed.connect(self._emit_filters_changed)
+			self.mainLayout.addWidget(self.filter_version)
+			self.mainLayout.addWidget(QtGui.QLabel('  '))
+
 		self.status_combo = widgets.EntityCombo2(self,
 		                                config_tasks.GALLERY_STATUSES.statuses())
 		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
@@ -91,6 +91,7 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('Path')
+		self.text_search_path.setVisible(not is_shot)
 
 		self.text_search_code = SearchField(self)
 		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)

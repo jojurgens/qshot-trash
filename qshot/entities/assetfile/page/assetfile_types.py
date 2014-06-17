@@ -84,6 +84,8 @@ class TypeCombo(widgets.EntityCombo2):
 		self.view().setMinimumHeight(height)
 
 
+
+
 class TypeMenu(QtGui.QMenu):
 	signal_typemenu_set_type = QtCore.pyqtSignal(str)
 
@@ -122,4 +124,19 @@ class TypeMenu(QtGui.QMenu):
 		if ok:
 			self.signal_typemenu_set_type.emit(text)
 			self._cache.add_item(self._projectname, text)
+
+
+class VersionCombo(widgets.EntityCombo2):
+	COMBO_HEIGHT = 16
+
+	def refresh(self, versions=''):
+		versions = [{'code': v, 'name': v} for v in versions]
+		self.add_items(versions, 'name', first_empty=True)
+
+		height = self.COMBO_HEIGHT + (len(versions) * self.COMBO_HEIGHT)
+		if height < 30:
+			height = 30
+		if height > 150:
+			height = 150
+		self.view().setMinimumHeight(height)
 

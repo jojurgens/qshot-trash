@@ -69,7 +69,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 						 'project_id': e['project_id'],
 						 'projectname': e['projectname'],
 						 'id': e[id_key]})
-
 			else:
 				self.step = ''
 				self.current_entities = entities
@@ -91,6 +90,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
 
 
+	def _onDataLoaded(self, sourcedata):
+		# update Version combo with names of currently loaded versions
+		# todo: Call it something else
+		versions = [e['version'] for e in sourcedata if e['version']]
+		versions = sorted(set(versions), key=lambda x: x.lower())
+		self.toolBar.filter_version.refresh(versions)
+
+
+
 	def build_query(self):
 		filters = self.get_filters()
 		if self.current_entities: # self.config_page['is_subtab']
@@ -105,7 +113,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			conditions =  [
 			    ['projectname', 'is', [self.config_page['projectname']]]]
 			# This is *probably* the project wide Gallery page
-			if filters['link_type']=='Project':
+			if filters.get('link_type')=='Project':
 				conditions.append(['show_in_project_gallery', 'is', [True]])
 			elif 'link_type' in filters and filters['link_type']!='All':
 				conditions.append(['link_type', 'is', [filters['link_type']]])
@@ -119,6 +127,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		if filters.get('date_added'):
 			conditions.append(['created_at', '>=', filters['date_added']])
+
+		if filters.get('version'):
+			conditions.append(['version', 'is', filters['version']])
 
 		if filters.get('status'):
 			conditions.append(['status', 'is', filters['status']]) # todo (none)
@@ -164,20 +175,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 		if not self.config_page['is_subtab']:
-			return {
+			filters = {
 		    'link_type': self.toolBar.link_type.currentText(),
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
 			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
+			'version': '',
 		    'status': status}
 
-		return {
+		filters = {
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
 			'comment': self.toolBar.text_search_code.text(),
 			'date_added': date_added,
+			'version': '',
 		    'status': status}
+		if hasattr(self.toolBar, 'filter_version'):
+			filters['version'] = self.toolBar.filter_version.currentText()
+		return filters
 
 
 	def _on_received_drop(self, view, cell, dropped):
@@ -260,9 +276,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def on_double_clicked(self, view, index):
 		from qshot import Path
-		col = index.internalPointer().columnConfig(index)
-		if col.code in ('comment', 'tag_str'):
-			return
+		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
+			# dont show ImageViewer when double clicking editable cells
+			col = index.internalPointer().columnConfig(index)
+			if col.editable or col.code=='path_origin':
+				return
 
 		self.__signal('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
