@@ -41,7 +41,7 @@ class DetailsForm(details.Details):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(icondir + 'vimeo.png'))
 		self.gui.b_vimeo.setIcon(icon)
-		self.gui.b_youtube.clicked[bool].connect(
+		self.gui.b_vimeo.clicked[bool].connect(
 			    lambda x: self.cmd_open_url(self.gui.f_vimeo))
 
 		self.gui.b_select_root.hide()

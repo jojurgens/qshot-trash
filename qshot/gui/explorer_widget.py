@@ -860,6 +860,7 @@ class FileInfoTab(QtGui.QWidget):
 		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
 		self.text.setTabStopWidth(30)
 
+		tm = time.time()
 		import qshot.qt.imageviewer as imageviewer
 		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
@@ -881,9 +882,7 @@ class FileInfoTab(QtGui.QWidget):
 		self.main_layout.addWidget(self.treewidget)
 
 		self.showWidget('nada')
-		self
-		#self.treewidget.hide()
-		#self.image.hide()
+		#print 'IMAGEVIEWER', round(time.time()-tm, 3)
 
 
 	def showWidget(self, which):

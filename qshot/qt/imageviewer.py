@@ -322,6 +322,7 @@ class ImageViewer(QtGui.QFrame):
 		:type pixmap: |QPixmap| or None
 		:param name: name associated with this ImageViewer
 		:type name: str or None"""
+		# 1.5 1 82, 2.5
 		super(ImageViewer, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
 
@@ -342,6 +343,9 @@ class ImageViewer(QtGui.QFrame):
 		#self._view.setViewportUpdateMode(QtGui.QGraphicsView.SmartViewportUpdate)
 		#self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
 		self._view.setTransformationAnchor(QtGui.QGraphicsView.AnchorViewCenter)
+
+		# doesnt work
+		# self._view.setResizeAnchor(QtGui.QGraphicsView.AnchorUnderMouse)
 
 		#pass along underlying signals
 		self._scene.changed.connect(self.sceneChanged)

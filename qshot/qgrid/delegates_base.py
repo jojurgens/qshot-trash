@@ -146,6 +146,8 @@ class EditDelegate_mixin(object):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
+		if not self.columnSingle:
+			return
 		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
 			return
 		if self.columnSingle.showMenuOnDoubleClick:

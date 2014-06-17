@@ -43,7 +43,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('created_at',  'Date Added',  'str',      False  , {'hidden':True}),
 		    ('created_by_str', 'Added By', 'str',      False  , {'hidden':True}),
 		    ('path_origin',    'Path',     'str',      False  , {'hidden':True, 'wordwrap': 1}),
-		    ('path',           'Path qShot Cache','str',False , {'hidden':True, 'wordwrap': 1, 'private':True})
+		    ('path',           'Path Qshot Cache','str',False , {'hidden':True, 'wordwrap': 1, 'private':True})
 		]
 		_widths = {'code': 293,
 		           'file_modified': 65,

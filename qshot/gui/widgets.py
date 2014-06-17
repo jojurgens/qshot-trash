@@ -98,6 +98,9 @@ class EntityCombo(QtGui.QComboBox):
 		self.addItem('')
 
 		for entry in data:
+			#if isinstance(entry, basestring):
+			#	self.addItem(entry)
+
 			if 'icon' in entry:
 				icon = qicons.Icon(entry['icon']).getQIcon()
 				self.addItem(icon, entry[display_key])
