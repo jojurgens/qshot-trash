@@ -24,14 +24,23 @@ def _log(level, text, verbosity, start_time=0):
 		else:
 			print '[qshot.api.gallery] ' + text
 
-def create(entity, dropped, type=None, version='', first_middle_last='',
-           errors='warn', verbosity=0, start_time=None, **kwargs):
+def create(entity, dropped,
+           type=None,
+           version='',
+           single_frame='',
+           framenumber=None,
+           qube_label=None,
+           errors='warn',
+           verbosity=0,
+           start_time=None,
+           refresh = False,
+           **kwargs):
 	#LOG(dropped)
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
-	records = []
+
 	if str(type) == "<type 'type'>": # goddamn, rename this
 		#_log("Replace <type 'type'> with ''", verbosity, start_time)
 		type = ''
@@ -42,6 +51,7 @@ def create(entity, dropped, type=None, version='', first_middle_last='',
 	files = map(Path, dropped)
 	files, existing = _exclude_existing(entity, files)
 
+	records = []
 	for f in files:
 		_log(1, f, verbosity, start_time)
 		if f.size()==0:
@@ -51,7 +61,17 @@ def create(entity, dropped, type=None, version='', first_middle_last='',
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
 		code = name = f.stem
+##		link_name = ''
 
+		# if this is a a shot test frame and laidadai
+		if type == 'RenderTest' and single_frame:
+			# stupid cocksucker
+			ff = f.replace('_beauty', '')
+			splat = ff.splitnum()
+			name = splat[0].name
+			if name[-1] in ('.','-','_'):
+				name = name[:-1]
+			name += ' (' + single_frame + ')'
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -60,10 +80,10 @@ def create(entity, dropped, type=None, version='', first_middle_last='',
 			except:
 				projectname = entity['projectname']
 				print 'Probably dropped on Project overview page'
-
 		else:
 			project_id = entity['project_id']
 			projectname = entity['projectname']
+
 
 		filetype = Path(f).filetype
 
@@ -76,11 +96,12 @@ def create(entity, dropped, type=None, version='', first_middle_last='',
 		    project_id    = project_id,
 		    projectname   = projectname,
 		    link_type     = entity['entity_type'],
+		    link_name     = entity['code'],
+		    frame         = framenumber,
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
 		    file_size     = f.size(),
-		    file_size_pretty = f.size_pretty(),
-		    link_name     = '12121232'
+		    file_size_pretty = f.size_pretty()
 		)
 		if entity['entity_type']=='Project':
 			args['show_in_project_gallery'] = True
@@ -312,17 +333,7 @@ if __name__=='__main__':
 	start_time = time.time()
 	_log(1, str(sys.argv), 1, start_time)
 
-	from qshot.sql.model import TABLES
-	_log(1, 'Import database model', 1, start_time)
-
-	# Shot knutsen q016.0_s015.0 RenderTest SviskeBalle middle N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
-	entity_type, projectname, code, imagetype, version, first_middle_last, path = sys.argv[1:]
-
-	table = TABLES[entity_type]
-	entity = table.find_one(table.projectname==projectname,
-	                        table.code==code)
-	_log(1, 'Found database entity: %s' % entity, 1, start_time)
-
+def __stoopid_path_hackshit(Path, path, start_time, _log):
 	orig_path = path = Path(path).replace('.exr', '.png')
 
 	if not path.exists() and 'beauty' not in path:
@@ -352,7 +363,42 @@ if __name__=='__main__':
 	if not path.exists():
 		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
 		raise OSError('File not found '+orig_path)
+	return path
 
-	x = create(entity, path, imagetype, version, first_middle_last=first_middle_last,
-	           errors='strict', verbosity=3, start_time=start_time)
+if __name__=='__main__':
+	start_time = time.time()
+	_log(1, str(sys.argv), 1, start_time)
+
+	from qshot.sql.model import TABLES
+	_log(1, 'Import database model', 1, start_time)
+
+	"""
+	('{python} {pyfile} Shot '
+	               '{projectname} {shotname} RenderTest {version} {framenumber} {single_frame} '
+		          ' {label} {path}"').format(**locals())
+	Shot knutsen q016.0_s015.0 RenderTest SviskeBalle 6666 middle
+	N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s015.0_qshot_test_v001.5328.exr"
+	"""
+	(entity_type, projectname, code, imagetype, version,
+	 framenumber, single_frame, qube_label, path) = sys.argv[1:]
+
+	_log(1, 'Import database model', 1, start_time)
+
+	table = TABLES[entity_type]
+	entity = table.find_one(table.projectname==projectname,
+	                        table.code==code)
+	_log(1, 'Found database entity: %s' % entity, 1, start_time)
+
+	path = __stoopid_path_hackshit(Path, path, start_time, _log)
+	_log(1, 'Qshot party: %s' % path, 1, start_time)
+
+
+	x = create(entity, path, imagetype, version,
+	           framenumber = framenumber,
+	           single_frame=single_frame,
+	           qube_label=qube_label,
+	           errors='strict',
+	           verbosity=3,
+	           start_time=start_time,
+	           refresh=True)
 	_log(1, 'Done', 1, start_time)
