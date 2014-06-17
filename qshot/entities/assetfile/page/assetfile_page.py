@@ -95,8 +95,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# todo: Call it something else
 		versions = [e['version'] for e in sourcedata if e['version']]
 		versions = sorted(set(versions), key=lambda x: x.lower())
-		self.toolBar.filter_version.refresh(versions)
-
+		if hasattr(self.toolBar, 'filter_version'):
+			self.toolBar.filter_version.refresh(versions)
 
 
 	def build_query(self):
@@ -128,8 +128,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if filters.get('date_added'):
 			conditions.append(['created_at', '>=', filters['date_added']])
 
-		if filters.get('version'):
-			conditions.append(['version', 'is', filters['version']])
+##		if filters.get('version'):
+##			conditions.append(['version', 'is', filters['version']])
 
 		if filters.get('status'):
 			conditions.append(['status', 'is', filters['status']]) # todo (none)
@@ -191,8 +191,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			'date_added': date_added,
 			'version': '',
 		    'status': status}
-		if hasattr(self.toolBar, 'filter_version'):
-			filters['version'] = self.toolBar.filter_version.currentText()
+##		if hasattr(self.toolBar, 'filter_version'):
+##			filters['version'] = self.toolBar.filter_version.currentText()
 		return filters
 
 

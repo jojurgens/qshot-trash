@@ -22,8 +22,10 @@ class ToolBar(tb3.ToolBar):
 		self.__debug('')
 		#try:
 		# haha, what a joke
-		is_shot = self.parent().parent().parent().config_page['page_type'] == 'Shot'
-
+##		try:
+##			is_shot = self.parent().parent().parent().config_page['page_type'] == 'Shot'
+##		except:
+##			is_shot = False
 		if not self.config_page['is_subtab']:
 			self.link_type = QtGui.QComboBox(self)
 			self.link_type.addItem('Project')
@@ -53,15 +55,15 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		if is_shot:
-			self.mainLayout.addWidget(QtGui.QLabel('  Version:  '))
-			self.filter_version = assetfile_types.VersionCombo(self)
-			self.filter_version.setMinimumWidth(140)
-			self.filter_version.view().setMinimumWidth(100)
-			self.filter_version.view().setMinimumHeight(100)
-			self.filter_version.signal_combo_changed.connect(self._emit_filters_changed)
-			self.mainLayout.addWidget(self.filter_version)
-			self.mainLayout.addWidget(QtGui.QLabel('  '))
+##		if is_shot:
+##			self.mainLayout.addWidget(QtGui.QLabel('  Version:  '))
+##			self.filter_version = assetfile_types.VersionCombo(self)
+##			self.filter_version.setMinimumWidth(140)
+##			self.filter_version.view().setMinimumWidth(100)
+##			self.filter_version.view().setMinimumHeight(100)
+##			self.filter_version.signal_combo_changed.connect(self._emit_filters_changed)
+##			self.mainLayout.addWidget(self.filter_version)
+##			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
 		self.status_combo = widgets.EntityCombo2(self,
 		                                config_tasks.GALLERY_STATUSES.statuses())
@@ -91,7 +93,7 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('Path')
-		self.text_search_path.setVisible(not is_shot)
+##		self.text_search_path.setVisible(not is_shot)
 
 		self.text_search_code = SearchField(self)
 		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
