@@ -107,6 +107,31 @@ def create(entity, dropped,
 			args['show_in_project_gallery'] = True
 		args.update(kwargs)
 
+
+		if qube_label:
+			try:
+				import qshot.programs.qube.query as qq
+				jobs = qq.jobinfo(fields=['agenda'],
+					              filters={'label': qube_label, 'kind':'arnold'})
+				if jobs:
+					job = jobs[0]
+					dur = qq.calculate_durations(job)
+					ram = qq.get_memory_info(jobs[0])
+					qube_data = {
+						 'duration': qq.calculate_durations(job),
+						 'memory': qq.get_memory_info(job)}
+					for k in ('id','user','label','env','package'):
+						qube_data[k] = job[k]
+					for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
+						del(qube_data['package'][k])
+
+					args['data'] = qube_data
+					_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
+					_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
+					_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+			except Exception as err:
+				_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+				_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 		#if 'approved' in f.lower():
 		#	args['status'] = 'apr'
 
@@ -329,9 +354,6 @@ def copy_source_image(entity_type, entity_id, source):
 	return source_backup
 
 
-if __name__=='__main__':
-	start_time = time.time()
-	_log(1, str(sys.argv), 1, start_time)
 
 def __stoopid_path_hackshit(Path, path, start_time, _log):
 	orig_path = path = Path(path).replace('.exr', '.png')
