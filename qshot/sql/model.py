@@ -333,6 +333,7 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
 	link_code      = sq.Column(sq.Unicode(256))
 	frame          = sq.Column(sq.Integer, nullable=True)
+	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 
 	def extract(self):

@@ -307,7 +307,7 @@ def _find_one(table, key, value, project_id, errors, joinedload, precommit):
 
 
 
-def resolve_user(pattern, records, errors='strict'):
+def resolve_user(pattern, records=None, errors='strict'):
 	table = m.User
 
 	if records:
