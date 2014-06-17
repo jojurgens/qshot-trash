@@ -217,7 +217,7 @@ def set(target, new_value, old_value, initiator):
 
 	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
 	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
-		return
+		return new_value
 
 ##	if isinstance(target, m.Task):
 ##		if key=='asset_id':

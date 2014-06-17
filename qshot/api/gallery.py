@@ -93,6 +93,7 @@ def create(entity, dropped,
 		    path          = f.str.replace('\\','/'),
 		    type          = type,
 		    format        = filetype,
+		    version       = version,
 		    project_id    = project_id,
 		    projectname   = projectname,
 		    link_type     = entity['entity_type'],
@@ -107,7 +108,7 @@ def create(entity, dropped,
 			args['show_in_project_gallery'] = True
 		args.update(kwargs)
 
-
+		user = None
 		if qube_label:
 			try:
 				import qshot.programs.qube.query as qq
@@ -129,9 +130,12 @@ def create(entity, dropped,
 					_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
 					_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
 					_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+
+####					user = job['user']
 			except Exception as err:
 				_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
 				_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+
 		#if 'approved' in f.lower():
 		#	args['status'] = 'apr'
 
