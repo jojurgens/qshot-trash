@@ -332,10 +332,8 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
 	link_code      = sq.Column(sq.Unicode(256))
-	version        = sq.Column(sq.Unicode(64))
-
-	def __repr__(self):
-		return u"GalleryItem(code='%s', id=%s)" % (self.code, self.id)
+	frame          = sq.Column(sq.Integer, nullable=True)
+	data           = sq.Column(sq.PickleType)
 
 	def extract(self):
 		data = super(Assetfile, self).extract()
