@@ -270,7 +270,8 @@ class ThumbnailWidget(QtGui.QWidget):
 
         return pm
 
-def main(parent, callback=None, thumbnailButton=False, galleryButton=False):
+def main(parent, callback=None,
+         thumbnailButton=False, galleryButton=False, noteButton=False):
     win = QtGui.QMainWindow(parent)
     win.setWindowFlags(Qt.WindowStaysOnTopHint)
     win.resize(22,22)
@@ -280,15 +281,17 @@ def main(parent, callback=None, thumbnailButton=False, galleryButton=False):
     thumbWidget.setMaximumWidth(320)
     thumbWidget.setMaximumHeight(320)
 
-    if thumbnailButton or galleryButton:
+    if thumbnailButton or galleryButton or noteButton:
         widget =    QtGui.QWidget(win)
         win.setCentralWidget(widget)
         lay = QtGui.QVBoxLayout(widget)
         lay.addWidget(thumbWidget)
         butt_thumb = QtGui.QPushButton('Set as thumbnail')
         butt_gallery = QtGui.QPushButton('Add to Gallery')
+        butt_note = QtGui.QPushButton('Add to Note')
         for what, b, visible in (('gallery_screengrab', butt_gallery, galleryButton),
-                                 ('thumbnail_screengrab', butt_thumb, thumbnailButton)):
+                                 ('thumbnail_screengrab', butt_thumb, thumbnailButton),
+                                 ('note_screengrab', butt_note, noteButton)):
             b.setEnabled(False)
             b.setVisible(visible)
             lay.addWidget(b)

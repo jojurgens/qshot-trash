@@ -482,7 +482,11 @@
        </widget>
       </item>
       <item>
-       <widget class="EntityCombo" name="to_combo"/>
+       <widget class="EntityCombo" name="to_combo">
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+       </widget>
       </item>
       <item>
        <widget class="QLabel" name="step_label">
@@ -492,7 +496,11 @@
        </widget>
       </item>
       <item>
-       <widget class="EntityCombo" name="step_combo"/>
+       <widget class="EntityCombo" name="step_combo">
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+       </widget>
       </item>
      </layout>
     </item>
@@ -543,6 +551,9 @@
             <height>16777215</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string>To Do</string>
           </property>
@@ -569,6 +580,9 @@
             <height>16777215</height>
            </size>
           </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
           <property name="text">
            <string>Sticky</string>
           </property>
@@ -591,6 +605,9 @@
             <width>16777215</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
           </property>
           <property name="text">
            <string>Comment</string>
@@ -826,6 +843,9 @@ d</string>
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -833,6 +853,11 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -870,6 +895,9 @@ d</string>
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -877,6 +905,11 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -914,6 +947,9 @@ d</string>
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -921,6 +957,11 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -967,6 +1008,62 @@ d</string>
        </spacer>
       </item>
       <item>
+       <widget class="QPushButton" name="button_screenGrab">
+        <property name="minimumSize">
+         <size>
+          <width>35</width>
+          <height>25</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>35</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>../../../../icons/shotgun/entities/tank_camera.png</normaloff>../../../../icons/shotgun/entities/tank_camera.png</iconset>
+        </property>
+        <property name="flat">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QPushButton" name="button_close">
         <property name="minimumSize">
          <size>
@@ -980,6 +1077,9 @@ d</string>
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -987,6 +1087,11 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -1018,6 +1123,9 @@ d</string>
           <height>25</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -1025,6 +1133,11 @@ d</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -1169,6 +1282,9 @@ border: 1px solid rgb(54,54,54);</string>
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -1176,6 +1292,11 @@ border: 1px solid rgb(54,54,54);</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {
@@ -1207,6 +1328,9 @@ border: 1px solid rgb(54,54,54);</string>
           <height>25</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
@@ -1214,6 +1338,11 @@ border: 1px solid rgb(54,54,54);</string>
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
      min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:pressed {

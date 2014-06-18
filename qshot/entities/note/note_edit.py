@@ -1,6 +1,7 @@
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as user_find
@@ -100,6 +101,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.step_button.setMenu(self.menu_step)
 		gui.to_button.setMenu(self.menu_to)
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
+		gui.button_screenGrab.setIcon(qicons2.shotgun.tank_camera.getQIcon())
 
 		gui.button_save.clicked[bool].connect(lambda x: self.save_note())
 		gui.button_revert.clicked[bool].connect(lambda x: self.revert_note())
@@ -108,6 +110,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
+		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 		#gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
 		self.gui.f_content.setAutoSize(True)
@@ -130,6 +133,10 @@ class NoteEditArea(QtGui.QScrollArea):
 		self.gui.button_status.hide()
 		#self._setup_step_menu()
 		self._setup_user_menu()
+
+	def screenGrab(self, *x):
+		if RELOAD:reload(scratch)
+		scratch.NOTEEDIT_screenGrab(self)
 
 
 	def _monkeypatch(self, *textedits):

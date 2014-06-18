@@ -31,6 +31,16 @@ STYLESHEET_BORDER = 1
 SET_STATUS = CONFIG.IS_DEV
 SHOW_RECIPIENTS = False
 
+def NOTEEDIT_screenGrab(self):
+	def callback(slef, what, path):
+		slef._on_received_drop(path)
+
+	import qshot.qt.tank.thumbnail_widget as tankthumb
+	reload(tankthumb)
+	self.tankthumb = tankthumb.main(None,
+	                                callback=lambda what, path: callback(self, what, path),
+	                                noteButton=True)
+
 
 def find_note(*args, **kwargs):
 	return m.Note.find_one(*args, **kwargs)
