@@ -17,7 +17,7 @@ class Status(sdict):
 		_status_icons = _qicons.Shotgun().status
 
 		self.code = code
-		self.name = name
+		self.name = name or code
 		if code=='wtg':
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
@@ -36,6 +36,9 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		else:
 			self.icon = icon or _status_icons(code)
+
+		if not self.icon and code not in ('slap',):
+			print 'WARNING: Missing icon for ' + name
 
 		self.steps = steps
 		self.weight = weight
@@ -96,10 +99,15 @@ class Statuses(sdict):
 			self._status_by_name[s.name] = s
 			self._status_by_weight.append(s)
 
+		self._icons = dict((st.code, st.icon) \
+		                    for st in self._status_by_code.values())
 		self.__dict__.update(self._status_by_code)
 		self.__dict__.update(self._status_by_name)
 
 	def get_statuses(self, statuses):
+		return [getattr(self, st) for st in statuses]
+
+	def get_icons(self, statuses):
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
