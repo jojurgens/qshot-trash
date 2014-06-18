@@ -277,7 +277,7 @@ def update(tasks,
 		breakdown_hack = artist
 		artist = -1
 	else:
-		artist_record = base.resolve_entity('User', artist, records=user_records)
+		artist_record = base.resolve_user('User', artist, records=user_records)
 
 	for task in tasks:
 		if breakdown_hack:
@@ -321,7 +321,7 @@ def update(tasks,
 		def set_date(task, key, value):
 			# todo: move to odel
 			# If given value is string, we need to convert it to datetime in order
-			# to calculate task_duration, even though SqlAlchemy caj conert to datetime
+			# to calculate task_duration, even though SqlAlchemy can convert to datetime
 			# Actually, *should* we set duration?
 			if isinstance(value, basestring):
 				if ' ' in value:

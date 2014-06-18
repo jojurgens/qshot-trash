@@ -34,7 +34,6 @@ import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
 
 
-
 # THINK: Do we want to log all events? If so, this will done for every frame shot.
 EVENTLOG = True
 if EVENTLOG:
@@ -46,13 +45,21 @@ logname = loggers.get_logname(__file__)
 log = loggers.register_logger(logname).debug
 
 
-def do_take_doodah(takedata, refresh_thumbnail=False, commit=True):
+def _log(level, text, verbosity, start_time=0):
+	if level <= verbosity:
+		if start_time:
+			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
+		else:
+			print '[qshot.api.gallery] ' + text
+
+def do_take_doodah(takedata, refresh_thumbnail=False, commit=True, start_time=0):
 	project = api.resolve('Project', takedata['projectname'])
 	shot = api.resolve('Shot', takedata['shotname'], project,
 	                   joinedload=['sequence', 'tasks'])
 	code = api_take.get_code(**takedata)
 
-	# Get take from database. Create it if it doesn't exist
+	# Get take from database. Create it if it doesn't exist.
+	# todo: Maybe create_if is a little unintuitive
 	TAKE = api_take.create_if(project, shot, code, commit=False)
 
 	if not EVENTLOG and not TAKE.id:
@@ -190,6 +197,8 @@ def _version_balooba(project, shot, TAKE, takedata):
 
 if __name__=='__main__':
 	from qshot.programs.dragon import paths
+	total_time = time.time()
+
 	TM = time.time()
 	for pth in [
 	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
@@ -198,7 +207,7 @@ if __name__=='__main__':
 	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
 	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
 	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
-		tm = time.time()
+		start_time = time.time()
 		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 		takedata.update({
 		    'layer': 'xsheet',
@@ -206,6 +215,6 @@ if __name__=='__main__':
 		    'seqname': 'q349.8',
 		    'shotname': 'q349.8_' + takedata['name'].replace('-','.').split('_')[0]
 		})
-		do_take_doodah(takedata)
+		do_take_doodah(takedata, start_time=start_time)
 		print '\nDID TAKE in ',round(time.time()-tm, 3)
 		takedata

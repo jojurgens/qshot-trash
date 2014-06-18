@@ -126,7 +126,7 @@ class DragDropMixin(QtCore.QObject):
 			selection, so that all selected rows will be dragged.
 			If another set of rows are selected than the one clicked,
 			change selection to clicked row."""
-			selectedRows = [x.row() for x in selected]
+			selectedRows = [x.row() for x in selectedIndexes]
 			if indexAt.row() not in selectedRows:
 				# select the row
 				self.__debug('clicked draggable area; select clicked row (call mouseClickEvent %s/%s)' % (indexAt.row(), selectedRows))

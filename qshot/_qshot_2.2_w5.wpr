@@ -264,6 +264,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'C:\\qvisten_pipeline\\qshot-dev\\qshot\\api\\gallery.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-Fb3zNWYO6sFnGuhG',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'S:\\pipeline\\qscripts\\qScripts_beta\\qscripts\\packages\\qshot\\qshot_2_2\\qshot\\sql\\maintenance.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../tests'),
                         'excludes': (),
@@ -367,7 +376,7 @@ proj.file-type = 'shared'
 proj.launch-config = {loc('api/gallery.py'): ('project',
         (u' Shot knutsen q005.0_s024.0 RenderTest N:/knutsen/footage/q005.0/testrenders/qshot_test_v002/q005.0_s024.0_qshot_test_v002.8607.exr"',
          '')),
-                      loc('file:S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/api/gallery.py'): (''\
+                      loc('../../../../../../qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/api/gallery.py'): (''\
         'project',
         (u'Shot knutsen q016.0_s006.0 RenderTest N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s006.0_qshot_test_v001.2618.exr"',
          ''))}

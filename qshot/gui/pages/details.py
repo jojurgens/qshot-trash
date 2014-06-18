@@ -343,7 +343,8 @@ class Details(QtGui.QWidget):
 				import qshot.sql.base as sql
 				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
 
-			self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
+			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+				self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
 		                                    entity['thumbnail']['filmstrip'],
 		                                    entity['thumbnail'].get('movie'))
 
