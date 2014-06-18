@@ -1,6 +1,28 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+"""
+Qpath is an object-oriented front end to the file/directory functions
+scattered throughout several Python library modules. It's based on Jason
+Orendorff's *path.py* and *UniPath* by Mike Orr. Aditionally, parts of the
+documentation you're currently reading has been borrowed from *UniPath*.
+
+Qpath takes an even more 'Everything AND the kitchen sink' approach than
+Orendorff and Orr, and has stronger support for Windows. It retains the
+naming conventions used by the os.path module, but changes the behaviour of
+several standard os.path functions, so that they behave in a more logical way
+on Windows. Qpath also implements a number of functions that rely on Windows
+APIs, mostly taken from Tim Webber's thing.
+
+The API has been streamlined to focus on what the application developer wants
+to do rather than on the lowest-level operations; e.g., ``.mkdir()`` succeeds
+silently if the directory already exists, and ``.rmtree()`` doesn't barf if the
+target is a file or doesn't exist.  This allows the developer to write simple
+calls that "just work" rather than entire if-stanzas to handle low-level
+details s/he doesn't care about.  This makes applications more self-documenting
+and less cluttered.
+"""
+
 import time
 import os
 try:
@@ -256,6 +278,9 @@ class PathStr(_base):
 		if kwargs:
 			self.__dict__.update(kwargs)
 
+	def __repr__(self):
+		return '%s(%r)' % (self.__class__.__name__, _base(self))
+
 
 
 	@classmethod
@@ -340,9 +365,6 @@ class PathStr(_base):
 
 	# Make the / operator work even when true division is enabled.
 	__truediv__ = __div__
-
-	def __repr__(self):
-		return '%s(%r)' % (self.__class__.__name__, _base(self))
 
 	def __eq__(self, other):
 		this = unicode(self).replace('\\','/').split('/')
@@ -605,6 +627,88 @@ class PathStr(_base):
 		"""
 		filename, ext = os_path.splitext(self)
 		return self.__class__(filename), ext
+
+	# --------------------------------------------------------------------------
+	# ABSTRACTPATH
+	def __split_root(self):
+		"""Split a path into root and remainder.  The root is always "/" for
+		   posixpath, or a backslash-root, drive-root, or UNC-root for ntpath.
+		   If the path begins with none of these, the root is returned as ""
+		   and the remainder is the entire path.
+		"""
+		P = self.__class__
+		if hasattr(self.pathlib, "splitunc"):
+			root, rest = self.pathlib.splitunc(self)
+			if root:
+				if rest.startswith(self.pathlib.sep):
+					root += self.pathlib.sep
+					rest = rest[len(self.pathlib.sep):]
+				return P(root), P(rest)
+				# @@MO: Should test altsep too.
+		root, rest = self.pathlib.splitdrive(self)
+		if root:
+			if rest.startswith(self.pathlib.sep):
+				root += self.pathlib.sep
+				rest = rest[len(self.pathlib.sep):]
+			return P(root), P(rest)
+			# @@MO: Should test altsep too.
+		if self.startswith(self.pathlib.sep):
+			return P(self.pathlib.sep), P(rest[len(self.pathlib.sep):])
+		if self.pathlib.altsep and self.startswith(self.pathlib.altsep):
+			return P(self.pathlib.altsep), P(rest[len(self.pathlib.altsep):])
+		return P(""), self
+
+	def __components(self):
+		# @@MO: Had to prevent "" components from being appended.  I don't
+		# understand why Lindqvist didn't have this problem.
+		# Also, doesn't this fail to get the beginning components if there's
+		# a "." or ".." in the middle of the path?
+		root, loc = self.split_root()
+		components = []
+		while loc != self.pathlib.curdir and loc != self.pathlib.pardir:
+			prev = loc
+			loc, child = self.pathlib.split(prev)
+			#print "prev=%r, loc=%r, child=%r" % (prev, loc, child)
+			if loc == prev:
+				break
+			if child != "":
+				components.append(child)
+			if loc == "":
+				break
+		if loc != "":
+			components.append(loc)
+		components.reverse()
+		components.insert(0, root)
+		return [self.__class__(x) for x in components]
+
+	def __ancestor(self, n):
+		p = self
+		for i in range(n):
+			p = p.parent
+		return p
+
+	def __child(self, *children):
+		# @@MO: Compare against Glyph's method.
+		for child in children:
+			if self.pathlib.sep in child:
+				msg = "arg '%s' contains path separator '%s'"
+				tup = child, self.pathlib.sep
+				raise UnsafePathError(msg % tup)
+			if self.pathlib.altsep and self.pathlib.altsep in child:
+				msg = "arg '%s' contains alternate path separator '%s'"
+				tup = child, self.pathlib.altsep
+				raise UnsafePathError(msg % tup)
+			if child == self.pathlib.pardir:
+				msg = "arg '%s' is parent directory specifier '%s'"
+				tup = child, self.pathlib.pardir
+				raise UnsafePathError(msg % tup)
+			if child == self.pathlib.curdir:
+				msg = "arg '%s' is current directory specifier '%s'"
+				tup = child, self.pathlib.curdir
+				raise UnsafePathError(msg % tup)
+		newpath = self.pathlib.join(self, *children)
+		return self.__class__(newpath)
+	# --------------------------------------------------------------------------
 
 
 	def splitroot(self): # AbstractPath
