@@ -116,7 +116,7 @@ class PathStr(_base):
 		def __new__(class_, *args, **kwargs):
 			backslash = kwargs.pop("backslash", None)
 			initial_args = args
-			#if kwargs:
+			#if kwargs and RAISE_ON_UNKOWN_ARGS:
 			#	raise TypeError("PathStr() got an unexpected keyword argument '%s'" % kwargs.keys()[0])
 
 			if args==('.',):
@@ -146,7 +146,7 @@ class PathStr(_base):
 			# normalize path
 			newpath = os_path.join(*args)
 
-			# backslashes - the worst idea in computing history
+			# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
 			if backslash is None and class_.BACKSLASH is False:
 				# if any part of the original path contains backslashes
 				if any(['\\' in x for x in args]):
@@ -489,7 +489,9 @@ class PathStr(_base):
 		import ntpath
 		return self.__class__(ntpath.normpath(self))
 
+
 	#---------------------------------------------------------------------------
+
 	# str like methods - these have their equivalent in the standard str/unicode,
 	# only they return PathStr objects here
 	# Haven't imeplented all here; only those that we're likely to use
@@ -498,11 +500,12 @@ class PathStr(_base):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split. Returns strings; use splitstr to have it return Path object (DECREPATE!)'''
+		'''Same as str.split. Returns strings; use ``splitstr``` to have it return Path object.'''
 
-		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a little unintuitive
-		# what this method actually does. However, the user may try to split a Path object thinking
-		# that it's a string, so making this the equivalent of ``str.split`` is probably the safest.
+		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
+		# little unintuitive what this method actually does. However, the user may
+		# try to split a Path object thinking that it's a string, so making this
+		# the equivalent of ``str.split`` is probably the safest.
 
 		return _base(self).split(*args)
 
@@ -511,9 +514,12 @@ class PathStr(_base):
 
 	@property
 	def fslash(self):
+		"""Return a new path with forward slashes"""
 		return self.__class__(self, backslash=False)
+
 	@property
 	def bslash(self):
+		"""Return a new path with backslashes"""
 		return self.__class__(self, backslash=True)
 
 	def replace(self, str1, str2):
