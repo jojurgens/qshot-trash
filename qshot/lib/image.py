@@ -4,9 +4,10 @@
 import os, subprocess
 
 import qconfig.environment as env
-print env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True)
-
-IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
+IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', check_exists=True, errors='ignore')
+if not IMAGEMAGICK:
+	IMAGEMAGICK = env.getenv('IMAGEMAGICK')
+	print 'IMAGEMAGICK: '+IMAGEMAGICK
 IMAGEMAGICK = IMAGEMAGICK+'/'
 
 # ------------------------------------------------------------------------------
