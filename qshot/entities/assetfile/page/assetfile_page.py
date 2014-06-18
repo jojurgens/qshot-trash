@@ -203,7 +203,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(r"Can't handle UNC paths (\\qfile01, etc)", 'Error')
 			return
 		if not self.config_page['is_subtab']\
-		   and not self.get_filters()['link_type'] == 'Project':
+		   and not (self.get_filters().get('link_type') == 'Project'\
+		            or self.widget.topLevelWidget().current_page().page_type == 'Overview'):
 			things = ['images','movies'][any([x in dropped[0].lower()
 			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
 			message =  ('Cannot add %s to the main Gallery page, since qShot needs \n'
