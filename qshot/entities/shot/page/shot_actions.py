@@ -4,43 +4,43 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 
-def create_xsheets(page, args):
-	"""Creates a Dragon X-Sheet project. Called from ShotPage"""
-	import qshot.programs.dragon.create_take as create_take
-	if CONFIG.debug['reload_dragon_create']: reload(create_take)
-
-	created = []
-	exists = []
-	errors = []
-	for s in args['shots']:
-		s = s.sourcedata
-		#try:
-		xsheet = create_take.create_xsheet(s)
-		created.append((xsheet, s))
-		#except OSError:
-		#	exists.append((None, s))
-		#except Exception as err:
-		#	errors.append((err, s))
-
-	shot_ids = [('Shot', s['id']) for x,s in created]
-	page.set_task_value(shot_ids, 'xsheet', 'status', 'rdy')
-
-	s = ['s',''][len(created)==1]
-	message = 'Created x-sheets for %i shots' % len(created)
-	if exists:
-		s = ['s',''][len(exists)==1]
-		message += '\n%i sheets were not created because they already exist.'\
-		    % len(exists)
-
-	QtGui.QMessageBox.information(page.widget, 'X-Sheets', message,
-	                              QtGui.QMessageBox.Ok)
-
-def _create_xsheets_action(self):
-	"""Called from ShotMenu"""
-	qth.makeAction(self, 'Create X-Sheet',
-	                lambda: self.signal_command.emit('create_xsheet',
-	                                                {'shots': self.selected}),
-	                qicons2.filetypes.csv)
+##def create_xsheets(page, args):
+##	"""Creates a Dragon X-Sheet project. Called from ShotPage"""
+##	import qshot.programs.dragon.create_take as create_take
+##	if CONFIG.debug['reload_dragon_create']: reload(create_take)
+##
+##	created = []
+##	exists = []
+##	errors = []
+##	for s in args['shots']:
+##		s = s.sourcedata
+##		#try:
+##		xsheet = create_take.create_xsheet(s)
+##		created.append((xsheet, s))
+##		#except OSError:
+##		#	exists.append((None, s))
+##		#except Exception as err:
+##		#	errors.append((err, s))
+##
+##	shot_ids = [('Shot', s['id']) for x,s in created]
+##	page.set_task_value(shot_ids, 'xsheet', 'status', 'rdy')
+##
+##	s = ['s',''][len(created)==1]
+##	message = 'Created x-sheets for %i shots' % len(created)
+##	if exists:
+##		s = ['s',''][len(exists)==1]
+##		message += '\n%i sheets were not created because they already exist.'\
+##		    % len(exists)
+##
+##	QtGui.QMessageBox.information(page.widget, 'X-Sheets', message,
+##	                              QtGui.QMessageBox.Ok)
+##
+##def _create_xsheets_action(self):
+##	"""Called from ShotMenu"""
+##	qth.makeAction(self, 'Create X-Sheet',
+##	                lambda: self.signal_command.emit('create_xsheet',
+##	                                                {'shots': self.selected}),
+##	                qicons2.filetypes.csv)
 
 
 def create_take(page, args):

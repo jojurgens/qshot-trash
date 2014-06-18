@@ -12,8 +12,8 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-##if os.getenv('USERDOMAIN').lower() == 'knut':
-##	FEATURE = 'H:/N/'
+if os.getenv('USERDOMAIN').lower() == 'knut':
+	FEATURE = 'D:/dragon'
 
 class ArgumentError(Exception):
 	pass

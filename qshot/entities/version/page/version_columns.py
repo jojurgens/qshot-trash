@@ -190,8 +190,8 @@ def FistFuck_setDATA(self):
 
 	text = ('{f}Time:{ff} {time2}<br>'
 	        '{f}Memory:{ff} {highest} mb<br>'
-	        '{f}Sampling:{ff} {sampling} mb<br>'
-	        '{f}id: {ff}{id}').format(**data)
+	        '{f}Sampling:{ff} {sampling}<br>'
+	        '{f}Qube id: {ff}{id}').format(**data)
 
 	self.value = data['id']
 	self.value_display = text
