@@ -1,10 +1,20 @@
 from qshot.qt import QtGui
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
+import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.programs.dragon.cuts as cuts
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
+
+class CutTextCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		super(CutTextCell, self).set_data()
+		tooltip = self._columnConfig.tooltip
+		colname = self._columnConfig.code
+		if colname in self._rowSourceData['calculations']:
+			tooltip += '<br><b>%s</b>' % self._rowSourceData['calculations'][colname]
+		self.tooltip = tooltip
 
 class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, **kwargs):
@@ -19,6 +29,7 @@ class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			fontColor = QtGui.QColor(178,255,160)
 		else:
 			fontColor = QtGui.QColor(255,249,160)
+		#data['tooltip'] = 'sdjskjfkdjfkdjf'
 
 		return fontColor, backgroundColor
 
@@ -33,16 +44,18 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('shotname',      'Shot',     'str',   False,   {'headerName': '\nShot'}),
 			('seq_in',        '',         'int',   False,   {'headerName': 'Seq\nIn'}),
 			('seq_out',       '',         'int',   False,   {'headerName': 'Seq\nOut'}),
-			('start',         '',         'int',   False,   {'headerName': '\nStart'}),
+			('take_in',       '',         'int',   False,   {'headerName': 'Take\nIn'}),
 			('pre_silence',   '',         'int',   False,   {'headerName': 'Pre\nSilence'}),
 			('head',          '',         'int',   False,   {'headerName': '\nHead'}),
-			('seq_audio_in',  '',         'int',   False,   {'headerName': 'Seq Audio\nIn'}),
-			('seq_audio_out', '',         'int',   False,   {'headerName': 'Seq Audio\nOut'}),
+			('seq_audio_in',  '',         'int',   False,   {'headerName': 'Seq audio\nIn'}),
+			('seq_audio_out', '',         'int',   False,   {'headerName': 'Seq audio\nOut'}),
+			('shot_audio_in', '',         'int',   False,   {'headerName': 'Shot audio\nIn'}),
+			('shot_audio_out','',         'int',   False,   {'headerName': 'Shot audio\nOut'}),
 			('shot_in',       '',         'int',   False,   {'headerName': 'Shot\nIn'}),
 			('shot_out',      '',         'int',   False,   {'headerName': 'Shot\nOut'}),
 			('tail',          '',         'int',   False,   {'headerName': '\nTail'}),
 			('post_silence',  '',         'int',   False,   {'headerName': 'Post\nSilence'}),
-			('end',           '',         'int',   False,   {'headerName': '\nEnd'}),
+			('take_out',      '',         'int',   False,   {'headerName': 'Take\nOut'}),
 			('length_shot',   '',         'int',   False,   {'headerName': 'Length\nShot'}),
 			('length_take',   '',         'int',   False,   {'headerName': 'Length\nTake'}),
 			('length_audio',  '',         'int',   False,   {'headerName': 'Length\nAudio'}),
@@ -50,6 +63,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('offset',        '',         'int',   False,   {'headerName': 'Offset'}),
 			('audio_shot_name', '',       'str',   False,   {'headerName': 'Audio\nName'}),
 		]
+##		_columns_config = [
+##				    ('hack',          '.',        'str',   False,    {'width':15, 'hidden':True, 'private':True}),
+##				    ('shotname',      'Shot',     'str',   False,   {'headerName': '\nshotname'}),
+##				    ('seq_in',        '',         'int',   False,   {'headerName': '\nseq_in'}),
+##				    ('seq_out',       '',         'int',   False,   {'headerName': '\nseq_out'}),
+##				    ('take_in',       '',         'int',   False,   {'headerName': '\ntake_in'}),
+##				    ('pre_silence',   '',         'int',   False,   {'headerName': 'pre_\nsilence'}),
+##				    ('head',          '',         'int',   False,   {'headerName': '\nhead'}),
+##				    ('seq_audio_in',  '',         'int',   False,   {'headerName': 'seq_audio_\nin'}),
+##				    ('seq_audio_out', '',         'int',   False,   {'headerName': 'seq_audio_\nout'}),
+##				    ('shot_audio_in', '',         'int',   False,   {'headerName': 'shot_audio_\nin'}),
+##				    ('shot_audio_out','',         'int',   False,   {'headerName': 'shot_audio_\nout'}),
+##				    ('shot_in',       '',         'int',   False,   {'headerName': 'shot_\nin'}),
+##				    ('shot_out',      '',         'int',   False,   {'headerName': 'shot_\nout'}),
+##				    ('tail',          '',         'int',   False,   {'headerName': '\ntail'}),
+##				    ('post_silence',  '',         'int',   False,   {'headerName': 'post_\nsilence'}),
+##				    ('take_out',      '',         'int',   False,   {'headerName': 'take_\nout'}),
+##				    ('length_shot',   '',         'int',   False,   {'headerName': 'length_\nshot'}),
+##				    ('length_take',   '',         'int',   False,   {'headerName': 'length_\ntake'}),
+##				    ('length_audio',  '',         'int',   False,   {'headerName': 'length_\naudio'}),
+##				    ('offset_sec_str','',         'int',   False,   {'headerName': 'offset_\nsec'}),
+##				    ('offset',        '',         'int',   False,   {'headerName': 'offset'}),
+##				    ('audio_shot_name', '',       'str',   False,   {'headerName': 'audio_shot_name'}),
+##				]
 
 		columns_width = {'seq_audio_in': 39,
 		                 'seq_audio_out': 40,
@@ -83,9 +120,11 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 					'code':     code,
 					'name':     code,
 				    'cellDelegateClass': CutTextDelegate,
+				    'cellClass': CutTextCell,
 				    'tooltip': cuts.HELP.get(code,''),
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,
+
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
@@ -94,6 +133,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 				}
 				if config:
 					col.update(config)
+				#col['headerName'] = code
 
 				if code in columns_width:
 					col['width'] = columns_width[code]
