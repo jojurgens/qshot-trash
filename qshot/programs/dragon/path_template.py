@@ -34,7 +34,11 @@ XML = u"""\
   <scen:xnote name="NOTES">
     <scen:note alert="false" message="start" frame="{shot_in}"/>
     <scen:note alert="false" message="end" frame="{shot_out}"/>
-  </scen:xnote>  <scen:edl/>
+  </scen:xnote>
+  <scen:xnote alertable="false" name="SOUND"/>
+  <scen:xnote alertable="false" name="NORWEGIAN"/>
+  <scen:xnote alertable="false" name="ENGLISH"/>
+  <scen:edl/>
   <scen:audio soundFileRelative="{soundFile}" soundFile="{soundFile}">
     <scen:segment microsecondOffset="{microsecondOffset}" clipLength="{clipLength}" clipOffset="0"/>
   </scen:audio>
@@ -51,10 +55,13 @@ XML = u"""\
     </scen:programs>
   </scen:dmx3Setup>
   <scen:mocoSetup simpleProtocol="" descPort="" stereoPort="" flairPort="" stereoPort2="" stereoPort3="" stereoPort4="" simplePort="" kuperPort="" dmxPort="" gomoEnabled="false"/>
-  <scen:xsheetColumn subType="0" columnWidth="60" type="6"/>
-  <scen:xsheetColumn subType="0" columnWidth="100" type="0"/>
-  <scen:xsheetColumn subType="0" columnWidth="100" type="1"/>
-  <scen:xsheetColumn subType="0" columnWidth="100" type="5"/>
+  <scen:xsheetColumn columnWidth="60" type="6" subType="0"/>
+  <scen:xsheetColumn columnWidth="49" type="0" subType="0"/>
+  <scen:xsheetColumn columnWidth="74" type="1" subType="0"/>
+  <scen:xsheetColumn columnWidth="46" type="5" subType="1"/>
+  <scen:xsheetColumn columnWidth="72" type="5" subType="2"/>
+  <scen:xsheetColumn columnWidth="59" type="5" subType="3"/>
+  <scen:xsheetColumn columnWidth="190" type="5" subType="0"/>
 </scen:scene>""" % (_DMX,_DMX,_DMX)
 
 DESKTOP_INI_SCENE = '''\
