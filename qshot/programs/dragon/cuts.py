@@ -15,14 +15,11 @@ HELP = {
                       'Each Premiere sequence starts on 0, so this number is offset '
                       'minus 1 from the Dragon numbers'),
 
-    'length_shot':   ('The length of the shot in the edit, excluding handles.\n\n'
-                      '<i>seq_out - seq_in + 1</i>'),
-
     'take_in':       ('The start frame of the take. This is always 1 in DragonFrame.\n\n'
                       '<i>0 + offset</i>'),
 
     'take_out':      ('The end frame of the take.\n\n'
-                      '<i>pre_silence + head + length_shot + tail + post_silence + offset</i>'),
+                      '<i>shot_out + tail + post_silence</i>'),
 
     'pre_silence':   ('Use <i>pre_silence</i> instead of <i>head</i> on first shot in sequence. '
                       'Offset audio in Dragon the same amount.'),
@@ -55,13 +52,16 @@ HELP = {
                       '<i>pre_silence + head + offset</i>'),
 
     'shot_out':      ('The point where the real animation ends.\n\n'
-                      '<i>pre_silence + head + length_shot + offset</i>'),
+                      '<i>shot_in + length_shot</i>'),
 
-    'length_take':   ('The full length of the take, including handles and silence.\n\n'
-                      '<i>take_out - take_in + 1</i>'),
+    'length_shot':   ('The length of the shot in the edit, excluding handles.\n\n'
+                      '<i>seq_out - seq_in + 1</i>'),
 
     'length_audio':  ('The full length of the audio file, including handles.\n\n'
                       '<i>length_take - pre_silence - post_silence</i>'),
+
+    'length_take':   ('The full length of the take, including handles and silence.\n\n'
+                      '<i>take_out - take_in + 1</i>'),
 
     'offset':        'This is always 1 in DragonFrame',
     'offset_sec':    'How much to offset audio when exporting individual shot audio files with Rv (float)',
@@ -84,8 +84,17 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 		tail = 0
 
 	length_shot = seq_out - seq_in + 1
+	shot_in = pre_silence + head + offset
+
+	shot_out = shot_in + length_shot
+	assert shot_out == (pre_silence + head + length_shot + offset)
+	assert shot_out == (pre_silence + head + (seq_out - seq_in + 1) + offset)
+
 	take_in = 0 + offset
-	take_out = pre_silence + head + length_shot + tail + post_silence + offset
+
+	take_out_A = pre_silence + head + length_shot + tail + post_silence + offset
+	take_out   = shot_out + tail + post_silence
+	assert take_out == take_out_A
 
 	paths = drpaths.get_paths(projectname, seqname, shotname)
 
@@ -121,7 +130,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	    'shot_in':        pre_silence + head + offset,
 
 	    # The point where the real animation ends (followed by tail frames)
-	    'shot_out':       pre_silence + head + length_shot + offset,
+	    'shot_out':       shot_out,
 
 	    'tail':           tail,
 	    'post_silence':   post_silence,
@@ -148,12 +157,16 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	data['length_audio']    = data['length_take'] - pre_silence - post_silence
 
 	calculations = {
+	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, offset, data['take_out'])),
+	    'take_out':       ('%i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
 	    'seq_audio_in':   ('%i - %i = %i'           % (seq_in,      head,                        data['seq_audio_in'])),
 	    'shot_audio_in':  ('%i + %i = %i'           % (take_in,     pre_silence,                 data['shot_audio_in'])),
 	    'shot_audio_out': ('%i - %i = %i'           % (take_out,    post_silence,                data['shot_audio_out'])),
 	    'seq_audio_out':  ('%i + %i = %i'           % (seq_out,     tail,                        data['seq_audio_out'])),
-	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,         offset,        data['shot_in'])),
-	    'shot_out':       ('%i + %i + %i + %i = %i' % (pre_silence, head,         length_shot, offset, data['shot_out'])),
+	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,          offset,       data['shot_in'])),
+	    'shot_out':       ('%i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
+	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                      data['length_shot'])),
+	    'length_take':    ('%i - %i + 1 = %i'       % (take_out,    take_in,                     data['length_take'])),
 	    'offset_sec':     ('(%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['offset_sec_str']))
 	}
 	data['calculations'] = calculations
