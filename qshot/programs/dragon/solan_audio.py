@@ -116,7 +116,8 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
-def main(projectname, seqname, shots=None, skip_existing=True, overwrite=False, error_callback=None):
+def main(projectname, seqname, shots=None, skip_existing=True,
+         overwrite=False, error_callback=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')
