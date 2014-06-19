@@ -213,6 +213,8 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def get_tooltip(self):
 		# TODO: font metrics
+		if self.__dict__.get('tooltip'):
+			return self.__dict__['tooltip']
 		if self._columnConfig.showTooltip:
 			# goota improve this - pass tooltip as part of data
 			return self.value_display

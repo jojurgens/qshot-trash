@@ -375,8 +375,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			elif guiConfig.fancy_tooltip2:
 				if data['_columnConfig']['showTooltip']:
 					return data['tooltip']
-			else:
+			elif data['tooltip']:
 				return data['tooltip']
+			else:
+				return ''
 ##			if callable(data['tooltip']):
 ##				# For time consuming operations, Data may simply set a fields's
 ##				# config to a function, so that we delay it until it is actually
