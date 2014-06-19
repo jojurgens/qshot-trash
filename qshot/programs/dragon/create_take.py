@@ -74,6 +74,7 @@ def create_take_db(arg1, seqname='', shotname='',
                    require_xsheet = None,
                    require_audio = False,
                    error_callback = None,
+                   IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
                    **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
@@ -101,25 +102,28 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	#---------------------------------------------------------------------------
 	# AUDIO/XSHEET
-	audio_shot = shot.audio_file.path
-	if not audio_shot:
-		audio_shot = paths['audio_shot']+'*TISS'
+	if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
+		audio_shot = shot.audio_file
+		if audio_shot:
+			audio_shot = shot.audio_file.path
+		if not audio_shot:
+			audio_shot = paths['audio_shot']
 
-	if include_audio is not False \
-	   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
-		include_audio = True
+		if include_audio is not False \
+		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
+			include_audio = True
 
-	# Kinda temp'ish
-	if include_audio and copy_xsheet is not False:
-		# or xsheet exists, alalala
-		ok = _verify_xsheet(paths['xsheet'], error_callback)
-		if not ok:
-			return False
-		copy_xsheet = True
-	if include_audio:
-		ok = _verify_audio(audio_shot, error_callback)
-		if not ok:
-			return False
+		# Kinda temp'ish
+		if include_audio and copy_xsheet is not False:
+			# or xsheet exists, alalala
+			ok = _verify_xsheet(paths['xsheet'], error_callback)
+			if not ok:
+				return False
+			copy_xsheet = True
+		if include_audio:
+			ok = _verify_audio(audio_shot, error_callback)
+			if not ok:
+				return False
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
@@ -138,7 +142,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	import qshot.programs.dragon.scan_scene as scan
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
-	scan.do_take_doodah(takedata, refresh_thumbnail=False, commit=True)
+	scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
 
 	return take
 
@@ -422,8 +426,11 @@ def write_take_xml(takedir,
 	if length_audio:
 		length_audio_ms = int((length_audio / float(fps)) * 1000000)
 		pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+	else:
+		length_audio_ms = 0
+		pre_silence_ms = 0
 
-	xml = Path(xsheet_takedir, 'take.xml')
+	xml = Path(takedir, 'take.xml')
 	if not overwrite and xml.exists():
 		if error_callback:
 			return error_callback('Error: %s already exists' % xml.parent.name)

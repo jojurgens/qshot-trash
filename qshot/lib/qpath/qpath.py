@@ -3133,6 +3133,62 @@ class Path(orendorff_path,
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
 
+	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
+		             rename_on_collision=True, silent=False, hWnd=None):
+		"""Copy a file or folder using Windows' API. This will show the standard
+		copy dialog. Copying in this way allows the possibility of undo,
+		auto-renaming, and showing the "flying file" animation during the copy.
+
+		The default options allow for undo, don't automatically clobber on a name
+		clash, automatically rename on collision and display the animation.
+		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
+		the existing files silently.
+
+		This method requires Win32 to be installed, and is only available on Windows.
+		"""
+		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
+			      no_confirm=True,
+			      rename_on_collision=False, silent=False, hWnd=None)
+
+	def windows_move(self, target):
+		pass
+	def windows_rename(self, target):
+		pass
+	def windows_delete(self, target):
+		pass
+
+	def robocopy(self):
+		"""Copy ``self`` using Windows' RoboCopy program."""
+		pass
+
+	def hard_link_to(self, other):
+		"""Create `other` as a hard link to this file.
+
+		:param other: anything accepted by :func:`file`
+		:returns: :class:`File` object corresponding to `other`
+		"""
+		other = file(other)
+		wrapped(
+			win32file.CreateHardLink,
+			other._normpath,
+			self._normpath
+		)
+		return other
+
+	def hard_link_from(self, other):
+		"""Create this file as a hard link from other
+
+		:param other: anything accepted by :func:`file`
+		:returns: this :class:`File` object
+		"""
+		other = file(other)
+		wrapped(
+			win32file.CreateHardLink,
+			self._normpath,
+			other._normpath
+		)
+		return self
+
 
 def _list_unique(data, preserve_order=False, idfun=None):
 	'''Remove duplicate entries from list.

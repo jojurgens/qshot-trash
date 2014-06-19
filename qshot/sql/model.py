@@ -94,6 +94,10 @@ class Project(EntityBase, DeclarativeBase):
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
 
+	def __repr__(self):
+		return "%s(name='%s', code='%s', id=%s)" \
+				   % (self.__class__.__name__, self.name, self.code, self.id)
+
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
 		_local_paths_hack('path_root', data)

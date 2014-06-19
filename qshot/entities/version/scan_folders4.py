@@ -166,7 +166,6 @@ class SearchShotFolder(object):
 	def find_versions_on_disk(self,
 	                          cut_in = None,
 	                          cut_out = None,
-	                          proper_versions_only = False,
 	                          minimum_length = 6, # project config
 	                          get_dates=True,
 	                          get_size=True,
@@ -190,7 +189,6 @@ def	find_versions_on_disk(step,
                         metadata=None,
                         cut_in = None,
                         cut_out = None,
-                        proper_versions_only = False,
                         minimum_length = 6, # project config
                         get_dates=True,
                         get_size=True,

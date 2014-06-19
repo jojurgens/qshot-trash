@@ -1,5 +1,5 @@
 import traceback
-def _logg(prefix, level, text, verbosity, start_time=0):
+def _log(prefix, level, text, verbosity, start_time=0):
 	tb = traceback.extract_stack()
 	line = tb[-2][1]
 
@@ -10,15 +10,12 @@ def _logg(prefix, level, text, verbosity, start_time=0):
 		else:
 			print '[%s] %s' % (prefix, text)
 
-def _log1(level, text, verbosity, start_time=0):
-	_logg('qshot/scan_take', level, text, verbosity, start_time)
-
 
 def _log_dict(level, data, verbosity):
 	if level <= verbosity:
 		print '-'*100
 		for k in sorted(data.keys()):
-			_log1(2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
+			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
 		print '-'*100
 
 

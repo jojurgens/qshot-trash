@@ -19,12 +19,16 @@ import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
+from qshot.programs.dragon.helpers import _log
 
 # THINK: Do we want to log all events? If so, this will be done for every frame shot.
 EVENTLOG = True
 if EVENTLOG:
 	import qshot.sql.events
 	qshot.sql.events.NO_EVENTS = True
+
+def _log1(level, text, verbosity, start_time=0):
+	_log('qshot/scan_take', level, text, verbosity, start_time)
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,

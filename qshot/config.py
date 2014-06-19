@@ -13,7 +13,11 @@ ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
 if os.getenv('USERDOMAIN').lower() == 'knut':
-	FEATURE = 'D:/dragon'
+	FEATURE = 'D:/'
+
+for x in (FEATURE, COMMERCIAL, ARCHIVE):
+	if not x.endswith('/'):
+		raise Exception('must end with /')
 
 class ArgumentError(Exception):
 	pass

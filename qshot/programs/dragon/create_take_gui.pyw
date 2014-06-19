@@ -65,11 +65,13 @@ class Click(QtCore.QObject):
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(dict)
 
-	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname=''):
+	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname='',
+	             IGNORE_AUDIO_DEBUG_HACKALOOBA=False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.DICT = self.__dict__
 		self.take = None
 		self.fake = fake
+		self.IGNORE_AUDIO_DEBUG_HACKALOOBA = IGNORE_AUDIO_DEBUG_HACKALOOBA
 
 		widget = QtGui.QWidget(self)
 		self.setCentralWidget(widget)
@@ -163,7 +165,8 @@ class CreateTakeGui(window2.MainWindow):
 			                               takenum = self.gui.f_takenum.value(),
 			                               create_files = create_files,
 			                               paths = paths,
-			                               error_callback=lambda m: AngryBobby(self, 'Create Take Error', m))
+			                               error_callback=lambda m: AngryBobby(self, 'Create Take Error', m),
+			                               IGNORE_AUDIO_DEBUG_HACKALOOBA=self.IGNORE_AUDIO_DEBUG_HACKALOOBA)
 			if not result or isinstance(result, AngryBobby):
 				return
 
@@ -280,7 +283,8 @@ class AngryBobby(QtGui.QDialog):
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	take = CreateTakeGui(fake=True)
+	take = CreateTakeGui(fake=True, shotname='q002.0_s001.0',
+	                     IGNORE_AUDIO_DEBUG_HACKALOOBA=True)
 	#take.move(QtCore.QPoint(1600, 50))
 	applyScheme(take)
 	take.show()

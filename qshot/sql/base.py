@@ -541,15 +541,8 @@ class EntityBase(Base):
 		self._set_id()
 
 	def __repr__(self):
-		if hasattr(self, 'name') and self.name:
-			return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
-		elif self.code:
-			return u"%s(code='%s', id=%s)"\
+		return u"%s(code='%s', id=%s)"\
 				   % (self.__class__.__name__, self.code, self.id)
-		else:
-			return "%s(code=None, id=%s)" \
-				   % (self.__class__.__name__, self.id)
 
 	__str__ = __repr__
 
