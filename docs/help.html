@@ -145,8 +145,6 @@ task status and the assigned user.          </li>
 --></p>
 <p>&nbsp;</p>
 qShot is Qvisten's project management system. It allows us to track assets, shots and renders; to play all available versions of shots with audio; assign tasks, and communicate by writing notes that are automatically linked to production entities and the artists doing the work on them.</p>
-<br>
-An earlier version of qShot was used during production of both <em>Pelle 2</em> and <em>Solan 1</em>. The new version is currently in use on <em>Rulletrappen</em> and <em>Knutsen</em>. We will gradually start to use it on <em>Solan 2</em> and on commercials as well.</p>
 <hr style="
     border: 0;
     height: 0;
@@ -174,13 +172,15 @@ An earlier version of qShot was used during production of both <em>Pelle 2</em> 
 <table width="80%" border="0">
   <tr>
     <td width="6%">&nbsp;</td>
-    <td width="94%"><div style="font-size:12px"> <img height="14" src="icons/image00.png" width="14" /><span>&nbsp;</span><span class="c0">Waiting to Start</span><span><br />
-        The task has been created in the database, but is not ready for work yet</span>
+    <td width="94%"><div style="font-size:12px">
+      <p class="c2"><img src="../qshot/ui/icons/status_qshot/waiting_to_start.png" width="14" height="14">Not <span></span><span class="c0">Ready</span><span><br />
+The task has been created in the database, but is not ready for work yet</span>
         </p>
+    </p>
         <p class="c2"><img height="14" src="icons/image05.png" width="14" /><span>&nbsp;</span><span class="c0">Ready</span><span><br />
           The artist can start working on the task. All previous steps that this task&rsquo;s step depends on should be finished and approved.</span></p>
         <p class="c1"><span></span><img height="14" src="icons/image12.png" width="14" /><span>&nbsp;</span><span class="c0">In Progress</span><br />
-          <span>The artist is doing his thing</span></p>
+        <span>The artist is doing his thing</span></p>
         <p class="c1"><span></span><img height="14" src="icons/image02.png" width="14" /><span class="c0">On Hold</span><br />
           <span>Work has started on the task, but has been stopped and will start up again at a later point</span></p>
         <p class="c1"><span></span><img height="14" src="icons/image06.png" width="14" /><span>&nbsp;</span><span class="c0">To Approval</span><br />
@@ -227,17 +227,23 @@ An earlier version of qShot was used during production of both <em>Pelle 2</em> 
 <p><img src="icons/info.png" alt="" width="16" height="16" /> Comment: A note about whatever</p>
 <p>Todo and comment notes should be closed when they no longer apply, while a sticky task should always be visible.</p>
 <p>To write a note quickly, select the entity in question and press Control-N. Then press Control-S to save it. Press Control-R to write a reply to a note</p>
+<p>You can add images to a note by drag and dropping an image into the text field after the note has been saved, or by using the <img src="images/screengrab2.png" alt="" width="22" height="18"> screen capture tool.</p>
 <hr style="
     border: 0;
     height: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
 <h2>Playback</h2>
-<p><img src="images/playback.png" alt="" width="358" height="217" vspace="5" align=left style="padding-right:15px"/>Playing shots is one of the most important features in qShot. At the moment it is only enabled on <em>Rulletrappen</em> (and on <em>Pelle 2 </em>and <em>Solan 1</em>). Playback is done with Rv, which is a program for viewing image sequences. </p>
+<p><img src="images/playback.png" alt="" width="358" height="217" vspace="5" align=left style="padding-right:15px"/>Playing shots is one of the most important features in qShot. Playback is done with Rv, which is a program for viewing image sequences. </p>
 <p>Shots can be played from the Task page and each project's Shot page. To play a shot, simply select it and hit spacebar. Press Control-Space to play all shots , or just use the <img src="icons/play_darktheme_12.png" alt="" width="16" height="12" />Play button above the shotlist. </p>
 <p>By default, qShot plays
   shots with audio. If you don't really need to hear the audio, you can turn it off in the Playback options menu. Shots will load a lot faster in Rv when audio is disabled. </p>
 <p>If you do turn off audio, you can also choose to have each new shot load in the same Rv player. When audio is on, every shot will open in a new player.</p>
+<p><img src="images/playback_mixed_steps.png" alt="" width="163" height="118"  align=left style="padding-right:15px">When playing from the shotlist, you can select which pipeline step to play - eg anim (playblast), render or comp. YOu can also tell Qshot to decide which version of the shot to play automatically, by settting playback to <em>Step </em>or<em> Date</em>q</p>
+<p>When set to Date, Qshot will play  the newest version. If an Anim blast is newer than a render, for example, the anim blast will be played.</p>
+<p>When set to Step, Qshot will play the latest version that exists for the highest step. If there's a new, approved Anim blast, and an old, rejected render, the render will still be played. Note that this setting ignores the <em>sim</em> step.</p>
+<p>The Playback Step menu also affects which thumbnails are displayed in the shotlists. The thumbnail will always match the selected step. </p>
+<p>&nbsp;</p>
 <hr style="
     border: 0;
     height: 0;
@@ -249,6 +255,84 @@ An earlier version of qShot was used during production of both <em>Pelle 2</em> 
 <p>When selecting .ma files, qShot will read the file contents in order t display which files are referenced into it, and a few other things. When you select Nuke files, it will show all the Read and Write nodes in the file.</p>
 <p>If you drag and drop an .ma file from qShot to Maya, it will open that file. If you drop an .mb file, it will be referenced.</p>
 <p>Note that you can also reference assets in Maya by selecting the thumbnail for an asset and middle-mouse dragging it into Maya. This is quite useful when you want to reference multiple assets at the same time.</p>
+<hr style="
+    border: 0;
+    height: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
+<h2>File Management</h2>
+<p>&nbsp;</p>
+<strong>Create asset folders</strong>
+<table>
+  <tr>
+    <td width="221" valign="top"></p>
+      <img src="images/create_files_folders.png" width="213" height="140" /></td>
+    <td width="517" valign="top"><p>You can now set up asset folders and default files from qShot, with automatic adding to Subversion. At this point, this has only been implemented for assets on Knutsen.<br />
+      <br />
+      Right click an asset task on Knutsen and select <em>Create Files/Folders</em>. Pay attention to the command line window that pops up (where applicable), in case it reports any errors with adding the files to Subversion.</p></td>
+  </tr>
+</table>
+<p>&nbsp;</p>
+<strong>Launching Maya files</strong>
+<table>
+  <tr>
+    <td width="219" valign="top"></p>
+      <img src="images/open_files_folders.png" width="213" height="140" /></td>
+    <td width="519" valign="top"><p>You can launch Maya and load files by right clicking tasks and selecting <em>Open (step) master</em>. (The master file is the main ma file in the dev folder, as opposed to the published mb file in the step folder). Depending on which task is selected, this will load the corresponding Maya scene. For example, opening the Model master will launch the <em>asset/model/dev/asset_model.ma file</em>.
+      <!--
+<h3>qShot inside Maya</h3>
+<p>qShot can now be loaded inside Maya, from <em>qMenu &gt; Shots &gt; qShot</em>. Please note that this is just an early test. Some features are disabled or have limited functionality, and some behave a bit strange. For example, drag and drop from qShot to Maya does not work.</p>
+<p>When you right click tasks, you two extra commands that are not available outside Maya, Open and Create Reference. Y</p>
+<p>Improved asset loading and better integration with Maya's Camera Sequencer and Reference Editor will be coming in the near future.</p>
+<p>This lets you use qShot as a basic asset
+  asset launcher (similar functionality on shots will be coming very soon). </p>
+<p>The Maya scene loading behaves pretty much like in standard qShot - but alos allows you to open files in the active Maya session, and to reference files.</p-->
+    </p>
+      <p>Note that this only applies to assets for now, and has only been tested on Knutsen. Support for shots will come very soon.</p></td>
+  </tr>
+</table>
+<p>&nbsp;</p>
+<strong>Dragging images from qShot into Maya </strong>
+<p>A secret trick very few people know: If you  drag and drop an image from qShots's Explorer tab to Maya, qShot will create a poly plane and asign the image as a texture.</p>
+<strong>Drag and drop to Maya</strong>
+<p>You can drag and drop assets from qShot to Maya. As long as an mb file exists in the root of the asset folder, and it has been registered in qShot, it the dropped asset will be referenced into Maya.This will create Read nodes for each pass in the selected version. This has the advantage over dragging the entire folder from Windows that it will only create Read nodes for the exr image sequences, and automatically sets the png beauty pass as proxy. In the near future, it will work with qRead and project templates like we've used on Pelle2 and Rulletrappen.</p>
+<strong>Drag and drop to Nuke</strong>
+<p>You can drag and drop versions from qShot to Nuke. This will create Read nodes for each pass in the selected version. This has the advantage over dragging the entire folder from Windows that it will only create Read nodes for the exr image sequences, and automatically sets the png beauty pass as proxy. In the near future, it will work with qRead and project templates like we've used on Pelle2 and Rulletrappen.</p>
+<p>&nbsp;</p>
+<hr style="
+    border: 0;
+    height: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
+<h2>Gallery</h2>
+<p>Assets, shots and sequences all have a Gallery tab. This can contain images, movies and image sequences belonging to that entity. You can add Also made a lot of updates to the Gallery tabs. The Gallery for each asset is now visible in the Task page as well.</p>
+<p><img src="images/gallery_comments.png" width="706" height="151"></p>
+<p>  You add items a gallery by drag and dropping them from Windows, or a web page. When adding image sequences, just drop a single frame, right click  the thumbnail that appears and select <em>Show as Image Sequence</em>.</p>
+<p>The gallery images are copied by qShot to the server, so you can add images from your local machine as well. You can also add screen grabs by clicking the  tiny <img src="images/screengrab2.png" alt="" width="22" height="18"> button in the toolbar, and by dragging images from web pages.</p>
+<p>To play movies and image sequences from the Gallery, double click the thumbnail. The space bar command currently only works with the main shit list.</p>
+<p> Note that you can also drag images <em>from </em>the Gallery by grabbing the upper region of the thumbnail. You can then drop gallery images on assets in the Asset list (for thumbnail use), on a note, or drag it to a Windows folder in order to save a copy of the file.</p>
+<strong>Type and Status</strong>
+<p><br />
+  <img src="images/gallery_contextmenu.PNG" alt="" width="445" height="297" /><br />
+  You can set status and type tags on each image, so that qShot can filter what images are displayed. When adding images to the Gallery on the Task page, the type is automatically set to the step of the selected task.
+</p>
+<p>The following statuses are used on Gallery items.</p>
+<ul>
+  <li><strong><img src="../icons/shotgun/status/icon_rev.png" width="14" height="14" /> To Approval</strong>: The artist wants feedback from the directors.</li>
+  <li><strong><img src="../icons/qshot/status/viewed.png" width="12" height="12" /> Viewed</strong>: Rune and Rasmus have looked at the image, but haven't made up their mind yet.</li>
+  <li><img src="../icons/shotgun/status/icon_apr.png" width="14" height="14" /> <strong>Approved</strong>: Rune and Rasmus liked it.</li>
+  <li><strong><img src="../icons/shotgun/status/icon_rej.png" width="14" height="14" /> Rejected</strong>: Rune and Rasmus didn't like it. Try again, with more feeling.</li>
+  <li><img src="../icons/shotgun/status/icon_na.png" width="14" height="14" /> <strong>Ignore</strong>: Earlier images that do not reflect the final design. </li>
+</ul>
+<strong>Comments</strong>
+<p><img src="images/gallery_comments.png" width="706" height="151"></p>
+<p>You can  write comments on Gallery items. 
+  This should mainly be used to write down things quickly during dailes; you should write proper notes if you want to make sure that they get read.<br>
+  <br>
+The Gallery must be set to grid view to do this. In order to see the comment column, click the <img src="../qshot/qgrid/icons/10/columns-darkbg.png" alt="" width="10" height="10"> button to the right in the Gallery toolbar, or right click an empty area of the Gallery to switch. <br />
+</p>
+<strong>Test Renders</strong>
+<p><img src="images/testRenders.png" width="422" height="66"  align=right style="padding-right:15px">All test renders of shots on Knutsen that are submitted the right way (talk to Jo), are automatically added to the corresponding shot's Gallery. This includes info on render time and memory use, extracted from Qube.</p>
 <p>&nbsp;</p>
 <hr style="
     border: 0;
@@ -259,7 +343,23 @@ An earlier version of qShot was used during production of both <em>Pelle 2</em> 
 <img src="images/versions.png" width="829" height="381" />
 <p>Versions are playblasts and renders of shots. There is usually a single Version for the layout, block and animation steps (as well as comp renders in a lot of cases), whereas every render
   of a shot is usually a new version. You can view all known versions for the selected shot from the Version tab. </p>
-<p>At the moment, versions are only tracked on <em>Rulletrappen</em>, and this is only done once or twice a week. When this part of qShot is finished, all Maya playblasts and Arnold/Nuke renders will be logged in the database and show up in qShot the moment they're submitted to the renderfarm.</p>
+<hr style="
+    border: 0;
+    height: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
+<h2>Quicktime Export</h2>
+<table>
+  <tr>
+    <td width="205" valign="top"></p>
+      <img src="images/export_quicktime_gui.png" width="200" height="415"></td>
+    <td width="533" valign="top"><p>Right click any shot and select <em>Export Quicktime</em>.</p>
+<p>When exporting Knutsen shots, the default settings should work fine. Set it to <em>Individual Files</em> to export one Quicktime per shot, and set output paths to <em>Project Default</em>. You can also set it to export directly to the dailes folder.</p>
+      <p>Unfortunately, there is no Export Sequence functionality yet. To do this, the best way is currently to load a single sequence in the shot page and then run Export Quicktime. Set it to <em>Single File</em>. (You can load shots for multiple sequences, but qShot won't be able to figure out the default export path then)</p>
+    <p>You can run the exports locally, but it's better to let it run through Qube. If you notice any machines that are constantly failing at running the Quicktime conversion jobs, tell Jo and Alexander.</p>
+    <p>You can also export image sequences from the Gallery tab, Just right click any image sequence (thumbnails with Rv icons) and select Export Quicktime. These can be exported directly to the dailies folder</p></td>
+  </tr>
+</table>
 <p>&nbsp;</p>
 <hr style="
     border: 0;

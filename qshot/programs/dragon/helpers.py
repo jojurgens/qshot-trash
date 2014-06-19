@@ -1,3 +1,4 @@
+import time
 import traceback
 def _log(prefix, level, text, verbosity, start_time=0):
 	tb = traceback.extract_stack()
