@@ -55,6 +55,7 @@ def create_take(page, args):
 	t.take_created.connect(take_created_callback)
 	t.show()
 	page._gui_create_take = t
+	return t
 
 def on_take_created(parent, take_result):
 	subpage = parent.sub_tabs.tabs['Take'].content

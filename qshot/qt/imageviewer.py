@@ -1108,3 +1108,23 @@ if __name__ == '__main__':
 		    self.drawLineTo(event.pos())
 		    self.scribbling = False
 """
+
+
+"""
+http://stackoverflow.com/questions/19113532/qgraphicsview-zooming-in-and-out-under-mouse-position-using-mouse-wheel
+	def wheelEvent(self, evt):
+		#Remove possible Anchors
+		self.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
+		self.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
+		#Get Scene Pos
+		target_viewport_pos = self.mapToScene(evt.pos())
+		#Translate Scene
+		self.translate(target_viewport_pos.x(),target_viewport_pos.y())
+		# ZOOM
+		if evt.delta() > 0:
+			self.zoomFactor = (1.2)
+		else:
+			self.zoomFactor = (0.83333)
+		# Translate back
+		self.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
+"""

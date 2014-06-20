@@ -373,10 +373,9 @@ proj.directory-list = [{'dirloc': loc('../tests'),
                         'recursive': True,
                         'watch_for_changes': True}]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../../../qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/api/gallery.py'): (''\
-        'project',
-        (u'Shot knutsen q016.0_s006.0 RenderTest N:/knutsen/footage/q016.0/testrenders/qshot_test_v001/q016.0_s006.0_qshot_test_v001.2618.exr"',
+proj.launch-config = {loc('programs/dragon/_create_xsheets.py'): ('project',
+        (u'solan2 q349.8',
          '')),
-                      loc('api/gallery.py'): ('project',
-        (u' Shot knutsen q005.0_s024.0 RenderTest N:/knutsen/footage/q005.0/testrenders/qshot_test_v002/q005.0_s024.0_qshot_test_v002.8607.exr"',
+                      loc('programs/dragon/commands.py'): ('project',
+        (u'export_audio -projectname solan2 -seqname q349.8 -overwrite True',
          ''))}

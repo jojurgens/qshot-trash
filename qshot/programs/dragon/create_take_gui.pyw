@@ -78,9 +78,9 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui = Ui_Form()
 		self.gui.setupUi(widget)
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
-		self.gui.button_shoot.setIcon(icon)
+##		icon = QtGui.QIcon()
+##		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
+##		self.gui.button_shoot.setIcon(icon)
 
 		if shotname:
 			self.gui.f_shot.setText(shotname)
@@ -101,7 +101,7 @@ class CreateTakeGui(window2.MainWindow):
 		else:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
-			self.gui.label.setText(u"FakeTake ™")
+			#self.gui.label.setText(u"FakeTake ™")
 			self.gui.button_shoot.clicked[bool].connect(self.shoot)
 
 		self.set_path()
@@ -109,6 +109,8 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
 		#self.gui.f_layer.currentIndexChanged.connect(self._set_audio_checkBox)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
+
+		self.resize(799, 492)
 
 	def settingsWrite(self):
 		settings = super(CreateTakeGui, self).settingsWrite()

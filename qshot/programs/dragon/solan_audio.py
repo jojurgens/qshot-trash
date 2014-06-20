@@ -92,6 +92,7 @@ def create_audiofile_db(args, commit=True):
 	return audiofile
 
 
+
 def print_table(cutlist):
 	import qshot.lib.prettytable
 	headers = ('code,take_in,take_out,length_audio,head,tail,offset_seconds,offset_microseconds,'
