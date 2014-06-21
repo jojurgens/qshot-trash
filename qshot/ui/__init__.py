@@ -14,8 +14,8 @@ if __name__=='__main__':
 	import subprocess
 	pr = subprocess.Popen(
 	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
-	     r'-o ""N:\knutsen\qt-labs-graphics-dojo\webmonster\webmonster_rc.py"" '
-	     r'""N:\knutsen\qt-labs-graphics-dojo\webmonster\webmonster.qrc""'))
+	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
+	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
 
 
 	time.sleep(2)

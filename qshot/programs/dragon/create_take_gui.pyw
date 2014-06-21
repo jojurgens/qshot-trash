@@ -25,6 +25,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.window2 as window2
+import qshot.icons2 as qicons2
 from qshot import Path
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
@@ -37,7 +38,7 @@ here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
-from qshot.ui.create_take_ui import Ui_Form
+from qshot.ui.create_take_ui import Ui_MainWindow
 #import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
 
@@ -68,22 +69,28 @@ class CreateTakeGui(window2.MainWindow):
 	def __init__(self, parent=None, fake=CONFIG.IS_DEV, shotname='',
 	             IGNORE_AUDIO_DEBUG_HACKALOOBA=False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
+		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
 		self.take = None
 		self.fake = fake
 		self.IGNORE_AUDIO_DEBUG_HACKALOOBA = IGNORE_AUDIO_DEBUG_HACKALOOBA
 
-		widget = QtGui.QWidget(self)
-		self.setCentralWidget(widget)
-		self.gui = Ui_Form()
-		self.gui.setupUi(widget)
+		#widget = QtGui.QWidget(self)
+		#self.setCentralWidget(self)
+		self.setupUi(shotname, fake)
+		self.set_path()
+
+
+	def setupUi(self, shotname, fake):
+		self.gui = Ui_MainWindow()
+		self.gui.setupUi(self)
 
 ##		icon = QtGui.QIcon()
 ##		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
 ##		self.gui.button_shoot.setIcon(icon)
 
 		if shotname:
-			self.gui.f_shot.setText(shotname)
+			self.gui.shotname_label.setText(shotname)
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 ##		self.gui.button_create_xsheet.clicked[bool].connect(self.create_xsheet)
@@ -91,8 +98,9 @@ class CreateTakeGui(window2.MainWindow):
 		        lambda *x: self.create_take(create_db=True, create_files=True))
 ##		self.gui.button_create_takedir.clicked[bool].connect(
 ##		        lambda *x: self.create_take(create_db=False, create_files=True))
-		self.gui.button_open_logwindow.clicked[bool].connect(lambda *x: os.startfile(LOGVIEW))
-
+		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
+		self.gui.actionShow_CutList.triggered[bool].connect(
+		    lambda x: show_cuts(self, self.gui.shotname_label.text()))
 		if not fake:
 			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
 				if hasattr(self.gui, k):
@@ -104,8 +112,7 @@ class CreateTakeGui(window2.MainWindow):
 			#self.gui.label.setText(u"FakeTake ™")
 			self.gui.button_shoot.clicked[bool].connect(self.shoot)
 
-		self.set_path()
-		self.gui.f_shot.textChanged.connect(self.set_path)
+		#self.gui.shotname_label.textChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
 		#self.gui.f_layer.currentIndexChanged.connect(self._set_audio_checkBox)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
@@ -280,6 +287,26 @@ class AngryBobby(QtGui.QDialog):
 		self.gui.okButton.clicked.connect(self.close)
 		self.show()
 
+def show_cuts(parent, shotname):
+	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
+	               'config_global': {},
+	               'project': {u'code': u'solan2',
+	                           u'id': 409,
+	                           u'name': u'Solan og Ludvig 2',
+	                           u'project_type': u'Feature Film',
+	                           u'status': u'Active'},
+	               'projectname': u'solan2',
+	               'viewLayout_box': False,
+	               'viewLayout_card': False}
+	from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
+
+	dialog = QtGui.QDialog(parent)
+	lay = QtGui.QVBoxLayout(dialog)
+	widget = SmCutsTab(dialog, page_config, 'qtake')
+	lay.addWidget(widget)
+	dialog.resize(1100, 500)
+	dialog.show()
+	widget.load(shotname.split('_')[0])
 
 
 if __name__=='__main__':
