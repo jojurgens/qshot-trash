@@ -54,16 +54,19 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('title',          '',         'str',      True   , {'hidden': not SOLAN12, 'wordwrap': 1}),
 			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
-			('description',    '',         'str',      edit   , {'hidden': not SOLAN,
+			('sm_notes',    'Breakdown Notes','str',    True   , {'private': not SOLAN,
+		                                                          'showTooltip': True,
+		                                                          'lineBreaks': True}),
+
+		    ('description',    '',         'str',      edit   , {'hidden': True,
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
-		                                                         'private': projectname!='solan2_animatic2',
-				                                                 'width':50,
-		                                                         'showTooltip': True,
-				                                                 'cellDelegateClass': PriorityColorDelegate}),
+##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
+##		                                                         'private': projectname!='solan2_animatic2',
+##				                                                 'width':50,
+##		                                                         'showTooltip': True,
+##				                                                 'cellDelegateClass': PriorityColorDelegate}),
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
 
@@ -71,9 +74,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False,     'wordwrap': True}),
-			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
-			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True,      'wordwrap': True}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
+##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
+			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
@@ -101,7 +105,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 
 		if SOLAN_PROJ:
-			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
+			for code in ('sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('_', ' ').capitalize()
@@ -116,6 +120,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                              'wordwrap': False,
 				                              #'cellContextMenu': contextmenus.get(code),
 				                              'lineBreaks': code.startswith('sm_'),
+				                              'showTooltip': code.startswith('sm_'),
 				                              'cellClass': cellClass,
 				                              'width': 50}])
 
@@ -134,6 +139,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'cut_in': 40,
 		                                    'cut_out': 50,
 		                                    'data': 50,
+		                                    'sm_notes': 119,
 		                                    'description': 119,
 		                                    'edit_in': 41,
 		                                    'edit_out': 48,
@@ -202,7 +208,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def insert_task_columns(self, insert_after):
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
-			 if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
 		for y, step in enumerate(steps):
 			task_column = TaskSummaryColumn('task:'+step,
@@ -210,9 +216,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    editable = False,
 						                    width = 66,
 						                    step = step,
-						                    hidden = step == 'animatic2',
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+				task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('xsheet', 'anim', 'light'):
 				task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)
 
