@@ -199,9 +199,9 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 
 def create(entity,
            step =  '',
-           status = '',
-           artist = None,
-           code = '',
+           status = -1,
+           artist = -1,
+           code = -1,
            commit =  True,
            **kwargs):
 	if not isinstance(entity, (m.Base, dict)):
@@ -227,24 +227,28 @@ def create(entity,
 	if not isinstance(entity, m.Base): # msut improve
 		raise TypeError("'entity' must be an SqlAlchemy instance")
 
-	if not code:
+	if code in ('',None):
+		code
+	if code in (-1,'',None):
 		code = entity.code+'_'+step.lower()
 
-	task = Task(code = code,
+		task = Task(code = code,
 	            project = entity.project,
 	            step = step) # may
 	#            status = status,
 	#            artist = artist)
 	#if not artist:
 	#	task.usernames = '' # hack
-
-	if entity.entity_type=='Asset':
-		task.asset = entity
-	elif entity.entity_type=='Asset':
-		task.shot = entity
+	#setattr(task, entity.entity_type.lower(), )
+	task[entity.entity_type.lower()] = entity
+##	if entity.entity_type=='Asset':
+##		task.asset = entity
+##	elif entity.entity_type=='Shot':
+##		task.shot = entity
 
 	task.add_to_session()
-	update(task, artist=artist, status=status, commit=commit, **kwargs)
+	if artist not in (None,-1) or status not in (None,-1) or kwargs:
+		update(task, artist=artist, status=status, commit=commit, **kwargs)
 	return task
 
 
@@ -276,8 +280,8 @@ def update(tasks,
 		# solan breakdown hack 986598
 		breakdown_hack = artist
 		artist = -1
-	else:
-		artist_record = base.resolve_user('User', artist, records=user_records)
+	elif artist not in (-1, None, []):
+		artist_record = base.resolve_user(artist, records=user_records)
 
 	for task in tasks:
 		if breakdown_hack:
@@ -286,7 +290,7 @@ def update(tasks,
 			updated.append(task)
 
 		if artist != -1:
-			if artist:
+			if artist not in (None,[]):
 				if task.users == [artist_record]:
 					task
 				task.users = [artist_record] # fires off a lot of queries!
@@ -423,8 +427,8 @@ def create_or_update(step, entities, **kwargs):
 		__critical(u'Create Task %s' % e.code+'_'+step.lower())
 		new_task = Task(code = e.code+'_'+step.lower(),
 		                project = e.project,
-		                step = step,
-		                link_type = entity_type)
+		                step = step)
+		#link_type = entity_type
 		setattr(new_task, e.__tablename__.lower(), e)
 		TASKS.append(new_task)
 		new_tasks.append(new_task)
