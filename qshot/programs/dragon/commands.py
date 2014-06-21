@@ -59,7 +59,12 @@ def extract_sys_argv(lst, dct=None):
 
 def create_xsheets(projectname, seqname,
                    overwrite=False, _swallow=False):
-	cutlist = cuts.get_cutlist(projectname, seqname)
+	from qshot.sql.model import Shot
+	shots = Shot.find(Shot.projectname==projectname,
+	                  Shot.seqname==seqname,
+	                  joinedload=['tasks'])
+	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
+
 
 	cuts.print_table(cutlist)
 	if overwrite in ('0','False'):
@@ -73,7 +78,15 @@ def create_xsheets(projectname, seqname,
 		                  overwrite=overwrite,
 		                  error_callback = error_callback,
 		                  **cut)
+
+	import qshot.api.task as api_task
+	for s in shots:
+		xtask = [t for t in s.tasks if t.step=='xsheet']
+		if not xtask:
+			api_task.create(s, 'xsheet', 'rdy', commit=False)
+	Shot.commit()
 	print 'Created %i xsheet takes' % len(cutlist)
+
 	return paths['xsheet']
 
 def export_audio(projectname, seqname,
