@@ -36,6 +36,9 @@
           <bold>true</bold>
          </font>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="text">
          <string>q349.8_s001.0</string>
         </property>
@@ -62,37 +65,66 @@
           <bold>true</bold>
          </font>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="text">
          <string>Status:</string>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="radioButton">
-        <property name="text">
-         <string>Created</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QRadioButton" name="radioButton_3">
-        <property name="text">
-         <string>To Approval</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QRadioButton" name="radioButton_2">
-        <property name="text">
-         <string>Shooting</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QRadioButton" name="radioButton_4">
-        <property name="text">
-         <string>Done</string>
-        </property>
+       <widget class="QComboBox" name="f_status">
+        <item>
+         <property name="text">
+          <string/>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Ready</string>
+         </property>
+         <property name="icon">
+          <iconset resource="icons/qrc.qrc">
+           <normaloff>:/status/rdy</normaloff>:/status/rdy</iconset>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>In Progress</string>
+         </property>
+         <property name="icon">
+          <iconset resource="icons/qrc.qrc">
+           <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>To Approval</string>
+         </property>
+         <property name="icon">
+          <iconset resource="icons/qrc.qrc">
+           <normaloff>:/status/rev</normaloff>:/status/rev</iconset>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Approved</string>
+         </property>
+         <property name="icon">
+          <iconset resource="icons/qrc.qrc">
+           <normaloff>:/status/apr</normaloff>:/status/apr</iconset>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Final</string>
+         </property>
+         <property name="icon">
+          <iconset resource="icons/qrc.qrc">
+           <normaloff>:/status/fin</normaloff>:/status/fin</iconset>
+         </property>
+        </item>
        </widget>
       </item>
      </layout>
@@ -104,6 +136,9 @@
         <width>16777215</width>
         <height>374</height>
        </size>
+      </property>
+      <property name="focusPolicy">
+       <enum>Qt::NoFocus</enum>
       </property>
       <property name="currentIndex">
        <number>0</number>
@@ -138,12 +173,15 @@
           </property>
           <layout class="QVBoxLayout" name="verticalLayout">
            <item>
-            <widget class="QPushButton" name="button_shoot">
+            <widget class="FilmStripButton" name="button_shoot">
              <property name="maximumSize">
               <size>
                <width>215</width>
                <height>143</height>
               </size>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
              </property>
              <property name="text">
               <string/>
@@ -189,7 +227,7 @@
               </widget>
              </item>
              <item row="0" column="1">
-              <widget class="QComboBox" name="comboBox_5">
+              <widget class="QComboBox" name="f_animator">
                <property name="editable">
                 <bool>true</bool>
                </property>
@@ -199,6 +237,11 @@
                <item>
                 <property name="text">
                  <string/>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Cesar</string>
                 </property>
                </item>
                <item>
@@ -213,17 +256,12 @@
                </item>
                <item>
                 <property name="text">
-                 <string>Billy</string>
+                 <string>Steve</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>Bobby</string>
-                </property>
-               </item>
-               <item>
-                <property name="text">
-                 <string>Benny</string>
+                 <string>Todor</string>
                 </property>
                </item>
               </widget>
@@ -245,7 +283,7 @@
               </widget>
              </item>
              <item row="1" column="1">
-              <widget class="QComboBox" name="f_layer_3">
+              <widget class="QComboBox" name="f_lighting_camera">
                <property name="editable">
                 <bool>true</bool>
                </property>
@@ -286,7 +324,7 @@
               </widget>
              </item>
              <item row="2" column="1">
-              <widget class="QComboBox" name="comboBox_6">
+              <widget class="QComboBox" name="f_camera_assistant">
                <property name="editable">
                 <bool>true</bool>
                </property>
@@ -369,6 +407,9 @@
              </item>
              <item row="1" column="1">
               <widget class="QComboBox" name="f_layer">
+               <property name="editable">
+                <bool>true</bool>
+               </property>
                <item>
                 <property name="text">
                  <string>anim</string>
@@ -474,6 +515,9 @@
                <property name="enabled">
                 <bool>false</bool>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
               </widget>
              </item>
              <item row="4" column="0">
@@ -505,6 +549,12 @@
                <height>50</height>
               </size>
              </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="tabChangesFocus">
+              <bool>true</bool>
+             </property>
             </widget>
            </item>
            <item>
@@ -515,9 +565,12 @@
             </widget>
            </item>
            <item>
-            <widget class="QCheckBox" name="checkBox_3">
+            <widget class="QCheckBox" name="f_include_audio">
              <property name="enabled">
               <bool>false</bool>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
              </property>
              <property name="text">
               <string>Include Audio</string>
@@ -525,9 +578,12 @@
             </widget>
            </item>
            <item>
-            <widget class="QCheckBox" name="checkBox">
+            <widget class="QCheckBox" name="f_ignore_missing_audio">
              <property name="enabled">
               <bool>false</bool>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
              </property>
              <property name="text">
               <string>Ignore Missing Audio</string>
@@ -535,9 +591,12 @@
             </widget>
            </item>
            <item>
-            <widget class="QCheckBox" name="checkBox_2">
+            <widget class="QCheckBox" name="f_ignore_missing_xsheet">
              <property name="enabled">
               <bool>false</bool>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
              </property>
              <property name="text">
               <string>Ignore Missing X-Sheet</string>
@@ -600,7 +659,7 @@
               </widget>
              </item>
              <item row="2" column="1">
-              <widget class="QComboBox" name="comboBox_7">
+              <widget class="QComboBox" name="f_camera">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -682,7 +741,7 @@
               </widget>
              </item>
              <item row="3" column="1">
-              <widget class="QComboBox" name="comboBox_8">
+              <widget class="QComboBox" name="f_aperture">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -809,7 +868,7 @@
               </widget>
              </item>
              <item row="6" column="1">
-              <widget class="QSpinBox" name="iSOSpinBox_2">
+              <widget class="QSpinBox" name="f_iso">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -841,7 +900,7 @@
               </widget>
              </item>
              <item row="4" column="1">
-              <widget class="QSpinBox" name="shutterSpinBox_2">
+              <widget class="QSpinBox" name="f_shutter">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -867,12 +926,15 @@
               </widget>
              </item>
              <item row="0" column="1">
-              <widget class="QComboBox" name="lensComboBox">
+              <widget class="QComboBox" name="f_lens">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
                  <height>0</height>
                 </size>
+               </property>
+               <property name="editable">
+                <bool>true</bool>
                </property>
                <item>
                 <property name="text">
@@ -881,22 +943,97 @@
                </item>
                <item>
                 <property name="text">
-                 <string>Nikon 20mm 1</string>
+                 <string>14 CM</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>Nikon 20mm 2</string>
+                 <string>18 CM</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>Nikon 20mm 3</string>
+                 <string>18 LT</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>Zeiss 389 mm</string>
+                 <string>20 TM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>24 LT</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>24 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>28 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>28 TM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>35 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>35 LT</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>35 TM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>50 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>50 LT</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>55 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>55 LT</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>55 TM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>85 CM</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>85 LT</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>75 TM</string>
                 </property>
                </item>
               </widget>
@@ -918,7 +1055,7 @@
               </widget>
              </item>
              <item row="5" column="1">
-              <widget class="QSpinBox" name="focalDistanceSpinBox">
+              <widget class="QSpinBox" name="f_focal_distance">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -947,7 +1084,7 @@
               </widget>
              </item>
              <item row="7" column="1">
-              <widget class="QSpinBox" name="unitSpinBox_2">
+              <widget class="QSpinBox" name="f_unit">
                <property name="minimumSize">
                 <size>
                  <width>101</width>
@@ -997,6 +1134,9 @@
               <height>30</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
 	padding: 7px;
@@ -1017,12 +1157,49 @@ QPushButton::hover {
            </widget>
           </item>
           <item>
+           <widget class="QPushButton" name="button_open_dir_2">
+            <property name="minimumSize">
+             <size>
+              <width>68</width>
+              <height>30</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+            </property>
+            <property name="text">
+             <string>Open in Qshot</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QPushButton" name="button_open_dir">
             <property name="minimumSize">
              <size>
               <width>68</width>
               <height>30</height>
              </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
@@ -1054,6 +1231,9 @@ QPushButton::checked {
               <width>68</width>
               <height>30</height>
              </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
@@ -1093,6 +1273,9 @@ QPushButton::checked {
           </item>
           <item>
            <widget class="QSpinBox" name="shoot_frames_spinBox">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="value">
              <number>1</number>
             </property>
@@ -1125,7 +1308,7 @@ QPushButton::checked {
                 </widget>
                </item>
                <item row="0" column="1">
-                <widget class="QComboBox" name="fpsComboBox">
+                <widget class="QComboBox" name="f_fps">
                  <property name="minimumSize">
                   <size>
                    <width>80</width>
@@ -1157,7 +1340,7 @@ QPushButton::checked {
                 </widget>
                </item>
                <item row="1" column="1">
-                <widget class="QComboBox" name="aspectRatioComboBox">
+                <widget class="QComboBox" name="f_aspect_ratio">
                  <property name="minimumSize">
                   <size>
                    <width>80</width>
@@ -1202,7 +1385,7 @@ QPushButton::checked {
                 </widget>
                </item>
                <item row="2" column="1">
-                <widget class="QDoubleSpinBox" name="pushInDoubleSpinBox">
+                <widget class="QDoubleSpinBox" name="f_pushin">
                  <property name="minimumSize">
                   <size>
                    <width>80</width>
@@ -1245,7 +1428,7 @@ QPushButton::checked {
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_8">
              <item>
-              <widget class="QRadioButton" name="radioButton_8">
+              <widget class="QRadioButton" name="rb_sync_qshot_immediately">
                <property name="text">
                 <string>Immediately</string>
                </property>
@@ -1260,14 +1443,14 @@ QPushButton::checked {
                 <number>0</number>
                </property>
                <item>
-                <widget class="QRadioButton" name="radioButton_9">
+                <widget class="QRadioButton" name="rb_sync_qshot_delayed">
                  <property name="text">
                   <string>After every </string>
                  </property>
                 </widget>
                </item>
                <item>
-                <widget class="QSpinBox" name="spinBox_3"/>
+                <widget class="QSpinBox" name="f_sync_qshot_delay_frames"/>
                </item>
                <item>
                 <widget class="QLabel" name="label_7">
@@ -1279,7 +1462,7 @@ QPushButton::checked {
               </layout>
              </item>
              <item>
-              <widget class="QRadioButton" name="radioButton_10">
+              <widget class="QRadioButton" name="rb_sync_qshot_manual">
                <property name="text">
                 <string>Manual</string>
                </property>
@@ -1307,7 +1490,7 @@ QPushButton::checked {
                   <number>0</number>
                  </property>
                  <item>
-                  <widget class="QSpinBox" name="spinBox_4">
+                  <widget class="QSpinBox" name="f_sync_qshot_delaye_seconds">
                    <property name="suffix">
                     <string/>
                    </property>
@@ -1350,7 +1533,7 @@ QPushButton::checked {
             </property>
             <layout class="QVBoxLayout" name="verticalLayout_7">
              <item>
-              <widget class="QCheckBox" name="checkBox_5">
+              <widget class="QCheckBox" name="f_copy_from_previous_take">
                <property name="text">
                 <string>Copy settings from previous take</string>
                </property>
@@ -1423,7 +1606,16 @@ QPushButton::checked {
         <number>0</number>
        </property>
        <item>
-        <widget class="QPlainTextEdit" name="plainTextEdit"/>
+        <widget class="QPlainTextEdit" name="f_comments">
+         <property name="font">
+          <font>
+           <pointsize>9</pointsize>
+          </font>
+         </property>
+         <property name="tabChangesFocus">
+          <bool>true</bool>
+         </property>
+        </widget>
        </item>
       </layout>
      </widget>
@@ -1503,6 +1695,41 @@ QPushButton::checked {
    </property>
   </action>
  </widget>
- <resources/>
+ <customwidgets>
+  <customwidget>
+   <class>FilmStripButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.qt.widgets.filmstrip</header>
+  </customwidget>
+ </customwidgets>
+ <tabstops>
+  <tabstop>f_animator</tabstop>
+  <tabstop>f_lighting_camera</tabstop>
+  <tabstop>f_camera_assistant</tabstop>
+  <tabstop>f_layer</tabstop>
+  <tabstop>f_takenum</tabstop>
+  <tabstop>f_length</tabstop>
+  <tabstop>f_lens</tabstop>
+  <tabstop>f_camera</tabstop>
+  <tabstop>f_aperture</tabstop>
+  <tabstop>f_shutter</tabstop>
+  <tabstop>f_focal_distance</tabstop>
+  <tabstop>f_iso</tabstop>
+  <tabstop>f_unit</tabstop>
+  <tabstop>f_comments</tabstop>
+  <tabstop>f_fps</tabstop>
+  <tabstop>f_aspect_ratio</tabstop>
+  <tabstop>f_pushin</tabstop>
+  <tabstop>rb_sync_qshot_immediately</tabstop>
+  <tabstop>rb_sync_qshot_delayed</tabstop>
+  <tabstop>f_sync_qshot_delay_frames</tabstop>
+  <tabstop>rb_sync_qshot_manual</tabstop>
+  <tabstop>f_sync_qshot_delaye_seconds</tabstop>
+  <tabstop>f_audio</tabstop>
+  <tabstop>f_copy_from_previous_take</tabstop>
+ </tabstops>
+ <resources>
+  <include location="icons/qrc.qrc"/>
+ </resources>
  <connections/>
 </ui>

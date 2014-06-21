@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="status">
+    <file alias="fin">icon_fin.png</file>
     <file alias="ign">status_shotgun/icon_na.png</file>
     <file alias="ip">status_shotgun/sg_ip.png</file>
     <file alias="apr">status_shotgun/icon_apr.png</file>

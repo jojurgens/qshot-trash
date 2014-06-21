@@ -61,6 +61,35 @@ class Click(QtCore.QObject):
 		self.mediaObject.seek(0)
 		self.mediaObject.play()
 
+import datetime
+_THUMBNAIL = {'created_at': datetime.datetime(2014, 2, 26, 10, 29, 0, 75000),
+	 'ext': u'jpeg',
+	 'filmstrip': {'frames': 16,
+		           'gapsize': 6L,
+		           'imageHeight': 180,
+		           'imageWidth': 8640,
+		           'path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
+		           'sizes': '320'},
+	 'filmstrip_frames': 16,
+	 'filmstrip_gapsize': 6L,
+	 'filmstrip_': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_filmstrip_%i.jpg',
+	 'filmstrip_sizes': '320',
+	 'movie': {'height': 720,
+		       'path': u'N:/rulletrappen/editorial/sequences/q001.0/shots/q001.0_s001.0_anim.mov',
+		       'width': 1280},
+	 'shot_id': 17027L,
+	 'source': (u'N:/rulletrappen/footage/q001.0/shots/q001.0_s001.0/output_comp/v001/q001.0_s001.0_comp_v001.%04d.%s'),
+	 'source_in': 1001L,
+	 'source_out': 1095L,
+	 'step': 'comp',
+	 'thumbnail': {'imageHeight': 72,
+		           'path': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
+		           'sizes': [64, 128, 240, 320, 512, 720],
+		           'sourceframe': None},
+	 'thumbnail_': u'S:/pipeline/qshot_storage/thumbnails/Version/8989//q001.0_s001.0_thumbnail_%i.jpg',
+	 'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
+	 'thumbnail_sourceframe': None,
+	 'version_id': 17027L}
 
 
 class CreateTakeGui(window2.MainWindow):
@@ -89,6 +118,7 @@ class CreateTakeGui(window2.MainWindow):
 ##		icon.addPixmap(QtGui.QPixmap(RESOURCES + "h16reflex_1.jpg"))
 ##		self.gui.button_shoot.setIcon(icon)
 
+		self.gui.button_shoot.setSource(_THUMBNAIL['thumbnail'], _THUMBNAIL['filmstrip'])
 		if shotname:
 			self.gui.shotname_label.setText(shotname)
 
