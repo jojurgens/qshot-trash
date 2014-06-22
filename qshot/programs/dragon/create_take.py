@@ -398,6 +398,10 @@ def create_xsheets(xsheet_takedir=None,
 	return xml
 
 
+def create_xsheet_tasks(shots):
+	shots
+
+
 def write_take_xml(takedir,
                    is_xsheet = False,
                    #layer = '',

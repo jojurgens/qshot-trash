@@ -2,8 +2,8 @@
 
 import os, sys, time
 TOTAL_TIME = time.time()
-import pprint
 print __file__ + '\n'
+import pprint
 
 NOTE_COUNT_THREAD = True
 
@@ -770,6 +770,9 @@ class Config(DictMixin):
 	def get_saved_settings(self):
 		self.__debug('')
 		tm = time.time()
+		if 'rv' in sys.executable:
+			self._saved_settings = {}
+			return
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		settings = {}

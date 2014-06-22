@@ -77,7 +77,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 
 NOISY = False
 DARK_WINDOW = False
-SCHEME = 'darker'
+SCHEME = 'dark'
 a,b, c = 220, 180, 240
 
 fancy_tooltip = False
@@ -269,8 +269,6 @@ if SCHEME=='white':
 	look['stylesheets']['header_menu'] = \
 	    look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 
-	import qshot.qt.QtGui as QtGui
-	QtGui.QApplication.setStyle('Plastique')
 
 if SCHEME=='motif':
 	look['colors'].update({

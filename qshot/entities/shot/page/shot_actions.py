@@ -43,7 +43,7 @@ import qshot.config as CONFIG
 ##	                qicons2.filetypes.csv)
 
 
-def create_take(page, args):
+def create_take(page, shot):
 	def take_created_callback(take):
 		# cheap hack to send take_created signal upwards to anyone who needs to  know
 		page.GRID.CONTROLLER.signal_command.emit('take_created', {'take':take})
@@ -51,7 +51,7 @@ def create_take(page, args):
 	import qshot.programs.dragon.create_take_gui as create_take_gui
 	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
 
-	t = create_take_gui.CreateTakeGui(None, shotname=args['code'])
+	t = create_take_gui.main(None, shot['projectname'], shot['seqname'], shot['code'])
 	t.take_created.connect(take_created_callback)
 	t.show()
 	page._gui_create_take = t

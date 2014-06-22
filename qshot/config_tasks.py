@@ -189,9 +189,11 @@ CONFIG = _(
                             'uv', 'texture', 'shading',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim',
+                            'breakdown','xsheet','shoot', 'conform','convert',
+                            'light','render',CLEAN, VFX,'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -215,7 +217,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown','xsheet','shoot', 'conform','convert','clean','slap','comp'),
+                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -269,7 +271,7 @@ CONFIG = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'vfx', 'comp'),
+                               'fx', 'vfx', 'comp'),
                       Sequence = ('setup', 'layout', 'editorial',
                                   'block', 'anim', 'light', 'render',
                                   'vfx', 'comp')

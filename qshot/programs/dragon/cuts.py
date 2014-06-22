@@ -173,7 +173,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 
 	return data
 
-def get_cutlist(projectname, seqname, shots=None):
+def get_cutlist(projectname='', seqname='', shots=None):
 	from qshot.sql.model import Shot
 	# use resolve here
 	shots = shots or Shot.find(Shot.projectname==projectname,

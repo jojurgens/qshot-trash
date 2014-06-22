@@ -413,7 +413,7 @@ class StatusBox2(sidebar.FilterBox2):
 	def build(self):
 		self.__debug('')
 		super(StatusBox2, self).build()
-		self.work_only = QtGui.QCheckBox('Show Work Steps Only')
+		self.work_only = QtGui.QCheckBox('Show Work Statuses Only')
 		self.work_only.setChecked(True)
 		self.work_only.clicked[bool].connect(
 			lambda: self.signal_show_work_steps.emit())

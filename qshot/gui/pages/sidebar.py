@@ -185,7 +185,7 @@ class EntityListWidget(QtGui.QListWidget):
 		super(EntityListWidget, self).mouseMoveEvent(event)
 
 	def wheelEvent(self, event):
-		'''Cancel scrolling when user reaches end of list, to avoid scrtolling parent page'''
+		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
 		# this sucks
 		verticalScrollBar = self.verticalScrollBar()
 		minimum = verticalScrollBar.minimum()

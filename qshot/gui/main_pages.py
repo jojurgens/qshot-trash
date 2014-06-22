@@ -238,7 +238,6 @@ class PageManager(QtGui.QWidget):
 
 		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
 			page_type = 'Shot'
-
 		self.__debug('')
 		if add_to_history:
 			if self.history_current != -1:
@@ -260,6 +259,8 @@ class PageManager(QtGui.QWidget):
 			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return
+			else:
+				self.__debug('Previous page is emptyWidget')
 
 		if project and project['code'] in ('All', 'assetlib') and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')

@@ -491,8 +491,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	time_of_day = sq.Column(sq.String(64), nullable=True)
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(64), nullable=True)
-	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
-	movie_date  = sq.Column(sq.Date, nullable=True)
+	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	#movie_date  = sq.Column(sq.Date, nullable=True)
 	has_dialogue= sq.Column(sq.Boolean, nullable=True)
 
 	cut_duration = sq.Column(sq.Integer, nullable=True)
@@ -503,7 +503,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	edit_out  = sq.Column(sq.Integer, nullable=True)
 	fps       = sq.Column(sq.Integer, nullable=True)
 
-	aspect_ratio = sq.Column(sq.Float, nullable=True)
+	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	#scale        = sq.Column(sq.Float, nullable=True)
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(128), nullable=True)
@@ -873,15 +873,15 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		self.link_type = (None,'Asset')[value is not None]
 		return value
 
-	@sq.orm.validates('worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
-		return value
-
 	@sq.orm.validates('shot')
 	def _validate_shot(self, key, value):
 		self.link_type = (None,'Shot')[value is not None]
+		return value
+
+	@sq.orm.validates('duration', 'bid_days', 'worked')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ',' in value:
+			return value.replace(',','.')
 		return value
 
 ##	@sq.orm.validates('start_date', 'due_date')

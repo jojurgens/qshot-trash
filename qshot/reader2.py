@@ -196,14 +196,14 @@ def add_master_version_to_shot(entities, step, inject=False):
 
 		elif step == 'step':
 			versions = []
-			from qshot.config_tasks import STEPS
+			from qshot.config_tasks import STEPS3
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
 					if v.step in (None,'', 'sim'):
 						by_step.append((-1, v.step, v.newest, v))
 					else:
-						by_step.append((STEPS[v.step].weight, v.step, v.newest, v))
+						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
 				versions.append(sorted(by_step)[-1][-1])
 
 	versions = [v.extract(extract_thumbnails=False) for v in versions]

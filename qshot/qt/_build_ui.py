@@ -71,7 +71,7 @@ class ''' + script[1]
 				line = line.replace('../', parentdir + '/qshot/entities/project/page/')
 
 			else:
-				line = line.replace('import qrc_rc', 'import qshot.gui.ui.qrc_rc as qrc_rc')
+				line = line.replace('import qrc_rc', 'import qshot.ui.icons.qrc')
 
 			code.append(line)
 	code = '\n'.join(code)
