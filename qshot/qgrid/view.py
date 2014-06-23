@@ -732,6 +732,10 @@ class ViewBase(DragDropMixin):
 				qshot.qt.delayedSignalProxy.SignalProxy(
 				        self._delayedSignalReceiver, 0.2, self._emitDelayedSignal)
 
+##		import qshot.qt.flickcharm.flickcharm as flick
+##		self.flickCharm = flick.FlickCharm()
+##		self.flickCharm.activateOn(self)
+
 
 	def _emitDelayedSignal(self):
 		self.__debug('')
@@ -1654,6 +1658,17 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self._updateThumbnailSize()
 		self.resizingColumns = False
 
+	def wheelEvent(self, event):
+		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+			print 'wheelEvent', event.delta()
+			mouseDirection = ('down','up')[event.delta()>0]
+			thumbColumn = self.resizableImage()
+			currentWidth = self.columnWidth(thumbColumn.num)
+			newWidth = [currentWidth-20,currentWidth+20][mouseDirection=='up']
+			self.setColumnWidth(thumbColumn.num, newWidth)
+		else:
+			super(TreeView, self).wheelEvent(event)
+
 
 	def getColumnOrder(self, byName=True):
 		ordered = self.columns().getColumnNames()
@@ -1737,6 +1752,8 @@ class ListView(QtGui.QListView, ViewBase):
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	signal_requestResize = QtCore.pyqtSignal(int)
+
 
 	__logname = 'qgrid.view.ListView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -1788,6 +1805,18 @@ class ListView(QtGui.QListView, ViewBase):
 		self.__debug('')
 		self.delegate.setDimensions(size)
 		self.model().layoutChanged.emit()
+
+	def wheelEvent(self, event):
+		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+			print 'wheelEvent', event.delta()
+			mouseDirection = ('down','up')[event.delta()>0]
+			currentSize = self.delegate.imageWidth
+			size = [currentSize-15,currentSize+15][mouseDirection=='up']
+			self.signal_requestResize.emit(size)
+			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
+			#self.model().layoutChanged.emit()
+		else:
+			super(ListView, self).wheelEvent(event)
 
 	def columns(self):
 		return self.CONTROLLER.COLUMNS

@@ -494,6 +494,8 @@ class Controller(QtCore.QObject):
 			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
 			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
+			self.boxView.signal_requestResize.connect(
+			    lambda size: thumbSlider.setValue(size))
 
 
 
