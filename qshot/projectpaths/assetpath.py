@@ -161,7 +161,7 @@ class AssetPath(_AssetPathbase):
 		if key=='dev':
 			raise AttributeError('Asset root folders have no dev folder. You need to get a pipeline step folder first')
 		if key=='master':
-			raise AttributeError('Asset root folders have no master file. You need to get a pipeline step folder first')
+			raise AttributeError('Asset root folders have no master file. You need to get a pipeline step folder first. You may also try AssetFile.published')
 		super(AssetPath, self).__getattr__(key)
 
 
