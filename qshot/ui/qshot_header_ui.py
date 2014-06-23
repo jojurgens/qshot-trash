@@ -3156,6 +3156,23 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addWidget(self.pushButton)
 		self.verticalLayout_3.addWidget(self.subTopBar)
 		self.verticalLayout.addWidget(self.widget)
+		self.frame_2 = QtGui.QFrame(self.centralwidget)
+		self.frame_2.setFrameShape(QtGui.QFrame.StyledPanel)
+		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_2.setObjectName(_fromUtf8("frame_2"))
+
+		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.frame_2)
+		self.horizontalLayout_8.setContentsMargins(-1, 1, 9, 0)
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+
+		self.url = QtGui.QLineEdit(self.frame_2)
+		self.url.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139);"))
+		self.url.setFrame(False)
+		self.url.setObjectName(_fromUtf8("url"))
+
+		self.horizontalLayout_8.addWidget(self.url)
+		self.verticalLayout.addWidget(self.frame_2)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)

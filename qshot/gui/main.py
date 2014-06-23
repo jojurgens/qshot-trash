@@ -176,6 +176,12 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self._stayin_alive_timer.start(10000)
 
 
+	def set_url(self, **kwargs):
+		import qshot.gui.scratch as scrath
+		reload(scrath)
+		scrath.set_url(self, **kwargs)
+
+
 	def setupUi(self, parent):
 		self.__debug('')
 
@@ -241,7 +247,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 		#self.pages.signal_show_takes.connect(self.gui.show_takes)
-		self.pages.signal_set_url.connect(self.__set_url)
+		#self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
@@ -252,6 +258,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
 
+		if not CONFIG.IS_DEV:
+			self.gui.url.hide()
+##			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
+##			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
+##			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
+##			self.gui.nextButton.setIcon(qicons2.gui.transparent.getQIcon())
+##			self.gui.previousButton_2.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+##			self.gui.nextButton_2.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 	def __build(self): pass
 
@@ -711,12 +725,6 @@ class QshotWindow(qtwindow.MainWindow):
 				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
 				##		                   model.modelSortBy[0],
 				##		                   model.modelSortConfig))
-
-
-	def __set_url(self, YEAH): # not implemented - keep for future use
-		if hasattr(self, 'url_field'):
-			self.url_field.setText(str(YEAH))
-			self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
 
 
 from qshot.lib.dicts import DictMixin

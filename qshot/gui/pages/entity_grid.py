@@ -123,6 +123,7 @@ class Grid(object):
 
 		if filters==-1:
 			filters = {}
+		self.DADDY.set_url(filters)
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'

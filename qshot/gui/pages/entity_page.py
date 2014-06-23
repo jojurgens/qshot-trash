@@ -795,12 +795,22 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
 
+		#self.set_url(filters)
+
 		self.GRID.load(filters,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
+
+	def set_url(self, filters):
+		cnf_page = self.config_page
+		if not cnf_page['is_subtab']:
+			self.config_global['mainwindow_instance'].set_url(
+			                             projectname = cnf_page['projectname'],
+			                             page_type = cnf_page['page_type'],
+			                             filters = filters)
 
 	def _onDataLoaded(self, sourceData):
 		if self.config_page['main_area_tabs_for_fucks_sake']:
