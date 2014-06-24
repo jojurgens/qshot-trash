@@ -70,7 +70,6 @@ file -r -type "mayaBinary" -gl -loadReferenceDepth "all"
 
 
 def get_assetpath(self): 	# same as task.scratch
-
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
 	assetdirs = []
@@ -104,21 +103,22 @@ def get_assetpath(self): 	# same as task.scratch
 	return asset, task, step, fifi
 
 def none_task_file_operations(self):
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons2
 	import qshot.qt.qthelpers as qth
 	qth.makeAction(self,
 	               'Open Asset Folder',
 	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
-	               icon = qicons.filetypes.folder)
+	               icon = qicons2.filetypes.folder)
 	if 'maya' in sys.executable.lower():
 		qth.makeAction(self,
 			           'Create Reference',
 			           lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
-			           icon = qicons.filetypes.mb)
+			           icon = qicons2.filetypes.mb)
+
 
 def file_operations_menu(self, parent_menu=None):
 	import qshot.qt.qthelpers as qth
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons2
 
 	parent_menu = parent_menu or self
 
@@ -142,14 +142,15 @@ def file_operations_menu(self, parent_menu=None):
 			                        "Please create the task first",
 			                        QtGui.QMessageBox.Ok)
 		qth.makeAction(parent_menu, 'Open %s Folder' % step.capitalize(),
-		               no_task_warning, icon = qicons.filetypes.folder)
+		               no_task_warning, icon = qicons2.filetypes.folder)
 
 		qth.makeAction(parent_menu, 'Create Files && Folders',
-		               no_task_warning, icon = qicons.filetypes.folder)
+		               no_task_warning, icon = qicons2.filetypes.folder)
 		return
 
-	if task['projectname']!='knutsen':
-		return
+	# todo: should maybe hide this if not proper project
+	#if task['projectname'] in ('solan','pe'knutsen':
+	#	return
 
 	if step=='proxy':
 		step = 'model'
@@ -160,28 +161,28 @@ def file_operations_menu(self, parent_menu=None):
 		qth.makeAction(parent_menu,
                    'Open %s master' % step.capitalize(),
                    lambda *x: explorer_loadCommand_fromEntityPage(self, 'open'),
-                   icon = [qicons.apps.maya, qicons.filetypes.ma][is_maya])
+                   icon = [qicons2.apps.maya, qicons2.filetypes.ma][is_maya])
 
 		if is_maya:
 			qth.makeAction(parent_menu,
 				       'Create Reference',
 				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
-				       icon = qicons.filetypes.mb)
+				       icon = qicons2.filetypes.mb)
 			qth.makeAction(parent_menu,
 				       'Open master in new Maya',
 				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'launch'),
-				       icon = qicons.apps.maya)
+				       icon = qicons2.apps.maya)
 			self.addSeparator()
 
 	qth.makeAction(parent_menu,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
-	               icon = qicons.filetypes.folder)
+	               icon = qicons2.filetypes.folder)
 
 	qth.makeAction(parent_menu,
                'Create Files && Folders',
                lambda *x: create_files(self),
-               icon = qicons.filetypes.folder)
+               icon = qicons2.filetypes.folder)
 
 
 def explorer_loadCommand_fromEntityPage(self, operation):

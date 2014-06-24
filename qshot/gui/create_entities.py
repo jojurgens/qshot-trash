@@ -223,7 +223,6 @@ class CreateAsset(CreateEntity):
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.update_paths)
-		#self.gui.f_type.currentIndexChanged.connect(self.update_paths)
 		self.gui.f_type.lineEdit().textChanged.connect(self.update_paths)
 
 	def update_paths(self, *x):
@@ -251,9 +250,6 @@ class CreateAsset(CreateEntity):
 		except Exception as err:
 			self.gui.f_path_root.setText(repr(err))
 			self.gui.f_path_ref.setText('')
-		#	return
-		#print shit
-
 
 
 	def _create_entities(self, **kwargs):

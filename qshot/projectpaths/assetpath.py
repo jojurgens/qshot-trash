@@ -332,12 +332,17 @@ class MayaScene(_scene.MayaScene):
 	def create(self):
 		if self.exists():
 			raise OSError("%s already exists" % self)
-		default_files_folder = Path(self.projectdir, 'asset/resources')
+		#default_files_folder = Path(self.projectdir, 'asset/resources')
+		startfile = Path(self.projectdir, 'asset/resources', 'asset_startfile' + self.ext.lower())
 
-		if self.ext.lower()=='.ma':
-			startfile = default_files_folder / 'asset_startfile.ma'
-		else:
-			startfile = default_files_folder / 'asset_startfile.mb'
+##		if self.ext.lower()=='.ma':
+##			startfile = default_files_folder / 'asset_startfile.ma'
+##		else:
+##			startfile = default_files_folder / 'asset_startfile.mb'
+
+		if not startfile.exists():
+			startfile = Path(Path(__file__).parent, 'resources/asset_startfile' + self.ext.lower())
+
 		startfile.copy(self)
 		try:
 			startfile.touch()

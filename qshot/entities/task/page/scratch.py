@@ -45,7 +45,8 @@ def _show_error(parent, text):
 def create_shitbang(parent, rows):
 	from qshot import Path
 	import qshot.projectpaths.assetpath as assetpath
-	reload(assetpath)
+	if CONFIG.IS_DEV:
+		reload(assetpath)
 	assetdirs = []
 	if len(rows)>1:
 		_show_error(parent, 'Please only select only one row')
@@ -166,7 +167,12 @@ def create_shitbang_validate(parent, asset, task, item):
 		            "on the selected step. Can't continue.")
 		return False
 
-	if 'subasset' in asset['type'].lower():
+	if not asset['type']:
+		if not asset['path_root']:
+			_show_error(parent, ("Asset type has not been set. "
+			                     "Can't figure out path to asset folder."))
+			return False
+	elif 'subasset' in asset['type'].lower():
 		_show_error(parent, "The selected assets is a SubAssets. "
 		     "These do not have their own files; they are simply part of the "
 		     "main asset. Please only select real assets")
