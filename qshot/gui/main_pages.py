@@ -139,14 +139,14 @@ class PageManager(QtGui.QWidget):
 
 	def _connect_slots(self, page):
 		self.__debug('')
+		EMIT = self.emit_signal
 
 		# todo: maybe bump this up to mainwindow
 		page.widget.signal_go_to_project.connect(
-	        lambda *x: self.emit_signal('signal_go_to_project',
-		                                self.signal_go_to_project, *x))
+	        lambda *x: EMIT('signal_go_to_project',
+		                    self.signal_go_to_project, *x))
 		# old style
 		w = page.widget
-		EMIT = self.emit_signal
 
 		w.signal_view_selection_changed_INDEXES.connect(
 	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
@@ -180,18 +180,15 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_dirty.connect(emit_set_dirty)
 
 		page.widget.signal_show_message.connect(
-	        lambda *x: EMIT(self.signal_show_message, *x))
+	        lambda *x: EMIT('signal_show_message',
+		                    self.signal_show_message, *x))
 
 		page.widget.signal_show_info_popup.connect(
-	        lambda *x: EMIT(self.signal_show_info_popup, *x))
+	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
 
 	def emit_signal(self, name, signal, *args):
-##		if 'PySide' in str(signal):
-##			name = 'Signal'
-##		else:
-##			name = str(signal).split(' ')[2]
 		try:
 			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
 		except:

@@ -142,7 +142,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	import qshot.programs.dragon.scan_scene as scan
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
-	scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
+	take = scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
 
 	return take
 

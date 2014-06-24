@@ -241,7 +241,10 @@ def add_master_version_to_shot(entities, step, inject=False):
 		if inject:
 			s['version_latest'] = versions[s['id']]
 			s['_thumbnail'] = versions[s['id']]['_thumbnail']
-			s['thumbnail'] = versions[s['id']]['thumbnail']
+			if 'thumbnail' in versions[s['id']]:
+				s['thumbnail'] = versions[s['id']]['thumbnail']
+			else:
+				s['thumbnail'] = {}
 
 	if FLUSH:
 		SESSION.close()
@@ -457,7 +460,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if FLUSH:
 		SESSION.close()
-	print '   shot query done', round(time.time()-tm, 4)
+	#print '   shot query done', round(time.time()-tm, 4)
 	return entities
 
 

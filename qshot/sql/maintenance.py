@@ -160,7 +160,7 @@ def task_set_thumbnail__asset(projectname=''):
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
-	                      m.Asset.code == 'fish_box',
+	                      #m.Asset.code == 'fish_box',
 	                      joinedload=['tasks'],
 	                      precommit=False)
 	for ass in assets:

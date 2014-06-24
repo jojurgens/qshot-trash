@@ -19,7 +19,7 @@ import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
-from qshot.programs.dragon.helpers import _log
+from qshot.programs.dragon.helpers import _log, _log_dict
 
 # THINK: Do we want to log all events? If so, this will be done for every frame shot.
 EVENTLOG = True

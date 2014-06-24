@@ -77,7 +77,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 
 NOISY = False
 DARK_WINDOW = False
-SCHEME = 'dark'
+SCHEME = 'darker'
 a,b, c = 220, 180, 240
 
 fancy_tooltip = False
