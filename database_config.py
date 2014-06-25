@@ -11,12 +11,14 @@ if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 	mysql_password = 'a'
 	mysql_port = 3306
 	mysql_test_database = True
-elif os.getenv('USERDOMAIN', '').lower() != 'qvisten': # external users
+elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
+     or os.getenv('USER', os.getenv('USERNAME'))=='jsxxxso': # external users
 	mysql_hostname = '80.241.87.189'
 	mysql_user = 'Qvisten'
 	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
 	mysql_port = 3307
 	mysql_test_database = False
+	print 'QVISTEN USER'
 elif os.getenv('USER', os.getenv('USERNAME'))=='xjo' \
      and socket.gethostname().lower()=='stasjon70':
 	mysql_hostname = 'stasjon70'

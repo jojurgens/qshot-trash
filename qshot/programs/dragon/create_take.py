@@ -446,6 +446,8 @@ def write_take_xml(takedir,
 	                    shot_out    = shot_out,
 	                    soundFile   = audio_shot,
 	                    microsecondOffset = pre_silence_ms)
+	xml.write(text)
+	return xml
 
 
 if __name__=='__main__':

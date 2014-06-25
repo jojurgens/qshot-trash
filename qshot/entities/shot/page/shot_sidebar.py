@@ -325,7 +325,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 				items.append(item)
 		if not seqnames or seqnames==['']:
 			self.clear_selection()
-		else:
+		elif items:
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 

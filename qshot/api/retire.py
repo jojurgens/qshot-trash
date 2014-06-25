@@ -359,3 +359,9 @@ def retire_message(entity_type, code, wrap_length=79):
 ##			if not t.retired:
 ##				print ass.code, t.step, t.status
 ##			#retire_task(t)
+
+
+if __name__=='__main__':
+	seq = m.Sequence.find_one(m.Sequence.code=='q086.0',
+							  m.Sequence.projectname=='knutsen')
+	retire_sequence(seq)
