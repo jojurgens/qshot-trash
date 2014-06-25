@@ -26,7 +26,8 @@ class SideBar(shot_sidebar.SideBar):
 
 		# Sequences
 		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
-		                                            self._projectname, height=250)
+		                                            self._projectname, height=250,
+		                                            config_page=self.config_page)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
 		# Step

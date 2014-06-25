@@ -178,7 +178,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			box.select_all()
 			self.load(_caller='_auto_load')
 		elif seqs:
-			box.content.select_items([seqs[0]['code']])
+			if not hasattr(box.content, '_shit_has_been_selected_hack'):
+				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
 ##		if self.config_page['auto_load']:
 ##			self.load(None, _caller='_after_page_selected()')

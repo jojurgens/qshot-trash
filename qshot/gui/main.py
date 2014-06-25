@@ -941,6 +941,33 @@ class Config(DictMixin):
 		qsettings = qsettings or QtCore.QSettings(*qshot.__id__)
 		import qshot.qt.widgets.stateful as stateful
 
+		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
+			import qshot.gui.pages.sidebar as sb
+			widgets = []
+			def recurse_children(widget):
+				if isinstance(widget, sb.EntityListWidget):
+					widgets.append(widget)
+				try:
+					for c in widget.children():
+						recurse_children(c)
+				except:
+					pass
+			recurse_children(topWidget)#, is_stateful)
+			return widgets
+
+		# remember EntityList selection hack 38k39x
+		entitylists = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		sel_ent_lists = qsettings.value('entitylist_selections', {})
+		for entlist in entitylists:
+			cnf = entlist.config_page
+			if not cnf:
+				print 'nada', entlist, entlist.selected_entities()
+				continue
+			key = (cnf['project']['id'], cnf['page_type'])
+			print key, entlist.selected_entities()
+			sel_ent_lists[key] = entlist.selected_entities()
+		qsettings.setValue('entitylist_selections', sel_ent_lists)
+
 		widgetdata = stateful.getStates(self._parent.centralWidget())#.get_stateful()
 		savedata = qsettings.value('widgets', {})
 		savedata.update(widgetdata)

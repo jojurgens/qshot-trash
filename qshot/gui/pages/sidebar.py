@@ -105,14 +105,16 @@ class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
 	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
 
-	def __init__(self, parent, entity_type, projectname, what='', **kwargs):
+	def __init__(self, parent, entity_type, projectname, what='', config_page=None, **kwargs):
 		super(Box, self).__init__(parent)
+		self.DICT = self.__dict__
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
 		self._projectname = projectname
 		self._entity_type = entity_type
 		self._kwargs = kwargs
 		self._what = what
+		self.config_page = config_page
 		self.build()
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
@@ -133,8 +135,10 @@ class Box_TaskFilters(Box):
 class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)
 
-	def __init__(self, parent, projectname='', height=None):
+	def __init__(self, parent, projectname='', height=None, config_page=None):
 		super(EntityListWidget, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.config_page = config_page
 		CONFIG._set_tooltip(self, '0653 - EntityListWidget')
 
 		if height:
@@ -147,8 +151,20 @@ class EntityListWidget(QtGui.QListWidget):
 	def fill(self, items):
 		pass
 
+	def get_previously_selected(self):
+		# remember EntityList selection hack 38k39x
+		import qshot
+		cnf = self.config_page
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		previously_selected = qsettings.value('entitylist_selections')
+		key = (cnf['project']['id'], cnf['page_type'])
+		return previously_selected.get(key)
+
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())
+
+	def selected_entities(self):
+		return [x.DATA for x in self.selectedItems()]
 
 ##	def selectionChanged(self, *x):
 ##		mouse_state = QtGui.QApplication.instance().mouseButtons()
@@ -196,6 +212,7 @@ class EntityListWidget(QtGui.QListWidget):
 			return
 
 		super(EntityListWidget, self).wheelEvent(event)
+
 
 
 
