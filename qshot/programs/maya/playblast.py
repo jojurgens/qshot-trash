@@ -335,8 +335,17 @@ class PlayBlast(object):
 				rvpush(self.rvpush_tag, i, blasted, start, end)#, audio='', audioOffset=None)
 
 			if self.config['movie']:
-				self.submitQube(self.projectname, shot, seqname, shotName,
-				                start, end, self.step, version, blasted)
+				if CONFIG.IS_DEV:
+					self.submitQube(self.projectname, shot, seqname, shotName,
+						            start, end, self.step, version, blasted)
+				else:
+					try:
+						self.submitQube(self.projectname, shot, seqname, shotName,
+						                start, end, self.step, version, blasted)
+					except Exception as err:
+						print 'QUBE SUBMIT ERROR'
+						print repr(err)
+
 
 			if self.config['updateQshot']:
 				self.updateQshot(self.projectname, shotName)
@@ -376,18 +385,19 @@ class PlayBlast(object):
 
 	def updateQshot(self, projectname, shotName):
 		print ("PlayBlast.updateQshot('%s')") % shotName
-		import qshot.entities.version.scan_folders3 as scan_folders3
 		import qshot.lib.error_handling as error_handling
 
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
 		if CONFIG.IS_DEV:
+			import qshot.entities.version.scan_folders3 as scan_folders3
 			reload(scan_folders3)
 			scan_folders3.scan_shot(projectname, self.step, shotName,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
 			try:
+				import qshot.entities.version.scan_folders3 as scan_folders3
 				reload(scan_folders3)
 				scan_folders3.scan_shot(projectname, self.step, shotName,
 			                            create_thumbnails=self.config['updateThumbnails'])
@@ -407,15 +417,22 @@ class PlayBlast(object):
 
 		version_name = '{shotName}_{step}_{version}'.format(**locals())
 		reload(playblast_qube)
-		audio = shot.get('audioPath')
-		audioOffset = None
-		if audio:
-			audioNode = shot['shotNode'].audioPath.listConnections()
-			if audioNode:
-				audioNode = audioNode[0]
-				audioOffset = audioNode.sourceStart.get()
-		#else:
-		#	print 'No audio linked to this shot. Can\t submikt movie'
+		# 2014-06-24 audio refactor
+
+		audio, audioOffset = None, None
+		audioNodes = p.sequenceManager(listSequencerAudio=True)
+		if audioNodes:
+			audio = audioNodes[0].filename.get()
+			audioOffset = shot['sequenceStartFrame']
+##		audio = shot.get('audioPath')
+##		audioOffset = None
+##		if audio:
+##			audioNode = shot['shotNode'].audioPath.listConnections()
+##			if audioNode:
+##				audioNode = audioNode[0]
+##				audioOffset = audioNode.sourceStart.get()
+##		#else:
+##		#	print 'No audio linked to this shot. Can\t submikt movie'
 
 		print '-'*80
 		print 'SUBMIT MOVIE'
