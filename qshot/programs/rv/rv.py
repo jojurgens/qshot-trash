@@ -131,16 +131,38 @@ def DO_VERSION_BANG(e, proxy=True):
 	    'hello-2sd2': '23-dmk'
 	}
 
+##class SelfHack:
+##	config_global = {
+##	    'playback': {u'audio_offset': 0,
+##	                 u'format': u'proxy',
+##	                 u'fullscreen': False,
+##	                 u'play_audio': True,
+##	                 u'quicktime': {u'auto_load': False,
+##	                                u'auto_play': True,
+##	                                u'loop': False,
+##	                                u'play_audio': True,
+##	                                u'play_with_quicktime': True,
+##	                                u'play_with_rv': True},
+##	                 u'quicktime_in_rv': True,
+##	                 u'rvpush': u'set',
+##	                 u'session_beta': True}}
+##	    page_type = 'Sequence'
+##	    step = 'FISTFUK'
 
-def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False):
+def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEMP_HACK=False,
+                               PAGE_TYPE=None, STEP=None, OPTIONS=None):
 	"""Extracts Rv playlist data from a list of qShot Shot or Version entities"""
-	options = self.config_global['playback'].copy()
-	#step = step or self.step
-	if self.page_type == 'Sequence':
+	if self is not None:
+		OPTIONS = self.config_global['playback'].copy()
+		PAGE_TYPE = self.page_type
+		STEP = self.step
+
+	#step = step or STEP
+	if PAGE_TYPE == 'Sequence':
 		import qshot.reader2
 
 		entities = qshot.reader2.get_shots_in_sequences(
-		    entities, versions=True, step=self.step)
+		    entities, versions=True, step=STEP)
 
 	if any([e['entity_type']=='Take' for e in entities]):
 		print 'Quick and dirty play take hack' # 2014-06-13
@@ -155,6 +177,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 			# it is positive. This needs mega improve, man
 			audio_offset_hack = take.audio_offset * -1
 			playback_shots.append({
+			    '_entity': take,
+			    '_version':v,
 				'code':    v['code'],
 				'cut_in':  v['source_in'],
 				'cut_out': v['source_out'],
@@ -165,9 +189,9 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'hello-2sd2': '234122mk'
 			})
 
-		options.pop('playback_format', None)
-		options = dict((str(k), v) for k,v in options.items())
-		return options, playback_shots
+		OPTIONS.pop('playback_format', None)
+		OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
+		return OPTIONS, playback_shots
 
 
 	playback_shots = []
@@ -194,7 +218,7 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				audio, audio_offset = e['audio'], e['audio_offset']
 				cut_in, cut_out = e['cut_in'], e['cut_out']
 				if version:
-					if options['format']=='fullres':
+					if OPTIONS['format']=='fullres':
 						source = version['path_fullres']
 					else:
 						source = version['path_proxy']
@@ -218,9 +242,11 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 
 				if audio_offset is None:
 					audio_offset = 0
-				audio_offset += options['audio_offset']
+				audio_offset += OPTIONS['audio_offset']
 
 				playback_shots.append({
+				    '_entity': e,
+				    '_version':version,
 					'code':    e['code'],
 				    'format':  'imseq',
 					'cut_in':  cut_in,
@@ -232,8 +258,10 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				})
 
 
-		elif self.page_type == 'Version':
+		elif PAGE_TYPE == 'Version':
 			playback_shots.append({
+			    '_entity': e,
+			    '_version':e,
 				'code':    e['shot']['code'],
 				'cut_in':  e['source_in'],
 				'cut_out': e['source_out'],
@@ -243,12 +271,14 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 				'hello-2sd2': '23-dmk'
 			})
 		else:
-			raise NotImplementedError(self.page_type)
+			raise NotImplementedError(PAGE_TYPE)
 
-	options.pop('playback_format', None)
-	#options.pop('rvpush', None) # cleanup
-	options = dict((str(k), v) for k,v in options.items())
-	return options, playback_shots
+	OPTIONS.pop('playback_format', None)
+	#OPTIONS.pop('rvpush', None) # cleanup
+	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
+	return OPTIONS, playback_shots
+
+
 
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
@@ -436,6 +466,9 @@ class PlayList(sdict):
 		self.__debug("get_first_frame > '%s'" % result)
 		return result
 
+	def save_session(self):
+		sessionfile = self.get_input()
+		return sessionfile
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True, unc=False, rvpush=False):
 		self.__debug('')
@@ -925,15 +958,29 @@ def kill(self):
 	'''Kill all running instances of RV Solo.'''
 	os.system("taskkill /im rv.exe /f")
 
-if __name__=='__main__':
-	# solan: cut_in is 47, but footage starts on 1
-	rv = Rv(
-		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
-	      'audio_offset_frames': 0,
-	      'code': u'q002.0_s002.0',
-	      'cut_in': 47,
-	      'cut_out': 96,
-	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
-	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
-	      }])
-	rv.play()
+##if __name__=='__main__':
+##	# solan: cut_in is 47, but footage starts on 1
+##	rv = Rv(
+##		[{'audio': FEATURE+u'solan/editorial/sequences/q002.0/audio/q002.0_s002.0_h06_t06.wav',
+##	      'audio_offset_frames': 0,
+##	      'code': u'q002.0_s002.0',
+##	      'cut_in': 47,
+##	      'cut_out': 96,
+##	      'source': (r'N:\solan\footage\q002.0\shots\q002.0_s002.0\output_comp\v001'
+##	                 r'\q002.0_s002.0_comp_v001.%04d.jpeg')
+##	      }])
+##	rv.play()
+
+
+
+"""
+{'audio': u'N:/knutsen/editorial/sequences/q002.0/audio/q002.0_v001.wav',
+				   'audio_offset_frames': 0,
+				   'cut_in': 1001,
+				   'cut_out': 1369,
+				   'edit_in': 0,
+				   'edit_out': 368,
+				   'image_sequence': Path(u'N:\\knutsen\\footage\\q002.0\\shots\\q002.0_s001.0\\output_layout\\v001\\q002.0_s001.0_layout_v001.%05d.jpg'),
+				   'output_dir': Path(u'N:/knutsen/editorial/sequences/q002.0'),
+				   'output_name': u'q002.0_layout.mov'},
+"""
