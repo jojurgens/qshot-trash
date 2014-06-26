@@ -12,6 +12,7 @@ Task = m.Task
 
 ENTITY_TYPE = 'Task'
 TABLE = m.Task
+SET_TASK_DURATION = False
 
 from qshot.loggers import register_logger, get_logname
 __debug = register_logger(get_logname(__file__)).debug
@@ -281,6 +282,8 @@ def update(tasks,
 		breakdown_hack = artist
 		artist = -1
 	elif artist not in (-1, None, []):
+		if isinstance(artist, basestring) and 'Tangseth' in artist:
+			artist = 'Oyvind Tangseth'
 		artist_record = base.resolve_user(artist, records=user_records)
 
 	for task in tasks:
@@ -340,11 +343,11 @@ def update(tasks,
 		set_date(task, 'start_date', start_date)
 		set_date(task, 'due_date', due_date)
 
-
-		if start_date not in (None,-1) or due_date not in (None,-1) :
-			if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
-				# todo: move to model
-				set_task_duration(task, False)
+		if SET_TASK_DURATION:
+			if start_date not in (None,-1) or due_date not in (None,-1) :
+				if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
+					# todo: move to model
+					__set_task_duration(task, False)
 
 	if commit:
 		Task.session.commit() # RAISE DATABASE HERE
@@ -357,27 +360,28 @@ def update(tasks,
 	return list(set(updated))
 
 # SATAN
-def set_task_duration(task, commit=True):
-	import qshot.lib.helpers as h
-	import datetime as dt
+if SET_TASK_DURATION:
+	def __set_task_duration(task, commit=True):
+		import qshot.lib.helpers as h
+		import datetime as dt
 
-	# probably redundant; model already asserts that all dates are datetime, not date
-	if isinstance(task.start_date, dt.date):
-		task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
-	if isinstance(task.due_date, dt.date):
-		task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+		# probably redundant; model already asserts that all dates are datetime, not date
+		if isinstance(task.start_date, dt.date):
+			task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+		if isinstance(task.due_date, dt.date):
+			task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
 
-	if task.start_date > task.due_date:
-		return
-	if task.start_date == task.due_date:
-		duration = '1d'
-	else:
-		duration = h.time_pretty(task.due_date-task.start_date,
-		                         shortnames=True, h=False, m=False, s=False)
-	task.duration_str = duration
+		if task.start_date > task.due_date:
+			return
+		if task.start_date == task.due_date:
+			duration = '1d'
+		else:
+			duration = h.time_pretty(task.due_date-task.start_date,
+				                     shortnames=True, h=False, m=False, s=False)
+		task.duration_str = duration
 
-	if commit:
-		task.commit()
+		if commit:
+			task.commit()
 
 
 #def create(link, step, status='wtg'
