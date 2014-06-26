@@ -112,6 +112,7 @@ class ChangeList(QtGui.QMainWindow):
 		layout = QtGui.QHBoxLayout(groupBox)
 
 		self.whatCombo = QtGui.QComboBox(groupBox)
+		self.whatCombo.addItem('knutsen Shot')
 		self.whatCombo.addItem('knutsen Asset')
 		self.whatCombo.addItem('aukrust_maaneferd Asset')
 		self.whatCombo.addItem('aukrust_maaneferd Shot')
@@ -168,12 +169,14 @@ class ChangeList(QtGui.QMainWindow):
 			                 'new_value': 110,
 			                 'ms_key': 84,
 			                 'db_key': 100,
-			                 'task_name': 163}
+			                 'ms_task_name': 163,
+			                 'qshot_task_name': 163}
 
 			for code, typ, width in [
 				('attribute', 'str', True),
 				('direction', 'str', False),
-				('task_name', 'str', False),
+			    ('ms_task_name', 'str', False),
+			    ('qshot_task_name', 'str', False),
 				('ms_key',    'str', False),
 				('db_key',    'str', True),
 				('old_value', 'str', True),
