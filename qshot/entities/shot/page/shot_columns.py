@@ -30,6 +30,24 @@ class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
+class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		columnCode = data._columnConfig['code']
+
+		fontColor =  QtGui.QColor(40,40,40)
+
+		if data['value'] ==  '1/1':
+			backgroundColor = Color2((65,182,85)).qbrush
+		elif data['value'] in  ('0/1', '1/0', '0/0'):
+			backgroundColor = Color2((255,91,90)).qbrush
+		elif data['value'] == 'NEW':
+			backgroundColor = Color2((255,210,0)).qbrush
+		else:
+			return super(FuckYouRasmusDelegate, self).getColors(painter, option, index, data)
+
+		return fontColor, backgroundColor
+
 import qshot.qt.icons as qicons
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
@@ -73,7 +91,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA}),
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
-			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
+			('sm_match',  '',    'str',      False,   {'hidden': not SOLAN2,
+		                                               'lineBreaks': True,
+		                                               'width':50,
+		                                               'showTooltip': True,
+		                                               'cellDelegateClass': FuckYouRasmusDelegate}),
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
 			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),

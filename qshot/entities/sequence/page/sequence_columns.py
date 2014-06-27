@@ -24,8 +24,19 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                                                    'delegate': 'shot'}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
-			('int_ext',        'Int/Ext',  'str',      True   , {}),
-			('time_of_day',    '',         'str',      True   , {}),
+		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
+		    ('time_of_day',    '',         'str',      True   , {}),
+
+		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True,
+				                                                 'hidden': not SOLAN}),
+
+		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True,
+				                                                 'hidden': not SOLAN}),
+
 	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
 			('description',   '',          'str',  EDIT,   {'wordwrap': True,
