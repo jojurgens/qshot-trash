@@ -61,7 +61,7 @@ SHOT_TOOLBAR_SEQCOMBO = False
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
-VIEW_GROUPING = True
+VIEW_GROUPING = IS_DEV
 
 PRINT_TIMING = IS_DEV
 debug = {
@@ -76,7 +76,7 @@ debug = {
     'reload_details_scratch': False,
     'reload_notes':        False,
     'reload_model_sort':   False,
-    'reload_paint_task':   IS_DEV,
+    'reload_paint_task':   False,
     'reload_projectpaths': False,
     'reload_exploretab':   False,
     'reload_reader':       False,

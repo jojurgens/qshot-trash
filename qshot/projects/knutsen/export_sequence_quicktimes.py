@@ -9,7 +9,15 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts')
 
-import apps.qube
+print '\n'.join(sys.path)
+
+try:
+	import apps.qube as apps_qube
+except Exception as err:
+	#raise Exception('\n'.join(sys.path) + repr(err))
+	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\apps')
+	import qube as apps_qube
+
 import qshot.reader2 as r2
 from qrender import config as rconfig
 import qshot.programs.rv.rv as qrv
@@ -116,7 +124,7 @@ def export_sequence_quicktimes():
 				if isinstance(v, unicode):
 					ARGS['package'][k] = str(v)
 
-			job = apps.qube.submit(ARGS, print_=False)[0]
+			job = apps_qube.submit(ARGS, print_=False)[0]
 			jobs.append(job)
 			#job = {'id': 2}
 			LOG.append('Submitted: %i: %s' % (job['id'], cmd))

@@ -496,7 +496,7 @@ if __name__=='__main__':
 	cleanup_task_users()
 	cleanup_projectname()
 	task_set_note_count()
-	for prj in ('rulletrappen', 'solan2', 'knutsen'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+	for prj in ('solan2', 'knutsen', 'solan2_animatic3'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
 		update_sequence_summaries(prj)
 
 	note_set_links()

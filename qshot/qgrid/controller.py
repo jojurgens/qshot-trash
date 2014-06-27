@@ -89,7 +89,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = False,
+	             enableGrouping = qshotConfig.VIEW_GROUPING,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],

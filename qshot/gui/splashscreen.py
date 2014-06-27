@@ -46,8 +46,8 @@ else:
 
 			self.__info(message+' - '+time_passed)
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_beta.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_beta.jpg")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_beta.png"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_beta.png")
 	else:
 		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\beta.png")
 
