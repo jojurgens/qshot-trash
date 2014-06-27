@@ -32,7 +32,13 @@ def do_condition(E, condition):
 			thing = more_conditions[0]
 		else:
 			# More than one, combine into one expression with and/or
-			and_or = (or_, and_)[condition['operator']=='and']
+			if condition['operator'] == 'all':
+				condition['operator'] = 'and' # fuck it for now
+			if condition['operator'] == 'any':
+				condition['operator'] = 'or' # fuck it for now
+			if condition['operator'] not in ('and','or'):
+				print ValueError("Operator must be 'and' or 'or'")
+			and_or = (or_, and_)[condition['operator'] in ('and','all')]
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
@@ -106,6 +112,8 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if comparison == 'is not':
+				comparison = 'is_not'
 			if comparison=='is':
 				clause = field==value
 			elif comparison == 'is_not':

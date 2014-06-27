@@ -110,7 +110,7 @@ class SideBar(sidebar.SideBar):
 		if 'sm_vfx' in self.boxes:
 			bananas = self.boxes['sm_vfx'].get_values()
 			if bananas:
-				filters['fancyfilters'] = self.boxes['sm_vfx'].get_values()
+				filters['conditions'] = bananas
 
 		return filters
 
@@ -192,8 +192,14 @@ class Box_SmVfx(sidebar.Box):
 			if isinstance(widget, QtGui.QCheckBox):
 				widget.clicked.connect(
 				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+			if isinstance(widget, QtGui.QRadioButton):
+				widget.clicked.connect(
+				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
 		self.gui.f_sm_mattepaint.valueChanged.connect(
 		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.combo_comparison.currentIndexChanged.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
 		self.gui.f_sm_vfx.setDelay(0.3)
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
 		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
@@ -204,18 +210,9 @@ class Box_SmVfx(sidebar.Box):
 
 
 	def get_values(self):
-		conditions = []#{'operator': 'and', 'conditions': []}
-		if self.gui.f_sm_vfx.text():
-			conditions.append((['sm_vfx', 'contains', self.gui.f_sm_vfx.text()]))
-
-		if self.gui.f_sm_mattepaint.getValue():
-			conditions.append(self.gui.f_sm_mattepaint.getCondition())
-
-		for name, widget in self.gui.__dict__.items():
-			name = name.replace('f_','')
-			if isinstance(widget, QtGui.QCheckBox) and widget.isChecked():
-				conditions.append(([name, 'is', True]))
-		return conditions
+		import qshot.entities.shot.page as page
+		reload(page)
+		return page.get_values(self)
 ####		# todo: shouldnt have to return more than the actual list of condition dicts
 ##		return {
 ##	        'conditions': {

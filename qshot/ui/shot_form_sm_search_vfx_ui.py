@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(187, 170)
+		Form.resize(212, 194)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -86,6 +86,31 @@ class Ui_Form(object):
 		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_10.addItem(spacerItem2)
 		self.verticalLayout.addLayout(self.horizontalLayout_10)
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.label_2 = QtGui.QLabel(Form)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+
+		self.horizontalLayout_2.addWidget(self.label_2)
+		self.rb_match_all = QtGui.QRadioButton(Form)
+		self.rb_match_all.setChecked(True)
+		self.rb_match_all.setObjectName(_fromUtf8("rb_match_all"))
+
+		self.horizontalLayout_2.addWidget(self.rb_match_all)
+		self.rb_match_any = QtGui.QRadioButton(Form)
+		self.rb_match_any.setObjectName(_fromUtf8("rb_match_any"))
+
+		self.horizontalLayout_2.addWidget(self.rb_match_any)
+		self.combo_comparison = QtGui.QComboBox(Form)
+		self.combo_comparison.setObjectName(_fromUtf8("combo_comparison"))
+
+		self.combo_comparison.addItem(_fromUtf8(""))
+		self.combo_comparison.addItem(_fromUtf8(""))
+		self.horizontalLayout_2.addWidget(self.combo_comparison)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem3)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
@@ -103,6 +128,17 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_2.setText(QtGui.QApplication.translate("Form", "Match", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_all.setToolTip(QtGui.QApplication.translate("Form", "Find shots matching ALL the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_all.setStatusTip(QtGui.QApplication.translate("Form", "Find shots matching ALL the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_all.setText(QtGui.QApplication.translate("Form", "All", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_any.setToolTip(QtGui.QApplication.translate("Form", "Find shots matching ANY of the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_any.setStatusTip(QtGui.QApplication.translate("Form", "Find shots matching ANY of the selected checkboxes", None, QtGui.QApplication.UnicodeUTF8))
+		self.rb_match_any.setText(QtGui.QApplication.translate("Form", "Any", None, QtGui.QApplication.UnicodeUTF8))
+		self.combo_comparison.setToolTip(QtGui.QApplication.translate("Form", "<b>is:</b> Find shots matching the selected checkboxes. <br><b>is not:</b>  Find shots NOT matching selected boxes.", None, QtGui.QApplication.UnicodeUTF8))
+		self.combo_comparison.setStatusTip(QtGui.QApplication.translate("Form", "IS: Find shots matching the selected checkboxes. IS NOT: Find shots NOT matching selected boxes.", None, QtGui.QApplication.UnicodeUTF8))
+		self.combo_comparison.setItemText(0, QtGui.QApplication.translate("Form", "is", None, QtGui.QApplication.UnicodeUTF8))
+		self.combo_comparison.setItemText(1, QtGui.QApplication.translate("Form", "is not", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 from qshot.gui.pages.details_widgets import ComboBox

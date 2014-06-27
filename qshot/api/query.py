@@ -240,6 +240,7 @@ class QuerySet(object):
 		else:
 			self.order_by(CLS.code)
 
+		print_query = True
 		if PRINT or print_query:
 			print ('-'*80) + '# 03ldkd'
 			print __file__.replace('.pyc','.py') + ' # e30e4j'

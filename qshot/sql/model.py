@@ -439,6 +439,9 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
+##	animatic_2     = sq.Column(sq.VARCHAR(256))
+##	animatic_3     = sq.Column(sq.VARCHAR(256))
+
 # ==============================================================================
 
 
@@ -534,10 +537,13 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	vfx_rigremoval    = sq.Column(sq.Boolean, nullable=True)
 	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
-	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
 	vfx_prep          = sq.Column(sq.Boolean, nullable=True)
 	vfx_comp          = sq.Column(sq.Boolean, nullable=True)
+
+	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
+
+
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
