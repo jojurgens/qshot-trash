@@ -75,55 +75,14 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def set_tooltip(self, task):
 		if not task:
 			return ''
-		data = task.copy()
-		if data['start_date']:
-			datestr, icon = pretty_date(data['start_date'], '%b %d')
-			datestr = datestr.replace('\n', '<br>')
-			data['start_date_pretty'] = datestr
-		else:
-			data['start_date_pretty'] = ''
+		import qshot.entities.task.page.scratch as scratch
+		#reload(scratch)
+		return scratch.task_summary_tooltip(self, task)
 
-		if data['due_date']:
-			datestr, icon = pretty_date(data['due_date'], '%b %d')
-			datestr = datestr.replace('\n', '<br>')
-			data['due_date_pretty'] = datestr
-
-		else:
-			data['due_date_pretty'] = ''
-
-		data['duration_str'] = data['duration_str'] or ''
-
-		import qshot.qgrid.delegates_scratch as delegates_scratch
-		data.update(delegates_scratch.TAGS)
-
-		html = u'''
-	        <table border="0">
-	            <tr>
-	              <!-- TITLE -->
-	              <td valign ="top" colspan=2>
-	                  <!-- <img src="[ icon_url_status " width="14" height="14" />
-	                  {status}-->
-	                  <strong><font size="+1">{code}</strong></font>
-	              </td>
-	            </tr>
-	                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status}{/td}{/tr}
-	                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
-	                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
-	                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
-	                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration}{/td}{/tr}
-	                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
-	        </table>
-	    '''
-		if CONFIG.IS_DEV:
-			html = html.split('</table>')
-			html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
-
-		self.tooltip = html.format(**data)
-		return self.tooltip
 
 	def get_tooltip(self):
-		if 'tooltip' in self.__dict__ and self.tooltip:
-			return self.tooltip
+		#if 'tooltip' in self.__dict__ and self.tooltip:
+		#	return self.tooltip
 		return self.set_tooltip(self.value)
 
 

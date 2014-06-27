@@ -272,9 +272,7 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
                                'fx', 'vfx', 'comp'),
-                      Sequence = ('setup', 'layout', 'editorial',
-                                  'block', 'anim', 'light', 'render',
-                                  'vfx', 'comp')
+                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
             ),
 

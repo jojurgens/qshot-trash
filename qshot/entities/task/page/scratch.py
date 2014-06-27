@@ -407,7 +407,7 @@ if 1:
 		#if (due or duration) and status not in ('fin','omt'):
 		if show_time_range or not task_display_options['show_time_range']:
 			_paint_dates(self, painter, option, index, r,
-			             data.value.get('step'), duration, status, due)
+			             data.value.get('step'), duration, status, due, data)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
@@ -449,7 +449,7 @@ if 1:
 
 
 
-def _paint_dates(self, painter, option, index, r, step, duration, status, due):
+def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
 	#text = ''
 ##	if not DURATION_STR:
 ##		if duration:
@@ -550,6 +550,12 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
                      Qt.AlignLeft | Qt.AlignTop, date)
 	painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
                      Qt.AlignLeft | Qt.AlignTop, date_pretty)
+	#sourcedata = data.sourceData
+
+##	if data.value['link_type'] == 'Sequence':
+##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
+##			             Qt.AlignLeft | Qt.AlignTop, data.value['_metadata'])
+
 
 ##def paintTooltip(self, option, index, task):
 ##	try:
@@ -562,6 +568,77 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 ##def set_breakdown_date(rows):
 ##	import datetime.datetime as dt
 ##	self.signal_set_task_multiple_values.emit(values)
+
+import qshot.ui.icons.qrc
+
+def task_summary_tooltip(self, task):
+	data = task.copy()
+	if data['start_date']:
+		datestr, icon = pretty_date(data['start_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		data['start_date_pretty'] = datestr
+	else:
+		data['start_date_pretty'] = ''
+
+	if data['due_date']:
+		datestr, icon = pretty_date(data['due_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		data['due_date_pretty'] = datestr
+
+	else:
+		data['due_date_pretty'] = ''
+
+	data['duration_str'] = data['duration_str'] or ''
+
+	import qshot.qgrid.delegates_scratch as delegates_scratch
+	data.update(delegates_scratch.TAGS)
+
+	from qshot.config_tasks import STATUSES
+	data['status_icon'] = '<img src=":/status/%s">' % data['status']
+	data['status_name'] = STATUSES.get(data['status']).name
+	html = u'''
+        <table border="0">
+                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status_icon} {status_name} {/td}{/tr}
+	            <!-- xxx -->
+                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
+                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
+                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
+                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration} days{/td}{/tr}
+                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
+        </table>
+    '''
+	#from qshot.lib.helpers import str_plural
+	if CONFIG.IS_DEV:
+		html = html.split('</table>')
+		html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+
+	status_rows = []
+	if data.get('sequence_id') is not None:
+		html = html.replace('Status', 'Lowest Status')#.replace('Due Date', 'First Due Date')
+		if isinstance(data['_metadata'], basestring):
+			data['_metadata'] = task['_metadata'] = eval(task['_metadata'])
+		if isinstance(data['_metadata'], list):# and len(data['_metadata'])>1:
+			for status, shot_count, frames, percent in data['_metadata']:
+				status_name = STATUSES.get(status).name
+				status_icon = '<img src=":/status/%s">' % status
+				shotsss = 'shot' + ('s' if shot_count>1 else '')
+				percent = int(percent)
+				#percent = frames /
+
+
+				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
+				                    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
+
+				#status_rows.append(('<tr><td align=right>{status_icon} {status_name}:'
+				#                    '</td><td>{count}</td></tr>').format(**locals()))
+##				status_rows.append(('<tr><td align=right>{status_icon}'
+##				                    '</td><td>{count}</td></tr>').format(**locals()))
+	#if status_rows:
+		statuses = '<table>'+' '.join(status_rows)+'</table><hr>'
+		html = statuses + '<table border="0">' + html.split('-->')[1]
+
+	self.tooltip = html.format(**data)
+	return self.tooltip
 
 
 def add_BREAKDOWN_days_fucketi(self):
