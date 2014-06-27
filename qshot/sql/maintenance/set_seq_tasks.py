@@ -1,11 +1,17 @@
 import qshot.api.shot as api_shot
 from qshot.config_tasks import STATUSES
-from qshot.sql.model import Sequence
+from qshot.sql.model import Sequence, Shot
 
-if __name__=='__main__':
-	shots = api_shot.find(projectname='knutsen', joinedload=['sequence', 'tasks'])
-	seqs = Sequence.find(Sequence.projectname=='knutsen', joinedload=['shots', 'tasks'], precommit=False)
 
+def find_tasks(projectname='knutsen'):
+	query_seq = Sequence.query(joinedload=['shots', 'tasks'], precommit=False)\
+	    .filter(Sequence.projectname==projectname)
+
+	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
+	    .filter(Shot.projectname==projectname)
+
+	seqs = query_seq.all()
+	shots = query_shot.all()
 
 	TASKS = {}
 	for q in seqs:
@@ -27,9 +33,10 @@ if __name__=='__main__':
 				TASKS[q.code][t.step]['users'].append(t.usernames)
 				TASKS[q.code][t.step]['due'].append(t.due_date)
 				TASKS[q.code][t.step]['start'].append(t.start_date)
+	return TASKS
 
-				#, t.usernames, t.due_date])
 
+def do_the_shit(TASKS, commit=False):
 	FITTER = []
 	for seq in TASKS.values():
 		for step_code, step in seq.items():
@@ -66,11 +73,23 @@ if __name__=='__main__':
 
 			#if lowest_step == 'omt':
 			lowest_step = ''
-			for stat in status_sorted:
-				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
-					lowest_step = st[0]
-			if not lowest_step:
-				lowest_step = status_sorted[0][0]
+			statuses = [st[0] for st in status_sorted if st[0]!='omt']
+			if all([st[0] == 'omt' for st in status_sorted]):
+				lowest_step = 'omt'
+			elif len(statuses)==1:
+				lowest_step = statuses[0]
+			elif 'rev' in statuses:
+				lowest_step = 'rev'
+			elif sorted(statuses)==['rdy','wtg']:
+				lowest_step = 'rdy'
+			else:
+				lowest_step = 'ip'
+
+##			for stat in status_sorted:
+##				if not lowest_step and st[0] not in ('wtg','rdy','omt'):
+##					lowest_step = st[0]
+##			if not lowest_step:
+##				lowest_step = status_sorted[0][0]
 
 
 			due = sorted([x for x in step['due'] if x])
@@ -79,6 +98,8 @@ if __name__=='__main__':
 			elif len(due)==1:
 				due = (due[0],due[0])
 			else:
+				if due[0] != due[-1]:
+					due
 				due = (due[0],due[-1])
 
 			start = sorted([x for x in step['start'] if x])
@@ -112,9 +133,14 @@ if __name__=='__main__':
 
 			FITTER.append(entry)
 
+	if commit:
+		Sequence.commit()
+
+
+if __name__=='__main__':
+	TASKS = find_tasks('knutsen')
+	do_the_shit(TASKS)
 	Sequence.commit()
-
-
 
 
 
