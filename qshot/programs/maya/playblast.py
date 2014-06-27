@@ -373,6 +373,10 @@ class PlayBlast(object):
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
 		p.mel.eval('lookThroughModelPanel %s %s' % (camera, self.panel))
+		try:
+			p.mel.eval('isolateSelect -state 0 '+self.panel)
+		except Exception as err:
+			print 'isolate select error:', repr(err)
 		p.setFocus(self.panel)
 		BLAST = p.mel.eval(cmd)
 
