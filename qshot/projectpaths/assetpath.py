@@ -164,6 +164,7 @@ class AssetPath(_AssetPathbase):
 			raise AttributeError('Asset root folders have no master file. You need to get a pipeline step folder first. You may also try AssetFile.published')
 		super(AssetPath, self).__getattr__(key)
 
+	create = _AssetPathbase.mkdir
 
 	# --------------------------------------------------------------------------
 	def default_files(self):

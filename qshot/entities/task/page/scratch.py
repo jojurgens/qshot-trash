@@ -38,12 +38,14 @@ NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
 
+DONT_CREATE_IF_NO_TASK = False
+
 
 def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
 
-def create_shitbang(parent, rows):
-	from qshot import Path
+from qshot import Path
+def create_shitbang(parent, rows, create_rootdir=False):
 	import qshot.projectpaths.assetpath as assetpath
 	if CONFIG.IS_DEV:
 		reload(assetpath)
@@ -58,15 +60,17 @@ def create_shitbang(parent, rows):
 		asset = Asset.find_one(Asset.id==asset['asset_id'])
 		asset = asset.extract()
 		task = rows[0].sourcedata
+		step = task['step']
 	else:
 		task = rows[0].celldata.value
+		step = rows[0].columnConfig.step
 
-	valid = create_shitbang_validate(parent, asset, task, rows[0].treeItemx)
+	valid = create_shitbang_validate(parent, asset, step, task, rows[0].treeItemx)
 	if not valid:
 		return
 
 	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], task['step']))
+		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], step))
 # dont create sculpt folder
 ##		if task['step']=='model':
 ##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
@@ -97,14 +101,15 @@ def create_shitbang(parent, rows):
 		return
 
 	message = ''
-	if task['status'] in ('',None,'wtg'):
-		message += ('<font color=yellow>The selected task has not started yet. '
-		           'Please double check that you\'ve selected the '
-		           'right asset and step.</font><br><br>')
-	elif task['status'] == ('omt'):
-		message += ('<font color=yellow>The selected task is set to Omit. '
-		           'Please double check that you\'ve selected the '
-		           'right asset and step.</font><br><br>')
+	if task:
+		if task['status'] in ('',None,'wtg'):
+			message += ('<font color=yellow>The selected task has not started yet. '
+				       'Please double check that you\'ve selected the '
+				       'right asset and step.</font><br><br>')
+		elif task['status'] == ('omt'):
+			message += ('<font color=yellow>The selected task is set to Omit. '
+				       'Please double check that you\'ve selected the '
+				       'right asset and step.</font><br><br>')
 
 	space = 6
 	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
@@ -112,7 +117,7 @@ def create_shitbang(parent, rows):
 
 	reply = QtGui.QMessageBox.question(parent,
                         'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
-                        QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
                         QtGui.QMessageBox.Yes)
 	# --------------------------------------------------------------------------
 
@@ -123,46 +128,49 @@ def create_shitbang(parent, rows):
 ##			shortest = shortest.parent
 		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
 
-		svn_add = []
-		for entry in files_create:
-			print entry.create()
-			#if row.sourcedata['step'] != 'design':
-			if entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-				svn_add.append(entry)
-
-		if svn_add:
-			if 'XX' in __file__:
-				import qsvn.svn as qsvn
-				client = qsvn.Client()
-				client.add_commit(svn_add, 'qShot')
-				client.commit(svn_add, 'qShot')
-				Path(str(shortest)).startfile()
-			else:
-				import qshot.programs.subversion as qsvn
-				svnpath = Path(qsvn.__file__).parent / 'svn.py'
-				#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
-				cmd = 'start "" "%s"\n' % assetdirs[0]
-				cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(cmd)
-
-				from qshot import Path
-				bat = Path().tempfile(suffix='.bat').write(cmd)
-				print bat
-				print cmd
-				bat.startfile()
-		else:
-			assetdirs[0].startfile()
+		create_shitbang_folders(assetdirs[0], files_create)
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
 		parent._emit_AFTER_selectionChanged()
 
+def create_shitbang_folders(rootdir, files_create, force_svn_add=False):
+	svn_add = []
+	for entry in files_create:
+		print entry.create()
+		#if row.sourcedata['step'] != 'design':
+		if force_svn_add \
+		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
+			svn_add.append(entry)
 
-def create_shitbang_validate(parent, asset, task, item):
+	if svn_add:
+		if 'XX' in __file__:
+			import qsvn.svn as qsvn
+			client = qsvn.Client()
+			client.add_commit(svn_add, 'qShot')
+			client.commit(svn_add, 'qShot')
+			Path(str(shortest)).startfile()
+		else:
+			import qshot.programs.subversion as qsvn
+			svnpath = Path(qsvn.__file__).parent / 'svn.py'
+			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
+			cmd = 'start "" "%s"\n' % rootdir
+			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 
-	if not task:
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+
+			bat = Path().tempfile(suffix='.bat').write(cmd)
+			print bat
+			print cmd
+			bat.startfile()
+	else:
+		rootdir.startfile()
+
+
+def create_shitbang_validate(parent, asset, step, task, item):
+
+	if not task and DONT_CREATE_IF_NO_TASK:
 		_show_error(parent, "Some of the selected assets don't have tasks "
 		            "on the selected step. Can't continue.")
 		return False
@@ -190,7 +198,7 @@ def create_shitbang_validate(parent, asset, task, item):
 			           "Please correct the Root Folder path, then try again.")
 			return False
 
-	step = task['step']
+	#step = task['step']
 	if step == 'setdress':
 		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
 		return False
