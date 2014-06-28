@@ -19,7 +19,16 @@ __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 
-def find(conditions = None,  # args to queryset
+def find(*args, **kwargs):
+	if CONFIG.IS_DEV:
+		import qshot.api.find as api_find
+		return api_find.find('Task', *args, **kwargs)
+	else:
+		return _find(*args, **kwargs)
+
+
+
+def _find(conditions = None,  # args to queryset
          dates      = None,
          text_search = '',
          columns    = None,

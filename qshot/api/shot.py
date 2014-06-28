@@ -25,7 +25,16 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
-def find(conditions = None,  # args to queryset
+def find(*args, **kwargs):
+	if CONFIG.IS_DEV:
+		import qshot.api.find as api_find
+		return api_find.find('Shot', *args, **kwargs)
+	else:
+		return _find(*args, **kwargs)
+
+
+
+def _find(conditions = None,  # args to queryset
          #dates      = None,
          text_search = '',
          columns    = None,
