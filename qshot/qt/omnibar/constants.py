@@ -14,13 +14,14 @@
 """constants"""
 
 try:
-	from PyQt4 import QtCore
+    from PyQt4 import QtCore
 except ImportError:
-	from PySide import QtCore
+    from PySide import QtCore
 
 FILTER_ROLE = QtCore.Qt.UserRole
 LONG_NAME_ROLE = FILTER_ROLE + 1
-COMMAND_ROLE = LONG_NAME_ROLE + 1
+COMMAND_ROLE   = FILTER_ROLE + 2
+DATA_ROLE      = FILTER_ROLE + 3
 
 
 STYLE = """
@@ -30,5 +31,11 @@ h3 { font-size: 14px; margin: 0; padding: 0; }
 span { font-weight: bold; color: #2b97ed }
 """
 MAIN_STYLE = """
-QLineEdit { background: #313437; color: #d2d2d2; border: none; font-family: Verdana; font-size: 16px; padding: 4px; }
+QLineEdit { background: #313437;
+            color: #d2d2d2;
+            border: none; font-family: Verdana;
+            font-size: 12px;
+            padding: 4px;
+            padding-left: 25px;
+            }
 """

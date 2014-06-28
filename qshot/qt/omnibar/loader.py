@@ -18,29 +18,21 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Item Loader"""
-
-try:
-	import sip
-	from PyQt4 import QtGui, QtCore
-	IS_PYQT = True
-except ImportError:
-	from PySide import QtGui, QtCore
-	IS_PYQT = False
-
+from qshot.qt import QtGui,QtCore,Qt
 
 class LoaderThread(QtCore.QThread):
-	def __init__(self, func, parent=None):
-		super(LoaderThread, self).__init__(parent)
+    def __init__(self, func, parent=None):
+        super(LoaderThread, self).__init__(parent)
 
-		self._model = None
-		self._func = func
+        self._model = None
+        self._func = func
 
-	def setModel(self, model):
-		self._model = model
+    def setModel(self, model):
+        self._model = model
 
-	def __len__(self):
-		"""Returns how much of the long name to trim"""
-		return 0
+    def __len__(self):
+        """Returns how much of the long name to trim"""
+        return 0
 
-	def run(self):
-		return True
+    def run(self):
+        return True
