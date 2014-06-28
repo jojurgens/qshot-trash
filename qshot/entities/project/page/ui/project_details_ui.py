@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(345, 905)
+		Form.resize(340, 905)
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
@@ -30,24 +30,38 @@ class Ui_Form(object):
 		self.verticalLayout_8.setContentsMargins(0, -1, -1, -1)
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.scrollArea = QtGui.QScrollArea(self.scrollAreaWidgetContents_2)
+		self.scrollArea.setMaximumSize(QtCore.QSize(300, 22))
+		self.scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
+		self.scrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.scrollArea.setWidgetResizable(True)
+		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
+
+		self.scrollAreaWidgetContents = QtGui.QWidget()
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 300, 23))
+		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents)
+		self.horizontalLayout_2.setSpacing(0)
+		self.horizontalLayout_2.setMargin(0)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
-		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem = QtGui.QSpacerItem(110, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem)
-		self.title_label = QtGui.QLabel(self.scrollAreaWidgetContents_2)
+		self.title_label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		font = QtGui.QFont()
 		font.setPointSize(12)
 		font.setWeight(75)
 		font.setBold(True)
 		self.title_label.setFont(font)
-		self.title_label.setText(_fromUtf8(""))
 		self.title_label.setObjectName(_fromUtf8("title_label"))
 
 		self.horizontalLayout_2.addWidget(self.title_label)
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem1 = QtGui.QSpacerItem(110, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem1)
-		self.verticalLayout_8.addLayout(self.horizontalLayout_2)
+		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
+		self.verticalLayout_8.addWidget(self.scrollArea)
 		self.thumbnail_placeholder = QtGui.QPushButton(self.scrollAreaWidgetContents_2)
 		self.thumbnail_placeholder.setMaximumSize(QtCore.QSize(290, 163))
 		self.thumbnail_placeholder.setText(_fromUtf8(""))
@@ -850,7 +864,7 @@ class Ui_Form(object):
 		self.scrollArea_2.setWidget(self.scrollAreaWidgetContents_2)
 		self.verticalLayout_3.addWidget(self.scrollArea_2)
 		self.frame = QtGui.QFrame(Form)
-		self.frame.setMaximumSize(QtCore.QSize(294, 16777215))
+		self.frame.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.frame.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame.setFrameShadow(QtGui.QFrame.Raised)
 		self.frame.setObjectName(_fromUtf8("frame"))
@@ -861,25 +875,26 @@ class Ui_Form(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.button_duplicate = QtGui.QPushButton(self.frame)
-		self.button_duplicate.setMaximumSize(QtCore.QSize(64, 16777215))
+		self.button_duplicate.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.button_duplicate.setObjectName(_fromUtf8("button_duplicate"))
 
 		self.horizontalLayout.addWidget(self.button_duplicate)
 		self.button_new = QtGui.QPushButton(self.frame)
-		self.button_new.setMaximumSize(QtCore.QSize(64, 16777215))
+		self.button_new.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.button_new.setObjectName(_fromUtf8("button_new"))
 
 		self.horizontalLayout.addWidget(self.button_new)
 		self.button_revert = QtGui.QPushButton(self.frame)
 		self.button_revert.setEnabled(False)
 		self.button_revert.setMinimumSize(QtCore.QSize(0, 0))
-		self.button_revert.setMaximumSize(QtCore.QSize(64, 16777215))
+		self.button_revert.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.button_revert.setObjectName(_fromUtf8("button_revert"))
 
 		self.horizontalLayout.addWidget(self.button_revert)
 		self.button_save = QtGui.QPushButton(self.frame)
 		self.button_save.setEnabled(False)
 		self.button_save.setMinimumSize(QtCore.QSize(0, 0))
+		self.button_save.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.button_save.setObjectName(_fromUtf8("button_save"))
 
 		self.horizontalLayout.addWidget(self.button_save)
@@ -934,6 +949,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
+		self.title_label.setText(QtGui.QApplication.translate("Form", "sdasdsad", None, QtGui.QApplication.UnicodeUTF8))
 		self.productLabel_2.setText(QtGui.QApplication.translate("Form", "Product", None, QtGui.QApplication.UnicodeUTF8))
 		self.agencyLabel.setText(QtGui.QApplication.translate("Form", "Agency", None, QtGui.QApplication.UnicodeUTF8))
 		self.nameLabel.setText(QtGui.QApplication.translate("Form", "Name", None, QtGui.QApplication.UnicodeUTF8))

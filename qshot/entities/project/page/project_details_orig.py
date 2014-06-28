@@ -131,7 +131,10 @@ class Details(QtGui.QWidget):
 		self._setup_thumbnail_menu()
 
 		if self.SIDEBAR:
-			self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+			try:
+				self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+			except:
+				print 'thumbnail insert failed'
 		else:
 			#if hasattr(self.gui, 'thumbnailContainer'):
 			layout = self.gui.thumbnailContainer.layout()
