@@ -9,24 +9,6 @@ import qshot.loggers
 import qshot.config as CONFIG
 import qshot.config2 as config2
 
-button_stylesheet = '''
-        QPushButton:pressed {
-            background-color: #3c3c3c;
-        }
-        QPushButton::menu-indicator {
-            image: url(:ice.png);
-            subcontrol-origin: padding;
-            subcontrol-position: right bottom;
-            left: 6px;
-        }
-        QPushButton::menu-indicator:pressed, QPushButton::menu-indicator:open {
-            position: relative;
-            top: 12px; left: 12px; /* shift the arrow by 2 px */
-        }
-    '''
-
-
-
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
@@ -187,7 +169,7 @@ class ViewButton(QtGui.QPushButton):
 		self.setToolTip(doc)
 		self.setStatusTip(doc)
 		self.set_view_icon(self, icon)
-		self.setStyleSheet(button_stylesheet)
+		#self.setStyleSheet(button_stylesheet)
 
 	def set_view_icon(self, button, icon_on, icon_disabled='', size=ICON_SIZE):
 		icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
@@ -355,36 +337,37 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 		    '',
 		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
 
-		if CONFIG.SCHEME == 'white':
-			buttons[butt].setStyleSheet("""
-			QPushButton {
-			     border: 1px solid rgb(150,150,150);
-			     %s
-			     min-width: 30px;
-			     min-height: 18px;
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
-			 }
-
-			   QPushButton:checked {
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
-			 }""" % radius)
-		else:
-			buttons[butt].setStyleSheet("""
-			QPushButton {
-			     border: 1px solid rgb(50,50,50);
-			     %s
-			     min-width: 30px;
-			     min-height: 18px;
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
-			 }
-
-			   QPushButton:checked {
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
-			 }""" % radius)
+		#if CONFIG.SCHEME == 'white':
+		buttons[butt].setStyleSheet(qshot.config2.look['stylesheets']['viewButtons'] % radius)
+##			"""
+##			QPushButton {
+##			     border: 1px solid rgb(150,150,150);
+##			     %s
+##			     min-width: 30px;
+##			     min-height: 18px;
+##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
+##			 }
+##
+##			   QPushButton:checked {
+##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
+##			 }""" % radius)
+##		else:
+##			buttons[butt].setStyleSheet("""
+##			QPushButton {
+##			     border: 1px solid rgb(50,50,50);
+##			     %s
+##			     min-width: 30px;
+##			     min-height: 18px;
+##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
+##			 }
+##
+##			   QPushButton:checked {
+##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
+##			 }""" % radius)
 
 	return buttons
 

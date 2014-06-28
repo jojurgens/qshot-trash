@@ -13,6 +13,8 @@ DEFAULT_STYLE = 'Plastique'
 
 if qshot.config2.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
+##if qshot.config2.SCHEME=='white':
+##	DEFAULT_STYLE = 'WindowsVista'
 
 def qApplication(app=None):
 	"""
