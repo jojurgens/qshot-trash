@@ -4,7 +4,7 @@ import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.note_edit as note_edit

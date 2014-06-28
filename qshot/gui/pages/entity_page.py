@@ -21,7 +21,7 @@ import qshot.qt.qthelpers as qth
 SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
-import qshot.config2 as config2
+import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 import qshot.loggers as loggers
 SPLASH.showMessage('Loaded loggers', True)
@@ -40,7 +40,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):

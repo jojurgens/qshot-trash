@@ -34,14 +34,14 @@ from qshot.qt.QtGui import QColor
 import qshot.loggers
 
 import qshot.config
-import qshot.config2
-WHITE = qshot.config2.SCHEME=='white'
+import qshot.configg.gui as config_gui
+WHITE = config_gui.SCHEME=='white'
+from qshot.configg.gui import look
+COLORS = look['colors']['accordion']
 
 LOGALOT = False
 LOGNAME = qshot.loggers.get_logname(__file__)
 
-from qshot.config2 import look
-COLORS = look['colors']['accordion']
 
 
 class AccordionItem(QGroupBox):
@@ -552,7 +552,7 @@ class AccordionItem(QGroupBox):
 		if COLORS['show_border']:
 			pen = QtGui.QPen(QtGui.QColor(*COLORS['border_color'])) # QtGui.QPalette.Shadow
 
-			if qshot.config2.SCHEME=='motif':
+			if config_gui.SCHEME=='motif':
 				pen.setWidthF(0.8)
 				painter.setPen(pen)
 				painter.drawRect( x+1, y+1, w-1, h-height_offset)

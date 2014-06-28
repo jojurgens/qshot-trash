@@ -6,8 +6,8 @@ _whatever = (67, 107, 150)
 _niceGreenSaturated = (61,81,53)
 
 import qshot.qt.darkscheme as sc
-import qshot.config2
-clr = qshot.config2.look['colors']['grid']
+import qshot.configg.gui as config_gui
+clr = config_gui.look['colors']['grid']
 
 colors = {
     'gridLines':   [clr['gridLines'], clr['gridLines']],
@@ -20,7 +20,7 @@ colors = {
     'rowLight':    [clr['rowDark'], clr['rowLight']],
     'rowHover':    [clr['rowDark'], clr['rowHover']]
 }
-##if qshot.config2.SCHEME == 'white':
+##if config_gui.SCHEME == 'white':
 ##	_dark, _light = 250,242
 ##	_rowSelectBlue = (155,169,204)
 ##	_dark, _light, _grid = 200,200,200

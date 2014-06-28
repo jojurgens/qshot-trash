@@ -15,7 +15,7 @@ import qshot.gui.datatypes.thumbnail
 import qshot.entities.qgrid
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as QCONFIG
-import qshot.config2 as QCONFIG2
+import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors

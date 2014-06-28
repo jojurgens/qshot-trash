@@ -10,7 +10,7 @@ __critical = register_logger(_LOGNAME).critical
 from sqlalchemy import or_, and_
 
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m

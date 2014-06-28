@@ -9,7 +9,7 @@ after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
 import qshot.config as qsconfig
-import qshot.config2 as guiConfig
+import qshot.configg.gui as guiConfig
 from qshot.qgrid._import_modules import *
 
 from qshot.qt import QtCore, QtGui, Qt

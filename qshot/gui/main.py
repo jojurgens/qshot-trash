@@ -13,9 +13,7 @@ import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 SHOW_DEBUG_TEXT = False
@@ -33,7 +31,7 @@ import qshot
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
-import qshot.config2 as config_gui
+import qshot.configg.gui as config_gui
 SPLASH.showMessage('Loaded config', True)
 import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)

@@ -7,7 +7,7 @@ import qshot.gui.widgets as widgets
 
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.config2 as config2
+import qshot.configg.gui as config2
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()

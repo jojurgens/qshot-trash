@@ -28,7 +28,7 @@ from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
 from qshot.entities.task.page.task_cell import pretty_date

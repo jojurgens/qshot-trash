@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
 import qshot.config as qshotConfig
-import qshot.config2 as guiConfig
+import qshot.configg.gui as guiConfig
 import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
