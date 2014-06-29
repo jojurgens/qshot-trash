@@ -244,6 +244,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
+		self.pages.signal_command.connect(self._command_delegator)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 		#self.pages.signal_show_takes.connect(self.gui.show_takes)
 		#self.pages.signal_set_url.connect(self.__set_url)
@@ -500,11 +501,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.signal_project_changed.emit(project)
 
-	def set_page(self, projectname, page_type, set_project=False):
+	def set_page(self, project, page_type, set_project=False,
+	             clear=False, processEvents=None):
 		#self.gui.set_link_visibility(projectname)
-		self.pages.set_page(projectname, page_type)
+		page = self.pages.set_page(project, page_type,
+		                           clear=clear, processEvents=processEvents)
 		if set_project:
 			self.set_project()
+		return page
 
 	def set_page2(self, project, page_type, set_project=True):
 		if isinstance(project, basestring):
@@ -708,6 +712,20 @@ class QshotWindow(qtwindow.MainWindow):
 				page.cmd_play(slected_only)
 			else:
 				print '%s pages do not support playback'%page.page_type
+
+	def _command_delegator(self, what, args):
+		self.__debug(what)
+		if what == 'jump_to':
+			page = self.set_page(self.project, 'Shot',
+			                     set_project=True,
+			                     processEvents=False,
+			                     clear=True)
+			#page.set_sequence(args)
+			# dirty hack, make this a proper method on shotpage
+			seqs = [q for q in args['sequences']]
+			page.sidebar.boxes['seqlist'].content.select_items(seqs)
+			page.load(_caller='jump_to')
+			QtGui.QApplication.processEvents()
 
 
 	def __set_debug_text(self, text=''):

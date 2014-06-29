@@ -92,6 +92,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
+	signal_command = pyqtSignal(str, dict)
 
 	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
@@ -1386,6 +1387,8 @@ class EntityPage(object):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'jump_to':
+			self.widget.signal_command.emit(what, args)
 		if what == 'play':
 			self.cmd_play(**args)
 		if what=='save_multiple':

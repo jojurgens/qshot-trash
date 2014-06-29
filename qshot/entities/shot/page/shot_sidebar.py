@@ -313,6 +313,8 @@ class SeqListWidget(sidebar.EntityListWidget):
 	def select_items(self, seqnames, blockSignals=True):
 		if blockSignals:
 			self.blockSignals(True)
+		if isinstance(seqnames[0], dict):
+			seqnames = [q['code'] for q in seqnames]
 		seqnames = map(unicode, seqnames)
 		items = []
 		for item in self.items:
