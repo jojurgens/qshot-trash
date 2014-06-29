@@ -240,7 +240,7 @@ def add_master_version_to_shot(entities, step, inject=False):
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
-			s['_thumbnail'] = versions[s['id']]['_thumbnail']
+			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
 			if 'thumbnail' in versions[s['id']]:
 				s['thumbnail'] = versions[s['id']]['thumbnail']
 			else:
@@ -452,7 +452,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if 'versions' in joinedload:
 		versions = add_master_version_to_shot(entities,
-		                                       kwargs.get('step', 'anim'), inject=True)
+		                                       kwargs.get('step', 'date'), inject=True)
 
 	projectname = project
 	if isinstance(project, dict):
