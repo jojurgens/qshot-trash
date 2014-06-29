@@ -778,6 +778,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 		app.exec_()
 
 class HelpPage(QtGui.QWidget):
+	project = None
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		self.config_page = {'auto_load': True} # hacky schmacky

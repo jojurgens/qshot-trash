@@ -1,4 +1,4 @@
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -810,6 +810,7 @@ class FlatHoverButt(QtGui.QPushButton):
 		super(FlatHoverButt, self).__init__(parent)
 		self.setFlat(True)
 		self.setMouseTracking(True)
+		self.setFocusPolicy(Qt.NoFocus)
 		if text:
 			self.setText(text)
 		if tip:

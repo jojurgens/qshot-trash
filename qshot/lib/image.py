@@ -192,7 +192,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	* **all_layers**\n
 	  Photoshop only - convert *all* layers rather than just the first flattened one.
 
-	Note that resizing with ImageMagick is significantky faster than using PIL,
+	Note that resizing with ImageMagick is significantly faster than using PIL,
 	at least on Linux.
 
 	'''

@@ -2750,6 +2750,7 @@ class WalkList(object):
 
 		return self.walk(files=False, **kwargs)
 
+	# kitchen sink
 	def emptydirs(self):
 		"""
 		Recursively yield names of *empty* directories.

@@ -64,6 +64,7 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 VIEW_GROUPING = IS_DEV
 
 PRINT_TIMING = IS_DEV
+LOCATE = True
 debug = {
     'load_asset_sidebar': True,
     'build_subtabs':      True,
@@ -88,7 +89,7 @@ debug = {
 
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':    False,
+    'show_menu_labels':    LOCATE,
     'show_imseq_info_tooltip':   False,
     'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
@@ -156,6 +157,7 @@ def _set_frame(widget, tooltip=''):
 		widget.setContentsMargins(0,0,0,0)
 		widget.setFrameShape(QtGui.QFrame.NoFrame)
 	_set_tooltip(widget, tooltip)
+
 
 # 0 Qt.NoFocus
 # 2 Qt.ClickFocus

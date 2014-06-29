@@ -7,7 +7,6 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
-sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts')
 
 print '\n'.join(sys.path)
 

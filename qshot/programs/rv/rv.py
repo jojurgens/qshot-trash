@@ -155,11 +155,11 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 	if self is not None:
 		OPTIONS = self.config_global['playback'].copy()
 		PAGE_TYPE = self.page_type
-		STEP = self.step
 
 	#step = step or STEP
 	if PAGE_TYPE == 'Sequence':
 		import qshot.reader2
+		STEP = self.step
 
 		entities = qshot.reader2.get_shots_in_sequences(
 		    entities, versions=True, step=STEP)

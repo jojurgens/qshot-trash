@@ -118,8 +118,8 @@ def session(cutlist, write=True, path='', options=None):
 	sessionfile = Path(path)
 	print sessionfile.str.replace('/','\\')
 	text = ('%s%s' % (HEADER, '\n'.join(session_cuts)))
-	if CONFIG.IS_DEV:
-		print text
+	#if CONFIG.IS_DEV:
+	#	print text
 	sessionfile.write(text)
 
 	return sessionfile

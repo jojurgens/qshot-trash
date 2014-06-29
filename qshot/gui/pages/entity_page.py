@@ -1324,6 +1324,9 @@ class EntityPage(object):
 		QtGui.QMessageBox.critical(self.widget, title,  message,
 				                   QtGui.QMessageBox.Ok)
 
+	def show_error2(self, title, err):
+		self.show_error(err, title)
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1445,7 +1448,7 @@ class EntityPage(object):
 
 		if not paths or paths==('',):
 			if CONFIG.use_view_under_mouse:
-			view = self.CONTROLLER.viewUnderMouse()
+				view = self.CONTROLLER.viewUnderMouse()
 			else:
 				view = self.views().currentView
 			rows = view.getSelected()

@@ -192,16 +192,17 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	   or self.width()==0:
 		LOG('note sidepanel hidden; cancel load')
 		return
-	LOG('load notes %s, %s'%(link_type, linked_entity))
 	self.box.check_for_unsaved_changes()
 
 	self.linked_entity = linked_entity
 	self.box.linked_entity = linked_entity
 
 	if not linked_entity:
+		LOG('load notes %s, None'%(link_type))
 		showhide_all(self)
 		return
 	else:
+		LOG('load notes %s'% linked_entity.get('ID'))
 		showhide_all(self)
 
 		#self.box.clear()

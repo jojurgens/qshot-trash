@@ -3,6 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+from qshot import Path
 
 ##def create_xsheets(page, args):
 ##	"""Creates a Dragon X-Sheet project. Called from ShotPage"""
@@ -97,3 +98,4 @@ def scan_versions(parent):
 	parent.signal_show_message.emit('info', 'Searching',
 	                                ('Searching for renders. \n'
 	                                 'Refresh the shotlist when the command window closes'))
+
