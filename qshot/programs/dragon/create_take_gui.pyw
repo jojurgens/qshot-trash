@@ -83,6 +83,10 @@ class CreateTakeGui(window2.MainWindow):
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
 		self.args = locals().copy()
+		self.lengths = {
+		    'original': total_length
+		}
+
 		del(self.args['self'])
 
 		self.setupUi()
@@ -99,6 +103,8 @@ class CreateTakeGui(window2.MainWindow):
 		qth.setValue(self.gui.f_animator, self.args['animator'], False)
 		qth.setValue(self.gui.f_lighting_camera, self.args['lighting_camera'], False)
 		qth.setValue(self.gui.f_lighting_camera, self.args['lighting_camera'], False)
+		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
+		#qth.setValue(self.gui.f_length_2, self.args['lighting_camera'], False)
 ##		if self.get('layer')=='anim':
 ##			qth.setValue(self.gui.f_length, self.args['total_length'])
 		if self.args['thumbnail']:
@@ -107,6 +113,10 @@ class CreateTakeGui(window2.MainWindow):
 		else:
 			self.gui.button_shoot.setIcon(
 			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
+
+		self.gui.frameLengthMenu = FrameLengthMenu(self)
+		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
+		self.set_layer('anim')
 
 	def get_values(self):
 		values = {}
@@ -120,6 +130,17 @@ class CreateTakeGui(window2.MainWindow):
 		if key not in values and default==-666:
 			raise KeyError(key)
 		return values.get(key, default)
+
+	def set_layer(self, what):
+		if 'anim' in what:
+			length = self.lengths.get(what, self.args['total_length'])
+			self.gui.f_length.setValue(length)
+		else:
+			length = self.lengths.get(what, 1)
+			self.gui.f_length.setValue(length)
+
+	def _on_set_length(self, value):
+		self.lengths[self.get('layer')] = value
 
 	def setupUi(self):
 		self.gui = Ui_MainWindow()
@@ -147,6 +168,7 @@ class CreateTakeGui(window2.MainWindow):
 
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
+		self.gui.f_length.valueChanged.connect(self._on_set_length)
 
 
 	def settingsWrite(self):
@@ -170,7 +192,6 @@ class CreateTakeGui(window2.MainWindow):
 		                       self.gui.f_layer.currentText(),
 		                       self.gui.f_takenum.value())
 
-
 	def get_takedata(self):
 		takepaths = self.get_paths()
 		return paths.resolve_takedata_from_path(takepaths['takedir'])
@@ -187,8 +208,23 @@ class CreateTakeGui(window2.MainWindow):
 			except Exception as err:
 				self.gui.f_path.setPlainText(repr(err))
 
+	def validate_length(self):
+		if 'anim' in self.get('layer'):
+			if self.get('length') != self.lengths['original']:
+				msg = QtGui.QMessageBox
+				ask = msg.question(self,
+				        'Not default length',
+				        ('The correct length for this shot is %i (including handles).\n'
+				        'Are you sure you want to create a take with different length') \
+				        % self.lengths['original'],
+				        msg.Yes | msg.No, msg.Yes)
+				return ask == msg.Yes
+		return True
 
 	def create_take(self, create_db=True, create_files=True):
+		if not self.validate_length():
+			return
+
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
@@ -269,6 +305,15 @@ class AngryBobby(QtGui.QDialog):
 		self.gui.message.setText(message)
 		self.gui.okButton.clicked.connect(self.close)
 		self.show()
+
+class FrameLengthMenu(QtGui.QMenu):
+	def __init__(self, parent, take=None):
+		super(FrameLengthMenu, self).__init__(parent)
+
+		qth.makeAction(self, 'Reset length to default')
+		qth.makeAction(self, 'Set length to same as anim take')
+		qth.makeAction(self, 'Set length to same as anim take (without handles)')
+
 
 def show_cuts(parent, shotname):
 	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
