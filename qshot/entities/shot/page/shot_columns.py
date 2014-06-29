@@ -67,12 +67,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
-			('code',          'Name',      'str',      False   , {'wordwrap': True, 'delegate': 'shot'}),
+			('code',          'Name',      'str',      False ,  {'wordwrap': True, 'delegate': 'shot'}),
 
-			('title',          '',         'str',      True   , {'hidden': not SOLAN12, 'wordwrap': 1}),
-			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
-		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
-			('sm_notes',    'Breakdown Notes','str',    True   , {'private': not SOLAN,
+			('title',          '',         'str',      True,    {'hidden': not SOLAN12, 'wordwrap': 1}),
+			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
+		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
 		                                                          'showTooltip': True,
 		                                                          'lineBreaks': True}),
 
@@ -114,7 +114,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
-		    ('has_dialogue',  '',              'bool',  True,   {'hidden': not SOLAN2}),
+		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2}),
 
 		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
@@ -150,9 +150,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self.args = {
 	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['projectname', 'seqname', 'scenename',
-				                    'shotname', 'seconds','cut_in', 'cut_out', 'edit_in',
-				                    'edit_out', 'cut_duration'],
+	                'no_grouping': ['projectname', 'title',
+		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+		                'audio_offset', 'sm_notes', 'description', 'screenplay',
+		                'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
+		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
+		                'version_latest'],
+
 	                'defaultColumnWidths': {'thumbnail': 75,
 		                                    'aspect_ratio': 43,
 		                                    'audio': 130,
@@ -172,7 +176,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'int_ext': 50,
 		                                    'location': 93,
 		                                    'movie_date': 84,
-		                                    'priority': 0,
+		                                    'priority': 20,
 		                                    'projectname': 53,
 		                                    'scenename': 97,
 		                                    'screenplay': 250,
@@ -188,11 +192,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'sm_rig': 107,
 		                                    'sm_set': 61,
 		                                    'sm_vfx': 103,
-		                                    'task:anim': 0,
-		                                    'task:cleanup': 0,
-		                                    'task:comp': 0,
-		                                    'task:light': 0,
-		                                    'thumbnail': 0,
 		                                    'time_of_day': 100,
 		                                    'title': 155,
 		                                    'version_errors': 10,

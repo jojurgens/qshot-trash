@@ -260,3 +260,5 @@ class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	    'cellContextMenu': task_menu.TaskSummaryMenu,
 	    'showMenuOnDoubleClick': True
 	}
+##	def __init__(self, *args, **kwargs):
+##		super(TaskSummaryColumn, self).__init__(*args, **kwargs)
