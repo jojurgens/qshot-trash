@@ -241,6 +241,8 @@ class Controller(QtCore.QObject):
 	def VIEW(self):
 		return self.gridView
 
+	def viewUnderMouse(self):
+		return self.gridView._last_under_mouse[0]
 
 	def _initColumns(self, columnConfig):
 		if not columnConfig:

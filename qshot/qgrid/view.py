@@ -159,6 +159,8 @@ class DragDropMixin(QtCore.QObject):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 
 		# This is pointless until we know for sure if file exists
+		self.__class__._last_under_mouse = [self]
+
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
 			self._drag['isDragging'] = True
@@ -704,6 +706,7 @@ class ResizeImage_mixin(object):
 # ==============================================================================
 
 class ViewBase(DragDropMixin):
+	_last_under_mouse = [None]
 
 	__logname = 'qgrid.view.ViewBase'
 	__debug   = qshot.loggers.register_logger(__logname).debug

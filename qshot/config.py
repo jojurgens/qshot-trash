@@ -156,3 +156,8 @@ def _set_frame(widget, tooltip=''):
 		widget.setContentsMargins(0,0,0,0)
 		widget.setFrameShape(QtGui.QFrame.NoFrame)
 	_set_tooltip(widget, tooltip)
+
+# 0 Qt.NoFocus
+# 2 Qt.ClickFocus
+view_focus = 0
+use_view_under_mouse = False

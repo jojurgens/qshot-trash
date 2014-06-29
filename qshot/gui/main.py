@@ -700,6 +700,10 @@ class QshotWindow(qtwindow.MainWindow):
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
 		page = self.current_page()
+		if CONFIG.use_view_under_mouse:
+			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
+			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
+		else:
 		if hasattr(page, 'cmd_play'):
 			page.cmd_play(slected_only)
 		else:
