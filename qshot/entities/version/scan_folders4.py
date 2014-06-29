@@ -44,6 +44,11 @@ TOO_SHORT = []
 
 
 def CODE(projectname, step, shotname, path):
+	if step=='[step]':
+		path = path.split('.%')[0].split('_%')[0].split('%')[0]
+		code = Path(path).name
+		return code, code, ''
+
 	if projectname=='rulletrappen':
 		return CODE2(projectname, step, shotname, path)
 	path = Path(path)
@@ -602,6 +607,64 @@ def scan_shot(project,
 		                              versions=db_versions,
 		                              print_=True)
 	return db_versions_new + db_versions_updated
+
+
+def _VERSION_DROP_HACK_(shot, dropped):
+	project = api.resolve('Project', shot['project'])
+	# UNITTEST THIS 3873 - resolve shot fails when passing project
+	# shot = api.resolve('Shot', shot['project'], joinedload=['versions'])
+	shot = api.resolve('Shot', shot['code'], project=project, joinedload=['versions'])
+	folders = []
+	for f in dropped:
+		if Path(f).isdir():
+			folders.append(f)
+		else:
+			folders.append(Path(f).parent)
+
+	for f in folders:
+		versions_on_disk = find_versions_on_disk(
+		                              step = 'unknown',
+		                              render_subdirs = [f],
+		                              metadata={'projectname':   shot['projectname'],
+		                                        'seqname':       shot['seqname'],
+		                                        'shotname':      shot['code'],
+		                                        'cut_in':        shot['cut_in'],
+		                                        'cut_out':       shot['cut_out'],
+		                                        'path_template': '',
+		                                        'step':          'unknown'},
+		                              minimum_length = 6, # project config
+		                              get_dates=True,
+		                              get_size=True,
+		                              prnt=True)
+		versions_on_disk
+
+		if versions_on_disk:
+			step = '[step]'
+			# QVISTEN SPECIFIC
+			if 'output_anim' in f or 'output_block' in f:
+				step = 'anim'
+			if 'output_light' in f or 'output_render' in f:
+				step = 'render'
+			if 'output_comp' in f:
+				step = 'comp'
+			db_versions_new, db_versions_updated = \
+				save_versions(project.path_root,
+			                  versions_on_disk,
+			                  shot.versions,
+					          step = step,
+			                  project = project,
+			                  sequence = shot.sequence,
+			                  shot = shot)
+			yield db_versions_new + db_versions_updated
+
+			import qshot.gui.thumbnail.filmstrip as filmstrip
+			filmstrip.do_filmstrip_lalala(project,
+				                          refresh=False,
+				                          versions=db_versions_new,
+				                          print_=True)
+			yield db_versions_new + db_versions_updated
+		else:
+			yield None
 
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)

@@ -478,6 +478,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'operator': 'and'}}
 
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 
 	def clear(self):
