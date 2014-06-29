@@ -1091,6 +1091,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
+		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
 	def _open_projectdir(self):

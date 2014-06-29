@@ -61,6 +61,7 @@ class ToolBar(QtGui.QToolBar):
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config2.pages['has_open_dir']:
 			butt = widgets.FlatHoverButt(self,
+			                             tip = 'Open folder(s) - Control+O',
 			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)

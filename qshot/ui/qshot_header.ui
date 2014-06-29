@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1142</width>
+    <width>1150</width>
     <height>418</height>
    </rect>
   </property>
@@ -96,7 +96,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1142</width>
+            <width>1150</width>
             <height>62</height>
            </rect>
           </property>
@@ -3626,6 +3626,9 @@ QPushButton:hover{color:orange;}</string>
          <layout class="QHBoxLayout" name="horizontalLayout_4">
           <property name="topMargin">
            <number>5</number>
+          </property>
+          <property name="rightMargin">
+           <number>9</number>
           </property>
           <property name="bottomMargin">
            <number>4</number>
@@ -8664,6 +8667,30 @@ QPushButton:focus:pressed {
            </widget>
           </item>
           <item>
+           <widget class="QPushButton" name="pushButton">
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QPushButton" name="test_db_warning">
             <property name="font">
              <font>
@@ -8704,26 +8731,22 @@ QPushButton:focus:pressed {
            </widget>
           </item>
           <item>
-           <widget class="QPushButton" name="pushButton">
+           <widget class="QPushButton" name="button_open_projectdir">
             <property name="maximumSize">
              <size>
-              <width>20</width>
+              <width>22</width>
               <height>16777215</height>
              </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
-}
-QPushButton:hover{color:orange;}</string>
             </property>
             <property name="text">
              <string/>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
+              <normaloff>../../icons/icons/actions/nounproject_folder_open.png</normaloff>../../icons/icons/actions/nounproject_folder_open.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
             </property>
            </widget>
           </item>

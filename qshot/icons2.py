@@ -160,7 +160,10 @@ shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
 maya_logo     = ICONS + 'fileicons/maya_2011_16.png'
 view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
 filetype_folder_open = ICONS + 'icons/folder_open_16.png' #!
-folder_open   = filetype_folder_open
+
+folder_open   = ICONS + 'icons/folder_open_16.png' #!
+folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
+
 executable    = ICONS + 'applications/executable.png'
 
 film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'

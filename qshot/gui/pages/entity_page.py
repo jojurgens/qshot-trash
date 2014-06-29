@@ -1442,16 +1442,44 @@ class EntityPage(object):
 			paths = paths,
 
 		if not paths or paths==('',):
-			rows = self.view().getSelected()
+			if CONFIG.use_view_under_mouse:
+			view = self.CONTROLLER.viewUnderMouse()
+			else:
+				view = self.views().currentView
+			rows = view.getSelected()
 
 			if not rows:
 				QtGui.QMessageBox.warning(self.widget,
 								          'Angry man says:', 'Nothing selected.',
 								          QtGui.QMessageBox.Ok)
 				return
+		if len(rows) > 10:
+			reply = QtGui.QMessageBox.question(self.widget,
+		                        "That's a lot",
+			                    'Are you sure you want to open %i folders?' % len(rows),
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				return
 
-		if self.page_type not in ('Project', 'Asset', 'Sequence'):
-			raise Exception('OPEN_DIR NOT IMPLEMENTED')
+
+		if self.page_type in ('Shot', 'Version'):
+			missing = []
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			import qshot.commands as cmd
+			reload(cmd)
+			for r in rows:
+				cmd.open_dir(self.page_type, r.sourcedata,
+				             callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_error('Could not find folder\n' + missing[0])
+				else:
+					self.show_error('Could not find folders\n' + '\n'.join(missing))
+			return
 
 
 		if self.page_type == 'Sequence':

@@ -34,7 +34,7 @@ pages = {
 	'has_notes': ['Asset', 'Task', 'Shot'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
     'has_add_entity': ['User','Asset','Sequence','Take'],
-    'has_open_dir':   ['Asset','Sequence','Take'],
+    'has_open_dir':   ['Asset','Sequence','Take','Shot','Version'],
     'has_tabs': ['Shot'],
     'has_details_tabXXX': ['Shot'],
     #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
