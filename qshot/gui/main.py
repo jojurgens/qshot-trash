@@ -6,6 +6,7 @@ print __file__ + '\n'
 import pprint
 
 NOTE_COUNT_THREAD = True
+SHOW_RELOADBUTT = 'dev' in __file__
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -1059,9 +1060,13 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
+		                                              'id': 0,
+		                                              'project_type': None,
 		                                              'name':'Qvisten'}, 'Asset'))
 		qth.makeAction(MENU, 'Blender Assets',
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
+		                                              'id': 834,
+		                                              'project_type': None,
 		                                              'name':'Blender Assets'}, 'Asset'))
 
 		qth.makeAction(MENU, 'Bug Reports',
@@ -1086,6 +1091,22 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
+		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
+
+	def _open_projectdir(self):
+		if 'path_root' not in self._parent.project:
+			from qshot.sql.helpers import execute
+			prp = execute('SELECT path_root FROM project where id=%i'%self._parent.project['id'])
+			self._parent.project['path_root'] = prp[0]['path_root']
+		root = Path(self._parent.project['path_root'])
+		if not root:
+			self._parent.show_error('Lost in space',
+			        'No root folder has been registered for this project')
+		elif root.exists():
+			root.startfile()
+		else:
+			self._parent.show_error('Lost in space',
+			        'The registered project folder could not be found:\n%s' % root)
 
 	def set_note_count(self, all_notes=None, new_notes=None):
 		import qshot.entities.note.page.note_page_scratch as scratch
@@ -1195,7 +1216,7 @@ class Header(qshot_ui.Ui_MainWindow):
 	def _setup_chrome(self):
 		if self.no_chrome:
 			#self._parent.setFrameless()
-			if CONFIG.IS_DEV or 'beta' in __file__:
+			if SHOW_RELOADBUTT:
 				restartButtn = misc.setup_restart_button(__file__)
 				self.horizontalLayout_3.insertWidget(1, restartButtn)
 				if 'beta' not in __file__:
@@ -1214,7 +1235,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setFlat(True)
 			helpButton.resize(30, 16)
 			#self.horizontalLayout_3.insertWidget(2, helpButton)
-			self.horizontalLayout_5.addWidget(helpButton)
+			self.horizontalLayout_3.insertWidget(3, helpButton)
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 
 		else:

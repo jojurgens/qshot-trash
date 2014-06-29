@@ -77,7 +77,7 @@ class AdressBar(QtGui.QToolBar):
 		def open_dir():
 			os.startfile(self.adress_field.text())
 		self.open_folder_action = ex.create_action(self, '',
-                                 icon=qicons.actions.nounproject_folder_open.getQIcon(),
+                                 icon=qicons.folder_open.getQIcon(),
                                  triggered=open_dir)
 		self.addAction(self.open_folder_action)
 		#self.open_folder_action.setEnabled(False)
@@ -385,7 +385,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir():
 				os.startfile(self.adress_field.text())
 			self.open_folder_action = ex.create_action(self, '',
-				                     icon=qicons.actions.nounproject_folder_open.getQIcon(),
+				                     icon=qicons.folder_open.getQIcon(),
 				                     triggered=open_dir)
 			self.addAction(self.open_folder_action)
 
