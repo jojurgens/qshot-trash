@@ -275,6 +275,11 @@ CONFIG = _(
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
             ),
+        kongsberg_uae = _(
+            steps = _(Asset = ('model', 'proxy', 'texture', 'shading'),
+                      Shot  = ('layout', 'anim', 'sim', 'light', 'render',
+                               'fx', 'vfx', 'comp'))
+            ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
     ) # end tasks

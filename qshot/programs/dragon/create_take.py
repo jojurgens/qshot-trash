@@ -107,7 +107,10 @@ def create_take_db(arg1, seqname='', shotname='',
 		if audio_shot:
 			audio_shot = shot.audio_file.path
 		if not audio_shot:
-			audio_shot = paths['audio_shot']
+			# paths['audio_shot'] is just them template path; we need to use `cuts` as
+			# long as it includes the heasd/tail numbers. Do we actually need that, or
+			# should we just use basic filename?
+			audio_shot = cut['audio_shot']
 
 		if include_audio is not False \
 		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
@@ -169,11 +172,11 @@ def _verify_audio(path, error_callback):
 
 	if not Path(path).exists():
 		if error_callback:
-			error_callback(("Could not find any audio file in the expected location:\n%s"
-			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
-			    "but you will then have to import any required audio in the\n"
-			    "actual animation take"
-			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
+			error_callback(("Could not find any audio file in the expected location:\n%s")% path)
+##			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
+##			    "but you will then have to import any required audio in the\n"
+##			    "actual animation take"
+##			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
 			return False
 		else:
 			raise OSError('Audio file not found')

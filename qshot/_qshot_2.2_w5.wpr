@@ -417,7 +417,6 @@ proj.directory-list = [{'dirloc': loc('../tests'),
                         'include_hidden': False,
                         'recursive': True,
                         'watch_for_changes': True}]
-proj.file-list = [loc('file:S:/PyQtPaint/README')]
 proj.file-type = 'shared'
 proj.launch-config = {loc('programs/dragon/commands.py'): ('project',
         (u'create_xsheets -projectname solan2 -seqname q349.9 -overwrite True',

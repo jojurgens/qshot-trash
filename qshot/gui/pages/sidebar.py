@@ -158,7 +158,8 @@ class EntityListWidget(QtGui.QListWidget):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		previously_selected = qsettings.value('entitylist_selections')
 		key = (cnf['project']['id'], cnf['page_type'])
-		return previously_selected.get(key)
+		if previously_selected:
+			return previously_selected.get(key)
 
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())

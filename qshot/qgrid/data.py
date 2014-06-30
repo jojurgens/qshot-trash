@@ -7,6 +7,7 @@ from _import_modules import *
 import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
+import qshot.lib.helpers as h
 #from UserList import UserList
 from qshot.qt.color import Color2 # temp backw compatible hack
 from qshot.loggers import get_logname, register_logger
@@ -216,7 +217,10 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		if self.__dict__.get('tooltip'):
 			return self.__dict__['tooltip']
 		if self._columnConfig.showTooltip:
-			# goota improve this - pass tooltip as part of data
+			# gotta improve this - pass tooltip as part of data, and wordwrap and stuff
+			if len(self.value_display) > 80 \
+			   and self._columnConfig.get('wrapTooltip') is not False:
+				return h.wordwrap(self.value_display, 70)
 			return self.value_display
 		return ''
 

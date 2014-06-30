@@ -300,6 +300,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
+		QtGui.QApplication.processEvents()
 		SPLASH.hide()
 ##		self._keep_alive_thread = KeepAliveThread(self)
 ##		self._keep_alive_thread.run()

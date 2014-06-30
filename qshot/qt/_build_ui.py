@@ -67,6 +67,11 @@ class ''' + script[1]
 				#b = b.split(')), QtGui.QIcon.Normal')[0]
 				#line = ''\t\ticon2.addPixmap(QtGui.QPixmap('
 				line = '{a}("{icondir}{b}'.format(**locals())
+			elif "../../icons" in line:
+				a,b = line.split('_fromUtf8(')
+				b = b.split('../../icons/')[1]
+				line = '{a}("{icondir}{b}'.format(**locals())
+
 			if any([x in line for x in ('../project_type/', '../technique/', '../status/')]):
 				line = line.replace('../', parentdir + '/qshot/entities/project/page/')
 

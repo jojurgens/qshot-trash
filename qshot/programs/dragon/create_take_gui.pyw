@@ -238,12 +238,16 @@ class CreateTakeGui(window2.MainWindow):
 			projectname = 'solan2'
 			seqname = paths['seqname']
 			shotname = paths['shotname']
+
+			def _on_error(message):
+				AngryBobby(self, 'Create Take Error', message)
+
 			result = create.create_take_db(projectname, seqname, shotname,
 			                               layer = self.gui.f_layer.currentText(),
 			                               takenum = self.gui.f_takenum.value(),
 			                               create_files = create_files,
 			                               paths = paths,
-			                               error_callback=lambda m: AngryBobby(self, 'Create Take Error', m))
+			                               error_callback=_on_error)
 			if not result or isinstance(result, AngryBobby):
 				return
 
