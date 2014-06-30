@@ -7,7 +7,7 @@ import qshot.gui.widgets as widgets
 
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.configg.gui as config2
+import qshot.configg.gui as config_gui
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
@@ -52,14 +52,14 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def _add_create_button(self, force=False):
-		if force or self.config_page['page_type'] in config2.pages['has_add_entity']:
+		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			butt = widgets.FlatHoverButt(self,
 			                             icon=qicons.actions.new.getQIcon())
 			butt.clicked[bool].connect(self.signal_create)
 			self.mainLayout.addWidget(butt)
 
 	def _add_open_dir_button(self, force=False):
-		if force or self.config_page['page_type'] in config2.pages['has_open_dir']:
+		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = widgets.FlatHoverButt(self,
 			                             tip = 'Open folder(s) - Control+O',
 			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
@@ -339,7 +339,7 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
 
 		#if CONFIG.SCHEME == 'white':
-		buttons[butt].setStyleSheet(qshot.config2.look['stylesheets']['viewButtons'] % radius)
+		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 ##			"""
 ##			QPushButton {
 ##			     border: 1px solid rgb(150,150,150);

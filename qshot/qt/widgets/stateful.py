@@ -2,7 +2,7 @@ import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-from qshot.config2 import look
+from qshot.configg.gui import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 

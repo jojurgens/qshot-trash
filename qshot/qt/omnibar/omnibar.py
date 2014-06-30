@@ -197,8 +197,11 @@ class Omnibar(QtGui.QLineEdit):
 
 	def resizeEvent(self, e):
 		super(Omnibar, self).resizeEvent(e)
-		self._label.move(self.width() - 18, 2)
-
+		if not self._label_hidden:
+			try:
+				self._label.move(self.width() - 18, 2)
+			except:
+				pass
 
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""

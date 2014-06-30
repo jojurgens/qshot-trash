@@ -16,7 +16,7 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
-from qshot.config2 import look
+from qshot.configg.gui import look
 import qshot.config as CONFIG
 
 _LOGNAME = 'qgui.entity_tabs'

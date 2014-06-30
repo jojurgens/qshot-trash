@@ -688,7 +688,7 @@ class Grid(object):
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
 		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
-		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
+		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
 			self.inject_update_records(colname, changed_records)

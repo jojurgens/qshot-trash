@@ -6,7 +6,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.config2 import look, SCHEME
+from qshot.configg.gui import look, SCHEME
 COLORS = look['colors']
 
 from qshot.loggers import register_logger, get_logname
