@@ -9,7 +9,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 def qshot_2_ms():
-	from qshot.config_tasks import STEPS
+	from qshot.config_tasks import STEPS3
 	##steps = ['layout','block','anim','light']
 	##Stepss = map(Step, steps)
 	##print sorted(Stepss)
@@ -35,7 +35,7 @@ def qshot_2_ms():
 			seqStepUsr_shots[key][t.usernames].append(s)
 	tissefanten = sorted(seqStepUsr_shots.keys())
 
-	### fill gaps
+	## fill gaps
 	##seq_step = {}
 	##for (seqname, step, usernames), shots in seqStepUsr_shots.items():
 	##	seq_step.setdefault((seqname, step), [])
@@ -45,6 +45,8 @@ def qshot_2_ms():
 	seq_steps_sorted = {}
 	for key in sorted(seqStepUsr_shots.keys()):
 		(seqname, step) = key
+		if step in ('vfx','fx','render'):
+			continue
 		if len(seqStepUsr_shots[key])==1:
 			# single entry for this seq
 			user = seqStepUsr_shots[key].keys()[0]
@@ -75,15 +77,15 @@ def qshot_2_ms():
 					user = ''
 
 				line = '5003s-{seqname}({shot_ranges})_{step}\t{user}\t{seqname}\t{step}'.format(**locals())
-				print line
+				#print line
 
 		# put this into YET another dict, in order to sort by step
 		seq_steps_sorted.setdefault(seqname, {})
-		seq_steps_sorted[seqname].setdefault(STEPS[step], {})
+		seq_steps_sorted[seqname].setdefault(STEPS3['Shot'][step], {})
 		if len(seqStepUsr_shots[key])==1:
-			seq_steps_sorted[seqname][STEPS[step]][seqname] = line
+			seq_steps_sorted[seqname][STEPS3['Shot'][step]][seqname] = line
 		else:
-			seq_steps_sorted[seqname][STEPS[step]][shotnums[0]] = line
+			seq_steps_sorted[seqname][STEPS3['Shot'][step]][shotnums[0]] = line
 
 	for seqname in sorted(seq_steps_sorted.keys()):
 		for step in sorted(seq_steps_sorted[seqname], key=lambda x: x.weight):
