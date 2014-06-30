@@ -559,7 +559,10 @@ class Grid(object):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
 				new_rows.append(row_index)
-		self.view2().scrollTo(new_rows[0])
+		try:
+			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
+		except Exception as err:
+			print err
 		self.view2().selectRows(new_rows)
 
 
