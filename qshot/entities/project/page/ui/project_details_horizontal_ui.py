@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(889, 426)
+		Form.resize(889, 449)
 		self.verticalLayout_7 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
 
@@ -769,10 +769,10 @@ class Ui_Form(object):
 		self.producerLabel.setObjectName(_fromUtf8("producerLabel"))
 
 		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.producerLabel)
-		self.f_crew_prodcer = QtGui.QLineEdit(self.groupBox)
-		self.f_crew_prodcer.setObjectName(_fromUtf8("f_crew_prodcer"))
+		self.f_crew_producer = QtGui.QLineEdit(self.groupBox)
+		self.f_crew_producer.setObjectName(_fromUtf8("f_crew_producer"))
 
-		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_crew_prodcer)
+		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_crew_producer)
 		self.supervisorLabel = QtGui.QLabel(self.groupBox)
 		self.supervisorLabel.setMinimumSize(QtCore.QSize(68, 0))
 		self.supervisorLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)

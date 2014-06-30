@@ -56,6 +56,7 @@ class Details(QtGui.QWidget):
 
 		if ui:
 			self.gui = self.setupGui(ui)
+			self.gui.groupBox_dates.hide()
 
 		self.dirty = False
 		self.initial_values = {}
@@ -273,7 +274,7 @@ class Details(QtGui.QWidget):
 
 	def duplicate(self):
 		if not self.gui.f_id.text():
-			QtGui.QMessageBox.critical(self.gui.tabWidget,
+			QtGui.QMessageBox.critical(self,
 			        'No can\'t do',
 			        "Nothing selected, or current %s hasn\'t been saved yet" % self.page_type.lower(),
 			        QtGui.QMessageBox.Yes)
@@ -287,6 +288,7 @@ class Details(QtGui.QWidget):
 		elif self.page_type=='Asset':
 			1
 		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
+		self.initial_values = {}
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
 

@@ -35,9 +35,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>0</y>
-        <width>320</width>
-        <height>1298</height>
+        <y>-364</y>
+        <width>305</width>
+        <height>1241</height>
        </rect>
       </property>
       <property name="maximumSize">
@@ -75,8 +75,8 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>300</width>
-            <height>23</height>
+            <width>296</width>
+            <height>22</height>
            </rect>
           </property>
           <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -127,8 +127,8 @@
             </spacer>
            </item>
           </layout>
-          <zorder></zorder>
-          <zorder></zorder>
+          <zorder>horizontalSpacer_2</zorder>
+          <zorder>title_label</zorder>
          </widget>
         </widget>
        </item>
@@ -1899,7 +1899,7 @@
              </widget>
             </item>
             <item row="1" column="1">
-             <widget class="QLineEdit" name="f_crew_prodcer"/>
+             <widget class="QLineEdit" name="f_crew_producer"/>
             </item>
             <item row="2" column="0">
              <widget class="QLabel" name="supervisorLabel">
@@ -1973,7 +1973,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="groupBox_3">
+        <widget class="QGroupBox" name="groupBox_dates">
          <property name="enabled">
           <bool>false</bool>
          </property>
@@ -2052,97 +2052,81 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="groupBox_5">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
-         <property name="title">
-          <string>MetaData</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_7">
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_5">
-            <item>
-             <widget class="QLabel" name="projectIdLabel">
-              <property name="minimumSize">
-               <size>
-                <width>68</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-              <property name="text">
-               <string>Project Id</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="f_project_id">
-              <property name="minimumSize">
-               <size>
-                <width>215</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-              <property name="minimum">
-               <number>-1</number>
-              </property>
-              <property name="maximum">
-               <number>999999999</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_4">
-            <item>
-             <widget class="QLabel" name="databaseIdLabel">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>68</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="text">
-               <string>Database Id</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="f_id">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="styleSheet">
-               <string notr="true">color: rgb(116, 116, 116);</string>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="readOnly">
-               <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
+        <layout class="QHBoxLayout" name="horizontalLayout_4">
+         <item>
+          <widget class="QLabel" name="projectIdLabel">
+           <property name="minimumSize">
+            <size>
+             <width>68</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="whatsThis">
+            <string>single_entity_save</string>
+           </property>
+           <property name="text">
+            <string>Project Id</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="f_project_id">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="whatsThis">
+            <string>single_entity_save</string>
+           </property>
+           <property name="minimum">
+            <number>-1</number>
+           </property>
+           <property name="maximum">
+            <number>999999999</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="databaseIdLabel">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>68</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>Database Id</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="f_id">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">color: rgb(116, 116, 116);</string>
+           </property>
+           <property name="frame">
+            <bool>false</bool>
+           </property>
+           <property name="readOnly">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item>
         <spacer name="horizontalSpacer_8">
@@ -2290,7 +2274,7 @@
   <tabstop>f_youtube</tabstop>
   <tabstop>f_vimeo</tabstop>
   <tabstop>f_crew_director</tabstop>
-  <tabstop>f_crew_prodcer</tabstop>
+  <tabstop>f_crew_producer</tabstop>
   <tabstop>f_crew_supervisor</tabstop>
   <tabstop>f_crew_art_director</tabstop>
   <tabstop>f_crew_production_manager</tabstop>
@@ -2298,8 +2282,6 @@
   <tabstop>button_save</tabstop>
   <tabstop>f_start_date</tabstop>
   <tabstop>f_due_date</tabstop>
-  <tabstop>f_project_id</tabstop>
-  <tabstop>f_id</tabstop>
   <tabstop>button_new</tabstop>
   <tabstop>b_open_offline</tabstop>
   <tabstop>b_select_offline</tabstop>
