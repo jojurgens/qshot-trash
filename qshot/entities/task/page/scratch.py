@@ -618,7 +618,8 @@ def task_summary_tooltip(self, task):
 	#from qshot.lib.helpers import str_plural
 	if CONFIG.IS_DEV:
 		html = html.split('</table>')
-		html = html[0] + '{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+		html = html[0] + ('{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+		                  '{tr}{tdr}{f}Code: </strong>{/f}{/td}{td} {code}{/td}{/tr}</table>')
 
 	status_rows = []
 	if data.get('sequence_id') is not None:

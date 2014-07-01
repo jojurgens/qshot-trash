@@ -176,10 +176,15 @@ def get_filters(self, prnt=False, **gui_values):
 		has_filters = True
 	#------------------------------
 
+	# Restrict what entity types to show.
+	# Note: when radioBoxes are set to All, that currently means all Asset or
+	# Shot tasks, NOT Sequence. Fix Fix Fix #49848
 	if gui_values['asset_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	else:
+		conditions['conditions'].append(['link_type', 'is', ['Asset', 'Shot']])
 
 	if f['my_tasks']:
 		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])
@@ -188,6 +193,9 @@ def get_filters(self, prnt=False, **gui_values):
 	elif f['users']:
 		conditions['conditions'].append(['usernames', 'is', f['users']])
 		has_filters = True
+
+	# solan hack
+	conditions['conditions'].append(['step', 'is_not', 'breakdown'])
 
 	if conditions:
 		f['conditions'] = conditions

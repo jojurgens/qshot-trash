@@ -314,6 +314,8 @@ class ShowWhatBoxes(QtGui.QFrame):
 	        ('show_asset', 'Assets', 60),
 	        ('show_shot', 'Shots', 50)]:
 			rb = QtGui.QRadioButton(label)
+			if label=='All' and CONFIG.IS_DEV:
+				rb.setToolTip('#49848')
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
