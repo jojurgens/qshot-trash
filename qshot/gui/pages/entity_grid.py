@@ -244,7 +244,10 @@ class Grid(object):
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
 		import qshot.reader2
-		return qshot.reader2.GET_FUCKSHIT(self.page_type, self.projectname,
+		projectname = self.projectname
+		if projectname == 'Qvisten':
+			projectname = 'All'
+		return qshot.reader2.GET_FUCKSHIT(self.page_type, projectname,
 		                                  filters, joinedload,
 		                                  step=self.__dict__.get('STEPSTEPSTEP'))
 
