@@ -514,14 +514,15 @@ class ListWidget(QtGui.QListWidget):
 		#self.setMouseTracking(True)
 		#self.setAlternatingRowColors(True)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		self.setFocusPolicy(Qt.NoFocus)
 		#self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		#self.itemClicked.connect(self.listItemClickedX)
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
 
-		import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-		colorScheme = qshot.qt.darkscheme.DarkScheme()
-		colorScheme.applyViewScheme(self)
+##		import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
+##		colorScheme = qshot.qt.darkscheme.DarkScheme()
+##		colorScheme.applyViewScheme(self)
 
 		self.load(values)
 
