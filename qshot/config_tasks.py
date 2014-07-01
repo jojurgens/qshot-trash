@@ -174,6 +174,9 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
                       'shoot', 'conform','convert','clean','slap',],
+    playable_steps_2 = _(
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
+
     page = _(
         default = 'Shot',
     ),
@@ -490,6 +493,8 @@ class Steps3(Steps):
 			steps = self[entity_type].values()
 
 		if playable:
+			if projectcode in CONFIG.playable_steps_2:
+				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
 			return [s for s in steps if s.code in CONFIG.playable_steps]
 
 		if not all([isinstance(x, Step) for x in steps]):

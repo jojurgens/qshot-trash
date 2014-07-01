@@ -8,7 +8,7 @@ class DatabaseError(BaseException):
 print_calls = {
     'startup': False,
     'api.query/args': False,
-    'sql.find.find_shots - query': False
+    'sql.find.find_shots - query': True
 }
 sql_echo = False
 sql_echo_updates = False

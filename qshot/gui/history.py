@@ -155,7 +155,7 @@ class TaskHistory(QtGui.QWidget):
 
 		kwargs = locals().copy()
 		kwargs.pop('self')
-		kwargs['projectname'] = self.projectname
+		kwargs['projectname'] = projectname
 		query = self.query(**kwargs)
 ##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
 ##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"

@@ -56,7 +56,8 @@ class Details(QtGui.QWidget):
 
 		if ui:
 			self.gui = self.setupGui(ui)
-			self.gui.groupBox_dates.hide()
+			if hasattr(self.gui, 'groupBox_dates'):
+				self.gui.groupBox_dates.hide()
 
 		self.dirty = False
 		self.initial_values = {}

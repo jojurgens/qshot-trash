@@ -59,9 +59,3 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			if not hasattr(box.content, '_shit_has_been_selected_hack'):
 				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
-
-
-	def load(self, filters, *args, **kwargs):
-		super(Page, self).load(filters, *args, **kwargs)
-		self
-

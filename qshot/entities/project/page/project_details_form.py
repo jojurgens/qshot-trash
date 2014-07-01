@@ -65,7 +65,7 @@ class DetailsForm(details.Details):
 				path = path.replace('/','\\')
 			os.startfile(path)
 		else:
-			QtGui.QMessageBox.critical(self.gui.details_tabWidget, u'Error',
+			QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Could not find file/folder.'),
 			                       QtGui.QMessageBox.Ok)
 

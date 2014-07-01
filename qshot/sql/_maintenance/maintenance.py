@@ -507,5 +507,5 @@ if __name__=='__main__':
 	for k, v in TIMING.items():
 		print v, k
 	print '-'*80
-	raw_input('Done')
+	#raw_input('Done')
 
