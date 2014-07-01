@@ -184,7 +184,7 @@ class CreateTakeGui(window2.MainWindow):
 			Path(self.gui.f_path.toPlainText()).startfile()
 		except Exception as err:
 			err = AngryBobby(self,  title=err.__class__.__name__,
-			                 message=str(err))
+			                 message=str(err), showCancel=False)
 
 	def get_paths(self):
 		return paths.get_paths(self.args['projectname'], self.args['seqname'],
@@ -222,6 +222,7 @@ class CreateTakeGui(window2.MainWindow):
 		return True
 
 	def create_take(self, create_db=True, create_files=True):
+
 		if not self.validate_length():
 			return
 
@@ -229,8 +230,23 @@ class CreateTakeGui(window2.MainWindow):
 		reload(create)
 		paths = self.get_paths()
 
+		# todo: also check audio
+		if not paths['xsheet'].exists():
+			message = message =(
+			    "Could not find any X-Sheet take in the expected location:\n%s"
+			     "\n\nYou can still create the take, but you'll then have to create "
+			     "\nany required X-Sheet data in the actual animation take.") % paths['xsheet']
+			svikefulle_penis = AngryBobby(self, message = message,
+			                              buttons = [' Create take anyway '],
+			                              showOk = False,
+			                              showCancel = True)
+			shitbang = svikefulle_penis.exec_()
+			if svikefulle_penis.result=='Cancel':
+				return
+
+
 		if create_files and paths['xml'].exists() and not create.OVERWRITE:
-			err = AngryBobby(self, message='Take already exists')
+			err = AngryBobby(self, message='Take already exists', showCancel=False)
 			return
 		else:
 			# temp hack
@@ -240,7 +256,7 @@ class CreateTakeGui(window2.MainWindow):
 			shotname = paths['shotname']
 
 			def _on_error(message):
-				AngryBobby(self, 'Create Take Error', message)
+				AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
 			result = create.create_take_db(projectname, seqname, shotname,
 			                               layer = self.gui.f_layer.currentText(),
@@ -253,7 +269,8 @@ class CreateTakeGui(window2.MainWindow):
 
 			if not result['take_new']:
 				AngryBobby(self,  title='No Sir',
-				           message='Take already exists')
+				           message='Take already exists',
+				           showCancel=False)
 			else:
 				self.take_created.emit(result)
 				self.gui.f_path.setPlainText(paths['take'])
@@ -266,7 +283,9 @@ class CreateTakeGui(window2.MainWindow):
 		self.setCursor(QtCore.Qt.BusyCursor)
 
 		if not self.take:
-			AngryBobby(self, 'Oh dear lord', 'Create the take first, you mongrel')
+			AngryBobby(self, 'Oh dear lord',
+			           'Create the take first, you mongrel',
+			           showCancel=False)
 			return
 
 		for i in range(self.gui.shoot_frames_spinBox.value()):
@@ -294,9 +313,17 @@ class CreateTakeGui(window2.MainWindow):
 		super(CreateTakeGui, self).keyPressEvent(event)
 
 
+QtGui.QDialog.rejected
 class AngryBobby(QtGui.QDialog):
-	def __init__(self, parent=None, title='Error', message="I'm Angry Now"):
+	clicked = QtCore.pyqtSignal(str)
+	def __init__(self, parent=None, title='Error', message="I'm Angry Now",
+	             buttons = None,
+	             showOk = True,
+	             showCancel = True
+	             ):
 		super(AngryBobby, self).__init__(parent)
+		self.setWindowModality(QtCore.Qt.ApplicationModal)
+		self.result = None
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
@@ -307,8 +334,45 @@ class AngryBobby(QtGui.QDialog):
 
 		self.setWindowTitle(title)
 		self.gui.message.setText(message)
-		self.gui.okButton.clicked.connect(self.close)
+
+		if showOk and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		else:
+			if showOk:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
+			elif showCancel:
+				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel)
+			else:
+				self.gui.buttonBox.hide()
+			self.gui.buttonBox.setMaximumWidth(75)
+
+		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('Ok'))
+		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+
+		self.buttons = {}
+		if buttons:
+			layout = self.gui.buttonArea.layout()
+			buttons.reverse()
+			for label in buttons:
+				self.buttons[label] = QtGui.QPushButton(label)
+				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
+				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
 		self.show()
+
+		self.rejected.connect(lambda *x: self.onClicked('Cancel'))
+		self.accepted.connect(lambda *x: self.onClicked('OK'))
+
+	def onClicked(self, what):
+		self.clicked.emit(what)
+		self.result = what
+		self.close()
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	widget = AngryBobby(buttons=['Fitte', 'Pikk'])
+##	widget.show()
+##	app.exec_()
+
 
 class FrameLengthMenu(QtGui.QMenu):
 	def __init__(self, parent, take=None):

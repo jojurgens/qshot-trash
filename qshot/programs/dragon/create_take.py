@@ -116,17 +116,20 @@ def create_take_db(arg1, seqname='', shotname='',
 		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
 			include_audio = True
 
-		# Kinda temp'ish
-		if include_audio and copy_xsheet is not False:
-			# or xsheet exists, alalala
-			ok = _verify_xsheet(paths['xsheet'], error_callback)
-			if not ok:
-				return False
-			copy_xsheet = True
-		if include_audio:
-			ok = _verify_audio(audio_shot, error_callback)
-			if not ok:
-				return False
+##		# Kinda temp'ish
+##		if include_audio or copy_xsheet:
+##			validate = _verify_things(paths)
+
+##		if include_audio and copy_xsheet is not False:
+##			# or xsheet exists, alalala
+##			ok = _verify_xsheet(paths['xsheet'], error_callback)
+##			if not ok:
+##				return False
+##			copy_xsheet = True
+##		if include_audio:
+##			ok = _verify_audio(audio_shot, error_callback)
+##			if not ok:
+##				return False
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
@@ -149,6 +152,7 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	return take
 
+#def _verify_audio_xsheet(
 
 def _verify_xsheet(path, error_callback):
 	if not Path(path).exists():
