@@ -2,10 +2,11 @@
 
 import os, sys, time
 TOTAL_TIME = time.time()
-import pprint
 print __file__ + '\n'
+import pprint
 
 NOTE_COUNT_THREAD = True
+SHOW_RELOADBUTT = 'dev' in __file__
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -13,9 +14,7 @@ import imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 SHOW_DEBUG_TEXT = False
@@ -33,7 +32,7 @@ import qshot
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
-import qshot.config2 as config_gui
+import qshot.configg.gui as config_gui
 SPLASH.showMessage('Loaded config', True)
 import qshot.ui.qshot_header_ui as qshot_ui
 SPLASH.showMessage('Loaded ui', True)
@@ -176,6 +175,12 @@ class QshotWindow(qtwindow.MainWindow):
 ##		self._stayin_alive_timer.start(10000)
 
 
+	def set_url(self, **kwargs):
+		import qshot.gui.scratch as scrath
+		reload(scrath)
+		scrath.set_url(self, **kwargs)
+
+
 	def setupUi(self, parent):
 		self.__debug('')
 
@@ -239,9 +244,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
+		self.pages.signal_command.connect(self._command_delegator)
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
 		#self.pages.signal_show_takes.connect(self.gui.show_takes)
-		self.pages.signal_set_url.connect(self.__set_url)
+		#self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
@@ -252,6 +258,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
 
+		if not CONFIG.IS_DEV:
+			self.gui.url.hide()
+##			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
+##			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
+##			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
+##			self.gui.nextButton.setIcon(qicons2.gui.transparent.getQIcon())
+##			self.gui.previousButton_2.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+##			self.gui.nextButton_2.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 	def __build(self): pass
 
@@ -286,6 +300,7 @@ class QshotWindow(qtwindow.MainWindow):
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
+		QtGui.QApplication.processEvents()
 		SPLASH.hide()
 ##		self._keep_alive_thread = KeepAliveThread(self)
 ##		self._keep_alive_thread.run()
@@ -487,11 +502,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.signal_project_changed.emit(project)
 
-	def set_page(self, projectname, page_type, set_project=False):
+	def set_page(self, project, page_type, set_project=False,
+	             clear=False, processEvents=None):
 		#self.gui.set_link_visibility(projectname)
-		self.pages.set_page(projectname, page_type)
+		page = self.pages.set_page(project, page_type,
+		                           clear=clear, processEvents=processEvents)
 		if set_project:
 			self.set_project()
+		return page
 
 	def set_page2(self, project, page_type, set_project=True):
 		if isinstance(project, basestring):
@@ -687,10 +705,28 @@ class QshotWindow(qtwindow.MainWindow):
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
 		page = self.current_page()
-		if hasattr(page, 'cmd_play'):
-			page.cmd_play(slected_only)
+		if CONFIG.use_view_under_mouse:
+			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
+			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
-			print '%s pages do not support playback'%page.page_type
+			if hasattr(page, 'cmd_play'):
+				page.cmd_play(slected_only)
+			else:
+				print '%s pages do not support playback'%page.page_type
+
+	def _command_delegator(self, what, args):
+		self.__debug(what)
+		if what == 'jump_to':
+			page = self.set_page(self.project, 'Shot',
+			                     set_project=True,
+			                     processEvents=False,
+			                     clear=True)
+			#page.set_sequence(args)
+			# dirty hack, make this a proper method on shotpage
+			seqs = [q for q in args['sequences']]
+			page.sidebar.boxes['seqlist'].content.select_items(seqs)
+			page.load(_caller='jump_to')
+			QtGui.QApplication.processEvents()
 
 
 	def __set_debug_text(self, text=''):
@@ -711,12 +747,6 @@ class QshotWindow(qtwindow.MainWindow):
 				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
 				##		                   model.modelSortBy[0],
 				##		                   model.modelSortConfig))
-
-
-	def __set_url(self, YEAH): # not implemented - keep for future use
-		if hasattr(self, 'url_field'):
-			self.url_field.setText(str(YEAH))
-			self.url_field.setToolTip('<pre>%s</pre>'%pprint.pformat(YEAH))
 
 
 from qshot.lib.dicts import DictMixin
@@ -770,6 +800,9 @@ class Config(DictMixin):
 	def get_saved_settings(self):
 		self.__debug('')
 		tm = time.time()
+		if 'rv' in sys.executable:
+			self._saved_settings = {}
+			return
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		settings = {}
@@ -930,6 +963,33 @@ class Config(DictMixin):
 		qsettings = qsettings or QtCore.QSettings(*qshot.__id__)
 		import qshot.qt.widgets.stateful as stateful
 
+		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
+			import qshot.gui.pages.sidebar as sb
+			widgets = []
+			def recurse_children(widget):
+				if isinstance(widget, sb.EntityListWidget):
+					widgets.append(widget)
+				try:
+					for c in widget.children():
+						recurse_children(c)
+				except:
+					pass
+			recurse_children(topWidget)#, is_stateful)
+			return widgets
+
+		# remember EntityList selection hack 38k39x
+		entitylists = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		sel_ent_lists = qsettings.value('entitylist_selections', {})
+		for entlist in entitylists:
+			cnf = entlist.config_page
+			if not cnf:
+				print 'nada', entlist, entlist.selected_entities()
+				continue
+			key = (cnf['project']['id'], cnf['page_type'])
+			print key, entlist.selected_entities()
+			sel_ent_lists[key] = entlist.selected_entities()
+		qsettings.setValue('entitylist_selections', sel_ent_lists)
+
 		widgetdata = stateful.getStates(self._parent.centralWidget())#.get_stateful()
 		savedata = qsettings.value('widgets', {})
 		savedata.update(widgetdata)
@@ -1023,9 +1083,13 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		qth.makeAction(MENU, 'Qvisten Assets',
 		               lambda: self._parent.set_page({'code':'Qvisten',
+		                                              'id': 0,
+		                                              'project_type': None,
 		                                              'name':'Qvisten'}, 'Asset'))
 		qth.makeAction(MENU, 'Blender Assets',
 		               lambda: self._parent.set_page({'code':'assetlib_demo',
+		                                              'id': 834,
+		                                              'project_type': None,
 		                                              'name':'Blender Assets'}, 'Asset'))
 
 		qth.makeAction(MENU, 'Bug Reports',
@@ -1050,6 +1114,23 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
 		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
+		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
+		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
+
+	def _open_projectdir(self):
+		if 'path_root' not in self._parent.project:
+			from qshot.sql.helpers import execute
+			prp = execute('SELECT path_root FROM project where id=%i'%self._parent.project['id'])
+			self._parent.project['path_root'] = prp[0]['path_root']
+		root = Path(self._parent.project['path_root'])
+		if not root:
+			self._parent.show_error('Lost in space',
+			        'No root folder has been registered for this project')
+		elif root.exists():
+			root.startfile()
+		else:
+			self._parent.show_error('Lost in space',
+			        'The registered project folder could not be found:\n%s' % root)
 
 	def set_note_count(self, all_notes=None, new_notes=None):
 		import qshot.entities.note.page.note_page_scratch as scratch
@@ -1159,7 +1240,7 @@ class Header(qshot_ui.Ui_MainWindow):
 	def _setup_chrome(self):
 		if self.no_chrome:
 			#self._parent.setFrameless()
-			if CONFIG.IS_DEV or 'beta' in __file__:
+			if SHOW_RELOADBUTT:
 				restartButtn = misc.setup_restart_button(__file__)
 				self.horizontalLayout_3.insertWidget(1, restartButtn)
 				if 'beta' not in __file__:
@@ -1178,7 +1259,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setFlat(True)
 			helpButton.resize(30, 16)
 			#self.horizontalLayout_3.insertWidget(2, helpButton)
-			self.horizontalLayout_5.addWidget(helpButton)
+			self.horizontalLayout_3.insertWidget(3, helpButton)
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 
 		else:

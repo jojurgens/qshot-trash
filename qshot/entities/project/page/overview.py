@@ -39,24 +39,34 @@ class Page(EntityPage):
 		self.gui.setupUi(self.widget)
 		self.widget.daddy = self
 
-		self._set_projectdata()
-		self._add_view_HACKSCHMACK()
+		import qshot.entities.project.page.project_details_form as form
+		import qshot.entities.project.page.ui.project_details_horizontal_ui as horizontal_ui
+
+		self.detailsTabHack = form.DetailsForm(self.widget, ui=horizontal_ui)
+		self.detailsTabHack.setMaximumWidth(900)
+		self.gui.horizontalLayout.addWidget(self.detailsTabHack)
+		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
+		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 		self.load_image()
 
 		self.gui.button_change_picture.clicked[bool].connect(self.set_picture)
-		self.gui.pushButton.clicked[bool].connect(self.open_projectdir)
+		self.gui.pushButton.clicked[bool].connect(self.cmd_open_dir)
 
-	def open_projectdir(self, *x):
+		self._set_projectdata()
+		self._add_view_HACKSCHMACK()
+
+
+	def cmd_open_dir(self, *x):
 		if not self.project['path_root']:
-			self.show_error('No idea where this is',
+			self.show_error2('No idea where this is',
 			                'No root folder has been defined for this project')
 		elif Path(self.project['path_root']).exists():
 			Path(self.project['path_root']).startfile()
 		else:
-			self.show_error('Lost in space',
+			self.show_error2('Lost in space',
 			                ("Could not find folder %s. \n"
 			                "It may have been archived, or some monkey with a Wacom\n"
 			                "has dragged it into another project folder.") % self.project['path_root'])
@@ -167,6 +177,7 @@ class Page(EntityPage):
 			icon.addPixmap(
 		        QtGui.QPixmap(self.project['path_thumbnail'].split('|')[0]%320))
 		values = self.project.copy()
+		self.detailsTabHack.set_values([values])
 
 
 		self.gui.label.setText(u'''
@@ -188,6 +199,11 @@ class Page(EntityPage):
 		pass
 
 
+
+
+
+##import qshot.entities.project.page
+##class ProjectDetails(class SideBar(sidebar.SideBar):
 
 def demo():
 	from qshot.qgrid._dependencies.window3 import MainWindow

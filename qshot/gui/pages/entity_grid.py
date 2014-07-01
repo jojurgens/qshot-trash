@@ -123,6 +123,7 @@ class Grid(object):
 
 		if filters==-1:
 			filters = {}
+		self.DADDY.set_url(filters)
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
@@ -243,7 +244,10 @@ class Grid(object):
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
 		import qshot.reader2
-		return qshot.reader2.GET_FUCKSHIT(self.page_type, self.projectname,
+		projectname = self.projectname
+		if projectname == 'Qvisten':
+			projectname = 'All'
+		return qshot.reader2.GET_FUCKSHIT(self.page_type, projectname,
 		                                  filters, joinedload,
 		                                  step=self.__dict__.get('STEPSTEPSTEP'))
 
@@ -558,7 +562,10 @@ class Grid(object):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
 				new_rows.append(row_index)
-		self.view2().scrollTo(new_rows[0])
+		try:
+			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
+		except Exception as err:
+			print err
 		self.view2().selectRows(new_rows)
 
 
@@ -687,7 +694,7 @@ class Grid(object):
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
 		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
-		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
+		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
 			self.inject_update_records(colname, changed_records)

@@ -2,7 +2,7 @@ import time
 from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 _PRINT_QUERY_TIMING = CONFIG2.print_calls['startup']
 
 import qshot.loggers

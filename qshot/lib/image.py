@@ -64,6 +64,13 @@ from qshot.lib.qpath import Path
 ##def exr2jpg():
 ##	pass
 
+"""
+
+OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `S:/pipeline/qshot_storage/thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
+"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_conform.png"
+"""
+u'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/identify.exe "S:/pipeline/qshot_storage/thumbnails/Assetfile/4617/thumbnail_320.png"'
+
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
 	cmd = u'%sidentify.exe "%s"' % (IMAGEMAGICK, img)
@@ -185,7 +192,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	* **all_layers**\n
 	  Photoshop only - convert *all* layers rather than just the first flattened one.
 
-	Note that resizing with ImageMagick is significantky faster than using PIL,
+	Note that resizing with ImageMagick is significantly faster than using PIL,
 	at least on Linux.
 
 	'''

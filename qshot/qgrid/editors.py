@@ -155,6 +155,7 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 			self.setReadOnly(True)
 		else:
 			self.textChanged.connect(self._onTextChanged)
+		self.resize(222,222)
 
 	def _onTextChanged(self, *x):
 		self._editing = True
@@ -191,6 +192,20 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 			iconRect = QtCore.QRect(rect.x()+rect.width()-14, rect.y()+2,
 				                    12, 12)
 			painter.drawPixmap(iconRect, pixmap)
+
+	def wheelEvent(self, event):
+		'''Cancel scrolling when user reaches start or end of widget, to avoid
+		scrolling parent grid'''
+		verticalScrollBar = self.verticalScrollBar()
+		minimum = verticalScrollBar.minimum()
+		maximum = verticalScrollBar.maximum()
+		value = verticalScrollBar.value()
+
+		if value >= maximum and event.delta()==-120\
+		   or value <= minimum and event.delta()==120:
+			return
+
+		super(PlainTextEditor, self).wheelEvent(event)
 
 
 

@@ -1,0 +1,84 @@
+import time, os
+from qshot.lib.dicts import sdict
+class UserError(Exception):
+	pass
+class DatabaseError(BaseException):
+	pass
+
+print_calls = {
+    'startup': False,
+    'api.query/args': False,
+    'sql.find.find_shots - query': True
+}
+sql_echo = False
+sql_echo_updates = False
+
+note_space = True
+
+
+default_page_config = {
+    'auto_load': False,
+    'viewLayout_box': 1,
+    'viewLayout_card': 1,
+    'has_toolbar': 1,
+    'has_sidebar': 0,
+    'has_details': 0,
+    'has_subtabs': 0,
+    'has_notes':   0,
+    'sidebar_width': 250,
+    'textsearch_delay': 0.6
+}
+
+pages = {
+	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
+	'has_notes': ['Asset', 'Task', 'Shot'],
+	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
+    'has_add_entity': ['User','Asset','Sequence','Take'],
+    'has_open_dir':   ['Asset','Sequence','Take','Shot','Version'],
+    'has_tabs': ['Shot'],
+    'has_details_tabXXX': ['Shot'],
+    #'has_retire': ['Asset','Sequence','Shot','Version','Note','Take']
+    'has_retire': ['Asset', 'Shot','Version','Task','Take']
+}
+
+
+def get_gui_config(page_type, project, what, **kwargs):
+	if what=='solan_sidebar_hack'\
+		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3'):
+		return True
+	if what=='main_area_tabs_for_fucks_sake'\
+	   and 'solan' in project['code']\
+	   and page_type=='Shot':
+		return True
+	return False
+
+grids = {
+    'enableDragXXX': ['Asset','Assetfile', 'Version'],
+    'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot'],
+##    'dropFileTypes': {
+##        'Assetfile': ['image'],
+##        'Asset': ['image','movie','scene','folder'],
+##        'Sequence': ['image','movie','scene','folder'],
+##    }
+}
+
+_USR = os.getenv('USER', os.getenv('USERNAME'))
+permissions = sdict(
+    edit = sdict(**{
+        'Task.code': _USR in ('jo','joju','sylvia','georg','hege')
+    }))
+
+# http://web.njit.edu/~kevin/rgb.txt.html
+SCHEME = 'darker'
+
+if SCHEME in ('dark', 'darker'):
+	from qshot.configg.colors.dark import *
+	import qshot.configg.colors.dark as scheme
+elif SCHEME == 'light':
+	from qshot.configg.colors.light import *
+	import qshot.configg.colors.light as scheme
+elif SCHEME == 'motif':
+	from qshot.configg.colors.motif import *
+	import qshot.configg.colors.motif as scheme
+
+look = scheme.ding_dong_diddle(scheme.look)

@@ -26,14 +26,18 @@ class SideBar(shot_sidebar.SideBar):
 
 		# Sequences
 		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
-		                                            self._projectname, height=250)
+		                                            self._projectname, height=250,
+		                                            config_page=self.config_page)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
 		# Step
 		steps = cnf_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
-		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
+		steps3 = cnf_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
 
-		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps, 130) # used to be 90, with less steps on none-knutsen
+		steps = [(st.capitalize(), cnf_tasks.get_step_icon(st)) for st in steps]
+		steps3 = [(st.name, st.icon) for st in steps3]
+
+		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps3, 130) # used to be 90, with less steps on none-knutsen
 
 		acc = self.accordion_widget.addItem('Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc

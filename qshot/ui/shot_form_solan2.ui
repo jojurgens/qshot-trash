@@ -210,7 +210,38 @@ QPushButton::pressed {
  }</string>
                   </property>
                   <property name="text">
-                   <string>   Copy from Animatic 2   </string>
+                   <string>   Copy from Anm 2   </string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_create_take">
+                  <property name="minimumSize">
+                   <size>
+                    <width>100</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::pressed {
+    background: yellow;
+	color: black;
+ }</string>
+                  </property>
+                  <property name="text">
+                   <string>Create Takes</string>
                   </property>
                  </widget>
                 </item>

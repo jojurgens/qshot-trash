@@ -1,7 +1,7 @@
 import time
 import datetime as dt
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -12,13 +12,23 @@ Task = m.Task
 
 ENTITY_TYPE = 'Task'
 TABLE = m.Task
+SET_TASK_DURATION = False
 
 from qshot.loggers import register_logger, get_logname
 __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 
-def find(conditions = None,  # args to queryset
+def find(*args, **kwargs):
+	if CONFIG.IS_DEV:
+		import qshot.api.find as api_find
+		return api_find.find('Task', *args, **kwargs)
+	else:
+		return _find(*args, **kwargs)
+
+
+
+def _find(conditions = None,  # args to queryset
          dates      = None,
          text_search = '',
          columns    = None,
@@ -199,9 +209,9 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 
 def create(entity,
            step =  '',
-           status = '',
-           artist = None,
-           code = '',
+           status = -1,
+           artist = -1,
+           code = -1,
            commit =  True,
            **kwargs):
 	if not isinstance(entity, (m.Base, dict)):
@@ -227,24 +237,28 @@ def create(entity,
 	if not isinstance(entity, m.Base): # msut improve
 		raise TypeError("'entity' must be an SqlAlchemy instance")
 
-	if not code:
+	if code in ('',None):
+		code
+	if code in (-1,'',None):
 		code = entity.code+'_'+step.lower()
 
-	task = Task(code = code,
+		task = Task(code = code,
 	            project = entity.project,
 	            step = step) # may
 	#            status = status,
 	#            artist = artist)
 	#if not artist:
 	#	task.usernames = '' # hack
-
-	if entity.entity_type=='Asset':
-		task.asset = entity
-	elif entity.entity_type=='Asset':
-		task.shot = entity
+	#setattr(task, entity.entity_type.lower(), )
+	task[entity.entity_type.lower()] = entity
+##	if entity.entity_type=='Asset':
+##		task.asset = entity
+##	elif entity.entity_type=='Shot':
+##		task.shot = entity
 
 	task.add_to_session()
-	update(task, artist=artist, status=status, commit=commit, **kwargs)
+	if artist not in (None,-1) or status not in (None,-1) or kwargs:
+		update(task, artist=artist, status=status, commit=commit, **kwargs)
 	return task
 
 
@@ -276,8 +290,10 @@ def update(tasks,
 		# solan breakdown hack 986598
 		breakdown_hack = artist
 		artist = -1
-	else:
-		artist_record = base.resolve_user('User', artist, records=user_records)
+	elif artist not in (-1, None, []):
+		if isinstance(artist, basestring) and 'Tangseth' in artist:
+			artist = 'Oyvind Tangseth'
+		artist_record = base.resolve_user(artist, records=user_records)
 
 	for task in tasks:
 		if breakdown_hack:
@@ -286,7 +302,7 @@ def update(tasks,
 			updated.append(task)
 
 		if artist != -1:
-			if artist:
+			if artist not in (None,[]):
 				if task.users == [artist_record]:
 					task
 				task.users = [artist_record] # fires off a lot of queries!
@@ -336,11 +352,11 @@ def update(tasks,
 		set_date(task, 'start_date', start_date)
 		set_date(task, 'due_date', due_date)
 
-
-		if start_date not in (None,-1) or due_date not in (None,-1) :
-			if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
-				# todo: move to model
-				set_task_duration(task, False)
+		if SET_TASK_DURATION:
+			if start_date not in (None,-1) or due_date not in (None,-1) :
+				if task.start_date not in (None,-1) and task.due_date not in (None,-1) :
+					# todo: move to model
+					__set_task_duration(task, False)
 
 	if commit:
 		Task.session.commit() # RAISE DATABASE HERE
@@ -353,27 +369,28 @@ def update(tasks,
 	return list(set(updated))
 
 # SATAN
-def set_task_duration(task, commit=True):
-	import qshot.lib.helpers as h
-	import datetime as dt
+if SET_TASK_DURATION:
+	def __set_task_duration(task, commit=True):
+		import qshot.lib.helpers as h
+		import datetime as dt
 
-	# probably redundant; model already asserts that all dates are datetime, not date
-	if isinstance(task.start_date, dt.date):
-		task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
-	if isinstance(task.due_date, dt.date):
-		task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+		# probably redundant; model already asserts that all dates are datetime, not date
+		if isinstance(task.start_date, dt.date):
+			task.start_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
+		if isinstance(task.due_date, dt.date):
+			task.due_date = dt.datetime.combine(task.start_date, dt.datetime.min.time())
 
-	if task.start_date > task.due_date:
-		return
-	if task.start_date == task.due_date:
-		duration = '1d'
-	else:
-		duration = h.time_pretty(task.due_date-task.start_date,
-		                         shortnames=True, h=False, m=False, s=False)
-	task.duration_str = duration
+		if task.start_date > task.due_date:
+			return
+		if task.start_date == task.due_date:
+			duration = '1d'
+		else:
+			duration = h.time_pretty(task.due_date-task.start_date,
+				                     shortnames=True, h=False, m=False, s=False)
+		task.duration_str = duration
 
-	if commit:
-		task.commit()
+		if commit:
+			task.commit()
 
 
 #def create(link, step, status='wtg'
@@ -423,8 +440,8 @@ def create_or_update(step, entities, **kwargs):
 		__critical(u'Create Task %s' % e.code+'_'+step.lower())
 		new_task = Task(code = e.code+'_'+step.lower(),
 		                project = e.project,
-		                step = step,
-		                link_type = entity_type)
+		                step = step)
+		#link_type = entity_type
 		setattr(new_task, e.__tablename__.lower(), e)
 		TASKS.append(new_task)
 		new_tasks.append(new_task)

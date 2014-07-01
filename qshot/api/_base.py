@@ -302,13 +302,18 @@ def _find_one(table, key, value, project_id, errors, joinedload, precommit):
 			return None
 
 		elif len(result) > 1:
-			raise FindOneError('Found more than one record matching clause ' + clauses)
+			raise FindOneError(('Found more than one record matching clause %s. '
+			                    'Try specifying the parent project as well.' + clauses))
 	return result[0]
 
 
 
 def resolve_user(pattern, records=None, errors='strict'):
 	table = m.User
+	if isinstance(pattern, m.User):
+		return pattern
+	if isinstance(pattern, (int, long)):
+		return m.User.find_one(m.User.id==pattern)
 
 	if records:
 		records_by_name = dict((r.name, r) for r in records)

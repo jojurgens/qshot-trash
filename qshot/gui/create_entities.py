@@ -157,7 +157,7 @@ class CreateEntity(qtwindow.MainWindow):
 	def show_error(self, title, message):
 		self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
-		                           unicode(title),  unicode(message),
+		                           title,  message,
 		                           QtGui.QMessageBox.Ok)
 
 
@@ -213,7 +213,49 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
+	def __init__(self, parent, project):
+		super(CreateAsset, self).__init__(parent, project)
+		from qshot.sql.model import Project
+		from qshot.api._base import resolve
+		self.project = resolve('Project', project)
+		self.resize(370,250)
+
+	def initSlots(self):
+		super(CreateAsset, self).initSlots()
+		self.gui.f_code.textChanged.connect(self.update_paths)
+		self.gui.f_type.lineEdit().textChanged.connect(self.update_paths)
+
+	def update_paths(self, *x):
+		import qshot.projectpaths.assetpath as asspath
+		values = self.get_values()
+		if values['code'] and values['code'][0].isdigit():
+			self.show_error('Error', 'Asset names cannot start with numbers')
+			return
+		for k, v in (values.items()):
+			try:
+				str(v)
+			except UnicodeEncodeError:
+				self.show_error(u'Ærrrør', u'Æsset næmes cæn\'t use Æ Ø Å ør øther silly lætters')
+				return
+		try:
+			shit = asspath.AssetPath(
+			    #projectname=self.project.code,
+			    #project_type=self.project.project_type,
+			    #project_client = self.project.client or 'xxx',
+			    projectdir = self.project.path_root,
+			    code=values['code'],
+			    asset_type=values['type'] or '[ASSET_TYPE]')
+			self.gui.f_path_root.setText(shit)
+			self.gui.f_path_ref.setText(shit.published().name)
+		except Exception as err:
+			self.gui.f_path_root.setText(repr(err))
+			self.gui.f_path_ref.setText('')
+
+
 	def _create_entities(self, **kwargs):
+		if not kwargs['type']:
+			self.show_error('Error', 'Type not set')
+			return
 		import qshot.api._base as api_base
 		import qshot.api.asset as api_asset
 
@@ -226,7 +268,8 @@ class CreateAsset(CreateEntity):
 		import qshot.sql.model as m
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1:
-			self.show_error('Duplicate name error', "An asset named '%s' already exists"%existing.code)
+			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
+			                % existing[0].code)
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
@@ -333,5 +376,6 @@ def show_dialog(parent, entity_type, project=None):
 
 
 if __name__=='__main__':
+	cuts = CreateAsset.launch(dark=True, project='knutsen')
 	cuts = CreateUsers.launch(dark=True, project='knutsen')
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

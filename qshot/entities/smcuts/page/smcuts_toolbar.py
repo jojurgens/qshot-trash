@@ -64,26 +64,10 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False)
 
 	def _export_audio(self, *x):
-		import qshot.programs.dragon
-		dragondir = Path(qshot.programs.dragon.__file__).parent
-		command = '{pyfile} export_audio {projectname} {seqname}'\
-		    .format(pyfile=dragondir+'/commands.py',
-		            projectname='solan2', seqname=self.SEQNAME)
-
-		print command
-		bat = Path().tempfile(suffix='.bat').write(command)
-		bat.startfile()
+		actions.export_audio('solan2', self.SEQNAME)
 
 	def _create_xsheets(self, *x):
-		import qshot.programs.dragon
-		dragondir = Path(qshot.programs.dragon.__file__).parent
-		command = '{pyfile} create_xsheets {projectname} {seqname}'\
-		    .format(pyfile=dragondir+'/commands.py',
-		            projectname='solan2', seqname=self.SEQNAME)
-
-		print command
-		bat = Path().tempfile(suffix='.bat').write(command)
-		bat.startfile()
+		actions.create_xsheets('solan2', self.SEQNAME)
 
 	def _open_audiodir(self, *x):
 		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()

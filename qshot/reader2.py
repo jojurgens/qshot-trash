@@ -196,14 +196,14 @@ def add_master_version_to_shot(entities, step, inject=False):
 
 		elif step == 'step':
 			versions = []
-			from qshot.config_tasks import STEPS
+			from qshot.config_tasks import STEPS3
 			for shot_versions in versions_by_shot.values():
 				by_step = []
 				for v in shot_versions:
 					if v.step in (None,'', 'sim'):
 						by_step.append((-1, v.step, v.newest, v))
 					else:
-						by_step.append((STEPS[v.step].weight, v.step, v.newest, v))
+						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
 				versions.append(sorted(by_step)[-1][-1])
 
 	versions = [v.extract(extract_thumbnails=False) for v in versions]
@@ -240,8 +240,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
-			s['_thumbnail'] = versions[s['id']]['_thumbnail']
-			s['thumbnail'] = versions[s['id']]['thumbnail']
+			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
+			if 'thumbnail' in versions[s['id']]:
+				s['thumbnail'] = versions[s['id']]['thumbnail']
+			else:
+				s['thumbnail'] = {}
 
 	if FLUSH:
 		SESSION.close()
@@ -324,7 +327,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
-	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, '
+	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
 	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
@@ -449,7 +452,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if 'versions' in joinedload:
 		versions = add_master_version_to_shot(entities,
-		                                       kwargs.get('step', 'anim'), inject=True)
+		                                       kwargs.get('step', 'date'), inject=True)
 
 	projectname = project
 	if isinstance(project, dict):
@@ -457,7 +460,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if FLUSH:
 		SESSION.close()
-	print '   shot query done', round(time.time()-tm, 4)
+	#print '   shot query done', round(time.time()-tm, 4)
 	return entities
 
 

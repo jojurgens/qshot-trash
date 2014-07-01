@@ -4,9 +4,19 @@ import unittest
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
+import qshot.api.find as api_find
 import qshot.api.task as api_task
 import qshot.api.retire as retire
 from qshot.lib.helpers import assert_raises, run_test
+
+NEW_FIND = False
+def route_find(*args, **kwargs):
+	if NEW_FIND:
+		return api_find.find('Task', *args, **kwargs)
+	else:
+		return api_task.find(*args, **kwargs)
+
+
 
 class test_Api_Task(unittest.TestCase):
 	def _setup_seqs_shots(self):
@@ -78,44 +88,63 @@ class test_Api_Task(unittest.TestCase):
 		self.project.commit()
 
 	def test_binary_expressions(self):
-		anim = api_task.find(m.Task.step=='anim').all()
+		anim = route_find(m.Task.step=='anim').all()
 		assert [x.code for x in anim] == [u'q1_s1_anim', u'q1_s2_anim']
 
-		anim_frank = api_task.find(m.Task.step=='anim',
-		                           m.Task.usernames=='frank').all()
+		anim_frank = route_find(m.Task.step=='anim',
+		                        m.Task.usernames=='frank').all()
 		assert len(anim_frank) == 1
 		assert anim_frank[0] is self.tasks['q1_s1_anim']
 
 		try:
 			# 'in_() not yet supported for relationships.  For a simple many-to-one, use '
 			# in_() against the set of foreign key values.')
-			anim_frank2 = api_task.find(m.Task.step=='anim',
-			                            m.Task.users.in_([self.users['frank'].id]))
+			anim_frank2 = route_find(m.Task.step=='anim',
+			                         m.Task.users.in_([self.users['frank'].id]))
 			raise Exception('Should have raised')
 		except NotImplementedError:
 			pass
 
 
 	def test_keywords(self):
-		anim = api_task.find(step='anim')
+		anim = route_find(step='anim')
 		assert [x.code for x in anim] == [u'q1_s1_anim', u'q1_s2_anim']
 
-		anim_frank = api_task.find(step='anim',
-		                           usernames='frank').all()
+		anim_frank = route_find(step='anim',
+		                        usernames='frank').all()
 		assert len(anim_frank) == 1
 		assert anim_frank[0] is self.tasks['q1_s1_anim']
 
 
 	def test_mix_keywords_bimary(self):
-		anim_frank = api_task.find(m.Task.usernames=='frank',
-		                           step='anim',).all()
+		anim_frank = route_find(m.Task.usernames=='frank',
+		                        step='anim',).all()
 		assert len(anim_frank) == 1
 		assert anim_frank[0] is self.tasks['q1_s1_anim']
 		abs
 
 
-def _run():
+
+def _run(coverage=False):
+	if coverage:
+		from qshot import Path
+		import coverage
+		cov_dir = Path(__file__).parent / 'coverage/test_data'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
+
+	#doctest.testmod(m=qpath, verbose=False)
+
 	run_test(test_Api_Task)
 
+	if coverage:
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		Path(cov_dir).startfile()
+
+
+
 if __name__=='__main__':
-	_run()
+	_run(1)

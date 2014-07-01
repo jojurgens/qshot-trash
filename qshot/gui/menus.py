@@ -12,7 +12,7 @@ import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.config_tasks
 from qshot import Path
 

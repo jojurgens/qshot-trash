@@ -178,7 +178,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			box.select_all()
 			self.load(_caller='_auto_load')
 		elif seqs:
-			box.content.select_items([seqs[0]['code']])
+			if not hasattr(box.content, '_shit_has_been_selected_hack'):
+				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
 ##		if self.config_page['auto_load']:
 ##			self.load(None, _caller='_after_page_selected()')
@@ -219,26 +220,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-
 	def __misc(): pass
 
 
 	def set_step(self, step):
 		self.__debug(step)
 		if not step:
-			step = 'anim'
+			step = 'date'
 		if '{' in step:
 			# some srange bug that suddenly appeared 2014-05-06
 			try:
 				step = eval(step)
 				step = step['code']
 			except:
-				step = 'anim'
+				step = 'date'
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
 			print 'Step isnt string', step, type(step)
-			step = 'anim'
+			step = 'date'
 		#	try:
 		#		step = eval(step)['code']
 ##		if isinstance(step, int):

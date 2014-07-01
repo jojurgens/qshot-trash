@@ -23,7 +23,7 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading qshot.qgrid')
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.config2 as config2
+import qshot.configg.gui as config2
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
@@ -54,6 +54,7 @@ class PageManager(QtGui.QWidget):
 	__error = qshot.loggers.register_logger(__logname+'.signals').error
 
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
+	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
 	signal_set_url                = QtCore.pyqtSignal(dict)
 	signal_database_error         = QtCore.pyqtSignal(str)
@@ -139,14 +140,18 @@ class PageManager(QtGui.QWidget):
 
 	def _connect_slots(self, page):
 		self.__debug('')
+		EMIT = self.emit_signal
+
+		page.widget.signal_command.connect(
+	        lambda *x: EMIT('signal_command',
+		                    self.signal_command, *x))
 
 		# todo: maybe bump this up to mainwindow
 		page.widget.signal_go_to_project.connect(
-	        lambda *x: self.emit_signal('signal_go_to_project',
-		                                self.signal_go_to_project, *x))
+	        lambda *x: EMIT('signal_go_to_project',
+		                    self.signal_go_to_project, *x))
 		# old style
 		w = page.widget
-		EMIT = self.emit_signal
 
 		w.signal_view_selection_changed_INDEXES.connect(
 	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
@@ -180,18 +185,15 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_set_dirty.connect(emit_set_dirty)
 
 		page.widget.signal_show_message.connect(
-	        lambda *x: EMIT(self.signal_show_message, *x))
+	        lambda *x: EMIT('signal_show_message',
+		                    self.signal_show_message, *x))
 
 		page.widget.signal_show_info_popup.connect(
-	        lambda *x: EMIT(self.signal_show_info_popup, *x))
+	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
 
 	def emit_signal(self, name, signal, *args):
-##		if 'PySide' in str(signal):
-##			name = 'Signal'
-##		else:
-##			name = str(signal).split(' ')[2]
 		try:
 			self.__signal(u'emit %s(*%s)' % (name, str(args)[:200]))
 		except:
@@ -232,13 +234,12 @@ class PageManager(QtGui.QWidget):
 
 
 	def set_page(self, project, page_type, after_switch_args=None,
-	             add_to_history=True):
+	             add_to_history=True, clear=False, processEvents=None):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
 		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
 			page_type = 'Shot'
-
 		self.__debug('')
 		if add_to_history:
 			if self.history_current != -1:
@@ -260,6 +261,8 @@ class PageManager(QtGui.QWidget):
 			     and (previous_page.page_type, previous_page.projectname) == (page_type, project['code']):
 				self.__debug('same page 2')
 				return
+			else:
+				self.__debug('Previous page is emptyWidget')
 
 		if project and project['code'] in ('All', 'assetlib') and page_type not in ('Project','User','MyTasks', 'Note'):
 			self.__debug('HACK: only show Asset page on AssetLib')
@@ -268,7 +271,7 @@ class PageManager(QtGui.QWidget):
 		self.set_pagebuttons_checkstate.emit(page_type)
 
 		#previous_page.widget.hide()
-		if CONFIG.process_events:
+		if CONFIG.process_events and processEvents is not False:
 			QtGui.QApplication.processEvents() #
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
@@ -285,7 +288,7 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		self.stackedLayout.currentWidget().hide()
-		if CONFIG.process_events:
+		if CONFIG.process_events and processEvents is not False:
 			QtGui.QApplication.processEvents() #
 
 		if page_type=='Help':
@@ -308,9 +311,16 @@ class PageManager(QtGui.QWidget):
 ##				page.BUILT_FOR_FUCKS_SAKE_puthiswhereitbelongs = True
 
 		#page.clear()
+##		if before_page_show:
+##			before_page_show()
+
+		if clear:
+			page.clear()
 		self.stackedLayout.currentWidget().show()
 
-		QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
+		if processEvents is not False:
+			QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
+
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected(previous_page, **after_switch_args)
 		return page

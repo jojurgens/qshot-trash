@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
 import qshot.config as qshotConfig
-import qshot.config2 as guiConfig
+import qshot.configg.gui as guiConfig
 import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
@@ -89,7 +89,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = False,
+	             enableGrouping = qshotConfig.VIEW_GROUPING,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -241,6 +241,8 @@ class Controller(QtCore.QObject):
 	def VIEW(self):
 		return self.gridView
 
+	def viewUnderMouse(self):
+		return self.gridView._last_under_mouse[0]
 
 	def _initColumns(self, columnConfig):
 		if not columnConfig:
@@ -278,14 +280,14 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                        self.signal_modelSorted, *x))
-		if qshotConfig.IS_DEV:
-			print 'Install ModelTest'
-			tm = time.time()
-			import qshot.qgrid._ModelTest as m
-			model._running_modelTest = True
-			m.ModelTest(model)
-			model._running_modelTest = False
-			print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
+##		if qshotConfig.IS_DEV:
+##			print 'Install ModelTest'
+##			tm = time.time()
+##			import qshot.qgrid._ModelTest as m
+##			model._running_modelTest = True
+##			m.ModelTest(model)
+##			model._running_modelTest = False
+##			print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
 		return model
 
 
@@ -494,6 +496,8 @@ class Controller(QtCore.QObject):
 			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
 			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
+			self.boxView.signal_requestResize.connect(
+			    lambda size: thumbSlider.setValue(size))
 
 
 

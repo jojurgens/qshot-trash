@@ -14,8 +14,9 @@ committing files, etc.
 .. |add_all| replace:: :meth:`~qlib.svn.Client.add_all`
 '''
 import time, sys, os
-from qpath import Path
-import qlib.helpers as h
+from qshot import Path
+from qshot import sdict
+import qshot.lib.helpers as h
 import pysvn
 
 class SvnError(BaseException):
@@ -28,7 +29,6 @@ def handleException2(ex):
 ##from qbrain.config.config import Config
 ##cnf = Config()
 
-from qlib.dicts import sdict
 svn_paths = sdict(
     #repositories_file = r'\\qweb\subversion_repositories\\',
     #repositories_file = r'\\qweb\subversion_repositories\\',
@@ -445,7 +445,7 @@ class Client(object):
 
 	#def info(self, f):
 	#	'''**Return:** dict with the results of ``self.client.info2`` flattened into a single dict.'''
-	#	info = self.clie
+	#	info = self.clieF
 
 	def is_svn(self, f):
 		'''

@@ -25,7 +25,7 @@ class FilmStrip(object):
 
 	def paintEvent( self, event ):
 		if not self._thumbnail:
-			return
+			return super(self.__class__, self).paintEvent(event)
 		painter = QtGui.QPainter()
 		self._option.rect.rect = self.rect()
 		painter.begin(self)

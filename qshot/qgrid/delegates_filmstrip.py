@@ -25,6 +25,8 @@ if 1:
 			#	return
 
 			value = data.value
+			if value=='deferred':
+				return
 			filmstrip = data.value.get('filmstrip', {})
 			thumbnail = data.value.get('thumbnail', {})
 

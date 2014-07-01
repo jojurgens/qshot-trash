@@ -21,7 +21,7 @@ import qshot.qt.qthelpers as qth
 SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
-import qshot.config2 as config2
+import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 import qshot.loggers as loggers
 SPLASH.showMessage('Loaded loggers', True)
@@ -40,7 +40,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):
@@ -92,6 +92,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
+	signal_command = pyqtSignal(str, dict)
 
 	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
@@ -795,12 +796,22 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
 
+		#self.set_url(filters)
+
 		self.GRID.load(filters,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
+
+	def set_url(self, filters):
+		cnf_page = self.config_page
+		if not cnf_page['is_subtab']:
+			self.config_global['mainwindow_instance'].set_url(
+			                             projectname = cnf_page['projectname'],
+			                             page_type = cnf_page['page_type'],
+			                             filters = filters)
 
 	def _onDataLoaded(self, sourceData):
 		if self.config_page['main_area_tabs_for_fucks_sake']:
@@ -1110,6 +1121,15 @@ class EntityPage(object):
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		print 'EntityPage received drop:',dropped
+		if self.page_type == 'Version'\
+		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
+			import qshot.entities.version.scan_folders4 as scan
+			reload(scan)
+			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
+			                                     dropped):
+				self.GRID.reload('Version _on_received_drop')
+			return
+
 		self.__debug('')
 		if hasattr(cell, '_rowSourceData'):
 			sourcedata = cell._rowSourceData
@@ -1305,6 +1325,9 @@ class EntityPage(object):
 		QtGui.QMessageBox.critical(self.widget, title,  message,
 				                   QtGui.QMessageBox.Ok)
 
+	def show_error2(self, title, err):
+		self.show_error(err, title)
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1364,6 +1387,10 @@ class EntityPage(object):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'jump_to':
+			self.widget.signal_command.emit(what, args)
+		if what == 'play':
+			self.cmd_play(**args)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)
@@ -1423,16 +1450,44 @@ class EntityPage(object):
 			paths = paths,
 
 		if not paths or paths==('',):
-			rows = self.view().getSelected()
+			if CONFIG.use_view_under_mouse:
+				view = self.CONTROLLER.viewUnderMouse()
+			else:
+				view = self.views().currentView
+			rows = view.getSelected()
 
 			if not rows:
 				QtGui.QMessageBox.warning(self.widget,
 								          'Angry man says:', 'Nothing selected.',
 								          QtGui.QMessageBox.Ok)
 				return
+		if len(rows) > 10:
+			reply = QtGui.QMessageBox.question(self.widget,
+		                        "That's a lot",
+			                    'Are you sure you want to open %i folders?' % len(rows),
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				return
 
-		if self.page_type not in ('Project', 'Asset', 'Sequence'):
-			raise Exception('OPEN_DIR NOT IMPLEMENTED')
+
+		if self.page_type in ('Shot', 'Version'):
+			missing = []
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			import qshot.commands as cmd
+			reload(cmd)
+			for r in rows:
+				cmd.open_dir(self.page_type, r.sourcedata,
+				             callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_error('Could not find folder\n' + missing[0])
+				else:
+					self.show_error('Could not find folders\n' + '\n'.join(missing))
+			return
 
 
 		if self.page_type == 'Sequence':

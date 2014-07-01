@@ -17,7 +17,7 @@ def refresh(self):
 	for row in self.data:
 		if text:
 			if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
-			            for x in ('task_name','old_value','new_value')]):
+			            for x in ('qshot_task_name','old_value','new_value')]):
 				continue
 		if row['db_key']=='start_date' and show_start_date:
 			filtered.append(row)

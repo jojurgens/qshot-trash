@@ -16,7 +16,7 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
-from qshot.config2 import look
+from qshot.configg.gui import look
 import qshot.config as CONFIG
 
 _LOGNAME = 'qgui.entity_tabs'
@@ -478,6 +478,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'operator': 'and'}}
 
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 
 	def clear(self):

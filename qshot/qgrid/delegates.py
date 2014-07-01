@@ -15,7 +15,7 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 import qshot.config as CONFIG
-import qshot.config2 as guiConfig
+import qshot.configg.gui as guiConfig
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
 RELOAD_THUMB = 1
 

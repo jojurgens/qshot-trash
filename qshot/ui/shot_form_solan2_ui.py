@@ -112,6 +112,27 @@ class Ui_Form(object):
 		self.button_copy_anm2.setObjectName(_fromUtf8("button_copy_anm2"))
 
 		self.horizontalLayout_14.addWidget(self.button_copy_anm2)
+		self.button_create_take = QtGui.QPushButton(self.widget)
+		self.button_create_take.setMinimumSize(QtCore.QSize(100, 0))
+		self.button_create_take.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background: yellow;\n"
+"	color: black;\n"
+" }"))
+		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
+
+		self.horizontalLayout_14.addWidget(self.button_create_take)
 		self.verticalLayout_7.addLayout(self.horizontalLayout_14)
 		self.infoFrame = QtGui.QFrame(self.widget)
 		self.infoFrame.setMinimumSize(QtCore.QSize(0, 0))
@@ -1157,7 +1178,8 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_code.setText(QtGui.QApplication.translate("Form", "q001.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "   Copy from Animatic 2   ", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "   Copy from Anm 2   ", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take.setText(QtGui.QApplication.translate("Form", "Create Takes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_7.setText(QtGui.QApplication.translate("Form", "Passes", None, QtGui.QApplication.UnicodeUTF8))

@@ -314,6 +314,8 @@ class ShowWhatBoxes(QtGui.QFrame):
 	        ('show_asset', 'Assets', 60),
 	        ('show_shot', 'Shots', 50)]:
 			rb = QtGui.QRadioButton(label)
+			if label=='All' and CONFIG.IS_DEV:
+				rb.setToolTip('#49848')
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
@@ -413,7 +415,7 @@ class StatusBox2(sidebar.FilterBox2):
 	def build(self):
 		self.__debug('')
 		super(StatusBox2, self).build()
-		self.work_only = QtGui.QCheckBox('Show Work Steps Only')
+		self.work_only = QtGui.QCheckBox('Show Work Statuses Only')
 		self.work_only.setChecked(True)
 		self.work_only.clicked[bool].connect(
 			lambda: self.signal_show_work_steps.emit())

@@ -11,7 +11,7 @@ class Ui_Form(object):
 		Form.setObjectName(_fromUtf8("Form"))
 
 		Form.setWindowModality(QtCore.Qt.ApplicationModal)
-		Form.resize(455, 256)
+		Form.resize(472, 281)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 		self.unicorn = QtGui.QLabel(Form)
 		self.unicorn.setText(_fromUtf8(""))
-		self.unicorn.setPixmap(QtGui.QPixmap(_fromUtf8("../../icons/rails_unicorn.png")))
+		self.unicorn.setPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/rails_unicorn.png")))
 		self.unicorn.setObjectName(_fromUtf8("unicorn"))
 
 		self.horizontalLayout_2.addWidget(self.unicorn)
@@ -39,12 +39,23 @@ class Ui_Form(object):
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem)
-		self.okButton = QtGui.QPushButton(Form)
-		self.okButton.setObjectName(_fromUtf8("okButton"))
+		self.buttonArea = QtGui.QWidget(Form)
+		self.buttonArea.setMinimumSize(QtCore.QSize(30, 0))
+		self.buttonArea.setObjectName(_fromUtf8("buttonArea"))
 
-		self.horizontalLayout.addWidget(self.okButton)
+		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.buttonArea)
+		self.horizontalLayout_3.setMargin(0)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		spacerItem = QtGui.QSpacerItem(269, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_3.addItem(spacerItem)
+		self.buttonBox = QtGui.QDialogButtonBox(self.buttonArea)
+		self.buttonBox.setMaximumSize(QtCore.QSize(156, 16777215))
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
+
+		self.horizontalLayout_3.addWidget(self.buttonBox)
+		self.horizontalLayout.addWidget(self.buttonArea)
 		self.verticalLayout.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Form)
@@ -52,7 +63,6 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "No no, Bobby", None, QtGui.QApplication.UnicodeUTF8))
-		self.okButton.setText(QtGui.QApplication.translate("Form", "Ok", None, QtGui.QApplication.UnicodeUTF8))
 
 
 if __name__ == "__main__":

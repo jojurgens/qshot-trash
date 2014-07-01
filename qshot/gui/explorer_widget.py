@@ -12,6 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
 import qshot.lib.spyder.explorer as ex
 import qshot.config as CONFIG
@@ -42,15 +43,21 @@ class PathCompleterLineEdit(QtGui.QLineEdit):
 		super(PathCompleterLineEdit, self).__init__(parent)
 		#def __dirCompleter(self):
 		# completer = TagsCompleter(self.addPathEdit, self.xmlDataObj.xmlData().values())
-		dirModel = QtGui.QFileSystemModel()
+		self.dirModel = dirModel = QtGui.QFileSystemModel()
 		dirModel.setRootPath(QtCore.QDir.currentPath())
 		dirModel.setFilter(QtCore.QDir.AllDirs | QtCore.QDir.NoDotAndDotDot | QtCore.QDir.Files)
 		dirModel.setNameFilterDisables(0)
-		completer = QtGui.QCompleter(dirModel,self)
+		self.completer = completer = QtGui.QCompleter(dirModel,self)
 		completer.setModel(dirModel)
 		#print dir(completer)
 		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 		self.setCompleter(completer)
+
+	def setText(self, path):
+		index = self.dirModel.setRootPath(path)
+		super(PathCompleterLineEdit, self).setText(path)
+		self.completer.popup().setRootIndex(index)
+		#self.dirModel.setRootPath(path)
 
 class AdressBar(QtGui.QToolBar):
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
@@ -69,7 +76,10 @@ class AdressBar(QtGui.QToolBar):
 		#self.adress_field.setText(r'N:\pelle2\footage')
 		self.adress_field.setMinimumWidth(180)
 		if CONFIG.IS_DEV:
-			self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
+			self.setToolTip('fd489')
+		else:
+			self.setToolTip('Open curent root folder')
+
 		self.addWidget(self.adress_field)
 
 		# jj: added open folder action
@@ -77,7 +87,7 @@ class AdressBar(QtGui.QToolBar):
 		def open_dir():
 			os.startfile(self.adress_field.text())
 		self.open_folder_action = ex.create_action(self, '',
-                                 icon=qicons.actions.nounproject_folder_open.getQIcon(),
+                                 icon=qicons.folder_open.getQIcon(),
                                  triggered=open_dir)
 		self.addAction(self.open_folder_action)
 		#self.open_folder_action.setEnabled(False)
@@ -88,7 +98,8 @@ class AdressBar(QtGui.QToolBar):
 ##		self.addWidget(spacer)
 		#self._setup_buttons()
 
-
+	def set_url(self, path):
+		self.adress_field.setText(path)
 
 	def _setup_navigation_actions(self):
 		def go_to(slot):
@@ -385,7 +396,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir():
 				os.startfile(self.adress_field.text())
 			self.open_folder_action = ex.create_action(self, '',
-				                     icon=qicons.actions.nounproject_folder_open.getQIcon(),
+				                     icon=qicons2.folder_open.getQIcon(),
 				                     triggered=open_dir)
 			self.addAction(self.open_folder_action)
 

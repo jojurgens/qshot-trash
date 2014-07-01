@@ -4,7 +4,7 @@ from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
-import qshot.config2 as guiConfig
+import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
 from columns import *
@@ -221,6 +221,8 @@ class TreeItem(object):
 			return False
 
 		self.itemData[column] = value
+		if isinstance(value, dict):
+			value
 
 		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
 		if value['isGroupingRow']:
@@ -375,8 +377,10 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			elif guiConfig.fancy_tooltip2:
 				if data['_columnConfig']['showTooltip']:
 					return data['tooltip']
-			else:
+			elif data['tooltip']:
 				return data['tooltip']
+			else:
+				return ''
 ##			if callable(data['tooltip']):
 ##				# For time consuming operations, Data may simply set a fields's
 ##				# config to a function, so that we delay it until it is actually

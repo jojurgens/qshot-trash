@@ -172,8 +172,11 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp',
+                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
                       'shoot', 'conform','convert','clean','slap',],
+    playable_steps_2 = _(
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
+
     page = _(
         default = 'Shot',
     ),
@@ -189,9 +192,11 @@ CONFIG = _(
                             'uv', 'texture', 'shading',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim',
+                            'breakdown','xsheet','shoot', 'conform','convert',
+                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -215,7 +220,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown','xsheet','shoot', 'conform','convert','clean','slap','comp'),
+                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -269,11 +274,14 @@ CONFIG = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'vfx', 'comp'),
-                      Sequence = ('setup', 'layout', 'editorial',
-                                  'block', 'anim', 'light', 'render',
-                                  'vfx', 'comp')
+                               'fx', 'vfx', 'comp'),
+                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
+            ),
+        kongsberg_uae = _(
+            steps = _(Asset = ('model', 'proxy', 'texture', 'shading'),
+                      Shot  = ('layout', 'anim', 'sim', 'light', 'render',
+                               'fx', 'vfx', 'comp'))
             ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
@@ -485,6 +493,8 @@ class Steps3(Steps):
 			steps = self[entity_type].values()
 
 		if playable:
+			if projectcode in CONFIG.playable_steps_2:
+				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
 			return [s for s in steps if s.code in CONFIG.playable_steps]
 
 		if not all([isinstance(x, Step) for x in steps]):

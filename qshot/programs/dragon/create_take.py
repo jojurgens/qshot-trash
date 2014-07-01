@@ -107,23 +107,29 @@ def create_take_db(arg1, seqname='', shotname='',
 		if audio_shot:
 			audio_shot = shot.audio_file.path
 		if not audio_shot:
-			audio_shot = paths['audio_shot']
+			# paths['audio_shot'] is just them template path; we need to use `cuts` as
+			# long as it includes the heasd/tail numbers. Do we actually need that, or
+			# should we just use basic filename?
+			audio_shot = cut['audio_shot']
 
 		if include_audio is not False \
 		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
 			include_audio = True
 
-		# Kinda temp'ish
-		if include_audio and copy_xsheet is not False:
-			# or xsheet exists, alalala
-			ok = _verify_xsheet(paths['xsheet'], error_callback)
-			if not ok:
-				return False
-			copy_xsheet = True
-		if include_audio:
-			ok = _verify_audio(audio_shot, error_callback)
-			if not ok:
-				return False
+##		# Kinda temp'ish
+##		if include_audio or copy_xsheet:
+##			validate = _verify_things(paths)
+
+##		if include_audio and copy_xsheet is not False:
+##			# or xsheet exists, alalala
+##			ok = _verify_xsheet(paths['xsheet'], error_callback)
+##			if not ok:
+##				return False
+##			copy_xsheet = True
+##		if include_audio:
+##			ok = _verify_audio(audio_shot, error_callback)
+##			if not ok:
+##				return False
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
@@ -142,10 +148,11 @@ def create_take_db(arg1, seqname='', shotname='',
 	import qshot.programs.dragon.scan_scene as scan
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
-	scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
+	take = scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
 
 	return take
 
+#def _verify_audio_xsheet(
 
 def _verify_xsheet(path, error_callback):
 	if not Path(path).exists():
@@ -169,11 +176,11 @@ def _verify_audio(path, error_callback):
 
 	if not Path(path).exists():
 		if error_callback:
-			error_callback(("Could not find any audio file in the expected location:\n%s"
-			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
-			    "but you will then have to import any required audio in the\n"
-			    "actual animation take"
-			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
+			error_callback(("Could not find any audio file in the expected location:\n%s")% path)
+##			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
+##			    "but you will then have to import any required audio in the\n"
+##			    "actual animation take"
+##			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
 			return False
 		else:
 			raise OSError('Audio file not found')
@@ -398,6 +405,10 @@ def create_xsheets(xsheet_takedir=None,
 	return xml
 
 
+def create_xsheet_tasks(shots):
+	shots
+
+
 def write_take_xml(takedir,
                    is_xsheet = False,
                    #layer = '',
@@ -442,6 +453,8 @@ def write_take_xml(takedir,
 	                    shot_out    = shot_out,
 	                    soundFile   = audio_shot,
 	                    microsecondOffset = pre_silence_ms)
+	xml.write(text)
+	return xml
 
 
 if __name__=='__main__':

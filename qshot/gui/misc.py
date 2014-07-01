@@ -67,7 +67,6 @@ def __historyMenu__showMenu(self, pos):
 	self.exec_(QtGui.QCursor.pos())
 
 
-
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
@@ -86,6 +85,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.button = button
 		self.projects = {}
 
+		self.omnibar = self._build_omnibar()
+		wac=QtGui.QWidgetAction(self)
+		wac.setDefaultWidget(self.omnibar)
+		self.addAction(wac)
+
 		project_cache = project_find.CachedQueries()
 		projects1 = project_cache.active_projects
 		projects2 = project_cache.more_projects_hack
@@ -96,7 +100,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 		for p in projects1:
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
-			                 'aukrust_maaneferd',
+			                 'kongsberg_UAE',
+			                 #'aukrust_maaneferd',
 			                 'solan2_animatic3',
 			                 'aukrust_maaneferd',
 			                 'solan2'):
@@ -197,6 +202,59 @@ class ProjectButtonMenu(QtGui.QMenu):
 		if icon:
 			self.button.setIcon(icon.getQIcon())
 
+
+	def _build_omnibar(self):
+		import qshot.qt.omnibar.omnibar as omnibar
+		import qshot.qt.omnibar.loader as loader
+		import qshot.qt.omnibar.constants as constants
+
+		class DataLoader(loader.LoaderThread):
+			"""Thread to populate the initial file list"""
+			def __init__(self, root='', mask=None, func=None, parent=None):
+				super(DataLoader, self).__init__(func, parent)
+				self._root = root
+				self._mask = mask
+
+			def __len__(self):
+				"""Returns how much of the long name to trim"""
+				return len(self._root)
+
+			def run(self):
+				tm = time.time()
+				from qshot.sql.helpers import execute
+				assets = execute(("SELECT id, code, name, project_type, agency, client, "
+			                      "year, technique, status FROM Project"),
+				                 scoped_session=True)
+				for ass in assets:
+					subject = (ass['name'] or ass['code'])
+					item = QtGui.QStandardItem(subject)
+					content = str(ass['year']) or ''
+					item.setData(subject.lower(), constants.FILTER_ROLE)
+					item.setData(ass, constants.DATA_ROLE)
+					item.setData('{project_type}/{technique} - {year}'.format(**ass),
+				                 constants.LONG_NAME_ROLE)
+					#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
+					#             constants.LONG_NAME_ROLE)
+					#item.setData(self._func, constants.COMMAND_ROLE)
+
+					self._model.appendRow(item)
+				print 'got %i in %s' % (len(assets), time.time()-tm)
+
+		loader = DataLoader()
+		omnibar = omnibar.Omnibar(loader, parent=self)
+
+		#omnibar.setMaximumSize(QtCore.QSize(100,20))
+		#omnibar.setMinimumSize(QtCore.QSize(100,20))
+		omnibar._view.setMinimumWidth(250)
+		omnibar._view.setMaximumHeight(600)
+
+		def shitSelected(slef, project):
+			icon = slef._get_icon(project)
+			slef._on_project_selected(project, icon)
+			slef.hide()
+
+		omnibar.somethingSelected.connect(lambda x: shitSelected(self, x))
+		return omnibar
 
 class LoginMenu(QtGui.QMenu):
 	signal_user_selected = QtCore.Signal(object)
@@ -720,6 +778,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 		app.exec_()
 
 class HelpPage(QtGui.QWidget):
+	project = None
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		self.config_page = {'auto_load': True} # hacky schmacky

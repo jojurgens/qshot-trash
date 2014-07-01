@@ -61,22 +61,23 @@ SHOT_TOOLBAR_SEQCOMBO = False
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
-VIEW_GROUPING = True
+VIEW_GROUPING = IS_DEV
 
-_ddbdbdb = False
+PRINT_TIMING = IS_DEV
+LOCATE = True
 debug = {
     'load_asset_sidebar': True,
     'build_subtabs':      True,
     'hello':              39239309,
 
-    'print_query_timing':  _ddbdbdb,
-    'print_build_timing':  _ddbdbdb,
-    'print_load_time':     _ddbdbdb,
+    'print_query_timing':  PRINT_TIMING,
+    'print_build_timing':  PRINT_TIMING,
+    'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
     'reload_notes':        False,
     'reload_model_sort':   False,
-    'reload_paint_task':   IS_DEV,
+    'reload_paint_task':   False,
     'reload_projectpaths': False,
     'reload_exploretab':   False,
     'reload_reader':       False,
@@ -88,12 +89,12 @@ debug = {
 
     'load_time_total':     False,
     'show_layout_labels':  False,
-    'show_menu_labels':    _ddbdbdb,
-    'show_imseq_info_tooltip':   _ddbdbdb,
-    'show_tooltip_cell_pformat': _ddbdbdb,
+    'show_menu_labels':    LOCATE,
+    'show_imseq_info_tooltip':   False,
+    'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
 
-    'show_request_as_tooltip': _ddbdbdb
+    'show_request_as_tooltip': False
 }
 if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'
@@ -156,3 +157,9 @@ def _set_frame(widget, tooltip=''):
 		widget.setContentsMargins(0,0,0,0)
 		widget.setFrameShape(QtGui.QFrame.NoFrame)
 	_set_tooltip(widget, tooltip)
+
+
+# 0 Qt.NoFocus
+# 2 Qt.ClickFocus
+view_focus = 0
+use_view_under_mouse = False

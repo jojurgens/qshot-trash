@@ -46,7 +46,11 @@ else:
 
 			self.__info(message+' - '+time_passed)
 
-	_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\beta.png")
+	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png")
+	else:
+		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2.3.png")
+
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 
 	SPLASH = Splash(_splash_pix)

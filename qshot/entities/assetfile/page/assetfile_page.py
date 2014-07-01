@@ -173,17 +173,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.toolBar.date_added_checkbox.isChecked():
 			date_added = self.toolBar.date_added_edit.date().toPyDate()
 
-
-		if not self.config_page['is_subtab']:
-			filters = {
-		    'link_type': self.toolBar.link_type.currentText(),
-		    'type': type,
-			'path': self.toolBar.text_search_path.text(),
-			'comment': self.toolBar.text_search_code.text(),
-			'date_added': date_added,
-			'version': '',
-		    'status': status}
-
 		filters = {
 		    'type': type,
 			'path': self.toolBar.text_search_path.text(),
@@ -191,6 +180,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			'date_added': date_added,
 			'version': '',
 		    'status': status}
+
+		if not self.config_page['is_subtab']:
+			filters['link_type'] = self.toolBar.link_type.currentText()
+
 ##		if hasattr(self.toolBar, 'filter_version'):
 ##			filters['version'] = self.toolBar.filter_version.currentText()
 		return filters

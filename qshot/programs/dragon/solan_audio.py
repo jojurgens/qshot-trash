@@ -92,6 +92,7 @@ def create_audiofile_db(args, commit=True):
 	return audiofile
 
 
+
 def print_table(cutlist):
 	import qshot.lib.prettytable
 	headers = ('code,take_in,take_out,length_audio,head,tail,offset_seconds,offset_microseconds,'
@@ -116,7 +117,8 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
-def main(projectname, seqname, shots=None, skip_existing=True, overwrite=False, error_callback=None):
+def main(projectname, seqname, shots=None, skip_existing=True,
+         overwrite=False, error_callback=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')

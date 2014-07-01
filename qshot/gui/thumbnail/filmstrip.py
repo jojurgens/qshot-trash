@@ -278,4 +278,11 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 		print 'Thumbnails total time:', TM
 
 if __name__=='__main__':
-	Version__create_thumbnail_and_filmstrip(12116, refresh=True)
+	#Version__create_thumbnail_and_filmstrip(12116, refresh=True)
+	import sys
+##	{'create_filmstrip': True,
+##	 'create_thumbnail': True,
+##	 'print_': True,
+##	 'projectname': Project(name='Pombar WaterMonster', code='pombar_2010_watermonster', id=70),
+##	 'refresh': False,
+##	 'versions': [Version(code='c001__s004__PAL_', id=13534)]}

@@ -1,3 +1,7 @@
+import qshot.config as CONFIG
+from qshot import Path
+from random import randint
+
 HEADER = 'GTOa (4)'
 
 CUT_TEMPLATE__MOVIE = """
@@ -103,41 +107,22 @@ def session(cutlist, write=True, path='', options=None):
 			cut = cut.replace('" "" ]', '" ]')
 			session_cuts.append(cut)
 
-	from qshot import Path
-	from random import randint
 	if not path:
-		#import tempfile
-		#path = Path().tempfile(suffix='.rv')
-		from socket import gethostname
-		import os
-		path = r'S:\pipeline\qube\temp\rvio_%s_%s-%s.rv' \
+		import os, uuid, datetime
+		tempdirpath = r'S:\pipeline\qube\temp\rv_%s_%s' \
 		    % (os.getenv('USER', os.getenv('USERNAME')),
-		       gethostname(),
-		       randint(10000,99999))
-		path = Path(path).append_date(now=True)
+		       datetime.datetime.now().strftime('%Y-%m-%d'))
+
+		filename = str(uuid.uuid1()) + '.rv'
+		path = '%s/%s' % (tempdirpath, filename)
 	sessionfile = Path(path)
-	#print ('%s%s' % (HEADER, '\n'.join(session_cuts)))
 	print sessionfile.str.replace('/','\\')
 	text = ('%s%s' % (HEADER, '\n'.join(session_cuts)))
-	if 'jj' in __file__:
-		print text
+	#if CONFIG.IS_DEV:
+	#	print text
 	sessionfile.write(text)
 
 	return sessionfile
 
 if __name__=='__main__':
 	session(cutlist).startfile()
-
-
-"""
-"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "S:\rvio_dani_STASJON57-26594_2014-04-15_14.52.32.rv"
-
-
-
-"S:\pipeline\programfiles\rv\rv-win64-x86-3.12.20\bin\rv.exe" S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv
-
-"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "S:\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
-"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "C:\qvisten_pipeline\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
-
-"c:\qvisten_pipeline\programfiles\rv\bin\rv.exe"   "\\qfile01\pipeline\pipeline\qube\temp\rvio_jo_STASJON70-14277_2014-05-14_15.31.24.rv"
-"""

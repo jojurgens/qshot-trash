@@ -46,8 +46,10 @@ class SideBar(sidebar.SideBar):
 		add = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
-		boxes['seqlist'] = Box_SeqList(self, self.page_type, self._projectname,
-		                               height=seqlist_height)
+		boxes['seqlist'] = Box_SeqList(self, self.page_type,
+		                               self._projectname,
+		                               height=seqlist_height,
+		                               config_page=self.config_page)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
@@ -108,7 +110,7 @@ class SideBar(sidebar.SideBar):
 		if 'sm_vfx' in self.boxes:
 			bananas = self.boxes['sm_vfx'].get_values()
 			if bananas:
-				filters['fancyfilters'] = self.boxes['sm_vfx'].get_values()
+				filters['conditions'] = bananas
 
 		return filters
 
@@ -153,7 +155,8 @@ class Box_SeqList(sidebar.Box):
 		if NEW_THANHG:
 			self.content = setupView(self)
 		else:
-			self.content = SeqListWidget(self, self._projectname, **self._kwargs)
+			self.content = SeqListWidget(self, self._projectname,
+			                             config_page=self.config_page, **self._kwargs)
 		self.mainLayout.addWidget(self.content)
 
 	def set_value(self, seqs, blockSignals=True):
@@ -189,8 +192,14 @@ class Box_SmVfx(sidebar.Box):
 			if isinstance(widget, QtGui.QCheckBox):
 				widget.clicked.connect(
 				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+			if isinstance(widget, QtGui.QRadioButton):
+				widget.clicked.connect(
+				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
 		self.gui.f_sm_mattepaint.valueChanged.connect(
 		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.gui.combo_comparison.currentIndexChanged.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
 		self.gui.f_sm_vfx.setDelay(0.3)
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
 		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
@@ -201,18 +210,9 @@ class Box_SmVfx(sidebar.Box):
 
 
 	def get_values(self):
-		conditions = []#{'operator': 'and', 'conditions': []}
-		if self.gui.f_sm_vfx.text():
-			conditions.append((['sm_vfx', 'contains', self.gui.f_sm_vfx.text()]))
-
-		if self.gui.f_sm_mattepaint.getValue():
-			conditions.append(self.gui.f_sm_mattepaint.getCondition())
-
-		for name, widget in self.gui.__dict__.items():
-			name = name.replace('f_','')
-			if isinstance(widget, QtGui.QCheckBox) and widget.isChecked():
-				conditions.append(([name, 'is', True]))
-		return conditions
+		import qshot.entities.shot.page as page
+		reload(page)
+		return page.get_values(self)
 ####		# todo: shouldnt have to return more than the actual list of condition dicts
 ##		return {
 ##	        'conditions': {
@@ -287,6 +287,7 @@ def setupView(parent):
 class SeqListWidget(sidebar.EntityListWidget):
 	def __init__(self, *args, **kwargs):
 		super(SeqListWidget, self).__init__(*args, **kwargs)
+		self.DICT = self.__dict__
 		self.items = []
 		self.sequences = []
 
@@ -303,13 +304,17 @@ class SeqListWidget(sidebar.EntityListWidget):
 			else:
 				self.item(i).setText(seq['code'])
 
-	def selected_entities(self):
-		return [x.DATA for x in self.selectedItems()]
-
+		# remember EntityList selection hack 38k39x
+		select = self.get_previously_selected()
+		if select:
+			self.select_items([x['code'] for x in select])
+			self._shit_has_been_selected_hack = True
 
 	def select_items(self, seqnames, blockSignals=True):
 		if blockSignals:
 			self.blockSignals(True)
+		if isinstance(seqnames[0], dict):
+			seqnames = [q['code'] for q in seqnames]
 		seqnames = map(unicode, seqnames)
 		items = []
 		for item in self.items:
@@ -319,7 +324,7 @@ class SeqListWidget(sidebar.EntityListWidget):
 				items.append(item)
 		if not seqnames or seqnames==['']:
 			self.clear_selection()
-		else:
+		elif items:
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 

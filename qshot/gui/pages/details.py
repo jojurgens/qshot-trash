@@ -62,6 +62,7 @@ class Details(QtGui.QWidget):
 		self._webView_current_size = [0,0]
 		self._is_showing_webview = False
 		self._thumbnail_current_size = [0,0]
+		self._take_guis = []
 
 		self.form = Form(self)
 
@@ -550,6 +551,17 @@ class Form(object):
 		    self.DADDY.config_page['project']['code']=='solan2_animatic3')
 		self.gui.button_copy_anm2.clicked.connect(self._copy_solan_data)
 
+		self.gui.button_create_take.setVisible(
+		    self.DADDY.config_page['project']['code'] != 'solan2_animatic3')
+		self.gui.button_create_take.clicked[bool].connect(self.create_take)
+
+
+	def create_take(self, *x):
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		gui = shot_actions.create_take(self.DADDY, self.DADDY.current_entity)
+
+		import weakref
+		self.DADDY._take_guis.append(weakref.proxy(gui))
 
 	def _connect_slots(self):
 		DADDY = self.DADDY

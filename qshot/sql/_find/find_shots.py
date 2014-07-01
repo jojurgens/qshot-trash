@@ -8,7 +8,7 @@ __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
 from sqlalchemy import or_, and_
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql._find.helpers as fh

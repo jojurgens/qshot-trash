@@ -28,7 +28,7 @@ from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
 COLORS = QGRID_CONFIG2.colors
 from qshot.entities.task.page.task_cell import pretty_date
@@ -38,14 +38,17 @@ NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
 
+DONT_CREATE_IF_NO_TASK = False
+
 
 def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
 
-def create_shitbang(parent, rows):
-	from qshot import Path
+from qshot import Path
+def create_shitbang(parent, rows, create_rootdir=False):
 	import qshot.projectpaths.assetpath as assetpath
-	reload(assetpath)
+	if CONFIG.IS_DEV:
+		reload(assetpath)
 	assetdirs = []
 	if len(rows)>1:
 		_show_error(parent, 'Please only select only one row')
@@ -57,15 +60,17 @@ def create_shitbang(parent, rows):
 		asset = Asset.find_one(Asset.id==asset['asset_id'])
 		asset = asset.extract()
 		task = rows[0].sourcedata
+		step = task['step']
 	else:
 		task = rows[0].celldata.value
+		step = rows[0].columnConfig.step
 
-	valid = create_shitbang_validate(parent, asset, task, rows[0].treeItemx)
+	valid = create_shitbang_validate(parent, asset, step, task, rows[0].treeItemx)
 	if not valid:
 		return
 
 	for row in rows:
-		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], task['step']))
+		assetdirs.append(assetpath.assetdir(asset['project_id'], asset['id'], step))
 # dont create sculpt folder
 ##		if task['step']=='model':
 ##			folderpath = assetpath.assetdir(task['projectname'], asset['id'], 'sculpt')
@@ -96,14 +101,15 @@ def create_shitbang(parent, rows):
 		return
 
 	message = ''
-	if task['status'] in ('',None,'wtg'):
-		message += ('<font color=yellow>The selected task has not started yet. '
-		           'Please double check that you\'ve selected the '
-		           'right asset and step.</font><br><br>')
-	elif task['status'] == ('omt'):
-		message += ('<font color=yellow>The selected task is set to Omit. '
-		           'Please double check that you\'ve selected the '
-		           'right asset and step.</font><br><br>')
+	if task:
+		if task['status'] in ('',None,'wtg'):
+			message += ('<font color=yellow>The selected task has not started yet. '
+				       'Please double check that you\'ve selected the '
+				       'right asset and step.</font><br><br>')
+		elif task['status'] == ('omt'):
+			message += ('<font color=yellow>The selected task is set to Omit. '
+				       'Please double check that you\'ve selected the '
+				       'right asset and step.</font><br><br>')
 
 	space = 6
 	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
@@ -111,7 +117,7 @@ def create_shitbang(parent, rows):
 
 	reply = QtGui.QMessageBox.question(parent,
                         'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
-                        QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
+	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
                         QtGui.QMessageBox.Yes)
 	# --------------------------------------------------------------------------
 
@@ -122,51 +128,59 @@ def create_shitbang(parent, rows):
 ##			shortest = shortest.parent
 		#if '.ma' in shortest or '.mb' in shortest or '.xgen' in shortest or '.py' in shortsshortest.isfile():
 
-		svn_add = []
-		for entry in files_create:
-			print entry.create()
-			#if row.sourcedata['step'] != 'design':
-			if entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
-				svn_add.append(entry)
-
-		if svn_add:
-			if 'XX' in __file__:
-				import qsvn.svn as qsvn
-				client = qsvn.Client()
-				client.add_commit(svn_add, 'qShot')
-				client.commit(svn_add, 'qShot')
-				Path(str(shortest)).startfile()
-			else:
-				import qshot.programs.subversion as qsvn
-				svnpath = Path(qsvn.__file__).parent / 'svn.py'
-				#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
-				cmd = 'start "" "%s"\n' % assetdirs[0]
-				cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
-
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(cmd)
-
-				from qshot import Path
-				bat = Path().tempfile(suffix='.bat').write(cmd)
-				print bat
-				print cmd
-				bat.startfile()
-		else:
-			assetdirs[0].startfile()
+		create_shitbang_folders(assetdirs[0], files_create)
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
 		parent._emit_AFTER_selectionChanged()
 
+def create_shitbang_folders(rootdir, files_create, force_svn_add=False):
+	svn_add = []
+	for entry in files_create:
+		print entry.create()
+		#if row.sourcedata['step'] != 'design':
+		if force_svn_add \
+		   or entry.split('.')[-1] in ('ma','mb', 'xgen','yaml', 'py'):
+			svn_add.append(entry)
 
-def create_shitbang_validate(parent, asset, task, item):
+	if svn_add:
+		if 'XX' in __file__:
+			import qsvn.svn as qsvn
+			client = qsvn.Client()
+			client.add_commit(svn_add, 'qShot')
+			client.commit(svn_add, 'qShot')
+			Path(str(shortest)).startfile()
+		else:
+			import qshot.programs.subversion as qsvn
+			svnpath = Path(qsvn.__file__).parent / 'svn.py'
+			#svn = qshot.rootdir +  r"/packages/qsvn/svn.py"
+			cmd = 'start "" "%s"\n' % rootdir
+			cmd += '%s "Qshot add" %s' % (Path(qsvn.__file__).parent / 'svn.py', ' '.join(svn_add))
 
-	if not task:
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+
+			bat = Path().tempfile(suffix='.bat').write(cmd)
+			print bat
+			print cmd
+			bat.startfile()
+	else:
+		rootdir.startfile()
+
+
+def create_shitbang_validate(parent, asset, step, task, item):
+
+	if not task and DONT_CREATE_IF_NO_TASK:
 		_show_error(parent, "Some of the selected assets don't have tasks "
 		            "on the selected step. Can't continue.")
 		return False
 
-	if 'subasset' in asset['type'].lower():
+	if not asset['type']:
+		if not asset['path_root']:
+			_show_error(parent, ("Asset type has not been set. "
+			                     "Can't figure out path to asset folder."))
+			return False
+	elif 'subasset' in asset['type'].lower():
 		_show_error(parent, "The selected assets is a SubAssets. "
 		     "These do not have their own files; they are simply part of the "
 		     "main asset. Please only select real assets")
@@ -184,7 +198,7 @@ def create_shitbang_validate(parent, asset, task, item):
 			           "Please correct the Root Folder path, then try again.")
 			return False
 
-	step = task['step']
+	#step = task['step']
 	if step == 'setdress':
 		_show_error(parent, "The SetDress step has not been implemented. Can't continue.")
 		return False
@@ -401,7 +415,7 @@ if 1:
 		#if (due or duration) and status not in ('fin','omt'):
 		if show_time_range or not task_display_options['show_time_range']:
 			_paint_dates(self, painter, option, index, r,
-			             data.value.get('step'), duration, status, due)
+			             data.value.get('step'), duration, status, due, data)
 
 		#painter.restore()
 		self.drawGrid(painter, option, index)
@@ -443,7 +457,7 @@ if 1:
 
 
 
-def _paint_dates(self, painter, option, index, r, step, duration, status, due):
+def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
 	#text = ''
 ##	if not DURATION_STR:
 ##		if duration:
@@ -544,6 +558,12 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
                      Qt.AlignLeft | Qt.AlignTop, date)
 	painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
                      Qt.AlignLeft | Qt.AlignTop, date_pretty)
+	#sourcedata = data.sourceData
+
+##	if data.value['link_type'] == 'Sequence':
+##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
+##			             Qt.AlignLeft | Qt.AlignTop, data.value['_metadata'])
+
 
 ##def paintTooltip(self, option, index, task):
 ##	try:
@@ -556,6 +576,78 @@ def _paint_dates(self, painter, option, index, r, step, duration, status, due):
 ##def set_breakdown_date(rows):
 ##	import datetime.datetime as dt
 ##	self.signal_set_task_multiple_values.emit(values)
+
+import qshot.ui.icons.qrc
+
+def task_summary_tooltip(self, task):
+	data = task.copy()
+	if data['start_date']:
+		datestr, icon = pretty_date(data['start_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		data['start_date_pretty'] = datestr
+	else:
+		data['start_date_pretty'] = ''
+
+	if data['due_date']:
+		datestr, icon = pretty_date(data['due_date'], '%b %d')
+		datestr = datestr.replace('\n', '<br>')
+		data['due_date_pretty'] = datestr
+
+	else:
+		data['due_date_pretty'] = ''
+
+	data['duration_str'] = data['duration_str'] or ''
+
+	import qshot.qgrid.delegates_scratch as delegates_scratch
+	data.update(delegates_scratch.TAGS)
+
+	from qshot.config_tasks import STATUSES
+	data['status_icon'] = '<img src=":/status/%s">' % data['status']
+	data['status_name'] = STATUSES.get(data['status']).name
+	html = u'''
+        <table border="0">
+                {tr}{tdr}{f}Status: </strong>{/f}{/td}{td} {status_icon} {status_name} {/td}{/tr}
+	            <!-- xxx -->
+                {tr}{tdr}{f}Artist: </strong>{/f}{/td}{td} {usernames}{/td}{/tr}
+                {tr}{tdr}{f}Start Date: </strong>{/f}{/td}{td} {start_date_pretty}{/td}{/tr}
+                {tr}{tdr}{f}Due Date: </strong>{/f}{/td}{td} {due_date_pretty}{/td}{/tr}
+                {tr}{tdr}{f}Duration: </strong>{/f}{/td}{td} {duration} days{/td}{/tr}
+                {tr}{tdr}{f}Bid Days: </strong>{/f}{/td}{td} {bid_days}{/td}{/tr}
+        </table>
+    '''
+	#from qshot.lib.helpers import str_plural
+	if CONFIG.IS_DEV:
+		html = html.split('</table>')
+		html = html[0] + ('{tr}{tdr}{f}Id: </strong>{/f}{/td}{td} {id}{/td}{/tr}</table>'
+		                  '{tr}{tdr}{f}Code: </strong>{/f}{/td}{td} {code}{/td}{/tr}</table>')
+
+	status_rows = []
+	if data.get('sequence_id') is not None:
+		html = html.replace('Status', 'Lowest Status')#.replace('Due Date', 'First Due Date')
+		if isinstance(data['_metadata'], basestring):
+			data['_metadata'] = task['_metadata'] = eval(task['_metadata'])
+		if isinstance(data['_metadata'], list):# and len(data['_metadata'])>1:
+			for status, shot_count, frames, percent in data['_metadata']:
+				status_name = STATUSES.get(status).name
+				status_icon = '<img src=":/status/%s">' % status
+				shotsss = 'shot' + ('s' if shot_count>1 else '')
+				percent = int(percent)
+				#percent = frames /
+
+
+				status_rows.append(('<tr><td align=right><b>{status_name}</b> {status_icon}'
+				                    '</td><td> - {percent}% ({shot_count} {shotsss})</td></tr>').format(**locals()))
+
+				#status_rows.append(('<tr><td align=right>{status_icon} {status_name}:'
+				#                    '</td><td>{count}</td></tr>').format(**locals()))
+##				status_rows.append(('<tr><td align=right>{status_icon}'
+##				                    '</td><td>{count}</td></tr>').format(**locals()))
+	#if status_rows:
+		statuses = '<table>'+' '.join(status_rows)+'</table><hr>'
+		html = statuses + '<table border="0">' + html.split('-->')[1]
+
+	self.tooltip = html.format(**data)
+	return self.tooltip
 
 
 def add_BREAKDOWN_days_fucketi(self):

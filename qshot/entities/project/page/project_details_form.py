@@ -14,9 +14,9 @@ class DetailsForm(details.Details):
 	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent, *swallow):
+	def __init__(self, parent, projectname='', ui=project_details_ui, *swallow):
 		self.__debug('')
-		super(DetailsForm, self).__init__(parent, project_details_ui)
+		super(DetailsForm, self).__init__(parent, ui)
 
 		for k in ('root', 'online', 'movie'):
 			lineEdit     = getattr(self.gui, 'f_path_'+k)
@@ -65,7 +65,7 @@ class DetailsForm(details.Details):
 				path = path.replace('/','\\')
 			os.startfile(path)
 		else:
-			QtGui.QMessageBox.critical(self.gui.details_tabWidget, u'Error',
+			QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Could not find file/folder.'),
 			                       QtGui.QMessageBox.Ok)
 

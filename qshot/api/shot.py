@@ -1,6 +1,6 @@
 import time
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -16,6 +16,7 @@ __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 
+
 """
 S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
 SAWarning: The IN-predicate on "Version.shot_id" was invoked with an empty
@@ -24,7 +25,16 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
-def find(conditions = None,  # args to queryset
+def find(*args, **kwargs):
+	if CONFIG.IS_DEV:
+		import qshot.api.find as api_find
+		return api_find.find('Shot', *args, **kwargs)
+	else:
+		return _find(*args, **kwargs)
+
+
+
+def _find(conditions = None,  # args to queryset
          #dates      = None,
          text_search = '',
          columns    = None,
@@ -47,22 +57,28 @@ def find(conditions = None,  # args to queryset
 
          #caller = '',
 
+         # what to return
+         return_query = True,
+         extract = False,
+
          *expressions,
          **kwargs
     ):
 	expressions = list(expressions)
-
+	initial_args = locals().copy()
+	id
 	ARGS = {}
-	for k, v in locals().copy().items():
-		if k == 'ARGS':
+	for k, v in initial_args.items():
+		if k == 'kwargs':
 			continue
-		elif v == -1:
-			ARGS[k] = None
+		elif v == -1: # 2014-06-22 exclude -1 args immediately
+			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
 				ARGS[k] = -1
 		else:
 			ARGS[k] = v
+	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
 	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
@@ -92,33 +108,53 @@ def find(conditions = None,  # args to queryset
 			QUERY_ARGS['expressions'].append(
 				    TABLE.shot_id == ARGS['shot'])
 
-	if ARGS['project']  == -1:
-		ARGS['project'] = None
-	if ARGS['project']:
-		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
-		"""
-		something really isnt working here:
-		DOESNT WORK:
-		   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-		WORKS:
-		   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
-		"""
-		QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##	if ARGS['project']  == -1:
+##		ARGS['project'] = None
+##	if ARGS['project']:
+##		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+##		"""
+##		something really isnt working here:
+##		DOESNT WORK:
+##		   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##		WORKS:
+##		   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##		"""
+##		QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+##
 
-	if ENTITY_TYPE == 'Task':
-		for k in ('shot', 'asset'):
-			if ARGS[k] not in (-1,'',None):
-				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
-				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
+# resolve link args. Need big refactor here
+#	resolved_shit
+##	if ENTITY_TYPE == 'Task':
+##		for k in ('shot', 'asset'):
+##			if ARGS[k] not in (-1,'',None):
+##				ARGS[k] = base.resolve_entity(k.capitalize(), ARGS[k], project=ARGS['project'])
+##				QUERY_ARGS['expressions'].append(getattr(TABLE, k+'_id') == ARGS[k].id)
 
+#!!! this is already implemented on queryset
+##def add_project(self, project):
+##	import qshot.api.scratch
+##	clause = qshot.api.scratch.make_project_clause(self.table, project)
 
-	if ENTITY_TYPE == 'Task':
+	if 1:# ENTITY_TYPE == 'Task':
 		for k, v in ARGS.items():
-			if k in TABLE.columns():
-				#if k not in ('asset', 'shot', 'project')\
-				if k not in ('project',)\
-				   and v not in (-1, None, ''):
+			if v != -1:
+				if k == 'project':
+					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+					"""
+					something really isnt working here:
+					DOESNT WORK:
+					   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+					WORKS:
+					   QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+					"""
+					QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
+
+					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+
+				elif k in TABLE.columns()\
+				     and not (ENTITY_TYPE == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
+
 					#QUERY_ARGS[k] = ARGS.pop(k)
 
 ##		if k not in ('conditions', 'caller', 'text_search', 'dates', 'columns',
@@ -140,13 +176,21 @@ def find(conditions = None,  # args to queryset
 
 	queryset.query = q
 
-	if ENTITY_TYPE=='Shot':
-		if master_versions:
-			assert isinstance(master_versions, basestring)
-			shots = q.all()
-			add_master_version_to_shot(shots, master_versions, inject=True)
-			return shots
-	return queryset
+	if ENTITY_TYPE=='Shot' and master_versions:
+		assert isinstance(master_versions, basestring)
+		shots = q.all()
+		add_master_version_to_shot(shots, master_versions, inject=True)
+		if extract:
+			return [s.extract() for s in shots]
+		return shots
+
+	if query:
+		return queryset
+	elif extract:
+		return [rec.extract() for rec in query]
+	else:
+		return queryset.all()
+
 
 def add_master_version_to_shot(shots, step, inject=False):
 	import qshot.api.version as api_version

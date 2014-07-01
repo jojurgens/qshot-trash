@@ -171,6 +171,9 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
 
 	def mousePressEvent(self, event):
+		self.MouSEpreSSpoSSS = event.pos()
+		self.KUKEN = self.mapToScene(self.MouSEpreSSpoSSS)
+
 		if event.button()==Qt.RightButton:
 			self.mousePressPos = event.pos().x()
 			#self.wheelNotches.emit(event.delta() / 240.0)
@@ -620,7 +623,7 @@ class ImageViewer(QtGui.QFrame):
 
 	# ------------------------------------------------------------------
 
-	def scaleImage(self, factor, combine=True):
+	def scaleImage(self, factor, combine=True, zoomingIn=False):
 		"""Scale image by factor.
 
 		:param float factor: either new :attr:`zoomFactor` or amount to scale
@@ -629,16 +632,33 @@ class ImageViewer(QtGui.QFrame):
 		:param bool combine: if ``True`` scales the current
 		                     :attr:`zoomFactor` by factor.  Otherwise
 		                     just sets :attr:`zoomFactor` to factor"""
-		#prinxt ('scaleImage', factor)
+		#print('scaleImage', factor)
 		if not self._pixmapItem.pixmap():
 			return
 		self.SCALED = True
+
+		ANKOR = True
+		if ANKOR:
+			#Remove possible Anchors
+			self._view.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
+			self._view.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
+
+			#Get Scene Pos when mouse was clicked
+			target_viewport_pos = self._view.KUKEN#= self._view.mapToScene(self._view.MouSEpreSSpoSSS)
+	##		#Translate Scene
+			self._view.translate(target_viewport_pos.x(),target_viewport_pos.y())
+		else:
+			self._view.centerOn(self._view.KUKEN)
 
 		if combine:
 			self.zoomFactor = self.zoomFactor * factor
 		else:
 			self.zoomFactor = factor
 		self._view.checkTransformChanged()
+		if ANKOR:
+	##		# Translate back
+			self._view.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
+			print (-target_viewport_pos.x(),-target_viewport_pos.y())
 
 	def dumpTransform(self):
 		"""Dump view transform to stdout."""
@@ -1078,7 +1098,7 @@ if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
 	launch(MainWindow, parent=None,
-		   images=Path(r"N:\knutsen\asset\char\knutsen\design").files('*.jpg'),
+		   images=Path(r"D:\Google Drive\pix_SATAN\pulp2").files('*.jpg'),
 		   dark=True)
 ##
 ##    app = QtGui.QApplication(sys.argv)
@@ -1107,4 +1127,24 @@ if __name__ == '__main__':
 	    if event.button() == QtCore.Qt.LeftButton and self.scribbling:
 		    self.drawLineTo(event.pos())
 		    self.scribbling = False
+"""
+
+
+"""
+http://stackoverflow.com/questions/19113532/qgraphicsview-zooming-in-and-out-under-mouse-position-using-mouse-wheel
+	def wheelEvent(self, evt):
+		#Remove possible Anchors
+		self.setTransformationAnchor(QtGui.QGraphicsView.NoAnchor)
+		self.setResizeAnchor(QtGui.QGraphicsView.NoAnchor)
+		#Get Scene Pos
+		target_viewport_pos = self.mapToScene(evt.pos())
+		#Translate Scene
+		self.translate(target_viewport_pos.x(),target_viewport_pos.y())
+		# ZOOM
+		if evt.delta() > 0:
+			self.zoomFactor = (1.2)
+		else:
+			self.zoomFactor = (0.83333)
+		# Translate back
+		self.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
 """

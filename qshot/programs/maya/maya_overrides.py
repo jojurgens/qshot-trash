@@ -2,6 +2,8 @@ import sys
 import __main__
 import os
 from qshot import Path
+import qshot.config as CONFIG
+DONT_CREATE_IF_NO_TASK = False
 """
 sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
 import qshot.programs.maya.maya_overrides as maya_overrides
@@ -70,7 +72,6 @@ file -r -type "mayaBinary" -gl -loadReferenceDepth "all"
 
 
 def get_assetpath(self): 	# same as task.scratch
-
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
 	assetdirs = []
@@ -104,28 +105,30 @@ def get_assetpath(self): 	# same as task.scratch
 	return asset, task, step, fifi
 
 def none_task_file_operations(self):
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons2
 	import qshot.qt.qthelpers as qth
 	qth.makeAction(self,
 	               'Open Asset Folder',
-	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
-	               icon = qicons.filetypes.folder)
+	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_rootdir'),
+	               icon = qicons2.filetypes.folder)
 	if 'maya' in sys.executable.lower():
 		qth.makeAction(self,
 			           'Create Reference',
 			           lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
-			           icon = qicons.filetypes.mb)
+			           icon = qicons2.filetypes.mb)
+
+
+
+def create_files(slef):
+	import qshot.entities.task.page.scratch as task_scratch
+	reload(task_scratch)
+	task_scratch.create_shitbang(slef.parent(), slef.selected)
 
 def file_operations_menu(self, parent_menu=None):
 	import qshot.qt.qthelpers as qth
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons2
 
 	parent_menu = parent_menu or self
-
-	def create_files(slef):
-		import qshot.entities.task.page.scratch as task_scratch
-		reload(task_scratch)
-		task_scratch.create_shitbang(self.parent(), self.selected)
 
 	is_maya = 'maya' in sys.executable.lower()
 	if self.first.sourcedata['entity_type']=='Task':
@@ -135,21 +138,23 @@ def file_operations_menu(self, parent_menu=None):
 		task = self.first.celldata.value
 		step = self.first.columnConfig.step
 
-	if not task or not task.get('asset_id'):
+	if DONT_CREATE_IF_NO_TASK and (not task or not task.get('asset_id')):
 		def no_task_warning(*x):
 			from qshot.qt import QtGui
-			QtGui.QMessageBox.critical(self, 'No task',
+			QtGui.QMessageBox.critical(self,
+			                        'No task' + ['',' f232'][CONFIG.LOCATE],
 			                        "Please create the task first",
 			                        QtGui.QMessageBox.Ok)
 		qth.makeAction(parent_menu, 'Open %s Folder' % step.capitalize(),
-		               no_task_warning, icon = qicons.filetypes.folder)
+		               no_task_warning, icon = qicons2.filetypes.folder)
 
 		qth.makeAction(parent_menu, 'Create Files && Folders',
-		               no_task_warning, icon = qicons.filetypes.folder)
+		               no_task_warning, icon = qicons2.filetypes.folder)
 		return
 
-	if task['projectname']!='knutsen':
-		return
+	# todo: should maybe hide this if not proper project
+	#if task['projectname'] in ('solan','pe'knutsen':
+	#	return
 
 	if step=='proxy':
 		step = 'model'
@@ -160,28 +165,28 @@ def file_operations_menu(self, parent_menu=None):
 		qth.makeAction(parent_menu,
                    'Open %s master' % step.capitalize(),
                    lambda *x: explorer_loadCommand_fromEntityPage(self, 'open'),
-                   icon = [qicons.apps.maya, qicons.filetypes.ma][is_maya])
+                   icon = [qicons2.apps.maya, qicons2.filetypes.ma][is_maya])
 
 		if is_maya:
 			qth.makeAction(parent_menu,
 				       'Create Reference',
 				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'reference'),
-				       icon = qicons.filetypes.mb)
+				       icon = qicons2.filetypes.mb)
 			qth.makeAction(parent_menu,
 				       'Open master in new Maya',
 				       lambda *x: explorer_loadCommand_fromEntityPage(self, 'launch'),
-				       icon = qicons.apps.maya)
+				       icon = qicons2.apps.maya)
 			self.addSeparator()
 
 	qth.makeAction(parent_menu,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: explorer_loadCommand_fromEntityPage(self, 'open_folder'),
-	               icon = qicons.filetypes.folder)
+	               icon = qicons2.filetypes.folder)
 
 	qth.makeAction(parent_menu,
                'Create Files && Folders',
                lambda *x: create_files(self),
-               icon = qicons.filetypes.folder)
+               icon = qicons2.filetypes.folder)
 
 
 def explorer_loadCommand_fromEntityPage(self, operation):
@@ -193,8 +198,9 @@ def explorer_loadCommand_fromEntityPage(self, operation):
 	if operation == 'open':
 		masterfile = fifi.master()
 		if not masterfile.exists():
-			QtGui.QMessageBox.critical(self.parent(), 'Error',
-			        "The default master file - %s - could not be found"%masterfile,
+			QtGui.QMessageBox.critical(self.parent(),
+			                'Error' + ['',' d231'][CONFIG.LOCATE],
+			                "The default master file - %s - could not be found"%masterfile,
 			        QtGui.QMessageBox.Ok)
 		else:
 
@@ -226,8 +232,24 @@ def explorer_loadCommand_fromEntityPage(self, operation):
 			fifi.startfile()
 		else:
 			QtGui.QMessageBox.critical(self.parent(),
-			                           'Error', 'No folder found',
+			                           'Error' + ['',' 22op'][CONFIG.LOCATE],
+			                           'No folder found',
 			                           QtGui.QMessageBox.Ok)
+
+
+	elif operation == 'open_rootdir':
+		if fifi.exists():
+			fifi.startfile()
+		else:
+			reply = QtGui.QMessageBox.question(self.parent(),
+			            'Error' + ['',' tw72'][CONFIG.LOCATE],
+			            'No folder found. \nDo you want to create %s now?' % fifi,
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.Yes:
+				import qshot.entities.task.page.scratch as task_scratch
+				reload(task_scratch)
+				task_scratch.create_shitbang_folders(fifi, [fifi], force_svn_add=True)
 
 
 def explorer_loadCommand(self, fnames):
@@ -236,8 +258,8 @@ def explorer_loadCommand(self, fnames):
 	if fnames[0].endswith('.mb'):
 		from qshot.qt import QtGui
 		question = QtGui.QMessageBox.question(self,
-                        'Load Maya File',
-				        'Maya MB files should never be altered. Do you want to reference it into the current scene?',
+                        'Load Maya File' + ['','2323d'][CONFIG.LOCATE],
+				        'Maya MB files should never be altered. Do you want to reference it into the current scene instead?',
                         QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
                         QtGui.QMessageBox.Yes)
 		if question==QtGui.QMessageBox.Yes:
