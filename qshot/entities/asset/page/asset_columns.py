@@ -15,7 +15,10 @@ EDIT = True
 
 
 def get_types(parent, option, index):
-	return ['char','prop','set','setdress']
+	if index.internalPointer()._sourceData_['projectname'] == 'knutsen':
+		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
+		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
+	return ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']
 
 def get_subtypes(parent, option, index):
 	return api_asset.AssetCache().get_subtypes()
@@ -95,7 +98,7 @@ class ColumnConfig(object):
 			('id',            '',          'id',       False, {'hidden': not IS_DEV}),
 			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden': projectname != 'All'}),
 
-			('code',          'Name',      'str',      True,  {'wordwrap': 1}),
+			('code',          'Name',      'str',      True,  {}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    ('status',        '',          'str',      True,   {'hidden': projectname!='knutsen'}),
 		    ('set_reuse',     'Set Reuse', 'str',      True,   {'hidden': projectname!='solan2', 'private': projectname!='solan2'}),
@@ -110,17 +113,18 @@ class ColumnConfig(object):
 		            'listWidth': 80
 		        }
 		    }),
+		    ('subtype',  'SubType',  'str', True,  {}),
 
-		    ('subtype', 'SubType', 'str',  True, {
-		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
-		        'cellDelegateArgs': {
-		            'listGetter': get_subtypes,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Asset SubType',
-		            'listWidth': 200
-		        },
-		        'hidden': projectname not in api_asset.AssetCache().get_projects_with_subtypes()
-		    }),
+##		    ('subtype', 'SubType', 'str',  True, {
+##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+##		        'cellDelegateArgs': {
+##		            'listGetter': get_subtypes,
+##		            'allow_custom': True,
+##		            'whatsThisThing': 'Asset SubType',
+##		            'listWidth': 200
+##		        },
+##		        'hidden': projectname not in api_asset.AssetCache().get_projects_with_subtypes()
+##		    }),
 
 		    ('technique', 'Technique', 'str',  True, {
 		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
