@@ -407,7 +407,7 @@
             <widget class="QGroupBox" name="groupBox">
              <property name="minimumSize">
               <size>
-               <width>200</width>
+               <width>204</width>
                <height>0</height>
               </size>
              </property>
@@ -629,6 +629,57 @@
                  <string>Include Audio</string>
                 </property>
                </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_18">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Has: </string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_19">
+                <item>
+                 <widget class="QCheckBox" name="checkBox">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Indicates whether the current shot has been marked as having dialogue in qShot.
+This doesn't necessarily mean that an audio file and x-sheet exists for it.</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Indicates whether the current shot has been marked as having dialogue in qShot. This doesn't necessarily mean that an audio file and x-sheet exists for it. </string>
+                  </property>
+                  <property name="text">
+                   <string>Dialogue</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="checkBox_2">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>Audio</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="checkBox_3">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>X-Sheet</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
               <item>
                <spacer name="verticalSpacer">
@@ -1747,7 +1798,7 @@ QPushButton::checked {
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>-155</y>
+             <y>0</y>
              <width>835</width>
              <height>668</height>
             </rect>
@@ -3720,11 +3771,6 @@ p, li { white-space: pre-wrap; }
    <header>qshot.qt.widgets.filmstrip</header>
   </customwidget>
   <customwidget>
-   <class>FlatHoverButt</class>
-   <extends>QPushButton</extends>
-   <header>qshot.gui.widgets</header>
-  </customwidget>
-  <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
    <header>qshot.gui.pages.details_widgets</header>
@@ -3733,6 +3779,11 @@ p, li { white-space: pre-wrap; }
    <class>ComboBox</class>
    <extends>QComboBox</extends>
    <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>FlatHoverButt</class>
+   <extends>QPushButton</extends>
+   <header>qshot.gui.widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>

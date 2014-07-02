@@ -157,7 +157,7 @@ task status and the assigned user.          </li>
 </ul>
 <p>The Playback Step menu also affects which thumbnails are displayed in the shotlists. The thumbnail will always match the selected step. This, unfortunately, means that there will be a slight delay before the thumbnails show up.</p>
 <h3>Test renders in Gallery</h3>
-<p><img src="images/testRenders.png" width="422" height="66"  align=right style="padding-right:15px">All test renders of shots on Knutsen that are submitted the right way (talk to Jo), are automatically added to the corresponding shot's Gallery. This includes info on render time and memory use, extracted from Qube. </p>
+<p><img src="images/testRenders.png" width="422" height="66"  align=right style="padding-right:15px">All test renders of shots on Knutsen that are submitted the right way (talk to Jo), are automatically added to the corresponding shot's Gallery. This includes info on render time and memory use, extracted from Qube.</p>
 <h3>Task status: <em>Not Ready</em></h3>
 <p><img src="images/waiting_to_start.png" width="103" height="59" align=left style="padding-right:15px" >Renamed the <em>Waiting to Start</em> task status to <em>Not Ready</em>. Also changed the icon.</p>
 <p>Please note that although qShot tells you that something isn't ready, that may not be true. Usually, Hege or Georg will change the status from <em>Not Ready</em> to <em>Ready to Start</em>, but they don't always have time to do this often enough. So if you see that the previous task step is approved, it <em>may</em> be possible to start the task anyway. </p>
@@ -174,7 +174,18 @@ task status and the assigned user.          </li>
   <li>Enabled keyboard navigation in all the entity lists. Use the up and down arrow keys  to switch between tasks, shots, assets etc </li>
   <li>The Sequence and Version pages remember which sequences were previously selected. Note that this only works for the sequence filter box, not the task filters and other boxes.</li>
   <li><img src="../qshot/lib/spyder/icons/previous.png" width="16" height="16"><img src="../qshot/lib/spyder/icons/next.png" width="16" height="16"> Enabled History navigation hotkeys. Press Control - right/left arrow keys to navigate between pages you've been to.</li>
-  <li><img src="../icons/icons/actions/nounproject_folder_open.png" width="20" height="15"> Added <em>Open Folder</em> buttons to the Version and Shot. Clicking this will open the root folders for the selected entities. Also added a button next to the project menu for opening the current project's root folder.</li>
+  <li><img src="../icons/icons/actions/nounproject_folder_open.png" width="20" height="15"> Added <em>Open Folder</em> buttons to the Version and Shot. Clicking this will open the root folders for the selected entities. Also added a button next to the project menu for opening the current project's root folder.
+  </li>
+</ul>
+<h3>Add renders by Drag'n Drop</h3>
+<p>You can add existing renders to any shots by dropping them into the Versions tab in the Shot list. To do this, select the shot you want to add the version to, then drag either the image sequence's parent folder, or a single frame from the image sequence in question into the tab.</p>
+<p>This currently has several limitations:</p>
+<ul>
+  <li><img src="images/viewButtonRow.PNG" alt="" width="96" height="25" align=bottom> You can only drag renders into the thumbnail view. Click the middle view button   to set the Version tab to show thumbnails.</li>
+  <li>You can only add a single image sequence at a time.</li>
+  <li>If there are several image sequences representing separate renders (which isn't allowed), qShot will only discover the first one.</li>
+  <li>If there are render passes, qShot may add the wrong pass if it doesnt follow the standard Qvisten convention of the main pass being named beauty.</li>
+  <li>The new Version will show up without a thumbnail. Generating one ususally take safe w seconds (a bit longer if the origoinal footage is exr), click the refresh button ion  the far right in the the toolbar to see it.</li>
 </ul>
 <h3>Various improvements</h3>
 <ul>

@@ -658,11 +658,19 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			yield db_versions_new + db_versions_updated
 
 			import qshot.gui.thumbnail.filmstrip as filmstrip
-			filmstrip.do_filmstrip_lalala(project,
-				                          refresh=False,
-				                          versions=db_versions_new,
-				                          print_=True)
-			yield db_versions_new + db_versions_updated
+			import subprocess
+			command_args = dict(projectname=project.code,
+			                    refresh=False,
+			                    versions=[v.id for v in db_versions_new],
+			                    print_=True)
+			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
+			#yield db_versions_new + db_versions_updated
+			process = subprocess.Popen(command, shell=True,
+			                           stdin=subprocess.PIPE,
+			                           stdout=subprocess.PIPE,
+			                           stderr=subprocess.STDOUT,
+			                           creationflags=0x08000000)
+			#print process.communicate()
 		else:
 			yield None
 
