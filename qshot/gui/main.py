@@ -1117,6 +1117,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
+
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
 			from qshot.sql.helpers import execute

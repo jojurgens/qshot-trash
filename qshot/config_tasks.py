@@ -279,7 +279,7 @@ CONFIG = _(
                       )
             ),
         kongsberg_uae = _(
-            steps = _(Asset = ('model', 'proxy', 'texture', 'shading'),
+            steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
                       Shot  = ('layout', 'anim', 'sim', 'light', 'render',
                                'fx', 'vfx', 'comp'))
             ),
