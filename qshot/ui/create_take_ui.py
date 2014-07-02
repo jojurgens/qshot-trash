@@ -181,7 +181,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout.addItem(spacerItem1)
 		self.horizontalLayout_2.addWidget(self.frame)
 		self.groupBox = QtGui.QGroupBox(self.widget)
-		self.groupBox.setMinimumSize(QtCore.QSize(200, 0))
+		self.groupBox.setMinimumSize(QtCore.QSize(204, 0))
 		self.groupBox.setMaximumSize(QtCore.QSize(200, 16777215))
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
@@ -275,6 +275,30 @@ class Ui_MainWindow(object):
 		self.f_include_audio.setObjectName(_fromUtf8("f_include_audio"))
 
 		self.verticalLayout_6.addWidget(self.f_include_audio)
+		self.label_18 = QtGui.QLabel(self.groupBox)
+		self.label_18.setEnabled(False)
+		self.label_18.setObjectName(_fromUtf8("label_18"))
+
+		self.verticalLayout_6.addWidget(self.label_18)
+		self.horizontalLayout_19 = QtGui.QHBoxLayout()
+		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
+
+		self.checkBox = QtGui.QCheckBox(self.groupBox)
+		self.checkBox.setEnabled(False)
+		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+
+		self.horizontalLayout_19.addWidget(self.checkBox)
+		self.checkBox_2 = QtGui.QCheckBox(self.groupBox)
+		self.checkBox_2.setEnabled(False)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
+
+		self.horizontalLayout_19.addWidget(self.checkBox_2)
+		self.checkBox_3 = QtGui.QCheckBox(self.groupBox)
+		self.checkBox_3.setEnabled(False)
+		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
+
+		self.horizontalLayout_19.addWidget(self.checkBox_3)
+		self.verticalLayout_6.addLayout(self.horizontalLayout_19)
 		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_6.addItem(spacerItem2)
 		self.horizontalLayout_2.addWidget(self.groupBox)
@@ -732,7 +756,7 @@ class Ui_MainWindow(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, -155, 835, 668))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 835, 668))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1584,6 +1608,13 @@ class Ui_MainWindow(object):
 		self.f_length.setToolTip(QtGui.QApplication.translate("MainWindow", "For anim takes, the total length of the shot - inclusing head and tail. For other layers, the default is a single frame.", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_length.setStatusTip(QtGui.QApplication.translate("MainWindow", "For anim takes, the total length of the shot - inclusing head and tail. For other layers, the default is a single frame.", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_include_audio.setText(QtGui.QApplication.translate("MainWindow", "Include Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_18.setText(QtGui.QApplication.translate("MainWindow", "Has: ", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox.setToolTip(QtGui.QApplication.translate("MainWindow", "Indicates whether the current shot has been marked as having dialogue in qShot.\n"
+"This doesn\'t necessarily mean that an audio file and x-sheet exists for it.", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox.setStatusTip(QtGui.QApplication.translate("MainWindow", "Indicates whether the current shot has been marked as having dialogue in qShot. This doesn\'t necessarily mean that an audio file and x-sheet exists for it. ", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox.setText(QtGui.QApplication.translate("MainWindow", "Dialogue", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_2.setText(QtGui.QApplication.translate("MainWindow", "Audio", None, QtGui.QApplication.UnicodeUTF8))
+		self.checkBox_3.setText(QtGui.QApplication.translate("MainWindow", "X-Sheet", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_2.setTitle(QtGui.QApplication.translate("MainWindow", "Camera", None, QtGui.QApplication.UnicodeUTF8))
 		self.cameraLabel_2.setText(QtGui.QApplication.translate("MainWindow", "Camera", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera.setItemText(1, QtGui.QApplication.translate("MainWindow", "1", None, QtGui.QApplication.UnicodeUTF8))

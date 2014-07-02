@@ -67,7 +67,7 @@ class Click(QtCore.QObject):
 
 
 class CreateTakeGui(window2.MainWindow):
-	take_created = QtCore.pyqtSignal(dict)
+	take_created = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent=None,
 	             projectname = '',
@@ -86,7 +86,6 @@ class CreateTakeGui(window2.MainWindow):
 		self.lengths = {
 		    'original': total_length
 		}
-
 		del(self.args['self'])
 
 		self.setupUi()
@@ -208,42 +207,15 @@ class CreateTakeGui(window2.MainWindow):
 			except Exception as err:
 				self.gui.f_path.setPlainText(repr(err))
 
-	def validate_length(self):
-		if 'anim' in self.get('layer'):
-			if self.get('length') != self.lengths['original']:
-				msg = QtGui.QMessageBox
-				ask = msg.question(self,
-				        'Not default length',
-				        ('The correct length for this shot is %i (including handles).\n'
-				        'Are you sure you want to create a take with different length') \
-				        % self.lengths['original'],
-				        msg.Yes | msg.No, msg.Yes)
-				return ask == msg.Yes
-		return True
-
 	def create_take(self, create_db=True, create_files=True):
-
-		if not self.validate_length():
-			return
-
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
 
-		# todo: also check audio
-		if not paths['xsheet'].exists():
-			message = message =(
-			    "Could not find any X-Sheet take in the expected location:\n%s"
-			     "\n\nYou can still create the take, but you'll then have to create "
-			     "\nany required X-Sheet data in the actual animation take.") % paths['xsheet']
-			svikefulle_penis = AngryBobby(self, message = message,
-			                              buttons = [' Create take anyway '],
-			                              showOk = False,
-			                              showCancel = True)
-			shitbang = svikefulle_penis.exec_()
-			if svikefulle_penis.result=='Cancel':
-				return
-
+		if not self._validate_length():
+			return
+		if not self._validate_xsheet(paths):
+			return
 
 		if create_files and paths['xml'].exists() and not create.OVERWRITE:
 			err = AngryBobby(self, message='Take already exists', showCancel=False)
@@ -256,7 +228,7 @@ class CreateTakeGui(window2.MainWindow):
 			shotname = paths['shotname']
 
 			def _on_error(message):
-				AngryBobby(self, 'Create Take Error', message, showCancel=False)
+				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
 			result = create.create_take_db(projectname, seqname, shotname,
 			                               layer = self.gui.f_layer.currentText(),
@@ -264,17 +236,11 @@ class CreateTakeGui(window2.MainWindow):
 			                               create_files = create_files,
 			                               paths = paths,
 			                               error_callback=_on_error)
-			if not result or isinstance(result, AngryBobby):
+			if not result:
 				return
-
-			if not result['take_new']:
-				AngryBobby(self,  title='No Sir',
-				           message='Take already exists',
-				           showCancel=False)
-			else:
-				self.take_created.emit(result)
-				self.gui.f_path.setPlainText(paths['take'])
-				self.showInformation('Happy', 'Take created')
+			self.take_created.emit(result)
+			self.gui.f_path.setPlainText(paths['take'])
+			self.showInformation('Happy', 'Take created')
 
 
 	def shoot(self):
@@ -302,6 +268,7 @@ class CreateTakeGui(window2.MainWindow):
 ##		layer = self.gui.f_layer.currentText()
 ##		self.f_lay
 	def keyPressEvent(self, event):
+
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter:
@@ -313,17 +280,59 @@ class CreateTakeGui(window2.MainWindow):
 		super(CreateTakeGui, self).keyPressEvent(event)
 
 
+
+	def _validate_xsheet(self, paths):
+		# todo: also check audio
+		if not paths['xsheet'].exists():
+			message = message =(
+		        "Could not find any X-Sheet take in the expected location:\n%s"
+		         "\n\nIf you create the take, you'll have to create any required\n"
+		         "X-Sheet data in the actual animation take."
+		         "\n\nAre you sure you want to continue?") % paths['xsheet']
+
+		message = AngryBobby(self, message = message,
+		                     buttons = [' Create take anyway '],
+		                     showOk = False,
+		                     #showYes = True,
+		                     showCancel = True)
+		message.exec_()
+
+		if not message.resultText == ' Create take anyway ':
+			return
+		return True
+
+	def _validate_length(self):
+		if 'anim' in self.get('layer'):
+			if self.get('length') != self.lengths['original']:
+				msg = QtGui.QMessageBox
+				ask = msg.question(self,
+				        'Not default length',
+				        ('The correct length for this shot is %i (including handles).\n'
+				        'Are you sure you want to create a take with different length') \
+				        % self.lengths['original'],
+				        msg.Yes | msg.No, msg.Yes)
+				return ask == msg.Yes
+		return True
+
+
 QtGui.QDialog.rejected
 class AngryBobby(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
 	def __init__(self, parent=None, title='Error', message="I'm Angry Now",
 	             buttons = None,
 	             showOk = True,
+	             showYes = False,
 	             showCancel = True
 	             ):
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
-		self.result = None
+		self.resultText = ''
+		self.resultCodes = {
+		  'Ok': QtGui.QDialogButtonBox.Ok,
+		  'Cancel': QtGui.QDialogButtonBox.Cancel,
+		  'Yes': QtGui.QDialogButtonBox.Yes,
+		}
+		#self.result = None
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
@@ -337,6 +346,8 @@ class AngryBobby(QtGui.QDialog):
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		elif showYes and showCancel:
+			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Yes)
 		else:
 			if showOk:
 				self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok)
@@ -346,8 +357,8 @@ class AngryBobby(QtGui.QDialog):
 				self.gui.buttonBox.hide()
 			self.gui.buttonBox.setMaximumWidth(75)
 
-		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('Ok'))
-		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+##		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('Ok'))
+##		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 
 		self.buttons = {}
 		if buttons:
@@ -357,14 +368,17 @@ class AngryBobby(QtGui.QDialog):
 				self.buttons[label] = QtGui.QPushButton(label)
 				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
 				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
+				#self.resultCodes[label] = resultCode
 		self.show()
 
-		self.rejected.connect(lambda *x: self.onClicked('Cancel'))
-		self.accepted.connect(lambda *x: self.onClicked('OK'))
+		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
+		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
 
 	def onClicked(self, what):
-		self.clicked.emit(what)
-		self.result = what
+		#self.clicked.emit(what)
+		#print what, self.resultCodes[what]
+		#self.setResult(self.resultCodes[what])
+		self.resultText = what
 		self.close()
 
 ##if __name__=='__main__':

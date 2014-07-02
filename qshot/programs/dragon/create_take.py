@@ -33,7 +33,7 @@ import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
 import qshot.config as CONFIG
 OVERWRITE = CONFIG.IS_DEV
-
+BREAK = 39389832
 
 def _handle_error(message, error_callback, exception_type=Exception):
 	if error_callback:
@@ -99,7 +99,6 @@ def create_take_db(arg1, seqname='', shotname='',
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
 
-
 	#---------------------------------------------------------------------------
 	# AUDIO/XSHEET
 	if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
@@ -142,7 +141,9 @@ def create_take_db(arg1, seqname='', shotname='',
 		dest = paths['take'] / 'take.xml'
 		source.copy_to(paths['take'], overwrite=OVERWRITE)
 	else:
-		write_take_xml(paths['take'], **args)
+		result = write_take_xml(paths['take'], **args)
+		if isinstance(result, BaseException):
+			return
 
 	# Run scan_scene right away after creating folders. Just wanna create the take
 	import qshot.programs.dragon.scan_scene as scan
@@ -253,7 +254,6 @@ def create_take_folder(arg1='', seqname='', shotname='',
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/Desktop.ini
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
-
 	"""
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
 		                                  layer, takenum, exposure_num)
@@ -444,7 +444,8 @@ def write_take_xml(takedir,
 	xml = Path(takedir, 'take.xml')
 	if not overwrite and xml.exists():
 		if error_callback:
-			return error_callback('Error: %s already exists' % xml.parent.name)
+			error_callback('Error: %s already exists' % xml.parent.name)
+			return OSError('%s already exists' % xml.parent.name)
 		raise OSError('%s already exists' % xml.parent.name)
 
 	text = tpl.take_xml(endFrame    = take_out,
