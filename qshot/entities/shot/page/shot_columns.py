@@ -37,10 +37,14 @@ class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		fontColor =  QtGui.QColor(40,40,40)
 
-		if data['value'] ==  '1/1':
-			backgroundColor = Color2((65,182,85)).qbrush
-		elif data['value'] in  ('0/1', '1/0', '0/0'):
+		if data['value'] ==  'c: 1, f: 1':
+			backgroundColor = Color2((100,200,85)).qbrush
+		elif data['value'] ==  'c: 0, f: 0':
+			backgroundColor = Color2((120,220,85)).qbrush
+		elif data['value'] == 'c: 1, f: 0':
 			backgroundColor = Color2((255,91,90)).qbrush
+		elif data['value'] == 'c: 0, f: 1':
+			backgroundColor = Color2((144,144, 255)).qbrush
 		elif data['value'] == 'NEW':
 			backgroundColor = Color2((255,210,0)).qbrush
 		else:
@@ -93,11 +97,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('sm_match',  '',    'str',      False,   {'hidden': not SOLAN2,
-		                                               'lineBreaks': True,
-		                                               'width':50,
-		                                               'showTooltip': True,
-		                                               'cellDelegateClass': FuckYouRasmusDelegate}),
+			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
+		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
+			('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
+
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
 			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),
