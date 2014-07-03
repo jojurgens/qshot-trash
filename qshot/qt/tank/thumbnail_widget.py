@@ -12,6 +12,7 @@ import os
 import sys
 import tempfile
 import subprocess
+import datetime, socket
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
@@ -44,6 +45,7 @@ class ThumbnailWidget(QtGui.QWidget):
 
 		self._btns_transition_anim = None
 		self._update_ui()
+		self.thumbnail = None
 
 	# @property
 	def _get_thumbnail(self):
@@ -69,6 +71,7 @@ class ThumbnailWidget(QtGui.QWidget):
 		if self.thumbnail and self._are_any_btns_enabled():
 			self._ui.buttons_frame.show()
 			self._run_btns_transition_anim(QtCore.QAbstractAnimation.Forward)
+		super(ThumbnailWidget, self).enterEvent(event)
 
 	def leaveEvent(self, event):
 		"""
@@ -168,9 +171,9 @@ class ThumbnailWidget(QtGui.QWidget):
 
 	def _safe_get_dialog(self):
 		"""
-		Get the widgets dialog parent.
+		258,161Get the widgets dialog parent.
 
-		just call self.window() but this is unstable in Nuke
+		just257,157 call self.window() but this is unstable in Nuke
 		Previously this would
 		causing a crash on exit - suspect that it's caching
 		something internally which then doesn't get cleaned
@@ -184,6 +187,44 @@ class ThumbnailWidget(QtGui.QWidget):
 			current_widget = current_widget.parentWidget()
 
 		return None
+
+
+	def mouseMoveEvent(self, e):
+		if not self.thumbnail or e.buttons() != QtCore.Qt.LeftButton:
+			return
+
+		# write the relative cursor position to mime data
+		mimeData = QtCore.QMimeData()
+		# simple string with 'x,y'
+		#mimeData.setText('%d,%d' % (e.x(), e.y()))
+		mimeData.setUrls([QtCore.QUrl.fromLocalFile(self.path)])
+
+		# let's make it fancy. we'll show a "ghost" of the button as we drag
+		# grab the button to a pixmap
+		pixmap = QtGui.QPixmap.grabWidget(self)
+		#self.thumbnail#QtGui.QPixmap.grabWidget(self)
+
+		# below makes the pixmap half transparent
+		painter = QtGui.QPainter(pixmap)
+		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
+		painter.end()
+
+		# make a QDrag
+		drag = QtGui.QDrag(self)
+		# put our MimeData
+		drag.setMimeData(mimeData)
+		# set its Pixmap
+		drag.setPixmap(pixmap)
+		# shift the Pixmap so that it coincides with the cursor position
+		drag.setHotSpot(e.pos())
+
+		# start the drag operation
+		# exec_ will return the accepted action from dropEvent
+		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
+			print 'moved'
+		else:
+			print 'copied'
 
 
 #mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
@@ -244,9 +285,24 @@ class ThumbnailWidget(QtGui.QWidget):
 			# to be cross-platform and python 2.5 compliant, we can't use
 			# tempfile.NamedTemporaryFile with delete=False.  Instead, we
 			# use tempfile.mkstemp which does practically the same thing!
-			tf, path = tempfile.mkstemp(suffix=".png", prefix="screengrab_")
-			if tf:
-				os.close(tf)
+			path_tpl = tempfile.gettempdir() + '\\screengrab_%s_%s' \
+			    % (os.getenv('USERNAME', os.getenv('USERNAME')).lower(),
+			       datetime.datetime.now().strftime('%Y-%m-%d'))
+
+			for i in range(100):
+				if i == 0:
+					path = path_tpl+'.png'
+					if os.path.exists(path):
+						continue
+					break
+				else:
+					path = '%s_(%02d).png' % (path_tpl, i)
+					if not os.path.exists(path):
+						break
+
+			#tf, path = tempfile.gettempdir()(suffix=".png", prefix="screengrab_")
+			#if tf:
+			#	os.close(tf)
 
 			# do screenshot with thread so we don't block anything
 			screenshot_thread = ThumbnailWidget.ScreenshotThread(path)
@@ -260,6 +316,7 @@ class ThumbnailWidget(QtGui.QWidget):
 				raise tank.TankError("Failed to capture screenshot: %s" % er)
 
 			# load into pixmap:
+			from qshot import Path
 			pm = QtGui.QPixmap(path)
 			self.path = path
 		finally:
@@ -278,6 +335,7 @@ def main(parent, callback=None,
          thumbnailButton=False, galleryButton=False, noteButton=False):
 	win = QtGui.QMainWindow(parent)
 	win.setWindowFlags(Qt.WindowStaysOnTopHint)
+	win.setWindowTitle('Screengrab')
 	win.resize(22,22)
 	thumbWidget = ThumbnailWidget()
 	thumbWidget.setMinimumWidth(320)
@@ -308,6 +366,9 @@ def main(parent, callback=None,
 		if callback:
 			thumbWidget.thumbnail_changed.connect(lambda: callback(thumbWidget.path))
 
+	label = QtGui.QLabel('Click above to start grabbing. Drag\'n drop image to save it')
+	label.setStyleSheet('color: grey')
+	lay.addWidget(label)
 	win.show()
 	return win
 
