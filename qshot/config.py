@@ -12,8 +12,8 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-if os.getenv('USERDOMAIN').lower() == 'knut':
-	FEATURE = 'D:/'
+##if os.getenv('USERDOMAIN').lower() == 'knut':
+##	FEATURE = 'D:/'
 
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
@@ -46,7 +46,7 @@ LOAD_SETTINGS = {
 
 
 EMIT_DATA = True
-EMIT_INDEXES = not IS_DEV
+EMIT_INDEXES = True
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False

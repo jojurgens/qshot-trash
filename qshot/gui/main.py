@@ -237,17 +237,26 @@ class QshotWindow(qtwindow.MainWindow):
 		                                        app_id = self._app_id)
 
 		self.pages.signal_data_loaded.connect(self._on_data_loaded)
-		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
+##		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
+##
+		if CONFIG.EMIT_INDEXES:
+			self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changed_INDEXES)
+			self.pages.signal_after_view_selection_changed_INDEXES.connect(self.on_after_selection_changed_INDEXES)
+		else:
+			self.pages.signal_view_selection_changed.connect(self.on_view_selection_changed)
+			self.pages.signal_after_view_selection_changed.connect(self.on_after_selection_changed)
 
-		#self.pages.signal_view_selection_changed_INDEXES.connect(self.on_view_selection_changedXXX)
-		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
+##		self.pages.signal_data_loaded.connect(self.on_after_view_selection_changedXXX)
 		self.pages.signal_view_doubleclicked.connect(lambda *x:self.signal_view_doubleclicked.emit(*x))
 
 		self.pages.signal_go_to_project.connect(self.set_project)
 		self.pages.signal_command.connect(self._command_delegator)
+
+		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(self.statusbar_contents.set_info)
-		#self.pages.signal_show_takes.connect(self.gui.show_takes)
-		#self.pages.signal_set_url.connect(self.__set_url)
+
+##		self.pages.signal_show_takes.connect(self.gui.show_takes)
+##		self.pages.signal_set_url.connect(self.__set_url)
 		self.pages.signal_database_error.connect(
 		    lambda err: misc.show_database_error(self, err))
 		self.pages.signal_set_dirty.connect(self.set_dirty)
@@ -319,11 +328,11 @@ class QshotWindow(qtwindow.MainWindow):
 		            'Overview', 'Asset', 'Sequence', 'Scene', 'Shot', 'Task', 'Version',
 		            'Cut', 'Take'):
 			button = getattr(self.gui, 'pageLink_'+typ, None)
-			#def set_page_w_project_fix(t):
-			#	project = self.project or self.config_global['initial_project']
-			#	self.pages.set_page(project, t)
-			#if button:
-			#	button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
+##			def set_page_w_project_fix(t):
+##				project = self.project or self.config_global['initial_project']
+##				self.pages.set_page(project, t)
+##			if button:
+##				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
 			if button:
 				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
 				button.clicked[bool].connect(callback)
@@ -453,15 +462,18 @@ class QshotWindow(qtwindow.MainWindow):
 ##		       event.isAutoRepeat(), event.count())
 
 	def _on_data_loaded(self, data):
-		self.statusbar_contents.set_info('')
 		self.signal_data_loaded.emit(data)
+		self.statusbar_contents.set_info('', self.current_page())
+##		self.signal_data_loaded.emit(data)
+##		self.statusbar_contents.set_info('', self.current_page())
+		self.__set_debug_text()
 
 	def __pages(self):
 		pass
 
 	def set_project(self, project=None, set_page=True):
 		self.__debug('')
-		#self.statusbar_contents.set_info('', 'set_project')
+##		self.statusbar_contents.set_info('', 'set_project')
 		if project:
 			self.__debug('project is '+project['code'])
 		else:
@@ -686,15 +698,27 @@ class QshotWindow(qtwindow.MainWindow):
 		self.textWindow('Help', html, font='')
 
 
-	def on_view_selection_changedXXX(self, page, view, selected):
-		self.__debug('on_view_selection_changedXXX()')
-		self.statusbar_contents.set_info('', page) #
-		self.__set_debug_text()
+	if CONFIG.EMIT_INDEXES:
+		def on_view_selection_changed_INDEXES(self, page, view, selected):
+			self.__debug('on_view_selection_changed_INDEXES()')
+			self.statusbar_contents.set_info('', page) #
+			self.__set_debug_text()
 
-	def on_after_view_selection_changedXXX(self, sourcedata):
-		self.__debug('on_after_view_selection_changedXXX()')
-		self.statusbar_contents.set_info('', self.current_page()) #
-		self.__set_debug_text()
+		def on_after_selection_changed_INDEXES(self, page, view, selected):
+			self
+	else:
+		def on_view_selection_changed(self, page, view, selected):
+			self.__debug('on_view_selection_changed()')
+			self.statusbar_contents.set_info('', page) #
+			self.__set_debug_text()
+
+		def on_after_selection_changed(self, page, view, selected):
+			self
+
+##	def on_after_view_selection_changedXXX(self, sourcedata):
+##		self.__debug('on_after_view_selection_changedXXX()')
+##		self.statusbar_contents.set_info('', self.current_page()) #
+##		self.__set_debug_text()
 
 	#---------------------------------------------------------------------------
 
@@ -742,11 +766,11 @@ class QshotWindow(qtwindow.MainWindow):
 				model = self.current_page().model()
 				self.debug_label.setText('sorting: %s, grouping: %s' \
 			                          % (model.modelSortConfig, model.modelGroupBy))
-				##		'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
-				##		                % (colname, model.modelSortBy[0],
-				##		                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
-				##		                   model.modelSortBy[0],
-				##		                   model.modelSortConfig))
+##						'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
+##						                % (colname, model.modelSortBy[0],
+##						                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
+##						                   model.modelSortBy[0],
+##						                   model.modelSortConfig))
 
 
 from qshot.lib.dicts import DictMixin
@@ -1048,7 +1072,7 @@ class NoteCountThread(QtCore.QThread):
 ##				time.sleep(60)
 
 class Header(qshot_ui.Ui_MainWindow):
-	#signal_set_page = QtCore.pyqtSignal(str)
+##	signal_set_page = QtCore.pyqtSignal(str)
 	# gonna move ui stuff here
 	def __init__(self, parent, no_chrome):
 		self._parent = parent
@@ -1065,7 +1089,7 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
-		#self.centralwidget.setStyleSheet('')
+##		self.centralwidget.setStyleSheet('')
 		self._setup_login_button()
 		self._setup_buttons_stylesheet()
 		self._setup_chrome()
@@ -1155,7 +1179,7 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.noteCountLabel.hide()
 
 		if count_new:
-			#self.noteCountLabel.setPixmap(qicons.qshot.note_yellow_10.getQPixmap())
+##			self.noteCountLabel.setPixmap(qicons.qshot.note_yellow_10.getQPixmap())
 			self.noteCountLabel.setText('%i' % count_new)
 			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
 			                                     background: red;
@@ -1240,7 +1264,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 	def _setup_chrome(self):
 		if self.no_chrome:
-			#self._parent.setFrameless()
 			if SHOW_RELOADBUTT:
 				restartButtn = misc.setup_restart_button(__file__)
 				self.horizontalLayout_3.insertWidget(1, restartButtn)
@@ -1259,7 +1282,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
 			helpButton.setFlat(True)
 			helpButton.resize(30, 16)
-			#self.horizontalLayout_3.insertWidget(2, helpButton)
 			self.horizontalLayout_3.insertWidget(3, helpButton)
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 
@@ -1413,7 +1435,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.pageLinkSep_Home.hide()
 		self.pageLink_Take.hide()
 		self.pageLinkSep_Take.hide()
-		#self.pageLink_MyTasks.setText('Tasks')
 		self.pageLink_Task.hide()
 		self.pageLinkSep_Task.hide()
 		self.pageLink_Cut.hide()
@@ -1492,58 +1513,58 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 
 """
-class __HistoryMenu(QtGui.QMenu):
-##	def __init__(self, parent):
-##		super(HistoryMenu, self).__init__(parent)
-##		#self.DADDY = daddy
-
-	def showMenu(self, pos):
-		misc.historyMenu__showMenu(self,pos)
-
-class BookmarkMenu(QtGui.QMenu):
-	set_bookmarked_page = QtCore.pyqtSignal(str, str)
-
-	def __init__(self, parent, parent_window):
-		super(BookmarkMenu, self).__init__(parent)
-		self._inited = False
-		self._parent_window = parent_window
-
-	def showEvent(self, x):
-		misc._BookmarkMenu__showEvent(self)
-		super(BookmarkMenu, self).showEvent(x)
-
-	def	setPage(self, project, page):
-		self._parent_window.set_page2(project, page)
-
-	def addBookmark(self, *x):
-		reload(misc)
-		misc._BookmarkMenu__addBookmark(self)
-
-	def editBookmarks(self, *x):
-		reload(misc)
-		misc._BookmarkMenu__editBookmarks(self)
-def _BookmarkMenu__showEvent(self):
-
-	if not self._inited:
-		from qshot.qt.qthelpers import makeAction
-		bookmarks = [
-			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
-			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
-			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
-
-		for project, page in bookmarks:
-			makeAction(self, '%s - %s' % (project['name'], page),
-			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
-		self.addSeparator()
-		makeAction(self, 'Add bookmark')
-		makeAction(self, 'Edit bokkmarks...')
-		self._inited = True
-
-
-def _BookmarkMenu__addBookmark(self):
-	self
-def _BookmarkMenu__editBookmarks(self):
-	self
+##class __HistoryMenu(QtGui.QMenu):
+####	def __init__(self, parent):
+####		super(HistoryMenu, self).__init__(parent)
+####		#self.DADDY = daddy
+##
+##	def showMenu(self, pos):
+##		misc.historyMenu__showMenu(self,pos)
+##
+##class BookmarkMenu(QtGui.QMenu):
+##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
+##
+##	def __init__(self, parent, parent_window):
+##		super(BookmarkMenu, self).__init__(parent)
+##		self._inited = False
+##		self._parent_window = parent_window
+##
+##	def showEvent(self, x):
+##		misc._BookmarkMenu__showEvent(self)
+##		super(BookmarkMenu, self).showEvent(x)
+##
+##	def	setPage(self, project, page):
+##		self._parent_window.set_page2(project, page)
+##
+##	def addBookmark(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__addBookmark(self)
+##
+##	def editBookmarks(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__editBookmarks(self)
+##def _BookmarkMenu__showEvent(self):
+##
+##	if not self._inited:
+##		from qshot.qt.qthelpers import makeAction
+##		bookmarks = [
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
+##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
+##
+##		for project, page in bookmarks:
+##			makeAction(self, '%s - %s' % (project['name'], page),
+##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
+##		self.addSeparator()
+##		makeAction(self, 'Add bookmark')
+##		makeAction(self, 'Edit bokkmarks...')
+##		self._inited = True
+##
+##
+##def _BookmarkMenu__addBookmark(self):
+##	self
+##def _BookmarkMenu__editBookmarks(self):
+##	self
 """
 
 class StatusBarContents(object):

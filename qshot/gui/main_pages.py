@@ -72,9 +72,12 @@ class PageManager(QtGui.QWidget):
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
 	#signal_page__grid_selection_changed         = QtCore.pyqtSignal(object, object, list)
 	#signal_page__grid_selection_changed_v2      = QtCore.pyqtSignal(object, object)
-	signal_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
-	#signal_page__after_grid_selection_changed         = QtCore.pyqtSignal(object, object, list)
-	signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	if CONFIG.EMIT_INDEXES:
+		signal_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
+	if CONFIG.EMIT_DATA:
+		signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
+		signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 
 	def __init__(self, parent,
 	             config_global=None,
@@ -153,14 +156,33 @@ class PageManager(QtGui.QWidget):
 		# old style
 		w = page.widget
 
-		w.signal_view_selection_changed_INDEXES.connect(
-	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
-		                    self.signal_view_selection_changed_INDEXES, *x))
-		#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
+		if CONFIG.EMIT_INDEXES:
+			def emit_view_selection_changed_INDEXES(*x):
+				self.signal_view_selection_changed_INDEXES.emit(*x)
+			w.signal_view_selection_changed_INDEXES.connect(emit_view_selection_changed_INDEXES)
+	##	        lambda *x: EMIT('signal_view_selection_changed_INDEXES',
+	##		                    self.signal_view_selection_changed_INDEXES, *x))
+			#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
 
-		w.signal_after_view_selection_changed_INDEXES.connect(
-		    lambda *x: EMIT('signal_after_view_selection_changed_INDEXES',
-		                    self.signal_after_view_selection_changed_INDEXES, *x))
+			def emit_after_view_selection_changed_INDEXES(*x):
+				self.signal_after_view_selection_changed_INDEXES.emit(*x)
+			w.signal_after_view_selection_changed_INDEXES.connect(emit_after_view_selection_changed_INDEXES)
+	##		    lambda *x: EMIT('signal_after_view_selection_changed_INDEXES',
+	##		                    self.signal_after_view_selection_changed_INDEXES, *x))
+
+		if CONFIG.EMIT_DATA:
+			def emit_view_selection_changed(*x):
+				self.signal_view_selection_changed.emit(*x)
+			w.signal_view_selection_changed.connect(emit_view_selection_changed)
+	##	        lambda *x: EMIT('signal_view_selection_changed',
+	##		                    self.signal_view_selection_changed, *x))
+			#w.signal_after_view_selection_changed.connect(        lambda *x: emit(self.signal_page__after_grid_selection_changed, *x))
+
+			def emit_after_view_selection_changed(*x):
+				self.signal_after_view_selection_changed.emit(*x)
+			w.signal_after_view_selection_changed.connect(emit_after_view_selection_changed)
+	##		    lambda *x: EMIT('signal_after_view_selection_changed',
+	##		                    self.signal_after_view_selection_changed, *x))
 
 		w.signal_data_loaded.connect(
 		    lambda *x: EMIT('signal_data_loaded',
@@ -170,6 +192,7 @@ class PageManager(QtGui.QWidget):
 		    lambda *x: EMIT('signal_view_doubleclicked',
 		                    self.signal_view_doubleclicked, *x))
 
+		# todo: get rid of signal_set_window_title
 		page.widget.signal_set_window_title.connect(
 	        lambda *x: EMIT('signal_set_window_title',
 		                    self.signal_set_window_title, *x))
