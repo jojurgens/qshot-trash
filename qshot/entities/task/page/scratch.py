@@ -55,6 +55,7 @@ def create_shitbang(parent, rows, create_rootdir=False):
 		return
 
 	asset = rows[0].sourcedata
+
 	if asset['entity_type']=='Task':
 		from qshot.sql.model import Asset
 		asset = Asset.find_one(Asset.id==asset['asset_id'])
@@ -97,7 +98,10 @@ def create_shitbang(parent, rows, create_rootdir=False):
 	# All files exist, return
 	if not files_create:
 		message = 'All default files already exist. Nothing to do here.'
-		QtGui.QMessageBox.warning(parent, 'Warning', message, QtGui.QMessageBox.Ok)
+		if parent:
+			QtGui.QMessageBox.warning(parent, 'Warning', message, QtGui.QMessageBox.Ok)
+		else:
+			raise Exception(message)
 		return
 
 	message = ''
@@ -115,14 +119,15 @@ def create_shitbang(parent, rows, create_rootdir=False):
 	message += 'The following files and/or folders will be created:<br><br><font color="white">'+(' '*space)
 	message += ('<br>'+' '*space).join(sorted(files_create))
 
-	reply = QtGui.QMessageBox.question(parent,
+	if parent:
+		reply = QtGui.QMessageBox.question(parent,
                         'Create Files & Folders', message+'<br><br></font>Do you wanna party?',
 	                    QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
                         QtGui.QMessageBox.Yes)
 	# --------------------------------------------------------------------------
 
 	#reply = QtGui.QMessageBox.Yes
-	if reply == QtGui.QMessageBox.Yes:
+	if not parent or reply == QtGui.QMessageBox.Yes:
 ##		shortest = min(files_create, key=len)
 ##		if '.ma' in shortest or '.mb' in shortest or 'xgen'shortest.isfile():
 ##			shortest = shortest.parent
@@ -132,7 +137,8 @@ def create_shitbang(parent, rows, create_rootdir=False):
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,
 		# in case FileBrowser is showing
-		parent._emit_AFTER_selectionChanged()
+		if parent:
+			parent._emit_AFTER_selectionChanged()
 
 def create_shitbang_folders(rootdir, files_create, force_svn_add=False):
 	svn_add = []
