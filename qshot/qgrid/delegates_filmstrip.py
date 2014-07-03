@@ -25,7 +25,7 @@ if 1:
 			#	return
 
 			value = data.value
-			if value=='deferred':
+			if not value or value=='deferred':
 				return
 			filmstrip = data.value.get('filmstrip', {})
 			thumbnail = data.value.get('thumbnail', {})
@@ -410,10 +410,17 @@ if 1:
 		item = index.internalPointer()
 
 		# RULLETRAPPEN HACK
-		if item._sourceData_['entity_type'] == 'Version':
+		if 'entity_type' in item._sourceData_:
+			if item._sourceData_['entity_type'] == 'Version':
+				text = item.getValue('code')
+			else:
+				text = (item.get('name') or item.get('code'))['value']
+		elif 'imseq_name' in item._sourceData_:
+			# moviedrop hack
 			text = item.getValue('code')
 		else:
-			text = (item.get('name') or item.get('code'))['value']
+			text = 'bug #3831'
+
 
 		painter.drawText(x, y, w, h,
 		                 Qt.AlignCenter | Qt.AlignBottom,

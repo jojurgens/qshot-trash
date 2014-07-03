@@ -528,7 +528,11 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		img = item.get(imageColumns[0]['name'])['value'] or ''
 		if isinstance(img, dict):
-			img = img['thumbnail_path']
+			# moviedrop bug
+			if 'thumbnail_path' not in img and 'thumbnail' in img:
+				img = img['thumbnail']['path']
+			else:
+				img = img['thumbnail_path']
 		if '%' in img:
 			img = img % self.getThumbnailSize(self.imageWidth)
 
