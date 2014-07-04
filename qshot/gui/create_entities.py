@@ -306,6 +306,61 @@ class CreateAsset(CreateEntity):
 
 		self.save()
 
+	def dragEnterEvent(self, event):
+		if event.mimeData().hasUrls:
+			event.accept()
+		else:
+			event.ignore()
+
+	def dragMoveEvent(self, event):
+		if event.mimeData().hasUrls:
+			#event.setDropAction(QtCore.Qt.CopyAction)
+			event.accept()
+		else:
+			event.ignore()
+
+	def dropEvent(self, event):
+		if event.mimeData().hasUrls:
+			event.setDropAction(QtCore.Qt.CopyAction)
+			event.accept()
+			links = []
+			if len(event.mimeData().urls()) > 1:
+				QtGui.QMessageBox.critical(self, 'Error',
+				                           'Please drop a single file or folder',
+				                           QtGui.QMessageBox.Ok)
+			path = event.mimeData().urls()[0].toLocalFile()
+			print path
+			assetname, category, path, filename = resolve_asset_from_path(path)
+			print assetname, category, path, filename
+			self.gui.f_code.setText(assetname)
+			import qshot.qt.qthelpers as qth
+			qth.setValue(self.gui.f_type, category)
+			self.gui.f_path_root.setText(path)
+			self.gui.f_path_ref.setText(filename)
+		else:
+			event.ignore()
+
+
+def resolve_asset_from_path(path):
+	#from qshot import Path
+	if os.path.isfile(path):
+		path, filename = os.path.split(path)
+	else:
+		filename = ''
+	path = path.replace('\\','/')
+	assert 'asset' in path.lower()
+	base = path.split('/asset/')[1]
+	category = base.split('/')[0]
+	assetname = path.split('/')[-1]
+
+	if category == 'setdress':
+		category = 'SetDress'
+	else:
+		category = category.capitalize()
+
+	return assetname, category, path, filename
+
+
 
 class CreateSequence(CreateEntity):
 	entity_type = 'Sequence'
