@@ -3,6 +3,7 @@ import imp
 import pprint
 from qshot.qt import QtCore
 import qshot
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
@@ -328,7 +329,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			text = 'xxx'
 		self.__debug(text)
 
-		return str(round(time.time()-tm,2)) + text
+		if CONFIG.IS_DEV:
+			return str(round(time.time()-tm,2)) + 's ' + text
+		else:
+			return text
 
 
 	def _on_hotkey_pressed(self, hotkey):

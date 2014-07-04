@@ -6,7 +6,6 @@ print __file__ + '\n'
 import pprint
 
 NOTE_COUNT_THREAD = True
-SHOW_RELOADBUTT = 'dev' in __file__
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -80,6 +79,8 @@ _DEFAULT_PROJECTS = {
         'project_type': 'Commercial',
         'status': 'Test'}
 }
+
+SHOW_RELOADBUTT = CONFIG.IS_DEV
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -1282,7 +1283,11 @@ class Header(qshot_ui.Ui_MainWindow):
 			helpButton.setIcon(qicons.icons.kukmerke.getQIcon())
 			helpButton.setFlat(True)
 			helpButton.resize(30, 16)
-			self.horizontalLayout_3.insertWidget(3, helpButton)
+			if CONFIG.IS_DEV:
+				self.horizontalLayout_3.insertWidget(3, helpButton)
+			else:
+				self.horizontalLayout_3.insertWidget(1, helpButton)
+
 			helpButton.clicked[bool].connect(lambda x: self._parent.pages.set_page(None, 'Help'))
 
 		else:

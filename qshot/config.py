@@ -1,6 +1,6 @@
 import time, os
 import socket as _socket
-IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+IS_DEV = False#_socket.gethostname().lower() in ('knut', 'stasjon70')
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'

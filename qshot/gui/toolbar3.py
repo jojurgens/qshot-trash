@@ -37,6 +37,8 @@ class ToolBar(QtGui.QToolBar):
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
+		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
+
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
 				widget.setFocusPolicy(Qt.NoFocus)
@@ -170,7 +172,7 @@ class ViewButton(QtGui.QPushButton):
 		self.setToolTip(doc)
 		self.setStatusTip(doc)
 		self.set_view_icon(self, icon)
-		#self.setStyleSheet(button_stylesheet)
+
 
 	def set_view_icon(self, button, icon_on, icon_disabled='', size=ICON_SIZE):
 		icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
@@ -250,11 +252,6 @@ class ViewButtonRow(QtGui.QFrame):
 
 	def add_items(self):
 		self.buttons = add_view_buttons(self, self.mainLayout, self.config, self.GROUPING_FIX_THIS)
-
-		#self.button_setView_grid.setChecked(True)
-
-##		self.buttons['setView_grid'].setShortcut('g')
-##		self.buttons['setviewLayout_box'].setShortcut('b')
 
 		self.buttons['setView_grid'].clicked[bool].connect(
 		    lambda x: self.viewSlider_thumbnails.hide())
@@ -337,38 +334,7 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 		    'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
 		    '',
 		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
-
-		#if CONFIG.SCHEME == 'white':
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
-##			"""
-##			QPushButton {
-##			     border: 1px solid rgb(150,150,150);
-##			     %s
-##			     min-width: 30px;
-##			     min-height: 18px;
-##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
-##			 }
-##
-##			   QPushButton:checked {
-##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
-##			 }""" % radius)
-##		else:
-##			buttons[butt].setStyleSheet("""
-##			QPushButton {
-##			     border: 1px solid rgb(50,50,50);
-##			     %s
-##			     min-width: 30px;
-##			     min-height: 18px;
-##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
-##			 }
-##
-##			   QPushButton:checked {
-##			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
-##			 }""" % radius)
 
 	return buttons
 
@@ -418,6 +384,3 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
-
-
-

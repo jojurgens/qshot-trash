@@ -99,7 +99,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
 			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
 		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
-			('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
+		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
+		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
 
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
