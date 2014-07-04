@@ -202,6 +202,8 @@ def	find_versions_on_disk(step,
 
 		if not render_subdirs:
 			return []
+
+
 		if isinstance(render_subdirs, basestring):
 			render_subdirs = [render_subdirs]
 		render_subdirs = map(Path, render_subdirs)
@@ -383,9 +385,9 @@ def _path_banana(projectdir, path_full):
 def save_versions(projectdir,
                   versions_on_disk,
                   db_versions = None,
-                  #code = None,
-                  #name = None,
-                  #layer = None,
+                  code = None,
+                  name = None,
+                  layer = None,
                   step = None,
                   project = None,
                   sequence = None,
@@ -414,8 +416,10 @@ def save_versions(projectdir,
 		db_version = db_version_dict.get(v.path_base)
 
 		#if (args['name, code, layer) == (None, None, None):
-		name, code, layer = CODE(v.metadata['projectname'], step,
-		                         v.metadata['shotname'], v.path_base)
+		name, code,layer = args['name'],args['code'],args['layer']
+		if (name,code,layer) == (None, None, None):
+			name, code, layer = CODE(v.metadata['projectname'], step,
+				                     v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
 		if db_version is None:
