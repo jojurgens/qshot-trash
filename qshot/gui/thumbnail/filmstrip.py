@@ -19,12 +19,12 @@ LOG = _logger.debug
 def _add_error_message(what, entry, err):
 	try:
 		entry.update({what+'_path':'',
-			          what+'_frames': '',
-			          what+'_error': str(err)})
+				      what+'_frames': '',
+				      what+'_error': str(err)})
 	except UnicodeDecodeError:
 		entry.update({what+'_path':'',
-			          what+'_frames': '',
-			          what+'_error': 'UnicodeDecodeError'})
+				      what+'_frames': '',
+				      what+'_error': 'UnicodeDecodeError'})
 
 V = m.Version
 
@@ -46,7 +46,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	# Dirty DragonFrame take hack - use hq frames (usually smaller, so quicker conversion)
 	# This may fail on dragons folders that arent in their stanard locations
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	if v.take_id:
+	if v.take_id and v.step=='shoot':
 		import qshot.programs.dragon.paths as dragonpaths
 		takedata = dragonpaths.resolve_takedata_from_path(path.parent)
 		takepaths = dragonpaths.get_paths(**takedata)
@@ -126,27 +126,27 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 
 	#prinxt v, length, len(frames)#, '-', length / 15, length / 15
 	entry = {
-        'source': path,
-        'ext': ext,
-        'source_in': v.source_in,
-        'source_out': v.source_out,
+		'source': path,
+		'ext': ext,
+		'source_in': v.source_in,
+		'source_out': v.source_out,
 
-        'thumbnail_path':    path_thumbnail,
-        'thumbnail_sourceframe':  None,
-        'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
-	    #'thumbnail_source_date':
-        #'thumbnail_source_modified': None,
+		'thumbnail_path':    path_thumbnail,
+		'thumbnail_sourceframe':  None,
+		'thumbnail_sizes':   ','.join(map(str, [64, 128, 240, 320, 512, 720])),
+		#'thumbnail_source_date':
+		#'thumbnail_source_modified': None,
 
-        'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
-        'filmstrip_frames':  len(frames),
-        'filmstrip_sizes':   '320',
-        'filmstrip_gapsize': gapsize,
+		'filmstrip_path':    path_filmstrip if len(frames)> 0 else '',
+		'filmstrip_frames':  len(frames),
+		'filmstrip_sizes':   '320',
+		'filmstrip_gapsize': gapsize,
 
-        #'shot_id': v.shot.id,
-        #'version_id': v.shot.id,
-        #'step': 'comp',
-        'created_at': datetime.datetime.now()
-    }
+		#'shot_id': v.shot.id,
+		#'version_id': v.shot.id,
+		#'step': 'comp',
+		'created_at': datetime.datetime.now()
+	}
 
 	if v.thumbnail and 'movie' in v.thumbnail:
 		entry['movie'] = v.thumbnail['movie']
@@ -163,7 +163,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					montageSHIT = _filmstrip_montage(entry, w,h, frames, path_filmstrip)
 		else:
 			entry.update({'filmstrip_path':'',
-		                  'filmstrip_frames': ''})
+						  'filmstrip_frames': ''})
 
 		# MAKE THUMBNAILS
 		if frames:
@@ -174,14 +174,14 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 					source = Path(frames[int(len(frames)/2)])
 				if CONFIG.IS_DEV:
 					thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-					                                source_width=1280, source_height=720,
-					                                target_width=w, target_height=h)
+										            source_width=1280, source_height=720,
+										            target_width=w, target_height=h)
 					entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 				else:
 					try:
 						thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
-						                                source_width=1280, source_height=720,
-						                                target_width=w, target_height=h)
+												        source_width=1280, source_height=720,
+												        target_width=w, target_height=h)
 						entry['thumbnail_sourceframe'] = int(source.splitnum()[1])
 
 					except Exception as err:
@@ -190,7 +190,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 						_add_error_message('filmstrip', entry, err)
 		else:
 			entry.update({'thumbnail_path':'',
-		                  'thumbnail_sizes':''})
+						  'thumbnail_sizes':''})
 
 		#entry['time_convert'] = round(time.time()-tmm, 4)
 
@@ -220,16 +220,22 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	return entry
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
+	frames = frames[:]
+	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+		for i,f in enumerate(frames):
+			# from 2103x1401
+			frames[i] = f+'[2103x1183+0+109]'
+
 	cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
-			           % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
+		   % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
 	LOG(cmd.strip())
 	tm = time.time()
 	import subprocess
 	process = subprocess.Popen(cmd.strip(),
-	                           shell=True,
-					           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT)
+		                       shell=True,
+		                       stdin=subprocess.PIPE,
+		                       stdout=subprocess.PIPE,
+		                       stderr=subprocess.STDOUT)
 	#creationflags=0x08000000)
 	# http://bugs.python.org/msg73408
 	#print 'imagemagick/montage', process.communicate()
@@ -255,7 +261,7 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 		else:
 			# todo: pass versions as list of ids
 			versions = m.Version.find(V.projectname==projectname,
-			                          V._thumbnail==None)
+						              V._thumbnail==None)
 
 	RESULT = []
 	TM = time.time()
@@ -278,9 +284,17 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 		print 'Thumbnails total time:', TM
 
 if __name__=='__main__':
-	#Version__create_thumbnail_and_filmstrip(12116, refresh=True)
+	if 'qshot-dev' in __file__:
+		versions = m.Version.find(m.Version.projectname=='solan',
+			                      m.Version.step != 'vfx',
+			                      m.Version.step != 'comp')
+		for v in versions:
+			try:
+				Version__create_thumbnail_and_filmstrip(v, refresh=True)
+			except Exception as err:
+				print 'ERRRRRRORO',repr(err)
+
 	import sys
 	args = eval(sys.argv[1])
 	do_filmstrip_lalala(**args)
-
 
