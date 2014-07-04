@@ -543,6 +543,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
 	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
+	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
 
 
 ##	@sq.orm.validates('project')

@@ -11,6 +11,8 @@ from qshot.sql.model import Project, Shot, Sequence, Version
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS = True
 
+CREATE_SHOTS = False
+
 
 def duplicate_shot(source_shot, project, sequence, code='',
                    copy_versions=False, copy_tasks='NOT IMPLEMENTED',
@@ -93,40 +95,75 @@ del(s2_shots_list, s3_shots_list)
 def sync_seq(seqname, a3_shots, project_35, a2_by_code, a2_shots):
 	seq35 = s35_seqs[seqname]
 	if seqname in a3_shots:
-		shots = a3_shots[seqname]
-		for s in shots:
-			new_shot = duplicate_shot(s, project_35, seq35,
-			                          copy_versions=True, commit=False)
-			new_shot.description = 'a3 %i' % s.id
-			if '(' not in  new_shot.sequence.code:
-				new_shot.sequence.code = new_shot.sequence.code + ' (3)'
+		shots_3 = a3_shots[seqname]
+		for an3_shot in shots_3:
+			# If no version and thumbnail on an3, we assume it's an empty shot.
+			# Use an2 then, except get cuts from the shot in an3
+			an2_shot = a2_by_code.get(an3_shot.code)
 
-			# use version from anm2 if none exists on corresponding shot in anm3
-			if not s.versions and not s._thumbnail:
-				shot_anm2 = a2_by_code.get(s.code)
-				if shot_anm2:
-					s._thumbnail = shot_anm2._thumbnail
-					for v in shot_anm2.versions:
-						new_version = duplicate_version(v, new_shot, commit=False)
-						new_version.name = 'a2-'+new_version.name
-						new_version.code = 'a2-'+new_version.code
-						#new_shot.versions.append(new_version)
-						new_shot.description = new_shot.description + 'v2'
-			else:
+			# set anm_source - tells us which animatic is used for each shot on new project
+			if an2_shot:
+				an2_shot.sm_anm_source = 3
+			an3_shot.sm_anm_source = 3
+
+			source_shot = an3_shot
+			if not an3_shot.versions and not an3_shot._thumbnail:
+				if an2_shot:
+					source_shot = an2_shot
+					an2_shot.sm_anm_source = 2
+					an3_shot.sm_anm_source = 2
+
+			if CREATE_SHOTS: # duplicate shot from an3 - we'll need to copy over breakdown data from an2 later
+				new_shot = duplicate_shot(source_shot, project_35, seq35,
+					                      copy_versions=True, commit=False)
+				#new_shot.description = 'a3 %i' % s.id
+				if '(' not in  new_shot.sequence.code:
+					new_shot.sequence.code = new_shot.sequence.code + ' (3)'
+
 				for v in new_shot.versions:
-					v.name = 'a3-'+v.name
-					v.code = 'a3-'+v.code
-					new_shot.description = new_shot.description + 'v3'
+					v.name = '%s-%s' % (source_shot.sm_anm_source, v.name)
+					v.code = '%s-%s' % (source_shot.sm_anm_source, v.code)
+
+##			# if no version on an3, we assume it's an empty shot and copy  version from anm2 if none exists on corresponding shot in anm3
+##			if not s.versions and not s._thumbnail:
+##				# copy and attcah v2 versions
+##				if an2_shot:
+##					s._thumbnail = an2_shot._thumbnail
+##					for v in an2_shot.versions:
+##						if CREATE_SHOTS:
+##							new_version = duplicate_version(v, new_shot, commit=False)
+##							new_version.name = 'a2-'+new_version.name
+##							new_version.code = 'a2-'+new_version.code
+##							#new_shot.versions.append(new_version)
+##							#new_shot.description = new_shot.description + 'v2'
+##							new_shot.sm_anm_version  = '2'
+##					s.sm_anm_version = '2'
+##					an2_shot.sm_anm_version = '2'
+##			else:
+##				# using v3 versions
+##				s.sm_anm_version = '3'
+##				an2_shot = a2_by_code.get(s.code)
+##				if an2_shot:
+##					an2_shot.sm_anm_version = '3'
+##				if CREATE_SHOTS:
+##					for v in new_shot.versions:
+##						v.name = 'a3-'+v.name
+##						v.code = 'a3-'+v.code
+##						#new_shot.description = new_shot.description + 'v3'
 
 	else:
-		shots = a2_shots[seqname]
+		shots_2 = a2_shots[seqname]
 		#print seqname in s35_seqs,'-2', seqname, len(shots)
-		for s in shots:
-			new_shot = duplicate_shot(s, project_35, seq35,
-			                          copy_versions=True, commit=False)
-			new_shot.description = 'a2 %i v2' % s.id
-			if '(' not in  new_shot.sequence.code:
-				new_shot.sequence.code = new_shot.sequence.code + ' (2)'
+		for an2_shot in shots_2:
+			an2_shot.sm_anm_source = 2
+
+			if CREATE_SHOTS:
+				new_shot = duplicate_shot(an2_shot, project_35, seq35,
+					                      copy_versions=True, commit=False)
+				#new_shot.description = 'a2 %i v2' % s.id
+				if '(' not in  new_shot.sequence.code:
+					new_shot.sequence.code = new_shot.sequence.code + ' (2)'
+				#s.sm_anm_version = '2'
 
 for seqname in sorted(a2_shots.keys()):
 	sync_seq(seqname, a3_shots, project_35, a2_by_code, a2_shots)
@@ -136,12 +173,14 @@ for seqname in sorted(a3_shots.keys()):
 		seq35 = s35_seqs[seqname]
 		shots = a3_shots[seqname]
 		#print seqname in s35_seqs, '#3', seqname, len(shots)
-		for s in shots:
-			new_shot = duplicate_shot(s, project_35, seq35,
+		for an3_shot in shots:
+			an3_shot.sm_anm_source = 3
+			if CREATE_SHOTS:
+				new_shot = duplicate_shot(an3_shot, project_35, seq35,
 				                      copy_versions=True, commit=False)
-			new_shot.description = 'a3 %i v3' % s.id
-			if '(' not in  new_shot.sequence.code:
-					new_shot.sequence.code = new_shot.sequence.code + ' (3)'
+				#new_shot.description = 'a3 %i v3' % s.id
+				if '(' not in  new_shot.sequence.code:
+						new_shot.sequence.code = new_shot.sequence.code + ' (3)'
 
 
 Project.commit()
