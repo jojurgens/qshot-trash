@@ -159,7 +159,7 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, VFX,'comp'],
+                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp'],
     page = _(
         default = 'Shot',
     ),
@@ -175,7 +175,7 @@ CONFIG = _(
                             'uv', 'texture', 'shading',
                             'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
                 Take     = ('anim', 'render', CLEAN)
@@ -255,7 +255,7 @@ CONFIG = _(
             steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'vfx', 'comp'),
+                               'fx', 'vfx', 'comp'),
                       Sequence = ('setup', 'layout', 'editorial',
                                   'block', 'anim', 'light', 'render',
                                   'vfx', 'comp')
