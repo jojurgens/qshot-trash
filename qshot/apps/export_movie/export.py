@@ -153,7 +153,6 @@ class ExportMovies(object):
 			                rvio_overlay=self.args['OVERLAY'],
 			                **rv_options)
 			rvio_command = self.rv.get_command(output)
-			#rvio_command.
 			if rvio_command.startswith('['):
 				print 'WARNING: Single file Rv command'
 				rvio_command = rvio_command[1:-1]
@@ -188,7 +187,6 @@ class ExportMovies(object):
 		if not self.rv:
 			self.get_commands()
 		self.rv.play()
-
 
 
 	def submit(self, commands=None):
