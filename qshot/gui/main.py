@@ -1137,8 +1137,8 @@ class Header(qshot_ui.Ui_MainWindow):
 ##		self.history_menu = HistoryMenu(self._parent)
 ##		self.previousButton.setContextMenuPolicy(Qt.CustomContextMenu )
 ##		self.previousButton.customContextMenuRequested.connect(self.history_menu.showMenu)
-		self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-		self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+		#self.previousButton.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+		#self.nextButton.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
@@ -1339,7 +1339,7 @@ class Header(qshot_ui.Ui_MainWindow):
 ##	        'delay before each row is shown when scrolling.')
 ##		self.live_dangerously.setText('Enable faster loading (beta)')
 ##		self.live_dangerously.setStyleSheet('color:yellow')
-		self.live_dangerously.hide()
+#		self.live_dangerously.hide()
 
 
 	def _add_projectMenu(self):

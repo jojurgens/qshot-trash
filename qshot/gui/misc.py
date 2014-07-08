@@ -101,8 +101,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
 			                 'kongsberg_uae',
-			                 #'aukrust_maaneferd',
 			                 'solan2_animatic3',
+			                 'solan2_animatic35',
 			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
