@@ -56,6 +56,8 @@ class Details(QtGui.QWidget):
 
 		if ui:
 			self.gui = self.setupGui(ui)
+			if hasattr(self.gui, 'groupBox_dates'):
+				self.gui.groupBox_dates.hide()
 
 		self.dirty = False
 		self.initial_values = {}
@@ -131,7 +133,10 @@ class Details(QtGui.QWidget):
 		self._setup_thumbnail_menu()
 
 		if self.SIDEBAR:
-			self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+			try:
+				self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
+			except:
+				print 'thumbnail insert failed'
 		else:
 			#if hasattr(self.gui, 'thumbnailContainer'):
 			layout = self.gui.thumbnailContainer.layout()
@@ -270,7 +275,7 @@ class Details(QtGui.QWidget):
 
 	def duplicate(self):
 		if not self.gui.f_id.text():
-			QtGui.QMessageBox.critical(self.gui.tabWidget,
+			QtGui.QMessageBox.critical(self,
 			        'No can\'t do',
 			        "Nothing selected, or current %s hasn\'t been saved yet" % self.page_type.lower(),
 			        QtGui.QMessageBox.Yes)
@@ -284,6 +289,7 @@ class Details(QtGui.QWidget):
 		elif self.page_type=='Asset':
 			1
 		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
+		self.initial_values = {}
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
 

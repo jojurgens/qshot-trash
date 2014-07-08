@@ -17,11 +17,22 @@ find(['tasks.users.firstname','is','jo'])
 """
 
 def do_condition(E, condition):
+	"""
+	``condition`` can either be a complete ENTRY: ::
+
+	    {'operator': 'and',
+		'conditions': [['status', 'is', ['rdy']],
+	                   ['usernames', 'is', [u'Jo']]]}
+
+	Or just a single condition EXPRESSION: ::
+
+	   ['usernames', 'is', [u'Jo']
+
+	The latter only happend when this function is called recursively by itself.
+
+	"""
 	if isinstance(condition, dict):
-		"""If dict, current entry is another condition dict - for example
-		   {'operator': 'and',
-		   'conditions': [['status', 'is', ['rdy']], ['usernames', 'is', [u'Jo']]]}
-		"""
+		"""If dict, a complete ENTRY"""
 		more_conditions = []
 		for cond in condition['conditions']:
 			# recurse each entry
@@ -32,13 +43,17 @@ def do_condition(E, condition):
 			thing = more_conditions[0]
 		else:
 			# More than one, combine into one expression with and/or
-			and_or = (or_, and_)[condition['operator']=='and']
+			if condition['operator'] == 'all':
+				condition['operator'] = 'and' # fuck it for now
+			if condition['operator'] == 'any':
+				condition['operator'] = 'or' # fuck it for now
+			if condition['operator'] not in ('and','or'):
+				print ValueError("Operator must be 'and' or 'or'")
+			and_or = (or_, and_)[condition['operator'] in ('and','all')]
 			thing  = and_or(*more_conditions)
 		return thing
 	else:
-		"""Entry is a single STATEMENT, for example ['usernames', 'is', [u'Jo']
-		This only happens when this function is calling itself recursively; we should
-		insist on the original call being wrapped in {operator, conditions}"""
+		"""Single condition EXPRESSION - for example ['usernames', 'is', [u'Jo']"""
 		clause = None
 
 		# eg field='usernames', comparision='is', value=['Jo']
@@ -106,6 +121,8 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if comparison == 'is not':
+				comparison = 'is_not'
 			if comparison=='is':
 				clause = field==value
 			elif comparison == 'is_not':

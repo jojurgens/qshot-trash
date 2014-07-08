@@ -9,6 +9,7 @@ after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
 import qshot.config as qsconfig
+import qshot.configg.gui as guiConfig
 from qshot.qgrid._import_modules import *
 
 from qshot.qt import QtCore, QtGui, Qt
@@ -145,17 +146,24 @@ class EditDelegate_mixin(object):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
-		if not self.editable:
+		if not self.columnSingle:
 			return
-
+		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
+			return
+		if self.columnSingle.showMenuOnDoubleClick:
+			return
+		if not self.editable and self.columnSingle.datatype == 'bool':
+			return
 		if index.internalPointer().isGroupingRow:
 			return
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
-			                                        self.columnSingle.lineBreaks) # readOnly = not self.editable
+			                                        self.columnSingle.lineBreaks,
+			                                        readOnly = not self.editable)
 		else:
-			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent) # readOnly = not self.editable
+			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent,
+			                                        readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft
 			if self.columnSingle['datatype'] in ('float', 'int') \
@@ -202,6 +210,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		print 'setEditorData', editor
 		value = index.model().data(index, QtCore.Qt.EditRole)
+		if not value and not self.editable:
+			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
 			print 'IS EDITING'
 			return
@@ -220,6 +230,8 @@ class EditDelegate_mixin(object):
 
 	def setModelData(self, editor, model, index):
 		self.__debug('')
+		if not self.editable:
+			return
 		value = self.eeditor.getValue()
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing edtor on code column
@@ -433,6 +445,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			# version_latest error wtf
 			return fontColor, QtGui.QBrush(QtGui.QColor('red'))
 
+		HOVER = self.delegateConfig['hoverRows']\
+			 and hover is not False\
+		     and (option.state & QtGui.QStyle.State_MouseOver)\
+		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+
 		if data.foregroundColor:
 			return fontColor, data.foregroundColor.qbrush
 
@@ -446,31 +463,38 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# selected
 		elif self.delegateConfig.get('verticalHighlight') == columnCode:
-			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
+			color = COLORS['rowSelected']
+			if self.delegateConfig['prettyBlue']:
+				color =  (57, 102, 157)
+			backgroundColor = QtGui.QBrush(QtGui.QColor(*color))
+
 			if index.row()%2==0:
-				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 10, 15)
+				backgroundColor = Color2(color).hsvChange(0, 10, 10)
 				backgroundColor = backgroundColor.qbrush
 			self.__colorWhere = 1
 
 		elif self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
-			#option.state = option.state ^ QtGui.QStyle.State_HasFocus
-			#self.parent().style().drawPrimitive(QtGui.QStyle.PE_FrameFocusRect, option, painter)
-			#option.state = QtGui.QStyle.State_Selected
-			#option.state = option.state = 0
 
-			#backgroundColor = option.palette.highlight()
-			backgroundColor = QtGui.QBrush(QtGui.QColor(*COLORS['rowSelected'][self.dark]))
-			if index.row()%2==0:
-				backgroundColor = Color2(COLORS['rowSelected'][self.dark]).hsvChange(0, 10, 15)
-				backgroundColor = backgroundColor.qbrush
+			color = COLORS['rowSelected']
+			if self.delegateConfig['prettyBlue']:
+				color =  (57, 102, 157)
+
+			if index.row() % 2==0:
+				if HOVER:
+					backgroundColor = Color2(color).hsvChange(0, 0, 23)
+				else:
+					backgroundColor = Color2(color).hsvChange(0, 0, 10)
+			else:
+				backgroundColor = Color2(color)
+				if HOVER:
+					backgroundColor = backgroundColor.hsvChange(0, 0, 23)
+
+			backgroundColor = backgroundColor.qbrush
 			self.__colorWhere = 2
 
 		# hover
-		elif self.delegateConfig['hoverRows']\
-			 and hover is not False\
-		     and (option.state & QtGui.QStyle.State_MouseOver)\
-		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value):
+		elif HOVER:
 			# show row hover color. Requires TreeView.setMouseTracking(True) to be set
 			backgroundColor = self.colors['rowHover'].qbrush
 			self.__colorWhere = 8
@@ -510,6 +534,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				self.__colorWhere = 11
 
 		return fontColor, backgroundColor
+
+# not in use yet
+##	def isHovered(self, option, data):
+##		return self.delegateConfig['hoverRows']\
+##		     and (option.state & QtGui.QStyle.State_MouseOver)\
+##		     and not (isinstance(data.value, dict) and 'filmstrip' in data.value)
+
 
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 10

@@ -1,0 +1,68 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
+import time
+from qshot import Path
+import qshot.sql.helpers as sqh
+import qshot.sql.model as m
+import qshot.sql.events
+
+##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
+SKIP_PROJECTS = ('pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
+                 'hakkebakke_pilot '
+                 'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck '
+                 'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds '
+                 'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster').split(' ')
+
+TIMING = {}
+
+def timing(func):
+	def wrapper(*args, **kwargs):
+		name = str(func).split(' ')[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		TIMING[(name, args)] = round(time.time()-tm, 3)
+		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		return result
+	return wrapper
+
+def _print(what, key, project, path):
+	try:
+		print ' '.join([what, key, project.code, path])
+	except:
+		print ' '.join([what, key, str(project.id)])
+
+@timing
+def cleanup_project_files():
+	projects = m.Project.find()
+	for pr in projects:
+##		if pr.path_online:
+##			pr.path_offline = pr.path_online
+##			pr.path_online = None
+##		pr.path_offline_exists = pr.path_online_exists
+##		pr.path_online_exists = None
+##		continue
+
+		for key in ('movie', 'offline', 'online', 'root'):
+			if key=='offline':
+				continue
+			path = pr['path_'+key]
+			if path and path.startswith('//'):
+				pr['path_'+key] = path.replace('/','\\')
+			path = Path(path)
+			if path in (None, '', '.'):
+				#_print('nada',key,pr, path)
+				if pr['path_'+key+'_exists'] is not None:
+					pr['path_'+key+'_exists'] = None
+				continue
+
+			if path.exists():
+				#_print('exists',key,pr, path)
+				pr['path_'+key+'_exists'] = True
+			else:
+				_print('missing',key,pr, path)
+				pr['path_'+key+'_exists'] = False
+	m.Project.commit()
+
+if __name__=='__main__':
+	cleanup_project_files()

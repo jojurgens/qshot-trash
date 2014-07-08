@@ -1,7 +1,7 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
-import qshot.gui.pages.page_mixins
+import qshot.gui.pages.playback
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -10,7 +10,7 @@ _LOGNAME = get_logname(__file__)
 ##	USERNAME = 'jo'
 
 class Page(qshot.gui.pages.entity_page.EntityPage,
-           qshot.gui.pages.page_mixins.PlaybackMixin):
+           qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Task'
 
 	_config_overrides = {
@@ -69,6 +69,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.__debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(
 			    rows[0]['sourcedata']['project'], False)
+		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])
+		self.toolBar.playback_menu_button.setEnabled(shots_selected)
+		self.toolBar.play_selected_button.setEnabled(shots_selected)
+
+
 
 
 

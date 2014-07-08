@@ -79,6 +79,7 @@ name                         type            info                               
 **asset**                    *one_to_many*   Relationship between and Asset.files and Assetfile.asset                                                     True
 **asset_id**                 *Integer*                                                                                                                    True
 **code**                     *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
+**comment**                  *VARCHAR*                                                                                                                    True
 **created_at**               *DateTime*                                                                                                                   True
 **created_by**               *one_to_many*   ['Assetfile.created_by_id', 'User.id']                                                                       True
 **created_by_id**            *Integer*                                                                                                                    True
@@ -89,6 +90,7 @@ name                         type            info                               
 **file_size_pretty**         *Unicode*                                                                                                                    True
 **format**                   *Unicode*                                                                                                                    True
 **id**                       *Integer*       The record's primary key                                                                                     False
+**link_code**                *Unicode*                                                                                                                    True
 **link_type**                *Unicode*                                                                                                                    True
 **name**                     *Unicode*                                                                                                                    True
 **path**                     *Unicode*                                                                                                                    True
@@ -100,6 +102,8 @@ name                         type            info                               
 **sequence**                 *one_to_many*   ['Assetfile.sequence_id', 'Sequence.id']                                                                     True
 **sequence_id**              *Integer*                                                                                                                    True
 **sg**                       *Integer*                                                                                                                    True
+**shot**                     *one_to_many*   ['Assetfile.shot_id', 'Shot.id']                                                                             True
+**shot_id**                  *Integer*                                                                                                                    True
 **show_in_project_gallery**  *Boolean*                                                                                                                    False
 **status**                   *Unicode*                                                                                                                    True
 **step**                     *Unicode*                                                                                                                    True
@@ -199,6 +203,7 @@ Note
 ======================  ==============  ===========================================================================================================  ==========
 name                    type            info                                                                                                         nullable
 ======================  ==============  ===========================================================================================================  ==========
+**_thumbnail**          *VARCHAR*                                                                                                                    True
 **assets**              *many_to_many*  Relationship between ``Note.assets`` and ``Asset.notes``                                                     False
 **attachment**          *Text*                                                                                                                       True
 **author**              *String*                                                                                                                     True
@@ -469,6 +474,7 @@ name                   type            info                                     
 **aspect_ratio**       *Float*                                                                                                                      True
 **assets**             *many_to_many*  Relationship between ``Shot.assets`` and ``Asset.shots``                                                     False
 **audio**              *String*                                                                                                                     True
+**audio_file**         *one_to_many*   ['Shot.id', 'Audiofile.shot_id']                                                                             False
 **audio_offset**       *Integer*                                                                                                                    True
 **code**               *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
 **created_at**         *DateTime*                                                                                                                   True
@@ -483,6 +489,7 @@ name                   type            info                                     
 **edit_in**            *Integer*                                                                                                                    True
 **edit_out**           *Integer*                                                                                                                    True
 **elements**           *many_to_many*  Relationship between ``Shot.elements`` and ``Element.shots``                                                 False
+**files**              *one_to_many*   ['Shot.id', 'Assetfile.shot_id']                                                                             False
 **fps**                *Integer*                                                                                                                    True
 **has_dialogue**       *Boolean*                                                                                                                    True
 **id**                 *Integer*       The record's primary key                                                                                     False
@@ -583,6 +590,7 @@ name                  type            info                                      
 **camera_assistant**  *Unicode*                                                               True
 **camera_motion**     *String*                                                                True
 **code**              *String*                                                                True
+**comment**           *Unicode*                                                               True
 **created_at**        *DateTime*                                                              True
 **created_by**        *one_to_many*   ['Take.created_by_id', 'User.id']                       True
 **created_by_id**     *Integer*                                                               True
@@ -633,6 +641,7 @@ name                type            info                                        
 **_thumbnail**      *VARCHAR*                                                                                                                    True
 **asset**           *one_to_many*   ['Asset.id', 'Task.asset_id']                                                                                True
 **asset_id**        *Integer*                                                                                                                    True
+**bid_days**        *Float*                                                                                                                      True
 **code**            *String*        The entity's name. This is required on all entity types, and usually must be unique on a per project basis.  True
 **created_at**      *DateTime*                                                                                                                   True
 **created_by**      *one_to_many*   ['Task.created_by_id', 'User.id']                                                                            True

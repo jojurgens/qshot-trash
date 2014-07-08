@@ -1,0 +1,114 @@
+import sys
+# ------------------------------------------------------------------------------
+# set sys.path
+import os, imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+import qshot.programs.dragon.solan_audio as aud
+import qshot.programs.dragon.create_take as crt
+import qshot.programs.dragon.cuts as cuts
+import qshot.programs.dragon.paths as take_paths
+from qshot.sql.model import Shot
+
+def error_callback(x):
+	print '\nERROR:'
+	raw_input(x)
+	sys.exit(0)
+
+def _too_bool(x):
+	if x in ('0','False'):
+		return False
+	if x in ('1','True'):
+		return True
+	return x
+
+def extract_sys_argv(lst, dct=None):
+	'''Dirt ugly hack to extract keyword arguments from commandline call. ::
+
+	  >> $ hello.py -arg1 val1 -arg2 val2
+	  {'arg1': 'val1', 'arg2': 'val2'}
+	'''
+	dct = dct or {}
+	if len(lst)>1:
+		y = 0
+		for i in lst:
+			if y>len(lst)-1:
+				break
+			key, value = lst[y], lst[y+1].strip()
+			if key.startswith('-'):
+				key = key[1:]
+			if value.startswith('"'):
+				value = value[1:-1]
+			if value[0] in ('{', '[', '('):
+				value = eval(value)
+			elif value == 'True':
+				value = True
+			elif value == 'False':
+				value = False
+			elif all([x.isdigit() for x in value]):
+				value = int(value)
+			dct[key] = value
+			y = y+2
+	return dct
+
+def create_xsheets(projectname, seqname,
+                   overwrite=False, _swallow=False):
+	from qshot.sql.model import Shot
+	shots = Shot.find(Shot.projectname==projectname,
+	                  Shot.seqname==seqname,
+	                  joinedload=['tasks'])
+	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
+
+
+	cuts.print_table(cutlist)
+	if overwrite in ('0','False'):
+		overwrite = False
+	if overwrite in ('1','True'):
+		overwrite = True
+
+	for cut in cutlist:
+		paths = take_paths.get_paths(projectname, seqname, **cut)
+		crt.create_xsheets(xsheet_takedir=paths['xsheet'],
+		                  overwrite=overwrite,
+		                  error_callback = error_callback,
+		                  **cut)
+
+	import qshot.api.task as api_task
+	for s in shots:
+		xtask = [t for t in s.tasks if t.step=='xsheet']
+		if not xtask:
+			api_task.create(s, 'xsheet', 'rdy', commit=False)
+	Shot.commit()
+	print 'Created %i xsheet takes' % len(cutlist)
+
+	return paths['xsheet']
+
+def export_audio(projectname, seqname,
+                 overwrite=False, skip_existing=False):
+
+	aud.main(projectname, seqname,
+	         overwrite=overwrite,
+	         skip_existing=skip_existing,
+	         error_callback=error_callback)
+
+if __name__=='__main__':
+	print ' '.join(sys.argv)
+	# export_audio -projectname solan2 -seqname q349.8 -overwrite True -skip_existing False
+	# create_xsheets -projectname solan2 -seqname q349.8 -overwrite True
+	what = sys.argv[1]
+	kwargs = extract_sys_argv(sys.argv[2:])
+
+	if what == 'export_audio':
+		export_audio(**kwargs)
+	elif what == 'create_xsheets':
+		create_xsheets(**kwargs)
+	else:
+		error_callback('Unknown arguments %s' %  what)
+
+	raw_input('Done')

@@ -100,6 +100,18 @@ class EventLog(DeclarativeBase):
 	def query(cls):
 		return cls.session.query(EventLog)
 
+##	@sq.orm.validates('old_value')
+##	def _validate_old_value(self, key, value):
+##		if isinstance(value, (list, tuple, dict)):
+##			return type(value)
+##		return value
+##
+##	@sq.orm.validates('new_value')
+##	def _validate_new_value(self, key, value):
+##		if isinstance(value, (list, tuple, dict)):
+##			return type(value)
+##		return value
+
 
 def get_user():
 	if EventLog.session._shotgun_sync:
@@ -202,6 +214,10 @@ def set(target, new_value, old_value, initiator):
 		key = initiator
 	else:
 		key = initiator.key
+
+	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
+	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
+		return new_value
 
 ##	if isinstance(target, m.Task):
 ##		if key=='asset_id':

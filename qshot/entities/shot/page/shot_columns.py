@@ -30,6 +30,28 @@ class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		return fontColor, backgroundColor
 
 
+class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		columnCode = data._columnConfig['code']
+
+		fontColor =  QtGui.QColor(40,40,40)
+
+		if data['value'] ==  'c: 1, f: 1':
+			backgroundColor = Color2((100,200,85)).qbrush
+		elif data['value'] ==  'c: 0, f: 0':
+			backgroundColor = Color2((120,220,85)).qbrush
+		elif data['value'] == 'c: 1, f: 0':
+			backgroundColor = Color2((255,91,90)).qbrush
+		elif data['value'] == 'c: 0, f: 1':
+			backgroundColor = Color2((144,144, 255)).qbrush
+		elif data['value'] == 'NEW':
+			backgroundColor = Color2((255,210,0)).qbrush
+		else:
+			return super(FuckYouRasmusDelegate, self).getColors(painter, option, index, data)
+
+		return fontColor, backgroundColor
+
 import qshot.qt.icons as qicons
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
@@ -49,31 +71,41 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
-			('code',          'Name',      'str',      False   , {'wordwrap': True, 'delegate': 'shot'}),
+			('code',          'Name',      'str',      False ,  {'wordwrap': True, 'delegate': 'shot'}),
 
-			('title',          '',         'str',      True   , {'hidden': not SOLAN12, 'wordwrap': 1}),
-			('location',       '',         'str',      True   , {'hidden': not SOLAN}),
-		    ('int_ext',        'Int Ext',  'str',      True   , {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
-			('description',    '',         'str',      edit   , {'hidden': not SOLAN,
+			('title',          '',         'str',      True,    {'hidden': not SOLAN12, 'wordwrap': 1}),
+			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
+		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
+		                                                         'showTooltip': True,
+		                                                         'wordwrap': True,
+		                                                         'lineBreaks': True}),
+
+		    ('description',    '',         'str',      edit   , {'hidden': True,
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
-		                                                         'private': projectname!='solan2_animatic2',
-				                                                 'width':50,
-		                                                         'showTooltip': True,
-				                                                 'cellDelegateClass': PriorityColorDelegate}),
+##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
+##		                                                         'private': projectname!='solan2_animatic2',
+##				                                                 'width':50,
+##		                                                         'showTooltip': True,
+##				                                                 'cellDelegateClass': PriorityColorDelegate}),
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
 
 			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA}),
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
-			('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False,     'wordwrap': True}),
-			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
-			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True,      'wordwrap': True}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
+			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
+		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
+		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
+		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
+
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
+##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
+			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
@@ -87,7 +119,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
-		    ('has_dialogue',  '',              'bool',  True,   {'hidden': not SOLAN2}),
+		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2}),
 
 		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
@@ -101,7 +133,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 
 		if SOLAN_PROJ:
-			for code in ('sm_notes sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
+			for code in ('sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
 				name = code.replace('sm_', '').replace('_', ' ').capitalize()
@@ -115,15 +147,21 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                              'hidden': not SOLAN_PROJ,
 				                              'wordwrap': False,
 				                              #'cellContextMenu': contextmenus.get(code),
+				                              'lineBreaks': code.startswith('sm_'),
+				                              'showTooltip': code.startswith('sm_'),
 				                              'cellClass': cellClass,
 				                              'width': 50}])
 
 
 		self.args = {
 	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['projectname', 'seqname', 'scenename',
-				                    'shotname', 'seconds','cut_in', 'cut_out', 'edit_in',
-				                    'edit_out', 'cut_duration'],
+	                'no_grouping': ['projectname', 'title',
+		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+		                'audio_offset', 'sm_notes', 'description', 'screenplay',
+		                'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
+		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
+		                'version_latest'],
+
 	                'defaultColumnWidths': {'thumbnail': 75,
 		                                    'aspect_ratio': 43,
 		                                    'audio': 130,
@@ -133,6 +171,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'cut_in': 40,
 		                                    'cut_out': 50,
 		                                    'data': 50,
+		                                    'sm_notes': 119,
 		                                    'description': 119,
 		                                    'edit_in': 41,
 		                                    'edit_out': 48,
@@ -142,7 +181,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'int_ext': 50,
 		                                    'location': 93,
 		                                    'movie_date': 84,
-		                                    'priority': 0,
+		                                    'priority': 20,
 		                                    'projectname': 53,
 		                                    'scenename': 97,
 		                                    'screenplay': 250,
@@ -158,11 +197,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                    'sm_rig': 107,
 		                                    'sm_set': 61,
 		                                    'sm_vfx': 103,
-		                                    'task:anim': 0,
-		                                    'task:cleanup': 0,
-		                                    'task:comp': 0,
-		                                    'task:light': 0,
-		                                    'thumbnail': 0,
 		                                    'time_of_day': 100,
 		                                    'title': 155,
 		                                    'version_errors': 10,
@@ -201,7 +235,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def insert_task_columns(self, insert_after):
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
-			 if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
 
 		for y, step in enumerate(steps):
 			task_column = TaskSummaryColumn('task:'+step,
@@ -209,9 +243,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 						                    editable = False,
 						                    width = 66,
 						                    step = step,
-						                    hidden = step == 'animatic2',
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+				task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('xsheet', 'anim', 'light'):
 				task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)
 

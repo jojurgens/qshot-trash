@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>187</width>
-    <height>170</height>
+    <width>212</width>
+    <height>194</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -162,6 +162,79 @@
      </item>
      <item>
       <spacer name="horizontalSpacer_6">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <widget class="QLabel" name="label_2">
+       <property name="text">
+        <string>Match</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="rb_match_all">
+       <property name="toolTip">
+        <string>Find shots matching ALL the selected checkboxes</string>
+       </property>
+       <property name="statusTip">
+        <string>Find shots matching ALL the selected checkboxes</string>
+       </property>
+       <property name="text">
+        <string>All</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="rb_match_any">
+       <property name="toolTip">
+        <string>Find shots matching ANY of the selected checkboxes</string>
+       </property>
+       <property name="statusTip">
+        <string>Find shots matching ANY of the selected checkboxes</string>
+       </property>
+       <property name="text">
+        <string>Any</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="combo_comparison">
+       <property name="toolTip">
+        <string>&lt;b&gt;is:&lt;/b&gt; Find shots matching the selected checkboxes. &lt;br&gt;&lt;b&gt;is not:&lt;/b&gt;  Find shots NOT matching selected boxes.</string>
+       </property>
+       <property name="statusTip">
+        <string>IS: Find shots matching the selected checkboxes. IS NOT: Find shots NOT matching selected boxes.</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>is</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>is not</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer_7">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
        </property>

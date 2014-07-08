@@ -4,6 +4,7 @@ from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
 from columns import *
@@ -135,6 +136,11 @@ class TreeItem(object):
 
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
+		if row < 0: # ModelTest
+			# Return empty index when called with negative numbers.
+			# Negative numbers mean one thing in Python, another in Qt.
+			return QtCore.QModelIndex()
+
 		# self.counter_child += 1
 		# self.log3(a="row='%s'"%row, message='calls: %i'%# self.counter_child)
 		return self.childItems[row]
@@ -215,6 +221,8 @@ class TreeItem(object):
 			return False
 
 		self.itemData[column] = value
+		if isinstance(value, dict):
+			value
 
 		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
 		if value['isGroupingRow']:
@@ -364,15 +372,15 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# tooltip
 		if role == Qt.ToolTipRole:
-			#self.underCursor
-
-			if QGRID_CONFIG2.fancy_tooltip:
+			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
-			elif QGRID_CONFIG2.fancy_tooltip2:
+			elif guiConfig.fancy_tooltip2:
 				if data['_columnConfig']['showTooltip']:
 					return data['tooltip']
-			else:
+			elif data['tooltip']:
 				return data['tooltip']
+			else:
+				return ''
 ##			if callable(data['tooltip']):
 ##				# For time consuming operations, Data may simply set a fields's
 ##				# config to a function, so that we delay it until it is actually
@@ -390,7 +398,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if role == Qt.EditRole:
 			# The data to show when editing the field
 			#return QtCore.QVariant(data['value_edit'])
-			return data.get('value_edit')
+			return data.get('value_edit', data.get('value'))
 
 
 		return None
@@ -516,6 +524,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
+			if 'headerName' in columnConfig:
+				return columnConfig['headerName']
 			return columnConfig['nicename']
 
 		if role==Qt.TextAlignmentRole:
@@ -559,7 +569,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		model index. If an invalid model index is specified as the parent, it is up to
 		the model to return an index that corresponds to a top-level item in the
 		model.
-
 		http://www.mail-archive.com/pyqt@riverbankcomputing.com/msg19400.html
 
 		When reimplementing this function in a subclass, call
@@ -571,6 +580,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			self._call_counter['index'] += 1
 
 		if parent.isValid() and parent.column() != 0:
+			return QtCore.QModelIndex()
+
+		if row < 0 or column < 0: # ModelTest
+			# Return empty index when called with negative row and column numbers.
+			# Negative numbers mean one thing in Python, another in Qt.
+			if not self._running_modelTest:
+				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
 			return QtCore.QModelIndex()
 
 		#-----------------------------------------------------------------------
@@ -587,16 +603,21 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		# The following duplicates the functionaliy of TreeItem.child
 		# This is to avoid thousands of calls to parentItem.child(row)
-		childItem = parentItem.childItems[row]
-		if childItem:
-			return self.createIndex(row, column, childItem)
-		else:
-			return QtCore.QModelIndex()
+		if parentItem.childItems:
+			if row >= len(parentItem.childItems):  # ModelTest
+				if not self._running_modelTest:
+					print 'Called Model.index() with too high row number (%i/%i)' \
+					      % (row, len(parentItem.childItems))
+				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError
+			childItem = parentItem.childItems[row]
+			if childItem:
+				return self.createIndex(row, column, childItem)
+		return QtCore.QModelIndex()
 
 
 
 	def insertColumns(self, colnum, count, parent=QtCore.QModelIndex()): # qt unchanged
-		'''Inserts ``count`` new columns into the model before the given ``column``.
+		'''Inserts ``count`` new columns into the model before the given ``colnum`` number.
 		The items in each new column will be children of the item represented by the
 		parent model index.
 
@@ -699,7 +720,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		if not parentItem:
-			print 'TreeModelCore.parent() - invalid parentItem'
+			if qsconfig.IS_DEV and not self._running_modelTest:
+				print 'TreeModelCore.parent() - invalid parentItem'
 			if logging:
 				nag('%i d - invalid parentItem' % count)
 			return QtCore.QModelIndex()
@@ -869,6 +891,7 @@ class TreeModel(TreeModelCore):
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False
+		self._running_modelTest = False
 
 		super(TreeModel, self).__init__(parent)
 
@@ -891,14 +914,10 @@ class TreeModel(TreeModelCore):
 			'setupModelData_addRow': 0
 		}
 
-		#self.thumbnails = {}
 		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
-		#@self.modelSortBy = sortBy# or sortBy_default
-		self.modelSortConfig = sortConfig#self.setSorting(columns=columns,
-		#sortConfig=sortConfig)# or sortBy_default
+		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
-		self.underCursor = None
 
 		self._initModel(columns, data)
 
@@ -1084,9 +1103,26 @@ class TreeModel(TreeModelCore):
 	def getItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
 
-
 if __name__=='__main__':
 	app = QtGui.QApplication([])
+	from qshot.qgrid.controller import Controller
+	grid = Controller(None,
+		              lazy = False,
+		              name = 'asdfasf',
+		              app_id = ['asdfasd', 'asdfasdf'],
+		              columnConfig = [{'code': 'a'}, {'code': 'b'}],
+		              data = [{'a': 'a1', 'b': 'b1'},
+		                      {'a': 'a2', 'b': 'b2'},
+		                      {'a': 'a3', 'b': 'b3'},
+		                      {'a': 'a1', 'b': 'b1'}])
+	import qshot.qgrid._ModelTest as m
+	m.ModelTest(grid.model())
+	grid.gridView.show()
+	app.exec_()
+
+
+if __name__=='__main__':
+	#app = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
 	grid = Controller(None,
 		              lazy = False,

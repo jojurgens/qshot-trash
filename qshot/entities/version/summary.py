@@ -119,7 +119,7 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 def get_summary_frames(v):
 	#if v['size']:
 	size = size_pretty('', v['size'])
-	
+
 	summary_frames = [
 	        table_row('Size',       size),
 	        table_row('Length',     v['length']),
@@ -173,21 +173,21 @@ def get_tooltip(task):
 
 	data.update({
 	    'title_width': 100,
-	    'td': '<td>',
+	    'td':  '<td>',
 	    'tdr': '<td align=right>',
 	    '/td': '</td>',
-	    'tr': '<tr>',
+	    'tr':  '<tr>',
 	    '/tr': '</tr>',
-	    'f': '<strong>',
-	    '/f': '</strong>',
+	    'f':   '<strong>',
+	    '/f':  '</strong>',
 	    'icon_url_status': '',
 	    #'size': size_pretty('', data['size']),
-	    'age': h.time_ago(data['newest']).replace(' ago',''),
-	    'oldest': data['oldest'].strftime('%b %d, %y'),
-	    'newest': data['oldest'].strftime('%b %d, %y'),
-	    'filetypes': ', '.join(data['filetypes']),
+	    'age':           h.time_ago(data['newest']).replace(' ago',''),
+	    'oldest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
+	    'newest':        data['oldest'].strftime('%b %d, %y - %H:%M'),
+	    'filetypes':     ', '.join(data['filetypes']),
 	    'render_passes': ', '.join(data['render_passes']),
-	    'path': ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/'),
+	    'path':          ('%s/%s'%(data['path_root'],data['path_base'])).replace('footage/','footage\n/'),
 	    #'summary_dates': get_summary_dates2(data)
 	})
 

@@ -13,8 +13,8 @@ func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _base
-from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase, ProjectLink_mixin
-#from sqlalchemy.ext.associationproxy import association_proxy
+from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase
+from qshot.sql.base import ProjectLink_mixin, SequenceLink_mixin
 
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
@@ -94,6 +94,10 @@ class Project(EntityBase, DeclarativeBase):
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
 
+	def __repr__(self):
+		return "%s(name='%s', code='%s', id=%s)" \
+				   % (self.__class__.__name__, self.name, self.code, self.id)
+
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
 		_local_paths_hack('path_root', data)
@@ -127,7 +131,7 @@ class User(EntityBase, DeclarativeBase):
 	#path_thumbnail_source = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_read_notes     = sq.Column(sq.String(777), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-
+	#bookmarks      = sq.deferred(sq.Column(sq.PickleType))
 
 
 	@sq.orm.validates('firstname')
@@ -332,6 +336,9 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	show_in_project_gallery = sq.Column(sq.Boolean, nullable=False, default=0)
 	link_code      = sq.Column(sq.Unicode(256))
+	frame          = sq.Column(sq.Integer, nullable=True)
+	version        = sq.Column(sq.Unicode(256), nullable=True)
+	data           = sq.Column(sq.PickleType)
 
 	def extract(self):
 		data = super(Assetfile, self).extract()
@@ -432,6 +439,9 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
+##	animatic_2     = sq.Column(sq.VARCHAR(256))
+##	animatic_3     = sq.Column(sq.VARCHAR(256))
+
 # ==============================================================================
 
 
@@ -484,8 +494,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	time_of_day = sq.Column(sq.String(64), nullable=True)
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(64), nullable=True)
-	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
-	movie_date  = sq.Column(sq.Date, nullable=True)
+	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	#movie_date  = sq.Column(sq.Date, nullable=True)
 	has_dialogue= sq.Column(sq.Boolean, nullable=True)
 
 	cut_duration = sq.Column(sq.Integer, nullable=True)
@@ -496,7 +506,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	edit_out  = sq.Column(sq.Integer, nullable=True)
 	fps       = sq.Column(sq.Integer, nullable=True)
 
-	aspect_ratio = sq.Column(sq.Float, nullable=True)
+	aspect_ratio = sq.deferred(sq.Column(sq.Float, nullable=True))
 	#scale        = sq.Column(sq.Float, nullable=True)
 	#published    = sq.Column(sq.String(128), nullable=True)
 	audio        = sq.Column(sq.String(128), nullable=True)
@@ -527,10 +537,14 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	vfx_rigremoval    = sq.Column(sq.Boolean, nullable=True)
 	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_tracking      = sq.Column(sq.Boolean, nullable=True)
-	vfx_cg            = sq.Column(sq.Boolean, nullable=True)
 	vfx_roto          = sq.Column(sq.Boolean, nullable=True)
 	vfx_prep          = sq.Column(sq.Boolean, nullable=True)
 	vfx_comp          = sq.Column(sq.Boolean, nullable=True)
+
+	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
+	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
+	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
+
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -588,18 +602,27 @@ class Audiofile(EntityBase, DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
 	__tablename__ =  whore('Audiofile')
 	sourcefile = sq.Column(sq.String(256))
-	source_in  = sq.Column(sq.Integer)
-	source_out = sq.Column(sq.Integer)
+	#source_in  = sq.Column(sq.Integer)
+	#source_out = sq.Column(sq.Integer)
 	length     = sq.Column(sq.Integer)
 	head       = sq.Column(sq.Integer)
 	tail       = sq.Column(sq.Integer)
 	fps        = sq.Column(sq.Integer)
+	offset_seconds = sq.Column(sq.Float)
+	offset_microseconds = sq.Column(sq.Integer)
 	file_created = sq.Column(sq.DateTime)
 	path_root  = sq.Column(sq.String(256))
 	path_base  = sq.Column(sq.String(256))
 
 	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-	shot = sq.relationship("Shot", backref=sq.backref("audio_file", uselist=False))
+	shot    = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
+	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
+	take    = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
+
+	@property
+	def path(self):
+		from qshot import Path
+		return Path(os.path.normpath('%s/%s' % (self.path_root, self.path_base)))
 
 # ==============================================================================
 
@@ -631,7 +654,7 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 				self.set_thumbnail()
 		return value
 
-	def link_tasks_to_note(note, tasks, append=False):
+	def link_tasks_to_note(self, tasks, append=False):
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -657,12 +680,12 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 			raise Exception('no matching tasks')
 
 		if append:
-			note.tasks.extend([t for t in tasks if t not in note.tasks])
+			self.tasks.extend([t for t in tasks if t not in note.tasks])
 		else:
-			note.tasks = tasks
+			self.tasks = tasks
 
-		note.linked_entity_type = task_entity_type[0]
-		note.step = task_step[0]
+		self.linked_entity_type = task_entity_type[0]
+		self.step = task_step[0]
 
 		del(self.DONT_SET_THUMBNAIL)
 		self.set_thumbnail()
@@ -769,7 +792,7 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
 # ==============================================================================
 
-class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
+class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 	__tablename__ =  whore('Take')
 
 	code     = sq.Column(sq.String(64)) # name
@@ -807,6 +830,7 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	comment   = sq.Column(sq.Unicode(2048))
 	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
+	audio_offset = sq.Column(sq.Integer) # 'filePath_audio',
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 	xml       = sq.Column(sq.PickleType)
 
@@ -856,15 +880,15 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		self.link_type = (None,'Asset')[value is not None]
 		return value
 
-	@sq.orm.validates('worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
-		return value
-
 	@sq.orm.validates('shot')
 	def _validate_shot(self, key, value):
 		self.link_type = (None,'Shot')[value is not None]
+		return value
+
+	@sq.orm.validates('duration', 'bid_days', 'worked')
+	def _validate_worked(self, key, value):
+		if isinstance(value, basestring) and ',' in value:
+			return value.replace(',','.')
 		return value
 
 ##	@sq.orm.validates('start_date', 'due_date')
@@ -1001,6 +1025,7 @@ x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # t
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
 x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
+#x_Sequence_Take  = sqh.setup_many_to_many(Sequence, Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
@@ -1073,6 +1098,15 @@ for table in TASKABLE_ENTITIES:
 	table.tasks = sq.orm.relationship(whore('Task'), back_populates=name, lazy=lazy)
 	setattr(Task, name+'_id', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
 	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy=lazy))
+
+"""setattr(Task, name,       sq.orm.relationship(Name,
+	                                              back_populates='tasks',
+	                                              lazy=lazy,
+	                                              primaryjoin='Task.{name}_id=={Name}.id'.format(**locals())))
+
+
+
+"""
 
 
 # ------------------------------------------------------------------------------

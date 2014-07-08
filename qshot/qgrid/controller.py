@@ -3,7 +3,8 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
 import qshot.config as qshotConfig
-import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.configg.gui as guiConfig
+import qshot.qgrid.config as qgrid_config
 import view as _view
 import view_manager
 import model as _model
@@ -46,7 +47,8 @@ class Controller(QtCore.QObject):
 		'''Emits view instance and data for seected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-	signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and row data when selection changes. During drag
 	operations, this is emitted for every row that is selected, while the mouse
 	is til down.'''
@@ -56,9 +58,12 @@ class Controller(QtCore.QObject):
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
-	signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
+	if qshotConfig.EMIT_INDEXES:
+		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and seected row indexes *after* selection has changed (when
 	mouse is released). During drag operations, this is only emitted once..'''
+
+	signal_afterSelectionChanged_delayed = QtCore.pyqtSignal(object, list)
 
 	signal_modelDataEdited = QtCore.pyqtSignal(object, dict, object, int)
 	signal_modelSorted = QtCore.pyqtSignal(int, int, str)
@@ -84,24 +89,25 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = False,
+	             enableGrouping = qshotConfig.VIEW_GROUPING,
 		         thumbnailRatio = 1,
 
-		         alternatingRowColors = QGRID_CONFIG2.delegate_defaults['alternatingRowColors'],
-		         highlightSelectedRow = QGRID_CONFIG2.delegate_defaults['highlightSelectedRow'],
-		         hoverCells           = QGRID_CONFIG2.delegate_defaults['hoverCells'],
-		         hoverRows            = QGRID_CONFIG2.delegate_defaults['hoverRows'],
-		         minimumColumnWidth   = QGRID_CONFIG2.delegate_defaults['minimumColumnWidth'],
-		         minimumRowHeight     = QGRID_CONFIG2.delegate_defaults['minimumRowHeight'],
+		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
+		         highlightSelectedRow = qgrid_config.delegate_defaults['highlightSelectedRow'],
+		         hoverCells           = qgrid_config.delegate_defaults['hoverCells'],
+		         hoverRows            = qgrid_config.delegate_defaults['hoverRows'],
+		         minimumColumnWidth   = qgrid_config.delegate_defaults['minimumColumnWidth'],
+		         minimumRowHeight     = qgrid_config.delegate_defaults['minimumRowHeight'],
 		         maximumRowHeight     = None,
-		         rowHeight            = None,#QGRID_CONFIG2.delegate_defaults['minimumRowHeight'],
-		         cardWidth            = QGRID_CONFIG2.delegate_defaults['cardWidth'],
+		         rowHeight            = None,#qgrid_config.delegate_defaults['minimumRowHeight'],
+		         cardWidth            = qgrid_config.delegate_defaults['cardWidth'],
+	             prettyBlue           = False,
 	             #forceRowHeight       = None,
 
 		         # grid delegate
-		         showHorizontalLines  = QGRID_CONFIG2.delegate_defaults['showHorizontalLines'],
-		         showVerticalLines    = QGRID_CONFIG2.delegate_defaults['showVerticalLines'],
-		         showGridLines        = QGRID_CONFIG2.delegate_defaults['showGridLines'],
+		         showHorizontalLines  = qgrid_config.delegate_defaults['showHorizontalLines'],
+		         showVerticalLines    = qgrid_config.delegate_defaults['showVerticalLines'],
+		         showGridLines        = qgrid_config.delegate_defaults['showGridLines'],
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
@@ -168,7 +174,8 @@ class Controller(QtCore.QObject):
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
-				'showBottomBorder': showBottomBorder
+				'showBottomBorder': showBottomBorder,
+		        'prettyBlue': prettyBlue,
 			}
 		}
 		self.savedSettings = self.getSavedSettings()
@@ -215,7 +222,7 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if QGRID_CONFIG2.fancy_tooltip:
+		if guiConfig.fancy_tooltip:
 			import qshot.qgrid._dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
@@ -234,6 +241,8 @@ class Controller(QtCore.QObject):
 	def VIEW(self):
 		return self.gridView
 
+	def viewUnderMouse(self):
+		return self.gridView._last_under_mouse[0]
 
 	def _initColumns(self, columnConfig):
 		if not columnConfig:
@@ -271,6 +280,14 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                        self.signal_modelSorted, *x))
+##		if qshotConfig.IS_DEV:
+##			print 'Install ModelTest'
+##			tm = time.time()
+##			import qshot.qgrid._ModelTest as m
+##			model._running_modelTest = True
+##			m.ModelTest(model)
+##			model._running_modelTest = False
+##			print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
 		return model
 
 
@@ -279,7 +296,7 @@ class Controller(QtCore.QObject):
 		model = self._setupModel()
 		self.MODEL = model
 
-		if QGRID_CONFIG2.fancy_tooltip:
+		if guiConfig.fancy_tooltip:
 			import qshot.qgrid._dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
@@ -303,16 +320,21 @@ class Controller(QtCore.QObject):
 		)
 		self.viewManager = view_manager.ViewManager(**args)
 
+
 		for view in self.viewManager.views():
-			#if qshotConfig.EMIT_DATA:
-			view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
-									              self.signal_selectionChanged, *x))
-			view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
-									              self.signal_afterSelectionChanged, *x))
-			view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
-									              self.signal_selectionChanged_INDEXES, *x))
-			view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
-									              self.signal_selectionChanged_INDEXES, *x))
+			if qshotConfig.EMIT_DATA:
+				view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
+					                                  self.signal_selectionChanged, *x))
+				view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
+					                                  self.signal_afterSelectionChanged, *x))
+			if qshotConfig.EMIT_INDEXES:
+				view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
+					                                  self.signal_selectionChanged_INDEXES, *x))
+				view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
+					                                  self.signal_selectionChanged_INDEXES, *x))
+
+			view.signal_afterSelectionChanged_delayed.connect(lambda *x: self.emitSignal('1254 afterSelectionChanged_delayed',
+		                                          self.signal_afterSelectionChanged_delayed, *x))
 
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore)
@@ -474,6 +496,8 @@ class Controller(QtCore.QObject):
 			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
 			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
+			self.boxView.signal_requestResize.connect(
+			    lambda size: thumbSlider.setValue(size))
 
 
 

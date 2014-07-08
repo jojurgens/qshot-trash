@@ -12,7 +12,7 @@ import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.config_tasks
 from qshot import Path
 
@@ -231,12 +231,19 @@ class ViewContextMenu(QtGui.QMenu):
 	def setup_thumbnail_actions(self, refresh=True, submenu=True):
 		self.__debug('')
 		def open_thumbnail_parent():
-			pth = self.first.sourcedata['thumbnail']#
-			if pth:
-				pth = pth['thumbnail_path']
+			thumbnail = self.first.sourcedata['thumbnail']
+
+			if thumbnail == 'deferred':
+				print 'thumbnail still deferred'
+				import datetime # *may* need it for thummbnail eval
+				thumbnail = eval(self.first.sourcedata['_thumbnail'])
+
+			#pth = self.first.sourcedata['thumbnail']
+			if thumbnail:
+				pth = thumbnail['thumbnail_path']
 				if pth:
 					pth = os.path.dirname(pth)
-			os.startfile(pth)
+				os.startfile(pth)
 		#	self.first.treeItemx.get('thumbnail').get('value')['thumbnail_path']
 
 		#if refresh:
@@ -275,17 +282,21 @@ class ViewContextMenu(QtGui.QMenu):
 		makeAction(submenu, 'Thumbnail: Fit All',
 		                lambda x: self.signal_refresh_thumbnails.emit('longest'),
 				        qicons.gui.thumbnail_fit_square,
-		                enabled=0)
+		                enabled=1)
 
 		makeAction(submenu, 'Thumbnail: Fit Width',
 		                lambda x: self.signal_refresh_thumbnails.emit('width'),
 				        qicons.gui.thumbnail_fit_width,
-		                enabled=0)
+		                enabled=1)
 
 		makeAction(submenu, 'Thumbnail: Fit Height',
 		                lambda x: self.signal_refresh_thumbnails.emit('height'),
 				        qicons.gui.thumbnail_fit_height,
-		                enabled=0)
+		                enabled=1)
+
+		makeAction(submenu, 'Screengrab to Thumbnail',
+		           lambda x: self.signal_command.emit('thumbnail_screengrab', self.first.sourcedata),
+		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 		self.addSeparator()
 
 

@@ -34,13 +34,13 @@ from qshot.qt.QtGui import QColor
 import qshot.loggers
 
 import qshot.config
-WHITE = qshot.config.SCHEME=='white'
+import qshot.configg.gui as config_gui
+WHITE = config_gui.SCHEME=='white'
+from qshot.configg.gui import look
+COLORS = look['colors']['accordion']
 
 LOGALOT = False
 LOGNAME = qshot.loggers.get_logname(__file__)
-
-from qshot.config2 import look
-COLORS = look['colors']['accordion']
 
 
 
@@ -534,21 +534,32 @@ class AccordionItem(QGroupBox):
 
 	def _paintHeader(self, y, w, x, painter, height_offset, h, roundness):
 		ic_offset = (25, 30)[self.custom_icon]
-		COLORDER_FILTER_HEADER_BANGER = False
+
+		# eithr paint header blue or just blue text
+		color_whole_header = False
+
 		# titlebar body
 		if COLORS['fill_header']:
 			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
-			if self._showClearButton and COLORDER_FILTER_HEADER_BANGER:
-				painter.fillRect(rect, QColor(68, 121, 186))
+			# paint the header blue when clear button is showing
+			if self._showClearButton and color_whole_header:
+				painter.fillRect(rect, QColor(*COLORS['highlightColor']))
 			else:
-				painter.fillRect(rect, QColor(*COLORS['header_color']))
+				painter.fillRect(rect, QColor(*COLORS['headerColor']))
+
 
 		# titlebar border
 		if COLORS['show_border']:
 			pen = QtGui.QPen(QtGui.QColor(*COLORS['border_color'])) # QtGui.QPalette.Shadow
-			pen.setWidthF(0.4)
-			painter.setPen(pen)
-			painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
+
+			if config_gui.SCHEME=='motif':
+				pen.setWidthF(0.8)
+				painter.setPen(pen)
+				painter.drawRect( x+1, y+1, w-1, h-height_offset)
+			else:
+				pen.setWidthF(0.4)
+				painter.setPen(pen)
+				painter.drawRoundedRect( x+1, y+1, w-1, h-height_offset, roundness, roundness)
 
 		# draw the collapse triangle
 		if not self.custom_icon and not self.isCollapsed():
@@ -562,13 +573,13 @@ class AccordionItem(QGroupBox):
 			painter.drawPixmap( x + 10, y + 4, self._pixmap )
 
 		# draw the title
-		if self.isEnabled() and not COLORDER_FILTER_HEADER_BANGER:
-			#color =[ COLORS['header_text_color'], (255,255,255) ][self._showClearButton]
-			#color =[ COLORS['header_text_color'], (68, 121, 186) ][self._showClearButton]
-			color =[ COLORS['header_text_color'], (103,170,255) ][self._showClearButton]
+		if self.isEnabled() and not color_whole_header:
+			#color =[ COLORS['textColor'], (255,255,255) ][self._showClearButton]
+			#color =[ COLORS['textColor'], (68, 121, 186) ][self._showClearButton]
+			color =[ COLORS['textColor'], COLORS['highlightColor'] ][self._showClearButton]
 			pen = QtGui.QPen(QtGui.QColor(*color)) # QtGui.QPalette.Shadow
 		else:
-			pen = QtGui.QPen(QtGui.QColor(*COLORS['header_text_color_disabled']))
+			pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor_disabled']))
 		painter.setPen(pen)
 
 		font = QtGui.QFont()
@@ -578,7 +589,7 @@ class AccordionItem(QGroupBox):
 
 
 	def _paintBorder(self, painter, w, y, x):
-		pen = QtGui.QPen(QColor(*COLORS['header_border_color']))
+		pen = QtGui.QPen(QColor(*COLORS['borderColor']))
 		painter.setPen(pen)
 		if COLORS['show_border']:
 			painter.drawLine(x+1, y+25, w-1, y+25)

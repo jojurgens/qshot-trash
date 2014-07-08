@@ -30,11 +30,14 @@ class StatusColumn(Column):
 
 
 class StatusCell(Cell):
-	_icons = qicons.StatusIcons()
+	_icons = qshot.config_tasks.STATUSES._icons
 	#pixmaps = {}
 
-##	def __init__(self, *args, **kwargs):
-##		super(StatusCell, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(StatusCell, self).__init__(*args, **kwargs)
+		import qshot.config_tasks
+		st = qshot.config_tasks.STATUSES
+
 
 	def set_data(self):
 		data = self._celldata

@@ -75,6 +75,8 @@ if 1:
 				if isinstance(filters, int):
 					print 'WARNING: filters is int'
 					filters = {}
+				if entity_type=='Scene':
+					joinedload = ['tasks']
 				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
 				                                   project = projectname,
 				                                   joinedload = joinedload,
@@ -164,9 +166,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if FLUSH:
 		SESSION.flush()
 	ids = [s['id'] for s in entities]
+
 	query = m.Version.query(precommit=False).filter(m.Version.shot_id.in_(ids),
-	                                                   m.Version.step==step,
-	                                                   m.Version.master==True)
+                                                    m.Version.master==True)
+	if step not in ('date','status','step'):
+		query = query.filter(m.Version.step==step)
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
 ##		print 'VERSION RAW    ',round(time.time()-tm, 4)
@@ -179,8 +183,45 @@ def add_master_version_to_shot(entities, step, inject=False):
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
 
-	tme = time.time()
+	if step in ('date','status','step'):
+		versions_by_shot = dict((v.shot_id, []) for v in versions)
+		for v in versions:
+			versions_by_shot[v.shot_id].append(v)
+		if step == 'date':
+			versions = []
+			#print [(v.code,v.newest) for v in versions_by_shot[17359]]
+			for shot_versions in versions_by_shot.values():
+				shot_versions = sorted(shot_versions, key=lambda v: v.newest)
+				versions.append(shot_versions[-1])
+
+		elif step == 'step':
+			versions = []
+			from qshot.config_tasks import STEPS3
+			for shot_versions in versions_by_shot.values():
+				by_step = []
+				for v in shot_versions:
+					if v.step in (None,'', 'sim'):
+						by_step.append((-1, v.step, v.newest, v))
+					else:
+						by_step.append((STEPS3['Shot'][v.step].weight, v.step, v.newest, v))
+				versions.append(sorted(by_step)[-1][-1])
+
 	versions = [v.extract(extract_thumbnails=False) for v in versions]
+
+##		elif step == 'status':
+##			from qshot.config_tasks import STATUSES
+##			for shot_versions in versions_by_shot.values():
+##				by_status = []
+##				for v in shot_versions:
+##					if v.status in (None,''):
+##						by_status.append((-1, v.status, v.newest, v))
+##					else:
+##						by_status.append((STATUSES[v.status].weight, v.status, v.newest, v))
+##				by_status
+
+
+	tme = time.time()
+	#versions = [v.extract(extract_thumbnails=False) for v in versions]
 	tme = round(time.time()-tme, 4)
 	if PRINT:
 		print 'VERSION EXTRACT',tme
@@ -199,6 +240,11 @@ def add_master_version_to_shot(entities, step, inject=False):
 		versions[s['id']] = versions_by_shot_id.get(s['id'])
 		if inject:
 			s['version_latest'] = versions[s['id']]
+			#s['_thumbnail'] = versions[s['id']]['_thumbnail']
+			if 'thumbnail' in versions[s['id']]:
+				s['thumbnail'] = versions[s['id']]['thumbnail']
+			else:
+				s['thumbnail'] = {}
 
 	if FLUSH:
 		SESSION.close()
@@ -281,7 +327,7 @@ def _fetch_linked_tasks(entity_type, entity_list):
 	link_id_column = ['asset_id','shot_id'][entity_type=='Shot']
 
 	tm = time.time()
-	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, '
+	query = ('SELECT id, code, projectname, step, status, usernames, {link_id_column}, _metadata, '
 	         'start_date, due_date, duration_str, duration, bid_days, _note_count FROM `Task` '
 	         'WHERE (retired != 1 OR retired IS NULL) '
 	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
@@ -329,8 +375,13 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 	versions = version.find(extract=True, **locals())
 	#print 'VERSION QUERY',round(time.time()-tm, 4)
 
-	versions = map(summary.get_version_summary2, versions)
-
+	if CONFIG.IS_DEV:
+		versions = map(summary.get_version_summary2, versions)
+	else:
+		try:
+			versions = map(summary.get_version_summary2, versions)
+		except:
+			pass
 	return versions
 
 def find_takes(fancyfilters=None,
@@ -374,14 +425,23 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 	entities = []
 	for e in shots:
 		#data = e.extract(extract_thumbnails=not CONFIG.LOAD_SETTINGS['defer_thumbs'])
-		data = e.extract(extract_thumbnails=True)
+		data = e.extract(extract_thumbnails=False)
 		data.update({
 		    'hello': 'edkw30wm',
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    #'thumbnail': 'deferred'
+		    'thumbnail': 'deferred'
 		})
+		try:
+			if sequences:
+				if 'solan' not in project or sequences[0]['code']=='q349.8':
+					data['_thumbnail'] = 'deferred'
+			elif 'solan' not in project:
+					data['_thumbnail'] = 'deferred'
+		except:
+			pass
+
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
 		if data['cut_duration'] in (None, ''):
@@ -392,7 +452,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if 'versions' in joinedload:
 		versions = add_master_version_to_shot(entities,
-		                                       kwargs.get('step', 'anim'), inject=True)
+		                                       kwargs.get('step', 'date'), inject=True)
 
 	projectname = project
 	if isinstance(project, dict):
@@ -400,7 +460,7 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 
 	if FLUSH:
 		SESSION.close()
-	print '   shot query done', round(time.time()-tm, 4)
+	#print '   shot query done', round(time.time()-tm, 4)
 	return entities
 
 

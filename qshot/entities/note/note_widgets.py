@@ -76,11 +76,10 @@ class MenuButton(QtGui.QMenu):
 		self.button = button
 		self.DICT = self.__dict__
 
-
 		# gonna clean up how this gets the status/type values
 		if what=='step':
 			if page_type in ('Note', 'Task'):
-				print 'BUTTON SHITFUCKERS DISABLED ON NOTE PAGE'
+				print 'BUTTONS DISABLED ON NOTE PAGE'
 				return
 			# this so ugly - almost same as NOTEEDIT_setup_step_menus
 			# clean up later, and get rid of projectname argument
@@ -133,10 +132,13 @@ class DroppableFrame(QtGui.QFrame):
 	#def __init__(self, parent):
 	#	super(DropTargetFrame, self).__init__(parent)
 	def dragEnterEvent(slef, e):
-		if e.mimeData().hasFormat('application/qgrid_dragdrop'):
+		mime = e.mimeData()
+		if str(mime.data('entity_type'))=='Version':
+			e.ignore()
+		elif mime.hasFormat('application/qgrid_dragdrop'):
 			e.accept()
-		if e.mimeData().hasUrls():
-			url = e.mimeData().urls()[0].toLocalFile().lower()
+		elif mime.hasUrls():
+			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
 				e.accept()
 		super(slef.__class__, slef).dragEnterEvent(e)
@@ -176,9 +178,11 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	def resizeThumbnail(self):
+		# BUG: When resizing Note panel, only the FIRST picture box is called, so
+		# the remaining boxes arent resized. Just skip this for now.
 		if RELOAD:reload(widget_scratch)
-		# TODO: DelayedSignalProxy
 		widget_scratch.THUMBNAIL_resizeThumbnail(self)
+
 
 	def enterEvent(self, event):
 		self.mouseIsOver = True
@@ -189,17 +193,18 @@ class ThumbnailButton(QtGui.QPushButton):
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def mousePressEvent(self, event):
-		#self.__debu
+		"""Launch the Scribble window if mouse press is in upper right corner"""
 		pos = event.pos()
 		x, y = pos.x(), pos.y()
 		rect = self.rect()
 		w,y = rect.width(), rect.y()
 		if pos.x() >= rect.width()-20 and pos.y() <= rect.height()+20:
-			self.scribble()
+			self.show_scribble_window()
 		else:
 			self.onClicked()
 
 	def onClicked(self):
+		"""Launch the ImageViewer window if mouse press is in upper right corner"""
 		images, startAt = [], 0
 		for i, img in enumerate(self.THUMBNAILSSSS):
 			if img == self.THUMBNAIL:
@@ -220,9 +225,14 @@ class ThumbnailButton(QtGui.QPushButton):
 			painter.drawPixmap(w-20, y+5, self.pixmap)
 			painter.end()
 
-	def scribble(self):
-		if RELOAD:reload(widget_scratch)
-		widget_scratch.THUMBNAIL_scribble(self)
+
+	def show_scribble_window(self):
+		import qshot.qt.scribble as scribble
+		#re load(scribble)
+		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
+		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
+		self.scribbleWindow.show()
+		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 
 	def save_annotated_image(self):
 		self.scribbleWindow.hide()

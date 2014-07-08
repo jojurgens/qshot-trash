@@ -5,7 +5,7 @@ import qshot.qt.icons as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 from qshot.gui.widgetss.searchField import SearchField
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -126,6 +126,8 @@ class PageLayout(qWidget):
 
 			self.sidebar_widget = SidebarWidget(self, self.config_page)
 			TIP(self.sidebar_widget, 'sidebar_widget 23123')
+			if CONFIG.IS_MAYA:
+				self.sidebar_widget.hide()
 
 			# refactor hacks
 			self.search_lineedit_UGLY = self.sidebar_widget.search_lineedit_UGLY

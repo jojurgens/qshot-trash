@@ -348,7 +348,7 @@ def demo():
 	os.chdir('c:/')
 	commands = [('dir "c:/%s"'%d) for d in os.listdir('c:/') if os.path.isdir('c:/'+d)]
 
-	from qpath import Path
+	from qshot import Path
 	bat = Path().tempfile(suffix='.bat').write('\n'.join(commands))
 
 

@@ -16,7 +16,7 @@ def set_sqlite_session(database = 'sqlite',
                        create = True,
                        test_db = False,
                        events = False):
-	'''Creates a new SqlALchemy session that will be used by all model classes.
+	'''Creates a new SqlAlchemy session that will be used by all model classes.
 	This is mainly for unit testing.'''
 
 	if _config.PRINT_SESSION_ID:

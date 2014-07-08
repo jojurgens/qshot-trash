@@ -157,7 +157,7 @@ class CreateEntity(qtwindow.MainWindow):
 	def show_error(self, title, message):
 		self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
-		                           unicode(title),  unicode(message),
+		                           title,  message,
 		                           QtGui.QMessageBox.Ok)
 
 
@@ -213,7 +213,49 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
+	def __init__(self, parent, project):
+		super(CreateAsset, self).__init__(parent, project)
+		from qshot.sql.model import Project
+		from qshot.api._base import resolve
+		self.project = resolve('Project', project)
+		self.resize(370,250)
+
+	def initSlots(self):
+		super(CreateAsset, self).initSlots()
+		self.gui.f_code.textChanged.connect(self.update_paths)
+		self.gui.f_type.lineEdit().textChanged.connect(self.update_paths)
+
+	def update_paths(self, *x):
+		import qshot.projectpaths.assetpath as asspath
+		values = self.get_values()
+		if values['code'] and values['code'][0].isdigit():
+			self.show_error('Error', 'Asset names cannot start with numbers')
+			return
+		for k, v in (values.items()):
+			try:
+				str(v)
+			except UnicodeEncodeError:
+				self.show_error(u'Ærrrør', u'Æsset næmes cæn\'t use Æ Ø Å ør øther silly lætters')
+				return
+		try:
+			shit = asspath.AssetPath(
+			    #projectname=self.project.code,
+			    #project_type=self.project.project_type,
+			    #project_client = self.project.client or 'xxx',
+			    projectdir = self.project.path_root,
+			    code=values['code'],
+			    asset_type=values['type'] or '[ASSET_TYPE]')
+			self.gui.f_path_root.setText(shit)
+			self.gui.f_path_ref.setText(shit.published().name)
+		except Exception as err:
+			self.gui.f_path_root.setText(repr(err))
+			self.gui.f_path_ref.setText('')
+
+
 	def _create_entities(self, **kwargs):
+		if not kwargs['type']:
+			self.show_error('Error', 'Type not set')
+			return
 		import qshot.api._base as api_base
 		import qshot.api.asset as api_asset
 
@@ -226,7 +268,8 @@ class CreateAsset(CreateEntity):
 		import qshot.sql.model as m
 		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
 		if len(existing)==1:
-			self.show_error('Duplicate name error', "An asset named '%s' already exists"%existing.code)
+			self.show_error('Duplicate name error', "An asset named '%s' already exists"\
+			                % existing[0].code)
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
@@ -262,6 +305,61 @@ class CreateAsset(CreateEntity):
 		self.setValue(self.gui.f_subtype, randint(1,len(self.gui.f_subtype.children())))
 
 		self.save()
+
+	def dragEnterEvent(self, event):
+		if event.mimeData().hasUrls:
+			event.accept()
+		else:
+			event.ignore()
+
+	def dragMoveEvent(self, event):
+		if event.mimeData().hasUrls:
+			#event.setDropAction(QtCore.Qt.CopyAction)
+			event.accept()
+		else:
+			event.ignore()
+
+	def dropEvent(self, event):
+		if event.mimeData().hasUrls:
+			event.setDropAction(QtCore.Qt.CopyAction)
+			event.accept()
+			links = []
+			if len(event.mimeData().urls()) > 1:
+				QtGui.QMessageBox.critical(self, 'Error',
+				                           'Please drop a single file or folder',
+				                           QtGui.QMessageBox.Ok)
+			path = event.mimeData().urls()[0].toLocalFile()
+			print path
+			assetname, category, path, filename = resolve_asset_from_path(path)
+			print assetname, category, path, filename
+			self.gui.f_code.setText(assetname)
+			import qshot.qt.qthelpers as qth
+			qth.setValue(self.gui.f_type, category)
+			self.gui.f_path_root.setText(path)
+			self.gui.f_path_ref.setText(filename)
+		else:
+			event.ignore()
+
+
+def resolve_asset_from_path(path):
+	#from qshot import Path
+	if os.path.isfile(path):
+		path, filename = os.path.split(path)
+	else:
+		filename = ''
+	path = path.replace('\\','/')
+	assert 'asset' in path.lower()
+	base = path.split('/asset/')[1]
+	category = base.split('/')[0]
+	assetname = path.split('/')[-1]
+
+	if category == 'setdress':
+		category = 'SetDress'
+	else:
+		category = category.capitalize()
+
+	return assetname, category, path, filename
+
 
 
 class CreateSequence(CreateEntity):
@@ -333,5 +431,6 @@ def show_dialog(parent, entity_type, project=None):
 
 
 if __name__=='__main__':
+	cuts = CreateAsset.launch(dark=True, project='knutsen')
 	cuts = CreateUsers.launch(dark=True, project='knutsen')
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

@@ -541,15 +541,8 @@ class EntityBase(Base):
 		self._set_id()
 
 	def __repr__(self):
-		if hasattr(self, 'name') and self.name:
-			return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
-		elif self.code:
-			return u"%s(code='%s', id=%s)"\
+		return u"%s(code='%s', id=%s)"\
 				   % (self.__class__.__name__, self.code, self.id)
-		else:
-			return "%s(code=None, id=%s)" \
-				   % (self.__class__.__name__, self.id)
 
 	__str__ = __repr__
 
@@ -644,7 +637,7 @@ class ProjectLink_mixin(object):
 	will get a corresponding ``shots`` attribute.
 
 	Note that neither the ``project`` attribute or the sq.backref ``shots`` (or similar)
-	exist in the database. They are created through abunch of magic by SqlALchemy.
+	exist in the database. They are created magically by SqlAlchemy.
 
 	Additionally, each entity type will have a ``projectname`` attribute, which
 	is set automatically when an entity is linked to a project. This is mainly
@@ -685,3 +678,56 @@ class ProjectLink_mixin(object):
 			self.projectname = project.code
 		#events.set(self, project.id, self.project_id, 'project_id')
 		return project
+
+
+class SequenceLink_mixin(object):
+	'''
+	All entity classes that are linked to sequences (Shot, Version, Take) inherit this class.
+
+	Adds a ``sequence_key`` sq.ForeignKey column to the entity in question, and a
+	``sequence`` property that allows us to access the related sequence.
+
+	A corresponding sq.backref field is created on the Sequence class. For example,
+	``Shot`` will have an attribute named ``sequence``, and the Sequence class
+	will get a corresponding ``shots`` attribute.
+
+	Note that neither the ``sequence`` attribute or the sq.backref ``shots`` (or similar)
+	exist in the database. They are created magically by SqlAlchemy.
+
+	Additionally, each entity type will have a ``seqname`` attribute, which
+	is set automatically when an entity is linked to a sequence. This is mainly
+	to help with doing raw SQL queries without having to do joins. Note that if
+	the sequence itself is renamed, the ``seqname`` values must be updated manually.
+	'''
+	_force_sequence = True
+
+	seqname = sq.Column(sq.Unicode(64), nullable=True)
+
+	@sq.declared_attr
+	def sequence_id(cls):
+		return sq.Column('sequence_id', sq.Integer,
+						 sq.ForeignKey(whore('Sequence.id'), use_alter=True,
+									   name='fk_'+cls.__tablename__+'_sequence_id'))
+
+	@sq.declared_attr
+	def sequence(cls):
+		tablename = whore(cls.__tablename__)
+		return sq.relationship(whore('Sequence'),
+							   primaryjoin = tablename + '.sequence_id=='+whore('Sequence.id'),
+							   post_update = True, # for sequence itself
+							   uselist = False,
+							   #extension = events.ChildrenAttributeExtension(),
+							   backref = h.str_plural(tablename.lower()))
+
+
+	@sq.orm.validates('sequence')
+	def _validate_sequence(self, key, sequence):
+		'''sq.validates the given sequence value'''
+		if sequence in (None, ''):
+			return None
+		if not isinstance(sequence, EntityBase) or sequence.__tablename__ != whore('Sequence'):
+			raise TypeError('sequence must be an instance of the Sequence class')
+		if hasattr(self, 'seqname'):
+			self.seqname = sequence.code
+		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
+		return sequence

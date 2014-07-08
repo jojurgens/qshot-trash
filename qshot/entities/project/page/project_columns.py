@@ -42,6 +42,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 
 			('crew_director',     'Director',      'str',    True,  {'hidden': True}),
+			('crew_producer',     'Producer',      'str',    True,  {'hidden': True}),
 			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True}),
 			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True}),
 			('credits',           'Art Director',  'str',    True,  {'hidden': True,

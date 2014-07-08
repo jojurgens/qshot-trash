@@ -102,7 +102,7 @@ class ReadNode(NukeNode):
 class root(NukeNode):
 	def __init__(self):
 		super(root, self).__init__(
-		    'N:/%s/footage/%s/shots/%s/comp/%s_v001_jjtest.nk'\
+		    'n:/%s/footage/%s/shots/%s/comp/%s_v001_jjtest.nk'\
 		    % (DUMMY_PROJECT, DUMMY_SEQ, DUMMY_SHOT, DUMMY_SHOT)
 		)
 

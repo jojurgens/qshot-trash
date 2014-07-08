@@ -1,0 +1,511 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+import time
+from qshot import Path
+import qshot.sql.helpers as sqh
+import qshot.sql.model as m
+import qshot.sql.events
+import qshot.api._base as api
+
+##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
+SKIP_PROJECTS = ('pelle2 solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
+                 'hakkebakke_pilot '
+                 'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck '
+                 'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds '
+                 'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster').split(' ')
+
+TIMING = {}
+
+def timing(func):
+	def wrapper(*args, **kwargs):
+		name = str(func).split(' ')[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		TIMING[(name, args)] = round(time.time()-tm, 3)
+		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		return result
+	return wrapper
+
+@timing
+def cleanup_task_users():
+	SKIP_PROJECTS2 = ['kutoppen','solan','knutsen','rulletrappen','slipphaminn',
+	                  'knerten_02','slipphaminn', 'pelle2','dmt']
+	tasks = m.Task.find(m.not_(m.Task.projectname.in_(SKIP_PROJECTS)),
+	                    joinedload=['users'])
+	users = m.User.find(precommit=False)
+	users = dict((usr.shortname, usr) for usr in users)
+	for t in tasks:
+		if t.users:
+			if t.usernames != t.users[0].shortname:
+				if ',' in t.usernames:
+					continue
+				if t.usernames and ',' not in t.usernames:
+					if t.usernames not in users:
+						print 'UNKNOWN username', t.projectname, t.usernames
+					else:
+						print 'MISMATCH', t.projectname, t.usernames, users.get(t.usernames).shortname, '- was', t.users
+						t.users = [users.get(t.usernames)]
+				else:
+					print 'ERROR', t.projectname,  t, t.users
+		elif t.usernames:
+			if 'Day' in t.usernames:
+				continue
+			print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
+			t.users = [users.get(t.usernames)]
+	_commit()
+
+
+@timing
+def cleanup_projectname():
+	def clean(table):
+		changed = 0
+		if table.__tablename__ == 'media':
+			return
+
+		entities = table.find(m.not_(table.projectname.in_(SKIP_PROJECTS)))
+		print 'cleanup_projectname', table.__tablename__, len(entities)
+		print ','.join(sorted(set([e.projectname for e in entities])))
+		print
+		for e in entities:
+			if e.project:
+				if e.projectname != e.project.code:
+					changed += 1
+					print e.__repr__(), e.projectname, e.project.code
+					#prinxt e
+					e.projectname = e.project.code
+			elif e.projectname:
+				e
+		if changed:
+			_commit()
+
+	for table in m._PROJECTABLE:
+		clean(table)
+
+
+
+#@timing
+def task_set_note_count(tasks=None, commit=True, prnt=True, no_events=False):
+	qshot.sql.events.NO_EVENTS = no_events #m.not_(m.Projectj
+	tasks = tasks or m.Task.find(joinedload=['notes'])#m.Task.projectname=='knutsen', m.Task.code=='amanda_rig',
+	#updated_count = 0
+	tm = TM = time.time()
+	changed = []
+	for t in tasks:
+		if not t.notes:
+			if t._note_count is not None:
+				t._note_count = None
+				changed.append(t)
+			continue
+		#if not t._note_count: continue
+
+		closed_notes = [n for n in t.notes if n.closed]
+		open_notes = [n for n in t.notes if not n.closed]
+		count = {
+		    'closed': len(closed_notes),
+		    'open': len(open_notes),
+		    'open_todo': len([n for n in open_notes if n.type=='todo']),
+		    'open_sticky': len([n for n in open_notes if n.type=='sticky']),
+		    'open_comment': len([n for n in open_notes if n.type=='comment'])}
+
+		if t.note_count:
+			if all([count[k]==t.note_count[k]\
+		        for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
+				continue
+		# [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
+
+		t._note_count = str(count)
+		#print repr(t), t._note_count
+##		if prnt:
+##			try:
+##				prinxt t, count
+##			except:
+##				prinxt 'UNICODE', t.id, count
+		changed.append(t)
+
+	if prnt:
+		print 'Updated note_count on %i tasks in %i seconds' % (len(changed), time.time()-tm)
+		tm = time.time()
+
+	if commit and changed:
+		_commit()
+
+		if prnt:
+			print 'Comitted in %i seconds' % (time.time()-TM)
+
+	qshot.sql.events.NO_EVENTS = False
+
+@timing
+def task_set_thumbnail__asset(projectname=''):
+	qshot.sql.events.NO_EVENTS = True
+	projects_query = '''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	GROUP BY Project.name ORDER BY Project.name'''
+	if projectname:
+		projects_query = projects_query.replace('GROUP BY',
+		                        "WHERE projectname='%s'\n\tGROUP BY"%projectname)
+	projects = sqh.execute(projects_query)
+	project_ids = [p['id'] for p in projects]
+
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	                      #m.Asset.code == 'fish_box',
+	                      joinedload=['tasks'],
+	                      precommit=False)
+	for ass in assets:
+		for t in ass.tasks:
+			if t._thumbnail != ass._thumbnail:
+				t._thumbnail = ass._thumbnail
+				try:
+					print t, ass, ass.thumbnail['thumbnail_path']
+				except:
+					print t.id
+
+	_commit()
+	qshot.sql.events.NO_EVENTS = False
+
+@timing
+def task_set_thumbnail__shot(projectname=''):
+	qshot.sql.events.NO_EVENTS = True
+	projects_query = '''SELECT Project.project_type, Project.name, Project.code,
+	Project.id, COUNT(Task.id) AS task_count, Project.status
+	FROM Task
+	INNER JOIN Project ON Task.project_id = Project.id
+	WHERE Project.status = 'active'
+	GROUP BY Project.name ORDER BY Project.name'''
+	if projectname:
+		projects_query = projects_query.replace("WHERE Project.status = 'active'",
+		                        "WHERE projectname='%s'"%projectname)
+	#else:
+
+	projects = sqh.execute(projects_query)
+	project_ids = [p['id'] for p in projects]
+
+	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
+	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
+	                    joinedload=['versions', 'tasks'],
+	                    precommit=False)
+	#m.Shot.seqname.in_(['q003.0','q005.0']),
+
+	for shot in shots:
+		if not shot.tasks:
+			continue
+		tasks_by_step = dict((t.step, t) for t in shot.tasks)
+		version_by_step = dict((v.step, v) for v in shot.versions if v.master)
+		for step, task in tasks_by_step.items():
+			if step=='block' and 'block' not in version_by_step\
+			   or step=='setup' and 'setup' not in version_by_step\
+			   or step=='layout' and 'layout' not in version_by_step:
+				step = 'anim'
+			if step=='vfx' and 'vfx' not in version_by_step:
+				step = 'light'
+
+			if step in version_by_step:
+				if task._thumbnail != version_by_step[step]._thumbnail:
+					task._thumbnail = version_by_step[step]._thumbnail
+					print 'Set version thumbnail on', task.__repr__()
+			elif shot._thumbnail:
+				if task._thumbnail != shot._thumbnail:
+					task._thumbnail = shot._thumbnail
+					print 'Set shot thumbnail on', task.__repr__()
+			else:
+				try:
+					print 'NO THUMBNAIL', task.__repr__()
+				except:
+					print 'NO THUMBNAIL', 'unicode error'
+
+	_commit()
+	qshot.sql.events.NO_EVENTS = False
+
+
+#@timing
+def note_set_thumbnail(notes=None, projectname='', commit=True):
+	qshot.sql.events.NO_EVENTS = True
+	#Note.attachment != None, Note.attachment != '',
+	if notes:
+		if not isinstance(notes, (list, tuple)):
+			notes = [notes]
+		notes = api.resolve('Note', notes, precommit=False)
+	else:
+		Note = m.Note
+		notes = Note.find(joinedload=['tasks','assets','shots'],
+		                  precommit=False)
+	att = []
+	for n in notes:
+		n.set_thumbnail()
+	if commit:
+		_commit()
+	qshot.sql.events.NO_EVENTS = False
+
+@timing
+def cleanup_files(projectname):
+	assets = m.Asset.find(m.Asset.projectname==projectname,
+	                    #Asset.path_root.like('%World Rigs%'),
+	                    order_by=[m.Asset.type, m.Asset.code])
+	ass_by_code = dict((a.code, a) for a in assets)
+	MISS = []
+	PATHS = []
+	#prinxt '\n'.join([a.path_root for a in assets if a.path_root])
+
+	for ass in assets:
+		assname = ass.code
+		if assname.endswith('_props'):
+			continue
+		if 'EXTW' in assname:
+			ass
+		# get template path
+		default_root = ass.ppaths().root
+		default_ref  = ass.ppaths().ref
+
+		meta = ass.path_meta
+
+		if not ass.path_root and default_root and default_root.exists():
+			ass.path_root = default_root
+			#prinxt 'DEFAULT ROOT', ass.path_root
+			meta['root_exists'] = True
+		elif ass.path_root:
+			ass.path_root = ass.path_root.replace('\\','/')
+			meta['root_exists'] = Path(ass.path_root).exists()
+
+		if ass.path_root and ass.path_ref:
+			ass.path_ref = ass.path_ref.replace('\\','/')
+			ass.path_ref = ass.path_ref.replace(ass.path_root+'/', '')
+			ass.path_ref = ass.path_ref.replace(ass.path_root, '')
+
+		if not ass.path_ref and default_ref and Path(ass.path_root, default_ref).exists():
+			ass.path_ref = default_ref
+			meta['ref_exists'] = True
+		elif ass.path_ref:
+			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
+
+		ass._path_meta = str(meta)
+
+
+	for ass in assets:
+		isinstance(ass, m.Asset)
+		if ass.code.endswith('_props'):
+			daddy = ass.code.replace('_props', '')
+			daddy = ass_by_code[daddy]
+			daddy_root = daddy.ppaths().root
+
+			if daddy_root.exists():
+				meta['root_exists'] = True
+
+			ass._path_meta = str(meta)
+
+##	for ass in assets:
+##		if ass.path_meta['root_exists'] is False:
+##			prinxt 'MISS ROOT', ass.code, ass.path_root
+##		if ass.path_meta['ref_exists'] is False:
+##			prinxt 'MISS REF ',ass.code, ass.path_ref
+	_commit()
+
+@timing
+def note_set_links():
+##	event_id = sqh.execute('SELECT id FROM `eventlog` ORDER BY id DESC LIMIT 1',
+##	                       as_dict=False)
+##	event_id = event_id.fetchone()[0]
+
+	import qshot.entities.note.note_edit_scratch as notescratch
+	tm = time.time()
+	active_projects = m.Project.find(m.not_(m.Project.status.in_(('done','fin'))))
+	notes = m.Note.find(
+	    m.Note.type != 'bug',
+	    m.Note.project_id.in_([p.id for p in active_projects]),
+	    joinedload=['tasks','shots','assets'])
+	print 'GIGA QUERY', time.time()-tm
+
+	# find notes that are missing links
+	no_entity,no_tasks,no_project = [], [], []
+	for n in notes:
+		if not n.project:
+			no_project.append(n)
+		if not n.shots and not n.assets:
+			no_entity.append(n)
+		if not n.tasks:
+			no_tasks.append(n)
+
+	for n in no_entity:
+		# if no entity link, use task's entity if note is linked to task
+		if len(n.tasks)==1:
+			task = n.tasks[0]
+			if task.link_type=='Asset':
+				n.assets = [task.asset]
+				n.link_code = task.asset.code
+				n.linked_entity_type = 'Asset'
+			elif task.link_type=='Shot':
+				n.shots = [task.shot]
+				n.link_code = task.shot.code
+				n.linked_entity_type = 'Shot'
+
+	for n in no_tasks:
+		link_type = 'KUK'
+		if len(n.shots)>0:
+			link_type = 'Shot'
+		elif len(n.assets)>0:
+			link_type = 'Asset'
+
+		if n.step:
+			print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+			if n.shots or n.assets:
+				link_note_to_task(link_type, n)
+		else:
+			try:
+				print 'Not linked to task',n
+			except:
+				print 'Not linked to task',n.id
+
+
+
+	for n in no_project:
+		#prinxt n.subject, n.shots, n.assets, n.tasks
+		#	notescratch.link_note_to_task(n)
+		if n.assets:
+			n.project = n.assets[0].project
+		elif n.shots:
+			n.project = n.shots[0].project
+		elif n.tasks:
+			n.project = n.tasks[0].project
+
+	_commit()
+
+
+
+def link_note_to_task(linked_type, note): # move to api?
+	if linked_type=='Task':
+		return
+	elif linked_type=='Shot':
+		linked_entitities = [x.id for x in note.shots]
+	elif linked_type=='Asset':
+		linked_entitities = [x.id for x in note.assets]
+
+
+	if not note.step and linked_type != 'Task':
+		note.tasks = []
+	else:
+		link_attr = getattr(m.Task, '%s_id'%linked_type.lower())
+		tasks = m.Task.find(m.Task.link_type==linked_type,
+	                        link_attr.in_(linked_entitities),
+	                        m.Task.step==note.step)
+		if not tasks:
+			print 'WARNING: No tasks exist for parent entity'
+		else:
+			note.tasks = tasks
+	print note.tasks
+	return note.tasks
+
+##if __name__=='__main__':
+##	PROJECTS = sqh.execute(('SELECT projectname FROM Asset '
+##	    'WHERE path_root IS NOT NULL GROUP BY projectname ORDER BY projectname'))
+##	for prj in PROJECTS:
+##		cleanup_files(prj['projectname'])
+@timing
+def update_sequence_summaries(projectname):
+	seqs = m.Sequence.find(m.Sequence.projectname==projectname, joinedload=['shots'])
+	for seq in seqs:
+		#shots = m.Shot.find(m.Shot.sequence==seq)
+		has_frames = True
+		framecount = 0
+		for s in seq.shots:
+			assert s.seqname == seq.code
+			if s.cut_duration:
+				framecount += s.cut_duration
+			else:
+				has_frames = False
+		if has_frames:
+			if seq.cut_duration != framecount:
+				print 'Change frame_count on %s/%s from %s to %s' \
+				      % (seq.projectname, seq.code, seq.cut_duration, framecount)
+				seq.cut_duration = framecount
+				seq.seconds = str(int(framecount/24))
+
+		shot_count = len(seq.shots)
+		if seq.shot_count != shot_count:
+			print 'Change shot_count on %s/%s from %s to %s' \
+			      % (seq.projectname, seq.code, seq.shot_count, shot_count)
+			seq.shot_count = len(seq.shots)
+		#print seq, seq.shot_count, seq.frame_count
+	_commit()
+
+@timing
+def shot_set_thumbnail_from_version(projectnames=None):
+	qshot.sql.events.NO_EVENTS = True
+	from qshot.entities.version.version import get_latest_version
+
+	def doBANG(s):
+		versions_by_step = {}
+		for v in s.versions:
+			versions_by_step.setdefault(v.step, [])
+			versions_by_step[v.step].append(v)
+		step_versions = versions_by_step['comp']
+		#for step, step_versions in versions_by_step.items():
+		step_versions_data = [v.extract() for v in step_versions]
+		master = get_latest_version('comp', step_versions_data)
+
+		if master and v._thumbnail:
+			s._thumbnail = master['_thumbnail']
+##				for v in versions_by_step[v.step]:
+##					v.version_count = len(versions_by_step[v.step])
+##					v.master = v.id==master['id']
+
+	import qshot.sql.model as m
+	import qshot.sql.helpers as sqh
+	if not projectnames:
+		projects = sqh.execute("SELECT projectname FROM `Version` GROUP BY projectname")
+		# WHERE projectname != 'pelle2' AND projectname != 'solan'
+		projects = [pr['projectname'] for pr in projects]
+	else:
+		projects = projectnames
+
+	for pr in projects: # pr = 'big_buck_bunny'
+		shots = m.Shot.find(m.Shot.projectname==pr, joinedload=['versions'])
+		y = 0
+		for s in shots:
+			try:
+				doBANG(s)
+			except Exception as err:
+				print err
+				print s
+				print
+
+			if y == 100:
+				_commit()
+				y = 0
+			y += 1
+	_commit()
+	qshot.sql.events.NO_EVENTS = False
+
+def _commit():
+	m.Project.commit()
+
+if __name__=='__main__':
+	task_set_thumbnail__asset()
+	task_set_thumbnail__shot()#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+	note_set_thumbnail()
+	cleanup_task_users()
+	cleanup_projectname()
+	task_set_note_count()
+	for prj in ('solan2', 'knutsen', 'solan2_animatic3'): #, 'solan2_animatic3',   'pelle2', 'solan', 'big_buck_bunny', 'knerten2', 'knerten3'
+		update_sequence_summaries(prj)
+
+	note_set_links()
+	cleanup_files('knutsen')
+	cleanup_files('rulletrappen')
+
+	print '-'*80
+	for k, v in TIMING.items():
+		print v, k
+	print '-'*80
+	#raw_input('Done')
+

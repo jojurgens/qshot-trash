@@ -6,12 +6,15 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 from darkscheme import DarkScheme, applyScheme
+import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = 'Plastique'
-import qshot.config
-if qshot.config.SCHEME=='motif':
+
+if config_gui.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
+##if config_gui.SCHEME=='white':
+##	DEFAULT_STYLE = 'WindowsVista'
 
 def qApplication(app=None):
 	"""

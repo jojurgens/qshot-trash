@@ -27,6 +27,7 @@ import qshot.sql.model as m
 from qshot.sql.model import Version
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
+from qshot.config import FEATURE, COMMERCIAL
 
 def LOG(text, prnt=False):
 	try:
@@ -43,6 +44,11 @@ TOO_SHORT = []
 
 
 def CODE(projectname, step, shotname, path):
+	if step=='[step]':
+		path = path.split('.%')[0].split('_%')[0].split('%')[0]
+		code = Path(path).name
+		return code, code, ''
+
 	if projectname=='rulletrappen':
 		return CODE2(projectname, step, shotname, path)
 	path = Path(path)
@@ -165,7 +171,6 @@ class SearchShotFolder(object):
 	def find_versions_on_disk(self,
 	                          cut_in = None,
 	                          cut_out = None,
-	                          proper_versions_only = False,
 	                          minimum_length = 6, # project config
 	                          get_dates=True,
 	                          get_size=True,
@@ -189,7 +194,6 @@ def	find_versions_on_disk(step,
                         metadata=None,
                         cut_in = None,
                         cut_out = None,
-                        proper_versions_only = False,
                         minimum_length = 6, # project config
                         get_dates=True,
                         get_size=True,
@@ -198,6 +202,8 @@ def	find_versions_on_disk(step,
 
 		if not render_subdirs:
 			return []
+
+
 		if isinstance(render_subdirs, basestring):
 			render_subdirs = [render_subdirs]
 		render_subdirs = map(Path, render_subdirs)
@@ -358,11 +364,16 @@ if __name__=='__main__':
 ##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
 def _path_banana(projectdir, path_full):
 	path_root = projectdir
-	path_base = path_full.replace(projectdir, '')
-	if path_root.endswith('/'):
-		path_root = path_root[:-1]
-	if path_base.startswith('/'):
-		path_base = path_base[1:]
+	path_full = path_full.replace('\\','/')
+	if path_root not in path_full:
+		path_root = ''
+		path_base = path_full
+	else:
+		path_base = path_full.replace(projectdir, '')
+		if path_root.endswith('/'):
+			path_root = path_root[:-1]
+		if path_base.startswith('/'):
+			path_base = path_base[1:]
 
 	# oh but what the FUCK, man. Fix this bug. Using path_full above, and that HAS extension
 	for ext in FILETYPES:
@@ -384,6 +395,7 @@ def save_versions(projectdir,
                   take = None,
                   commit = True):
 	# print '\n'.join(v.path_full for v in versions_on_disk)
+	args = locals().copy()
 	try:
 		_debug(unicode(locals()))
 	except:
@@ -403,9 +415,11 @@ def save_versions(projectdir,
 
 		db_version = db_version_dict.get(v.path_base)
 
-		if (name, code, layer) == (None, None, None):
+		#if (args['name, code, layer) == (None, None, None):
+		name, code,layer = args['name'],args['code'],args['layer']
+		if (name,code,layer) == (None, None, None):
 			name, code, layer = CODE(v.metadata['projectname'], step,
-			                         v.metadata['shotname'], v.path_base)
+				                     v.metadata['shotname'], v.path_base)
 		step = step or v.step
 
 		if db_version is None:
@@ -426,8 +440,8 @@ def save_versions(projectdir,
 	                        source_out   = v.end, # clean up!
 	                        equal_length = v.equal_length,
 	                        _errors      = v.errors,
-	                        _filetypes   = v.filetypes,
-	                        length       = v.length,
+	                        _filetypes   = v.filetypes, #!!!
+	                        length       = v.length, #!
 	                        missing_frameranges = v.missing_frameranges,
 	                        path_root    = v.path_root,
 	                        path_base    = v.path_base,
@@ -439,6 +453,8 @@ def save_versions(projectdir,
 	                        sequence     = sequence,
 	                        shot         = shot,
 	                        take         = take)
+		if not sequence and shot:
+			version_args['sequence_id'] = shot.sequence_id
 
 		if v.dates['newest']:
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
@@ -596,6 +612,72 @@ def scan_shot(project,
 		                              versions=db_versions,
 		                              print_=True)
 	return db_versions_new + db_versions_updated
+
+
+def _VERSION_DROP_HACK_(shot, dropped):
+	project = api.resolve('Project', shot['project'])
+	# UNITTEST THIS 3873 - resolve shot fails when passing project
+	# shot = api.resolve('Shot', shot['project'], joinedload=['versions'])
+	shot = api.resolve('Shot', shot['code'], project=project, joinedload=['versions'])
+	folders = []
+	for f in dropped:
+		if Path(f).isdir():
+			folders.append(f)
+		else:
+			folders.append(Path(f).parent)
+
+	for f in folders:
+		versions_on_disk = find_versions_on_disk(
+		                              step = 'unknown',
+		                              render_subdirs = [f],
+		                              metadata={'projectname':   shot['projectname'],
+		                                        'seqname':       shot['seqname'],
+		                                        'shotname':      shot['code'],
+		                                        'cut_in':        shot['cut_in'],
+		                                        'cut_out':       shot['cut_out'],
+		                                        'path_template': '',
+		                                        'step':          'unknown'},
+		                              minimum_length = 6, # project config
+		                              get_dates=True,
+		                              get_size=True,
+		                              prnt=True)
+		versions_on_disk
+
+		if versions_on_disk:
+			step = '[step]'
+			# QVISTEN SPECIFIC
+			if 'output_anim' in f or 'output_block' in f:
+				step = 'anim'
+			if 'output_light' in f or 'output_render' in f:
+				step = 'render'
+			if 'output_comp' in f:
+				step = 'comp'
+			db_versions_new, db_versions_updated = \
+				save_versions(project.path_root,
+			                  versions_on_disk,
+			                  shot.versions,
+					          step = step,
+			                  project = project,
+			                  sequence = shot.sequence,
+			                  shot = shot)
+			yield db_versions_new + db_versions_updated
+
+			import qshot.gui.thumbnail.filmstrip as filmstrip
+			import subprocess
+			command_args = dict(projectname=project.code,
+			                    refresh=False,
+			                    versions=[v.id for v in db_versions_new],
+			                    print_=True)
+			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
+			#yield db_versions_new + db_versions_updated
+			process = subprocess.Popen(command, shell=True,
+			                           stdin=subprocess.PIPE,
+			                           stdout=subprocess.PIPE,
+			                           stderr=subprocess.STDOUT,
+			                           creationflags=0x08000000)
+			#print process.communicate()
+		else:
+			yield None
 
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)

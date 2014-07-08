@@ -21,7 +21,7 @@ import qshot.qt.qthelpers as qth
 SPLASH.showMessage('Loaded qthelpers', True)
 from qshot.qt.color import Color2
 SPLASH.showMessage('Loaded color', True)
-import qshot.config2 as config2
+import qshot.configg.gui as config2
 SPLASH.showMessage('Loaded config2', True)
 import qshot.loggers as loggers
 SPLASH.showMessage('Loaded loggers', True)
@@ -40,7 +40,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qt.icons as qicons
 
 class SignalSlotManager(object):
@@ -92,6 +92,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure
 	# connected to slots on main window by QshotWindow.setup_pages
 	signal_go_to_project = pyqtSignal(object, bool)
+	signal_command = pyqtSignal(str, dict)
 
 	signal_view_selection_changed               = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed         = QtCore.pyqtSignal(object, object, list)
@@ -512,6 +513,9 @@ class EntityPage(object):
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
 
+		if CONFIG.IS_MAYA:
+			sidebar.hide()
+
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
 		if self.page_type=='Task':
 			def doodah(text):
@@ -641,6 +645,7 @@ class EntityPage(object):
 				                self.GRID.reload(_caller='button', busyCursor=False))
 		toolbar.signal_open_dir.connect(self.cmd_open_dir)
 		toolbar.signal_create.connect(self.cmd_create)
+		toolbar.signal_command.connect(self._command_delegator)
 		return toolbar
 
 
@@ -713,17 +718,28 @@ class EntityPage(object):
 
 			# selection changed signals
 
-			self.CONTROLLER.signal_selectionChanged.connect(             lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_selectionChanged_INDEXES.connect(     lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged.connect(        lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
-			self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
+			if CONFIG.EMIT_DATA:
+				self.CONTROLLER.signal_selectionChanged.connect(
+				    lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))
+				self.CONTROLLER.signal_afterSelectionChanged.connect(
+				    lambda *x: self.widget.signal_after_view_selection_changed.emit(self, *x))
+			if CONFIG.EMIT_INDEXES:
+				self.CONTROLLER.signal_selectionChanged_INDEXES.connect(
+				    lambda *x: self.widget.signal_view_selection_changed_INDEXES.emit(self, *x))
+				#self.CONTROLLER.signal_afterSelectionChanged_INDEXES.connect(
+				#    lambda *x: self.widget.signal_after_view_selection_changed_INDEXES.emit(self, *x))
 			self.CONTROLLER.signal_command.connect(self._command_delegator)
 
 			self.CONTROLLER.signal_doubleClick.connect(self.widget.signal_view_doubleclicked)
 
 			# selection changed slots in this class
-			self.CONTROLLER.signal_afterSelectionChanged.connect(
+			if CONFIG.EMIT_DATA:
+				self.CONTROLLER.signal_afterSelectionChanged.connect(
+				    self._after_grid_selection_changed)
+
+			self.CONTROLLER.signal_afterSelectionChanged_delayed.connect(
 				self._after_grid_selection_changed)
+
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
@@ -786,12 +802,22 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
 
+		#self.set_url(filters)
+
 		self.GRID.load(filters,
 		               clear=clear,
 		               force=force,
 		               inject=inject,
 		               _caller=_caller)
 		self.widget.setCursor(Qt.ArrowCursor)
+
+	def set_url(self, filters):
+		cnf_page = self.config_page
+		if not cnf_page['is_subtab']:
+			self.config_global['mainwindow_instance'].set_url(
+			                             projectname = cnf_page['projectname'],
+			                             page_type = cnf_page['page_type'],
+			                             filters = filters)
 
 	def _onDataLoaded(self, sourceData):
 		if self.config_page['main_area_tabs_for_fucks_sake']:
@@ -1101,8 +1127,22 @@ class EntityPage(object):
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		print 'EntityPage received drop:',dropped
+		if self.page_type == 'Version'\
+		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
+			import qshot.entities.version.scan_folders4 as scan
+			reload(scan)
+			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
+			                                     dropped):
+				self.GRID.reload('Version _on_received_drop')
+			return
+
 		self.__debug('')
-		id = cell._rowSourceData['id']
+		if hasattr(cell, '_rowSourceData'):
+			sourcedata = cell._rowSourceData
+		else:
+			sourcedata = cell.sourcedata
+		id = sourcedata['id']
+
 		print '_on_received_drop', id, dropped
 		import qshot.gui.thumbnail
 		print 'reload qshot.gui.thumbnail'
@@ -1140,8 +1180,8 @@ class EntityPage(object):
 					return
 				# show message
 				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-					    % (Path(dropped[0]).name, cell._rowSourceData['entity_type'].lower(),
-					       cell._rowSourceData['code']), 3000)
+					    % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
+					       sourcedata['code']), 3000)
 				self.GRID.reload(_caller='_on_received_drop')
 				return
 			else:
@@ -1167,6 +1207,7 @@ class EntityPage(object):
 		qshot.gui.thumbnail.save_thumbnail(self, self.page_type, id, dropped[0],
 		                                   fit=fit, widget=self, fancy_return=True,
 		                                   target_width=w,target_height=h)
+		self.GRID.reload(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		if hotkey in ('Ctrl+S', 'Ctrl+N', 'Ctrl+R', 'Ctrl+D', 'Ctrl+E')\
@@ -1290,6 +1331,9 @@ class EntityPage(object):
 		QtGui.QMessageBox.critical(self.widget, title,  message,
 				                   QtGui.QMessageBox.Ok)
 
+	def show_error2(self, title, err):
+		self.show_error(err, title)
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -1349,6 +1393,10 @@ class EntityPage(object):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
+		if what == 'jump_to':
+			self.widget.signal_command.emit(what, args)
+		if what == 'play':
+			self.cmd_play(**args)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			reload(scratch)
@@ -1365,6 +1413,21 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.on_take_created(self, args['take'])
+		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
+			selected = self.view2().getSelected()
+			import qshot.qt.tank.thumbnail_widget as tankthumb
+			def grabbed(slef, what, path):
+				selected = self.view2().getSelected()
+				if selected:
+					selected = selected[0]
+				slef._on_received_drop(None, selected, [path])
+			self.tankthumb = tankthumb.main(None,
+			                                callback=lambda what, path: grabbed(self, what, path),
+			                                thumbnailButton=what=='thumbnail_screengrab',
+			                                galleryButton=what=='gallery_screengrab')
+			#w = self.tankthumb.centralWidget()
+			#self.tankthumb.centralWidget().thumbnail_changed.connect(
+			#                                    lambda: grabbed(self, w.path, selected))
 
 
 	def cmd_refresh_thumbnails(self, fit=None):
@@ -1393,16 +1456,44 @@ class EntityPage(object):
 			paths = paths,
 
 		if not paths or paths==('',):
-			rows = self.view().getSelected()
+			if CONFIG.use_view_under_mouse:
+				view = self.CONTROLLER.viewUnderMouse()
+			else:
+				view = self.views().currentView
+			rows = view.getSelected()
 
 			if not rows:
 				QtGui.QMessageBox.warning(self.widget,
 								          'Angry man says:', 'Nothing selected.',
 								          QtGui.QMessageBox.Ok)
 				return
+		if len(rows) > 10:
+			reply = QtGui.QMessageBox.question(self.widget,
+		                        "That's a lot",
+			                    'Are you sure you want to open %i folders?' % len(rows),
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                        QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				return
 
-		if self.page_type not in ('Project', 'Asset', 'Sequence'):
-			raise Exception('OPEN_DIR NOT IMPLEMENTED')
+
+		if self.page_type in ('Shot', 'Version'):
+			missing = []
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			import qshot.commands as cmd
+			reload(cmd)
+			for r in rows:
+				cmd.open_dir(self.page_type, r.sourcedata,
+				             callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_error('Could not find folder\n' + missing[0])
+				else:
+					self.show_error('Could not find folders\n' + '\n'.join(missing))
+			return
 
 
 		if self.page_type == 'Sequence':

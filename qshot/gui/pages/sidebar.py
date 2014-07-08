@@ -9,13 +9,16 @@ import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.qt.widgets.stateful as stateful
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-import qshot.loggers
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
-	__debug = lambda *x: x
+
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
@@ -79,12 +82,15 @@ class SideBar(stateful.StatefulScrollArea):
 			if self.CALLBACK_WHEN_BUILT:
 				self.CALLBACK_WHEN_BUILT()
 
+
 	def has_filters(self):
 		return self.get_filters('SideBar.has_filters') != {}
+
 
 	def _emit_filters_changed(self):
 		self.__debug2('')
 		self.sidebar_filters_changed.emit()
+
 
 	def _set_box_height(self, caller=None):
 		self.__debug('_set_box_height start - called from %s'%caller)
@@ -99,14 +105,16 @@ class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
 	signal_box_changed_NEW_SIGNAL = QtCore.pyqtSignal()
 
-	def __init__(self, parent, entity_type, projectname, what='', **kwargs):
+	def __init__(self, parent, entity_type, projectname, what='', config_page=None, **kwargs):
 		super(Box, self).__init__(parent)
+		self.DICT = self.__dict__
 		if projectname in ('Shot','Asset'):
 			raise Exception('Suck my duck, Mr Bojangles')
 		self._projectname = projectname
 		self._entity_type = entity_type
 		self._kwargs = kwargs
 		self._what = what
+		self.config_page = config_page
 		self.build()
 
 		CONFIG._set_frame(self, '9392 - sidebar.Box')
@@ -127,8 +135,10 @@ class Box_TaskFilters(Box):
 class EntityListWidget(QtGui.QListWidget):
 	entitylist_selection_changed = QtCore.pyqtSignal(list)
 
-	def __init__(self, parent, projectname='', height=None):
+	def __init__(self, parent, projectname='', height=None, config_page=None):
 		super(EntityListWidget, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.config_page = config_page
 		CONFIG._set_tooltip(self, '0653 - EntityListWidget')
 
 		if height:
@@ -141,8 +151,21 @@ class EntityListWidget(QtGui.QListWidget):
 	def fill(self, items):
 		pass
 
+	def get_previously_selected(self):
+		# remember EntityList selection hack 38k39x
+		import qshot
+		cnf = self.config_page
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		previously_selected = qsettings.value('entitylist_selections')
+		key = (cnf['project']['id'], cnf['page_type'])
+		if previously_selected:
+			return previously_selected.get(key)
+
 	def selectedNames(self):
 		return map(unicode, self.selectedItems())
+
+	def selected_entities(self):
+		return [x.DATA for x in self.selectedItems()]
 
 ##	def selectionChanged(self, *x):
 ##		mouse_state = QtGui.QApplication.instance().mouseButtons()
@@ -179,7 +202,7 @@ class EntityListWidget(QtGui.QListWidget):
 		super(EntityListWidget, self).mouseMoveEvent(event)
 
 	def wheelEvent(self, event):
-		'''Cancel scrolling when user reaches end of list, to avoid scrtolling parent page'''
+		'''Cancel scrolling when user reaches end of list, to avoid scrolling parent page'''
 		# this sucks
 		verticalScrollBar = self.verticalScrollBar()
 		minimum = verticalScrollBar.minimum()
@@ -190,6 +213,7 @@ class EntityListWidget(QtGui.QListWidget):
 			return
 
 		super(EntityListWidget, self).wheelEvent(event)
+
 
 
 
@@ -242,11 +266,11 @@ class FilterBox(Box):
 			self.setMaximumHeight(height)
 
 		try:
-			self.listWidget.signal_selection_changed.connect(self._set_dirty)
+			self.listWidget.signal_selection_changed.connect(self.set_box_dirty)
 		except:
 			print 'LALALALALALALALAL'
 
-	def _set_dirty(self):
+	def set_box_dirty(self):
 		self.dirty = len(self.listWidget.selectedItems())>0
 
 
@@ -266,7 +290,10 @@ class FilterBox(Box):
 
 
 class FilterBox2(QtGui.QFrame):
-	__debug = lambda *x: x
+	#__debug = lambda *x: x
+
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
+
 	_columns = [{
 		        'code': 'id',
 		        'name': 'id',
@@ -325,6 +352,7 @@ class FilterBox2(QtGui.QFrame):
 		                       app_id = ['asdas', 'asd'],
 		                       columnConfig = self._columns,
 		                       showGridLines = False,
+		                       prettyBlue = True,
 		                       #minimumRowHeight = 18,
 		                       #maximumRowHeight = 18,
 		                       alternatingRowColors = False)
@@ -333,7 +361,7 @@ class FilterBox2(QtGui.QFrame):
 		self.grid.signal_afterSelectionChanged.connect(
 		    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
 
-		self.grid.signal_afterSelectionChanged_INDEXES.connect(self._set_dirty)
+		self.grid.signal_afterSelectionChanged.connect(self.set_box_dirty)
 
 		self.mainLayout.addWidget(self.grid.VIEW)
 		self.mainLayout.setContentsMargins(5,15,5,5)
@@ -346,6 +374,7 @@ class FilterBox2(QtGui.QFrame):
 	def load(self, gui_values):
 		"""If any rows are currently selected, make sure that theyre still shown
 		after applying filters, even if no matches"""
+		self.__debug('')
 		current_selection = self.get_selected()
 		if len(current_selection)>2:
 			self.get_selected_text()
@@ -378,6 +407,7 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def _load_data_in_grid(self):
+		self.__debug('')
 		#self.set_height()
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
@@ -385,11 +415,13 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def get_selected(self): # move to daddy
+		self.__debug('')
 		return self.grid.VIEW.getSelected()
 
 
 	def get_selected_text(self): # move to daddy
 		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
+		self.__debug('')
 		text = []
 		#if not hasattr(
 		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
@@ -404,8 +436,9 @@ class FilterBox2(QtGui.QFrame):
 
 
 	def clear_selection(self, blockSignals=False):
+		self.__debug('')
 		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
-		self._set_dirty(None, None, [])
+		self.set_box_dirty(None, None, [])
 
 
 	def select_rows(self, ids):
@@ -435,7 +468,8 @@ class FilterBox2(QtGui.QFrame):
 		view.selectRows(select_indexes)
 
 
-	def _set_dirty(self, x=None, y=None, selection=None):
+	def set_box_dirty(self, x=None, y=None, selection=None):
+		self.__debug('')
 		if selection is not None:
 			self.dirty = len(selection)>0
 		else:
@@ -480,14 +514,15 @@ class ListWidget(QtGui.QListWidget):
 		#self.setMouseTracking(True)
 		#self.setAlternatingRowColors(True)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		self.setFocusPolicy(Qt.NoFocus)
 		#self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		#self.itemClicked.connect(self.listItemClickedX)
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
 
-		import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-		colorScheme = qshot.qt.darkscheme.DarkScheme()
-		colorScheme.applyViewScheme(self)
+##		import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
+##		colorScheme = qshot.qt.darkscheme.DarkScheme()
+##		colorScheme.applyViewScheme(self)
 
 		self.load(values)
 

@@ -1,0 +1,215 @@
+from qshot import Path
+from qshot.programs.dragon import HEAD, TAIL, OFFSET, FPS
+import qshot.programs.dragon.paths as drpaths
+
+HELP = {
+    'shotname': 'Make a wild guess',
+
+    'seq_in':        ('The start of the shot relative to the sequence. This is the '
+                      'same as the Premiere/FinalCut frame numbers. '
+                      'Each Premiere sequence starts on 0, so this number is offset '
+                      'minus 1 from the Dragon numbers'),
+
+    'seq_out':       ('The end of the shot relative to the sequence. This is the '
+                      'same as the Premiere/FinalCut frame numbers. '
+                      'Each Premiere sequence starts on 0, so this number is offset '
+                      'minus 1 from the Dragon numbers'),
+
+    'take_in':       ('The start frame of the take. This is always 1 in DragonFrame.\n\n'
+                      '<i>0 + offset</i>'),
+
+    'take_out':      ('The end frame of the take.\n\n'
+                      '<i>shot_out + tail + post_silence</i>'),
+
+    'pre_silence':   ('Use <i>pre_silence</i> instead of <i>head</i> on first shot in sequence. '
+                      'Offset audio in Dragon the same amount.'),
+
+    'post_silence':  ('Use <i>post_silence</i> instead of <i>tail</i> on last shot in sequence. '
+                      'Offset <i>endFrame</i> from the end of audio in Dragon the same amount.'),
+
+    'head':          ('Frames to shoot before shot starts (except on the first shot,'
+                      'where we use ``pre_silence``). Default is %i') % HEAD,
+
+    'tail':          ('Frames to shoot after shot ends (except on the last shot,'
+                      'where we use ``post_silence``). Default is %i') % TAIL,
+
+    'seq_audio_in':  ('The point to start extracting shot audio from the sequence audio.\n\n'
+                      '<i>seq_in - head</i>'),
+
+
+    'shot_audio_in': ('The frame to start audio on in Dragon.\n\n'
+                      '<i>take_in + pre_silence</i>'),
+    'shot_audio_out': ('The frame to end audio on in Dragon.\n\n'
+                      '<i>take_out - post_silence</i>'),
+
+    'seq_audio_in':  ('The point to start extracting shot audio from the sequence audio.\n\n'
+                      '<i>seq_in - head</i>'),
+
+    'seq_audio_out': ('The point to stop extracting shot audio from the sequence audio.\n\n'
+                      '<i>seq_out + tail</i>'),
+
+    'shot_in':       ('The point where the real animation starts.\n\n'
+                      '<i>pre_silence + head + offset</i>'),
+
+    'shot_out':      ('The point where the real animation ends.\n\n'
+                      '<i>shot_in + length_shot</i>'),
+
+    'length_shot':   ('The length of the shot in the edit, excluding handles.\n\n'
+                      '<i>seq_out - seq_in + 1</i>'),
+
+    'length_audio':  ('The full length of the audio file, including handles.\n\n'
+                      '<i>length_take - pre_silence - post_silence</i>'),
+
+    'length_take':   ('The full length of the take, including handles and silence.\n\n'
+                      '<i>take_out - take_in + 1</i>'),
+
+    'offset':        'This is always 1 in DragonFrame',
+    'offset_sec':    'How much to offset audio when exporting individual shot audio files with Rv (float)',
+    'offset_sec_str':'How much to offset audio when exporting individual shot audio files with Rv (float)',
+    'audio_shot':    'Penis i pilsen'
+}
+
+
+def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
+                  projectdir = '',
+                  head=HEAD, tail=TAIL, fps=FPS, offset=OFFSET,
+                  is_first=False, is_last=False):
+	pre_silence = 0
+	post_silence = 0
+	if is_first:
+		pre_silence = 10
+		head = 0
+	elif is_last:
+		post_silence = 10
+		tail = 0
+
+	length_shot = seq_out - seq_in + 1
+	shot_in = pre_silence + head + offset
+
+	shot_out = shot_in + length_shot
+	assert shot_out == (pre_silence + head + length_shot + offset)
+	assert shot_out == (pre_silence + head + (seq_out - seq_in + 1) + offset)
+
+	take_in = 0 + offset
+
+	take_out_A = pre_silence + head + length_shot + tail + post_silence + offset
+	take_out   = shot_out + tail + post_silence
+	assert take_out == take_out_A
+
+	paths = drpaths.get_paths(projectname, seqname, shotname)
+
+
+	data = {
+	    # Shot instance
+	    #'shot':         shot.extract(),
+
+	    # shot.code
+	    'shotname':       shotname,
+	    'seq_in':         seq_in,
+	    'seq_out':        seq_out,
+
+	    # Start frame in Dragon is always 1
+	    'take_in':        take_in,
+
+	    # Use pre_silence instead of tail on first shot in sequence. Offset audio in Dragon the same amount.
+	    'pre_silence':    pre_silence,
+
+	    # Frames to shoot before shot starts
+	    'head':           head,
+
+	    # The point to start extracting the seq audio (beginning of shot, minus *head*)
+	    'seq_audio_in':   seq_in - head,
+
+	    'shot_audio_in':  take_in + pre_silence,
+	    'shot_audio_out': take_out - post_silence,
+
+	    # The point to stop extracting the seq audio (take_out of shot plus head)
+	    'seq_audio_out':  seq_out + tail,
+
+	    # The point where the real animation starts (preceeded by head frames)
+	    'shot_in':        pre_silence + head + offset,
+
+	    # The point where the real animation ends (followed by tail frames)
+	    'shot_out':       shot_out,
+
+	    'tail':           tail,
+	    'post_silence':   post_silence,
+	    'take_out':       take_out,
+	    'offset':         offset,
+
+	    'length_shot':    length_shot,
+
+	    'fps':            fps,
+		'offset_sec':     float(seq_in - head) / -fps,
+		'offset_sec_str': "%.3f" % (float(seq_in - head) / -fps),
+
+	    'audio_seq':      paths['audio_seq'],#.replace('.wav','-44khz-mono.wav'),
+	    'path_root':      projectdir,
+	    'path_base':      paths['audio_shot'].replace(projectdir+'/',''),
+
+	    #'projectname': projectname,
+	    #'seqname':  seqname
+	}
+
+	data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
+	data['audio_shot_name'] = data['audio_shot'].name
+	data['length_take']     = data['take_out'] - data['take_in'] + 1
+	data['length_audio']    = data['length_take'] - pre_silence - post_silence
+
+	calculations = {
+	    #'take_out':       ('%i + %i + %i + %i + %i + %i = %i' % (pre_silence, head, length_shot, tail, post_silence, offset, data['take_out'])),
+	    'take_out':       ('%i + %i + %i = %i'      % (shot_out,    tail,          post_silence, data['take_out'])),
+	    'seq_audio_in':   ('%i - %i = %i'           % (seq_in,      head,                        data['seq_audio_in'])),
+	    'shot_audio_in':  ('%i + %i = %i'           % (take_in,     pre_silence,                 data['shot_audio_in'])),
+	    'shot_audio_out': ('%i - %i = %i'           % (take_out,    post_silence,                data['shot_audio_out'])),
+	    'seq_audio_out':  ('%i + %i = %i'           % (seq_out,     tail,                        data['seq_audio_out'])),
+	    'shot_in':        ('%i + %i + %i = %i'      % (pre_silence, head,          offset,       data['shot_in'])),
+	    'shot_out':       ('%i + %i = %i'           % (shot_in,     length_shot,                 data['shot_out'])),
+	    'length_shot':    ('%i + %i = %i'           % (shot_in,     length_shot,                      data['length_shot'])),
+	    'length_take':    ('%i - %i + 1 = %i'       % (take_out,    take_in,                     data['length_take'])),
+	    'offset_sec':     ('(%i - %i) / -%i = %s'   % (seq_in,      head,         fps,           data['offset_sec_str']))
+	}
+	data['calculations'] = calculations
+
+	return data
+
+def get_cutlist(projectname='', seqname='', shots=None):
+	from qshot.sql.model import Shot
+	# use resolve here
+	shots = shots or Shot.find(Shot.projectname==projectname,
+	                           Shot.seqname==seqname)
+	cutlist = []
+	for i, s in enumerate(shots):
+		cut = get_frameshit(s.projectname,
+		                    s.seqname,
+		                    s.code,
+		                    s.edit_in,
+		                    s.edit_out,
+		                    s.project.path_root,
+		                    is_first = (i==0),
+		                    is_last = (i==len(shots)-1))
+		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();
+		# we wnat that to be completely independent of database
+		cut['shot'] = s
+		cutlist.append(cut)
+	return cutlist
+
+def print_table(cutlist, print_=True):
+	import qshot.lib.prettytable
+	headers = ('shotname,seq_in,seq_out,'
+	           'take_in,pre_silence,head,shot_in,'
+	           'shot_out,tail,post_silence,take_out,'
+	           'length_shot,length_take,length_audio,'
+	           'seq_audio_in,seq_audio_out,offset_sec,'
+	           'audio_shot_name').split(',')
+	table = qshot.lib.prettytable.PrettyTable(headers)
+	for h in headers:
+		table.align[h] = 'r'
+
+	for cut in cutlist:
+		row = [cut[k] for k in headers]
+		table.add_row(row)
+
+	if not print_:
+		return table
+	print table

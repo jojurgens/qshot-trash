@@ -29,9 +29,6 @@ annoying_logging = {
     'TreeView.thumbnail_resize': DEFAULT,
     'Version.column': DEFAULT,
     'qtlib.widgets.CheckBoxCombo': False
-##    'qshot.threads.ImseqThread': THREADS,
-##    'qshot.threads.ThumbnailThread': THREADS,
-##    'qshot.threads.Imseq_SolanTakes_Thread': THREADS
 }
 
 def Logger__log(self, level, msg, args, exc_info=None, extra=None):

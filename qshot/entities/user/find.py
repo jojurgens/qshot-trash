@@ -1,5 +1,5 @@
 import time
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.sql.helpers as sqh
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug

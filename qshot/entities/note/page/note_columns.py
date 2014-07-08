@@ -71,6 +71,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 				    % (d.strftime('%b %d'), h.time_ago(d))
 			except:
 				pass
+		#self.value = d.strftime('%b %d')
 		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
 		self.value_sort = datestr
 		return self.value_display

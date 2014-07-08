@@ -191,8 +191,8 @@ if 1:
 		for num, key in enumerate(columnNames):# include hidden
 			# Set data on the child that was just added
 			# ie self.rootItems[0].childData = [Data, Data]
-			data = rowData.get(key)
-			child.setData(num, data)
+			cell = rowData.get(key) # qgrid.data.Row
+			child.setData(num, cell) # qgrid.data.Cell
 
 		child.isGroupingRow = isGroupingRow
 		if isGroupingRow:

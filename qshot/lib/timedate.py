@@ -169,8 +169,10 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	second_diff = delta.seconds
 	day_diff = delta.days
 	#prinxt 'day_diff',day_diff
+	"""WHY THE HELL!
 	if day_diff == 0:
 		return ''
+	"""
 
 	days, hours, minutes = delta.days, delta.seconds//3600, (delta.seconds//60)%60
 	seconds = delta.seconds - (minutes*60)
@@ -206,6 +208,7 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	return text + ' ' + suffix_future
 
 if __name__=='__main__':
+	print 'TIME AGO'
 	now = dt.datetime(2013,5,4, 23,18,42)
 	print time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
 	print time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
@@ -214,6 +217,16 @@ if __name__=='__main__':
 	print time_ago(dt.datetime(2013,5,2,  12,10,42), now=now)
 	print time_ago(dt.datetime(2013,5,1,  12,10,42), now=now)
 	print time_ago(dt.datetime(2013,5,14,  12,10,42), now=now)
+	print
+	import qshot.lib.helpers as h
+	print h.time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
+	print h.time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
+	print h.time_ago(dt.datetime(2013,5,4,  12,10,42), now=now)
+	print h.time_ago(dt.datetime(2013,5,3,  12,10,42), now=now)
+	print h.time_ago(dt.datetime(2013,5,2,  12,10,42), now=now)
+	print h.time_ago(dt.datetime(2013,5,1,  12,10,42), now=now)
+	print h.time_ago(dt.datetime(2013,5,14,  12,10,42), now=now)
+
 
 #def _return_date_or_datetime(dt.date,
 

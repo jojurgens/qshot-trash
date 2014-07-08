@@ -81,19 +81,129 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />qShot </font><font size="+1"> 2.2.2</font></strong>
+<strong><font size="+4"><img src="icons/cow_big.png" width="40" height="40" hspace="11" align="bottom" />qShot </font><font size="+1"> 2.2.3</font></strong>
 <hr style="
     border: 0;
     height: 0;
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-
-
-<!--<h2><strong>May 20</strong></h2>-->
+<a href="index.html"><strong>Release Notes</strong></a> | <a href="help.html">Introduction</a>
+  <!--<p>&nbsp;</p>
+<hr style="
+    border: 0;
+    height: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
+<p>&nbsp;</p>
+<h2><strong>January 27</strong>:</h2>
+<p>Added tool tips to task summary columns in the Shot and Asset pages. Hold the mouse over a task to see more info.</p>
+<p>The tasks columns in the Asset and Shot pages now only show dates on tasks that are overdue, or that will be worked on in the next two weeks. We now only show artist and status on tasks whose start/end dates are in more than two weeks.</p>
+<ul>
+  <li>    The task summary field first shows the
+task status and the assigned user.          </li>
+  <li> The second line shows the deadline.</li>
+  <li> The third line shows how much time remains until deadline
+  </li></ul>
+<p>  The task summaries are color coded:</p>
+<ol>
+  <li><img src="images/taskSummary.png" width="260" height="134" align="left" />Tasks in progress or with deadline this week or the next.</li>
+  <li>Overdue tasks.</li>
+  <li>When the start date is  more than 2 weeks away and work hasn't started - or the task is final - no dates are shown.</li>
+  <li>Tasks whose deadline are this week, are yellow<br />
+    <br />
+    <br />
+    <br />
+  </li>
+</ol>
+<p><br />
+  <strong>Other updates:</strong><br />
+</p>
+<ul>
+  <li>Fixed the Sequence page<br />
+    <br />
+  </li>
+  <li>  Fixed the navigation sidebar in the Notes page, so that you can search for notes by content etc. This page is still very basic, but at least you can see all your notes.<br />
+    <br />
+  </li>
+  <li>  Started adding Rulletrappen renders to the shotlists. These can only be played from the Versions tab for the time being; pressing play in the main shotlist will only play blasts.<br />
+    <br />
+  </li>
+  <li>Filter by tasks with no user assigned, no status etc<br />
+    <br />
+  </li>
+  <li>You can now set the root and master paths
+    by drag and dropping the
+    root folder and/or the master file (the mb file that is used for referencing) anywhere on the asset row.<br />
+    <img src="images/dragDropAsset.png" width="450" height="123" /><br />
+    <br />
+    When dragging the master file, qShot will assume that the asset root folder
+  is the parent of the dragged file. So if the master file isn't located in the main asset folder, you'll have to modify this manually. </li>
+</ul>
+-->
+</p>
+<h2>
+  
+  <!--<h2><strong>May 20</strong></h2>-->
+<strong><font size=+1>qShot 2.2.3</font></strong></h2>
+<h3>Playback mixed steps</h3>
+<p><img src="images/playback_mixed_steps.png" alt="" width="163" height="118"  align=left style="padding-right:15px">qShot can now figure out which pipeline step to play automatically - rather than only being able to play a single step at a time. </p>
+<p>There are two new options available in the playback step menu:</p>
+<p>&nbsp;</p>
+<ul>
+  <li><strong>Date</strong><br>
+  Always play the newest version. If an Anim blast is newer than a render, for example, the anim blast will be played.</li>
+  <li><strong>Step</strong><br>
+    Always play the version that exists for the highest step. If there's a new, approved Anim blast, and an old, rejected render, the render will still be played. Note that this setting ignores the <em>sim</em> step.</li>
+</ul>
+<p>The Playback Step menu also affects which thumbnails are displayed in the shotlists. The thumbnail will always match the selected step. This, unfortunately, means that there will be a slight delay before the thumbnails show up.</p>
+<h3>Test renders in Gallery</h3>
+<p><img src="images/testRenders.png" width="422" height="66"  align=right style="padding-right:15px">All test renders of shots on Knutsen that are submitted the right way (talk to Jo), are automatically added to the corresponding shot's Gallery. This includes info on render time and memory use, extracted from Qube.</p>
+<h3>Task status: <em>Not Ready</em></h3>
+<p><img src="images/waiting_to_start.png" width="103" height="59" align=left style="padding-right:15px" >Renamed the <em>Waiting to Start</em> task status to <em>Not Ready</em>. Also changed the icon.</p>
+<p>Please note that although qShot tells you that something isn't ready, that may not be true. Usually, Hege or Georg will change the status from <em>Not Ready</em> to <em>Ready to Start</em>, but they don't always have time to do this often enough. So if you see that the previous task step is approved, it <em>may</em> be possible to start the task anyway. </p>
+<h3>Screengrabs</h3>
+<p><img src="images/screengrab1.png" width="350" height="287"  align=left style="padding-right:15px" >Added a tool for doing screen captures. You can use this to create thumbnails on assets, and to add images to the Gallery and to notes. </p>
+<p>To use a screengrab as a thumbnail, right click the thumbnail in any asset list or similar, and select <em>Thumbnail &gt; Screengrab to Thumbnail</em>. The thumbnail will be attached to the selected entity.</p>
+<p>You can use this on any entity type, but please note that the thumbnails for shots, versions and tasks are updated automatically by qShot on a regular basis, so you may loose your custom thumbnail.</p>
+<p>To use it in the Gallery, click the tiny <img src="images/screengrab2.png" width="22" height="18"> camera button in the toolbar.</p>
+<p>To add screengrabs to notes, click the camera button below the note, next to the <em>Add Reply</em> button.</p>
+<h3>Navigation</h3>
+<p><img src="images/project_search.JPG" width="160" height="103" align=left style="padding-right:15px">A few improvements to make navigating qShot easier: </p>
+<ul>
+  <li>Search for projects from the Project menu.</li>
+  <li>Enabled keyboard navigation in all the entity lists. Use the up and down arrow keys  to switch between tasks, shots, assets etc </li>
+  <li>The Sequence and Version pages remember which sequences were previously selected. Note that this only works for the sequence filter box, not the task filters and other boxes.</li>
+  <li><img src="../qshot/lib/spyder/icons/previous.png" width="16" height="16"><img src="../qshot/lib/spyder/icons/next.png" width="16" height="16"> Enabled History navigation hotkeys. Press Control - right/left arrow keys to navigate between pages you've been to.</li>
+  <li><img src="../icons/icons/actions/nounproject_folder_open.png" width="20" height="15"> Added <em>Open Folder</em> buttons to the Version and Shot. Clicking this will open the root folders for the selected entities. Also added a button next to the project menu for opening the current project's root folder.
+  </li>
+</ul>
+<h3>Add renders by Drag'n Drop</h3>
+<p>You can add existing renders to any shots by dropping them into the Versions tab in the Shot list. To do this, select the shot you want to add the version to, then drag either the image sequence's parent folder, or a single frame from the image sequence in question into the tab.</p>
+<p>This currently has several limitations:</p>
+<ul>
+  <li><img src="images/viewButtonRow.PNG" alt="" width="96" height="25" align=bottom> You can only drag renders into the thumbnail view. Click the middle view button   to set the Version tab to show thumbnails.</li>
+  <li>You can only add a single image sequence at a time.</li>
+  <li>If there are several image sequences representing separate renders (which isn't allowed), qShot will only discover the first one.</li>
+  <li>If there are render passes, qShot may add the wrong pass if it doesnt follow the standard Qvisten convention of the main pass being named beauty.</li>
+  <li>The new Version will show up without a thumbnail. Generating one ususally take safe w seconds (a bit longer if the original footage is exr), click the refresh button ion  the far right in the the toolbar to see it.  </li>
+</ul>
+<h3>Add assets by Drag'n Drop</h3>
+<p><img src="images/drag_drop_asset.png" width="350" height="195"></p>
+<p>You can add assets to qShot by dragging either the asset's root folder or the mb file in the  root folder into the Create Asset window. qShot will try to guess the asset's name and type based on the file path - as long as you follow the standard Qvisten folder structure, this ought to work most of the time.</p>
+<h3>Various improvements</h3>
+<ul>
+  <li>Fixed the color highlighting and Reset Filters buttons on Task filter boxes.</li>
+  <li>On columns that are locked for editing, you can now double click a cell in order to copy the value. You'll see a tiny x in the right corner and won't be able to edit the value.</li>
+  <li>Edit project data on each project's Overview page</li>
+  <li>Set the banner image on each project's Overview page.</li>
+  <li><img src="images/gallery_select_entitytype.JPG" width="155" height="31" align=left style="padding-right:15px" > Choose whether to see images belonging to assets, sequences, shots or everything in each projects's Gallery page.</li>
+  <li>Resize the thumbnails by holding down the Control key while using the scroll wheel.</li>
+  <li>You can scroll much faster if you hold down the Shift key while using the scroll wheel. To scroll horizontally, hold down the Alt key. </li>
+</ul>
 <h2><strong>June 2</strong></h2>
-<strong><font size=+1>qShot 2.1.2</font></strong>
+<strong><font size=+1>qShot 2.2.2</font></strong>
 <h3>Delete entities</h3>
-<p><img src="images/retire_entity.png" width="215" height="92"  align=left style="padding-right:15px">Added commands to the right click menus for deleting assets, shots, tasks and versions. Please be very careful when doing this. If you delete a shot or asset, the tasks and notes that have been assigned to that item will also be deleted. </p>
+<p><img src="images/retire_entity.png" width="215" height="92"  align=right style="padding-right:15px">Added commands to the right click menus for deleting assets, shots, tasks and versions. Please be very careful when doing this. If you delete a shot or asset, the tasks and notes that have been assigned to that item will also be deleted. </p>
 <p>Deleting means that the entities removed from qShot's database. Any existing files on the server are left untouched, so when deleting assets, you also need to clean up the asset folder.</p>
 <h3>Gallery Improvements</h3>
 <p><img src="images/gallery_comments.png" width="706" height="151"></p>
@@ -135,7 +245,6 @@ The Gallery must be set to grid view to do this. In order to see the comment col
   <li>Added links to the task Status window on the Asset, Sequence, Shot and Task pages.</li>
   <li>Lots of bug fixes all over the place.</li>
 </ul>
-<h1 style="color:#494949; font-size: 22px; margin-bottom: -72px">Release</h1>
 <h2><strong>May 6</strong></h2>
 <h3><strong><font size=+2>qShot 2.2</font></strong></h3>
 <p><span><br>
@@ -458,188 +567,6 @@ This release of qShot contains several new features for loading files in Maya an
 <p><img src="images/shotlength.png" width="267" height="32" hspace="10" align="left" /> <br />
   The shotlist now shows the complete length of all the shots or the selected ones. If cut lengths haven't been set on each shot yet, these numbers will not be precises.</p>
 <p><img src="../icons/icons/film/play_smallArrow_darktheme_12.png" width="16" height="12" /> Added Rv playback to the Sequence page. Please note that this may not work on all projects, and usually not on sequences with more than 24 shots</p>
-<!--<p>&nbsp;</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<p>&nbsp;</p>
-<h2><strong>January 27</strong>:</h2>
-<p>Added tool tips to task summary columns in the Shot and Asset pages. Hold the mouse over a task to see more info.</p>
-<p>The tasks columns in the Asset and Shot pages now only show dates on tasks that are overdue, or that will be worked on in the next two weeks. We now only show artist and status on tasks whose start/end dates are in more than two weeks.</p>
-<ul>
-  <li>    The task summary field first shows the
-task status and the assigned user.          </li>
-  <li> The second line shows the deadline.</li>
-  <li> The third line shows how much time remains until deadline
-  </li></ul>
-<p>  The task summaries are color coded:</p>
-<ol>
-  <li><img src="images/taskSummary.png" width="260" height="134" align="left" />Tasks in progress or with deadline this week or the next.</li>
-  <li>Overdue tasks.</li>
-  <li>When the start date is  more than 2 weeks away and work hasn't started - or the task is final - no dates are shown.</li>
-  <li>Tasks whose deadline are this week, are yellow<br />
-    <br />
-    <br />
-    <br />
-  </li>
-</ol>
-<p><br />
-  <strong>Other updates:</strong><br />
-</p>
-<ul>
-  <li>Fixed the Sequence page<br />
-    <br />
-  </li>
-  <li>  Fixed the navigation sidebar in the Notes page, so that you can search for notes by content etc. This page is still very basic, but at least you can see all your notes.<br />
-    <br />
-  </li>
-  <li>  Started adding Rulletrappen renders to the shotlists. These can only be played from the Versions tab for the time being; pressing play in the main shotlist will only play blasts.<br />
-    <br />
-  </li>
-  <li>Filter by tasks with no user assigned, no status etc<br />
-    <br />
-  </li>
-  <li>You can now set the root and master paths
-    by drag and dropping the
-    root folder and/or the master file (the mb file that is used for referencing) anywhere on the asset row.<br />
-    <img src="images/dragDropAsset.png" width="450" height="123" /><br />
-    <br />
-    When dragging the master file, qShot will assume that the asset root folder
-  is the parent of the dragged file. So if the master file isn't located in the main asset folder, you'll have to modify this manually. </li>
-</ul>
--->
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<p>qShot is Qvisten's project management system. It allows us to track assets, shots and renders; to play all available versions of shots with audio; assign tasks, and communicate by writing notes that are automatically linked to production entities and the artists doing the work on them.</p>
-<p>An earlier version of qShot was used during production of both <em>Pelle 2</em> and <em>Solan 1</em>. The new version is currently in use on <em>Rulletrappen</em> and <em>Knutsen</em>. We will gradually start to use it on <em>Solan 2</em> and on commercials as well.</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<h1>User Guide</h1>
-<h2>The user interface</h2>
-<p><img src="images/qshot1.png" width="986" height="649" /></p>
-<p>&nbsp;</p>
-<p>qShot is made up of separate &quot;pages&quot;. The main pages are listed in the top header bar (the silvery one). From there, you can jump to lists of most Qvisten projects, current and former employees, notes and tasks.</p>
-<p>The  bar below the header contains links to project specific pages - including assets, shots and versions (renders). You select which project you want to see from the menu on the right. </p>
-<p>The sidebar on the left contains search and filter boxes, so that you can more easily find what you're looking for. On most pages, there is also a sidebar on the right to view details about the entity (shot, asset, task, etc) that you've selected</p>
-<p>&nbsp;</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
-<h2>Tasks</h2>
-<p><img src="images/tasks2.png" width="541" height="168" /></p>
-<p>We use Tasks to track the work that needs to be done on every asset or shot. Each entity has multiple tasks that are assigned to different people. For example, on assets, we have tasks for design, sculpting, modeling, rigging and so on. </p>
-<p>qShot's task page shows you the tasks that you've been assigned. By default, it only shows the tasks that are ready to be started or are in progress. Tasks that aren't ready yet - or that have finished - are hidden. You can change what tasks are shown, and also see other people's tasks, by changing the filters in the sidebar on the left.</p>
-<p>All tasks have standard statuses that show us at what stage they are at. The production manager or studio coordinator will set the task status to <em>Ready</em> - and set a deadline - when the preceding tasks have finished. It is then the artist's responsibility to update the status of the task until it is finished.</p>
-<p>The standard list of statuses is:</p>
-<table width="80%" border="0">
-  <tr>
-    <td width="6%">&nbsp;</td>
-    <td width="94%"><div style="font-size:12px"> <img height="14" src="icons/image00.png" width="14" /><span>&nbsp;</span><span class="c0">Waiting to Start</span><span><br />
-        The task has been created in the database, but is not ready for work yet</span>
-        </p>
-        <p class="c2"><img height="14" src="icons/image05.png" width="14" /><span>&nbsp;</span><span class="c0">Ready</span><span><br />
-          The artist can start working on the task. All previous steps that this task&rsquo;s step depends on should be finished and approved.</span></p>
-        <p class="c1"><span></span><img height="14" src="icons/image12.png" width="14" /><span>&nbsp;</span><span class="c0">In Progress</span><br />
-          <span>The artist is doing his thing</span></p>
-        <p class="c1"><span></span><img height="14" src="icons/image02.png" width="14" /><span class="c0">On Hold</span><br />
-          <span>Work has started on the task, but has been stopped and will start up again at a later point</span></p>
-        <p class="c1"><span></span><img height="14" src="icons/image06.png" width="14" /><span>&nbsp;</span><span class="c0">To Approval</span><br />
-          <span>The artist is supposedly done with the job, and is awaiting approval from the supervisor and/or director</span></p>
-        <p class="c1"><span></span><img height="14" src="icons/image18.png" width="14" /><span>&nbsp;</span><span class="c0">Rejected</span><br />
-          <span>The director wasn&rsquo;t happy</span></p>
-        <p class="c1"><span></span><img height="14" src="icons/image15.png" width="14" /><span class="c0">Approved</span><br />
-          <span>The director was happy</span></p>
-        <p><img src="../icons/qshot/status/techCheck.png" width="14" height="14" /> <strong>TechCheck</strong><br />
-          When the artist has received approval from the director on a task, he or she should set the task status to TechCheck, so that the supervisor can look at it. </p>
-        <p><img src="../icons/qshot/status/techFix.png" width="14" height="14" /> TechFix<br />
-          If the supervisor finds that the Maya file has issues, he sets the status to <em>TechFix</em> and writes a note explaining what is wrong. Once the artist has fixed the problem, s/he
-          sets it back to <em>TechCheck</em>. When the supervisor is happy, the task is set to.... </p>
-        <p class="c1"><span></span><img height="14" src="icons/image01.png" width="14" /><span class="c0">Final</span><br />
-          <span>Finished. Seriously.</span><span></span></p>
-        <p>TechCheck and TechFix are  used on tasks where we actually have supervisors, such as Model and Texture - and where the supervisor isn't doing the task. In such cases, it is the supervisor's responsibility to set tasks to final. On all other tasks, the artist must make any necessary cleanup and then set the task to Final once he or she has received approval fromn the directors.</p>
-        <p class="c1"><span class="c4"></span><img height="14" src="icons/image19.png" width="14" /><span>&nbsp;</span><span class="c0">Omit</span>&nbsp;<br />
-          This task is not supposed to be done at all, ever. </p>
-      </div></td>
-  </tr>
-</table>
-<p>Artists should not set deadlines and durations on tasks. This is done by the production managers and studio coordinator.</p>
-<p>&nbsp;</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
-<h2>Notes</h2>
-<table width="96%" border="0">
-  <tr>
-    <td width="27%" valign="top"><img src="images/notes1_thumb.png" alt="" width="220" height="422" hspace="5" align="left" /></td>
-    <td width="73%" valign="top"><p>We use notes to communicate about assets and shots. Writing a note is similar to sending a mail about an asset or shot, but unlike emails, it is linked to the asset or shot in question. If another artist takes over a task, he or she can see all the notes that have already been written about the task - and the artists further down the line can see notes about finished tasks.
-        </p>
-        </p>
-      </p>
-<p>When creating notes, they are automatically linked to the asset/shot, and to the relevant task if you select which work step (design, rig, animation, comp, etc) that the note applies to. It is also linked automatically to the artist who's been assigned the task, so that an animator can make a note about the lighting of a shot, for example, without knowing at that point who will actually light it.</p></td>
-  </tr>
-</table>
-<p>&nbsp;</p>
-<p>We currently have three types of notes:</p>
-<p><img src="icons/todo.png" alt="" width="16" height="16" /> Todo: Something that needs to be done - for example rig certain pieces of clothing on a character, or fix the lip sync on a shot. </p>
-<p><img src="icons/quick_sticky.gif" alt="" width="16" height="16" /> Sticky: An important piece of information that everyone needs to know.</p>
-<p><img src="icons/info.png" alt="" width="16" height="16" /> Comment: A note about whatever</p>
-<p>Todo and comment notes should be closed when they no longer apply, while a sticky task should always be visible.</p>
-<p>To write a note quickly, select the entity in question and press Control-N. Then press Control-S to save it. Press Control-R to write a reply to a note</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
-<h2>Playback</h2>
-<p><img src="images/playback.png" alt="" width="358" height="217" vspace="5" align=left style="padding-right:15px"/>Playing shots is one of the most important features in qShot. At the moment it is only enabled on <em>Rulletrappen</em> (and on <em>Pelle 2 </em>and <em>Solan 1</em>). Playback is done with Rv, which is a program for viewing image sequences. </p>
-<p>Shots can be played from the Task page and each project's Shot page. To play a shot, simply select it and hit spacebar. Press Control-Space to play all shots , or just use the <img src="icons/play_darktheme_12.png" alt="" width="16" height="12" />Play button above the shotlist. </p>
-<p>By default, qShot plays
-  shots with audio. If you don't really need to hear the audio, you can turn it off in the Playback options menu. Shots will load a lot faster in Rv when audio is disabled. </p>
-<p>If you do turn off audio, you can also choose to have each new shot load in the same Rv player. When audio is on, every shot will open in a new player.</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
-<h2>File Browser</h2>
-<img src="images/filebrowser.png" width="811" height="295" />
-<p>qShot has a fairly basic file browser that you can use to launch files and load stuff in Maya. This is in no way a replacement for the standard Windows explorer, but it will automatically display the correct folder for any shot or asset that you select. You can also select which pipeline step you want to go to, so that - for example - qShot will jump to the model/dev folder for every asset that you select.</p>
-<p>When selecting .ma files, qShot will read the file contents in order t display which files are referenced into it, and a few other things. When you select Nuke files, it will show all the Read and Write nodes in the file.</p>
-<p>If you drag and drop an .ma file from qShot to Maya, it will open that file. If you drop an .mb file, it will be referenced.</p>
-<p>Note that you can also reference assets in Maya by selecting the thumbnail for an asset and middle-mouse dragging it into Maya. This is quite useful when you want to reference multiple assets at the same time.</p>
-<p>&nbsp;</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);">
-<h2>Versions</h2>
-<img src="images/versions.png" width="829" height="381" />
-<p>Versions are playblasts and renders of shots. There is usually a single Version for the layout, block and animation steps (as well as comp renders in a lot of cases), whereas every render
-  of a shot is usually a new version. You can view all known versions for the selected shot from the Version tab. </p>
-<p>At the moment, versions are only tracked on <em>Rulletrappen</em>, and this is only done once or twice a week. When this part of qShot is finished, all Maya playblasts and Arnold/Nuke renders will be logged in the database and show up in qShot the moment they're submitted to the renderfarm.</p>
-<p>&nbsp;</p>
-<hr style="
-    border: 0;
-    height: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);" />
-<h2>Searching</h2>
-<p>Each page has a sidebar on the left containing a search box and various standard filters.</p>
-<p>Most of the search boxes only search by name. Use the filter boxes below the search field to search by other criteria, such as project, task status and sequence.  You can use * or space as a wildcard character, so to search for design tasks on <em>castle_lab</em> and <em>castle_int</em>, for example, write <em> 'castle*design' or 'castle design'</em>.</p>
-<p>When searching for shots, you can write just the sequence and shot prefix and numbers to save some time. For example, writing <em>'q1s1'</em> <em></em>is equivalent to writing <em>'q001.0_s001.0'</em>. Note that you must write this as <em>one</em> word without underscores!</p>
 
 <!--<p>You can search for multiple terms at the same time by seaprating the terms with commas. Searching for <em>'knutsen*design, ludvigsen*design' </em> on the Task page, for example, will give you the design tasks on those two characters</p>-->
 </body>

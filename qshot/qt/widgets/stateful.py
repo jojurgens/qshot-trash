@@ -2,7 +2,7 @@ import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-from qshot.config2 import look
+from qshot.configg.gui import look
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
@@ -10,7 +10,7 @@ class StatefulWidget(object):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.StatefulWidget').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
-		self.__debug('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
+		self.__debug(_WIDGETNAMEX)
 		#prinxt('%s(%s, %s)'%(self, parent, _WIDGETNAMEX))
 		self.DICT = self.__dict__
 		if not hasattr(self, 'config_page'):

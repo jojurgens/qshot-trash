@@ -1,12 +1,37 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+"""
+Qpath is an object-oriented front end to the file/directory functions
+scattered throughout several Python library modules. It's based on Jason
+Orendorff's *path.py* and *UniPath* by Mike Orr. Aditionally, parts of the
+documentation you're currently reading has been borrowed from *UniPath*.
+
+Qpath takes an even more 'Everything AND the kitchen sink' approach than
+Orendorff and Orr, and has stronger support for Windows. It retains the
+naming conventions used by the os.path module, but changes the behaviour of
+several standard os.path functions, so that they behave in a more logical way
+on Windows. Qpath also implements a number of functions that rely on Windows
+APIs, mostly taken from Tim Webber's thing.
+
+The API has been streamlined to focus on what the application developer wants
+to do rather than on the lowest-level operations; e.g., ``.mkdir()`` succeeds
+silently if the directory already exists, and ``.rmtree()`` doesn't barf if the
+target is a file or doesn't exist.  This allows the developer to write simple
+calls that "just work" rather than entire if-stanzas to handle low-level
+details s/he doesn't care about.  This makes applications more self-documenting
+and less cluttered.
+"""
+
 import time
 import os
 try:
 	import qshot.lib.qpath.pathstr as _pathstr
 except:
 	import pathstr as _pathstr
+
+import socket as _socket
+IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 FILELIST = list
 
@@ -81,97 +106,180 @@ class PathStr(_base):
 	Any method that requires accessing the file system is kept outside this class
 	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
 
-	On Windows, the default behaviour is to use forward slashes, except with
-	unc paths (eg ``\\server\myFolder`).
+	On Windows, the default behaviour is to use forward slashes, except when passed
+	string contains backslashes, or is a unc path (eg ``\\server\myFolder`).
 
 	"""
-	os = os
-	_auto_norm = True
-	_backslash = False
-	_CALLS = 0
-	_TIME = 0
-	_tm = 0
+	if IS_DEV:
+		BACKSLASH = False
 
-	def COUNT(self):
-		print 'calls: %s, time: %s' % (self._CALLS, round(self._TIME, 2))
+		def __new__(class_, *args, **kwargs):
+			backslash = kwargs.pop("backslash", None)
+			initial_args = args
+			#if kwargs and RAISE_ON_UNKOWN_ARGS:
+			#	raise TypeError("PathStr() got an unexpected keyword argument '%s'" % kwargs.keys()[0])
 
-	def __new__(class_, *args, **kwargs):
-		class_._CALLS += 1
-		class_._tm = time.time()
+			if args==('.',):
+				return _base.__new__(class_, '.')
 
-		norm = kwargs.pop("norm", None)
-		backslash = kwargs.pop("backslash", None)
+			# 2014: If no args, return an empty PathStr(), NOT PathStr('.')
+			if args in [(), ('',), (None,), ([],)]:
+				return _base.__new__(class_, '')
 
-		# If no args, return PathStr(".") or platform equivalent.
-		if args==('.',) or len(args)==0:
-			return _base.__new__(class_, '.')
+			args = list(args)
 
-		if args==('',):
-			return _base.__new__(class_, '')
+			for i, arg in enumerate(args):
+				if arg is None:
+					# normally raises an error, but converting this to '' has no side
+					# effects and is less annoying
+					args[i] = ''
+				elif isinstance(arg, class_):
+					args[i] = _base(arg)
+				elif not isinstance(arg, (basestring, int, long, float)):
+					m = "Arguments must be str, unicode, int, long, float or %s"
+					raise TypeError(m % class_.__name__)
+				elif isinstance(arg, (int, long, float)):
+					args[i] = _base(arg)
+				elif isinstance(arg, list):
+					args[i] = os_path.join(*arg)
 
-##		if len(args) == 1:
-##			args = [args[0]]
-##			if isinstance(args[0], class_):
-##				# Avoid making duplicate instances of the exact same path string.
-##				# SUCH A BAD IDEAD IT HURTS
-##				return args[0]
-##			else:
-##				args = [args[0]]
-##		else:
-		args = list(args)
+			# normalize path
+			newpath = os_path.join(*args)
 
-		for i, arg in enumerate(args):
-			if arg is None:
-				# normally raises an error, but convertin this to '' has no side
-				# effects and is less annoying
-				args[i] = ''
-			elif 'QString' in str(type(arg)):
-				# Convert PyQT strings quietly
-				args[i] = unicode(arg)
-			elif isinstance(arg, class_):
-				args[i] = _base(arg)
-			elif not isinstance(arg, (basestring, int, long, float)):
-				m = "Arguments must be str, unicode, int, long, or %s"
-				raise TypeError(m % class_.__name__)
-			elif isinstance(arg, (int, long, float)):
-				args[i] = _base(arg)
-			elif isinstance(arg, list):
-				args[i] = os_path.join(*arg)
-			# Skipped part handling different os.path instance on class, cause we don't use that
+			# backslashes - the worst idea in computing history (next to case sensitivuty, but that's just my opinion)
+			if backslash is None and class_.BACKSLASH is False:
+				# if any part of the original path contains backslashes
+				if any(['\\' in x for x in args]):
+					backslash = True
+				# force backslashes on unc paths
+				if newpath.startswith('//') and os.name=='nt':
+					backslash = True
 
-		# norm path
-		newpath = os_path.join(*args)
-		if norm or (norm is not False and class_._auto_norm):
-			newpath = os_path.normpath(_base(newpath))
-
-		# restore trailing slash after normpath
-		if args[-1]: # skip if empty, ie Path('')
-			if args[-1][-1] == '/':
-				newpath += '/'
-			if args[-1][-1] == '\\':
-				newpath += '\\'
-
-		if len(newpath)>2 and newpath[1]==':' and newpath[2] not in '\\/':
-			newpath = '%s:\\%s' % (newpath[0], newpath[2:])
-
-		if os.name == 'nt' and (backslash is False or (backslash is not True and class_._backslash is False)):
-			if newpath.startswith(r'\\') or newpath.startswith('//'):
-				# sorry this is appears to be an UNC path; forcing backslash UNLESS
-				# backslash=False was explicitely passed (ie class default is ignored)
-				if backslash is False:
-					newpath = newpath.replace('\\', '/')
+			if backslash or class_.BACKSLASH:
+				newpath = newpath.replace('/','\\')
+				separator = '\\'
 			else:
-				newpath = newpath.replace('\\', '/')
+				separator ='/'
+				newpath = newpath.replace('\\','/')
+			"""
+			# simple normalize: Just get rid of double slashes
+			# skip first two slashes in case of unc paths
+			# this won;t work w THREE slashes
+			if newpath[:2] in ('//','\\\\'):
+				first, second = newpath[:2], newpath[2:]
+				if backslash:
+					while '\\\\'in second:
+						second
 
-		# handle slashes here?
-		return _base.__new__(class_, newpath)
+			if backslash and newpath[:2] == '\\\\':
+				newpath = newpath[:2] + newpath[2:].replace('\\\\','\\')
+			elif not backslash and newpath[:2] == '//':
+				newpath = newpath[:2] + newpath[2:].replace('//','/')
+			else:
+			"""
+
+			# Restore trailing slash after normpath if the original path had one
+			try:
+				if initial_args[-1][-1] in ('\\','/')\
+				   and newpath[-1] not in ('\\','/'):
+					if backslash:
+						newpath += '\\'
+					else:
+						newpath += '/'
+			except:
+				# maybe last arg isnt string
+				pass
+
+			return _base.__new__(class_, newpath)
+	else:
+		os = os
+		_auto_norm = True
+		_backslash = False
+		_CALLS = 0
+		_TIME = 0
+		_tm = 0
+
+		def COUNT(self):
+			print 'calls: %s, time: %s' % (self._CALLS, round(self._TIME, 2))
+
+		def __new__(class_, *args, **kwargs):
+			class_._CALLS += 1
+			class_._tm = time.time()
+
+			norm = kwargs.pop("norm", None)
+			backslash = kwargs.pop("backslash", None)
+
+			# If no args, return PathStr(".") or platform equivalent.
+			if args==('.',) or len(args)==0:
+				return _base.__new__(class_, '.')
+
+			if args==('',):
+				return _base.__new__(class_, '')
+
+	##		if len(args) == 1:
+	##			args = [args[0]]
+	##			if isinstance(args[0], class_):
+	##				# Avoid making duplicate instances of the exact same path string.
+	##				# SUCH A BAD IDEAD IT HURTS
+	##				return args[0]
+	##			else:
+	##				args = [args[0]]
+	##		else:
+			args = list(args)
+
+			for i, arg in enumerate(args):
+				if arg is None:
+					# normally raises an error, but convertin this to '' has no side
+					# effects and is less annoying
+					args[i] = ''
+				elif 'QString' in str(type(arg)):
+					# Convert PyQT strings quietly
+					args[i] = unicode(arg)
+				elif isinstance(arg, class_):
+					args[i] = _base(arg)
+				elif not isinstance(arg, (basestring, int, long, float)):
+					m = "Arguments must be str, unicode, int, long, or %s"
+					raise TypeError(m % class_.__name__)
+				elif isinstance(arg, (int, long, float)):
+					args[i] = _base(arg)
+				elif isinstance(arg, list):
+					args[i] = os_path.join(*arg)
+				# Skipped part handling different os.path instance on class, cause we don't use that
+
+			# norm path
+			newpath = os_path.join(*args)
+			if norm or (norm is not False and class_._auto_norm):
+				newpath = os_path.normpath(_base(newpath))
+
+			# restore trailing slash after normpath
+			if args[-1]: # skip if empty, ie Path('')
+				if args[-1][-1] == '/':
+					newpath += '/'
+				if args[-1][-1] == '\\':
+					newpath += '\\'
+
+			if len(newpath)>2 and newpath[1]==':' and newpath[2] not in '\\/':
+				newpath = '%s:\\%s' % (newpath[0], newpath[2:])
+
+			if os.name == 'nt' and (backslash is False or (backslash is not True and class_._backslash is False)):
+				if newpath.startswith(r'\\') or newpath.startswith('//'):
+					# sorry this is appears to be an UNC path; forcing backslash UNLESS
+					# backslash=False was explicitely passed (ie class default is ignored)
+					if backslash is False:
+						newpath = newpath.replace('\\', '/')
+				else:
+					newpath = newpath.replace('\\', '/')
+
+			# handle slashes here?
+			return _base.__new__(class_, newpath)
 
 	def __init__(self, *args, **kwargs):
 		#_base.__init__(self, newpath)
 		if kwargs:
-			self.__dict__.update(kwargs) # why not vars().update(kwargs)?
-		cls = self.__class__
-		cls._TIME += time.time()-cls._tm
+			self.__dict__.update(kwargs)
+
+	def __repr__(self):
+		return '%s(%r)' % (self.__class__.__name__, _base(self))
 
 
 
@@ -227,18 +335,14 @@ class PathStr(_base):
 
 		It's possible that this ought to be decrepated. 'very long text ' + Path will give
 		us a new path object, even though what we probably expect is a text string.
-		Then again, people should just use 'very long text %s' % path
-
-		fun fact:
-		using add 1 million times: 1.266 seconds
-		using join 1 million time: 1.172 seconds'''
+		Then again, people should just use 'very long text %s' % path'''
 		if not isinstance(more, basestring):
 			raise TypeError('Expected string, got %s' \
 			        % str(type(more)).split("'")[1].split("'")[0])
 
 		try:
 			resultStr = _base.__add__(self, more)
-		except TypeError:  #Python bug
+		except TypeError:  #Python bug --- 2014: huh?
 			resultStr = NotImplemented
 		if resultStr is NotImplemented:
 			return resultStr
@@ -257,14 +361,10 @@ class PathStr(_base):
 		Join two path components, adding a separator character if
 		needed.
 		"""
-		#o: return self.__class__(os_path.join(self, rel))
 		return self.__class__(self.str, rel)
 
 	# Make the / operator work even when true division is enabled.
 	__truediv__ = __div__
-
-	def __repr__(self):
-		return '%s(%r)' % (self.__class__.__name__, _base(self))
 
 	def __eq__(self, other):
 		this = unicode(self).replace('\\','/').split('/')
@@ -278,11 +378,6 @@ class PathStr(_base):
 		return self.__dict__#.__class__(self)
 
 	def __setstate__(self, memo):
-		#self.__unpickled__ = True
-		#prinxt self
-		#prinxt _base(self)
-		#new = self.__class__(self)
-		#new.__dict__ = self.__dict__
 		self.__dict__.update(memo)
 
 	def __enter__(self):
@@ -295,7 +390,7 @@ class PathStr(_base):
 		  with Path().temdir() as temp:
 		    # do stuff
 
-		__exit__ is called when exiting conytect, and the temp dir/file is deleted.'''
+		__exit__ is called when exiting context, and the temp dir/file is deleted.'''
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
 			if self.isdir():
@@ -310,9 +405,7 @@ class PathStr(_base):
 
 	# --------------------------------------------------------------------------
 	# Properies: parts of the path.
-	def ___path_elements(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
-		pass
+	def ___path_elements(self): pass
 
 	@property
 	def drive(self):
@@ -336,22 +429,18 @@ class PathStr(_base):
 		"""The final component of the path.
 		   Example: path('/usr/lib/libpython.so').name => Path('libpython.so')
 		"""
-		# os.path lame - x/x/ = ''
-		#return self.__class__(os_path.basename(self))
 		return os_path.basename(self)
 
 	@property
 	def stem(self):
 		"""Same as path.name but with one file extension stripped off.
-		   Example: path('/home/guido/python.tar.gz').stem => Path('python.tar')
+		   Example: Path('/home/guido/python.tar.gz').stem => 'python.tar'
 		"""
-		#return self.__class__(os_path.splitext(os_path.basename(self))[0])
 		return os_path.splitext(os_path.basename(self))[0]
 
 	@property
 	def ext(self):
 		"""The file extension, for example '.py'."""
-		#return self.__class__(os_path.splitext(self)[1])
 		return os_path.splitext(self)[1]
 
 	def up(self, levels):
@@ -372,7 +461,7 @@ class PathStr(_base):
 	environ = _ClassProperty(_os_environ_getvar,None)
 
 #-------------------------------------------------------------------------------
-	# os.path function that do nothing more than string manipulation
+	# os.path functions that only do string manipulation
 
 	def ___string(self):
 		'''Just a helper for easier IDE navigation, mkay?'''
@@ -382,7 +471,6 @@ class PathStr(_base):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
 		slashes into backslashes on Windows. Probably decrepate, even if it's in
 		os.path.'''
-		# todo: decrepate?
 		return self.__class__(os_path.normcase(self))
 
 	def normpath(self):
@@ -401,29 +489,38 @@ class PathStr(_base):
 		import ntpath
 		return self.__class__(ntpath.normpath(self))
 
+
 	#---------------------------------------------------------------------------
+
 	# str like methods - these have their equivalent in the standard str/unicode,
 	# only they return PathStr objects here
-	# havent imeplented all here; only those that we're likely to use
+	# Haven't imeplented all here; only those that we're likely to use
 
 	def lower(self):
 		return self.__class__(self.str.lower())
 
 	def split(self, *args):
-		'''Same as str.split. Returns strings; use splitstr to have it return Path object (DECREPATE!)'''
+		'''Same as str.split. Returns strings; use ``splitstr``` to have it return Path object.'''
 
-		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a little unintuitive
-		# what this method actually does. However, the user may try to split a Path object thinking
-		# that it's a string, so making this the equivalent of ``str.split`` is probably the safest.
+		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
+		# little unintuitive what this method actually does. However, the user may
+		# try to split a Path object thinking that it's a string, so making this
+		# the equivalent of ``str.split`` is probably the safest.
 
 		return _base(self).split(*args)
 
 	def splitstr(self, splat):
 		return map(self.__class__, _base(self).split(splat))
 
-	def slash(self, backslash=False):
-		'''Return new path object with forward or backward slashes only. **BROKEN**'''
-		return self.__class__(self, backslash=backslash)
+	@property
+	def fslash(self):
+		"""Return a new path with forward slashes"""
+		return self.__class__(self, backslash=False)
+
+	@property
+	def bslash(self):
+		"""Return a new path with backslashes"""
+		return self.__class__(self, backslash=True)
 
 	def replace(self, str1, str2):
 		'''Replace first string with second in path. Returns a new path object.'''
@@ -451,9 +548,7 @@ class PathStr(_base):
 	############################################################################
 
 	# splitting paths
-	def ___splitting_paths(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
-		pass
+	def ___splitting_paths(self): pass
 
 	def splitall(self, stripFirstSlash=NT): # AbstractPath
 		r""" Return a list of the path components in this path.
@@ -538,6 +633,88 @@ class PathStr(_base):
 		"""
 		filename, ext = os_path.splitext(self)
 		return self.__class__(filename), ext
+
+	# --------------------------------------------------------------------------
+	# ABSTRACTPATH
+	def __split_root(self):
+		"""Split a path into root and remainder.  The root is always "/" for
+		   posixpath, or a backslash-root, drive-root, or UNC-root for ntpath.
+		   If the path begins with none of these, the root is returned as ""
+		   and the remainder is the entire path.
+		"""
+		P = self.__class__
+		if hasattr(self.pathlib, "splitunc"):
+			root, rest = self.pathlib.splitunc(self)
+			if root:
+				if rest.startswith(self.pathlib.sep):
+					root += self.pathlib.sep
+					rest = rest[len(self.pathlib.sep):]
+				return P(root), P(rest)
+				# @@MO: Should test altsep too.
+		root, rest = self.pathlib.splitdrive(self)
+		if root:
+			if rest.startswith(self.pathlib.sep):
+				root += self.pathlib.sep
+				rest = rest[len(self.pathlib.sep):]
+			return P(root), P(rest)
+			# @@MO: Should test altsep too.
+		if self.startswith(self.pathlib.sep):
+			return P(self.pathlib.sep), P(rest[len(self.pathlib.sep):])
+		if self.pathlib.altsep and self.startswith(self.pathlib.altsep):
+			return P(self.pathlib.altsep), P(rest[len(self.pathlib.altsep):])
+		return P(""), self
+
+	def __components(self):
+		# @@MO: Had to prevent "" components from being appended.  I don't
+		# understand why Lindqvist didn't have this problem.
+		# Also, doesn't this fail to get the beginning components if there's
+		# a "." or ".." in the middle of the path?
+		root, loc = self.split_root()
+		components = []
+		while loc != self.pathlib.curdir and loc != self.pathlib.pardir:
+			prev = loc
+			loc, child = self.pathlib.split(prev)
+			#print "prev=%r, loc=%r, child=%r" % (prev, loc, child)
+			if loc == prev:
+				break
+			if child != "":
+				components.append(child)
+			if loc == "":
+				break
+		if loc != "":
+			components.append(loc)
+		components.reverse()
+		components.insert(0, root)
+		return [self.__class__(x) for x in components]
+
+	def __ancestor(self, n):
+		p = self
+		for i in range(n):
+			p = p.parent
+		return p
+
+	def __child(self, *children):
+		# @@MO: Compare against Glyph's method.
+		for child in children:
+			if self.pathlib.sep in child:
+				msg = "arg '%s' contains path separator '%s'"
+				tup = child, self.pathlib.sep
+				raise UnsafePathError(msg % tup)
+			if self.pathlib.altsep and self.pathlib.altsep in child:
+				msg = "arg '%s' contains alternate path separator '%s'"
+				tup = child, self.pathlib.altsep
+				raise UnsafePathError(msg % tup)
+			if child == self.pathlib.pardir:
+				msg = "arg '%s' is parent directory specifier '%s'"
+				tup = child, self.pathlib.pardir
+				raise UnsafePathError(msg % tup)
+			if child == self.pathlib.curdir:
+				msg = "arg '%s' is current directory specifier '%s'"
+				tup = child, self.pathlib.curdir
+				raise UnsafePathError(msg % tup)
+		newpath = self.pathlib.join(self, *children)
+		return self.__class__(newpath)
+	# --------------------------------------------------------------------------
 
 
 	def splitroot(self): # AbstractPath
@@ -1382,11 +1559,11 @@ class FileOperations(object):
 		:param bool overwrite_old:
 		   Overwrites destination file if it exists *and* is older. Default False.
 		:param bool rename: ``bool``
-		  If file with the same name exists in the target location, rename
-		  the one being copied.
+		  If file with the same name exists in the target location, rename the one
+		  being copied.
 		:param bool rename_existing: ``bool``
-		  If file with the same name exists in the target location, rename the
-		  one that already exists in the target location.
+		  If file with the same name exists in the target location, rename the one
+		  in the target location.
 		:param bool rename_source:
 		  If file with the same name exists in the target location, rename the one
 		  being copied.
@@ -1443,7 +1620,6 @@ class FileOperations(object):
 
 			if compare_age=='destination newer' and not overwrite:
 				raise OSError('A newer file with the same name exists in the target destination')
-				#return self # or RAISE
 
 			if rename_existing:
 				# Schedule the existing target file to be renamed (we do this once the copying is done)
@@ -1537,7 +1713,6 @@ class FileOperations(object):
 
 	def _do_copy_shutil(self, copy2, shutil, destination):
 		shutil_copy = [shutil.copy, shutil.copy2][copy2]
-		#return shutil_copy(self, (destination + '-TEMP'))
 
 		# todo: Deal with speed of shutil, buffer size
 		# http://blogs.blumetech.com/blumetechs-tech-blog/2011/05/faster-python-file-copy.html
@@ -2575,6 +2750,7 @@ class WalkList(object):
 
 		return self.walk(files=False, **kwargs)
 
+	# kitchen sink
 	def emptydirs(self):
 		"""
 		Recursively yield names of *empty* directories.
@@ -2957,6 +3133,62 @@ class Path(orendorff_path,
 	def _raise_hell(self):
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
+
+	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
+		             rename_on_collision=True, silent=False, hWnd=None):
+		"""Copy a file or folder using Windows' API. This will show the standard
+		copy dialog. Copying in this way allows the possibility of undo,
+		auto-renaming, and showing the "flying file" animation during the copy.
+
+		The default options allow for undo, don't automatically clobber on a name
+		clash, automatically rename on collision and display the animation.
+		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
+		the existing files silently.
+
+		This method requires Win32 to be installed, and is only available on Windows.
+		"""
+		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
+			      no_confirm=True,
+			      rename_on_collision=False, silent=False, hWnd=None)
+
+	def windows_move(self, target):
+		pass
+	def windows_rename(self, target):
+		pass
+	def windows_delete(self, target):
+		pass
+
+	def robocopy(self):
+		"""Copy ``self`` using Windows' RoboCopy program."""
+		pass
+
+	def hard_link_to(self, other):
+		"""Create `other` as a hard link to this file.
+
+		:param other: anything accepted by :func:`file`
+		:returns: :class:`File` object corresponding to `other`
+		"""
+		other = file(other)
+		wrapped(
+			win32file.CreateHardLink,
+			other._normpath,
+			self._normpath
+		)
+		return other
+
+	def hard_link_from(self, other):
+		"""Create this file as a hard link from other
+
+		:param other: anything accepted by :func:`file`
+		:returns: this :class:`File` object
+		"""
+		other = file(other)
+		wrapped(
+			win32file.CreateHardLink,
+			self._normpath,
+			other._normpath
+		)
+		return self
 
 
 def _list_unique(data, preserve_order=False, idfun=None):

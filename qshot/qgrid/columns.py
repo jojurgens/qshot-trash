@@ -34,12 +34,23 @@ class ColumnConfig(object):
 				if config:
 					col.update(config)
 
+				if col['width'] == 0 and col['code'] not in ('hack',' '):
+					print "ERROR: '%s' column width is 0" % col['code']
+					col['width'] = 50
+
 				self.columns.append(col)
 			else:
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
-				#if entry.width is None:
-				entry.width = widthOverrides.get(entry.code, defaultWidths.get(entry.code, 50))
+				if entry.code in widthOverrides:
+					entry.width = widthOverrides[entry.code]
+				elif entry.code in defaultWidths:
+					entry.width = defaultWidths[entry.code]
+
+				if entry.width == 0 and entry.code not in ('hack',' '):
+					print 'ERROR: %s width is 0' % entry.code
+					entry.width = 50
+
 				self.columns.append(entry)
 ##				debug = {
 ##				    'orig': entry.width,

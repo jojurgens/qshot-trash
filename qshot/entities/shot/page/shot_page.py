@@ -1,12 +1,12 @@
 import time
 import imp
 import pprint
-#from qshot.gui.pages.page_mixins import *
 from qshot.qt import QtCore
 import qshot
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.pages.entity_page
-import qshot.gui.pages.page_mixins
+import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -25,7 +25,7 @@ def get_entities(filters=None, load_id=None, projectname=''):
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage,
-           qshot.gui.pages.page_mixins.PlaybackMixin):
+           qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Shot'
 
 	_config_overrides = {
@@ -179,7 +179,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			box.select_all()
 			self.load(_caller='_auto_load')
 		elif seqs:
-			box.content.select_items([seqs[0]['code']])
+			if not hasattr(box.content, '_shit_has_been_selected_hack'):
+				box.content.select_items([seqs[0]['code']])
 			self.load(_caller='_auto_load')
 ##		if self.config_page['auto_load']:
 ##			self.load(None, _caller='_after_page_selected()')
@@ -220,26 +221,25 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-
 	def __misc(): pass
 
 
 	def set_step(self, step):
 		self.__debug(step)
 		if not step:
-			step = 'anim'
+			step = 'date'
 		if '{' in step:
 			# some srange bug that suddenly appeared 2014-05-06
 			try:
 				step = eval(step)
 				step = step['code']
 			except:
-				step = 'anim'
+				step = 'date'
 		if self.projectname in ('solan', 'hakkebakke_pilot'):
 			step = 'comp'
 		if not isinstance(step, basestring):
 			print 'Step isnt string', step, type(step)
-			step = 'anim'
+			step = 'date'
 		#	try:
 		#		step = eval(step)['code']
 ##		if isinstance(step, int):
@@ -275,6 +275,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def get_info(self):
+		tm = time.time()
+
 		if not self.ENTITY_LIST2:
 			return ''
 		count_all = len(self.ENTITY_LIST2)
@@ -326,7 +328,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			text = 'xxx'
 		self.__debug(text)
-		return text
+
+		if CONFIG.IS_DEV:
+			return str(round(time.time()-tm,2)) + 's ' + text
+		else:
+			return text
 
 
 	def _on_hotkey_pressed(self, hotkey):

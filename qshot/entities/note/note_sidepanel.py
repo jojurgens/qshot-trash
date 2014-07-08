@@ -4,7 +4,7 @@ import time
 from datetime import datetime
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_grid as grid
 import qshot.entities.note.note_edit as note_edit
@@ -114,18 +114,7 @@ class NoteWidget(QtGui.QWidget):
 		self.splitter.addWidget(self.note_edit_0_frame)
 		self.splitter.setStretchFactor(1,100)
 
-		S = self.splitter
-##		policy = S.sizePolicy();
-##		policy.setHorizontalStretch(stretch);
-##		policy.setVerticalStretch(stretch);
-##		widget->setSizePolicy(policy);
-
 		self._add_bottom_shit()
-
-
-
-##		reloax(sidepanel_scratch)
-##		sidepanel_scratch.PANEL_setup_hotkeys(self)
 
 
 	def _build_header(self):

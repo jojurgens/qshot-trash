@@ -31,9 +31,9 @@ def get_solan_audio(projectname, seqname, shotname):
 def get_paths(projectname='', seqname='', shotname='',
               layer='', takenum=1, exposure_num=1, **swallow):
 	args = locals().copy()
-##	if not shotname:
-##		if 'code' in swallow and swallow.get('entity_type')!='Take':
-##			shotname = swallow['code']
+	if not shotname:
+		if 'code' in swallow and swallow.get('entity_type')!='Take':
+			shotname = swallow['code']
 
 	_orig_names = seqname, shotname
 
@@ -77,7 +77,7 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
 	                     'audio').format(**args)
 	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001_%04d-%04d_h%02d_t%02d.wav'.format(**args)
+	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
 
 	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
 	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',
@@ -87,25 +87,34 @@ def get_paths(projectname='', seqname='', shotname='',
 	del(args['seq-name'], args['swallow'])
 	return args
 
-
+# fixme: resolves takenum wrong
+#N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
-	This *only* works with Qvisten naming convetions."""
-	if '.cr2' in takedir or '.jpg' in takedir:
-		takedir      = Path(takedir).parent
-	else:
-		takedir      = Path(takedir)
-	projectname = takedir.splitall()[1]
-##	config       = CONFIG.get(projectname, {})
+	This *only* works with Qvisten naming conventions."""
+	if takedir[-2] != 'X':
+		raise ArithmeticError('resolve_takedata_from_path() only accepts the exposure folder as argument')
+	takedir = Path(takedir)
+
+	projectname = takedir.splitall()[1] # ugly hack
 	seqname      = takedir.name[:6].replace('-','.')
 	shotname     = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
-	exposure     = int(takedir[-1])
+	exposure_num = int(takedir[-1])
 	takenum      = int(takedir[-4])
-	takestr      = 't%0'+str(1)+'d'
+	#takestr      = 't%0'+str(1)+'d'
 	code         = takedir.name
 	name         = takedir.name[14:].lower()
 	xml          = takedir.parent / 'take.xml'
+
+	if 'xsheet' in takedir:
+		seqname = takedir.name[7:13].replace('-','.')
+		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
+		layer = 'xsheet'
+		exposure_num = 0
+		takenum = 0
+		code = shotname + '_xsheet'
+		name = code
 
 	return locals()
 

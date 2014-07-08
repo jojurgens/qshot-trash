@@ -101,6 +101,9 @@ class FileSystemVersion(object):
 
 		self._detect_errors()
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def _detect_errors(self):
 		if self.missing_frames:
 			# todo: missing frames in proxy/fullres
@@ -320,10 +323,12 @@ def is_versionname(name, steps=None):
 
 	return True
 
-assert is_versionname('q002.0_s001.0_comp_v001.0001.jpeg')
-assert is_versionname('q002.0_s001.0_v001.0001.jpeg')
-assert not is_versionname('q002.0_s001.0_jalla.0001.jpeg')
-assert not is_versionname('q002.0_s001.0_animation_t001_X1.0001.jpeg')
+##assert is_versionname('q002.0_s001.0_comp_v001.0001.jpeg')
+##assert is_versionname('q002.0_s001.0_v001.0001.jpeg')
+##assert not is_versionname('q002.0_s001.0_jalla.0001.jpeg')
+##assert not is_versionname('q002.0_s001.0_animation_t001_X1.0001.jpeg')
+##assert is_versionname('q002.0_s001.0_main_v001')
+##assert is_versionname('q002.0_s001.0_render_v001')
 
 def get_latest_version(step, versions):
 	versions_all = versions[:]# debug

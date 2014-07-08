@@ -16,7 +16,7 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
-from qshot.config2 import look
+from qshot.configg.gui import look
 import qshot.config as CONFIG
 
 _LOGNAME = 'qgui.entity_tabs'
@@ -132,7 +132,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.tabs = {}
 
 		# store the arguments to each call to self.load, so that we can auto load
-		# the correct content whenevr user changes tab
+		# the correct content whenever user changes tab
 		self._last_load_data = {}
 		self.currentChanged.connect(self._on_current_changed)
 
@@ -169,6 +169,10 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
+		if page_type == 'Sequence':
+			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+
 
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
@@ -199,6 +203,12 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Tasks')
+
+		if page_type == 'Sequence':
+			if self.config_page['projectname'] == 'solan2':
+				import qshot.entities.smcuts.page.smcuts_tab as tab
+				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
+				ADD_TAB(self.tabs['SmCuts'], qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 
 	def get_visible_tab(self):
@@ -354,6 +364,9 @@ class EntityTabWidget(TearOffableTabWidget):
 				_load_assetfile()
 			elif visible_tab._widget_namex == 'LinkedShotsTab':
 				_load_shots()
+			elif visible_tab._widget_namex == 'SmCutsTab':
+				seqname = data[-1]['code']
+				self.tabs['SmCuts'].load(seqname)
 
 		# temp page hack
 		elif page_type=='Shot':
@@ -465,6 +478,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'operator': 'and'}}
 
 		self.content.load(filters, clear=False, _caller='EntityTabWidget')
+		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 
 	def clear(self):
@@ -623,7 +637,6 @@ class LinkedTakesTab(EntityTab):
 		import qshot.scratch as scratch
 		reload(scratch)
 		scratch.LinkedTakesTab__load(self, data)
-
 
 
 

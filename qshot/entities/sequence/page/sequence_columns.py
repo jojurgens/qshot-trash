@@ -19,19 +19,32 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
-		    ('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
+		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
-			('int_ext',        'Int/Ext',  'str',      True   , {}),
-			('time_of_day',    '',         'str',      True   , {}),
+		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
+		    ('time_of_day',    '',         'str',      True   , {}),
+
+		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True,
+				                                                 'hidden': not SOLAN}),
+
+		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True,
+				                                                 'hidden': not SOLAN}),
+
 	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
-			('description',   '',          'str',  EDIT,   {'wordwrap': True, 'lineBreaks': True}),
+			('description',   '',          'str',  EDIT,   {'wordwrap': True,
+		                                                    'lineBreaks': True,
+		                                                    'showTooltip': True}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
-			('seconds',        '',          'int',  False, {'wordwrap': True}),
+			('seconds',        '',          'int',  False, {}),
 			('movie_date',     '',          'int',  False, {'wordwrap': True,
 		                                                    'hidden': 'solan2_animatic' not in projectname}),
 			('asset_count',    '',          'int',  False, {'hidden': True}),

@@ -27,8 +27,6 @@ from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
 
 
-#PROJECTNAME = 'knutsen'
-#ENTITY_TYPE = 'Asset'
 def shotcount(ENTITY_TYPE, projectname, total_frames=None):
 
 	db = MySQLdb.connect(host = qsconfig.mysql_hostname,

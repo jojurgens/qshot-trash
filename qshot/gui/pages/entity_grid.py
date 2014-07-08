@@ -85,6 +85,7 @@ class Grid(object):
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
+	def __load(): pass
 
 	def load(self, filters=None, clear=False, force=False, inject=None,
 		     maintain_selection=True, clear_subtabs=True, _caller='',
@@ -122,6 +123,7 @@ class Grid(object):
 
 		if filters==-1:
 			filters = {}
+		self.DADDY.set_url(filters)
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
@@ -197,6 +199,25 @@ class Grid(object):
 		# grouping by a task column), to speed up the initial load.
 		# This is real dirty and must be refactored
 		if entity_list:
+			if entity_type=='Shot':
+				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
+				tm, time_load = self._print_timing	('fetch %i versions'
+					                    % len(versions), tm, time_load=time_load)
+				if self.projectname=='knutsen'\
+				  and all([x is None for x in versions.values()]):
+					versions # bug 387
+
+				self.inject_column('version_latest', versions)
+				thumbnails = []
+				for shot_id, v in versions.items():
+					if v and v['_thumbnail']:
+						thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
+
+				self.inject2(thumbnails)
+				QtGui.QApplication.processEvents()
+				tm, time_build = self._print_timing	('inject %i versions'
+					                    % len(versions), tm, time_build=time_build)
+
 			if not self.model().modelSortConfig['name'].startswith('task'):
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
@@ -212,18 +233,6 @@ class Grid(object):
 
 			if CONFIG.debug['reload_reader']: reload(read)
 
-			if entity_type=='Shot':
-				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
-				tm, time_load = self._print_timing	('fetch %i versions'
-					                    % len(versions), tm, time_load=time_load)
-				if self.projectname=='knutsen'\
-				  and all([x is None for x in versions.values()]):
-					versions # bug 387
-
-				self.inject_column('version_latest', versions)
-				tm, time_build = self._print_timing	('inject %i versions'
-					                    % len(versions), tm, time_build=time_build)
-
 			print entity_type+' TOTAL', time.time()-TM
 			print '      load', time_load
 			print '     build', time_build
@@ -235,7 +244,10 @@ class Grid(object):
 
 	def GET_FUCKSHIT(self, filters, joinedload=None):
 		import qshot.reader2
-		return qshot.reader2.GET_FUCKSHIT(self.page_type, self.projectname,
+		projectname = self.projectname
+		if projectname == 'Qvisten':
+			projectname = 'All'
+		return qshot.reader2.GET_FUCKSHIT(self.page_type, projectname,
 		                                  filters, joinedload,
 		                                  step=self.__dict__.get('STEPSTEPSTEP'))
 
@@ -434,22 +446,6 @@ class Grid(object):
 		#self.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
 
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.__debug('maintain selection: %s'%ids)
-
-		indexes = []
-		view = self.view2()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-
-		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
-
 
 	def _print_timing(self, text, tm, bugfix='', time_build=None, time_load=None):
 		if bugfix:
@@ -566,7 +562,10 @@ class Grid(object):
 				print 'Warning: id is string'
 			if int(item.get('id')['value']) == int(new[0]['id']):
 				new_rows.append(row_index)
-		self.view2().scrollTo(new_rows[0])
+		try:
+			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
+		except Exception as err:
+			print err
 		self.view2().selectRows(new_rows)
 
 
@@ -695,13 +694,13 @@ class Grid(object):
 		set_task_comment_status, set_task_artist - after an edit has been
 		saved to the database'''
 		self.__debug('update data after database commit: %s.%s = %s' % (changed_records[0], colname, value))
-		import qshot.gui.pages.entity_page_scratch as entity_page_scratch
+		#import qshot.gui.pages.entity_page_scratch as entity_page_scratch
 
 		for record in changed_records:
 			self.inject_update_records(colname, changed_records)
 		self._emit_layoutChanged()
 
-	def __misc(): pass
+	def __qgrid(): pass
 
 	def _emit_layoutChanged(self):
 		self.__debug('')
@@ -717,6 +716,24 @@ class Grid(object):
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
+	def select_rows_by_id(self, ids, emit_selection_changed=False):
+		self.__debug('maintain selection: %s'%ids)
+
+		indexes = []
+		view = self.view2()
+		for index in view.getRows(indexes=True):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			id = item.get('id')['value']
+			if id in ids:
+				indexes.append(index)
+
+		view.clearSelection(blockSignals=True)
+		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+
+
+	def __misc(): pass
 
 	def show_info_popup(self, lines, timeout=2000):
 		self.__debug('')

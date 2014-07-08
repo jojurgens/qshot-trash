@@ -79,7 +79,6 @@ class ViewManager(object):
 		    'gridConfig': self.gridConfig
 			}
 		self.gridView = self.classes['View'](**args)
-		#self.gridView.setFrameShape(QtGui.QFrame.NoFrame)
 
 		self.model.initialLoad = False
 		self.gridView._updateThumbnailSize()

@@ -2,7 +2,7 @@ import time
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
-import qshot.config2 as CONFIG2
+import qshot.configg.gui as CONFIG2
 
 ##tm = time.time()
 ##NOTE_SESSION = session.init(event_logging=False)

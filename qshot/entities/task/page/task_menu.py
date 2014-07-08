@@ -14,6 +14,8 @@ SHOW_EXTRA_SHIT = True
 
 def file_operations_menu(self, parent_menu=None, task_specific=True):
 	import qshot.programs.maya.maya_overrides as maya_overrides
+	if CONFIG.IS_DEV:
+		reload(maya_overrides)
 	maya_overrides.file_operations_menu(self, parent_menu)
 
 
@@ -296,7 +298,10 @@ class TaskDateMenu(TaskSummaryMenu):
 			self.close()
 			self.emit_signal(None, None, x)
 
-		self.form = Ui_Form(self, **self.data)
+		kwargs = {}
+		for k,v in self.data.items():
+			kwargs[str(k)] = v
+		self.form = Ui_Form(self, **kwargs)
 		self.form.signal_set_task_multiple_values.connect(on_set_date)
 
 		wac=QtGui.QWidgetAction(self)

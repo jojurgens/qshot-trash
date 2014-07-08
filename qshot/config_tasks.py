@@ -13,11 +13,16 @@ class Status(sdict):
 	STATUS_IDS = 0
 	def __init__(self, code, name, weight=None, icon=None, steps=None):
 		import qshot.icons as _qicons
+		import qshot.icons2 as _qicons2
 		_status_icons = _qicons.Shotgun().status
 
 		self.code = code
-		self.name = name
-		if code=='tchk':
+		self.name = name or code
+		if code=='wtg':
+			self.icon = _qicons2.qshot.waiting_to_start
+		elif code=='ip':
+			self.icon = _qicons2.qshot.sg_ip
+		elif code=='tchk':
 			self.icon = _qicons.qshot.techCheck
 		#if code=='xsheet':
 		#	self.icon = _qicons.filetypes.xml
@@ -31,6 +36,9 @@ class Status(sdict):
 			self.icon = _qicons.qshot.green_check12
 		else:
 			self.icon = icon or _status_icons(code)
+
+		if not self.icon and code not in ('slap',):
+			print 'WARNING: Missing icon for ' + name
 
 		self.steps = steps
 		self.weight = weight
@@ -58,7 +66,7 @@ class Statuses(sdict):
 	_none = NoneStatus()
 
 	_statuses = [
-		('wtg',  'Waiting to Start'),
+		('wtg',  'Not Ready'),
 		('rdy',  'Ready to Start'),
 		('dlvr', 'Delivered'),
 		('slap', 'Slap', {'steps': ['comp']}),
@@ -91,10 +99,15 @@ class Statuses(sdict):
 			self._status_by_name[s.name] = s
 			self._status_by_weight.append(s)
 
+		self._icons = dict((st.code, st.icon) \
+		                    for st in self._status_by_code.values())
 		self.__dict__.update(self._status_by_code)
 		self.__dict__.update(self._status_by_name)
 
 	def get_statuses(self, statuses):
+		return [getattr(self, st) for st in statuses]
+
+	def get_icons(self, statuses):
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
@@ -159,7 +172,11 @@ KNERTEN: 'animready','animpolish','blockpolish'
 CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp'],
+                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
+                      'shoot', 'conform','convert','clean','slap',],
+    playable_steps_2 = _(
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
+
     page = _(
         default = 'Shot',
     ),
@@ -177,7 +194,9 @@ CONFIG = _(
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
                             'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
                 Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, VFX,'comp'),
+                            'setup', 'solve', 'layout','block','anim',
+                            'breakdown','xsheet','shoot', 'conform','convert',
+                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
                 Take     = ('anim', 'render', CLEAN)
             )
         ),
@@ -201,7 +220,7 @@ CONFIG = _(
         ),
         solan2 = _(
             steps = _(
-                Shot = ('animatic2','breakdown','xsheet'),
+                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -256,10 +275,13 @@ CONFIG = _(
                                'shapes', 'rig', 'sim', 'setdress'),
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
                                'fx', 'vfx', 'comp'),
-                      Sequence = ('setup', 'layout', 'editorial',
-                                  'block', 'anim', 'light', 'render',
-                                  'vfx', 'comp')
+                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
                       )
+            ),
+        kongsberg_uae = _(
+            steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
+                      Shot  = ('layout', 'anim', 'sim', 'light', 'render',
+                               'fx', 'vfx', 'comp'))
             ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
@@ -331,8 +353,9 @@ class Step(Status):
 	STEP_IDS = 0
 	def __init__(self, code):
 		self.code = code
-		self.name = ' '.join(
-		    map(str.capitalize, code.replace('_',' ').split(' ')))
+		self.name = code.capitalize()
+		#' '.join(
+		#    map(str.capitalize, code.replace('_',' ').split(' ')))
 		self.icon =  get_step_icon(code)
 
 		self.id = self.__class__.STEP_IDS
@@ -343,6 +366,14 @@ class Step(Status):
 	def qicon(self):
 		from qshot.qt import QtGui
 		return QtGui.QIcon(self.icon) # todo: cache this
+
+#	def __repr__(self):
+#		return self.code
+
+
+##	def __cmp__(self, other):
+##		#if self.__class__ is other.__class__:
+##		return self.weight < other.weight
 
 class Steps(sdict):
 	class NoneStep(object):
@@ -462,6 +493,8 @@ class Steps3(Steps):
 			steps = self[entity_type].values()
 
 		if playable:
+			if projectcode in CONFIG.playable_steps_2:
+				return [s for s in steps if s.code in CONFIG.playable_steps_2[projectcode]]
 			return [s for s in steps if s.code in CONFIG.playable_steps]
 
 		if not all([isinstance(x, Step) for x in steps]):

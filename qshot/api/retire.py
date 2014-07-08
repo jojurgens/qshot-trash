@@ -359,3 +359,28 @@ def retire_message(entity_type, code, wrap_length=79):
 ##			if not t.retired:
 ##				print ass.code, t.step, t.status
 ##			#retire_task(t)
+
+
+if __name__=='__main__':
+	from qshot.sql.model import Shot
+##	shots = Shot.query_include_retired().filter(Shot.projectname=='knutsen',
+##	                                            Shot.sequence_id!=None,
+##	                                            Shot.retired==1)
+	from qshot.sql.model import Asset
+	assets = Asset.query_include_retired().filter(Asset.projectname=='knutsen',
+	                                              Asset.project_id!=None,
+	                                              Asset.retired==1)
+	assets = assets.all()
+
+	for s in assets:
+		try:
+			print s.code, s.tasks
+		except:
+			pass
+
+	for s in assets:
+		retire_asset(s)
+
+##	seq = m.Sequence.find_one(m.Sequence.code=='q086.0',
+##							  m.Sequence.projectname=='knutsen')
+#retire_sequence(seq)

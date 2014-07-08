@@ -1,5 +1,6 @@
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.loggers
 import qshot.config as CONFIG
@@ -97,6 +98,9 @@ class EntityCombo(QtGui.QComboBox):
 		self.addItem('')
 
 		for entry in data:
+			#if isinstance(entry, basestring):
+			#	self.addItem(entry)
+
 			if 'icon' in entry:
 				icon = qicons.Icon(entry['icon']).getQIcon()
 				self.addItem(icon, entry[display_key])
@@ -407,23 +411,63 @@ class StepCombo(QtGui.QComboBox):
 
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
-		self.view().setMinimumWidth(63)
+		self.setMinimumWidth(78)
+		self.setMaximumWidth(78)
+		self.view().setFocusPolicy(QtCore.Qt.NoFocus)
+		self.view().setMinimumWidth(84)
+		self.view().setMinimumHeight(45 + len(steps)*15)
 
 		if layout:
 			layout.addWidget(self)
 
 		self.fill(steps)
+		self.setStyleSheet("""
+				        QComboBox {
+				           background-color: transparent;
+
+				        }
+		                QComboBox::hover {
+		                    background: rgb(68,68,68);
+		                 }
+
+		                QAbstractItemView {
+		                     border: 1px solid rgb(28,28,28);
+		                 }""")
 
 	def fill(self, steps):
 		self.steps = steps
+
+		if len(steps)>1:
+			self.addItem(qicons2.qshot.sg_task.getQIcon(), 'Date')
+			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
+			self.addItem('')
+		#self.addSe
 		for step in steps:
 			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
 
+	tooltips = {
+	    'date': ("Always play the newest version. If an Anim blast "
+	             "is newer than a render, for example, the anim "
+	             "blast will be played."),
+	    'status': ("Always play the version that has the highest status. "
+	               "If the Anim task is Approved, and a Lighttask is "
+	               "In Progress, the blast will be played."),
+	    'step': ("Always play the version that exists for the highest step. "
+	             "If there's a new, approved Anim blast, and an old, "
+	             "rejected render, the render will still be played.")
+	}
 
 	def setValue(self, step, blockSignals=True):
 		self.__debug('')
-		#step = step or ''
+		tip = self.tooltips.get(step, '')
+		self.setToolTip(tip)
+		self.setStatusTip(tip)
+
+		if step.lower() in ('date','status', 'step'):
+			qth.setValue(self, step.capitalize(), True)
+			return
+
 		if isinstance(step, basestring):
 			step = {'code': step}
 		if step:
@@ -433,7 +477,7 @@ class StepCombo(QtGui.QComboBox):
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
 			if comboStep['code'].lower() == step['code']:
-				self.setCurrentIndex(i)
+				self.setCurrentIndex(i+3)
 				self.blockSignals(False)
 				return
 		self.setCurrentIndex(0)
@@ -760,3 +804,28 @@ class RotatedLabel(QtGui.QLabel):
 		painter.rotate(self.direction)
 		painter.drawText(0, 0, self.text)
 		painter.end()
+
+class FlatHoverButt(QtGui.QPushButton):
+	def __init__(self, parent, text='', tip='', icon=None, width=0):
+		super(FlatHoverButt, self).__init__(parent)
+		self.setFlat(True)
+		self.setMouseTracking(True)
+		self.setFocusPolicy(Qt.NoFocus)
+		if text:
+			self.setText(text)
+		if tip:
+			self.setToolTip(tip)
+			self.setStatusTip(tip)
+		if icon:
+			self.setIcon(icon)
+		if width:
+			self.setMinimumWidth(width)
+			self.setMaximumWidth(width)
+
+	def enterEvent(self, e):
+		super(FlatHoverButt, self).enterEvent(e)
+		self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(FlatHoverButt, self).leaveEvent(e)
+		self.setFlat(True)

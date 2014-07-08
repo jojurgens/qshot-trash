@@ -32,6 +32,22 @@ class Ui_Form(object):
 		self.button_change_picture.setObjectName(_fromUtf8("button_change_picture"))
 
 		self.horizontalLayout_2.addWidget(self.button_change_picture)
+		self.pushButton = QtGui.QPushButton(Form)
+		self.pushButton.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"	color: white;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }"))
+		self.pushButton.setObjectName(_fromUtf8("pushButton"))
+
+		self.horizontalLayout_2.addWidget(self.pushButton)
 		spacerItem1 = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem1)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
@@ -49,15 +65,21 @@ class Ui_Form(object):
 		self.verticalLayout = QtGui.QVBoxLayout(self.frame_2)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
+		self.verticalLayout_4 = QtGui.QVBoxLayout()
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		spacerItem3 = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_4.addItem(spacerItem3)
 		self.label = QtGui.QLabel(self.frame_2)
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.label.setFont(font)
 		self.label.setObjectName(_fromUtf8("label"))
 
-		self.verticalLayout.addWidget(self.label)
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem3)
+		self.verticalLayout_4.addWidget(self.label)
+		self.verticalLayout.addLayout(self.verticalLayout_4)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem4)
 		self.horizontalLayout.addWidget(self.frame_2)
 		self.tabWidget = QtGui.QTabWidget(Form)
 		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
@@ -79,12 +101,13 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_change_picture.setText(QtGui.QApplication.translate("Form", "Change Picture", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton.setText(QtGui.QApplication.translate("Form", "Open Project Folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("Form", "<b>Client:</b>Skabb\n"
 "<b>Fisk:</b>Pung\n"
 "", None, QtGui.QApplication.UnicodeUTF8))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), QtGui.QApplication.translate("Form", "Project Gallery", None, QtGui.QApplication.UnicodeUTF8))
 
-from PyQt4 import QtWebKit
+from qshot.qt import QtWebKit
 
 if __name__ == "__main__":
 	import sys

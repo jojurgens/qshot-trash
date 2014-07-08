@@ -1,0 +1,225 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
+
+#Copyright (c) 2012 Brett Dixon
+
+#Permission is hereby granted, free of charge, to any person obtaining a copy of
+#this software and associated documentation files (the "Software"), to deal in
+#the Software without restriction, including without limitation the rights to use,
+#copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+#Software, and to permit persons to whom the Software is furnished to do so,
+#subject to the following conditions:
+
+#The above copyright notice and this permission notice shall be included in all
+#copies or substantial portions of the Software.
+
+#THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+#FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+#COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+#IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+#WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+"""Omnibar widget"""
+from qshot.qt import QtGui,QtCore,Qt
+import os
+import sys
+import fnmatch
+import qshot.qt.omnibar.constants as constants
+
+
+
+class OmnibarDelegate(QtGui.QStyledItemDelegate):
+	"""QItemDelegate to display items in the listview"""
+	def __init__(self, editor, root, parent=None):
+		super(OmnibarDelegate, self).__init__(parent)
+
+		self._editor = editor
+		self._root = root
+
+	def paint(self, painter, option, index):
+		"""Override of paaint.  Draws the matched filename and the full path underneath"""
+		self.initStyleOption(option, index)
+
+		painter.save()
+
+		doc = QtGui.QTextDocument()
+		doc.setDefaultStyleSheet(constants.STYLE)
+		srcindex = index.model().mapToSource(index)
+		editortext = self._editor.text()
+		resulttext = srcindex.data(constants.FILTER_ROLE)
+		if not isinstance(option, QtGui.QStyleOptionViewItemV4):
+			option = QtGui.QStyleOptionViewItemV4(option)
+			option.text = index.data()
+
+		idx = unicode(option.text).lower().find(editortext.lower())
+		if idx == -1:
+			text = option.text
+		else:
+			text = '%s<span>%s</span>%s' % (
+				option.text[:idx],
+				option.text[idx:idx + len(editortext)],
+				option.text[idx + len(editortext):]
+			)
+
+		filepath = index.data(constants.LONG_NAME_ROLE)
+		if editortext and index.data()[0] == '#':
+			html = '<body>h3<h3>%s</h3>%s</body>' % (text, filepath)
+		else:
+			filepath = Path(filepath)
+			idx = filepath.name.find(editortext.lower())
+
+			filename = '%s<span>%s</span>%s' % (
+				filepath.name[:idx],
+				filepath.name[idx:idx + len(editortext)],
+				filepath.name[idx + len(editortext):]
+			)
+			#filepath = filepath.parent / filename
+			html = '<body><b><font size=+1>%s</font></b><br><font color=grey>%s</font></body>' % (text, filepath)
+		doc.setHtml(html)
+
+		option.text = ''
+		QtGui.QApplication.style().drawControl(QtGui.QStyle.CE_ItemViewItem, option, painter)
+
+		painter.translate(option.rect.left(), option.rect.top())
+		clip = QtCore.QRectF(0, 0, option.rect.width(), option.rect.height())
+		doc.drawContents(painter, clip)
+
+		painter.restore()
+
+	def sizeHint(self, option, index):
+		"""Returns a QSize to get an appropraite height"""
+		return QtCore.QSize(20, 40)
+
+
+class OmniCompleter(QtGui.QCompleter):
+	def __init__(self, proxy, parent=None):
+		super(OmniCompleter, self).__init__(parent)
+
+		self._proxy = proxy
+
+	def splitPath(self, path):
+		self._proxy.setFilterFixedString(str(path).lower())
+
+		return []
+
+from qshot import Path
+class Omnibar(QtGui.QLineEdit):
+	somethingSelected = QtCore.pyqtSignal(object)
+	def __init__(self, loader, custom=None, parent=None):
+		super(Omnibar, self).__init__(parent)
+
+		## -- locals
+		custom = custom or []
+		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'loader.gif'))
+		view = QtGui.QListView(self)
+		self._view = view
+		width = 100
+		height = 25
+		#self.setPlaceholderText('Search Projects...')
+
+		import qshot.icons2 as qicons2
+		self.button = QtGui.QToolButton(self)
+		self.button.setIcon(qicons2.actions.search.getQIcon())
+		self.button.setStyleSheet('border: 3px; padding: 3px;')
+		self.button.setCursor(QtCore.Qt.ArrowCursor)
+
+		## -- members
+		self._loader = loader
+		self._label = QtGui.QLabel(self)
+		self._model = QtGui.QStandardItemModel(self)
+		self._proxy = QtGui.QSortFilterProxyModel(self)
+		self._proxy.setFilterRole(constants.FILTER_ROLE)
+		self._completer = OmniCompleter(self._proxy, self)
+		self._loader.setModel(self._model)
+
+		## -- Setup members
+		self._label.setMovie(self._movie)
+		self._label.move(width - 18, 2)
+		self._label_hidden = False
+
+		self._completer.setModel(self._proxy)
+		self._completer.setPopup(view)
+		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+
+		## -- Setup UI
+		#self.setMaximumSize(QtCore.QSize(width, height))
+		#self.setMinimumSize(QtCore.QSize(width, height))
+		self.setPlaceholderText('Search...')
+		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+		self.setStyleSheet(constants.MAIN_STYLE)
+		self.setCompleter(self._completer)
+		self.setEnabled(False)
+		self.setPlaceholderText('Gathering files...')
+		#self.installEventFilter(OmnibarEventFilter(self))
+
+		## -- Setup locals
+		view.setModel(self._proxy)
+		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
+
+		## -- Events
+		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
+		self._loader.finished.connect(self.endGather)
+
+		for cmd in custom:
+			item = QtGui.QStandardItem('#%s' % cmd[0])
+			item.setData('#%s' % cmd[0].lower(), constants.FILTER_ROLE)
+			item.setData(cmd[1], constants.LONG_NAME_ROLE)
+			item.setData(cmd[2], constants.COMMAND_ROLE)
+			self._model.appendRow(item)
+
+		## -- Start threads
+		self._movie.start()
+		self._loader.start()
+
+	def showEvent(self, event):
+		self.setText('')
+		return super(Omnibar, self).showEvent(event)
+
+	def doit(self, index):
+		"""Handles executing the proper function based on item selection"""
+		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
+		#self.close()
+##        command = index.data(constants.COMMAND_ROLE)
+##        if hasattr(command, '__call__'):
+##            if index.data()[0] == '#':
+##                command()
+##            else:
+##                command(index.data(constants.LONG_NAME_ROLE))
+##        else:
+##            exec(str(command), globals())
+
+##	def keyReleaseEvent(self, e):
+##		"""Closes if the user hits escape"""
+##		if e.key() == QtCore.Qt.Key_Escape:
+##			self.close()
+
+	def resizeEvent(self, e):
+		super(Omnibar, self).resizeEvent(e)
+		if not self._label_hidden:
+			try:
+				self._label.move(self.width() - 18, 2)
+			except:
+				pass
+
+	def endGather(self):
+		"""Ends the gathering phase and sets up the UI for the user"""
+		self._proxy.setSourceModel(self._model)
+		self._label.deleteLater()
+		self.setEnabled(True)
+		self.setPlaceholderText('')
+		self.setFocus()
+		self._label.hide()
+		self._label_hidden = True
+
+
+class OmnibarEventFilter(QtCore.QObject):
+	"""A Simple event filter to close the window when focus is lost"""
+	def eventFilter(self, obj, event):
+		if event.type() == QtCore.QEvent.FocusOut:
+			obj.close()
+			return True
+		else:
+			return QtCore.QObject.eventFilter(self, obj, event)
+

@@ -1,34 +1,19 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
+import qshot.gui.widgets as widgets
 
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.config2 as config2
-
-button_stylesheet = '''
-        QPushButton:pressed {
-            background-color: #3c3c3c;
-        }
-        QPushButton::menu-indicator {
-            image: url(:ice.png);
-            subcontrol-origin: padding;
-            subcontrol-position: right bottom;
-            left: 6px;
-        }
-        QPushButton::menu-indicator:pressed, QPushButton::menu-indicator:open {
-            position: relative;
-            top: 12px; left: 12px; /* shift the arrow by 2 px */
-        }
-    '''
-
-
+import qshot.configg.gui as config_gui
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
+	signal_command = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self, parent,
 	             page_type = '',
@@ -46,21 +31,13 @@ class ToolBar(QtGui.QToolBar):
 		self.project = project
 		self.DADDY = DADDY_DECREPATE
 
-		try:
-			if width:
-				self.setFixedWidth(width)
-			if height:
-				self.setFixedHeight(height)
-			if color:
-				self.setStyleSheet("background-color: rgb(%i,%i,%i);"%(color,color,color))
-		except:
-			pass
-
 		self.mainLayout = self
 		self.add_items_first()
 		self.add_items()
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
+
+		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
 
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
@@ -77,26 +54,28 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def _add_create_button(self, force=False):
-		if force or self.config_page['page_type'] in config2.pages['has_add_entity']:
-			butt = QtGui.QPushButton('')
-			butt.setFlat(True)
-			butt.setIcon(qicons.actions.new.getQIcon())
+		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
+			butt = widgets.FlatHoverButt(self,
+			                             icon=qicons.actions.new.getQIcon())
 			butt.clicked[bool].connect(self.signal_create)
 			self.mainLayout.addWidget(butt)
 
 	def _add_open_dir_button(self, force=False):
-		if force or self.config_page['page_type'] in config2.pages['has_open_dir']:
-			butt = QtGui.QPushButton('')
-			butt.setFlat(True)
-			butt.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
+		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
+			butt = widgets.FlatHoverButt(self,
+			                             tip = 'Open folder(s) - Control+O',
+			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
 
 	def add_playback_menu(self):
-		self.playback_menu_button = butt = QtGui.QPushButton('Playback')
-		self.playback_menu_button.setMenu(PlaybackOptions(self, self.config_global))
+		from qshot.gui.pages.playback import PlaybackOptionsMenu
+		self.playback_menu_button = butt = widgets.FlatHoverButt(self, 'Playback',
+		                                                   tip='Rv playback settings')
+		self.playback_menu_button.setMenu(PlaybackOptionsMenu(self, self.config_global))
 		self.mainLayout.addWidget(self.playback_menu_button)
+		#butt.setFlat(True)
 		return self.playback_menu_button
 
 
@@ -118,12 +97,58 @@ class ToolBar(QtGui.QToolBar):
 		    thumbSlider       = self.view_buttons.viewSlider_thumbnails)
 
 
+class _PlaybackButtons(object):
+	#__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
+	#__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
+
+	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
+		self.play_button = make_iconbutton(owner, layout, label,
+		                                   qicons2.film.play_darktheme,
+		                                   self._emit_play,
+		                                   #iconWidth=18, iconHeight=18,
+		                                   tooltip = 'Play Sequence in Rv (Control+Spacebar)')
+		return self.play_button
+
+
+	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
+		self.play_selected_button = make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.film.play_smallArrow_darktheme,
+		                                self._emit_play_selected,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
+
+
+	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
+		self.play_selected_button = make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.film.play_versions_darktheme_16,
+		                                self._emit_play_both_solan_hack,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
+
+	def _emit_play(self, *x):
+		#self.__signal('emit play')
+		self.play.emit()
+
+	def _emit_play_selected(self, *x):
+		#self.__signal('emit play_selected')
+		self.play_selected.emit()
+
+	def _emit_play_both_solan_hack(self, *x):
+		#self.__signal('emit play_both_solan_hack')
+		self.play_both_solan_hack.emit()
+
+
 
 FLAT = False
 ICON_SIZE = 'small'
 class ViewButton(QtGui.QPushButton):
 	def __init__(self, parent, icon, doc, flat=FLAT, size=ICON_SIZE):
 		super(ViewButton, self).__init__(parent)
+		self._flat = flat
+		if flat:
+			self.setMouseTracking(True)
 		if size=='large':
 			if flat:
 				self.setMaximumSize(QtCore.QSize(20, 20))
@@ -147,7 +172,7 @@ class ViewButton(QtGui.QPushButton):
 		self.setToolTip(doc)
 		self.setStatusTip(doc)
 		self.set_view_icon(self, icon)
-		self.setStyleSheet(button_stylesheet)
+
 
 	def set_view_icon(self, button, icon_on, icon_disabled='', size=ICON_SIZE):
 		icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
@@ -161,6 +186,17 @@ class ViewButton(QtGui.QPushButton):
 		else:
 			icon = icon.getQIcon(disabled = (icondir+icon_disabled))
 		button.setIcon(icon)
+
+
+	def enterEvent(self, e):
+		super(ViewButton, self).enterEvent(e)
+		if self._flat:
+			self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(ViewButton, self).leaveEvent(e)
+		if self._flat:
+			self.setFlat(True)
 
 ##	def mouseEvent(self, event):
 ##		pos = event.pos()
@@ -217,11 +253,6 @@ class ViewButtonRow(QtGui.QFrame):
 	def add_items(self):
 		self.buttons = add_view_buttons(self, self.mainLayout, self.config, self.GROUPING_FIX_THIS)
 
-		#self.button_setView_grid.setChecked(True)
-
-##		self.buttons['setView_grid'].setShortcut('g')
-##		self.buttons['setviewLayout_box'].setShortcut('b')
-
 		self.buttons['setView_grid'].clicked[bool].connect(
 		    lambda x: self.viewSlider_thumbnails.hide())
 		self.buttons['setView_cards'].clicked[bool].connect(
@@ -251,6 +282,10 @@ class ViewButtonRow(QtGui.QFrame):
 		button.blockSignals(blockSignals)
 		button.setChecked(True)
 		button.blockSignals(False)
+
+	def set_viewButtons_visibility(self, state):
+		for k in ('setView_grid', 'setView_cards', 'setviewLayout_box'):
+			self.buttons[k].setVisible(state)
 
 
 
@@ -299,37 +334,7 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS):
 		    'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
 		    '',
 		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
-
-		if CONFIG.SCHEME == 'white':
-			buttons[butt].setStyleSheet("""
-			QPushButton {
-			     border: 1px solid rgb(150,150,150);
-			     %s
-			     min-width: 30px;
-			     min-height: 18px;
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                            stop: 0 rgb(240,240,240), stop: 1 rgb(230,230,230));
-			 }
-
-			   QPushButton:checked {
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                       stop: 0 rgb(220,220,220), stop: 1 rgb(210,210,210));
-			 }""" % radius)
-		else:
-			buttons[butt].setStyleSheet("""
-			QPushButton {
-			     border: 1px solid rgb(50,50,50);
-			     %s
-			     min-width: 30px;
-			     min-height: 18px;
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                            stop: 0 rgb(70,70,70), stop: 1 rgb(60,60,60));
-			 }
-
-			   QPushButton:checked {
-			     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
-			 }""" % radius)
+		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
 
@@ -351,7 +356,7 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',
                     width=None, height=None, focusPolicy=Qt.NoFocus):
 	#self.__debug('')
-	button = QtGui.QPushButton(owner)
+	button = widgets.FlatHoverButt(owner)
 	button.setText(text)
 
 	if iconPath:
@@ -379,109 +384,3 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
-
-
-
-
-class PlaybackOptions(QtGui.QMenu):
-
-	def __init__(self, parent, config_global):
-		super(PlaybackOptions, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.config_global = config_global
-
-		self.actions = {}
-		actionGroup_proxy_fullres = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_proxy_fullres.setExclusive(True)
-		actionGroup_rvpush = QtGui.QActionGroup(self, enabled=True)
-		actionGroup_rvpush.setExclusive(True)
-
-		def add_action(label, rv_options_key, action_group, callback, enabled=True, checked=False):
-			action = qth.makeAction(self, label, callback, checkable=True, checked=checked)
-			self.actions[rv_options_key] = action
-			if action_group:
-				action_group.addAction(action)
-			self.addAction(action)
-			action.setEnabled(enabled)
-			return action
-
-
-##		add_action('Play Fullscreen', 'fullscreen', None,
-##		           lambda x: self.set_rv_option('fullscreen', x),
-##		           enabled=True)
-		# audio
-		add_action('Load Audio', 'play_audio', None,
-		           lambda x: self.set_rv_option('play_audio', x))
-		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
-		self.addSeparator()
-
-		# proxy
-		add_action('Use Proxy (jpg/png)',   'proxy', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'proxy'),
-		           checked=self.config_global['playback']['format']!='fullres')
-
-		# fullres
-		add_action('Use Fullres (exr/dpx)', 'fullres', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'fullres'),
-		           checked=self.config_global['playback']['format']=='fullres')
-		self.addSeparator()
-
-		# rvpush_new
-		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', ''))
-
-		# rvpush_replace
-		add_action('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'set'))
-
-		# rvpush_merge
-		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'merge'))
-		self.addSeparator()
-
-		# quicktime_in_rv
-		quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
-		                       lambda x: self.set_rv_option('quicktime_in_rv', x))
-		quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
-
-		# session_beta
-		quicktime = add_action('Fancy Playback Beta', 'session_beta', None,
-		                       lambda x: self.set_rv_option('session_beta', x))
-		quicktime.setChecked(self.config_global['playback']['session_beta'])
-
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-2232')
-
-	def set_audio_offset(self, *x):
-		import qshot.gui.misc as misc
-		misc.audioPrompt(self)
-
-	def set_rv_option(self, what, value, blockSignals=False):
-		self.config_global['playback'][what] = value
-		if not blockSignals:
-			self.update()
-
-	def update(self):
-		options = self.config_global['playback']
-		#self.actions['fullscreen'].setChecked(options['fullscreen']=='fullscreen')
-		#self.actions['fullscreen'].setEnabled(options['rvpush'] in (None,''))
-
-		self.actions['play_audio'].setChecked(options['play_audio'])
-		self.actions['play_audio'].setDisabled(options['rvpush']=='merge')
-##		if options['play_audio']:
-##			self.actions['rvpush_new'].setChecked(True)
-##			self.actions['rvpush_replace'].setDisabled(True)
-##			self.actions['rvpush_merge'].setDisabled(True)
-##			self.set_rv_option('rvpush', '', blockSignals=True)
-##		else:
-##			self.actions['rvpush_replace'].setEnabled(True)
-##			self.actions['rvpush_merge'].setEnabled(True)
-##			self.actions['rvpush_new'].setChecked(options['rvpush']=='')
-##			self.actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-##			self.actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
-
-		self.actions['proxy'].setChecked(options['format']!='fullres')
-		self.actions['fullres'].setChecked(options['format']=='fullres')
-
-	def showEvent(self, event):
-		self.update()

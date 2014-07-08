@@ -1,14 +1,14 @@
 # -*- coding: utf-8-*-
 import sys, os
 from random import randint
-from qscripts_config import icondir
+#from qscripts_config import icondir
 
 from qshot.qt import QtCore, QtGui
 
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
-from qshot.qgrid._dependencies import qt_icons as qicons
-import gui as gui
+import qshot.icons2  as qicons
+#import gui as gui
 icons = [(name, icon) for (name, icon) in qicons.filetypes.items()]
 COLUMNS = [{
         'name': 'row',
@@ -80,7 +80,8 @@ class DemoWindow(QtGui.QMainWindow):
 			app_id = ['demo', '1'],
 			data = DATA,
 			columnConfig = COLUMNS,
-		    globalGridConfig = {'showGridLines': True, 'hoverCells': True})
+		    #globalGridConfig = {'showGridLines': True, 'hoverCells': True}
+		)
 
 		self.verticalLayout.addWidget(self.grid.VIEW)
 		self.resize(1100, 800)
@@ -94,7 +95,9 @@ class DemoWindow(QtGui.QMainWindow):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
-	DarkScheme().generateScheme()
+	#app = QtGui.QApplication([])
+	from qshot.qt.launch import launch
+
+	#from qshot.qgrid._dependencies.window2 import launch, applyScheme, DarkScheme
+	#DarkScheme().generateScheme()
 	launch(DemoWindow, dark=True)
