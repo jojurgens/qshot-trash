@@ -50,7 +50,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1001, 62))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1150, 62))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -1273,12 +1273,6 @@ class Ui_MainWindow(object):
 
 		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem8)
-		self.live_dangerously = QtGui.QCheckBox(self.top_navBar_scrollAreaWidgetContents)
-		self.live_dangerously.setStyleSheet(_fromUtf8("background-color:transparent"))
-		self.live_dangerously.setChecked(True)
-		self.live_dangerously.setObjectName(_fromUtf8("live_dangerously"))
-
-		self.horizontalLayout_5.addWidget(self.live_dangerously)
 		self.test_db_warning = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		font = QtGui.QFont()
 		font.setPointSize(8)
@@ -1347,7 +1341,7 @@ class Ui_MainWindow(object):
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8(":/gui/icons/previous.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.previousButton.setIcon(icon7)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
@@ -1359,7 +1353,7 @@ class Ui_MainWindow(object):
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8(":/gui/icons/next.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.nextButton.setIcon(icon8)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
@@ -3130,20 +3124,6 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addWidget(self.frame)
 		spacerItem11 = QtGui.QSpacerItem(147, 44, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_4.addItem(spacerItem11)
-		self.pushButton = QtGui.QPushButton(self.subTopBar)
-		self.pushButton.setMaximumSize(QtCore.QSize(20, 16777215))
-		self.pushButton.setStyleSheet(_fromUtf8("QPushButton{\n"
-"               color:rgb(64,64,64);\n"
-"               background-color: transparent;\n"
-"}\n"
-"QPushButton:hover{color:orange;}"))
-		self.pushButton.setText(_fromUtf8(""))
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/view/bookmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.pushButton.setIcon(icon9)
-		self.pushButton.setObjectName(_fromUtf8("pushButton"))
-
-		self.horizontalLayout_4.addWidget(self.pushButton)
 		self.projectButton = QtGui.QPushButton(self.subTopBar)
 		font = QtGui.QFont()
 		font.setPointSize(10)
@@ -3158,32 +3138,46 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir = QtGui.QPushButton(self.subTopBar)
 		self.button_open_projectdir.setMaximumSize(QtCore.QSize(22, 16777215))
 		self.button_open_projectdir.setText(_fromUtf8(""))
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_open_projectdir.setIcon(icon10)
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_projectdir.setIcon(icon9)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
 
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
+		self.pushButton = QtGui.QPushButton(self.subTopBar)
+		self.pushButton.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.pushButton.setStyleSheet(_fromUtf8("QPushButton{\n"
+"               color:rgb(64,64,64);\n"
+"               background-color: transparent;\n"
+"}\n"
+"QPushButton:hover{color:orange;}"))
+		self.pushButton.setText(_fromUtf8(""))
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/view/bookmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.pushButton.setIcon(icon10)
+		self.pushButton.setObjectName(_fromUtf8("pushButton"))
+
+		self.horizontalLayout_4.addWidget(self.pushButton)
 		self.verticalLayout_3.addWidget(self.subTopBar)
 		self.verticalLayout.addWidget(self.widget)
-		self.frame_2 = QtGui.QFrame(self.centralwidget)
-		self.frame_2.setFrameShape(QtGui.QFrame.StyledPanel)
-		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
-		self.frame_2.setObjectName(_fromUtf8("frame_2"))
+		self.url_frame = QtGui.QFrame(self.centralwidget)
+		self.url_frame.setFrameShape(QtGui.QFrame.NoFrame)
+		self.url_frame.setFrameShadow(QtGui.QFrame.Raised)
+		self.url_frame.setObjectName(_fromUtf8("url_frame"))
 
-		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.frame_2)
+		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.url_frame)
 		self.horizontalLayout_8.setContentsMargins(-1, 1, 9, 0)
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
-		self.url = QtGui.QLineEdit(self.frame_2)
+		self.url = QtGui.QLineEdit(self.url_frame)
 		self.url.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139);"))
 		self.url.setFrame(False)
 		self.url.setObjectName(_fromUtf8("url"))
 
 		self.horizontalLayout_8.addWidget(self.url)
-		self.verticalLayout.addWidget(self.frame_2)
+		self.verticalLayout.addWidget(self.url_frame)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -3344,7 +3338,6 @@ class Ui_MainWindow(object):
 		self.noteCountLabel.setText(QtGui.QApplication.translate("MainWindow", "1", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLinkSep_Pages.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Pages.setText(QtGui.QApplication.translate("MainWindow", "Pages", None, QtGui.QApplication.UnicodeUTF8))
-		self.live_dangerously.setText(QtGui.QApplication.translate("MainWindow", "Live Dangerously", None, QtGui.QApplication.UnicodeUTF8))
 		self.login_button.setText(QtGui.QApplication.translate("MainWindow", "Not Logged in", None, QtGui.QApplication.UnicodeUTF8))
 		self.toolButton.setText(QtGui.QApplication.translate("MainWindow", "Tools", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Overview.setText(QtGui.QApplication.translate("MainWindow", "Overview", None, QtGui.QApplication.UnicodeUTF8))

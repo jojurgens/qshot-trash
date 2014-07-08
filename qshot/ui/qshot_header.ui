@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1001</width>
-    <height>418</height>
+    <width>1150</width>
+    <height>363</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -96,7 +96,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1001</width>
+            <width>1150</width>
             <height>62</height>
            </rect>
           </property>
@@ -3510,19 +3510,6 @@ QPushButton:focus:pressed {
                 </spacer>
                </item>
                <item>
-                <widget class="QCheckBox" name="live_dangerously">
-                 <property name="styleSheet">
-                  <string notr="true">background-color:transparent</string>
-                 </property>
-                 <property name="text">
-                  <string>Live Dangerously</string>
-                 </property>
-                 <property name="checked">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-               <item>
                 <widget class="QPushButton" name="test_db_warning">
                  <property name="font">
                   <font>
@@ -3688,7 +3675,7 @@ QPushButton:hover{color:orange;}</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>:/gui/icons/previous.png</normaloff>:/gui/icons/previous.png</iconset>
+              <normaloff>../../icons/icons/arrow/chrome_left.png</normaloff>../../icons/icons/arrow/chrome_left.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -3717,7 +3704,7 @@ QPushButton:hover{color:orange;}</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>:/gui/icons/next.png</normaloff>:/gui/icons/next.png</iconset>
+              <normaloff>../../icons/icons/arrow/chrome_right.png</normaloff>../../icons/icons/arrow/chrome_right.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -8690,30 +8677,6 @@ QPushButton:focus:pressed {
            </spacer>
           </item>
           <item>
-           <widget class="QPushButton" name="pushButton">
-            <property name="maximumSize">
-             <size>
-              <width>20</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton{
-               color:rgb(64,64,64);
-               background-color: transparent;
-}
-QPushButton:hover{color:orange;}</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="icon">
-             <iconset>
-              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QPushButton" name="projectButton">
             <property name="font">
              <font>
@@ -8753,6 +8716,30 @@ QPushButton:hover{color:orange;}</string>
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QPushButton" name="pushButton">
+            <property name="maximumSize">
+             <size>
+              <width>20</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton{
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
@@ -8760,9 +8747,9 @@ QPushButton:hover{color:orange;}</string>
      </widget>
     </item>
     <item>
-     <widget class="QFrame" name="frame_2">
+     <widget class="QFrame" name="url_frame">
       <property name="frameShape">
-       <enum>QFrame::StyledPanel</enum>
+       <enum>QFrame::NoFrame</enum>
       </property>
       <property name="frameShadow">
        <enum>QFrame::Raised</enum>

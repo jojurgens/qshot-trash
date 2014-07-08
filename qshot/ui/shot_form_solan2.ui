@@ -168,29 +168,106 @@
                  </spacer>
                 </item>
                 <item>
-                 <widget class="QLineEdit" name="f_id">
-                  <property name="maximumSize">
-                   <size>
-                    <width>66</width>
-                    <height>16777215</height>
-                   </size>
+                 <widget class="QPushButton" name="breakdown_same">
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: green;
+	color: white;
+ }</string>
                   </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
+                  <property name="text">
+                   <string>  Same  </string>
                   </property>
-                  <property name="locale">
-                   <locale language="English" country="UnitedStates"/>
-                  </property>
-                  <property name="frame">
-                   <bool>false</bool>
-                  </property>
-                  <property name="readOnly">
+                  <property name="checkable">
                    <bool>true</bool>
                   </property>
+                  <attribute name="buttonGroup">
+                   <string>buttonGroup</string>
+                  </attribute>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QPushButton" name="button_copy_anm2">
+                 <widget class="QPushButton" name="breakdown_reject">
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: red;
+	color: white;
+ }</string>
+                  </property>
+                  <property name="text">
+                   <string>  Reject  </string>
+                  </property>
+                  <property name="checkable">
+                   <bool>true</bool>
+                  </property>
+                  <attribute name="buttonGroup">
+                   <string>buttonGroup</string>
+                  </attribute>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="breakdown_missing">
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background:rgb(140,140,140);
+	color: black;
+ }
+QPushButton::checked {
+    background: orange;
+	color: white;
+ }</string>
+                  </property>
+                  <property name="text">
+                   <string>  Missing  </string>
+                  </property>
+                  <property name="checkable">
+                   <bool>true</bool>
+                  </property>
+                  <attribute name="buttonGroup">
+                   <string>buttonGroup</string>
+                  </attribute>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="breakdown_copy">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
                   <property name="styleSheet">
                    <string notr="true">QPushButton {
 	padding: 7px;
@@ -210,7 +287,38 @@ QPushButton::pressed {
  }</string>
                   </property>
                   <property name="text">
-                   <string>   Copy from Anm 2   </string>
+                   <string>  Copy  </string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="breakdown_clear">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="styleSheet">
+                   <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::pressed {
+    background: yellow;
+	color: black;
+ }</string>
+                  </property>
+                  <property name="text">
+                   <string>  Clear  </string>
                   </property>
                  </widget>
                 </item>
@@ -218,7 +326,7 @@ QPushButton::pressed {
                  <widget class="QPushButton" name="button_create_take">
                   <property name="minimumSize">
                    <size>
-                    <width>100</width>
+                    <width>1</width>
                     <height>0</height>
                    </size>
                   </property>
@@ -715,6 +823,28 @@ QPushButton::pressed {
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLineEdit" name="f_id">
+                   <property name="maximumSize">
+                    <size>
+                     <width>66</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="locale">
+                    <locale language="English" country="UnitedStates"/>
+                   </property>
+                   <property name="frame">
+                    <bool>false</bool>
+                   </property>
+                   <property name="readOnly">
+                    <bool>true</bool>
                    </property>
                   </widget>
                  </item>
@@ -2994,4 +3124,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
  </connections>
+ <buttongroups>
+  <buttongroup name="buttonGroup"/>
+ </buttongroups>
 </ui>

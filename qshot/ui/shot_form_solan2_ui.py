@@ -83,17 +83,78 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.f_code)
 		spacerItem = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_14.addItem(spacerItem)
-		self.f_id = QtGui.QLineEdit(self.widget)
-		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
-		self.f_id.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_id.setLocale(QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates))
-		self.f_id.setFrame(False)
-		self.f_id.setReadOnly(True)
-		self.f_id.setObjectName(_fromUtf8("f_id"))
+		self.breakdown_same = QtGui.QPushButton(self.widget)
+		self.breakdown_same.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }"))
+		self.breakdown_same.setCheckable(True)
+		self.breakdown_same.setObjectName(_fromUtf8("breakdown_same"))
 
-		self.horizontalLayout_14.addWidget(self.f_id)
-		self.button_copy_anm2 = QtGui.QPushButton(self.widget)
-		self.button_copy_anm2.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.buttonGroup = QtGui.QButtonGroup(Form)
+		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
+
+		self.buttonGroup.addButton(self.breakdown_same)
+		self.horizontalLayout_14.addWidget(self.breakdown_same)
+		self.breakdown_reject = QtGui.QPushButton(self.widget)
+		self.breakdown_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: red;\n"
+"	color: white;\n"
+" }"))
+		self.breakdown_reject.setCheckable(True)
+		self.breakdown_reject.setObjectName(_fromUtf8("breakdown_reject"))
+
+		self.buttonGroup.addButton(self.breakdown_reject)
+		self.horizontalLayout_14.addWidget(self.breakdown_reject)
+		self.breakdown_missing = QtGui.QPushButton(self.widget)
+		self.breakdown_missing.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background:rgb(140,140,140);\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: orange;\n"
+"	color: white;\n"
+" }"))
+		self.breakdown_missing.setCheckable(True)
+		self.breakdown_missing.setObjectName(_fromUtf8("breakdown_missing"))
+
+		self.buttonGroup.addButton(self.breakdown_missing)
+		self.horizontalLayout_14.addWidget(self.breakdown_missing)
+		self.breakdown_copy = QtGui.QPushButton(self.widget)
+		self.breakdown_copy.setMinimumSize(QtCore.QSize(0, 0))
+		self.breakdown_copy.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: #4479BA;\n"
@@ -109,11 +170,32 @@ class Ui_Form(object):
 "    background: yellow;\n"
 "	color: black;\n"
 " }"))
-		self.button_copy_anm2.setObjectName(_fromUtf8("button_copy_anm2"))
+		self.breakdown_copy.setObjectName(_fromUtf8("breakdown_copy"))
 
-		self.horizontalLayout_14.addWidget(self.button_copy_anm2)
+		self.horizontalLayout_14.addWidget(self.breakdown_copy)
+		self.breakdown_clear = QtGui.QPushButton(self.widget)
+		self.breakdown_clear.setMinimumSize(QtCore.QSize(0, 0))
+		self.breakdown_clear.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: #4479BA;\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background: yellow;\n"
+"	color: black;\n"
+" }"))
+		self.breakdown_clear.setObjectName(_fromUtf8("breakdown_clear"))
+
+		self.horizontalLayout_14.addWidget(self.breakdown_clear)
 		self.button_create_take = QtGui.QPushButton(self.widget)
-		self.button_create_take.setMinimumSize(QtCore.QSize(100, 0))
+		self.button_create_take.setMinimumSize(QtCore.QSize(1, 0))
 		self.button_create_take.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
@@ -295,6 +377,15 @@ class Ui_Form(object):
 		self.f_title.setObjectName(_fromUtf8("f_title"))
 
 		self.horizontalLayout_5.addWidget(self.f_title)
+		self.f_id = QtGui.QLineEdit(self.infoFrame)
+		self.f_id.setMaximumSize(QtCore.QSize(66, 16777215))
+		self.f_id.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_id.setLocale(QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates))
+		self.f_id.setFrame(False)
+		self.f_id.setReadOnly(True)
+		self.f_id.setObjectName(_fromUtf8("f_id"))
+
+		self.horizontalLayout_5.addWidget(self.f_id)
 		spacerItem1 = QtGui.QSpacerItem(209, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem1)
 		self.label_length = QtGui.QLabel(self.infoFrame)
@@ -1178,7 +1269,11 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_code.setText(QtGui.QApplication.translate("Form", "q001.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_copy_anm2.setText(QtGui.QApplication.translate("Form", "   Copy from Anm 2   ", None, QtGui.QApplication.UnicodeUTF8))
+		self.breakdown_same.setText(QtGui.QApplication.translate("Form", "  Same  ", None, QtGui.QApplication.UnicodeUTF8))
+		self.breakdown_reject.setText(QtGui.QApplication.translate("Form", "  Reject  ", None, QtGui.QApplication.UnicodeUTF8))
+		self.breakdown_missing.setText(QtGui.QApplication.translate("Form", "  Missing  ", None, QtGui.QApplication.UnicodeUTF8))
+		self.breakdown_copy.setText(QtGui.QApplication.translate("Form", "  Copy  ", None, QtGui.QApplication.UnicodeUTF8))
+		self.breakdown_clear.setText(QtGui.QApplication.translate("Form", "  Clear  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_create_take.setText(QtGui.QApplication.translate("Form", "Create Takes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))

@@ -52,6 +52,24 @@ class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
+
+class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		columnCode = data._columnConfig['code']
+
+		fontColor =  QtGui.QColor(40,40,40)
+
+		if data['value'] ==  'same':
+			backgroundColor = Color2((124,190,124)).qbrush
+		elif data['value'] ==  'reject':
+			backgroundColor = Color2((240,95,95)).qbrush
+		elif data['value'] == 'missing':
+			backgroundColor = Color2((255,189,68)).qbrush
+		else:
+			backgroundColor = Color2((120,120,120)).qbrush
+		return fontColor, backgroundColor
+
 import qshot.qt.icons as qicons
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
@@ -71,7 +89,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
 
-			('code',          'Name',      'str',      False ,  {'wordwrap': True, 'delegate': 'shot'}),
+			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
+		                                               {'wordwrap': True, 'delegate': 'shot'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN12, 'wordwrap': 1}),
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
@@ -93,12 +112,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
 			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
 
-			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA}),
+			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA and projectname!='solan2_animatic35'}),
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
 			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
 		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
+			('sm_breakdown_status',  'BD Status',    'str',      True,   {'hidden': not SOLAN2,
+		                                                                   'cellDelegateClass': FuckYouMaipoDelegate}),
 		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
 		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
 

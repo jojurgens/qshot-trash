@@ -547,13 +547,17 @@ class Form(object):
 		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
 		#self.gui.button_copy_anm2.setVisible(False)
-		self.gui.button_copy_anm2.setVisible(
-		    self.DADDY.config_page['project']['code']=='solan2_animatic3')
-		self.gui.button_copy_anm2.clicked.connect(self._copy_solan_data)
-
-		self.gui.button_create_take.setVisible(
-		    self.DADDY.config_page['project']['code'] != 'solan2_animatic3')
-		self.gui.button_create_take.clicked[bool].connect(self.create_take)
+		if self.DADDY.config_page['project']['code']=='solan2_animatic35':
+			for thing in ('clear','same','reject','missing','copy'):
+				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
+			self.gui.breakdown_copy.clicked.connect(self._copy_solan_data)
+			self.gui.button_create_take.setVisible(False)
+		else:
+			for thing in ('clear','same','reject','missing','copy'):
+				getattr(self.gui, 'breakdown_'+thing).setVisible(False)
+			self.gui.button_create_take.setVisible(True)
+			self.gui.button_create_take.setMinimumWidth(100)
+			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 
 
 	def create_take(self, *x):
