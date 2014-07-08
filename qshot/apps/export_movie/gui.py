@@ -214,7 +214,6 @@ class ExportMovieWindow(MainWindow):
 ##		if self.splashscreen:
 ##			self.splashscreen.hide()
 		super(ExportMovieWindow, self).show()
-		self.setWindowTitle(__file__)
 		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 
@@ -1067,8 +1066,8 @@ class ExportMovieWindow(MainWindow):
 				                   QtGui.QMessageBox.Ok)
 
 	def setWindowTitle(self, *x):
-		QtGui.QMainWindow.setWindowTitle(self, __file__)
-		return
+		#QtGui.QMainWindow.setWindowTitle(self, __file__)
+		#return
 
 		self.__debug('')
 
@@ -1085,7 +1084,7 @@ class ExportMovieWindow(MainWindow):
 			       'where': this_script_version,
 			       'rows': len(self.data())}
 		except:
-			title = 'Export Movie'
+			title = 'MovieDrop'
 
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
@@ -1361,8 +1360,16 @@ def main(splashscreen=None):
 	                         dark=True,
 	                         splashscreen=splashscreen)
 
+##def motif():
+##	app = QtGui.QApplication([])
+##	win = ExportMovieWindow(standalone=True)
+##	import qshot.qt.darkscheme as ds
+##	ds.applyScheme(win, style='motif')
+##	win.shots()
+##	sys.exit(app.exec_())
 
-from qshot.sql.model import Shot
+
+##from qshot.sql.model import Shot
 
 ##if __name__=='__main__':
 ##	shots = Shot.find(Shot.projectname=='knutsen', joinedload=['versions'])

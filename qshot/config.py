@@ -1,6 +1,7 @@
 import time, os
 import socket as _socket
 IS_DEV = False#_socket.gethostname().lower() in ('knut', 'stasjon70')
+IS_MAYA = False
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
@@ -28,7 +29,7 @@ class UserError(Exception):
 class ShotgunError(Exception):
 	pass
 
-from config2 import look
+from configg.gui import look
 
 process_events = False
 process_events_on_row_select = False

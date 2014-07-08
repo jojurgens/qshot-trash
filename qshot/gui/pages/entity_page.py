@@ -513,6 +513,9 @@ class EntityPage(object):
 		sidebar.SEARCH_FIELD_UGLY_HACK = self.page_layout.search_lineedit_UGLY
 		print 'BUILD SIDEBAR', round(time.time()-tm, 3)
 
+		if CONFIG.IS_MAYA:
+			sidebar.hide()
+
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
 		if self.page_type=='Task':
 			def doodah(text):

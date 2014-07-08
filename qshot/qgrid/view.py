@@ -1798,7 +1798,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)	# custom signal - received by window
-		self.setFocusPolicy(qshotConfig.view_focus)
+		self.setFocusPolicy(Qt.NoFocus)
 		self.setDragEnabled(False)
 
 		self.CONTROLLER = controller

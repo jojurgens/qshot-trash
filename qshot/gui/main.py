@@ -17,8 +17,8 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 SHOW_DEBUG_TEXT = False
-NO_CHROME = True # dont show window titlebar
 
+NO_CHROME = True
 if any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero', 'rv')]):
 	NO_CHROME = False
 
@@ -80,7 +80,7 @@ _DEFAULT_PROJECTS = {
         'status': 'Test'}
 }
 
-SHOW_RELOADBUTT = CONFIG.IS_DEV
+SHOW_RELOADBUTT = CONFIG.IS_DEV or 'qshot-dev' in __file__
 
 
 class QshotWindow(qtwindow.MainWindow):
@@ -1005,13 +1005,14 @@ class Config(DictMixin):
 		# remember EntityList selection hack 38k39x
 		entitylists = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
+		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
 		for entlist in entitylists:
 			cnf = entlist.config_page
 			if not cnf:
 				print 'nada', entlist, entlist.selected_entities()
 				continue
 			key = (cnf['project']['id'], cnf['page_type'])
-			print key, entlist.selected_entities()
+			#print key, entlist.selected_entities()
 			sel_ent_lists[key] = entlist.selected_entities()
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
@@ -1308,13 +1309,14 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		if qshot.__qscripts_version__ != 'release':
 			warning += qshot.__qscripts_version__.upper()
-			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:18;font-weight:bold')
-
-		if database_config.mysql_test_database:
-			warning += ' - Using test database'
-			self.test_db_warning.setStyleSheet('color:lightBlue; font-size:20;font-weight:bold')
-
-		self.test_db_warning.setText(warning)
+			if database_config.mysql_test_database:
+				warning += '\nUsing test database'
+		elif database_config.mysql_test_database:
+				warning += 'Using test database'
+		if warning:
+			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
+			                                   'font-weight:bold; text-align:right')
+			self.test_db_warning.setText(warning)
 ##		#if hasattr(self, 'live_dangerously')
 ####		danger = self._parent.config_global.get('fast_load', True)
 ####		if isinstance(danger, basestring):
@@ -1448,6 +1450,10 @@ class Header(qshot_ui.Ui_MainWindow):
 		if not CONFIG.IS_DEV:
 			self.pageLink_Scene.hide()
 			self.pageLinkSep_Scene.hide()
+
+		if CONFIG.IS_MAYA:
+			self.top_navBar_scrollArea.hide()
+			self.widget.setMaximumHeight(29)
 
 	def _set_stylesheet(self):
 		if CONFIG.SCHEME=='white':

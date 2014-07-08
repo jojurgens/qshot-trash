@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1150</width>
+    <width>1001</width>
     <height>418</height>
    </rect>
   </property>
@@ -96,7 +96,7 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1150</width>
+            <width>1001</width>
             <height>62</height>
            </rect>
           </property>
@@ -3508,6 +3508,39 @@ QPushButton:focus:pressed {
                   </size>
                  </property>
                 </spacer>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="live_dangerously">
+                 <property name="styleSheet">
+                  <string notr="true">background-color:transparent</string>
+                 </property>
+                 <property name="text">
+                  <string>Live Dangerously</string>
+                 </property>
+                 <property name="checked">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="test_db_warning">
+                 <property name="font">
+                  <font>
+                   <pointsize>8</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">color:red</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="flat">
+                  <bool>true</bool>
+                 </property>
+                </widget>
                </item>
                <item>
                 <widget class="QPushButton" name="login_button">
@@ -8657,16 +8690,6 @@ QPushButton:focus:pressed {
            </spacer>
           </item>
           <item>
-           <widget class="QCheckBox" name="live_dangerously">
-            <property name="text">
-             <string>Live Dangerously</string>
-            </property>
-            <property name="checked">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QPushButton" name="pushButton">
             <property name="maximumSize">
              <size>
@@ -8687,26 +8710,6 @@ QPushButton:hover{color:orange;}</string>
             <property name="icon">
              <iconset>
               <normaloff>../../icons/icons/view/bookmark.png</normaloff>../../icons/icons/view/bookmark.png</iconset>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="test_db_warning">
-            <property name="font">
-             <font>
-              <pointsize>8</pointsize>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color:red</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="flat">
-             <bool>true</bool>
             </property>
            </widget>
           </item>
