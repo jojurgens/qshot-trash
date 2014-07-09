@@ -211,8 +211,6 @@ class ExportMovieWindow(MainWindow):
 			self.gui.groupBox_scan_folders_options.hide()
 
 	def show(self):
-##		if self.splashscreen:
-##			self.splashscreen.hide()
 		super(ExportMovieWindow, self).show()
 		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
@@ -879,7 +877,7 @@ class ExportMovieWindow(MainWindow):
 		if self.args['output']:
 			self.setValue('output_'+self.args['output'], True)
 
-		if values['output_default'] or values['output_dailies']:
+		if values.get('output_default') or values.get('output_dailies'):
 			self.setValue(self.gui.field_output_same, True)
 
 
