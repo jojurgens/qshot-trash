@@ -16,7 +16,7 @@ class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		fontColor =  QtGui.QColor(40,40,40)
+		fontColor =  QtGui.QColor(22,22,22)
 
 		if data['value'] in (1,'1'):
 			backgroundColor = Color2((255,224,123)).qbrush
@@ -35,7 +35,7 @@ class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		fontColor =  QtGui.QColor(40,40,40)
+		fontColor =  QtGui.QColor(22,22,22)
 
 		if data['value'] ==  'c: 1, f: 1':
 			backgroundColor = Color2((100,200,85)).qbrush
@@ -58,7 +58,7 @@ class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		fontColor =  QtGui.QColor(40,40,40)
+		fontColor =  QtGui.QColor(22,22,22)
 
 		if data['value'] ==  'same':
 			backgroundColor = Color2((124,190,124)).qbrush
@@ -66,6 +66,22 @@ class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
 			backgroundColor = Color2((240,95,95)).qbrush
 		elif data['value'] == 'missing':
 			backgroundColor = Color2((255,189,68)).qbrush
+		else:
+			backgroundColor = Color2((120,120,120)).qbrush
+		return fontColor, backgroundColor
+
+
+class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		columnCode = data._columnConfig['code']
+
+		fontColor =  QtGui.QColor(40,40,40)
+
+		if data['value'] ==  '2':
+			backgroundColor = Color2((154,219,255)).qbrush
+		elif data['value'] ==  '3':
+			backgroundColor = Color2((255,228,154)).qbrush
 		else:
 			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor
@@ -116,9 +132,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
 		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
 			('sm_breakdown_status',  'BD Status',    'str',      True,   {'hidden': not SOLAN2,
-		                                                                   'cellDelegateClass': FuckYouMaipoDelegate}),
+		                                                                  'cellDelegateClass': FuckYouMaipoDelegate}),
 		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
-		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
+		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2,
+		                                                                  'cellDelegateClass': FuckYouShortcutDelegate}),
 
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),

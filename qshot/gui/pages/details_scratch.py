@@ -381,7 +381,7 @@ def copy_solan_data(self):
 			skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
 			keys.extend(['title','time_of_day','location','has_dialogue'])
 			for k in keys:
-				if k=='sm_breakdown_status':
+				if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
 					continue
 				#print k, getattr(other, k)
 				setattr(this, k, getattr(other, k))
@@ -408,6 +408,8 @@ def clear_data(self):
 		#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
 
 		for key in this.columns():
+			if key in ('sm_match', 'sm_anm_cuts'):
+				continue
 			if key.startswith('sm_'):
 				this[key] = ''
 			elif key.startswith('vfx_'):

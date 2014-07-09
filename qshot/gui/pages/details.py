@@ -555,15 +555,9 @@ class Form(object):
 			self.gui.breakdown_clear.clicked[bool].connect(self.clear_data)
 			self.gui.button_create_take.setVisible(False)
 
-			def _set_breakdown_status(what):
-				self.set_widget_value('sm_breakdown_status',
-				                      self.gui.f_sm_breakdown_status,
-				                      [{'sm_breakdown_status':what}])
-				self.DADDY.save(self.gui.f_sm_breakdown_status, what)
-
 			for thing in ('same','reject','missing'):
 				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
-				    lambda x, xx=thing: _set_breakdown_status(xx))
+				    lambda x, xx=thing: self._save_breakdown_status(xx))
 
 		else:
 			for thing in ('clear','same','reject','missing','copy'):
@@ -571,6 +565,10 @@ class Form(object):
 			self.gui.button_create_take.setVisible(True)
 			self.gui.button_create_take.setMinimumWidth(100)
 			self.gui.button_create_take.clicked[bool].connect(self.create_take)
+
+		self.gui.f_title.setFocus()
+		self.clear()
+
 
 
 	def create_take(self, *x):
@@ -823,12 +821,23 @@ class Form(object):
 				widget.setValue(value, True)
 
 	def _set_breakdown_status_buttons(self, same, reject, missing):
+		values = [e.sourcedata['sm_breakdown_status']\
+		          for e in self.DADDY.GRID.views().getSelected()]
+		if len(set(values))>1:
+			same,reject,missing = False, False, False
 		for name, value in [('same',same),('reject',reject), ('missing',missing)]:
 			butt = getattr(self.gui, 'breakdown_'+name)
 			butt.blockSignals(True)
 			butt.setChecked(value)
 			butt.blockSignals(False)
 
+	def _save_breakdown_status(self, what):
+		self.set_widget_value('sm_breakdown_status',
+	                          self.gui.f_sm_breakdown_status,
+	                          [{'sm_breakdown_status':what}])
+		reload(scratch)
+		ids = [e.sourcedata['id'] for e in self.DADDY.GRID.views().getSelected()]
+		scratch.save_MULTI_SHITBANG(self.DADDY, 'sm_breakdown_status', ids, what)
 
 	def add_puppet(self, widget):
 		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
@@ -857,7 +866,7 @@ class Form(object):
 		field.setFocus()
 
 
-##	def _set_breakdown_status(self, what):
+##	def _save_breakdown_status(self, what):
 ##		self.set_widget_value('sm_breakdown_status',
 ##		                      getattr(self, 'f_sm_breakdown_status'), what)
 
@@ -875,6 +884,8 @@ class Form(object):
 		for name, widget in fields.items():
 			if isinstance(widget, details_widgets.LineEdit):
 				widget.setValue('')
+			elif isinstance(widget, details_widgets.CompletionTextEdit):
+				widget.setValue('')
 			elif isinstance(widget, QtGui.QLineEdit):
 				qth.setValue(widget, '')
 			elif isinstance(widget, QtGui.QComboBox):
@@ -884,6 +895,10 @@ class Form(object):
 
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
+
+		for name,widget in self.widgets().items():
+			if hasattr(widget, 'setDirty'):
+				widget.setDirty(False)
 
 
 	def is_dirty(self, widgets=None):
