@@ -100,7 +100,9 @@ class __PageXXX(qshot.gui.pages.entity_page.EntityPage):
 	__critical = register_logger(_LOGNAME+'.Page').critical
 
 
-	def _on_sidebar_filters_changed(self):
+	"""def _on_sidebar_filters_changed(self):
 		self.__signal('')
 		filters = self.sidebar.get_filters()
-		self.load(filters, _caller='_on_sidebar_filters_changed')
+		if not self.empty_filters(filters):
+			self.load(filters, _caller='_on_sidebar_filters_changed')
+	"""

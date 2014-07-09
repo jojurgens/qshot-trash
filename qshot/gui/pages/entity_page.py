@@ -1019,10 +1019,21 @@ class EntityPage(object):
 			self._mixin__on_double_clicked(view, index)
 
 
+	def empty_filters(self, filters=None):
+		filters = filters or self.sidebar.get_filters()
+		for v in filters.values():
+			if isinstance(v, dict) and 'conditions' in v:
+				if v['conditions'] != []:
+					return False
+			elif v not in ('',None,[]):
+				return False
+		return True
+
+
 	def _on_sidebar_filters_changed(self):
 		self.__signal('')
 		filters = self.sidebar.get_filters()
-		if not filters:
+		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
 				# ie show everything when no filters
