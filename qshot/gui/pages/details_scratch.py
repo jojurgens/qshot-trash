@@ -366,26 +366,68 @@ def wheelEvent(self, event):
 
 
 def copy_solan_data(self):
-	id   = self.DADDY.current_entity['id']
-	code = self.DADDY.current_entity['code']
-	from qshot.sql.model import Shot
-	this = Shot.find_one(Shot.id==id)
-	other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
+	for ent in self.DADDY.GRID.views().getSelected():
+		ent = ent.sourcedata
+		id   = ent['id']
+		code = ent['code']
+		from qshot.sql.model import Shot
+		this = Shot.find_one(Shot.id==id)
+		other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
 
-	if other:
-		other = other[0]
-		keys, skip = [],[]
-		keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
-		skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
-		keys.extend(['title','time_of_day','location','has_dialogue'])
-		for k in keys:
-			print k, getattr(other, k)
-			setattr(this, k, getattr(other, k))
-		this.commit()
-		self.clear()
-		self.DADDY.current_entity = None
-		self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
-		self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
-		                                              emit_selection_changed=True)
-		self.gui.f_title.setFocus()
+		if other:
+			other = other[0]
+			keys, skip = [],[]
+			keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
+			skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
+			keys.extend(['title','time_of_day','location','has_dialogue'])
+			for k in keys:
+				if k=='sm_breakdown_status':
+					continue
+				#print k, getattr(other, k)
+				setattr(this, k, getattr(other, k))
+			this.commit()
+			self.clear()
 
+	self.DADDY.current_entity = None
+	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+                                                  emit_selection_changed=True)
+	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+                      if e['id']==this.id][0]
+	self.DADDY.set_entity(current_entity, force=True)
+	self.gui.f_title.setFocus()
+
+
+def clear_data(self):
+	for ent in self.DADDY.GRID.views().getSelected():
+		ent = ent.sourcedata
+		id   = ent['id']
+		code = ent['code']
+		from qshot.sql.model import Shot
+		this = Shot.find_one(Shot.id==id)
+		#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
+
+		for key in this.columns():
+			if key.startswith('sm_'):
+				this[key] = ''
+			elif key.startswith('vfx_'):
+				this[key] = False
+
+		this.title = ''
+		this.time_of_day = ''
+		this.location = ''
+		this.has_dialogue = None
+
+	Shot.commit()
+
+	self.clear()
+	self.DADDY.current_entity = None
+	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+                                                  emit_selection_changed=True)
+	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+                      if e['id']==this.id][0]
+	self.DADDY.set_entity(current_entity, force=True)
+	self.gui.f_title.setFocus()
+
+	self.form._set_breakdown_status_buttons(False, False, False)

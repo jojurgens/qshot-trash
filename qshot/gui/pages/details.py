@@ -147,7 +147,8 @@ class Details(QtGui.QWidget):
 		self._build_entity_subpage()
 		self._build_takes_tab()
 
-		self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		#self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		self.gui.f_id.setMinimumWidth(80)
 
 		return self.gui
 		# 393989383
@@ -164,7 +165,7 @@ class Details(QtGui.QWidget):
 		    'gridConfig': {
 		        'columnWidth_overrideShitbang': {'thumbnail': 30},
 		        'alwaysHideColumns': ['task:layout','task:block', 'screenplay', 'movie_date',
-		                              'task:anim', 'task:cleanup', 'rekeBALLONG',
+		                              'task:anim', 'task:cleanup',
 		                              'task:comp', 'task:light', 'frames',
 		                              'version_latest','version_latest'],
 		    },
@@ -267,15 +268,16 @@ class Details(QtGui.QWidget):
 
 
 	def set_entity(self, entity, force=False):
-		if self.current_entity and self.current_entity['id'] == entity['id']:
-			return
-		if not force and not self.gui.widget.isVisible():
-			return
+		if not force:
+			if self.current_entity and self.current_entity['id'] == entity['id']:
+				return
+			if not self.gui.widget.isVisible():
+				return
 		self.__debug('SET ENTITY')
 		self.current_entity = entity
 		#if self.__CURRENT_ENTITY == entity['id']:
 		#	return
-		print 'set_entity', entity['code']
+		#print 'set_entity', entity['code']
 		self.__critical('set_entity: '+entity['code'])
 
 		# Todo: Some loads go directly to self.form.load, not through here
@@ -419,7 +421,6 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(details_scratch)
 		details_scratch.on_taskbox_something_changed(self, what, step, data)
 
-
 ##	def _after_grid_selection_changed(self, view, rows):
 ##		self.__debug('')
 ##		if not rows:
@@ -550,8 +551,20 @@ class Form(object):
 		if self.DADDY.config_page['project']['code']=='solan2_animatic35':
 			for thing in ('clear','same','reject','missing','copy'):
 				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
-			self.gui.breakdown_copy.clicked.connect(self._copy_solan_data)
+			self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
+			self.gui.breakdown_clear.clicked[bool].connect(self.clear_data)
 			self.gui.button_create_take.setVisible(False)
+
+			def _set_breakdown_status(what):
+				self.set_widget_value('sm_breakdown_status',
+				                      self.gui.f_sm_breakdown_status,
+				                      [{'sm_breakdown_status':what}])
+				self.DADDY.save(self.gui.f_sm_breakdown_status, what)
+
+			for thing in ('same','reject','missing'):
+				getattr(self.gui, 'breakdown_'+thing).clicked[bool].connect(
+				    lambda x, xx=thing: _set_breakdown_status(xx))
+
 		else:
 			for thing in ('clear','same','reject','missing','copy'):
 				getattr(self.gui, 'breakdown_'+thing).setVisible(False)
@@ -761,6 +774,8 @@ class Form(object):
 			self.gui.rb_dialogueNo.setChecked(True)
 		# 545454231
 
+		brk = sourcedata[0]['sm_breakdown_status']
+		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = False
 
 
@@ -807,6 +822,13 @@ class Form(object):
 			#	value = str(value)
 				widget.setValue(value, True)
 
+	def _set_breakdown_status_buttons(self, same, reject, missing):
+		for name, value in [('same',same),('reject',reject), ('missing',missing)]:
+			butt = getattr(self.gui, 'breakdown_'+name)
+			butt.blockSignals(True)
+			butt.setChecked(value)
+			butt.blockSignals(False)
+
 
 	def add_puppet(self, widget):
 		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
@@ -835,7 +857,12 @@ class Form(object):
 		field.setFocus()
 
 
-	def clear(self):
+##	def _set_breakdown_status(self, what):
+##		self.set_widget_value('sm_breakdown_status',
+##		                      getattr(self, 'f_sm_breakdown_status'), what)
+
+
+	def clear(self, save=False):
 		self.check_for_unsaved_changes()
 		# 'setting_initial_values' cancels set_dirty() while setting values
 		# Make sure you also set this in clear() methods on child classes
@@ -957,6 +984,10 @@ class Form(object):
 		reload(scratch)
 		scratch.copy_solan_data(self)
 
+	def clear_data(self, *x):
+		reload(scratch)
+		scratch.clear_data(self)
+
 class QuicktimeSettingsMenu(QtGui.QMenu):
 	def __init__(self, parent, config_global):
 		super(QuicktimeSettingsMenu, self).__init__(parent)
@@ -1041,6 +1072,12 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('time_of_day', value)
 				self.makeAction(entry, callback)
+
+		if code =='sm_breakdown_status':
+			for value in ('same','reject','missing'):
+				callback = lambda x, value=value: \
+			        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+				self.makeAction(value, callback)
 
 		if code =='sm_mattepaint':
 			for entry in cnf.MATTEPAINT:

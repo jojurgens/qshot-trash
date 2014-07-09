@@ -76,12 +76,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
-		#self.gridConfig = gridConfig
-
-		SOLAN = 'solan' in projectname
 		SOLAN2 = 'solan2' in projectname
-		SOLAN12 = projectname in ('solan','solan2')
-		SOLAN_PROJ = projectname in ('solan', 'solan2', 'solan2_animatic3')
+		SOLAN = projectname in ('solan', 'solan2', 'solan2_animatic3',
+		                             'solan2_animatic35', 'solan2_animatic4')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
@@ -92,7 +89,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
 		                                               {'wordwrap': True, 'delegate': 'shot'}),
 
-			('title',          '',         'str',      True,    {'hidden': not SOLAN12, 'wordwrap': 1}),
+			('title',          '',         'str',      True,    {'hidden': not SOLAN, 'wordwrap': 1}),
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
@@ -153,7 +150,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
-		if SOLAN_PROJ:
+		if SOLAN:
 			for code in ('sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
@@ -164,8 +161,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
 
 				self._columns_config.append([code, name, type, True,
-				                             {'private': not SOLAN_PROJ,
-				                              'hidden': not SOLAN_PROJ,
+				                             {'private': not SOLAN,
+				                              'hidden': not SOLAN,
 				                              'wordwrap': False,
 				                              #'cellContextMenu': contextmenus.get(code),
 				                              'lineBreaks': code.startswith('sm_'),
@@ -236,13 +233,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.insert_task_columns(insert_after='scenename')
 		self.do_that_thing()
 
-		if SOLAN_PROJ:# and 'jj' in __file__:
+		if SOLAN:# and 'jj' in __file__:
 			import qshot.gui.pages.details as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
 	            'location':        det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
 			    'sm_cheese':       det.AssetContextMenu ,
+			    'sm_breakdown_status': det.AssetContextMenu,
 	            #'sm_prop_anim':    det.AssetContextMenu,
 	            #'sm_prop_special': det.AssetContextMenu
 	        }
