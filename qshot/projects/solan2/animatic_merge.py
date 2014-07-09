@@ -69,6 +69,17 @@ def duplicate_version(source_version, shot,
 	return new_version
 
 
+def copy_breakdown_data(source, dest):
+	keys, skip = [],[]
+	keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
+	skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
+	keys.extend(['title','time_of_day','location','has_dialogue'])
+	for k in keys:
+		if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
+			continue
+		#print k, getattr(other, k)
+		setattr(this, k, getattr(other, k))
+
 project_35 = Project.find_one(Project.code=='solan2_animatic35')
 
 ##s3_seqs = Sequence.find(Sequence.projectname=='solan2_animatic3')
@@ -123,6 +134,12 @@ def sync_seq(seqname, a3_shots, project_35, a2_by_code, a2_shots):
 				for v in new_shot.versions:
 					v.name = '%s-%s' % (source_shot.sm_anm_source, v.name)
 					v.code = '%s-%s' % (source_shot.sm_anm_source, v.code)
+
+				if new_shot.sm_anm_source == 2:
+					copy_breakdown_data(source_shot, new_shot)
+
+
+
 
 ##			# if no version on an3, we assume it's an empty shot and copy  version from anm2 if none exists on corresponding shot in anm3
 ##			if not s.versions and not s._thumbnail:
