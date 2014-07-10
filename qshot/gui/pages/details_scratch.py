@@ -372,9 +372,12 @@ def wheelEvent(self, event):
 			self.gui.gridCombo.selectPrevious()
 
 
-def copy_solan_data(self):
-	for ent in self.DADDY.GRID.views().getSelected():
-		ent = ent.sourcedata
+def copy_solan_data(self, entities=None):
+	entities = entities or self.DADDY.GRID.views().getSelected()
+	for ent in entities:
+		if not isinstance(ent, dict):
+			ent = ent.sourcedata
+
 		id   = ent['id']
 		code = ent['code']
 		from qshot.sql.model import Shot
@@ -394,6 +397,40 @@ def copy_solan_data(self):
 				setattr(this, k, getattr(other, k))
 			this.commit()
 			self.clear()
+
+	self.DADDY.current_entity = None
+	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)
+	self.DADDY.entity_page.GRID.select_rows_by_id([this.id],
+                                                  emit_selection_changed=True)
+	current_entity = [e for e in self.DADDY.entity_page.GRID.ENTITY_LIST2 \
+                      if e['id']==this.id][0]
+	self.DADDY.set_entity(current_entity, force=True)
+	self.gui.f_title.setFocus()
+
+def drag_drop_solan_data(self, that_id, this_id):
+	from qshot.sql.model import Shot
+	this = Shot.find_one(Shot.id==this_id)
+	other = Shot.find_one(Shot.id==that_id)
+
+	if other:
+
+		keys, skip = [],[]
+		keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
+		skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
+		keys.extend(['title','time_of_day','location','has_dialogue'])
+		for k in keys:
+			if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
+				continue
+			#print k, getattr(other, k)
+			setattr(this, k, getattr(other, k))
+		message = 'Breakdown data copied from Animatic 2/%s' % other.code
+		if this.sm_notes:
+			this.sm_notes += '\n\n' + message
+		else:
+			this.sm_notes = message
+
+		this.commit()
+		self.clear()
 
 	self.DADDY.current_entity = None
 	self.DADDY.entity_page.GRID.reload(_caller='copy_solan_data', busyCursor=True)

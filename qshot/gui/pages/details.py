@@ -29,6 +29,87 @@ DETAILS_CONFIG_DEFAULTS = {
 }
 
 
+
+
+
+class DragDataBitch(QtGui.QPushButton):
+	def __init__(self, parent, DADDY_PANEL):
+		super(DragDataBitch, self).__init__(parent)
+		self.DADDY_PANEL = DADDY_PANEL
+		self.setText('Drag Shit')
+		self.setStyleSheet("""QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color:  white;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }""")
+
+
+	def mouseMoveEvent(self, e):
+		if e.buttons() != QtCore.Qt.LeftButton:
+			return
+		mimeData = QtCore.QMimeData()
+		mimeData.setText('Drag to the button, you butthole')
+		ent = self.DADDY_PANEL.current_entity
+		mimeData.setData('entity', str(ent['id']))
+		pixmap = QtGui.QPixmap.grabWidget(self)
+		painter = QtGui.QPainter(pixmap)
+		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
+		painter.end()
+
+		drag = QtGui.QDrag(self)
+		drag.setMimeData(mimeData)
+		drag.setPixmap(pixmap)
+		drag.setHotSpot(e.pos())
+		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
+			pass
+
+
+class DroppableButt(QtGui.QPushButton):
+	receivedDrop = QtCore.pyqtSignal(str)
+
+
+	def __init__(self, parent, DADDY_FORM):
+		super(DroppableButt, self).__init__(parent)
+		self.setAcceptDrops(True)
+		self.DADDY_FORM = DADDY_FORM
+		self.setText('Drop Shit')
+		self.setStyleSheet("""QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: grey;
+    color:  white;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: yellow;
+	color: black;
+ }""")
+
+	def dragEnterEvent(slef, e):
+		mime = e.mimeData()
+		if mime.text()=='Drag to the button, you butthole':
+			e.accept()
+		super(slef.__class__, slef).dragEnterEvent(e)
+
+	def dragLeaveEvent(slef, e):
+		e.accept()
+		super(slef.__class__, slef).dragLeaveEvent(e)
+
+	def dropEvent(self, e):
+		data = e.mimeData().data('entity')
+		data = eval(str(data))
+		reload(scratch)
+		scratch.drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
+
 class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
@@ -65,6 +146,7 @@ class Details(QtGui.QWidget):
 		self._thumbnail_current_size = [0,0]
 		self._take_guis = []
 		self._junior = junior
+		self._junior = False # was a stupid idea
 
 		self.form = Form(self)
 
@@ -81,10 +163,10 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		if junior:
-			import qshot.ui.shot_form_solan2_junior_ui as ui
-		else:
-			import qshot.ui.shot_form_solan2_ui as ui
+##		if junior:
+##			import qshot.ui.shot_form_solan2_junior_ui as ui
+##		else:
+		import qshot.ui.shot_form_solan2_ui as ui
 
 		self.gui = self._setupUi(ui)
 		self.form.gui = self.gui
@@ -574,6 +656,14 @@ class Form(object):
 
 		self.gui.f_title.setFocus()
 		self.clear()
+
+		if self.DADDY.config_page['projectname']=='solan2':
+			self.copyButton = DragDataBitch(None, DADDY_PANEL=self.DADDY)
+			self.gui.horizontalLayout_14.insertWidget(1, self.copyButton)
+		elif self.DADDY.config_page['projectname']=='solan2_animatic35':
+			self.dropButton = DroppableButt(None, DADDY_FORM=self)
+			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
+
 
 
 
