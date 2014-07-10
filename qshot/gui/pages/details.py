@@ -898,7 +898,11 @@ class Form(object):
 				qth.setValue(widget, 0)
 			elif isinstance(widget, QtGui.QSpinBox):
 				qth.setValue(widget, -1)
-
+			elif isinstance(widget, QtGui.QLabel):
+				widget.setText('')
+		self.gui.thumbSucker23._thumbnail = None
+		self.gui.thumbSucker23.repaint()
+		self.gui.webView.setHtml('')
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
 

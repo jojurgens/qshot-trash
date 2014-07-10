@@ -93,7 +93,6 @@ class QshotWindow(qtwindow.MainWindow):
 	__signal = register_logger(_LOGNAME+'.QshotWindow.signals').warn
 	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
-
 	# Signals that are connected to and fired from children
 	# this is crap and will be decrepated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)

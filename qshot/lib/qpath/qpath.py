@@ -1210,8 +1210,9 @@ class orendorff_path(PathStr):
 
 		TODO: Compare to renames
 		TODO: working dir
-		TODO: Try to detect error if use is only passing name?
+		TODO: Try to detect error if user is only passing name?
 		'''
+		#if '/' not in new and '/'
 		if remove_existing and os_path.exists(new):
 			os.remove(new)
 		self.mkdir(os_path.dirname(new))
@@ -1421,6 +1422,7 @@ class FileOperations(object):
 			if tail:
 				os.mkdir(newdir)
 				folderCreated=2
+		# TODODODODODODO: Return NEW PATH
 		return self
 
 
@@ -2559,8 +2561,6 @@ class WalkList(object):
 		   Yield files (default True)
 		:param dirs:
 		   Yield directories (default True)
-
-
 
 		The errors= keyword argument controls behavior when an error occurs.
 		The default is 'strict', which causes an exception. The other allowed

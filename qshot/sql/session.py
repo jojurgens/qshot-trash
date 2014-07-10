@@ -74,7 +74,7 @@ from sqlalchemy.engine.default import DefaultDialect
 _DO_EXECUTE_ORIG = DefaultDialect.do_execute
 _DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
 
-ECHO = 1
+ECHO = False
 QUERIES = (None, [])['qshot-dev' in __file__]
 QUERY_CALLBACK = None
 
