@@ -75,7 +75,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		d = data[0]
-		if d['project']['code'] not in ('rulletrappen', 'knutsen'):
+		if d['project']['code'] not in ('rulletrappen', 'knutsen', 'kongsberg_uae'):
 			return self.chdir(d['path_root'])
 		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
 

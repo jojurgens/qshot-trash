@@ -71,10 +71,10 @@ def create_take_db(arg1, seqname='', shotname='',
                    overwrite=False,
                    include_audio = None,
                    copy_xsheet = None,
-                   require_xsheet = None,
+                   #require_xsheet = None,
                    require_audio = False,
-                   error_callback = None,
-                   IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
+                   #error_callback = None,
+                   #IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
                    **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
@@ -101,19 +101,19 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	#---------------------------------------------------------------------------
 	# AUDIO/XSHEET
-	if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
-		audio_shot = shot.audio_file
-		if audio_shot:
-			audio_shot = shot.audio_file.path
-		if not audio_shot:
-			# paths['audio_shot'] is just them template path; we need to use `cuts` as
-			# long as it includes the heasd/tail numbers. Do we actually need that, or
-			# should we just use basic filename?
-			audio_shot = cut['audio_shot']
+	#if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
+	audio_shot = shot.audio_file
+	if audio_shot:
+		audio_shot = shot.audio_file.path
+	if not audio_shot:
+		# paths['audio_shot'] is just them template path; we need to use `cuts` as
+		# long as it includes the heasd/tail numbers. Do we actually need that, or
+		# should we just use basic filename?
+		audio_shot = cut['audio_shot']
 
-		if include_audio is not False \
-		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
-			include_audio = True
+	if include_audio is not False \
+       and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
+		include_audio = True
 
 ##		# Kinda temp'ish
 ##		if include_audio or copy_xsheet:
@@ -145,7 +145,8 @@ def create_take_db(arg1, seqname='', shotname='',
 		if isinstance(result, BaseException):
 			return
 
-	# Run scan_scene right away after creating folders. Just wanna create the take
+	# Run scan_scene right away after creating folders, in order to create the
+	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong

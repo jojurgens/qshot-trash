@@ -32,10 +32,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(*args, **kwargs)
 
 
-	def _on_sidebar_filters_changed(self):
-		self.__signal('')
-		filters = self.sidebar.get_filters()
-		self.load(filters, _caller='_on_sidebar_filters_changed')
+##	def _on_sidebar_filters_changed(self):
+##		self.__signal('')
+##		filters = self.sidebar.get_filters()
+##		if not self.empty_filters(filters):
+##			self.load(filters, _caller='_on_sidebar_filters_changed')
 
 	def _after_build(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT SEQLIST IS FILLED

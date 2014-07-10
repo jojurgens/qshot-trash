@@ -1,14 +1,13 @@
-if __name__=='__main__':
-# run this in Hiero:
 import os, sys # sys.version
 import __main__
-if r'C:\qvisten_pipeline\qshot-dev' not in sys.path:
-    sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-    sys.path.append(r'C:\qvisten_pipeline\programfiles\rv\python_more_shit')
-    print 'Added that shit'
+sys.path.insert(0, r'D:\sync\S\python_modules\PyQt_4.8.3-Qt_4.7.1_Maya')
+sys.path.insert(1, r'D:\sync\S\python_modules')
+sys.path.insert(2, r'C:\qvisten_pipeline\qshot-dev')
+print 'Added that shit'
 
-# PYSIDE OR PYQT
-if 0:
+import MySQLdb
+
+if 1:
     import sip
     sip.setapi(u'QDate', 2)
     sip.setapi(u'QDateTime', 2)
@@ -23,10 +22,12 @@ else:
     from PySide import QtGui, QtCore
     __main__.QT_VERSION = 'PySide'
 
+import qshot.qt
+print qshot.qt.__version__
+
 import qshot.gui.main
 QSHOT = qshot.gui.main.QshotWindow()
 QSHOT.show()
-
 
 PAGE = QSHOT.current_page()
 
@@ -258,3 +259,74 @@ import remotecontrol.interpreter
 ##
 ##if __name__=='__main__':
 ##    qshot_gui()
+
+
+
+"""
+"""
+import sys
+sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2')
+sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
+sys.path.append(r'S:\pipeline\external\python\site-packages')
+import qshot.api.shot as api_shot
+shots = api_shot.find(project='rulletrappen', master_versions='comp')
+"""
+
+import hiero.core as hc
+name = 'rulletrappen'
+
+project = hc.newProject()
+clipsBin = project.clipsBin()
+sequence = hc.Sequence(name)
+clipsBin.addItem(hc.BinItem(sequence))
+videoTrack = hc.VideoTrack(name)
+sequence.addTrack(videoTrack)
+bin = hc.Bin(name+' bin')
+clipsBin.addItem(bin)
+mainBin = bin
+
+seqnames = sorted(set([s.seqname for s in shots]))
+
+bins = {}
+for seqname in seqnames:
+    bins[seqname] = hc.Bin(seqname)
+    mainBin.addItem(bins[seqname])
+
+
+mediasources, clips = {},[]
+
+#shot =  shots[0]
+offset = 0
+prev_seq = 'q001.0'
+for i, shot in enumerate(shots):
+    if not shot.version_latest:
+        continue
+    if shot.seqname != prev_seq:
+        offset += shots[-i].edit_out
+        prev_seq = shot.seqname
+    #print shot.code, shot.edit_in, shot.edit_out, '-', shot.cut_in, shot.cut_out
+    path =  shot.version_latest.pathXX()
+    mediaSource = hc.MediaSource(path.replace('.jpg','.dpx').replace('.jpeg','.dpx'))
+    clip = hc.Clip(mediaSource)
+    bin = bins[shot['seqname']]
+    bin.addItem(hc.BinItem(clip))
+
+    trackItem = videoTrack.createTrackItem(shot['code'])
+    trackItem.setSource(clip)
+
+    offset += shot['cut_duration']
+
+    """
+    trackItem.setSourceIn(   offset + int(shot['edit_in']))
+    trackItem.setSourceOut(  offset + int(shot['edit_out']))
+    trackItem.setTimelineIn( int(shot['cut_in']))
+    trackItem.setTimelineOut(int(shot['cut_out']))
+    """
+    trackItem.setSourceIn(   int(shot['cut_in']))
+    trackItem.setSourceOut(  int(shot['cut_out']-1))
+    trackItem.setTimelineIn( offset + int(shot['edit_in']))
+    trackItem.setTimelineOut(offset + int(shot['edit_out'])-1)
+
+    videoTrack.addTrackItem(trackItem)
+    print shot.code, shot.edit_in, shot.edit_out, '-', shot.cut_in, shot.cut_out
+"""

@@ -36,7 +36,7 @@ __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'jj' in __file__ \
    or ('c:' in _pth and 'qvisten_pipeline' not in _pth.lower())\
-   or 'qshot_dev' in _pth:
+   or 'qshot-dev' in _pth:
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'

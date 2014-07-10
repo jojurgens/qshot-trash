@@ -59,6 +59,15 @@ class SpinBox(QtGui.QSpinBox, _Base):
 			self.valueChanged.connect(args['onChanged'])
 
 
+##class PushButtton(QtGui.QPushButton, _Base):
+##	def __init__(self, parent=None, label=None,
+##	             minimumWidth=None, minimumHeight=None,
+##	             maximumWidth=None, maximumHeight=None,
+##	             tip=None, toolTip=None, statusTip=None,
+##	             enabled=None, disabled=None,
+##	             onClicked=None, parentLayout=None,
+##	             flat=False):
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = SpinBox(value=10101)

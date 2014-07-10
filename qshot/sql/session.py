@@ -75,12 +75,12 @@ _DO_EXECUTE_ORIG = DefaultDialect.do_execute
 _DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
 
 ECHO = False
-QUERIES = (None, [])['jj' in __file__]
+QUERIES = (None, [])['qshot-dev' in __file__]
 QUERY_CALLBACK = None
 
 def do_execute(self, cursor, statement, parameters, context=None):
 	try:
-		statement_str = statement % parameters
+		statement_str = (statement % parameters).replace('`','')
 		if ECHO:
 			print '\n', statement_str
 	except:
@@ -92,7 +92,7 @@ def do_execute(self, cursor, statement, parameters, context=None):
 		QUERY_CALLBACK(statement_str, statement, parameters, result)
 
 	if QUERIES is not None:
-		QUERIES.append((statement_str, statement, parameters, result))
+		QUERIES.append((statement_str, statement, parameters))
 
 # maybe dont need this?
 def do_executemany(self, cursor, statement, parameters, context=None):
@@ -118,10 +118,10 @@ def override_queries(state):
 	else:
 		DefaultDialect.do_execute = _DO_EXECUTE_ORIG
 		DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
-"""
-if 'jj' in __file__:
+
+if 'qshot-dev' in __file__:
 	override_queries(True)
-"""
+
 
 # ------------------------------------------------------------------------------
 

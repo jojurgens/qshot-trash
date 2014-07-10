@@ -15,9 +15,12 @@ EDIT = True
 
 
 def get_types(parent, option, index):
-	if index.internalPointer()._sourceData_['projectname'] == 'knutsen':
+	projectname = index.internalPointer()._sourceData_['projectname']
+	if projectname == 'knutsen':
 		return ['Char', 'Char SubAsset', 'Prop','Prop SubAsset', 'Set','Set SubAsset',
 		        'Setdress', 'Vehicle', 'Vehicle SubAsset', ]
+	if projectname == 'kongsberg_uae':
+		return ['Char', 'Prop', 'Set', 'Kit', 'Setdress', 'Vehicle']
 	return ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']
 
 def get_subtypes(parent, option, index):

@@ -32,7 +32,7 @@ def _log1(level, text, verbosity, start_time=0):
 
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
-                   start_time=0, verbosity=3):
+                 start_time=0, verbosity=3):
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -164,10 +164,10 @@ def _create_version(project, shot, TAKE, takedata,
 
 
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-                   start_time=0, verbosity=3):
+                      start_time=0, verbosity=3):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
-	thumbnail = db_versions[0].thumbnail
+	#thumbnail = db_versions[0].thumbnail
 	# hacky: create thumbnails for each second shot
 
 	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))

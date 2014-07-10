@@ -22,12 +22,12 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import Path
 import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
-from qshot import Path
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
 import qconfig.environment as qenv
@@ -44,6 +44,8 @@ from qshot.ui.create_take_ui import Ui_MainWindow
 import qshot.programs.dragon.paths as paths
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
+FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
+
 
 class Click(QtCore.QObject):
 
@@ -154,7 +156,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
 
-		if CONFIG.IS_DEV:
+		if FAKE_TAKE:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
 			#self.gui.label.setText(u"FakeTake ™")
@@ -214,13 +216,16 @@ class CreateTakeGui(window2.MainWindow):
 
 		if not self._validate_length():
 			return
-		if not self._validate_xsheet(paths):
+		if not self._validate_xsheet(paths['xsheet']):
 			return
-
-		if create_files and paths['xml'].exists() and not create.OVERWRITE:
-			err = AngryBobby(self, message='Take already exists', showCancel=False)
-			return
-		else:
+##		if not self._verify_not_exists(paths):
+##			return
+##
+##		if create_files and paths['xml'].exists() and not create.OVERWRITE:
+##			err = AngryBobby(self, message='Take already exists', showCancel=False)
+##			return
+##		else:
+		if 1:
 			# temp hack
 			print 'create take temp arg hack'
 			projectname = 'solan2'
@@ -231,10 +236,11 @@ class CreateTakeGui(window2.MainWindow):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
 			result = create.create_take_db(projectname, seqname, shotname,
-			                               layer = self.gui.f_layer.currentText(),
-			                               takenum = self.gui.f_takenum.value(),
+			                               layer        = self.gui.f_layer.currentText(),
+			                               takenum      = self.gui.f_takenum.value(),
 			                               create_files = create_files,
-			                               paths = paths,
+			                               paths        = paths,
+			                               copy_xsheet  = paths['xsheet'].exists(),
 			                               error_callback=_on_error)
 			if not result:
 				return
@@ -248,7 +254,9 @@ class CreateTakeGui(window2.MainWindow):
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
-		if not self.take:
+		paths = self.get_paths()
+
+		if not paths['take'].exists():
 			AngryBobby(self, 'Oh dear lord',
 			           'Create the take first, you mongrel',
 			           showCancel=False)
@@ -256,8 +264,8 @@ class CreateTakeGui(window2.MainWindow):
 
 		for i in range(self.gui.shoot_frames_spinBox.value()):
 			self.click.play()
-			paths = self.get_paths()
-			shoot_testframe(paths)
+			#paths = self.get_paths()
+			shoot_test_frame(paths)
 
 		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
@@ -281,24 +289,24 @@ class CreateTakeGui(window2.MainWindow):
 
 
 
-	def _validate_xsheet(self, paths):
+	def _validate_xsheet(self, xsheet_path):
 		# todo: also check audio
-		if not paths['xsheet'].exists():
+		if not xsheet_path.exists():
 			message = message =(
 		        "Could not find any X-Sheet take in the expected location:\n%s"
 		         "\n\nIf you create the take, you'll have to create any required\n"
 		         "X-Sheet data in the actual animation take."
 		         "\n\nAre you sure you want to continue?") % paths['xsheet']
 
-		message = AngryBobby(self, message = message,
-		                     buttons = [' Create take anyway '],
-		                     showOk = False,
-		                     #showYes = True,
-		                     showCancel = True)
-		message.exec_()
+			message = AngryBobby(self, message = message,
+				                 buttons = [' Create take anyway '],
+				                 showOk = False,
+				                 #showYes = True,
+				                 showCancel = True)
+			message.exec_()
 
-		if not message.resultText == ' Create take anyway ':
-			return
+			if not message.resultText == ' Create take anyway ':
+				return False
 		return True
 
 	def _validate_length(self):
@@ -420,11 +428,10 @@ def show_cuts(parent, shotname):
 
 
 def shoot_test_frame(paths):
-
 	files = paths['exposure'].files('*.jpg')
 	i = len(files)+1
-	jpg = qpath.Path(paths['frame'] % (i, 'jpg'))
-	cr2 = qpath.Path(paths['frame'] % (i, 'cr2'))
+	jpg = Path(paths['frame'] % (i, 'jpg'))
+	cr2 = Path(paths['frame'] % (i, 'cr2'))
 
 	imagemagick = COMMAND.format('"%s\n%s"' % (i, paths['take_name']), jpg)
 	import subprocess
@@ -432,13 +439,15 @@ def shoot_test_frame(paths):
 	# wait for ImageMagick process to finish before calling copy operations
 	process.communicate()
 
-	jpg.copy(qpath.Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
-	jpg.copy(qpath.Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+	jpg.copy(Path(paths['frame_hq'] % (i, 'jpg')), overwrite=True)
+	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 	cr2.write('')
 	_write_xml(paths, i)
 
 	paths.update({'cr2': cr2, 'i':i})
 	callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+	callback = str(CALLBACK) + ' ' + callback.format(**paths)
+	print callback
 	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
 
 def _write_xml(paths, i):

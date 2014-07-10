@@ -211,10 +211,7 @@ class ExportMovieWindow(MainWindow):
 			self.gui.groupBox_scan_folders_options.hide()
 
 	def show(self):
-##		if self.splashscreen:
-##			self.splashscreen.hide()
 		super(ExportMovieWindow, self).show()
-		self.setWindowTitle(__file__)
 		#qenv.qt_checkout_required_programs(self.gui.centralwidget)
 
 
@@ -862,6 +859,7 @@ class ExportMovieWindow(MainWindow):
 		if QtCore.PYSIDE:
 			return
 		pr = self.get_qsetting
+		values = {}
 		for name, default, datatype in self.defaults:
 			#if name in ('selected_shots',):
 			#	continue
@@ -874,9 +872,13 @@ class ExportMovieWindow(MainWindow):
 			else:
 				value = self.get_qsetting(name, default, datatype)
 			self.setValue(name, value)
+			values[name] = value
 
 		if self.args['output']:
 			self.setValue('output_'+self.args['output'], True)
+
+		if values.get('output_default') or values.get('output_dailies'):
+			self.setValue(self.gui.field_output_same, True)
 
 
 	def closeEvent(self, event):
@@ -1062,8 +1064,8 @@ class ExportMovieWindow(MainWindow):
 				                   QtGui.QMessageBox.Ok)
 
 	def setWindowTitle(self, *x):
-		QtGui.QMainWindow.setWindowTitle(self, __file__)
-		return
+		#QtGui.QMainWindow.setWindowTitle(self, __file__)
+		#return
 
 		self.__debug('')
 
@@ -1080,7 +1082,7 @@ class ExportMovieWindow(MainWindow):
 			       'where': this_script_version,
 			       'rows': len(self.data())}
 		except:
-			title = 'Export Movie'
+			title = 'MovieDrop'
 
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
@@ -1356,54 +1358,58 @@ def main(splashscreen=None):
 	                         dark=True,
 	                         splashscreen=splashscreen)
 
+##def motif():
+##	app = QtGui.QApplication([])
+##	win = ExportMovieWindow(standalone=True)
+##	import qshot.qt.darkscheme as ds
+##	ds.applyScheme(win, style='motif')
+##	win.shots()
+##	sys.exit(app.exec_())
 
-from qshot.sql.model import Shot
 
-if __name__=='__main__':
-	shots = Shot.find(Shot.projectname=='knutsen', joinedload=['versions'])
-	cutlist = []
-	for shot in shots:
-		if not shot.versions:
-			continue
-		V = shot.versions[0]
-		cut = {
-		    #'shot': {
-		    'audio':        shot.audio,
-		    'audio_offset_frames': shot.audio_offset,
-		    'edit_in':      shot.edit_in,
-		    'edit_out':     shot.edit_out,
-		    'cut_in':       shot.cut_in,
-		    'cut_out':      shot.cut_out,
-		    'cut_duration':     shot.cut_duration,
-		    'thumbnail':    shot.thumbnail,#['thumbnail_path'],
-		    'image_sequence': V.pathXX(),
-		    'entity_type':  'Shot',
-		    #'image_sequence_info': shot.data.image_sequence_info,
-		    'seqname':      shot.seqname,
-		    'projectname':  'rulletrappen',
-		    #'step':         V.step,
-		    'name':         shot.code,
-		    'code':         shot.code,
-		    # 'imseq_age': shot.image_sequence.modified_age,
-		    #'movie': shot.movie,
-		    #'movie_age': shot.movie.modified_age
-		}
-		cutlist.append(cut)
-
-	ARGS = dict(projectname='rulletrappen',
-	            #seqname='q019.0',
-	            shots=cutlist,
-	            #step='light',
-	            standalone=False,
-	            output = 'default',
-	            dark=True)
-	ExportMovieWindow.launch(**ARGS)
-
+##from qshot.sql.model import Shot
 
 ##if __name__=='__main__':
-##	ExportMovieWindow.launch(projectname='pelle2',
-##	                    #seqname='q019.0',
-##	                    #shots=SHOTS,
-##	                    #step='light',
-##	                    standalone=True,
-##	                    dark=True)
+##	shots = Shot.find(Shot.projectname=='knutsen', joinedload=['versions'])
+##	cutlist = []
+##	for shot in shots:
+##		if not shot.versions:
+##			continue
+##		V = shot.versions[0]
+##		cut = {
+##		    #'shot': {
+##		    'audio':        shot.audio,
+##		    'audio_offset_frames': shot.audio_offset,
+##		    'edit_in':      shot.edit_in,
+##		    'edit_out':     shot.edit_out,
+##		    'cut_in':       shot.cut_in,
+##		    'cut_out':      shot.cut_out,
+##		    'cut_duration':     shot.cut_duration,
+##		    'thumbnail':    shot.thumbnail,#['thumbnail_path'],
+##		    'image_sequence': V.pathXX(),
+##		    'entity_type':  'Shot',
+##		    #'image_sequence_info': shot.data.image_sequence_info,
+##		    'seqname':      shot.seqname,
+##		    'projectname':  'rulletrappen',
+##		    #'step':         V.step,
+##		    'name':         shot.code,
+##		    'code':         shot.code,
+##		    # 'imseq_age': shot.image_sequence.modified_age,
+##		    #'movie': shot.movie,
+##		    #'movie_age': shot.movie.modified_age
+##		}
+##		cutlist.append(cut)
+##
+##	ARGS = dict(projectname='rulletrappen',
+##	            #seqname='q019.0',
+##	            shots=cutlist,
+##	            #step='light',
+##	            standalone=False,
+##	            output = 'default',
+##	            dark=True)
+##	ExportMovieWindow.launch(**ARGS)
+
+
+if __name__=='__main__':
+	ExportMovieWindow.launch(standalone=True,
+	                         dark=True)

@@ -718,6 +718,9 @@ class Grid(object):
 
 	def select_rows_by_id(self, ids, emit_selection_changed=False):
 		self.__debug('maintain selection: %s'%ids)
+		if not ids:
+			self.view2().clearSelection(blockSignals=not emit_selection_changed)
+			return
 
 		indexes = []
 		view = self.view2()

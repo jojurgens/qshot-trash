@@ -126,6 +126,8 @@ class PageLayout(qWidget):
 
 			self.sidebar_widget = SidebarWidget(self, self.config_page)
 			TIP(self.sidebar_widget, 'sidebar_widget 23123')
+			if CONFIG.IS_MAYA:
+				self.sidebar_widget.hide()
 
 			# refactor hacks
 			self.search_lineedit_UGLY = self.sidebar_widget.search_lineedit_UGLY

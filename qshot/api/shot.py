@@ -33,6 +33,51 @@ def find(*args, **kwargs):
 		return _find(*args, **kwargs)
 
 
+def create(
+       code        = '',
+       project = None,
+       sequence = None,
+       assert_unique = True,
+       commit = True,
+       **kwargs):
+
+	args = kwargs.copy()
+	args['code'] = code
+
+	if not code:
+		raise ValueError('Code field is empty')
+	project = base.resolve_entity('Project', project)
+	sequence = base.resolve_entity('Sequence', sequence, project)
+	args['project'] = project
+	args['sequence'] = sequence
+
+	if assert_unique:
+		if not project or project.id is None:
+			# project must be comitted in order to check uniqueness. Probably stupid
+			raise Exception('Cannot check uniqueness of asset name when no project '
+			                'specified, or project hasn\'t been comitted yet')
+		assets_w_same_code = sqh.execute(
+		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
+		if assets_w_same_code:
+			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
+			                           % (code, project.code))
+
+	ARGS = {}
+	columns = m.Shot.columns()
+	for k, v in args.items():
+		if k in columns:
+			ARGS[k] = v
+
+	ENTITY = m.Shot(**ARGS)
+	ENTITY.add_to_session()
+
+	if commit:
+		ENTITY.commit()
+
+	return ENTITY
+
+if __name__=='__main__':
+	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
 
 def _find(conditions = None,  # args to queryset
          #dates      = None,

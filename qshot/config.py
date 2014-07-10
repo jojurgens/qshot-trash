@@ -1,6 +1,7 @@
 import time, os
 import socket as _socket
-IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+IS_DEV = False#_socket.gethostname().lower() in ('knut', 'stasjon70')
+IS_MAYA = False
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
@@ -12,8 +13,8 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-if os.getenv('USERDOMAIN').lower() == 'knut':
-	FEATURE = 'D:/'
+##if os.getenv('USERDOMAIN').lower() == 'knut':
+##	FEATURE = 'D:/'
 
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
@@ -28,7 +29,7 @@ class UserError(Exception):
 class ShotgunError(Exception):
 	pass
 
-from config2 import look
+from configg.gui import look
 
 process_events = False
 process_events_on_row_select = False
@@ -46,7 +47,7 @@ LOAD_SETTINGS = {
 
 
 EMIT_DATA = True
-EMIT_INDEXES = not IS_DEV
+EMIT_INDEXES = True
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False

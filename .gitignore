@@ -1,3 +1,5 @@
+/.idea
+/*.lnk
 .svn
 /qshot/programs/shotgun/shotgun_api3
 /qshot/projects/solan/data
@@ -25,3 +27,12 @@ test_data
 .idea
 *.mov
 *.pcw
++4+300
+/_branches
+/_trash
+/docs_api2
+*.tga
+*.rar
+*.ods
+*.7z
+/pyqt

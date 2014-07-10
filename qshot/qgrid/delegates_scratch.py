@@ -329,25 +329,33 @@ def _paintCardText(self, img, index, doc):
 		for task in data['tasks']:
 			tasks_html.append(task_row(self, task, doc))
 
-	if data['entity_type']=='Project':
-		return _paintCardText__project(self, img, data, doc)
-	else:
-		if data['entity_type']=='Assetfile' and data['asset']:
-			data['asset'] = data['asset']['code']
-		if data['entity_type']=='Version':
-			data['shotname'] = data['shot']['code']
-		if  data['entity_type']=='Shot':
-			if data['projectname']=='solan2':
-				data['sm_notes'] = data['sm_notes'] or ''
-				data['solan'] = '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
-			else:
-				data['solan'] = ''
-			if data['title']:
-				data['shot_title'] = '<tr><td>%s</td></tr>' % data['title']
-			else:
-				data['shot_title'] = ''
+	if 'entity_type' in data:
+		if data['entity_type']=='Project':
+			return _paintCardText__project(self, img, data, doc)
+		else:
+			if data['entity_type']=='Assetfile' and data['asset']:
+				data['asset'] = data['asset']['code']
+			if data['entity_type']=='Version':
+				data['shotname'] = data['shot']['code']
+			if  data['entity_type']=='Shot':
+				if data['projectname']=='solan2':
+					data['sm_notes'] = data['sm_notes'] or ''
+					data['solan'] = '<tr><td colspan=2>%s</td></tr>' % data['sm_notes']
+				else:
+					data['solan'] = ''
+				if data['title']:
+					data['shot_title'] = '<tr><td>%s</td></tr>' % data['title']
+				else:
+					data['shot_title'] = ''
 
-		html = HTML[data['entity_type']].format(**data)
+			html = HTML[data['entity_type']].format(**data)
+	elif 'imseq_name' in data:
+		# moviedrop hack
+		html = """
+		<tr><td>{name}</td></tr>
+		<tr><td><b>Length:</b> {cut_duration}</td></tr>""".format(**data)
+	else:
+		html = 'bug #34930'
 
 	if tasks_html:
 		html = html.replace('TASK_ROWS', '\n'.join(tasks_html))
