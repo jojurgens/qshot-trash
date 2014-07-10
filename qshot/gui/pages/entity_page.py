@@ -69,13 +69,13 @@ class SignalSlotManager(object):
 class LazyWidget(QtGui.QWidget):
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
-		#self._build_method = build_method
 		self._built = False
 		self._build_method = build_method
+		self._JUNIOR_SOLAN_HACK = False
 
 	def build(self):
 		if not self._built:
-			self.child_widget = self._build_method()
+			self.child_widget = self._build_method(self._JUNIOR_SOLAN_HACK)
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
 			self.setContentsMargins(0,0,0,0)
@@ -366,23 +366,28 @@ class EntityPage(object):
 			self._solan_shot_sidebar_hack()
 
 	def _solan_shot_sidebar_hack(self):
-		other_project = [
-		    {'code': 'solan2_animatic3',
-		     'id': 896,
-		     'kuken': 676767,
-		     'name': 'Solan og Ludvig 2 animatic 3',
-		     'project_type': 'Feature Film',
-		     'status': 'Active'},
-		    {u'code': u'solan2',
-		     u'id': 409,
-		     u'name': u'Solan og Ludvig 2',
-		     u'project_type': u'Feature Film',
-		     u'status': u'Active'}][self.config_page['projectname']=='solan2_animatic3']
+		if self.config_page['projectname'] in ('solan2','solan2_animatic3'):
+			other_project = {
+					'code': 'solan2_animatic35',
+					'id': 906,
+					'fitta_snubla': 65464564,
+					'name': 'Solan og Ludvig 2 animatic 3.5',
+					'project_type': 'Feature Film',
+					'status': 'Active'}
+			tabLabel = 'Animatic 3.5'
+		else:
+			other_project = {
+					u'code': u'solan2',
+					u'id': 409,
+					u'name': u'Solan og Ludvig 2',
+					u'project_type': u'Feature Film',
+					u'status': u'Active'}
+			tabLabel = 'Animatic 2'
 
 		self.solan_hacktab = SolanAnimaticTab(self.widget, self, other_project)
 		self.sidebar_right_tabwidget.addTab(self.solan_hacktab,
 	                                        qicons.shotgun.Shot.getQIcon(),
-	                                        ['Animatic 2', 'Animatic 3'][other_project['code']=='solan2_animatic3'])
+	                                        tabLabel)
 
 
 	def _hacky_sidebar_right_tabs(self, pg):
@@ -554,11 +559,12 @@ class EntityPage(object):
 	def _build_details_tab(self):
 		self.__debug('')
 
-		def lazy_build():
+		def lazy_build(_JUNIOR_SOLAN_HACK=False):
 			tm = time.time()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.projectname, self)
+			                                self.projectname, self,
+			                                junior = _JUNIOR_SOLAN_HACK)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -1555,6 +1561,7 @@ from qshot.qt.widgets.tearoffWidget import TearoffWidget
 class SolanAnimaticTab(QtGui.QWidget):
 	def __init__(self, parent, parent_page, other_project):
 		super(SolanAnimaticTab, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.page = None
 		self.parent_page = parent_page
 		self.other_project = other_project
@@ -1581,6 +1588,7 @@ class SolanAnimaticTab(QtGui.QWidget):
 		        'config_global': self.parent_page.config_global}
 			self.page = self.parent_page.__class__(None, **args)
 			self.page.build()
+			self.page.tab_details._JUNIOR_SOLAN_HACK = True
 			for name in ('_splitter_center__bottom_frame', '_widget_right'):
 				self.page.page_layout[name].hide()
 			self.page.sidebar.hide()

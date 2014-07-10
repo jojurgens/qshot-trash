@@ -46,7 +46,8 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, page_type, projectname, DADDY, ui=None, standalone=False):
+	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
+	             standalone=False, junior=False):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
@@ -63,6 +64,7 @@ class Details(QtGui.QWidget):
 		self._is_showing_webview = False
 		self._thumbnail_current_size = [0,0]
 		self._take_guis = []
+		self._junior = junior
 
 		self.form = Form(self)
 
@@ -79,7 +81,11 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		import qshot.ui.shot_form_solan2_ui as ui
+		if junior:
+			import qshot.ui.shot_form_solan2_junior_ui as ui
+		else:
+			import qshot.ui.shot_form_solan2_ui as ui
+
 		self.gui = self._setupUi(ui)
 		self.form.gui = self.gui
 
