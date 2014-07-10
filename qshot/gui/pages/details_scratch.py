@@ -21,8 +21,13 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 
 def _after_grid_selection_changed(self, view, rows):
 	if not rows:
+		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+			self.PARENT_DETAILS_PAGE.clear()
+		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
+			self.solan_hacktab.page.GRID
+
 		return
-	ids = [r.sourcedata['id'] for r in rows]
+	selection_ids = [r.sourcedata['id'] for r in rows]
 
 	if getattr(self, 'solan_hacktab', None):
 		try:
@@ -36,17 +41,19 @@ def _after_grid_selection_changed(self, view, rows):
 
 	if self._parentPage:
 		# row was clicked on ShotDetails subpage
-		self._parentPage.GRID.select_rows_by_id(ids, emit_selection_changed=True)
+		self._parentPage.GRID.select_rows_by_id(selection_ids, emit_selection_changed=True)
 		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
 	else:
+		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):
 		try:
 			self.tab_details.GRID
 		except:
 			return # hack - ShotDetails not built yet
-		same_selection = sorted(ids) == sorted([x.get('id')['value']
-		                for x in self.tab_details.GRID.view().getSelectedItems()])
+		other_side_selection = [x.get('id')['value']
+		                         for x in self.tab_details.GRID.view().getSelectedItems()]
+		same_selection = sorted(selection_ids) == sorted(other_side_selection)
 		if not same_selection:
-			self.tab_details.GRID.select_rows_by_id(ids, emit_selection_changed=False)
+			self.tab_details.GRID.select_rows_by_id(selection_ids, emit_selection_changed=False)
 
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
