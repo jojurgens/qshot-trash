@@ -314,6 +314,7 @@ if __name__=='__main__':
 	for imq in walker.scan():
 		result.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
 	print round(time.time()-tm, 3), len(result)
+	Path('c:/qvisten_pipeline/scan_old.pcl').write(result, pickle=True)
 
 
 
@@ -324,6 +325,7 @@ if __name__=='__main__':
 		result2.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
 	print round(time.time()-tm, 3), len(result2)
 	result2
+	Path('c:/qvisten_pipeline/scan_new.pcl').write(result2, pickle=True)
 
 ##	result.sort()
 ##	result2.sort()
