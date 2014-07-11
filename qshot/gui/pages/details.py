@@ -81,27 +81,34 @@ class DroppableButt(QtGui.QPushButton):
 		self.setAcceptDrops(True)
 		self.DADDY_FORM = DADDY_FORM
 		self.setText('Drop Shit')
-		self.setStyleSheet("""QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: grey;
-    color:  white;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: yellow;
-	color: black;
- }""")
+		self.styleSheet = """QPushButton {
+		                           padding: 7px;
+		                           font-weight: bold;
+		                           background: grey;
+		                           color:  white;
+		                           border: solid 1px #20538D;
+		                           border-radius: 4px;
+		                        }"""
+		self.setStyleSheet(self.styleSheet)
 
 	def dragEnterEvent(slef, e):
 		mime = e.mimeData()
 		if mime.text()=='Drag to the button, you butthole':
 			e.accept()
+		slef.setStyleSheet("""QPushButton {
+		                           padding: 7px;
+		                           font-weight: bold;
+		                           background: pink;
+		                           color:  black;
+		                           border: solid 5px blue;
+		                           border-radius: 4px;
+		                        }""")
+		#self.repaint()
 		super(slef.__class__, slef).dragEnterEvent(e)
 
 	def dragLeaveEvent(slef, e):
 		e.accept()
+		slef.setStyleSheet(slef.styleSheet)
 		super(slef.__class__, slef).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
@@ -109,6 +116,7 @@ QPushButton::hover {
 		data = eval(str(data))
 		reload(scratch)
 		scratch.drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
+		self.setStyleSheet(self.styleSheet)
 
 class Details(QtGui.QWidget):
 	page_type = None

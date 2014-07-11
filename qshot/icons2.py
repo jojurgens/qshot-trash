@@ -5,6 +5,8 @@ from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 
 _ROOT = Path(__file__).up(2) + '/icons/'
+if 'library.zip' in _ROOT:
+	_ROOT = 'C:/qvisten_pipeline/qshot-dev/icons/' # py2exe
 
 class Icon(Path):
 	__cached_pixmaps__ = {}

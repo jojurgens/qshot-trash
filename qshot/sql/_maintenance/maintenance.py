@@ -31,7 +31,7 @@ def timing(func):
 	def wrapper(*args, **kwargs):
 		name = str(func).split(' ')[1]
 		tm = time.time()
-		result = func(*args, **kwargs)
+result = func(*args, **kwargs)
 		TIMING[(name, args)] = round(time.time()-tm, 3)
 		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
 		return result

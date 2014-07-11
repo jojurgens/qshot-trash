@@ -9,7 +9,9 @@ import os, sys, time
 def _start(x):
 	os.startfile(x)
 
-from _dependencies.qpath import Path
+import qshot
+from qshot import Path
+
 
 # dont do this yet
 # from qscripts_config import scriptdir, scriptdir_alpha
@@ -165,9 +167,8 @@ class __PATHS: # ide navigation hack
 
 PROG = 'S:/pipeline/programfiles/'
 PATHS = {
-    'MovieDrop':          PCKG  + 'qshot/qshot_2_2/qshot/apps/export_movie/gui.pyw',
-    'screenGrab':         PCKG  + 'qshot/qshot_2_2/qshot/qt/tank/launch.pyw',
-    'rv_export':          PCKG  + 'qshot/qshot_1_5/qshot/gui/export_gui.py',
+    'MovieDrop':          qshot.rootdir  + '/apps/export_movie/gui.pyw',
+    'screenGrab':         qshot.rootdir + '/qt/tank/launch.pyw',
     'qRender':            PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_rendersubmit.pyw',
     'healthCheck':        PCKG  + 'qrender/qrender_2_1_1/qrender/gui/_launch_healthCheckGui.pyw',
     'qProject':           PCKG  + 'qproject/qproject_current/qproject/qproject_gui.pyw',
@@ -336,23 +337,6 @@ PYTHON = {
         {'label': 'IPython Notebook',
          'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
          'start': r"S:\pipeline\programfiles\python\IPython Notebook.lnk"},
-
-
-##        '-',
-##        {
-##            'label': 'Blur TreeGrunt',
-##            'icon': 's:/pipeline/external/python/blur/blurdev/gui/dialogs/treegruntdialog/img/icon.png',
-##            'start': r'S:/pipeline/qscripts/qscripts_jj2/qscripts/apps/blur/treegrunt.pyw'
-##        },{
-##            'label': 'Blur IDE',
-##            'icon': 's:/pipeline/external/python/blur/blurdev/gui/dialogs/treegruntdialog/img/console.png',
-##            'start': r'S:/pipeline/qscripts/qscripts_jj2/qscripts/apps/blur/ide.pyw'
-##        },
-##        {
-##            'label': 'Blur Command Prompt',
-##            'icon': 's:/pipeline/external/python/blur/blurdev/gui/dialogs/treegruntdialog/img/console.png',
-##            'start': r'S:/pipeline/qscripts/qscripts_jj2/qscripts/apps/blur/logger.pyw'
-##        },
         '-',
         {'label': 'MySQL Workbench',
          'icon': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\mysql_icon.gif",

@@ -80,7 +80,7 @@ debug = {
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
-    'reload_exploretab':   False,
+    'reload_exploretab':   1,
     'reload_reader':       False,
     'reload_menu':         False,
     'reload_task_contextMenu': False,

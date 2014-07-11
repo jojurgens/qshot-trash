@@ -661,7 +661,7 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 
 
 	def clear(self):
-		self.content.hide_treewidget()
+		self.content.hide_widgets()
 
 ##		thread = ExploreTabThread()
 ##		thread.sig_loaded_widget.connect(self._on_loaded_widget)
