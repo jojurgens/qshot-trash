@@ -2,7 +2,8 @@ import os, sys # sys.version
 import __main__
 sys.path.insert(0, r'D:\sync\S\python_modules\PyQt_4.8.3-Qt_4.7.1_Maya')
 sys.path.insert(1, r'D:\sync\S\python_modules')
-sys.path.insert(2, r'C:\qvisten_pipeline\qshot-dev')
+sys.path.insert(2, 'C:\qvisten_pipeline\qshot-dev')
+print 'Added that shit'
 print 'Added that shit'
 
 import MySQLdb
