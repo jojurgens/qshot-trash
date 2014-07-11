@@ -121,6 +121,9 @@ if 1:
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
+		if projectname=='solan2':
+			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
+	             projectpaths, change_shot, step, called_from)
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
 		if projectname=='solan2':
@@ -293,6 +296,19 @@ if 1:
 
 		#self.show_message('%s/%s' % (what, self.what))
 		return True
+
+
+	def set_shot_solan2(self, what, data, projectname='', seqname='', shotname='',
+	                    projectpaths=None, change_shot=True, step='', called_from=''):
+		import qshot.programs.dragon.paths
+		reload(qshot.programs.dragon.paths)
+		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
+		                                              seqname=seqname,
+		                                              shotname=shotname)
+		if what=='editorial':
+			return self.chdir(paths['editorial_dir'])
+
+		return False
 
 
 def set_button_visibility(self, entity_type, what):
