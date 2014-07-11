@@ -39,50 +39,66 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	# qvisten naming convention
 	# - todo: setting for whether to split shotname
-	args['seq-name'] = seqname.replace('.','-')
-	args['seqname'] = seqname.replace('-','.')
+	args['seq-name']       = seqname.replace('.','-')
+	args['seqname']        = seqname.replace('-','.')
 	args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
-	args['scene_name'] = '{seq-name}_{shot_shortname}'.format(**args)
+	args['scene_name']     = '{seq-name}_{shot_shortname}'.format(**args)
 
 	# qvisten root dir
 
-	args['project_root'] = DRIVE+'{projectname}'.format(**args)
-	args['root'] = '{project_root}/footage/{seqname}/takes'.format(**args)
+	args['project_root']   = DRIVE+'{projectname}'.format(**args)
+	args['root']           = '{project_root}/footage/{seqname}/takes'.format(**args)
 
 	# --------------------------------------------------------------------------
 	# general dragon stuff
-	args['scene'] = '{root}/{scene_name}.dgn'.format(**args)
+	args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
+	args['scene_dir']      = args['scene']
 
 	if layer:
-		args['take_name'] = '{layer}-t{takenum:01d}'.format(**args)
+		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
 	else:
-		args['take_name'] = '{takenum:01d}'.format(**args)
-	args['take'] = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
+		args['take_name']  = '{takenum:01d}'.format(**args)
+	args['take']           = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
 
-	args['exposure_name'] = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
-	args['exposure'] = '{take}/{exposure_name}'.format(**args)
+	args['exposure_name']  = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
+	args['exposure']       = '{take}/{exposure_name}'.format(**args)
+	args['exposure_dir']   = args['exposure']
 
-	args['backup'] = '{take}/{scene_name}_{take_name}_backup'.format(**args)
-	args['feed'] = '{take}/{scene_name}_{take_name}_feed'.format(**args)
-	args['hq'] = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
+	args['backup']         = '{take}/{scene_name}_{take_name}_backup'.format(**args)
+	args['backup_dir']     = args['backup']
+	args['feed']           = '{take}/{scene_name}_{take_name}_feed'.format(**args)
+	args['feed_dir']       = args['feed']
+	args['hq']             = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
+	args['hq_dir']         = args['hq']
 
-	args['frame'] = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
-	args['frame_feed'] = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
-	args['frame_hq'] = '{hq}/{exposure_name}_%04d.%s'.format(**args)
-	args['xml'] = args['take'] + '/take.xml'
-	args['xsheet'] = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+	args['frame']          = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
+	args['frame_feed']     = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
+	args['frame_hq']       = '{hq}/{exposure_name}_%04d.%s'.format(**args)
+
+	args['xml']            = args['take'] + '/take.xml'
+	args['xsheet']         = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 
 
 	# qvisten pipeline specific - gonna move this
-	args['audio_dir'] = ('{project_root}/editorial/sequences/{seqname}/'
-	                     'audio').format(**args)
-	args['audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot'] = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
+	args['editorial_root'] = '{project_root}/editorial'.format(**args)
+	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
+	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
+	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
 
-	for k in ('project_root', 'root', 'scene', 'take', 'exposure', 'frame',
-	          'frame_feed', 'frame_hq', 'xml', 'xsheet', 'audio_dir', 'audio_seq',
-	          'audio_shot'):
-		args[k] = Path(args[k])
+
+	# The seq and shot templates are defined in projectpaths as well, but we're
+	# kind'a refactoring this, you know
+	args['footage_dir']   = '{project_root}/footage'.format(**args)
+	args['seq_dir']       = '{footage_dir}/{seqname}'.format(**args)
+	args['shot_dir']      = '{seq_dir}/shots/{shotname}'.format(**args)
+	args['comp_dir']      = '{shot_dir}/comp'.format(**args)
+	args['output_comp']   = '{shot_dir}/output_comp/v%03d'.format(**args)
+	args['plate_root']    = '{shot_dir}/plate'.format(**args)
+
+	for k,v in args.items():
+		if isinstance(v, str) and '/' in v:
+			args[k] = Path(v)
 
 	del(args['seq-name'], args['swallow'])
 	return args
