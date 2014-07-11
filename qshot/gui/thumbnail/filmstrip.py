@@ -284,15 +284,15 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 		print 'Thumbnails total time:', TM
 
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
-		versions = m.Version.find(m.Version.projectname=='solan',
-			                      m.Version.step != 'vfx',
-			                      m.Version.step != 'comp')
-		for v in versions:
-			try:
-				Version__create_thumbnail_and_filmstrip(v, refresh=True)
-			except Exception as err:
-				print 'ERRRRRRORO',repr(err)
+##	if 'qshot-dev' in __file__:
+##		versions = m.Version.find(m.Version.projectname=='solan',
+##			                      m.Version.step != 'vfx',
+##			                      m.Version.step != 'comp')
+##		for v in versions:
+##			try:
+##				Version__create_thumbnail_and_filmstrip(v, refresh=True)
+##			except Exception as err:
+##				print 'ERRRRRRORO',repr(err)
 
 	import sys
 	args = eval(sys.argv[1])

@@ -669,6 +669,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			                    versions=[v.id for v in db_versions_new],
 			                    print_=True)
 			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
+			print command
 			#yield db_versions_new + db_versions_updated
 			process = subprocess.Popen(command, shell=True,
 			                           stdin=subprocess.PIPE,
