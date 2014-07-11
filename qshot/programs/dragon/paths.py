@@ -49,8 +49,29 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['project_root']   = DRIVE+'{projectname}'.format(**args)
 	args['root']           = '{project_root}/footage/{seqname}/takes'.format(**args)
 
+# qvisten pipeline specific
+# seq/shot
+	# The seq and shot templates are defined in projectpaths as well, but we're
+	# kind'a refactoring this, you know
+	args['footage_dir']   = '{project_root}/footage'.format(**args)
+	args['seq_dir']       = '{footage_dir}/{seqname}'.format(**args)
+	args['shot_dir']      = '{seq_dir}/shots/{shotname}'.format(**args)
+	args['comp_dir']      = '{shot_dir}/comp'.format(**args)
+	args['output_comp_root'] = '{shot_dir}/output_comp'.format(**args)
+	args['output_comp']   = '{output_comp_root}/v%03d'.format(**args)
+	args['plate_root']    = '{shot_dir}/plate'.format(**args)
+
+# qvisten pipeline specific
+# editorial/audio
+	args['editorial_root'] = '{project_root}/editorial'.format(**args)
+	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
+	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
+	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
+	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
+
 	# --------------------------------------------------------------------------
-	# general dragon stuff
+
+# general dragon stuff
 	args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
 	args['scene_dir']      = args['scene']
 
@@ -75,26 +96,10 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['frame_feed']     = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_hq']       = '{hq}/{exposure_name}_%04d.%s'.format(**args)
 
+	args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
+	args['xsheet']         = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+	args['xsheet_dir']     = args['xsheet']
 	args['xml']            = args['take'] + '/take.xml'
-	args['xsheet']         = DRIVE+'{projectname}/footage/{seqname}/xsheets/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
-
-
-	# qvisten pipeline specific - gonna move this
-	args['editorial_root'] = '{project_root}/editorial'.format(**args)
-	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
-	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
-	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
-
-
-	# The seq and shot templates are defined in projectpaths as well, but we're
-	# kind'a refactoring this, you know
-	args['footage_dir']   = '{project_root}/footage'.format(**args)
-	args['seq_dir']       = '{footage_dir}/{seqname}'.format(**args)
-	args['shot_dir']      = '{seq_dir}/shots/{shotname}'.format(**args)
-	args['comp_dir']      = '{shot_dir}/comp'.format(**args)
-	args['output_comp']   = '{shot_dir}/output_comp/v%03d'.format(**args)
-	args['plate_root']    = '{shot_dir}/plate'.format(**args)
 
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:

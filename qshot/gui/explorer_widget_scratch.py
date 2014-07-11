@@ -112,6 +112,8 @@ if 1:
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
 		d = data[0]
+		if d['path_root']:
+			return self.chdir(d['path_root'])
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
 		return self.chdir(path)
 
@@ -121,23 +123,23 @@ if 1:
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',
 	             projectpaths=None, change_shot=True, step='', called_from=''):
+		if not projectname:
+			projectname = data[0]['projectname']
 		if projectname=='solan2':
+			if not seqname:
+				# oh but what the fuck
+				seqname = data[0]['seqname']
+			if not shotname:
+				# oh but what the fuck
+				shotname = data[0]['code']
+			if not what:
+				what = self.WHAT_HACK
+				if not what or what=='shotdir':
+					what = 'shot_dir'
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
 	             projectpaths, change_shot, step, called_from)
 		len_data = len(data)
 		DEBUG(str([what, projectname, seqname, shotname, change_shot, step, called_from]))
-		if projectname=='solan2':
-			result = self.chdir(FEATURE+'solan2/editorial/sequences/%s'%seqname)
-##			if self.toolbar.buttons['editorial'].isChecked():
-##				result = self.chdir(FEATURE+'solan2_animatic/editorial/sequences/%s'%shotname)
-##				#setCheckState(self.toolbar, self.toolbar.buttons['editorial'], True)
-##
-##			else:
-##				result = self.chdir(FEATURE+'solan2_animatic/footage/%s/anim'%shotname)
-##				#setCheckState(self.toolbar, self.toolbar.buttons['anim'], True)
-##				#setCheckState(self.toolbar, 'anim', True)
-			return result
-
 
 		debug_message = (
 		    "set_shot('{what}', [{len_data}], projectname='{projectname}', seqname='{seqname}',\n"
@@ -305,8 +307,8 @@ if 1:
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
-		if what=='editorial':
-			return self.chdir(paths['editorial_dir'])
+		#if what=='editorial':
+		return self.chdir(paths[what])
 
 		return False
 

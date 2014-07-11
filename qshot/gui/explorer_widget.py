@@ -170,6 +170,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
 		self.entities = None
+		self.WHAT_HACK = None
 
 
 		#name_filters=['*.py', '*.pyw']
@@ -338,6 +339,7 @@ class ExplorerWidget(QtGui.QWidget):
 			print 'MISSING:',path
 			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
 			self.hide_widgets()
+			self.set_url_field(path)
 			return False
 		elif self.popup:
 			self.popup.hide()
@@ -403,7 +405,16 @@ class ToolBar(QtGui.QToolBar):
 			# jj: added open folder action
 			self.addWidget(QtGui.QLabel(' '))
 			def open_dir():
-				os.startfile(self.adress_field.text())
+				path = Path(self.adress_field.text())
+				if not path.exists():
+					for i in range(20):
+						path = path.parent
+						if path.exists():
+							path.startfile()
+							break
+				else:
+					path.startfile()
+
 			self.open_folder_action = ex.create_action(self, '',
 				                     icon=qicons2.folder_open.getQIcon(),
 				                     triggered=open_dir)
@@ -490,6 +501,7 @@ class ToolBar(QtGui.QToolBar):
 		action.setVisible(False)
 
 		def switch_dir(entity_type, what):
+			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
 			self.parent().set_shitfucker(entity_type, what, data=None,
 			                             change_shot=False, called_from='ToolBar')
@@ -552,17 +564,19 @@ class ToolBar(QtGui.QToolBar):
 			               ('Comp','compdir'),('Comp Output','output_comp'),
 			               ('Plate','plate'), ('grShots','grShots'))
 		elif projectname=='solan2':
-			names_codes = (('Editorial','editorial'),
-			               ('X-Sheet','x-sheet'),
+			names_codes = (('Editorial','editorial_dir'),
+			               ('X-Sheet','xsheet_dir'),
+			               ('Sequence','seq_dir'),
+			               ('Shot','shot_dir'),
 			               ('Takes','take'),
-			               ('Plates','plate'),
-			               ('Comp','comp'),
+			               ('Plates','plate_root'),
+			               ('Comp','comp_dir'),
 			               ('Comp Output','output_comp'))
 		else:
 			names_codes = [('Sequence','seqdir'),('Shot','shotdir'),
 			               ('Anim','animdir'), ('Comp','compdir'),
 			               ('Render','output_render'),
-			               ('Comp Output','output_comp')]
+			               ('Comp Output','output_comp_root')]
 
 		return names_codes
 
