@@ -10,6 +10,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot import Path
 import qshot.programs.dragon.solan_audio as aud
 import qshot.programs.dragon.create_take as crt
 import qshot.programs.dragon.cuts as cuts
@@ -17,9 +18,9 @@ import qshot.programs.dragon.paths as take_paths
 from qshot.sql.model import Shot
 
 def error_callback(x):
-	print '\nERROR:'
-	raw_input(x)
-	sys.exit(0)
+	print x
+	#raw_input(x)
+	#sys.exit(0)
 
 def _too_bool(x):
 	if x in ('0','False'):
@@ -89,6 +90,21 @@ def create_xsheets(projectname, seqname,
 
 	return paths['xsheet']
 
+
+def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
+	missing = []
+	if not shots:
+		from qshot.sql.model import Shot
+		shots = Shot.find(Shot.projectname==projectname,
+		                  Shot.seqname==seqname,
+		                  joinedload=['tasks'])
+	cutlist = cuts.get_cutlist(projectname, seqname, shots=shots)
+	for cut in cutlist:
+		if not Path(cut['audio_shot']).exists():
+			missing.append(cut['audio_shot'])
+	return missing
+
+
 def export_audio(projectname, seqname,
                  overwrite=False, skip_existing=False):
 
@@ -100,7 +116,7 @@ def export_audio(projectname, seqname,
 if __name__=='__main__':
 	print ' '.join(sys.argv)
 	# export_audio -projectname solan2 -seqname q349.8 -overwrite True -skip_existing False
-	# create_xsheets -projectname solan2 -seqname q349.8 -overwrite True
+	# create_xsheets -projectname solan2 -seqname q002.0 -overwrite True
 	what = sys.argv[1]
 	kwargs = extract_sys_argv(sys.argv[2:])
 

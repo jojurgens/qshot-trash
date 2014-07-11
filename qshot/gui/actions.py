@@ -33,6 +33,7 @@ def __take(): pass
 
 def export_audio(projectname, seqname, callback=None):
 	import qshot.programs.dragon
+
 	dragondir = Path(qshot.programs.dragon.__file__).parent
 
 	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\

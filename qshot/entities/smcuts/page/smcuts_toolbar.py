@@ -67,6 +67,17 @@ class ToolBar(tb3.ToolBar):
 		actions.export_audio('solan2', self.SEQNAME)
 
 	def _create_xsheets(self, *x):
+		import qshot.programs.dragon.commands
+		missing_audio = qshot.programs.dragon.commands.get_missing_audio('solan2', self.SEQNAME)
+		if missing_audio:
+			message = 'Missing %i audio file%s' \
+			    % (len(missing_audio), ['','s'][len(missing_audio)>1])
+			if len(missing_audio)<11:
+				message += ':\n' + '\n'.join(missing_audio)
+			QtGui.QMessageBox.critical(self, 'Error',  message,
+				                       QtGui.QMessageBox.Ok)
+			return
+
 		actions.create_xsheets('solan2', self.SEQNAME)
 
 	def _open_audiodir(self, *x):
