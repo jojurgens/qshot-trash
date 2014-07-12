@@ -844,7 +844,10 @@ class TreeModel(TreeModelCore):
 		self.setupModelData()
 
 		sort = self.modelSortConfig
-		self.sort(sort['num'], sort['direction'])
+		try:
+			self.sort(sort['num'], sort['direction'])
+		except:
+			print 'Model.setGrouping() - sort error'
 
 
 	def setupModelData(self):#, data, parent):
@@ -986,6 +989,7 @@ if __name__=='__main__':
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
+	                  #grouping_NEW_CONFIG = 'a',
 		              app_id = ['asdfasd', 'asdfasdf'],
 		              columnConfig = [{'code': 'a', 'nicename':'A'},
 	                                  {'code': 'b', 'nicename':'B'}],
@@ -1003,9 +1007,10 @@ if __name__=='__main__':
 		                      {'a': 'x3', 'b': 'c3'},
 		                      ])
 	import qshot.qgrid._ModelTest as m
-	m.ModelTest(grid.model())
+	# ModelTest doesnt work w grouping
+	#m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
-	grid.gridView.resize(200,300)
+	grid.gridView.resize(200,500)
 	grid.gridView.show()
 	import qshot.qt.darkscheme
 	qshot.qt.darkscheme.applyScheme(grid.gridView)

@@ -203,6 +203,7 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		self.value_display, icon = pretty_date(self.value)
+		self.value_grouping = self.value_display.split('\n')[0]
 		if icon:
 			self.pixmap = icon.getQPixmap()
 		return self.value_display

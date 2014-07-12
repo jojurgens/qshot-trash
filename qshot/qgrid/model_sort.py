@@ -60,7 +60,7 @@ if 1:
 ##
 ##					else:
 					groupValue = row[self.modelGroupBy].get('value_grouping',
-					                        row[self.modelGroupBy]['value_display'])
+					                                        row[self.modelGroupBy]['value_display'])
 					groupSortValue = row[self.modelGroupBy].get('value_sort') or groupValue
 ##					print groupValue, groupSortValue
 
@@ -124,8 +124,12 @@ if 1:
 				        'type': itemType}
 			else:
 				groupByname = self.modelGroupBy.capitalize()
-				s = ['s',''][count==1]
-				groupText = '%s: <b>%s</b> %s (%s item%s)' % (groupByname, groupValue, groupSortValue, count, s)
+				colNiceName = self.COLUMNS.get(self.modelGroupBy).niceName
+				if count==1:
+					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
+				else:
+					s = ['s',''][count==1]
+					groupText = '%s: <b>%s</b> (%s item%s)' % (colNiceName, groupValue, count, s)
 
 			# add the row
 			groupCellData = {

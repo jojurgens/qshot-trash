@@ -41,7 +41,7 @@ class GroupingMixin(object):
 	__logname = 'qgrid.view.GroupingMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	def setGrouping(self, columnName=None, refreshModel=True):
+	def setGrouping(self, columnName=None):#, refreshModel=True):
 		'''Set grouping to given column. Remove all grouping if columnName is None'''
 		self.__debug('')
 		#if columnName:
@@ -54,10 +54,10 @@ class GroupingMixin(object):
 		self.setIndentation(12)
 		#self.CONTROLLER.updateView(groupBy=columnName)
 
-		if refreshModel:
-			# only if called explicitely; otherwise, model already knows
-			self.model().setGrouping(columnName)
-
+##		if refreshModel:
+##			# only if called explicitely; otherwise, model already knows
+##			self.model().setGrouping(columnName)
+####			self.signal_setGrouping.emit(columnName)
 		self.expandAll()
 		self.spanAll()
 
@@ -404,7 +404,8 @@ class DragDropMixin(QtCore.QObject):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
 				return False
-			if itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
+			if itemAt.isGroupingRow\
+			   or itemAt.columnConfig(indexAt).datatype not in (None, '', 'filmstrip','thumbnail','image'):
 				return False
 
 		if not indexAt:
@@ -1089,7 +1090,8 @@ class ViewBase(DragDropMixin):
 		menu.sig_restoreDefaults.connect(emit)
 		if hasattr(menu, 'sig_showHideColumn') and  isinstance(self, TreeView):
 			menu.sig_showHideColumn.connect(self.showHideColumn)
-			menu.sig_setGrouping.connect(self.setGrouping)
+			if hasattr(self, 'signal_setGrouping'): # QTreeView only for now
+				menu.sig_setGrouping.connect(lambda x: self.signal_setGrouping.emit(x))
 			menu.sig_setTaskGrouping.connect(self.setTaskGrouping)
 			menu.sig_sortTaskColumn.connect(self.sortTaskColumn)
 			menu.sig_setGroupingOff.connect(self.setGroupingOff)
@@ -1163,6 +1165,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	_delayedSignalReceiver = QtCore.pyqtSignal(str)
 
 	signal_command = QtCore.pyqtSignal(str, dict)
+	signal_setGrouping = QtCore.pyqtSignal(str)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
@@ -1392,12 +1395,15 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def onDoubleClicked(self, index):
 		# show contextMenu if required
-		columnConfig = index.internalPointer().cell(index)._columnConfig
-		if columnConfig.get('showMenuOnDoubleClick'):
+		item = index.internalPointer()
+		if item.isGroupingRow:
+			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
+			return
+		if item.cell(index)._columnConfig.get('showMenuOnDoubleClick'):
 			self.contextMenu(None)
 
 	def _onHeaderClicked(self, col, text):
-		print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+		#print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
 
 		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
 			code = self.columns().get(col).code
