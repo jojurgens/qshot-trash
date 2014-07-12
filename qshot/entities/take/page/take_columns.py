@@ -4,11 +4,33 @@ _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
+import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripColumn
-from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
+from qshot.entities.version.column import VersionColumn, TakeCodeCell
+from qshot.entities.version.column import VersionColumn
 import qshot.qgrid.delegates
 import qshot.icons as qicons
+
+
+from qshot.qt.color import Color2
+class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		data = data or index.internalPointer().itemData[index.column()]
+		fontColor, backgroundColor = \
+		    super(TakeColorDelegate, self).getColors(painter, option, index, data)
+
+		columnCode = data._columnConfig['code']
+
+		if columnCode == 'layer':
+			fontColor = Color2((51,204,102)).qcolor
+		elif columnCode == 'takenum':
+			fontColor = Color2((204,255,102)).qcolor
+		elif columnCode == 'exposure_num':
+			fontColor = Color2((229,137,234)).qcolor
+
+		return fontColor, backgroundColor
+
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
@@ -20,15 +42,23 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            'id',        'id',         False, {'hidden': True}),
 
-		    ('code',          '',          'str',        False, {}),
+		    ('code',          '',          'str',        False,
+			 {'html': True,
+			  'cellClass': TakeCodeCell,
+			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+			 }),
 		    ('name',          '',          'str',        False, {}),
-		    ('status',        '',          'str',        False, {}),
+		    qgrid.StatusColumn(gridConfig=gridConfig),
+		    # ('status',        '',          'str',        False, {}),
 
 		    ('shotname',      'Shot',      'str',        False, {'hidden': True,
 		                                                         'wordwrap': 1}),
-		    ('takenum',       'Take num',  'str',        False, {'hidden': True}),
-		    ('layer',         '',          'str',        False, {'hidden': True}),
-		    ('exposure_num',  'Exp num',   'str',        False, {'hidden': True}),
+		    ('layer',         '',          'str',        False, {'cellDelegateClass':TakeColorDelegate,
+		                                                         'hidden': True}),
+		    ('takenum',       'Take num',  'str',        False, {'cellDelegateClass':TakeColorDelegate,
+		                                                         'hidden': True}),
+		    ('exposure_num',  'Exp num',   'str',        False, {'cellDelegateClass':TakeColorDelegate,
+		                                                         'hidden': True}),
 
 		    ('animator',        'Animator',       'str', True,  {'hidden': True}),
 		    ('lighting_camera', 'Cinematography', 'str', True,  {'hidden': True}),

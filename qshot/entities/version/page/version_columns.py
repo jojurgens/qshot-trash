@@ -198,6 +198,18 @@ def FistFuck_setDATA(self):
 	return text
 
 
+def TAKE_CODE_setDATA(self):
+	data = self._rowSourceData
+	code = data['code']
+	seq, shot, layer, take, exposure = code.split('_')
+	text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
+	        '<font color=#3c6>{layer}</font>_'
+	        '<font color=#cf6>{take}</font>_'
+	        '<font color=#e589ea>{exposure}</font>').format(**locals())
+	self.value_display = text
+	return text
+
+
 def CODE_setDATA(self):
 	data = self._rowSourceData
 	#shotname = data['shot']['code']
