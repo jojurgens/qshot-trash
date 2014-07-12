@@ -24,7 +24,7 @@ import QtGui
 import QtCore
 Qt = QtCore.Qt
 QT_VERSION = QtGui.QT_VERSION
-PYSIDE_QSETTINGS = False
+PYSIDE_QSETTINGS = True
 
 if QtCore.PYSIDE:
 	PYSIDE = True

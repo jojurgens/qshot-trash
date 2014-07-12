@@ -836,6 +836,13 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 	xml       = sq.Column(sq.PickleType)
 
 
+##class Takeframe(EntityBase, DeclarativeBase):
+##	__tablename__ =  whore('Takeframe')
+##
+##	code      = sq.Column(sq.String(64))
+##	path_base = sq.Column(sq.String(256))
+##	s = sq.Column(sq.String(256))
+
 
 # ==============================================================================
 

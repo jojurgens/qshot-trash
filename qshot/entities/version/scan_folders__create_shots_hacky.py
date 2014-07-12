@@ -79,8 +79,8 @@ def ROMPEPURT(shot, renderdirs, step='[step]', commit=True):
 ##		print s.code
 ##	except:
 ##		print 'err', s
-
-if __name__=='__main__':
+"""
+knerten2
 	project = Project.find_one(Project.code=='knerten_02')
 	seq = project.sequences[0]
 	for shot in project.shots:
@@ -88,6 +88,19 @@ if __name__=='__main__':
 		shotshort = shot.code.split('_')[1]
 		shotroot = r'R:\feature\knerten_02\footage\{seq}\{shotshort}'.format(**locals())
 		footroot = r'R:\purgatory\feature\knerten_02\footage\{seq}\{shotshort}\output__comp\png'.format(**locals())
+		shot.path_root = shotroot
+
+		if Path(footroot).exists():
+			ROMPEPURT(shot, [footroot], 'comp')
+"""
+if __name__=='__main__':
+	project = Project.find_one(Project.code=='knerten_03')
+	seq = project.sequences[0]
+	for shot in project.shots:
+		seq = shot.seqname
+		shotshort = shot.code.split('_')[1]
+		shotroot = r'R:\feature\knerten_03\footage\{seq}\{shotshort}'.format(**locals())
+		footroot = r'R:\feature\knerten_03\footage\{seq}\{shotshort}\output_comp\png'.format(**locals())
 		shot.path_root = shotroot
 
 		if Path(footroot).exists():

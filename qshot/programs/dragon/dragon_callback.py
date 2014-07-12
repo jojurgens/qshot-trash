@@ -76,7 +76,8 @@ import qshot.programs.dragon.scan_scene as scan
 def handle_things():
 	tm = time.time()
 	if 1:
-		takedata_pprint = paths.resolve_takedata_from_path(sys.argv[-1])
+		takedir = Path(sys.argv[-1]).parent
+		takedata_pprint = paths.resolve_takedata_from_path(takedir)
 		takedata_pprint = pprint.pformat(takedata_pprint)
 
 		if sys.argv[4] not in ('CC', 'DELETE'):
@@ -110,7 +111,7 @@ Image Path    : {8}'''.format(*sys.argv))
 
 		#log("code: '%s'" % takedata['code'])
 
-		scan.do_take_doodah(takedata)
+		scan.scan_takedir(takedata)
 		log('Handled shit in %s sec' % round(time.time()-tm, 3))
 ##	except Exception as err:
 ##		log('ERROR: %s' % err)
