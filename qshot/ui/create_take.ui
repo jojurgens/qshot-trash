@@ -449,7 +449,7 @@
                   </property>
                   <item>
                    <property name="text">
-                    <string>anim</string>
+                    <string>anim1</string>
                    </property>
                   </item>
                   <item>
@@ -459,12 +459,12 @@
                   </item>
                   <item>
                    <property name="text">
-                    <string>clean</string>
+                    <string>clean1</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>bg</string>
+                    <string>bg1</string>
                    </property>
                   </item>
                   <item>
@@ -474,7 +474,7 @@
                   </item>
                   <item>
                    <property name="text">
-                    <string>fg</string>
+                    <string>fg1</string>
                    </property>
                   </item>
                   <item>
@@ -772,47 +772,47 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 1</string>
+                    <string>1 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 2</string>
+                    <string>2 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 3</string>
+                    <string>3 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 4</string>
+                    <string>4 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 5</string>
+                    <string>5 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 6</string>
+                    <string>6 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 7</string>
+                    <string>7 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 8</string>
+                    <string>8 - Canon 7d</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>Canon 7d - 9</string>
+                    <string>9 - Canon 7d</string>
                    </property>
                   </item>
                   <item>

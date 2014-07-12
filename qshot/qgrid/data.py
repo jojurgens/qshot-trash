@@ -96,6 +96,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		defer = qshotConfig.LOAD_SETTINGS['defer_paint']
 		if not defer:
 			return False
+		col = self._columnConfig
+		if col['datatype'] in ('str','int','float') and not col['wordwrap'] and not col['html']:
+			return False
 		if (len(self.sourceData) >= defer and self.colName!='code')\
 		   or self.value == 'deferred' \
 		   or (self._lazy and self.colName != 'code'):
