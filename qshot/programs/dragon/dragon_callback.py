@@ -73,15 +73,15 @@ log = log.debug
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.scan_scene as scan
 
-def handle_things():
+def handle_things(*args):
 	tm = time.time()
 	if 1:
-		takedir = Path(sys.argv[-1]).parent
+		takedir = Path(args[-1]).parent
 		takedata_pprint = paths.resolve_takedata_from_path(takedir)
 		takedata_pprint = pprint.pformat(takedata_pprint)
 
-		if sys.argv[4] not in ('CC', 'DELETE'):
-			log(sys.argv[4] +' ' + ', '.join(sys.argv[1:]))
+		if args[4] not in ('CC', 'DELETE'):
+			log(args[4] +' ' + ', '.join(args[1:]))
 			sys.exit(0)
 
 		text = ('''\
@@ -92,16 +92,16 @@ Action        : {4}
 Frame         : {5}
 Exposure      : {6}
 Exposure Name : {7}
-Image Path    : {8}'''.format(*sys.argv))
+Image Path    : {8}'''.format(*args))
 		text += '\n\n'+takedata_pprint
 		for i, k in enumerate(['Production', 'Scene', 'Take', 'Action', 'Frame',
 		                      'Exposure', 'Exposure Name', 'Image Path']):
-			log('    sys.arg '+k.ljust(1)+': '+sys.argv[i+1])
+			log('    sys.arg '+k.ljust(1)+': '+args[i+1])
 			time.sleep(0.002)
 
 		#Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
 		#log(text)
-		takedir = Path(sys.argv[-1]).parent
+		takedir = Path(args[-1]).parent
 		log('Takedir: '+takedir)
 
 		takedata = paths.resolve_takedata_from_path(takedir)
@@ -116,6 +116,7 @@ Image Path    : {8}'''.format(*sys.argv))
 ##	except Exception as err:
 ##		log('ERROR: %s' % err)
 ##		Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
+
 
 
 if __name__=='__main__':

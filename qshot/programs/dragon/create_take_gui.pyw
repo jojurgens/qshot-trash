@@ -460,11 +460,22 @@ def shoot_test_frame(paths):
 	cr2.write('')
 	_write_xml(paths, i)
 
-	paths.update({'cr2': cr2, 'i':i})
-	callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
-	callback = str(CALLBACK) + ' ' + callback.format(**paths)
-	print callback
-	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+	import qshot.programs.dragon.dragon_callback as callback
+	callback.handle_things(None,
+	                       paths['seqname'],
+	                       paths['shot_shortname'],
+	                       paths['take_name'],
+	                       'CC',
+	                       str(i),
+	                       str(paths['exposure_num']),
+	                       'X%s'%paths['exposure_num'],
+	                       cr2)
+
+##	paths.update({'cr2': cr2, 'i':i})
+##	callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+##	callback = str(CALLBACK) + ' ' + callback.format(**paths)
+##	print callback
+##	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
 
 
 def _write_xml(paths, i):
@@ -535,7 +546,7 @@ if __name__=='__main__':
 	                  'projectname': 'solan2',
 	                  'seqname': 'q002.0',
 	                  'shot_id': 18574L,
-	                  'shotname': u'q002.0_s001.0',
+	                  'shotname': u'q002.0_s002.0',
 	                  'thumbnail': {'filmstrip': {'frames': 16,
 	                                              'gapsize': 5L,
 	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',

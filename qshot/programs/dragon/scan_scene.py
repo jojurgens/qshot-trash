@@ -58,12 +58,12 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# todo: maybe put update function on model
 	# todo: what about xml path and such?
 	DATA = dict(code = code,
-	              name = code,
-	              shots = [shot],
-	              sequence = shot.sequence,
-	              layer = takedata['layer'],
-	              takenum = takedata['takenum'],
-	              exposure_num = takedata['exposure_num'])
+	            name = code,
+	            shots = [shot],
+	            sequence = shot.sequence,
+	            layer = takedata['layer'],
+	            takenum = takedata['takenum'],
+	            exposure_num = takedata['exposure_num'])
 
 	# read various camera related data from the take.xml file
 	if 1:
