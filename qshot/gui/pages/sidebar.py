@@ -413,7 +413,7 @@ class FilterBox2(QtGui.QFrame):
 		#self.set_height()
 		self.grid.updateView(self.records)
 		if self.previous_selection_by_id:
-			self.select_rows(self.previous_selection_by_id)
+			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
 
 
 	def get_selected(self): # move to daddy
@@ -467,7 +467,7 @@ class FilterBox2(QtGui.QFrame):
 			if id in ids:
 				select_indexes.append(index)
 
-		view.selectRows(select_indexes)
+		view.selectRows(select_indexes, blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
 
 
 	def set_box_dirty(self, x=None, y=None, selection=None):
