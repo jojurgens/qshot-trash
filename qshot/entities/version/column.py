@@ -61,14 +61,22 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 			self.__debug('')
 		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
-
-
 class VersionCodeCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		import qshot.entities.version.page.version_columns as kuk
+		#reload(kuk)
+		try:
+			return kuk.CODE_setDATA(self)
+		except:
+			self.value_display = self._rowSourceData['code']
+			return self._rowSourceData['code'] # Version.take error
+
+class TakeCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		import qshot.entities.version.page.version_columns as kuk
 		reload(kuk)
 		try:
-			return kuk.CODE_setDATA(self)
+			return kuk.TAKE_CODE_setDATA(self)
 		except:
 			self.value_display = self._rowSourceData['code']
 			return self._rowSourceData['code'] # Version.take error
