@@ -35,15 +35,14 @@ if 1:
 					if not task:
 						groupValue = 'No Task'
 					elif what=='artist':
-						#tasks_by_s
-						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task['usernames'].split(' ')[0]
 ##						if groupValue:
 ##							groupValue = groupValue[0]
-						#else:
-						#	groupValue = 'none'
+##						else:
+##							groupValue = 'none'
 					else:
-						#tasks_by_step = dict((t['step'],t) for t in row['tasks'])
+##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
 
 				else:
@@ -63,7 +62,7 @@ if 1:
 					groupValue = row[self.modelGroupBy].get('value_grouping',
 					                        row[self.modelGroupBy]['value_display'])
 					groupSortValue = row[self.modelGroupBy].get('value_sort') or groupValue
-					#print groupValue, groupSortValue
+##					print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
@@ -90,11 +89,11 @@ if 1:
 
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue, count, columnNames, parents):
-		#self.log2()
-		#groupValue = entry[self.modelGroupBy].get('value_grouping',
-		#                                          entry[self.modelGroupBy].get('value_display'))
-		#self.__nag('')
-		#colConfig = self.COLUMNS[self.modelGroupBy]
+##		self.log2()
+##		groupValue = entry[self.modelGroupBy].get('value_grouping',
+##		                                          entry[self.modelGroupBy].get('value_display'))
+##		self.__nag('')
+##		colConfig = self.COLUMNS[self.modelGroupBy]
 ##		if 'type' in self.DATA.data[0]
 ##		itemType = self.DATA.data[0].get('type', 'item')
 ##		if not itemType:
@@ -138,10 +137,10 @@ if 1:
 		            'value': groupText,
 		            'value_display': groupText,
 		            'value_edit': groupText,
-			        #'value_sort': groupSortValue,
+##			        'value_sort': groupSortValue,
 		            'editable': False,
 		            'font': {'bold': True},
-		            #'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
+##		            'image': r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\stuff\stuff2\tango_resultset_next.png',
 		            'tooltip': groupText,
 ##		            'backgroundColor': [(QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray'])),
 ##		                                (QtGui.QBrush(QGRID_CONFIG.namedColors['lightGray']),QtGui.QBrush(QGRID_CONFIG.namedColors['darkGray']))],
@@ -176,13 +175,13 @@ if 1:
 ##			self.__nag(self._call_counter['setupModelData_addRow'])
 ##			self._call_counter['setupModelData_addRow'] += 1
 
-		#len_rowData     = rowData and len(rowData) or 0
-		#len_columnNames = columnNames and len(columnNames) or 0
-		#self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
+##		len_rowData     = rowData and len(rowData) or 0
+##		len_columnNames = columnNames and len(columnNames) or 0
+##		self.log2(a='rowData<len: %s>, parent=%s, columnNames<len:%s>, isGroupingRow=%s' % (len_rowData, parent, len_columnNames, isGroupingRow))
 
 		colConfig = None
-		#if key:
-		#	colConfig = self.COLUMNS[key]
+##		if key:
+##			colConfig = self.COLUMNS[key]
 		parent.insertChildren(position = parent.childCount(),
 				              count = 1,
 				              columnCount = self.rootItem.columnCount())
@@ -221,7 +220,7 @@ if 1:
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					value = ''
 
-				#data[numcol]['value'])
+##				data[numcol]['value'])
 
 			# todo: list of ok datatypes, html fields need datatype too
 			if isinstance(value, basestring):
@@ -230,7 +229,7 @@ if 1:
 			elif value in ([],{},()):
 				value = ''
 			elif isinstance(value, (list, dict, tuple)):
-				#value = str(value)  # nononono
+##				value = str(value)  # nononono
 				pass
 			elif isinstance(value, (int, float, long)):
 				pass
@@ -241,9 +240,9 @@ if 1:
 				pass
 			else:
 				value = str(value)
-				#raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
-			#if value in ('',None):
-			#	value = u'ååååååå'
+##				raise TypeError('Cannot sort data of type %s' %str(type(value)).split("'")[1])
+##			if value in ('',None):
+##				value = u'ååååååå'
 
 			sortedItems[value, i] = item
 
@@ -285,8 +284,8 @@ if 1:
 
 		sortedList.extend(sortedList_None)
 
-		# push empty values last
-		#for x in sortedList
+##		 push empty values last
+##		for x in sortedList
 
 		return sortedList
 
