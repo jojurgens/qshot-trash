@@ -141,6 +141,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 class StatusCell(qshot.qgrid.data.Cell):
+	_lazy = True
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_statuses('', '',  ''))
 	_pixmaps = {}
@@ -169,9 +170,11 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 class StepCell(StatusCell):
+	_lazy = True
 	_listOfShit = dict((st.code, st) \
 	                 for st in qshot.config_tasks.get_steps('', '',  ''))
 	_pixmaps = {}
+
 
 
 

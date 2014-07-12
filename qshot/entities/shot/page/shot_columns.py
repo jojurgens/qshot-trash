@@ -376,7 +376,7 @@ are used in the Maya Camera Sequencer.'''
 
 
 class ListOfThings(qshot.qgrid.data.Cell):
-	lazy = True
+	_lazy = True
 
 	def set_data(self):
 		super(ListOfThings, self).set_data()
