@@ -605,6 +605,12 @@
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
                 </property>
+                <property name="verticalScrollBarPolicy">
+                 <enum>Qt::ScrollBarAlwaysOff</enum>
+                </property>
+                <property name="horizontalScrollBarPolicy">
+                 <enum>Qt::ScrollBarAlwaysOff</enum>
+                </property>
                 <property name="tabChangesFocus">
                  <bool>true</bool>
                 </property>
@@ -725,6 +731,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <height>0</height>
                    </size>
                   </property>
+                  <property name="statusTip">
+                   <string>Select the camera that is used. This must be entered manually.</string>
+                  </property>
+                  <property name="whatsThis">
+                   <string>Select the camera that is used. This must be entered manually.</string>
+                  </property>
                   <property name="text">
                    <string>Camera</string>
                   </property>
@@ -741,6 +753,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <height>0</height>
                    </size>
                   </property>
+                  <property name="statusTip">
+                   <string>Select the camera that is used. This must be entered manually.</string>
+                  </property>
+                  <property name="whatsThis">
+                   <string>Select the camera that is used. This must be entered manually.</string>
+                  </property>
                   <property name="editable">
                    <bool>true</bool>
                   </property>
@@ -754,58 +772,72 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                   </item>
                   <item>
                    <property name="text">
-                    <string>1</string>
+                    <string>Canon 7d - 1</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>2</string>
+                    <string>Canon 7d - 2</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>3</string>
+                    <string>Canon 7d - 3</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>4</string>
+                    <string>Canon 7d - 4</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>5</string>
+                    <string>Canon 7d - 5</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>6</string>
+                    <string>Canon 7d - 6</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>7</string>
+                    <string>Canon 7d - 7</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>8</string>
+                    <string>Canon 7d - 8</string>
                    </property>
                   </item>
                   <item>
                    <property name="text">
-                    <string>9</string>
+                    <string>Canon 7d - 9</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>Canon 700d (jo test)</string>
                    </property>
                   </item>
                  </widget>
                 </item>
                 <item row="3" column="0">
                  <widget class="QLabel" name="fStopLabel_2">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>71</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
                   </property>
                   <property name="text">
                    <string>F-Stop</string>
@@ -817,11 +849,20 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 </item>
                 <item row="3" column="1">
                  <widget class="QComboBox" name="f_aperture">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>101</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
                   </property>
                   <property name="editable">
                    <bool>true</bool>
@@ -928,11 +969,20 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 </item>
                 <item row="6" column="0">
                  <widget class="QLabel" name="iSOLabel_2">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>71</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>ISO is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>ISO is extracted automatically from the Dragon take.xml file</string>
                   </property>
                   <property name="text">
                    <string>ISO</string>
@@ -944,11 +994,20 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 </item>
                 <item row="6" column="1">
                  <widget class="QSpinBox" name="f_iso">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>101</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>ISO is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>ISO is extracted automatically from the Dragon take.xml file</string>
                   </property>
                   <property name="maximum">
                    <number>120000</number>
@@ -960,11 +1019,20 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 </item>
                 <item row="4" column="0">
                  <widget class="QLabel" name="shutterLabel_2">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>71</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Shutter is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Shutter is extracted automatically from the Dragon take.xml file</string>
                   </property>
                   <property name="text">
                    <string>Shutter</string>
@@ -976,11 +1044,20 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 </item>
                 <item row="4" column="1">
                  <widget class="QSpinBox" name="f_shutter">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
                   <property name="minimumSize">
                    <size>
                     <width>101</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Shutter is extracted automatically from the Dragon take.xml file</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Shutter is extracted automatically from the Dragon take.xml file</string>
                   </property>
                  </widget>
                 </item>
@@ -991,6 +1068,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <width>71</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Select the lens that is used. This must be entered manually.</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Select the lens that is used. This must be entered manually.</string>
                   </property>
                   <property name="text">
                    <string>Lens</string>
@@ -1007,6 +1090,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <width>101</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Select the lens that is used. This must be entered manually.</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Select the lens that is used. This must be entered manually.</string>
                   </property>
                   <property name="editable">
                    <bool>true</bool>
@@ -1121,6 +1210,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <height>0</height>
                    </size>
                   </property>
+                  <property name="toolTip">
+                   <string>This value must be entered manually. I don;t think we need it for anything.</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>This value must be entered manually. I don;t think we need it for anything.</string>
+                  </property>
                   <property name="text">
                    <string>Focal Distance</string>
                   </property>
@@ -1137,6 +1232,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <height>0</height>
                    </size>
                   </property>
+                  <property name="toolTip">
+                   <string>This value must be entered manually. I don;t think we need it for anything.</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>This value must be entered manually. I don;t think we need it for anything.</string>
+                  </property>
                   <property name="suffix">
                    <string> cm</string>
                   </property>
@@ -1149,6 +1250,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <width>71</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Dont think we need this, and it should have been entered into Qshot already</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Dont think we need this, and it should have been entered into Qshot already</string>
                   </property>
                   <property name="text">
                    <string>Unit</string>
@@ -1165,6 +1272,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                     <width>101</width>
                     <height>0</height>
                    </size>
+                  </property>
+                  <property name="toolTip">
+                   <string>Dont think we need this, and it should have been entered into Qshot already</string>
+                  </property>
+                  <property name="statusTip">
+                   <string>Dont think we need this, and it should have been entered into Qshot already</string>
                   </property>
                  </widget>
                 </item>
@@ -1212,6 +1325,12 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
+               <property name="toolTip">
+                <string>Create the Dragon take folder, and add the take to Qshot</string>
+               </property>
+               <property name="statusTip">
+                <string>Create the Dragon take folder, and add the take to Qshot</string>
+               </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
 	padding: 7px;
@@ -1233,6 +1352,9 @@ QPushButton::hover {
              </item>
              <item>
               <widget class="QPushButton" name="button_open_dir_2">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
                <property name="minimumSize">
                 <size>
                  <width>68</width>
@@ -1242,12 +1364,18 @@ QPushButton::hover {
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
+               <property name="toolTip">
+                <string>Not implemented</string>
+               </property>
+               <property name="statusTip">
+                <string>Not implemented</string>
+               </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
+    background: rgb(110,110,110);
+    color: rgb(130,130,130);
     border: solid 1px #20538D;
     border-radius: 4px;
  }
@@ -1276,6 +1404,12 @@ QPushButton::checked {
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
+               <property name="toolTip">
+                <string>Open the main scene folder</string>
+               </property>
+               <property name="statusTip">
+                <string>Open the main scene folder</string>
+               </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
 	padding: 7px;
@@ -1301,6 +1435,9 @@ QPushButton::checked {
              </item>
              <item>
               <widget class="QPushButton" name="button_open_virtual_conform">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
                <property name="minimumSize">
                 <size>
                  <width>68</width>
@@ -1309,6 +1446,52 @@ QPushButton::checked {
                </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Not implemented</string>
+               </property>
+               <property name="statusTip">
+                <string>Not implemented</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(110,110,110);
+    color: rgb(130,130,130);
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+               </property>
+               <property name="text">
+                <string>Play</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="button_open_virtual_conform_2">
+               <property name="minimumSize">
+                <size>
+                 <width>68</width>
+                 <height>30</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Extract frame and take info, and regenerate thumbnails</string>
+               </property>
+               <property name="statusTip">
+                <string>Extract frame and take info, and regenerate thumbnails</string>
                </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
@@ -1329,7 +1512,7 @@ QPushButton::checked {
  }</string>
                </property>
                <property name="text">
-                <string>Play</string>
+                <string>Refresh Qshot</string>
                </property>
               </widget>
              </item>

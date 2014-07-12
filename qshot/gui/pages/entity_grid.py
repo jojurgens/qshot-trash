@@ -39,7 +39,7 @@ class Grid(object):
 		self._parent_widget = parent_widget
 		self._classes = classes
 		self._app_id = app_id
-		self.ENTITY_LIST2 = None
+		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._current_filters = -666
 		self._selected_rows = None

@@ -225,6 +225,11 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
 		for i,f in enumerate(frames):
 			# from 2103x1401
 			frames[i] = f+'[2103x1183+0+109]'
+##	elif 'knerten_02' in frames[0]:
+##		for i,f in enumerate(frames):
+##			frames[i] = f+'[1920x1080+64+28]'
+
+
 
 	cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
 		   % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
@@ -268,8 +273,8 @@ def do_filmstrip_lalala(projectname, refresh=False, versions=None, print_=False,
 	for y, v in enumerate(versions):
 		# errors
 		# wtf N:/pelle2/footage/q079.0/shots/q079.0_s026.0/output_comp/v001 - Copy/q079.0_s026.0_comp_v001.6307.jpeg
-		if ' ' in v.path_base:
-			continue
+		#if ' ' in v.path_base:
+		#	continue
 		if CONFIG.IS_DEV:
 			Version__create_thumbnail_and_filmstrip(v, refresh=refresh, print_=print_)
 		else:

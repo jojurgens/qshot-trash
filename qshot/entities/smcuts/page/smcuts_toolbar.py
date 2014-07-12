@@ -84,4 +84,9 @@ class ToolBar(tb3.ToolBar):
 		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()
 
 	def _open_xsheets_dir(self, *x):
-		Path(CONFIG.FEATURE+'solan2/footage/%s/xsheets' % self.SEQNAME).startfile()
+		xdir = Path(CONFIG.FEATURE+'solan2/footage/%s/xsheets' % self.SEQNAME)
+		if not xdir.exists():
+			QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
+			                           QtGui.QMessageBox.Ok)
+			return
+		xdir.startfile()

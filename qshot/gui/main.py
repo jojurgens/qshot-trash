@@ -824,7 +824,8 @@ class Config(DictMixin):
 	def get_saved_settings(self):
 		self.__debug('')
 		tm = time.time()
-		if 'rv' in sys.executable:
+		exe = sys.executable.lower()
+		if 'rv' in exe or 'hiero' in exe:
 			self._saved_settings = {}
 			return
 

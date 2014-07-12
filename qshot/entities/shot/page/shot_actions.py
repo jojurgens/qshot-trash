@@ -58,12 +58,11 @@ def create_take(page, shot):
 	page._gui_create_take = t
 	return t
 
-def on_take_created(parent, take_result):
+def on_take_created(parent, take):
 	subpage = parent.sub_tabs.tabs['Take'].content
-	new_take = take_result['take'].extract()#subpage.GRID.inject2(take_result['take'].extract())
-	#ids = [r.id for r in subpage.GRID.ENTITY_LIST2]
-	#ids.apppend(new_take['id'])
-	subpage.GRID.INJECT_NEW_PROJECT_LALALA([new_take])
+	current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
+	if take.id not in current_takes:
+		subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
 
 
 def _create_take_action(menu):

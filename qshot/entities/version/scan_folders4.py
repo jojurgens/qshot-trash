@@ -680,5 +680,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 		else:
 			yield None
 
+
+
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
