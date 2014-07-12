@@ -674,7 +674,12 @@ class Grid(object):
 		for e in self.ENTITY_LIST2:
 			e[key] = data.get(e['id'], [])
 			row = rows_by_id[e['id']]
-			row[key] = data.get(e['id'], [])
+
+			if CONFIG.VIEW_GROUPING and key=='version_latest':
+				# grouping trouble #4934
+				row[key].inject(data.get(e['id'], []))
+			else:
+				row[key] = data.get(e['id'], [])
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value

@@ -99,10 +99,10 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 	_lazy = True # TODO: GOTTA LOAD ALL WHEN SORTING
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
-##	def __init__(self, *args, **kwargs):
-##		if LOGGING:
-##			self.__debug('')
-##		super(VersionSummaryCell, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		if LOGGING:
+			self.__debug('')
+		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
 	def set_data(self):
 		if 'version_latest' not in self._rowSourceData:
@@ -167,11 +167,11 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 
 	def inject(self, value):
-		# todo 2013: inject source data elsewhere!
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
 		self.__debug(value)
 		self._rowSourceData['version_latest'] = value
-		self.value = value
-		self.set_data(value)
+		#self.value = value
+		#self.set_data(value)
 
 
 

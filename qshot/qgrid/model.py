@@ -12,8 +12,6 @@ from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.qgrid.model_sort as model_sort
 
-RELOAD_SORT = False
-
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -64,12 +62,17 @@ class TreeItem(object):
 		elif isinstance(column, int):
 			#column = self.COLUMNS.getColName(column)
 			return self.itemData[column]
-		for e in self.itemData:
-			if isinstance(e,  dict):
-				continue  # grouping trouble #4934
-			elif e._columnConfig.code == column:
-				return e
-		return {}
+
+		entry = [e for e in self.itemData if e._columnConfig.code == column]
+		return entry and entry[0] or {}
+
+# 2014-07-12 grouping repair
+##		for e in self.itemData:
+##			if isinstance(e,  dict):
+##				continue  # grouping trouble #4934
+##			elif e._columnConfig.code == column:
+##				return e
+##		return {}
 
 	def getValue(self, key):
 		'''Gets the value for the current column. This is usually the same as the
@@ -229,8 +232,9 @@ class TreeItem(object):
 			value
 
 		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
-		if isinstance(value, dict):
-			return False # grouping trouble #4934
+# 2014-07-12 grouping repair
+##		if isinstance(value, dict):
+##			return False # grouping trouble #4934
 		if value['isGroupingRow']:
 			self._sourceData = None
 		else:
@@ -307,8 +311,9 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
-		if isinstance(data,  dict):
-			return None  # grouping trouble #4934
+# 2014-07-12 grouping repair
+##		if isinstance(data,  dict):
+##			return None  # grouping trouble #4934
 
 		if not data or data=='[No data]': # probably new row
 			if role == Qt.DisplayRole:
@@ -975,7 +980,7 @@ class TreeModel(TreeModelCore):
 		No, thats not quite true. This is called twice when using grouping. Or actually model is reset'''
 		self.__debug('')
 		import qshot.qgrid.model_sort as model_sort
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		model_sort.setupModelData(self)
 
 		if self.modelGroupBy:
@@ -1000,7 +1005,7 @@ class TreeModel(TreeModelCore):
 
 	def setupModelData_addGroupRow(self, groupValue, groupSortValue,
 	                               count, columnNames, parents):
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addGroupRow(self, groupValue, groupSortValue,
 		                                             count, columnNames, parents)
 
@@ -1009,7 +1014,7 @@ class TreeModel(TreeModelCore):
 	def setupModelData_addRow(self, rowData, parent, columnNames,
 	                          isGroupingRow, groupSortValue=None):#, key):
 		import qshot.qgrid.model_sort as model_sort
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
 		                                        isGroupingRow, groupSortValue)
 
@@ -1069,7 +1074,7 @@ class TreeModel(TreeModelCore):
 
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
-		if RELOAD_SORT: reload(model_sort)
+		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
 ##	def findRows(self, key, value):

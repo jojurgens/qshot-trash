@@ -259,8 +259,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		else:
 			data = data or index.internalPointer().itemData[index.column()]
 
-		if isinstance(data,  dict):
-			return None  # grouping trouble #4934
+# 2014-07-12 grouping repair
+##		if isinstance(data,  dict):
+##			return None  # grouping trouble #4934
 
 		if item.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.paintGroupRow(painter, option, index, data)

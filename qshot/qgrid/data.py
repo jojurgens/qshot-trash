@@ -304,6 +304,9 @@ class DisplayData(QtCore.QObject):
 			display_data.append(self.setRowData(i, row))
 
 		self.data = display_data
+		self.___DEBUG__DisplayData__init__ = 398398
+		for r in self.data:
+			r.___DEBUG__DisplayData__init__ = 398398
 
 		for d in self.sourceData:
 			if not isinstance(d, dict):
@@ -428,6 +431,8 @@ class DisplayData(QtCore.QObject):
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
+			if cn=='version_latest' and rowdata['seqname']=='q010.0':
+				cn
 			row[cn] = cellClass(i, cn, rowdata, columnConfig,
 			                    gridConfig = self.gridConfig,
 			                    requestRefreshCallback = self.requestRefreshCallback,

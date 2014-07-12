@@ -383,6 +383,9 @@ class Controller(QtCore.QObject):
 						           requestRefreshCallback = self.onCellRequestRefresh,
 			                       controller = self)
 
+		self.___DEBUG__Controller_setupData = 96989
+		for r in self.DATA:
+			r.___DEBUG__Controller_setupData = 96989
 		return self.DATA
 
 
