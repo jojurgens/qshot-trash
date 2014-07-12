@@ -43,8 +43,8 @@ def groupingMenu_addItems(self):
 
 	for col in columns:
 		if col.get('private') or col['code'] == ' '\
-		   or col['code'] in ('id thumbnail code name title audio_offset description '
-		                      'version_latest movie_date sm_notes sm_anim').split(' '):
+		   or col['code'] in ('id thumbnail '
+		                      'version_latest movie_date').split(' '):
 			continue
 		if not col['grouping']:
 			continue

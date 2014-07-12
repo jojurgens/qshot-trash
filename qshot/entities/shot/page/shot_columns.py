@@ -129,13 +129,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
-		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
-			('sm_breakdown_status',  'BD Status',    'str',      True,   {'hidden': not SOLAN2,
-		                                                                  'cellDelegateClass': FuckYouMaipoDelegate}),
+			('sm_match',  'Cut/Frames match',    'str',      False,        {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                    'cellDelegateClass': FuckYouRasmusDelegate}),
+			('sm_breakdown_status',  'BD Status',    'str',      True,     {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                    'cellDelegateClass': FuckYouMaipoDelegate}),
 		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
-		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2,
-		                                                                  'cellDelegateClass': FuckYouShortcutDelegate}),
+		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                    'cellDelegateClass': FuckYouShortcutDelegate}),
 
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
@@ -154,7 +154,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
 		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
-		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2}),
+		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2,'private': not SOLAN2}),
 
 		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
 			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
@@ -190,10 +190,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 		self.args = {
 	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['projectname', 'title',
+	                'no_grouping': ['id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'audio_offset', 'sm_notes', 'description', 'screenplay',
-		                'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
+		                'audio_offset', 'description', 'screenplay',
+		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 

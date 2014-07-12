@@ -34,6 +34,8 @@ class BaseMenu(QtGui.QMenu):
 	 not dark background'''
 	def __init__(self, parent, *args, **kwargs):
 		super(BaseMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.setSeparatorsCollapsible(True)
 		#palette = QtGui.QPalette()
 
 		# get current palette's background color
@@ -77,7 +79,6 @@ class ViewMenu(BaseMenu):
 		self.DICT = self.__dict__
 		super(ViewMenu, self).__init__(parent)
 		self.setTitle('View')
-		self.setTearOffEnabled(tearOff)
 
 		self.actions = {'hideColumn': None, 'groupBy': None}
 		self.VIEW = view
@@ -304,8 +305,6 @@ class ColumnsMenu(BaseMenu):
 
 	def __init__(self, parent, columns, title='', showRestoreAction=True):
 		super(ColumnsMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.setSeparatorsCollapsible(True)
 		self.actions = {}
 		self.columns = columns
 
@@ -361,10 +360,9 @@ class GroupingMenu(BaseMenu):
 
 	def addItems(self):
 		import qshot.scratch as scratc
-		#reload(scratc)
+		if QCONFIG.debug['reload_grid_menus']:
+			reload(scratc)
 		scratc.groupingMenu_addItems(self)
-
-
 
 	def onShow(self):
 		self.__debug('')

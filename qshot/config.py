@@ -1,6 +1,7 @@
 import time, os
 import socket as _socket
-IS_DEV = False#_socket.gethostname().lower() in ('knut', 'stasjon70')
+#IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
+IS_DEV = 'qshot-dev' in __file__
 IS_MAYA = False
 
 FEATURE        = 'N:/'
@@ -87,6 +88,7 @@ debug = {
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
     'reload_dragon_create': True,
+    'reload_grid_menus':   True,
 
     'load_time_total':     False,
     'show_layout_labels':  False,

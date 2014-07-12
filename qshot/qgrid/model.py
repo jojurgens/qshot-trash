@@ -64,8 +64,12 @@ class TreeItem(object):
 		elif isinstance(column, int):
 			#column = self.COLUMNS.getColName(column)
 			return self.itemData[column]
-		entry = [e for e in self.itemData if e._columnConfig.code == column]
-		return entry and entry[0] or {}
+		for e in self.itemData:
+			if isinstance(e,  dict):
+				continue  # grouping trouble #4934
+			elif e._columnConfig.code == column:
+				return e
+		return {}
 
 	def getValue(self, key):
 		'''Gets the value for the current column. This is usually the same as the
@@ -225,6 +229,8 @@ class TreeItem(object):
 			value
 
 		#self._asDict_[value._columnConfig.code] = value # used by grouping in the old days?
+		if isinstance(value, dict):
+			return False # grouping trouble #4934
 		if value['isGroupingRow']:
 			self._sourceData = None
 		else:
@@ -301,6 +307,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		#-----------------------------------------------------------------------
 
 		data = item.data(colNum)
+		if isinstance(data,  dict):
+			return None  # grouping trouble #4934
 
 		if not data or data=='[No data]': # probably new row
 			if role == Qt.DisplayRole:
