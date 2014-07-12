@@ -1275,6 +1275,9 @@ class Header(qshot_ui.Ui_MainWindow):
 
 			self.window_minimizeButton.clicked[bool].connect(self._parent.showMinimized)
 			self.window_maximizeButton.clicked[bool].connect(self._parent.toggleMaximize)
+			if qshot.qt.PYSIDE:
+				self.window_closeButton.clicked[bool].connect(self._parent.close)
+
 
 			self.window_closeButton.setIcon(qicons.gui.windows7_close.getQIcon())
 			self.window_minimizeButton.setIcon(qicons.gui.windows7_minimize.getQIcon())

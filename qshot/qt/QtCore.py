@@ -1,6 +1,6 @@
 from qshot.qt._qt_version import QT_VERSION
 
-if QT_VERSION == 'PySide':
+if QT_VERSION.lower() == 'pyside':
 	import PySide
 	from PySide.QtCore import *
 

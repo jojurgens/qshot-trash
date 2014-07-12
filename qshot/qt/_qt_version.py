@@ -16,7 +16,7 @@ if not QT_VERSION:
 		_maya_version = 2014
 
 	if _maya_version > 2013 \
-	   and (os.getenv('QT_VERSION')=='pyside' or is_maya_nuke_hiero):
+	   and (os.getenv('QT_VERSION').lower()=='pyside' or is_maya_nuke_hiero):
 		QT_VERSION = 'PySide'
 	else:
 		QT_VERSION = 'PyQt4'

@@ -94,8 +94,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		#if not step or step=='block':
 		#step = 'comp'
 
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+##		qsettings = QtCore.QSettings(*qshot.__id__)
+##		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		page_settings = self.config_global.pages['Shot']
 		page_settings = page_settings.get(self.projectname)

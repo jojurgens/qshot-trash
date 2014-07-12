@@ -23,6 +23,9 @@ elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lowe
 import QtGui
 import QtCore
 Qt = QtCore.Qt
+QT_VERSION = QtGui.QT_VERSION
+PYSIDE_QSETTINGS = False
+
 if QtCore.PYSIDE:
 	PYSIDE = True
 	import PySide as PyQt_or_PySide

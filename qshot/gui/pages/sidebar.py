@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-from qshot.qt import QtGui, QtCore, Qt
+import qshot
+from qshot.qt import QtGui, QtCore, Qt, PYSIDE, PYSIDE_QSETTINGS
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
@@ -153,7 +154,8 @@ class EntityListWidget(QtGui.QListWidget):
 
 	def get_previously_selected(self):
 		# remember EntityList selection hack 38k39x
-		import qshot
+		if PYSIDE and not PYSIDE_QSETTINGS:
+			return
 		cnf = self.config_page
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		previously_selected = qsettings.value('entitylist_selections')
