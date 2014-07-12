@@ -151,7 +151,8 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	    #'seqname':  seqname
 	}
 
-	data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
+	#data['audio_shot']      = Path(paths['audio_shot'] % (data['seq_audio_in'], data['seq_audio_out'], head, tail))
+	data['audio_shot']      = Path(paths['audio_shot'])
 	data['audio_shot_name'] = data['audio_shot'].name
 	data['length_take']     = data['take_out'] - data['take_in'] + 1
 	data['length_audio']    = data['length_take'] - pre_silence - post_silence

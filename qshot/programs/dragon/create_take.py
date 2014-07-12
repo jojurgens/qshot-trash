@@ -27,12 +27,11 @@ Name               Type     Default    Help
 
 import os
 from qshot import Path
-from qshot.programs.dragon import HEAD, TAIL, DESKTOP_INI
+import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.path_template as tpl
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
 import qshot.config as CONFIG
-OVERWRITE = CONFIG.IS_DEV
 BREAK = 39389832
 
 def _handle_error(message, error_callback, exception_type=Exception):
@@ -139,7 +138,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	if copy_xsheet:
 		source = paths['xsheet'] / 'take.xml'
 		dest = paths['take'] / 'take.xml'
-		source.copy_to(paths['take'], overwrite=OVERWRITE)
+		source.copy_to(paths['take'], overwrite=dconfig.OVERWRITE)
 	else:
 		result = write_take_xml(paths['take'], **args)
 		if isinstance(result, BaseException):
@@ -198,7 +197,7 @@ def _verify_audio(path, error_callback):
 ##                audio = '',
 ##                audio_length = 0,
 ##                overwrite = False,
-##                folder_icon = DESKTOP_INI,
+##                folder_icon = dconfig.DESKTOP_INI,
 ##                **swallow):
 ##	"""Eh... create a take?
 ##
@@ -230,7 +229,7 @@ def _verify_audio(path, error_callback):
 ##	return paths['take']
 
 
-def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
+def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
 	scenedir = Path(scenedir).mkdir()
 	if folder_icon:
@@ -242,7 +241,7 @@ def create_scene_folder(scenedir, folder_icon=DESKTOP_INI):
 def create_take_folder(arg1='', seqname='', shotname='',
                        layer='', takenum=1, exposure_num=1,
                        paths=None,
-                       folder_icon=DESKTOP_INI, **swallow):
+                       folder_icon=dconfig.DESKTOP_INI, **swallow):
 
 	"""Create a take folder. This includes the default Dragon folder structure and
 	*desktop.ini* files. The *take.xml* file is not created - use ``write_take_xml()``
@@ -372,7 +371,7 @@ def create_xsheets(xsheet_takedir=None,
                    #take_in = 1,
                    shot_in = -1,
                    shot_out = -1,
-                   #tail = TAIL,
+                   #tail = dconfig.TAIL,
                    #post_silence = 0,
                    take_out = -1,
                    fps = 24,
@@ -427,7 +426,7 @@ def write_take_xml(takedir,
                    #take_in = 1,
                    shot_in = -1,
                    shot_out = -1,
-                   #tail = TAIL,
+                   #tail = dconfig.TAIL,
                    #post_silence = 0,
                    take_out = -1,
                    fps = 24,

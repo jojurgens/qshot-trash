@@ -67,7 +67,6 @@ class Click(QtCore.QObject):
 
 
 
-
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 
@@ -93,6 +92,8 @@ class CreateTakeGui(window2.MainWindow):
 		self.setupUi()
 		self.set_values()
 		self.set_path()
+		self.db_shot = None
+		self.db_take = None
 		#self.set_values(shot)
 
 ##	def set_value(self, key, value, blockSignals=True):
@@ -209,10 +210,16 @@ class CreateTakeGui(window2.MainWindow):
 			except Exception as err:
 				self.gui.f_path.setPlainText(repr(err))
 
+
 	def create_take(self, create_db=True, create_files=True):
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
+
+		if paths['xml'].exists():
+			AngryBobby(self, message='Take already exists', showCancel=False)
+			# todo: Maybe we should still make sure it's registered in database
+			return
 
 		if not self._validate_length():
 			return
@@ -247,28 +254,6 @@ class CreateTakeGui(window2.MainWindow):
 			self.take_created.emit(result)
 			self.gui.f_path.setPlainText(paths['take'])
 			self.showInformation('Happy', 'Take created')
-
-
-	def shoot(self):
-		import qshot.lib.qpath.qpath as qpath
-		reload(qpath)
-		self.setCursor(QtCore.Qt.BusyCursor)
-
-		paths = self.get_paths()
-
-		if not paths['take'].exists():
-			AngryBobby(self, 'Oh dear lord',
-			           'Create the take first, you mongrel',
-			           showCancel=False)
-			return
-
-		for i in range(self.gui.shoot_frames_spinBox.value()):
-			self.click.play()
-			#paths = self.get_paths()
-			shoot_test_frame(paths)
-
-		#print process.communicate()
-		self.setCursor(QtCore.Qt.ArrowCursor)
 
 
 
@@ -321,6 +306,43 @@ class CreateTakeGui(window2.MainWindow):
 				        msg.Yes | msg.No, msg.Yes)
 				return ask == msg.Yes
 		return True
+
+
+
+	def shoot(self):
+		import qshot.lib.qpath.qpath as qpath
+		reload(qpath)
+		self.setCursor(QtCore.Qt.BusyCursor)
+
+		paths = self.get_paths()
+
+		if not paths['take'].exists():
+			AngryBobby(self, 'Oh dear lord',
+			           'Create the take first, you mongrel',
+			           showCancel=False)
+			return
+
+		for i in range(self.gui.shoot_frames_spinBox.value()):
+			self.click.play()
+			#paths = self.get_paths()
+			shoot_test_frame(paths)
+
+		#print process.communicate()
+		self.setCursor(QtCore.Qt.ArrowCursor)
+
+	def save(self):
+		from qshot.sql.model import Take
+		takes = Take.find(take.projectname=='solan2',
+		                  shotname=self.args['shotname'])
+		if takes:
+			take = takes[0]
+			take.comment = qth.getValue(self.gui.f_comments)
+			take.camera = qth.getValue(self.gui.f_camera)
+			take.commit()
+		#from qshot.api.shot import find
+		#shot = find(projectname=self.args['projectname'],
+		#            code = self.args['shotname']
+		#           )
 
 
 QtGui.QDialog.rejected
@@ -389,12 +411,6 @@ class AngryBobby(QtGui.QDialog):
 		self.resultText = what
 		self.close()
 
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	widget = AngryBobby(buttons=['Fitte', 'Pikk'])
-##	widget.show()
-##	app.exec_()
-
 
 class FrameLengthMenu(QtGui.QMenu):
 	def __init__(self, parent, take=None):
@@ -449,6 +465,7 @@ def shoot_test_frame(paths):
 	callback = str(CALLBACK) + ' ' + callback.format(**paths)
 	print callback
 	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+
 
 def _write_xml(paths, i):
 	text = paths['xml'].read()
