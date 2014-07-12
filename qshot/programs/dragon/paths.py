@@ -67,7 +67,7 @@ def get_paths(projectname='', seqname='', shotname='',
 	args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
 	args['audio_dir']      = '{editorial_dir}audio'.format(**args)
 	args['audio_seq']      = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001__%04d-%04d__%02d-%02d.wav'.format(**args)
+	args['audio_shot']     = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
 
