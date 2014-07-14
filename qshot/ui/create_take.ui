@@ -10,6 +10,18 @@
     <height>532</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>779</width>
+    <height>0</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>779</width>
+    <height>16777215</height>
+   </size>
+  </property>
   <property name="windowTitle">
    <string>QTake beta 0.1</string>
   </property>
@@ -29,6 +41,18 @@
       </property>
       <item>
        <widget class="QLabel" name="label_shotname">
+        <property name="minimumSize">
+         <size>
+          <width>152</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>152</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="font">
          <font>
           <pointsize>15</pointsize>
@@ -40,7 +64,7 @@
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="text">
-         <string>q349.8_s001.0</string>
+         <string>q888.8_s888.8</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
@@ -51,13 +75,13 @@
        <widget class="QLabel" name="f_shortname">
         <property name="minimumSize">
          <size>
-          <width>39</width>
+          <width>56</width>
           <height>0</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
-          <width>50</width>
+          <width>56</width>
           <height>16</height>
          </size>
         </property>
@@ -79,7 +103,7 @@
          <string>m88</string>
         </property>
         <property name="alignment">
-         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+         <set>Qt::AlignRight|Qt::AlignTop|Qt::AlignTrailing</set>
         </property>
        </widget>
       </item>
@@ -93,7 +117,7 @@
         </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>13</width>
+          <width>16</width>
           <height>20</height>
          </size>
         </property>
@@ -101,16 +125,22 @@
       </item>
       <item>
        <widget class="QLabel" name="label_length">
+        <property name="minimumSize">
+         <size>
+          <width>150</width>
+          <height>0</height>
+         </size>
+        </property>
         <property name="font">
          <font>
           <pointsize>11</pointsize>
          </font>
         </property>
         <property name="text">
-         <string>Shot: 241 frames/5.9 sec - Take: 17 frames/0.8 sec</string>
+         <string>241 frames/5.9 sec</string>
         </property>
         <property name="alignment">
-         <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
+         <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
         </property>
        </widget>
       </item>
@@ -119,103 +149,64 @@
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Fixed</enum>
+        </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>40</width>
+          <width>46</width>
           <height>20</height>
          </size>
         </property>
        </spacer>
       </item>
       <item>
-       <widget class="QLabel" name="label_3">
-        <property name="font">
-         <font>
-          <weight>75</weight>
-          <bold>true</bold>
-         </font>
-        </property>
+       <widget class="QRadioButton" name="mode_create">
         <property name="focusPolicy">
          <enum>Qt::NoFocus</enum>
         </property>
         <property name="text">
-         <string>Status:</string>
+         <string>Create</string>
         </property>
-        <property name="alignment">
-         <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+        <property name="checked">
+         <bool>true</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QComboBox" name="f_status">
+       <widget class="QRadioButton" name="mode_edit">
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+        <property name="text">
+         <string>Edit</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="take_combo">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
         <property name="minimumSize">
          <size>
-          <width>100</width>
+          <width>174</width>
           <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>100</width>
-          <height>16777215</height>
          </size>
         </property>
         <property name="focusPolicy">
          <enum>Qt::NoFocus</enum>
         </property>
-        <item>
-         <property name="text">
-          <string/>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Ready</string>
-         </property>
-         <property name="icon">
-          <iconset resource="icons/qrc.qrc">
-           <normaloff>:/status/rdy</normaloff>:/status/rdy</iconset>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>In Progress</string>
-         </property>
-         <property name="icon">
-          <iconset resource="icons/qrc.qrc">
-           <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>To Approval</string>
-         </property>
-         <property name="icon">
-          <iconset resource="icons/qrc.qrc">
-           <normaloff>:/status/rev</normaloff>:/status/rev</iconset>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Approved</string>
-         </property>
-         <property name="icon">
-          <iconset resource="icons/qrc.qrc">
-           <normaloff>:/status/apr</normaloff>:/status/apr</iconset>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Final</string>
-         </property>
-         <property name="icon">
-          <iconset resource="icons/qrc.qrc">
-           <normaloff>:/status/fin</normaloff>:/status/fin</iconset>
-         </property>
-        </item>
        </widget>
       </item>
      </layout>
+    </item>
+    <item>
+     <widget class="Line" name="line">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+     </widget>
     </item>
     <item>
      <widget class="QWidget" name="widget" native="true">
@@ -281,7 +272,7 @@
             <property name="fieldGrowthPolicy">
              <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
             </property>
-            <item row="0" column="0">
+            <item row="1" column="0">
              <widget class="QLabel" name="shotLabel_3">
               <property name="minimumSize">
                <size>
@@ -297,7 +288,7 @@
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
+            <item row="1" column="1">
              <widget class="ComboBox" name="f_animator">
               <property name="editable">
                <bool>true</bool>
@@ -342,7 +333,7 @@
               </item>
              </widget>
             </item>
-            <item row="1" column="0">
+            <item row="2" column="0">
              <widget class="QLabel" name="layerLabel_3">
               <property name="minimumSize">
                <size>
@@ -358,7 +349,7 @@
               </property>
              </widget>
             </item>
-            <item row="1" column="1">
+            <item row="2" column="1">
              <widget class="ComboBox" name="f_lighting_camera">
               <property name="editable">
                <bool>true</bool>
@@ -383,7 +374,7 @@
               </item>
              </widget>
             </item>
-            <item row="2" column="0">
+            <item row="3" column="0">
              <widget class="QLabel" name="takeLabel_3">
               <property name="minimumSize">
                <size>
@@ -399,7 +390,7 @@
               </property>
              </widget>
             </item>
-            <item row="2" column="1">
+            <item row="3" column="1">
              <widget class="ComboBox" name="f_camera_assistant">
               <property name="editable">
                <bool>true</bool>
@@ -420,6 +411,82 @@
               <item>
                <property name="text">
                 <string>Ove</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item row="0" column="0">
+             <widget class="QLabel" name="statusLabel">
+              <property name="text">
+               <string>Status</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="f_status">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>16777215</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+              <item>
+               <property name="text">
+                <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Ready</string>
+               </property>
+               <property name="icon">
+                <iconset resource="icons/qrc.qrc">
+                 <normaloff>:/status/rdy</normaloff>:/status/rdy</iconset>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>In Progress</string>
+               </property>
+               <property name="icon">
+                <iconset resource="icons/qrc.qrc">
+                 <normaloff>:/status/ip</normaloff>:/status/ip</iconset>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>To Approval</string>
+               </property>
+               <property name="icon">
+                <iconset resource="icons/qrc.qrc">
+                 <normaloff>:/status/rev</normaloff>:/status/rev</iconset>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Approved</string>
+               </property>
+               <property name="icon">
+                <iconset resource="icons/qrc.qrc">
+                 <normaloff>:/status/apr</normaloff>:/status/apr</iconset>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Final</string>
+               </property>
+               <property name="icon">
+                <iconset resource="icons/qrc.qrc">
+                 <normaloff>:/status/fin</normaloff>:/status/fin</iconset>
                </property>
               </item>
              </widget>
@@ -460,47 +527,6 @@
           <string>Take Settings</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_6">
-          <item>
-           <layout class="QVBoxLayout" name="verticalLayout_30">
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_19">
-              <item>
-               <widget class="QRadioButton" name="mode_create">
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="text">
-                 <string>Create Take</string>
-                </property>
-                <property name="checked">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QRadioButton" name="mode_edit">
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="text">
-                 <string>Edit Take</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-            <item>
-             <widget class="QComboBox" name="take_combo">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::NoFocus</enum>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
           <item>
            <layout class="QFormLayout" name="formLayout">
             <property name="fieldGrowthPolicy">
@@ -722,7 +748,7 @@
         <widget class="QGroupBox" name="groupBox_2">
          <property name="minimumSize">
           <size>
-           <width>200</width>
+           <width>192</width>
            <height>0</height>
           </size>
          </property>
@@ -745,8 +771,14 @@
              <widget class="QLabel" name="lensLabel">
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>57</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>50</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="toolTip">
@@ -886,8 +918,14 @@
              <widget class="QLabel" name="cameraLabel_2">
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>57</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>50</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="statusTip">
@@ -988,8 +1026,14 @@
               </property>
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>57</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>50</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="toolTip">
@@ -1133,8 +1177,14 @@
               </property>
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>57</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>50</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="toolTip">
@@ -1177,8 +1227,14 @@
               </property>
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>57</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>50</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="toolTip">
@@ -1224,8 +1280,14 @@
              <widget class="QLabel" name="copyFromLabel">
               <property name="minimumSize">
                <size>
-                <width>71</width>
+                <width>60</width>
                 <height>0</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>60</width>
+                <height>16777215</height>
                </size>
               </property>
               <property name="text">
@@ -1605,6 +1667,15 @@ QPushButton::checked {
         <layout class="QHBoxLayout" name="horizontalLayout">
          <item>
           <widget class="QLabel" name="label">
+           <property name="font">
+            <font>
+             <weight>75</weight>
+             <bold>true</bold>
+            </font>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">color: rgb(153, 153, 153)</string>
+           </property>
            <property name="text">
             <string>Take Folder:</string>
            </property>
@@ -1613,7 +1684,7 @@ QPushButton::checked {
          <item>
           <widget class="QLineEdit" name="f_path">
            <property name="styleSheet">
-            <string notr="true">color: rgb(153, 153, 153);
+            <string notr="true">color: rgb(173, 173, 173);
 background-color:   transparent;</string>
            </property>
            <property name="frame">
@@ -1762,8 +1833,6 @@ background-color:   transparent;</string>
   <tabstop>f_shutter</tabstop>
   <tabstop>f_iso</tabstop>
   <tabstop>f_comments</tabstop>
-  <tabstop>mode_create</tabstop>
-  <tabstop>mode_edit</tabstop>
  </tabstops>
  <resources>
   <include location="icons/qrc.qrc"/>
