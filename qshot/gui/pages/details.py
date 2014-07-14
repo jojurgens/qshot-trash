@@ -30,13 +30,12 @@ DETAILS_CONFIG_DEFAULTS = {
 
 
 
-
-
 class DragDataBitch(QtGui.QPushButton):
 	def __init__(self, parent, DADDY_PANEL):
 		super(DragDataBitch, self).__init__(parent)
 		self.DADDY_PANEL = DADDY_PANEL
 		self.setText('Drag Shit')
+		self.hide()
 		self.setStyleSheet("""QPushButton {
 	padding: 7px;
 	font-weight: bold;
@@ -348,9 +347,11 @@ class Details(QtGui.QWidget):
 	def showEvent(self, event):
 		super(Details, self).showEvent(event)
 		if self.DADDY.config_global['playback']['quicktime']['auto_load']:
-			self._resize_thumb_webview(self)
+			self._resize_thumb_webview(self,
+			                           self.get_preview_area_size())
 		else:
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea)
+			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea,
+			                        self.get_preview_area_size())
 
 	def __load(): pass
 
@@ -583,17 +584,24 @@ class Details(QtGui.QWidget):
 	def __gui_misc(): pass
 
 	def _receive_command_from_view(self, what, kwargs):
-		print what, kwargs
-
-		if RELOAD: reload(scratch)
-		scratch.save_MULTI_SHITBANG(self, **kwargs)
-
+		if what=='save_multiple':
+			if RELOAD: reload(scratch)
+			scratch.save_MULTI_SHITBANG(self, **kwargs)
 
 
 	def wheelEvent(self, event):
 		import qshot.gui.pages.details_scratch as scratch
 		if RELOAD: reload(scratch)
 		return scratch.wheelEvent(self, event)
+
+	def get_preview_area_size(self):
+		size = self.config_page['config_global'].playback['quicktime']
+		if size.get('size_tiny')==True:
+			return 'tiny'
+		elif size.get('size_small')==True:
+			return 'tiny'
+		return 'auto'
+
 
 
 	def resizeEvent(self, event):
@@ -603,19 +611,22 @@ class Details(QtGui.QWidget):
 		#self.gui.webView.hide()
 		if hasattr(self.gui, 'thumbSucker23'):
 			#if RELOAD: reload(scratch)
-			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23, self.gui.scrollArea)
+			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			                        self.gui.scrollArea,
+			                        self.get_preview_area_size())
 			#self.gui.thumbSucker23.fitHeight()
 
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
 				#if RELOAD: reload(scratch)
-				scratch.set_webview(self, self, resize_only=True)
-				#self.gui.webView.show()
+				scratch.set_webview(self, self, resize_only=True,
+			                        size=self.get_preview_area_size())
+			#self.gui.webView.show()
 
-	def _resize_thumb_webview(self, parent_widget):
+	def _resize_thumb_webview(self, parent_widget, size='auto'):
 		if RELOAD: reload(scratch)
-		return scratch._resize_thumb_webview(self, parent_widget)
+		return scratch._resize_thumb_webview(self, parent_widget, size)
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
@@ -689,7 +700,7 @@ class Form(object):
 		action = QtGui.QAction(DADDY)
 		action.setShortcut('F1')
 		def show_help(*x):
-			self.show_help(DADDY, not self._popup_messages_showing)
+			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
 		DADDY.addAction(action)
 
@@ -850,6 +861,8 @@ class Form(object):
 			self.gui.label_length.hide()
 
 		self.gui.f_id.setText(str(ent['id']))
+		self.gui.f_shortname.setText(ent['shortname'])
+		self.gui.f_shortname.setStyleSheet('color: rgb(%s)' % ent['_color'])
 
 		# Refresh gui and end busyCursor before loading webView.
 		# It feels faster
@@ -1063,6 +1076,7 @@ class Form(object):
 
 	def show_help(self, force):
 		self.__debug('')
+		from qshot.qt.gpl.message import PopupMessageWidget
 
 		HELP = {}
 		if force or self.gui.helpButton.isChecked():
@@ -1091,7 +1105,7 @@ class Form(object):
 				point = widget.mapToGlobal(QtCore.QPoint(x,y))
 				point = containerWidget.mapFromGlobal(point)
 
-				popup = message.PopupMessageWidget2(containerWidget)
+				popup = PopupMessageWidget(containerWidget)
 				popup.showMessage(help.replace('-','<br>'),
 					              timeout=600000, point=point)
 				self._popup_messages.append(popup)
@@ -1126,6 +1140,10 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 		self._add_action('Auto Play Quicktimes',  'auto_play')
 		self._add_action('Loop Playback',         'loop')
 		self._add_action('Play Audio',            'play_audio')
+		self.addSeparator()
+		self._add_action('Tiny Player',         'size_tiny')
+		self._add_action('Small Player',        'size_small')
+		self._add_action('Auto Size Player',    'size_auto')
 
 	def _add_action(self, label, key, action_group=None):
 		def set_value(key, value):

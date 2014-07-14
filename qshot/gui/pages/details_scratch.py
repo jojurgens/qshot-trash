@@ -267,11 +267,11 @@ def set_webviewBABY(self, rows):
 		set_webview(self, self, movie_path)
 
 
-def set_webview(self, parent_widget, movie_path='', resize_only=False):#, width=720, height=405):
+def set_webview(self, parent_widget, movie_path='', resize_only=False, size='auto'):#, width=720, height=405):
 	LOG('')
 	parent_widget.setStyleSheet('')
 
-	width, height, resized = self._resize_thumb_webview(parent_widget)
+	width, height, resized = self._resize_thumb_webview(parent_widget, size)
 	self.gui.webView.show()
 
 	if movie_path or resize_only:
@@ -314,36 +314,44 @@ def set_webview(self, parent_widget, movie_path='', resize_only=False):#, width=
 		self.gui.webView.setHtml('')
 		self.gui.webView.hide()
 
-def ssetTHumbHEigHt(self, scrollArea):
+def ssetTHumbHEigHt(self, scrollArea, size='auto'):
 	LOG('')
 	#if not self.isVisible():
 	#	return
 	w,h = self.width(), self.height()
 	h = int(w / 1.777777)
+	if size=='tiny':
+		w,h = 240, int(240/1.777777)
 	self.resize(QtCore.QSize(w,h))
 	self.setMinimumHeight(h)
 	self.setMaximumHeight(h)
-	scrollArea.setMinimumHeight(h+40)
-	scrollArea.setMaximumHeight(h+40)
+	scrollArea.setMinimumHeight(h+0)
+	scrollArea.setMaximumHeight(h+0)
 	#print 'thumb', w,h
 
 
-def _resize_thumb_webview(self, parent_widget):
+def _resize_thumb_webview(self, parent_widget, size='auto'):
 	LOG('')
 	#parent_w, parent_h = parent_widget.width(), parent_widget.height()
 
-	container_widget = self.gui.mainFrame_right
-	#container_widget = self.gui.scrollArea
-	rect = container_widget.visibleRegion().boundingRect()
-	parent_w, parent_h = rect.width(), rect.height()
-	if parent_w == 0 or parent_w == 0:
-		print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-		return None, None, None
 
-	width = parent_w - 20 # is scrollbar visible
-	if width > 720:
-		width = 720
-	height = int(width/1.7777)
+
+	if size=='tiny':
+		width,height = 240, int(240/1.777777)
+	else:
+		container_widget = self.gui.mainFrame_right
+		#container_widget = self.gui.scrollArea
+		rect = container_widget.visibleRegion().boundingRect()
+		parent_w, parent_h = rect.width(), rect.height()
+		if parent_w == 0 or parent_w == 0:
+			print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
+			return None, None, None
+
+		width = parent_w - 20 # is scrollbar visible
+		if width > 720:
+			width = 720
+		height = int(width/1.7777)
+		self.gui.debugLabel.setText('%s %s / %s %s - %s' % (width, height, parent_w, parent_h, resized ))
 
 	w,h = 12,12
 
@@ -357,7 +365,6 @@ def _resize_thumb_webview(self, parent_widget):
 		self._webView_current_size = (width, height)
 
 	#print 'web ',width, height
-	self.gui.debugLabel.setText('%s %s / %s %s - %s' % (width, height, parent_w, parent_h, resized ))
 	return width, height, resized
 
 
