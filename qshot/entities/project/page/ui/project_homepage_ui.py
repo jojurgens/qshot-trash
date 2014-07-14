@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(977, 672)
+		Form.resize(1196, 672)
 		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_3.setContentsMargins(0, 0, 0, -1)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))

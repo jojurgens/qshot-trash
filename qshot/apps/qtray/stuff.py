@@ -213,10 +213,15 @@ class __QVISTEN_TOOLS: # ide navigation hack
 QVISTEN_TOOLS =  {
         'group': 'Qvisten Pipeline',
         'children': [
-                {'label': 'qShot',
+                {'label': 'Qshot',
                  'icon': qicons.film.clapper_blue,
                  'func': lambda x: launch_qshot_NEW('2.2')
                  #'visible': USERNAME in ('jo','jo','sylvia','carl','hugo','angela','liliana','alexander','steven')
+                },
+                {'label': 'Qshot Dev',
+                 'icon': qicons.film.clapper_red,
+                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw',
+                 'visible': 'qshot-dev' in __file__
                 },
                 '-',
                 {'label': 'qWiki', 'icon': ICONDIR+"/icons/help.jpg", 'func': qwiki},

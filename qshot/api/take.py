@@ -28,6 +28,7 @@ def update(take,
            project   = -1,
            sequence  = -1,
            shots     = -1,
+           shotname  = -1,
            versions  = -1,
            finished  = -1,
 

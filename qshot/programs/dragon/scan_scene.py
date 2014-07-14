@@ -60,6 +60,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
+	            shotname = shot.code,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
@@ -204,20 +205,15 @@ if __name__=='__main__':
 	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
 
 	for pth in [
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
-	    r'S:\q349.8\xsheets\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
+	    r'D:\solan2\footage\q002.0\takes\q002-0_s001-0.dgn\q002-0_s001-0_Take_anim2-t1\q002-0_s001-0_anim2-t1_X1']:
 		start_time = time.time()
 		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 		takedata.update({
-		    'layer': 'xsheet',
+		    'layer': 'anim2',
 		    'takenum': 1,
 		    'projectname': 'solan2',
-		    'seqname': 'q349.8',
-		    'shotname': takedata['name'][:13]
+		    'seqname': 'q002.0',
+		    'shotname': 'q002.0_s001.0'
 		})
 		scan_takedir(takedata, start_time=start_time)
 		print '\nDID TAKE in ',round(time.time()-start_time, 3)

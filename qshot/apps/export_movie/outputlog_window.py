@@ -345,11 +345,14 @@ class DemoThread(QtCore.QThread):
 
 def demo():
 	from qshot import loggers
-	os.chdir('c:/')
-	commands = [('dir "c:/%s"'%d) for d in os.listdir('c:/') if os.path.isdir('c:/'+d)]
+	#os.chdir('c:/')
+	commands = [
+	    r'C:\python26\python.exe C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\scan_scene.py']
 
-	from qshot import Path
-	bat = Path().tempfile(suffix='.bat').write('\n'.join(commands))
+	#commands = [('dir "c:/%s"'%d) for d in os.listdir('c:/') if os.path.isdir('c:/'+d)]
+
+##	from qshot import Path
+##	bat = Path().tempfile(suffix='.bat').write('\n'.join(commands))
 
 
 	app = QtGui.QApplication([])

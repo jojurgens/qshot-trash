@@ -577,22 +577,6 @@ class EntityBase(Base):
 	@property
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
-##		import datetime
-##		from qshot import Path # CLEN THIS!
-##		#if not hasattr(self, '_thumbnail_decoded'):
-##		if not self._thumbnail:
-##			return {}
-##			#self._thumbnail_decoded = None
-##		else:
-##			data = eval(self._thumbnail)
-##			if ',' in data.get('thumbnail_sizes', ''):
-##				data['thumbnail_sizes'] = map(int, data['thumbnail_sizes'].split(','))
-##
-##			data['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##									 for k,v in data.items() if k.startswith('filmstrip_'))
-##			data['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##									 for k,v in data.items() if k.startswith('thumbnail_'))
-##			return data
 
 import qshot.config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):

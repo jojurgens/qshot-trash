@@ -48,6 +48,8 @@ else:
 
 	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png"):
 		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png")
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.3.png"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.3.png")
 	else:
 		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2.3.png")
 

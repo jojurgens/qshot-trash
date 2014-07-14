@@ -128,6 +128,7 @@ class FilmStripLabel(QtGui.QLabel, FilmStrip):
 		self._lastWidth = self.width()
 		self._lastHeight = self.height()
 
+
 class FilmStripButton(QtGui.QPushButton, FilmStrip):
 	def __init__(self, parent):
 		self._option = _Option()
@@ -142,6 +143,10 @@ class FilmStripButton(QtGui.QPushButton, FilmStrip):
 		self.setMouseTracking(True)
 		self._lastWidth = self.width()
 		self._lastHeight = self.height()
+
+	def setIcon(self, path):
+		super(FilmStripButton, self).setIcon(path)
+		self._thumbnail = None
 
 """
 if __name__=='__main__':
