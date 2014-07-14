@@ -28,95 +28,6 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_taskbox': False
 }
 
-
-
-class DragDataBitch(QtGui.QPushButton):
-	def __init__(self, parent, DADDY_PANEL):
-		super(DragDataBitch, self).__init__(parent)
-		self.DADDY_PANEL = DADDY_PANEL
-		self.setText('Drag Shit')
-		self.hide()
-		self.setStyleSheet("""QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color:  white;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }""")
-
-
-	def mouseMoveEvent(self, e):
-		if e.buttons() != QtCore.Qt.LeftButton:
-			return
-		mimeData = QtCore.QMimeData()
-		mimeData.setText('Drag to the button, you butthole')
-		ent = self.DADDY_PANEL.current_entity
-		mimeData.setData('entity', str(ent['id']))
-		pixmap = QtGui.QPixmap.grabWidget(self)
-		painter = QtGui.QPainter(pixmap)
-		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
-		painter.end()
-
-		drag = QtGui.QDrag(self)
-		drag.setMimeData(mimeData)
-		drag.setPixmap(pixmap)
-		drag.setHotSpot(e.pos())
-		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
-			pass
-
-
-class DroppableButt(QtGui.QPushButton):
-	receivedDrop = QtCore.pyqtSignal(str)
-
-
-	def __init__(self, parent, DADDY_FORM):
-		super(DroppableButt, self).__init__(parent)
-		self.setAcceptDrops(True)
-		self.DADDY_FORM = DADDY_FORM
-		self.setText('Drop Shit')
-		self.styleSheet = """QPushButton {
-		                           padding: 7px;
-		                           font-weight: bold;
-		                           background: grey;
-		                           color:  white;
-		                           border: solid 1px #20538D;
-		                           border-radius: 4px;
-		                        }"""
-		self.setStyleSheet(self.styleSheet)
-
-	def dragEnterEvent(slef, e):
-		mime = e.mimeData()
-		if mime.text()=='Drag to the button, you butthole':
-			e.accept()
-		slef.setStyleSheet("""QPushButton {
-		                           padding: 7px;
-		                           font-weight: bold;
-		                           background: pink;
-		                           color:  black;
-		                           border: solid 5px blue;
-		                           border-radius: 4px;
-		                        }""")
-		#self.repaint()
-		super(slef.__class__, slef).dragEnterEvent(e)
-
-	def dragLeaveEvent(slef, e):
-		e.accept()
-		slef.setStyleSheet(slef.styleSheet)
-		super(slef.__class__, slef).dragLeaveEvent(e)
-
-	def dropEvent(self, e):
-		data = e.mimeData().data('entity')
-		data = eval(str(data))
-		reload(scratch)
-		scratch.drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
-		self.setStyleSheet(self.styleSheet)
-
 class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
@@ -677,13 +588,17 @@ class Form(object):
 		self.clear()
 
 		if self.DADDY.config_page['projectname']=='solan2':
-			self.copyButton = DragDataBitch(None, DADDY_PANEL=self.DADDY)
+			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
 			self.gui.horizontalLayout_14.insertWidget(1, self.copyButton)
 		elif self.DADDY.config_page['projectname']=='solan2_animatic35':
-			self.dropButton = DroppableButt(None, DADDY_FORM=self)
+			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
 			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
-
+		def override_wheelEvent(event):
+			if event.modifiers() == Qt.ControlModifier:
+				return
+			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
+		self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 
 	def create_take(self, *x):
@@ -937,6 +852,7 @@ class Form(object):
 			#	value = str(value)
 				widget.setValue(value, True)
 
+
 	def _set_breakdown_status_buttons(self, same, reject, missing):
 		values = [e.sourcedata['sm_breakdown_status']\
 		          for e in self.DADDY.GRID.views().getSelected()]
@@ -1061,6 +977,7 @@ class Form(object):
 				                    QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.Yes:
 				self.DADDY.save()
+
 
 	def show_message(self, lines, timeout=1000):
 		from qshot.qt.gpl.message import PopupMessageWidget

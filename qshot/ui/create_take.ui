@@ -24,6 +24,9 @@
       <property name="spacing">
        <number>9</number>
       </property>
+      <property name="leftMargin">
+       <number>6</number>
+      </property>
       <item>
        <widget class="QLabel" name="label_shotname">
         <property name="font">
@@ -85,36 +88,44 @@
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Fixed</enum>
+        </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>74</width>
+          <width>13</width>
           <height>20</height>
          </size>
         </property>
        </spacer>
       </item>
       <item>
-       <widget class="QLineEdit" name="f_id">
-        <property name="maximumSize">
-         <size>
-          <width>40</width>
-          <height>16777215</height>
-         </size>
+       <widget class="QLabel" name="label_length">
+        <property name="font">
+         <font>
+          <pointsize>11</pointsize>
+         </font>
         </property>
-        <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
+        <property name="text">
+         <string>Shot: 241 frames/5.9 sec - Take: 17 frames/0.8 sec</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QSpinBox" name="shoot_frames_spinBox">
-        <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
+       <spacer name="horizontalSpacer_2">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
         </property>
-        <property name="value">
-         <number>1</number>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
         </property>
-       </widget>
+       </spacer>
       </item>
       <item>
        <widget class="QLabel" name="label_3">
@@ -129,6 +140,9 @@
         </property>
         <property name="text">
          <string>Status:</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
         </property>
        </widget>
       </item>
@@ -263,21 +277,6 @@
            </widget>
           </item>
           <item>
-           <widget class="QLabel" name="label_length">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
-            <property name="text">
-             <string>241 frames/5.9 sec</string>
-            </property>
-            <property name="alignment">
-             <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
-            </property>
-           </widget>
-          </item>
-          <item>
            <layout class="QFormLayout" name="formLayout_4">
             <property name="fieldGrowthPolicy">
              <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
@@ -299,7 +298,7 @@
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QComboBox" name="f_animator">
+             <widget class="ComboBox" name="f_animator">
               <property name="editable">
                <bool>true</bool>
               </property>
@@ -360,7 +359,7 @@
              </widget>
             </item>
             <item row="1" column="1">
-             <widget class="QComboBox" name="f_lighting_camera">
+             <widget class="ComboBox" name="f_lighting_camera">
               <property name="editable">
                <bool>true</bool>
               </property>
@@ -401,7 +400,7 @@
              </widget>
             </item>
             <item row="2" column="1">
-             <widget class="QComboBox" name="f_camera_assistant">
+             <widget class="ComboBox" name="f_camera_assistant">
               <property name="editable">
                <bool>true</bool>
               </property>
@@ -906,7 +905,7 @@
              </widget>
             </item>
             <item row="3" column="1">
-             <widget class="QComboBox" name="f_camera">
+             <widget class="ComboBox" name="f_camera">
               <property name="minimumSize">
                <size>
                 <width>101</width>
@@ -1008,7 +1007,7 @@
              </widget>
             </item>
             <item row="4" column="1">
-             <widget class="QComboBox" name="f_aperture">
+             <widget class="ComboBox" name="f_aperture">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -1625,6 +1624,29 @@ background-color:   transparent;</string>
            </property>
           </widget>
          </item>
+         <item>
+          <widget class="QLineEdit" name="f_id">
+           <property name="maximumSize">
+            <size>
+             <width>40</width>
+             <height>16777215</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="shoot_frames_spinBox">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="value">
+            <number>1</number>
+           </property>
+          </widget>
+         </item>
         </layout>
        </item>
       </layout>
@@ -1715,6 +1737,11 @@ background-color:   transparent;</string>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
    <header location="global">qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
   <customwidget>
    <class>FlatHoverButt</class>

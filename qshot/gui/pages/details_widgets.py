@@ -356,6 +356,98 @@ class CompletionTextEdit(QtGui.QTextEdit):
 	                + self.completer.popup().verticalScrollBar().sizeHint().width())
 		self.completer.complete(cr) ## popup it up!
 
+
+
+
+
+class DragDataBitch(QtGui.QPushButton):
+	def __init__(self, parent, DADDY_PANEL):
+		super(DragDataBitch, self).__init__(parent)
+		self.DADDY_PANEL = DADDY_PANEL
+		self.setText('Drag Shit')
+		self.hide()
+		self.setStyleSheet("""QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: #4479BA;
+    color:  white;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }""")
+
+
+	def mouseMoveEvent(self, e):
+		if e.buttons() != QtCore.Qt.LeftButton:
+			return
+		mimeData = QtCore.QMimeData()
+		mimeData.setText('Drag to the button, you butthole')
+		ent = self.DADDY_PANEL.current_entity
+		mimeData.setData('entity', str(ent['id']))
+		pixmap = QtGui.QPixmap.grabWidget(self)
+		painter = QtGui.QPainter(pixmap)
+		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
+		painter.end()
+
+		drag = QtGui.QDrag(self)
+		drag.setMimeData(mimeData)
+		drag.setPixmap(pixmap)
+		drag.setHotSpot(e.pos())
+		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
+			pass
+
+
+class DroppableButt(QtGui.QPushButton):
+	receivedDrop = QtCore.pyqtSignal(str)
+
+
+	def __init__(self, parent, DADDY_FORM):
+		super(DroppableButt, self).__init__(parent)
+		self.setAcceptDrops(True)
+		self.DADDY_FORM = DADDY_FORM
+		self.setText('Drop Shit')
+		self.styleSheet = """QPushButton {
+		                           padding: 7px;
+		                           font-weight: bold;
+		                           background: grey;
+		                           color:  white;
+		                           border: solid 1px #20538D;
+		                           border-radius: 4px;
+		                        }"""
+		self.setStyleSheet(self.styleSheet)
+
+	def dragEnterEvent(slef, e):
+		mime = e.mimeData()
+		if mime.text()=='Drag to the button, you butthole':
+			e.accept()
+		slef.setStyleSheet("""QPushButton {
+		                           padding: 7px;
+		                           font-weight: bold;
+		                           background: pink;
+		                           color:  black;
+		                           border: solid 5px blue;
+		                           border-radius: 4px;
+		                        }""")
+		#self.repaint()
+		super(slef.__class__, slef).dragEnterEvent(e)
+
+	def dragLeaveEvent(slef, e):
+		e.accept()
+		slef.setStyleSheet(slef.styleSheet)
+		super(slef.__class__, slef).dragLeaveEvent(e)
+
+	def dropEvent(self, e):
+		data = e.mimeData().data('entity')
+		data = eval(str(data))
+		reload(scratch)
+		scratch.drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
+		self.setStyleSheet(self.styleSheet)
+
+
 if __name__ == "__main__":
 
 	app = QtGui.QApplication([])
