@@ -115,7 +115,7 @@ class CreateTakeGui(window2.MainWindow):
 	             projectname = '',
 	             seqname = '',
 	             shotname = '',
-	             shot_id = 0,
+	             #shot_id = 0,
 	             animator = '',
 	             lighting_camera = '',
 	             audiopath = '',
@@ -144,8 +144,8 @@ class CreateTakeGui(window2.MainWindow):
 	def setupUi(self):
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self)
-		self.gui.tabWidget.setTabIcon(0, qicons2.film.movie_camera.getQIcon())
-		self.gui.tabWidget.setTabIcon(1, qicons2.actions.config.getQIcon())
+		#self.gui.tabWidget.setTabIcon(0, qicons2.film.movie_camera.getQIcon())
+		#self.gui.tabWidget.setTabIcon(1, qicons2.actions.config.getQIcon())
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(
@@ -230,7 +230,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui.take_combo.blockSignals(False)
 
 	def _set_take_from_combo(self, num):
-		take = self.takes[num+1]
+		take = self.takes[num-1]
 		if take.thumbnail:
 			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
 			                                take.thumbnail['filmstrip'])
@@ -273,7 +273,7 @@ class CreateTakeGui(window2.MainWindow):
 	def set_path(self, *x):
 		if CONFIG.IS_DEV:
 			paths = self.get_paths()
-			self.gui.f_path.setPlainText(paths['take'])
+			self.gui.f_path.setText(paths['take'])
 		else:
 			try:
 				paths = self.get_paths()
@@ -333,7 +333,7 @@ class CreateTakeGui(window2.MainWindow):
 			self.take_created.emit(new_take)
 
 			self.set_edit_mode('edit', new_take.code)
-			self.gui.radioButton_2.setChecked(True)
+			#self.gui.radioButton_2.setChecked(True)
 
 ##			self.gui.f_path.setPlainText(paths['take'])
 ##			self.gui.f_id.setText(take.id)
@@ -343,21 +343,32 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def set_edit_mode(self, mode, select_take=None):
+		if hasattr(self, 'HACKFUCK'):
+			return
 		self._load_takes_in_combo()
+		gui = self.gui
 		if select_take:
 			qth.setValue(self.gui.take_combo, select_take)
 		if mode=='edit':
+			self.HACKFUCK = True
 			self.gui.mode_edit.setChecked(True)
+			self.gui.mode_edit.clicked.emit(True)
+			del(self.HACKFUCK)
 			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
 			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
 		else:
+			self.HACKFUCK = True
 			self.gui.mode_create.setChecked(True)
+			self.gui.mode_create.clicked.emit(True)
+			del(self.HACKFUCK)
 			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
 			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+
+
 
 ##	def _set_audio_checkBox(self, *x):
 ##		layer = self.gui.f_layer.currentText()
@@ -626,7 +637,7 @@ def main(parent, projectname, seqname, shotname, DEBUG=None):
 	                    projectname = projectname,
 	                    seqname     = seqname,
 	                    shotname    = shot.code,
-	                    shot_id     = shot.id,
+	                    #shot_id     = shot.id,
 	                    animator    = animator,
 	                    lighting_camera = dop,
 	                    total_length = cut['length_take'],
@@ -639,15 +650,17 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
 	#gui = main(None, 'solan2', 'q002.0', 'q002.0_s001.0')
+
+	SHOT = 'q002.0_s002.0'
 	gui = main(1,1,1,1,
 	           DEBUG={'animator': u'Cesar',
 	                  'audiopath': True,
 	                  'lighting_camera': u'Morten.s',
 	                  'parent': None,
 	                  'projectname': 'solan2',
-	                  'seqname': 'q002.0',
-	                  'shot_id': 18574L,
-	                  'shotname': u'q002.0_s001.0',
+	                  'seqname': SHOT.split('_')[0],
+	                  #'shot_id': 18574L,
+	                  'shotname': SHOT,
 	                  'thumbnail': {'filmstrip': {'frames': 16,
 	                                              'gapsize': 5L,
 	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',
