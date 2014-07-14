@@ -46,6 +46,47 @@ import qshot.programs.dragon.paths as paths
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
 
+BUTTON_STYLESHEET = {
+    'blue': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: #4479BA;
+            color:  white;
+            border: solid 1px #20538D;
+            border-radius: 4px;
+         }
+        QPushButton::hover {
+             background: orange;
+             color: black;
+          }""",
+    'grey': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(100,100,100);
+            color: #FFF;
+            border: solid 1px #20538D;
+            border-radius: 4px;
+        }
+        QPushButton::hover {
+            background: orange;
+            color: black;
+        }
+        QPushButton::checked {
+            background: #4479BA;
+            color: white;
+         }""",
+    'disabled': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(110,110,110);
+            color: rgb(150,150,150);
+            border: solid 1px #20538D;
+            border-radius: 4px;
+         }"""
+    }
 
 class Click(QtCore.QObject):
 
@@ -107,7 +148,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui.tabWidget.setTabIcon(1, qicons2.actions.config.getQIcon())
 
 		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
-		self.gui.button_create_take_db.clicked[bool].connect(
+		self.gui.button_create_take.clicked[bool].connect(
 		        lambda *x: self.create_take(create_db=True, create_files=True))
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
@@ -128,7 +169,8 @@ class CreateTakeGui(window2.MainWindow):
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
 		self.gui.f_length.valueChanged.connect(self._on_set_length)
 
-		self.gui.radioButton_2.clicked.connect(self._load_takes_in_combo)
+		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
+		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
 		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
 
 	def set_values(self):
@@ -254,6 +296,14 @@ class CreateTakeGui(window2.MainWindow):
 			return
 		if not self._validate_xsheet(paths['xsheet']):
 			return
+		if not self.gui.f_layer.currentText():
+			message = AngryBobby(self, message = 'Please select layer',
+				                 buttons = [' Create take anyway '],
+				                 showOk = False,
+				                 #showYes = True,
+				                 showCancel = True)
+			message.exec_()
+			return
 ##		if not self._verify_not_exists(paths):
 ##			return
 ##
@@ -271,26 +321,48 @@ class CreateTakeGui(window2.MainWindow):
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
-			result = create.create_take_db(projectname, seqname, shotname,
+			new_take = create.create_take_db(projectname, seqname, shotname,
 			                               layer        = self.gui.f_layer.currentText(),
 			                               takenum      = self.gui.f_takenum.value(),
 			                               create_files = create_files,
 			                               paths        = paths,
 			                               copy_xsheet  = paths['xsheet'].exists(),
 			                               error_callback=_on_error)
-			if not result:
+			if not new_take:
 				return
-			self.take_created.emit(result)
-			self.gui.f_path.setPlainText(paths['take'])
+			self.take_created.emit(new_take)
+
+			self.set_edit_mode('edit', new_take.code)
+			self.gui.radioButton_2.setChecked(True)
+
+##			self.gui.f_path.setPlainText(paths['take'])
+##			self.gui.f_id.setText(take.id)
+##			self.gui.statu
+
 			self.showInformation('Happy', 'Take created')
 
 
+	def set_edit_mode(self, mode, select_take=None):
+		self._load_takes_in_combo()
+		if select_take:
+			qth.setValue(self.gui.take_combo, select_take)
+		if mode=='edit':
+			self.gui.mode_edit.setChecked(True)
+			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
+			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+		else:
+			self.gui.mode_create.setChecked(True)
+			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
+			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 
 ##	def _set_audio_checkBox(self, *x):
 ##		layer = self.gui.f_layer.currentText()
 ##		self.f_lay
 	def keyPressEvent(self, event):
-
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter:

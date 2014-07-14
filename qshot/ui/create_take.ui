@@ -483,7 +483,7 @@
                 <item>
                  <layout class="QHBoxLayout" name="horizontalLayout_19">
                   <item>
-                   <widget class="QRadioButton" name="radioButton">
+                   <widget class="QRadioButton" name="mode_create">
                     <property name="text">
                      <string>Create Take</string>
                     </property>
@@ -493,7 +493,7 @@
                    </widget>
                   </item>
                   <item>
-                   <widget class="QRadioButton" name="radioButton_2">
+                   <widget class="QRadioButton" name="mode_edit">
                     <property name="text">
                      <string>Edit Take</string>
                     </property>
@@ -1364,7 +1364,7 @@
            <item>
             <layout class="QVBoxLayout" name="verticalLayout_10">
              <item>
-              <widget class="QPushButton" name="button_create_take_db">
+              <widget class="QPushButton" name="button_create_take">
                <property name="minimumSize">
                 <size>
                  <width>100</width>
@@ -1400,7 +1400,7 @@ QPushButton::hover {
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="button_create_take_db_2">
+              <widget class="QPushButton" name="button_finish_take">
                <property name="minimumSize">
                 <size>
                  <width>100</width>
@@ -1476,7 +1476,7 @@ QPushButton::checked {
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="button_open_virtual_conform_2">
+              <widget class="QPushButton" name="button_open_refresh_qshot">
                <property name="minimumSize">
                 <size>
                  <width>68</width>
@@ -1540,7 +1540,7 @@ QPushButton::checked {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(110,110,110);
-    color: rgb(130,130,130);
+    color: rgb(150,150,150);
     border: solid 1px #20538D;
     border-radius: 4px;
  }
@@ -1583,7 +1583,7 @@ QPushButton::checked {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(110,110,110);
-    color: rgb(130,130,130);
+    color: rgb(150,150,150);
     border: solid 1px #20538D;
     border-radius: 4px;
  }
@@ -4083,15 +4083,15 @@ p, li { white-space: pre-wrap; }
   <tabstop>f_time_of_day</tabstop>
   <tabstop>f_sm_cheese</tabstop>
   <tabstop>f_sm_mattepaint</tabstop>
-  <tabstop>radioButton</tabstop>
-  <tabstop>radioButton_2</tabstop>
+  <tabstop>mode_create</tabstop>
+  <tabstop>mode_edit</tabstop>
  </tabstops>
  <resources>
   <include location="icons/qrc.qrc"/>
  </resources>
  <connections>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>toggled(bool)</signal>
    <receiver>take_combo</receiver>
    <slot>setDisabled(bool)</slot>
@@ -4107,7 +4107,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>take_combo</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4123,7 +4123,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_layer</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4139,7 +4139,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_takenum</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4155,7 +4155,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_aperture</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4171,7 +4171,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_shutter</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4187,7 +4187,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton</sender>
+   <sender>mode_create</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_iso</receiver>
    <slot>setEnabled(bool)</slot>
@@ -4203,7 +4203,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_layer</receiver>
    <slot>setDisabled(bool)</slot>
@@ -4219,7 +4219,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_takenum</receiver>
    <slot>setDisabled(bool)</slot>
@@ -4235,7 +4235,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_aperture</receiver>
    <slot>setDisabled(bool)</slot>
@@ -4251,7 +4251,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_shutter</receiver>
    <slot>setDisabled(bool)</slot>
@@ -4267,7 +4267,7 @@ p, li { white-space: pre-wrap; }
    </hints>
   </connection>
   <connection>
-   <sender>radioButton_2</sender>
+   <sender>mode_edit</sender>
    <signal>clicked(bool)</signal>
    <receiver>f_iso</receiver>
    <slot>setDisabled(bool)</slot>

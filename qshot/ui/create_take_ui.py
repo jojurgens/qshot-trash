@@ -219,15 +219,15 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_19 = QtGui.QHBoxLayout()
 		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
 
-		self.radioButton = QtGui.QRadioButton(self.groupBox)
-		self.radioButton.setChecked(True)
-		self.radioButton.setObjectName(_fromUtf8("radioButton"))
+		self.mode_create = QtGui.QRadioButton(self.groupBox)
+		self.mode_create.setChecked(True)
+		self.mode_create.setObjectName(_fromUtf8("mode_create"))
 
-		self.horizontalLayout_19.addWidget(self.radioButton)
-		self.radioButton_2 = QtGui.QRadioButton(self.groupBox)
-		self.radioButton_2.setObjectName(_fromUtf8("radioButton_2"))
+		self.horizontalLayout_19.addWidget(self.mode_create)
+		self.mode_edit = QtGui.QRadioButton(self.groupBox)
+		self.mode_edit.setObjectName(_fromUtf8("mode_edit"))
 
-		self.horizontalLayout_19.addWidget(self.radioButton_2)
+		self.horizontalLayout_19.addWidget(self.mode_edit)
 		self.verticalLayout_30.addLayout(self.horizontalLayout_19)
 		self.take_combo = QtGui.QComboBox(self.groupBox)
 		self.take_combo.setEnabled(False)
@@ -494,10 +494,10 @@ class Ui_MainWindow(object):
 		self.verticalLayout_10 = QtGui.QVBoxLayout()
 		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
-		self.button_create_take_db = QtGui.QPushButton(self.widget)
-		self.button_create_take_db.setMinimumSize(QtCore.QSize(100, 30))
-		self.button_create_take_db.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_create_take_db.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.button_create_take = QtGui.QPushButton(self.widget)
+		self.button_create_take.setMinimumSize(QtCore.QSize(100, 30))
+		self.button_create_take.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_create_take.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: #4479BA;\n"
@@ -509,13 +509,13 @@ class Ui_MainWindow(object):
 "    background: orange;\n"
 "	color: black;\n"
 " }"))
-		self.button_create_take_db.setObjectName(_fromUtf8("button_create_take_db"))
+		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
 
-		self.verticalLayout_10.addWidget(self.button_create_take_db)
-		self.button_create_take_db_2 = QtGui.QPushButton(self.widget)
-		self.button_create_take_db_2.setMinimumSize(QtCore.QSize(100, 30))
-		self.button_create_take_db_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_create_take_db_2.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.verticalLayout_10.addWidget(self.button_create_take)
+		self.button_finish_take = QtGui.QPushButton(self.widget)
+		self.button_finish_take.setMinimumSize(QtCore.QSize(100, 30))
+		self.button_finish_take.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_finish_take.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: #4479BA;\n"
@@ -527,9 +527,9 @@ class Ui_MainWindow(object):
 "    background: orange;\n"
 "	color: black;\n"
 " }"))
-		self.button_create_take_db_2.setObjectName(_fromUtf8("button_create_take_db_2"))
+		self.button_finish_take.setObjectName(_fromUtf8("button_finish_take"))
 
-		self.verticalLayout_10.addWidget(self.button_create_take_db_2)
+		self.verticalLayout_10.addWidget(self.button_finish_take)
 		self.button_open_dir = QtGui.QPushButton(self.widget)
 		self.button_open_dir.setMinimumSize(QtCore.QSize(68, 30))
 		self.button_open_dir.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -552,10 +552,10 @@ class Ui_MainWindow(object):
 		self.button_open_dir.setObjectName(_fromUtf8("button_open_dir"))
 
 		self.verticalLayout_10.addWidget(self.button_open_dir)
-		self.button_open_virtual_conform_2 = QtGui.QPushButton(self.widget)
-		self.button_open_virtual_conform_2.setMinimumSize(QtCore.QSize(68, 30))
-		self.button_open_virtual_conform_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_open_virtual_conform_2.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.button_open_refresh_qshot = QtGui.QPushButton(self.widget)
+		self.button_open_refresh_qshot.setMinimumSize(QtCore.QSize(68, 30))
+		self.button_open_refresh_qshot.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_open_refresh_qshot.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -571,9 +571,9 @@ class Ui_MainWindow(object):
 "    background: #4479BA;\n"
 "	color: white;\n"
 " }"))
-		self.button_open_virtual_conform_2.setObjectName(_fromUtf8("button_open_virtual_conform_2"))
+		self.button_open_refresh_qshot.setObjectName(_fromUtf8("button_open_refresh_qshot"))
 
-		self.verticalLayout_10.addWidget(self.button_open_virtual_conform_2)
+		self.verticalLayout_10.addWidget(self.button_open_refresh_qshot)
 		self.button_open_dir_2 = QtGui.QPushButton(self.widget)
 		self.button_open_dir_2.setEnabled(False)
 		self.button_open_dir_2.setMinimumSize(QtCore.QSize(68, 30))
@@ -582,7 +582,7 @@ class Ui_MainWindow(object):
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(110,110,110);\n"
-"    color: rgb(130,130,130);\n"
+"    color: rgb(150,150,150);\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
@@ -605,7 +605,7 @@ class Ui_MainWindow(object):
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(110,110,110);\n"
-"    color: rgb(130,130,130);\n"
+"    color: rgb(150,150,150);\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
@@ -1625,18 +1625,18 @@ class Ui_MainWindow(object):
 		self.f_aspect_ratio.setCurrentIndex(2)
 		self.f_location.setCurrentIndex(0)
 		self.f_time_of_day.setCurrentIndex(0)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.take_combo.setDisabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.take_combo.setEnabled)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_layer.setEnabled)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_takenum.setEnabled)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_aperture.setEnabled)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_shutter.setEnabled)
-		QtCore.QObject.connect(self.radioButton, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_iso.setEnabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_layer.setDisabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_takenum.setDisabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_aperture.setDisabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_shutter.setDisabled)
-		QtCore.QObject.connect(self.radioButton_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_iso.setDisabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("toggled(bool)")), self.take_combo.setDisabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.take_combo.setEnabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_layer.setEnabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_takenum.setEnabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_aperture.setEnabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_shutter.setEnabled)
+		QtCore.QObject.connect(self.mode_create, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_iso.setEnabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_layer.setDisabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_takenum.setDisabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_aperture.setDisabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_shutter.setDisabled)
+		QtCore.QObject.connect(self.mode_edit, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_iso.setDisabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.f_animator, self.f_lighting_camera)
 		MainWindow.setTabOrder(self.f_lighting_camera, self.f_camera_assistant)
@@ -1665,8 +1665,8 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.pushButton, self.f_time_of_day)
 		MainWindow.setTabOrder(self.f_time_of_day, self.f_sm_cheese)
 		MainWindow.setTabOrder(self.f_sm_cheese, self.f_sm_mattepaint)
-		MainWindow.setTabOrder(self.f_sm_mattepaint, self.radioButton)
-		MainWindow.setTabOrder(self.radioButton, self.radioButton_2)
+		MainWindow.setTabOrder(self.f_sm_mattepaint, self.mode_create)
+		MainWindow.setTabOrder(self.mode_create, self.mode_edit)
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QTake beta 0.1", None, QtGui.QApplication.UnicodeUTF8))
@@ -1693,8 +1693,8 @@ class Ui_MainWindow(object):
 		self.f_camera_assistant.setItemText(1, QtGui.QApplication.translate("MainWindow", "Truls", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_camera_assistant.setItemText(2, QtGui.QApplication.translate("MainWindow", "Ove", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox.setTitle(QtGui.QApplication.translate("MainWindow", "Take Settings", None, QtGui.QApplication.UnicodeUTF8))
-		self.radioButton.setText(QtGui.QApplication.translate("MainWindow", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
-		self.radioButton_2.setText(QtGui.QApplication.translate("MainWindow", "Edit Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.mode_create.setText(QtGui.QApplication.translate("MainWindow", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.mode_edit.setText(QtGui.QApplication.translate("MainWindow", "Edit Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.layerLabel.setText(QtGui.QApplication.translate("MainWindow", "Layer", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_layer.setItemText(1, QtGui.QApplication.translate("MainWindow", "anim1", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_layer.setItemText(2, QtGui.QApplication.translate("MainWindow", "anim2", None, QtGui.QApplication.UnicodeUTF8))
@@ -1793,18 +1793,18 @@ class Ui_MainWindow(object):
 		self.unitLabel_2.setText(QtGui.QApplication.translate("MainWindow", "Unit", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_unit.setToolTip(QtGui.QApplication.translate("MainWindow", "Dont think we need this, and it should have been entered into Qshot already", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_unit.setStatusTip(QtGui.QApplication.translate("MainWindow", "Dont think we need this, and it should have been entered into Qshot already", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db.setToolTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db.setStatusTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db.setText(QtGui.QApplication.translate("MainWindow", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db_2.setToolTip(QtGui.QApplication.translate("MainWindow", "Conform and copy to server", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db_2.setStatusTip(QtGui.QApplication.translate("MainWindow", "Conform and copy to server", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take_db_2.setText(QtGui.QApplication.translate("MainWindow", "Finish Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take.setToolTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take.setStatusTip(QtGui.QApplication.translate("MainWindow", "Create the Dragon take folder, and add the take to Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_create_take.setText(QtGui.QApplication.translate("MainWindow", "Create Take", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_finish_take.setToolTip(QtGui.QApplication.translate("MainWindow", "Conform and copy to server", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_finish_take.setStatusTip(QtGui.QApplication.translate("MainWindow", "Conform and copy to server", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_finish_take.setText(QtGui.QApplication.translate("MainWindow", "Finish Take", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setToolTip(QtGui.QApplication.translate("MainWindow", "Open the main scene folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setStatusTip(QtGui.QApplication.translate("MainWindow", "Open the main scene folder", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir.setText(QtGui.QApplication.translate("MainWindow", "Open Folder", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_virtual_conform_2.setToolTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_virtual_conform_2.setStatusTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_open_virtual_conform_2.setText(QtGui.QApplication.translate("MainWindow", "Refresh Qshot", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_refresh_qshot.setToolTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_refresh_qshot.setStatusTip(QtGui.QApplication.translate("MainWindow", "Extract frame and take info, and regenerate thumbnails", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_open_refresh_qshot.setText(QtGui.QApplication.translate("MainWindow", "Refresh Qshot", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir_2.setToolTip(QtGui.QApplication.translate("MainWindow", "Not implemented", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir_2.setStatusTip(QtGui.QApplication.translate("MainWindow", "Not implemented", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_open_dir_2.setText(QtGui.QApplication.translate("MainWindow", "Open in Qshot", None, QtGui.QApplication.UnicodeUTF8))
