@@ -100,6 +100,37 @@ class CreateTakeGui(window2.MainWindow):
 ##		widget = getattr(self.gui, 'f_'+key)
 ##		qth.setValue(widget, value, blockSignals)
 
+	def setupUi(self):
+		self.gui = Ui_MainWindow()
+		self.gui.setupUi(self)
+		self.gui.tabWidget.setTabIcon(0, qicons2.film.movie_camera.getQIcon())
+		self.gui.tabWidget.setTabIcon(1, qicons2.actions.config.getQIcon())
+
+		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
+		self.gui.button_create_take_db.clicked[bool].connect(
+		        lambda *x: self.create_take(create_db=True, create_files=True))
+		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
+		self.gui.actionShow_CutList.triggered[bool].connect(
+		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
+
+		if FAKE_TAKE:
+			from PyQt4.phonon import Phonon
+			self.click = Click(self)
+			#self.gui.label.setText(u"FakeTake ™")
+			self.gui.button_shoot.clicked[bool].connect(self.shoot)
+		else:
+			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
+			self.gui.label.setText(u"Create Take")
+
+		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		self.gui.f_takenum.valueChanged.connect(self.set_path)
+		self.gui.f_length.valueChanged.connect(self._on_set_length)
+
+		self.gui.radioButton_2.clicked.connect(self._load_takes_in_combo)
+		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
+
 	def set_values(self):
 		self.gui.label_shotname.setText(self.args['shotname'])
 		qth.setValue(self.gui.f_animator, self.args['animator'], False)
@@ -144,33 +175,31 @@ class CreateTakeGui(window2.MainWindow):
 	def _on_set_length(self, value):
 		self.lengths[self.get('layer')] = value
 
-	def setupUi(self):
-		self.gui = Ui_MainWindow()
-		self.gui.setupUi(self)
-		self.gui.tabWidget.setTabIcon(0, qicons2.film.movie_camera.getQIcon())
-		self.gui.tabWidget.setTabIcon(1, qicons2.actions.config.getQIcon())
+	def _load_takes_in_combo(self, *x):
+		#import qshot.api.take as take_api
+		from qshot.sql.model import Take
+		self.takes = Take.find(Take.projectname=='solan2',
+		                       Take.shotname==self.args['shotname'])
+		self.gui.take_combo.blockSignals(True)
+		self.gui.take_combo.clear()
+		self.gui.take_combo.addItem('')
+		for t in self.takes:
+			self.gui.take_combo.addItem(t.code)
+		self.gui.take_combo.blockSignals(False)
 
-		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
-		self.gui.button_create_take_db.clicked[bool].connect(
-		        lambda *x: self.create_take(create_db=True, create_files=True))
-		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
-		self.gui.actionShow_CutList.triggered[bool].connect(
-		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
-
-		if FAKE_TAKE:
-			from PyQt4.phonon import Phonon
-			self.click = Click(self)
-			#self.gui.label.setText(u"FakeTake ™")
-			self.gui.button_shoot.clicked[bool].connect(self.shoot)
+	def _set_take_from_combo(self, num):
+		take = self.takes[num+1]
+		if take.thumbnail:
+			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
+			                                take.thumbnail['filmstrip'])
 		else:
-			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
-				if hasattr(self.gui, k):
-					getattr(self.gui, k).hide()
-			self.gui.label.setText(u"Create Take")
+			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
+			self.gui.button_shoot.setIcon(icon)
 
-		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
-		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.f_length.valueChanged.connect(self._on_set_length)
+		qth.setValue(self.gui.f_layer, take.layer)
+		qth.setValue(self.gui.f_takenum, take.takenum)
+		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
+		qth.setValue(self.gui.f_length, longest_length)
 
 
 	def settingsWrite(self):
@@ -185,7 +214,7 @@ class CreateTakeGui(window2.MainWindow):
 		try:
 			Path(self.gui.f_path.toPlainText()).startfile()
 		except Exception as err:
-			err = AngryBobby(self,  title=err.__class__.__name__,
+			err = AngryBobby(self, title=err.__class__.__name__,
 			                 message=str(err), showCancel=False)
 
 	def get_paths(self):
@@ -546,7 +575,7 @@ if __name__=='__main__':
 	                  'projectname': 'solan2',
 	                  'seqname': 'q002.0',
 	                  'shot_id': 18574L,
-	                  'shotname': u'q002.0_s002.0',
+	                  'shotname': u'q002.0_s001.0',
 	                  'thumbnail': {'filmstrip': {'frames': 16,
 	                                              'gapsize': 5L,
 	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',
