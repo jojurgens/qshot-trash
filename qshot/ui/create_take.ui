@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>890</width>
-    <height>647</height>
+    <height>706</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,11 +21,14 @@
    <layout class="QVBoxLayout" name="verticalLayout_3">
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout_4">
+      <property name="spacing">
+       <number>9</number>
+      </property>
       <item>
        <widget class="QLabel" name="label_shotname">
         <property name="font">
          <font>
-          <pointsize>14</pointsize>
+          <pointsize>15</pointsize>
           <weight>75</weight>
           <bold>true</bold>
          </font>
@@ -42,12 +45,38 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="label_length">
+       <widget class="QLabel" name="f_shortname">
+        <property name="minimumSize">
+         <size>
+          <width>39</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>50</width>
+          <height>16</height>
+         </size>
+        </property>
+        <property name="font">
+         <font>
+          <family>Trebuchet MS</family>
+          <pointsize>11</pointsize>
+          <weight>50</weight>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">color: orange;</string>
+        </property>
         <property name="text">
-         <string>241 frames/5.9 sec</string>
+         <string>m88</string>
         </property>
         <property name="alignment">
-         <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
         </property>
        </widget>
       </item>
@@ -63,6 +92,16 @@
          </size>
         </property>
        </spacer>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="f_id">
+        <property name="maximumSize">
+         <size>
+          <width>40</width>
+          <height>16777215</height>
+         </size>
+        </property>
+       </widget>
       </item>
       <item>
        <widget class="QSpinBox" name="shoot_frames_spinBox">
@@ -92,6 +131,9 @@
       </item>
       <item>
        <widget class="QComboBox" name="f_status">
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <item>
          <property name="text">
           <string/>
@@ -234,6 +276,21 @@
                   <width>250</width>
                   <height>264</height>
                  </size>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_length">
+                <property name="font">
+                 <font>
+                  <pointsize>11</pointsize>
+                 </font>
+                </property>
+                <property name="text">
+                 <string>241 frames/5.9 sec</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
                 </property>
                </widget>
               </item>
@@ -422,6 +479,41 @@
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_6">
               <item>
+               <layout class="QVBoxLayout" name="verticalLayout_30">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_19">
+                  <item>
+                   <widget class="QRadioButton" name="radioButton">
+                    <property name="text">
+                     <string>Create Take</string>
+                    </property>
+                    <property name="checked">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QRadioButton" name="radioButton_2">
+                    <property name="text">
+                     <string>Edit Take</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="take_combo">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
                <layout class="QFormLayout" name="formLayout">
                 <property name="fieldGrowthPolicy">
                  <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
@@ -447,6 +539,11 @@
                   <property name="editable">
                    <bool>true</bool>
                   </property>
+                  <item>
+                   <property name="text">
+                    <string/>
+                   </property>
+                  </item>
                   <item>
                    <property name="text">
                     <string>anim1</string>
@@ -568,7 +665,7 @@
                    <number>9999</number>
                   </property>
                   <property name="value">
-                   <number>50</number>
+                   <number>1</number>
                   </property>
                  </widget>
                 </item>
@@ -579,6 +676,9 @@
                     <width>20</width>
                     <height>16777215</height>
                    </size>
+                  </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
                   </property>
                   <property name="text">
                    <string/>
@@ -635,57 +735,6 @@
                  <string>Include Audio</string>
                 </property>
                </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="label_18">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="text">
-                 <string>Has: </string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_19">
-                <item>
-                 <widget class="QCheckBox" name="checkBox">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="toolTip">
-                   <string>Indicates whether the current shot has been marked as having dialogue in qShot.
-This doesn't necessarily mean that an audio file and x-sheet exists for it.</string>
-                  </property>
-                  <property name="statusTip">
-                   <string>Indicates whether the current shot has been marked as having dialogue in qShot. This doesn't necessarily mean that an audio file and x-sheet exists for it. </string>
-                  </property>
-                  <property name="text">
-                   <string>Dialogue</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QCheckBox" name="checkBox_2">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="text">
-                   <string>Audio</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QCheckBox" name="checkBox_3">
-                  <property name="enabled">
-                   <bool>false</bool>
-                  </property>
-                  <property name="text">
-                   <string>X-Sheet</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
               </item>
               <item>
                <spacer name="verticalSpacer">
@@ -825,7 +874,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="3" column="0">
                  <widget class="QLabel" name="fStopLabel_2">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -850,7 +899,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="3" column="1">
                  <widget class="QComboBox" name="f_aperture">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -970,7 +1019,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="6" column="0">
                  <widget class="QLabel" name="iSOLabel_2">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -995,7 +1044,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="6" column="1">
                  <widget class="QSpinBox" name="f_iso">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -1020,7 +1069,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="4" column="0">
                  <widget class="QLabel" name="shutterLabel_2">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -1045,7 +1094,7 @@ This doesn't necessarily mean that an audio file and x-sheet exists for it.</str
                 <item row="4" column="1">
                  <widget class="QSpinBox" name="f_shutter">
                   <property name="enabled">
-                   <bool>false</bool>
+                   <bool>true</bool>
                   </property>
                   <property name="minimumSize">
                    <size>
@@ -1351,13 +1400,10 @@ QPushButton::hover {
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="button_open_dir_2">
-               <property name="enabled">
-                <bool>false</bool>
-               </property>
+              <widget class="QPushButton" name="button_create_take_db_2">
                <property name="minimumSize">
                 <size>
-                 <width>68</width>
+                 <width>100</width>
                  <height>30</height>
                 </size>
                </property>
@@ -1365,31 +1411,27 @@ QPushButton::hover {
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="toolTip">
-                <string>Not implemented</string>
+                <string>Conform and copy to server</string>
                </property>
                <property name="statusTip">
-                <string>Not implemented</string>
+                <string>Conform and copy to server</string>
                </property>
                <property name="styleSheet">
                 <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(110,110,110);
-    color: rgb(130,130,130);
+    background: #4479BA;
+    color:  white;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
     background: orange;
 	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
  }</string>
                </property>
                <property name="text">
-                <string>Open in Qshot</string>
+                <string>Finish Take</string>
                </property>
               </widget>
              </item>
@@ -1434,6 +1476,89 @@ QPushButton::checked {
               </widget>
              </item>
              <item>
+              <widget class="QPushButton" name="button_open_virtual_conform_2">
+               <property name="minimumSize">
+                <size>
+                 <width>68</width>
+                 <height>30</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Extract frame and take info, and regenerate thumbnails</string>
+               </property>
+               <property name="statusTip">
+                <string>Extract frame and take info, and regenerate thumbnails</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+               </property>
+               <property name="text">
+                <string>Refresh Qshot</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="button_open_dir_2">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>68</width>
+                 <height>30</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Not implemented</string>
+               </property>
+               <property name="statusTip">
+                <string>Not implemented</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(110,110,110);
+    color: rgb(130,130,130);
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: #4479BA;
+	color: white;
+ }</string>
+               </property>
+               <property name="text">
+                <string>Open in Qshot</string>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="QPushButton" name="button_open_virtual_conform">
                <property name="enabled">
                 <bool>false</bool>
@@ -1473,46 +1598,6 @@ QPushButton::checked {
                </property>
                <property name="text">
                 <string>Play</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="button_open_virtual_conform_2">
-               <property name="minimumSize">
-                <size>
-                 <width>68</width>
-                 <height>30</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="toolTip">
-                <string>Extract frame and take info, and regenerate thumbnails</string>
-               </property>
-               <property name="statusTip">
-                <string>Extract frame and take info, and regenerate thumbnails</string>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-               </property>
-               <property name="text">
-                <string>Refresh Qshot</string>
                </property>
               </widget>
              </item>
@@ -3975,6 +4060,7 @@ p, li { white-space: pre-wrap; }
   <tabstop>f_camera_assistant</tabstop>
   <tabstop>f_layer</tabstop>
   <tabstop>f_takenum</tabstop>
+  <tabstop>f_length</tabstop>
   <tabstop>f_lens</tabstop>
   <tabstop>f_camera</tabstop>
   <tabstop>f_aperture</tabstop>
@@ -3983,7 +4069,6 @@ p, li { white-space: pre-wrap; }
   <tabstop>f_iso</tabstop>
   <tabstop>f_unit</tabstop>
   <tabstop>f_comments</tabstop>
-  <tabstop>f_fps</tabstop>
   <tabstop>f_aspect_ratio</tabstop>
   <tabstop>f_pushin</tabstop>
   <tabstop>rb_sync_qshot_immediately</tabstop>
@@ -3992,9 +4077,210 @@ p, li { white-space: pre-wrap; }
   <tabstop>rb_sync_qshot_manual</tabstop>
   <tabstop>f_sync_qshot_delaye_seconds</tabstop>
   <tabstop>f_copy_from_previous_take</tabstop>
+  <tabstop>f_fps</tabstop>
+  <tabstop>spinBox</tabstop>
+  <tabstop>pushButton</tabstop>
+  <tabstop>f_time_of_day</tabstop>
+  <tabstop>f_sm_cheese</tabstop>
+  <tabstop>f_sm_mattepaint</tabstop>
+  <tabstop>radioButton</tabstop>
+  <tabstop>radioButton_2</tabstop>
  </tabstops>
  <resources>
   <include location="icons/qrc.qrc"/>
  </resources>
- <connections/>
+ <connections>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>take_combo</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>288</x>
+     <y>127</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>293</x>
+     <y>145</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>take_combo</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>382</x>
+     <y>132</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>374</x>
+     <y>147</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_layer</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>318</x>
+     <y>130</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>331</x>
+     <y>182</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_takenum</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>310</x>
+     <y>130</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>352</x>
+     <y>200</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_aperture</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>272</x>
+     <y>128</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>566</x>
+     <y>190</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_shutter</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>263</x>
+     <y>131</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>566</x>
+     <y>217</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_iso</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>315</x>
+     <y>121</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>558</x>
+     <y>264</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_layer</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>405</x>
+     <y>126</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>417</x>
+     <y>180</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_takenum</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>428</x>
+     <y>130</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>430</x>
+     <y>204</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_aperture</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>395</x>
+     <y>132</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>556</x>
+     <y>181</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_shutter</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>364</x>
+     <y>132</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>556</x>
+     <y>207</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>radioButton_2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>f_iso</receiver>
+   <slot>setDisabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>385</x>
+     <y>124</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>631</x>
+     <y>268</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

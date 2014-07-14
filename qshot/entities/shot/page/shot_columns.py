@@ -11,6 +11,25 @@ import qshot.qgrid.delegates
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
 
+class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
+		item = index.internalPointer()
+		data = item.itemData[index.column()]
+		sourcedata = item._sourceData_
+		if 'color' not in sourcedata:
+			if sourcedata['_color']:
+				sourcedata['color'] = map(int, sourcedata['_color'].split(','))
+			else:
+				sourcedata['color'] = None
+		#data = data or index.internalPointer().itemData[index.column()]
+
+		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
+
+		if sourcedata['color']:
+			fontColor =  QtGui.QColor(*sourcedata['color'])
+
+		return fontColor, backgroundColor
+
 class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		data = data or index.internalPointer().itemData[index.column()]
@@ -104,6 +123,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
 		                                               {'wordwrap': True, 'delegate': 'shot'}),
+			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': ShortNameDelegate,
+		                                                       'hidden': not SOLAN2,'private': not SOLAN2}),
+
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN, 'wordwrap': 1}),
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),

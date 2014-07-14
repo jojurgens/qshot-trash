@@ -79,10 +79,10 @@
     <enum>Qt::NoFocus</enum>
    </property>
    <property name="styleSheet">
-    <string notr="true">color: rgb(170, 0, 0); letter-spacing:3px;</string>
+    <string notr="true">color: orange;</string>
    </property>
    <property name="text">
-    <string>x92</string>
+    <string>d21</string>
    </property>
    <property name="alignment">
     <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
@@ -117,9 +117,9 @@
   <widget class="QLineEdit" name="lineEdit_3">
    <property name="geometry">
     <rect>
-     <x>200</x>
-     <y>140</y>
-     <width>121</width>
+     <x>220</x>
+     <y>270</y>
+     <width>91</width>
      <height>21</height>
     </rect>
    </property>
@@ -151,7 +151,7 @@
     <rect>
      <x>130</x>
      <y>270</y>
-     <width>101</width>
+     <width>71</width>
      <height>21</height>
     </rect>
    </property>
@@ -162,7 +162,7 @@
     <bool>false</bool>
    </property>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>9</x>
@@ -244,7 +244,7 @@
     </item>
    </layout>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>10</x>
@@ -437,6 +437,18 @@
     <string>Dialogue</string>
    </property>
   </widget>
+  <zorder>button_shoot</zorder>
+  <zorder>lineEdit</zorder>
+  <zorder>label_shotname_2</zorder>
+  <zorder>label_2</zorder>
+  <zorder>lineEdit_2</zorder>
+  <zorder>lineEdit_3</zorder>
+  <zorder>lineEdit_4</zorder>
+  <zorder>lineEdit_5</zorder>
+  <zorder>layoutWidget</zorder>
+  <zorder>layoutWidget</zorder>
+  <zorder>label</zorder>
+  <zorder>label_length</zorder>
  </widget>
  <customwidgets>
   <customwidget>

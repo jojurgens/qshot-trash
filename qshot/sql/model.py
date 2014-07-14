@@ -484,6 +484,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256), nullable=True)
+	shortname   = sq.Column(sq.String(16), nullable=True)
+	_color      = sq.Column(sq.String(16), nullable=True)
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
@@ -832,8 +834,16 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio_offset = sq.Column(sq.Integer) # 'filePath_audio',
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-	xml       = sq.Column(sq.PickleType)
+	_thumbnail   = sq.Column(sq.VARCHAR(2048))
+	xml          = sq.Column(sq.PickleType)
+
+##	@property
+##	def thumbnail(self):
+##		import datetime
+##		from qshot import Path
+##		if self._thumbnail:
+##			return eval(self._thumbnail)
+##		return {}
 
 
 ##class Takeframe(EntityBase, DeclarativeBase):

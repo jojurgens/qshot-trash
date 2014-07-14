@@ -2,12 +2,12 @@
 
 # Resource object code
 #
-# Created: Thu Jul 10 00:52:21 2014
+# Created: Mon Jul 14 11:42:19 2014
 #      by: The Resource Compiler for PyQt (Qt v4.7.1)
 #
 # WARNING! All changes made in this file will be lost!
 
-from qshot.qt import QtCore
+from PyQt4 import QtCore
 
 qt_resource_data = "\
 \x00\x00\x0c\xcd\
