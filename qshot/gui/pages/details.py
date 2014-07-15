@@ -66,24 +66,18 @@ class Details(QtGui.QWidget):
 		self._junior = junior
 		self._junior = False # was a stupid idea
 
-		self.form = Form(self)
-
-		self.dirty = False
-		self.initial_values = {}
-		self.setting_initial_values = True
-
-		self._signalProxy_resized = \
-	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
-		                                         delay=0.2,
-		                                         slot=self._delayed_resizeEvent)
-
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-##		if junior:
-##			import qshot.ui.shot_form_solan2_junior_ui as ui
-##		else:
+		self.form = Form(self)
+
+		self.dirty = False
+		self.initial_values = {}
+
+		self.setting_initial_values = True
+
+		# build gui stuff on form. This all should  probably be moved down to form class
 		import qshot.ui.shot_form_solan2_ui as ui
 
 		self.gui = self._setupUi(ui)
@@ -92,6 +86,16 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
+		self._signalProxy_resized = \
+	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
+		                                         delay=0.2,
+		                                         slot=self._delayed_resizeEvent)
+
+
+##		if junior:
+##			import qshot.ui.shot_form_solan2_junior_ui as ui
+##		else:
+
 		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
 
 
@@ -568,7 +572,6 @@ class _FormBase(object):
 
 	def load(self, sourcedata):
 		self.__debug('set values on %i sourcedata'%len(sourcedata))
-		# 38738739
 
 		self.set_dirty(False, '_load_form')
 		self.DADDY._sig_hide_info_popup.emit()

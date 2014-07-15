@@ -130,196 +130,44 @@ class CreateTakeGui(window2.MainWindow):
 		}
 		del(self.args['self'])
 
-		self._build()
-		self._connect_slots()
-
-		self.set_values()
-		self.set_path()
+		self.form = Form(self)
+		self.form.set_values_from_shot(shotname, animator, lighting_camera,
+		                               'Truls', thumbnail)
 
 		self.takes = None
-		self.current_take = None
-
-##	def set_value(self, key, value, blockSignals=True):
-##		widget = getattr(self.gui, 'f_'+key)
-##		qth.setValue(widget, value, blockSignals)
-
-	def _build(self):
-		self.gui = Ui_MainWindow()
-		self.gui.setupUi(self)
-
-		if not FAKE_TAKE:
-			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
-				if hasattr(self.gui, k):
-					getattr(self.gui, k).hide()
-
-		self.gui.frameLengthMenu = FrameLengthMenu(self)
-		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
-
-	def _connect_slots(self):
-		self.gui.button_open_dir.clicked[bool].connect(self.open_dir)
-		self.gui.button_create_take.clicked[bool].connect(
-		        lambda *x: self.create_take(create_db=True, create_files=True))
-		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
-		self.gui.actionShow_CutList.triggered[bool].connect(
-		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
-
-		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
-		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
-		self.gui.f_length.valueChanged.connect(self._on_set_length)
-
-		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
-		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
-		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
-
-		if FAKE_TAKE:
-			from PyQt4.phonon import Phonon
-			self.click = Click(self)
-			#self.gui.label.setText(u"FakeTake ™")
-			self.gui.button_shoot.clicked[bool].connect(self.shoot)
-
-		self.gui.f_comments.valueChanged.connect(
-		    lambda *x: self.set_dirty(True))
-
-		self.gui.f_comments.looseFocus.connect(self._on_widget_lost_focus)
-
-		for f in ('f_animator','f_lighting_camera', 'f_camera_assistant',
-		          'f_lens', 'f_camera'):
-			widget = getattr(self.gui, f)
-			widget.currentIndexChanged[str].connect(self.save)
-
-	def set_values(self):
-		self._setting_initial_values = True
-		self.gui.label_shotname.setText(self.args['shotname'])
-		qth.setValue(self.gui.f_animator, self.args['animator'], True)
-		qth.setValue(self.gui.f_lighting_camera, self.args['lighting_camera'], True)
-		qth.setValue(self.gui.f_camera_assistant, self.args.get('camera_assistant',''), True)
-
-		if self.args['thumbnail']:
-			self.gui.button_shoot.setSource(self.args['thumbnail']['thumbnail'],
-			                                self.args['thumbnail']['filmstrip'])
-		else:
-			self.gui.button_shoot.setIcon(
-			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
-
-		self.set_layer('anim')
-		self.set_dirty(False)
-		self._setting_initial_values = False
-
-	def get_values(self):
-		values = {}
-		for k, widget in self.gui.__dict__.items():
-			if k.startswith('f_'):
-				values[k[2:]] = qth.getValue(widget)
-		return values
-
-	def get(self, key, default=-666):
-		values = self.get_values()
-		if key not in values and default==-666:
-			raise KeyError(key)
-		return values.get(key, default)
-
-	def set_layer(self, what):
-		if 'anim' in what:
-			length = self.lengths.get(what, self.args['total_length'])
-			self.gui.f_length.setValue(length)
-		else:
-			length = self.lengths.get(what, 1)
-			self.gui.f_length.setValue(length)
-
-	def _on_set_length(self, value):
-		self.lengths[self.get('layer')] = value
-
-
-	def _on_widget_lost_focus(self, widget, value):
-		"""Called when ``looseFocus`` is emitted by the EditWidgets.
-		This fires off ``save``."""
-		if not self._dirty:
-			return
-		key = widget.objectName()[2:]
-
-		if widget._defaultValue in (None, '') and value in (None,''):
-			return
-		if widget._defaultValue != value:
-			self.save()
-		if hasattr(widget, 'setDirty'):
-			widget.setDirty(False)
-
-	def _load_takes_in_combo(self, *x):
-		#import qshot.api.take as take_api
-		from qshot.sql.model import Take
-		self.takes = Take.find(Take.projectname=='solan2',
-		                       Take.shotname==self.args['shotname'])
-		self.gui.take_combo.blockSignals(True)
-		self.gui.take_combo.clear()
-		self.gui.take_combo.addItem('')
-		for t in self.takes:
-			self.gui.take_combo.addItem(t.code)
-		self.gui.take_combo.blockSignals(False)
-
-	def _set_take_from_combo(self, num):
-		take = self.takes[num-1]
-		self.current_take = take
-		if take.thumbnail:
-			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
-			                                take.thumbnail['filmstrip'])
-		else:
-			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
-			self.gui.button_shoot.setIcon(icon)
-
-		qth.setValue(self.gui.f_id, take.id)
-		qth.setValue(self.gui.f_layer, take.layer)
-		qth.setValue(self.gui.f_takenum, take.takenum)
-		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-		qth.setValue(self.gui.f_length, longest_length)
-
-	def set_dirty(self, state):
-		if self.gui.mode_create.isChecked():
-			state = False
-		self._dirty = state
-
-	def save(self):
-		self
-
 
 
 	def settingsWrite(self):
 		settings = super(CreateTakeGui, self).settingsWrite()
 		settings.beginGroup('guiValues')
-		#settings.setValue('f_shot', self.gui.f_shot.text())
-		#settings.setValue('f_path', self.gui.f_path.toPlainText())
+		#settings.setValue('f_shot', self.form.gui.f_shot.text())
+		#settings.setValue('f_path', self.form.gui.f_path.toPlainText())
 		settings.endGroup()
 
 
 	def open_dir(self):
 		try:
-			Path(self.gui.f_path.toPlainText()).startfile()
+			Path(self.form.gui.f_path.toPlainText()).startfile()
 		except Exception as err:
 			err = AngryBobby(self, title=err.__class__.__name__,
 			                 message=str(err), showCancel=False)
 
+	def fetch_takes(self):
+		from qshot.sql.model import Take
+		self.takes = Take.find(Take.projectname=='solan2',
+		                       Take.shotname==self.args['shotname'])
+		return self.takes
+
+
 	def get_paths(self):
 		return paths.get_paths(self.args['projectname'], self.args['seqname'],
 		                       self.args['shotname'],
-		                       self.gui.f_layer.currentText(),
-		                       self.gui.f_takenum.value())
+		                       self.form.gui.f_layer.currentText(),
+		                       self.form.gui.f_takenum.value())
 
 	def get_takedata(self):
 		takepaths = self.get_paths()
 		return paths.resolve_takedata_from_path(takepaths['takedir'])
-
-
-	def set_path(self, *x):
-		if CONFIG.IS_DEV:
-			paths = self.get_paths()
-			self.gui.f_path.setText(paths['take'])
-		else:
-			try:
-				paths = self.get_paths()
-				self.gui.f_path.setPlainText(paths['take'])
-			except Exception as err:
-				self.gui.f_path.setPlainText(repr(err))
-
 
 	def create_take(self, create_db=True, create_files=True):
 		import qshot.programs.dragon.create_take as create
@@ -335,7 +183,7 @@ class CreateTakeGui(window2.MainWindow):
 			return
 		if not self._validate_xsheet(paths['xsheet']):
 			return
-		if not self.gui.f_layer.currentText():
+		if not self.form.gui.f_layer.currentText():
 			message = AngryBobby(self, message = 'Please select layer',
 				                 buttons = [' Create take anyway '],
 				                 showOk = False,
@@ -361,8 +209,8 @@ class CreateTakeGui(window2.MainWindow):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
 			new_take = create.create_take_db(projectname, seqname, shotname,
-			                               layer        = self.gui.f_layer.currentText(),
-			                               takenum      = self.gui.f_takenum.value(),
+			                               layer        = self.form.gui.f_layer.currentText(),
+			                               takenum      = self.form.gui.f_takenum.value(),
 			                               create_files = create_files,
 			                               paths        = paths,
 			                               copy_xsheet  = paths['xsheet'].exists(),
@@ -371,41 +219,10 @@ class CreateTakeGui(window2.MainWindow):
 				return
 			self.take_created.emit(new_take)
 
-			self.set_edit_mode('edit', new_take.code)
-			#self.gui.radioButton_2.setChecked(True)
-
-##			self.gui.f_path.setPlainText(paths['take'])
-##			self.gui.f_id.setText(take.id)
-##			self.gui.statu
+			self.form.set_edit_mode('edit', reload_takes=True,
+			                        select_take=new_take.code)
 
 			self.showInformation('Happy', 'Take created')
-
-
-	def set_edit_mode(self, mode, select_take=None):
-		if hasattr(self, 'HACKFUCK'):
-			return
-		self._load_takes_in_combo()
-		gui = self.gui
-		if select_take:
-			qth.setValue(self.gui.take_combo, select_take)
-		if mode=='edit':
-			self.HACKFUCK = True
-			self.gui.mode_edit.setChecked(True)
-			self.gui.mode_edit.clicked.emit(True)
-			del(self.HACKFUCK)
-			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
-			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
-			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
-		else:
-			self.HACKFUCK = True
-			self.gui.mode_create.setChecked(True)
-			self.gui.mode_create.clicked.emit(True)
-			del(self.HACKFUCK)
-			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
-			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
-			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 
 
 	def keyPressEvent(self, event):
@@ -427,7 +244,7 @@ class CreateTakeGui(window2.MainWindow):
 		        "Could not find any X-Sheet take in the expected location:\n%s"
 		         "\n\nIf you create the take, you'll have to create any required\n"
 		         "X-Sheet data in the actual animation take."
-		         "\n\nAre you sure you want to continue?") % paths['xsheet']
+		         "\n\nAre you sure you want to continue?") % xsheet_path
 
 			message = AngryBobby(self, message = message,
 				                 buttons = [' Create take anyway '],
@@ -442,8 +259,8 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_length(self):
-		if 'anim' in self.get('layer'):
-			if self.get('length') != self.lengths['original']:
+		if 'anim' in self.form.get('layer'):
+			if self.form.get('length') != self.lengths['original']:
 				msg = QtGui.QMessageBox
 				ask = msg.question(self,
 				        'Not default length',
@@ -460,7 +277,7 @@ class CreateTakeGui(window2.MainWindow):
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
-		paths = self.get_paths()
+		paths = self.DADDY.get_paths()
 
 		if not paths['take'].exists():
 			AngryBobby(self, 'Oh dear lord',
@@ -468,9 +285,9 @@ class CreateTakeGui(window2.MainWindow):
 			           showCancel=False)
 			return
 
-		for i in range(self.gui.shoot_frames_spinBox.value()):
+		for i in range(self.form.gui.shoot_frames_spinBox.value()):
 			self.click.play()
-			#paths = self.get_paths()
+			#paths = self.DADDY.get_paths()
 			shoot_test_frame(paths)
 
 		#print process.communicate()
@@ -480,12 +297,12 @@ class CreateTakeGui(window2.MainWindow):
 		from qshot.sql.model import Take
 		#takes = Take.find(take.projectname=='solan2',
 		#                  shotname=self.args['shotname'])
-		if not self.current_take:
+		if not self.form.current_take:
 			return
 ##			AngryBobby(self, message=("Something isn't working.\n"
 ##			                          "Please tell Jo that error 82912 ocurred"))
-		take = self.current_take
-		gui = self.gui
+		take = self.form.current_take
+		gui = self.form.gui
 
 		import qshot.api.take as api_take
 		reload(api_take)
@@ -498,6 +315,222 @@ class CreateTakeGui(window2.MainWindow):
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
 		                commit=True)
+
+
+
+import qshot.gui.pages.details as details
+class Form(QtCore.QObject, details._FormBase):
+	signal_shoot_frame = QtCore	.pyqtSignal()
+	signal_save = QtCore.pyqtSignal()
+
+	def __init__(self, daddy):
+		super(Form, self).__init__(daddy)
+		self.form = self
+		self.DADDY = daddy
+		self._build()
+		#self.form.set_values_from_shot()
+		#self.form.set_path()
+		self._connect_slots()
+
+		self.takes = None
+		self.current_take = None
+
+	def _build(self):
+		self.gui = Ui_MainWindow()
+		self.gui.setupUi(self.DADDY)
+
+		if not FAKE_TAKE:
+			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
+
+		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
+		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
+
+
+	def _connect_slots(self):
+		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
+		self.gui.button_create_take.clicked[bool].connect(
+		        lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
+		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
+		self.gui.actionShow_CutList.triggered[bool].connect(
+		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
+
+		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
+		self.gui.f_takenum.valueChanged.connect(self.set_path)
+		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
+		self.gui.f_length.valueChanged.connect(self._on_set_length)
+
+		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
+		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
+		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
+
+		if FAKE_TAKE:
+			from PyQt4.phonon import Phonon
+			self.click = Click(self)
+			#self.gui.label.setText(u"FakeTake ™")
+			self.gui.button_shoot.clicked[bool].connect(lambda *x: self.signal_shoot_frame.emit())
+
+		self.gui.f_comments.valueChanged.connect(
+		    lambda *x: self.set_dirty(True))
+
+		self.gui.f_comments.looseFocus.connect(self._on_widget_lost_focus)
+
+		for f in ('f_animator','f_lighting_camera', 'f_camera_assistant',
+		          'f_lens', 'f_camera'):
+			widget = getattr(self.gui, f)
+			widget.currentIndexChanged[str].connect(lambda x: self.signal_save.emit())
+
+
+	def load_takes_in_combo(self, *x):
+		# todo: Move all of this up and just use signals
+		# there are lots of other places where we may load the takes from
+		self.takes = self.DADDY.fetch_takes()
+
+		self.gui.take_combo.blockSignals(True)
+		self.gui.take_combo.clear()
+		self.gui.take_combo.addItem('')
+		for t in self.takes:
+			self.gui.take_combo.addItem(t.code)
+		self.gui.take_combo.blockSignals(False)
+
+
+	def _set_take_from_combo(self, num):
+		take = self.takes[num-1]
+		self.current_take = take
+		if take.thumbnail:
+			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
+			                                take.thumbnail['filmstrip'])
+		else:
+			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
+			self.gui.button_shoot.setIcon(icon)
+
+		qth.setValue(self.gui.f_id, take.id)
+		qth.setValue(self.gui.f_layer, take.layer)
+		qth.setValue(self.gui.f_takenum, take.takenum)
+		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
+		qth.setValue(self.gui.f_length, longest_length)
+
+
+	def set_values_from_shot(self, shotname, animator, lighting_camera,
+	                         camera_assistant, thumbnail, **swallow):
+		#self.DADDY._setting_initial_values = True
+##		self.gui.label_shotname.setText(self.DADDY.args['shotname'])
+##		qth.setValue(self.gui.f_animator, self.DADDY.args['animator'], True)
+##		qth.setValue(self.gui.f_lighting_camera, self.DADDY.args['lighting_camera'], True)
+##		qth.setValue(self.gui.f_camera_assistant, self.DADDY.args.get('camera_assistant',''), True)
+
+		self.gui.label_shotname.setText(shotname)
+		qth.setValue(self.gui.f_animator, animator, True)
+		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
+		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+
+		if thumbnail:
+			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
+			                                thumbnail['filmstrip'])
+		else:
+			self.gui.button_shoot.setIcon(
+			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
+
+		self.set_layer('anim1')
+		self.set_dirty(False)
+		#self.DADDY.setting_initial_values = False
+
+
+	def get_values(self):
+		values = {}
+		for k, widget in self.gui.__dict__.items():
+			if k.startswith('f_'):
+				values[k[2:]] = qth.getValue(widget)
+		return values
+
+
+	def get(self, key, default=-666):
+		values = self.get_values()
+		if key not in values and default==-666:
+			raise KeyError(key)
+		return values.get(key, default)
+
+
+	def set_layer(self, what):
+		if 'anim' in what:
+			length = self.DADDY.lengths.get(what, self.DADDY.args['total_length'])
+			self.gui.f_length.setValue(length)
+		else:
+			length = self.DADDY.lengths.get(what, 1)
+			self.gui.f_length.setValue(length)
+
+	def _on_set_length(self, value):
+		self.DADDY.lengths[self.get('layer')] = value
+
+
+	def _on_widget_lost_focus(self, widget, value):
+		"""Called when ``looseFocus`` is emitted by the EditWidgets.
+		This fires off ``save``."""
+		if not self._dirty:
+			return
+		key = widget.objectName()[2:]
+
+		if widget._defaultValue in (None, '') and value in (None,''):
+			return
+		if widget._defaultValue != value:
+			self.save()
+		if hasattr(widget, 'setDirty'):
+			widget.setDirty(False)
+
+
+	def set_dirty(self, state):
+		if self.gui.mode_create.isChecked():
+			state = False
+		self._dirty = state
+
+
+	def set_path(self, *x):
+		print 'set_path DISABLED'
+		#return
+		if CONFIG.IS_DEV:
+			paths = self.DADDY.get_paths()
+			self.gui.f_path.setText(paths['take'])
+		else:
+			try:
+				paths = self.DADDY.get_paths()
+				self.gui.f_path.setPlainText(paths['take'])
+			except Exception as err:
+				self.gui.f_path.setPlainText(repr(err))
+
+	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
+		if hasattr(self, 'HACKFUCK'):
+			return
+		gui = self.gui
+		if mode=='edit':
+			self.HACKFUCK = True
+			self.gui.mode_edit.setChecked(True)
+			self.gui.mode_edit.clicked.emit(True)
+			del(self.HACKFUCK)
+			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
+			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+		else:
+			self.HACKFUCK = True
+			self.gui.mode_create.setChecked(True)
+			self.gui.mode_create.clicked.emit(True)
+			del(self.HACKFUCK)
+			self.gui.button_create_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
+			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+
+		for k in 'f_layer f_takenum f_aperture f_shutter f_iso'.split(' '):
+			widget = getattr(self.gui, k)
+			widget.setDisabled(mode=='edit')
+		self.gui.take_combo.setEnabled(mode=='edit')
+
+		if reload_takes:
+			self.load_takes_in_combo()
+		if select_take:
+			qth.setValue(self.gui.take_combo, select_take)
 
 
 class AngryBobby(QtGui.QDialog):
