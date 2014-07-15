@@ -8,6 +8,13 @@ _LOGNAME = get_logname(__file__)
 DEBUG = register_logger(_LOGNAME).debug
 
 if 1:
+	def fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
+		if not what:
+			what = self.what
+			if not what:
+				what='shot_dir'
+		self.toolbar.buttons[what].setChecked(True)
+
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		#prinxt 'set_shitfucker', (entity_type, what, len(data), kwargs)
 		DEBUG (str([entity_type, what]))
@@ -132,10 +139,10 @@ if 1:
 			if not shotname:
 				# oh but what the fuck
 				shotname = data[0]['code']
-			if not what:
-				what = self.WHAT_HACK
-				if not what or what=='shotdir':
-					what = 'shot_dir'
+##			if not what:
+##				what = self.WHAT_HACK
+##				if not what or what=='shotdir':
+##					what = 'shot_dir'
 			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
 	             projectpaths, change_shot, step, called_from)
 		len_data = len(data)
@@ -304,16 +311,18 @@ if 1:
 	                    projectpaths=None, change_shot=True, step='', called_from=''):
 		import qshot.programs.dragon.paths
 		reload(qshot.programs.dragon.paths)
+		what = what or self.what
+		self.what = what or 'shot_dir'
 		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		#if what=='editorial':
-		return self.chdir(paths[what])
+		return self.chdir(paths[self.what])
 
 		return False
 
 
-def set_button_visibility(self, entity_type, what):
+def set_button_visibility(self, entity_type):
 	for k, thing in self.buttons.items():
 		thing.setVisible(thing.entity_type==entity_type)
 

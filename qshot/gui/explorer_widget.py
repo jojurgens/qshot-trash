@@ -282,7 +282,13 @@ class ExplorerWidget(QtGui.QWidget):
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self.__debug('')
 		self._shitfuck_args = locals().copy()
-		self.toolbar.set_button_visibility(entity_type, what)
+		self.toolbar.set_button_visibility(entity_type)
+
+		# why this happen w data on solan? Does it happen anywhere else?
+		if not data:
+			data = self.entities
+			if data[0]['projectname'] != 'solan2':
+				data
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button:
@@ -312,8 +318,11 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['shotdir'].setChecked(True)
 					self.what = 'shotdir'
 
-		#if CONFIG.debug['reload_exploretab']:
-		reload(scratch)#
+		if CONFIG.debug['reload_exploretab']: reload(scratch)#
+		# let's try to fix this button stuff
+		if data[0]['projectname']=='solan2':
+			scratch.fix_stupid_buttons(self, entity_type, what, data, set_button, **kwargs)
+
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
 	def hide_widgets(self):
@@ -568,7 +577,7 @@ class ToolBar(QtGui.QToolBar):
 			               ('X-Sheet','xsheet_dir'),
 			               ('Sequence','seq_dir'),
 			               ('Shot','shot_dir'),
-			               ('Takes','take'),
+			               ('Takes','scene_dir'),
 			               ('Plates','plate_root'),
 			               ('Comp','comp_dir'),
 			               ('Comp Output','output_comp'))
@@ -610,10 +619,10 @@ class ToolBar(QtGui.QToolBar):
 ##			if k in self.__dict__:
 ##				self.buttons[k].setEnabled(on_off)
 
-	def set_button_visibility(self, entity_type, what):
+	def set_button_visibility(self, entity_type):
 		if CONFIG.debug['reload_exploretab']:
 			reload(scratch)
-		scratch.set_button_visibility(self, entity_type, what)
+		scratch.set_button_visibility(self, entity_type)
 
 
 
