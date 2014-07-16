@@ -44,16 +44,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 		path = Path(v.path_root, v.path_base)
 
 	# Dirty DragonFrame take hack - use hq frames (usually smaller, so quicker conversion)
-	# This may fail on dragons folders that arent in their stanard locations
-	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	if v.take_id and v.step=='shoot':
-		import qshot.programs.dragon.paths as dragonpaths
-		takedata = dragonpaths.resolve_takedata_from_path(path.parent)
-		takepaths = dragonpaths.get_paths(**takedata)
-		path_hq = takepaths['hq'] + '/' + path.name
-		if Path(path_hq).parent.exists():
-			path = Path(path_hq)
-
+##	if v.take_id and v.step=='shoot':
+	if any([x in v.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+		name = '_'.join(path.parent.name.split('_')[:-1])
+		hq_path = Path(path.up(2), name+'_feed/hq/', path.name)
+		if hq_path.parent.exists():
+			path = hq_path
 
 	length = length or v.length
 	"""
@@ -220,16 +216,18 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	return entry
 
 def _filmstrip_montage(pth, w,h, frames, path_filmstrip):
+	if not frames:
+		return
 	frames = frames[:]
 	if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-		for i,f in enumerate(frames):
-			# from 2103x1401
-			frames[i] = f+'[2103x1183+0+109]'
-##	elif 'knerten_02' in frames[0]:
-##		for i,f in enumerate(frames):
-##			frames[i] = f+'[1920x1080+64+28]'
-
-
+		if '/solan/' in frames[0]:
+			for i,f in enumerate(frames):
+				# from 2103x1401
+				frames[i] = f+'[2103x1183+0+109]'
+		else:
+			for i,f in enumerate(frames):
+				frames[i] = f+'[1056x594+0+55]'
+##	elif 'knerten_02' in frames[0]: for i,f in enumerate(frames): frames[i] = f+'[1920x1080+64+28]'
 
 	cmd = ('%s/montage -geometry %ix%i>+4+300 -background rgb(57,57,57) -tile x1 -quality 80  %s  %s' \
 		   % (IMAGEMAGICK, w,h, ' '.join(frames), path_filmstrip % w)) # 240x135>+4+300
