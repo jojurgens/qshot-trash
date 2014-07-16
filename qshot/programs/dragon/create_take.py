@@ -132,15 +132,15 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	args = locals().copy()
 
-	create_scene_folder(paths['scene'])
+	create_scene_folder(paths['scene_dir'])
 	create_take_folder(paths=paths)
 
 	if copy_xsheet:
-		source = paths['xsheet'] / 'take.xml'
-		dest = paths['take'] / 'take.xml'
-		source.copy_to(paths['take'], overwrite=dconfig.OVERWRITE)
+		source = paths['xsheet']
+		dest = paths['xml']
+		source.copy_to(dest, overwrite=dconfig.OVERWRITE)
 	else:
-		result = write_take_xml(paths['take'], **args)
+		result = write_take_xml(paths['take_dir'], **args)
 		if isinstance(result, BaseException):
 			return
 
@@ -148,7 +148,8 @@ def create_take_db(arg1, seqname='', shotname='',
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
-	takedata = take_paths.resolve_takedata_from_path(paths['exposure']) # fixme: resolves takenum wrong
+	takedata = take_paths.resolve_takedata_from_path(paths['exposure_dir']) # fixme: resolves takenum wrong
+
 	take = scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
 
 	return take
@@ -258,17 +259,17 @@ def create_take_folder(arg1='', seqname='', shotname='',
 	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
 		                                  layer, takenum, exposure_num)
 
-	create_scene_folder(paths['scene'], folder_icon)
+	create_scene_folder(paths['scene_dir'], folder_icon)
 
 	if folder_icon:
-		Path(paths['take'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
-		Path(paths['exposure'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
-		os.system('attrib +s "%s"' % paths['take'])
-		os.system('attrib +s "%s"' % paths['exposure'])
+		Path(paths['take_dir'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
+		Path(paths['exposure_dir'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
+		os.system('attrib +s "%s"' % paths['take_dir'])
+		os.system('attrib +s "%s"' % paths['exposure_dir'])
 	else:
-		paths['take'].mkdir()
-		paths['exposure'].mkdir()
-	return paths['take']
+		paths['take_dir'].mkdir()
+		paths['exposure_dir'].mkdir()
+	return paths['take_dir']
 
 """
 shot   pre_silence  head   cut_in   cut_out   tail   post_silence

@@ -56,6 +56,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			ff(self, 'Path error', None, None, icon=qicons.firebug, enabled=False)
 			return
 		#shotfolder = d['path_root'] or self.get_paths()['take']
-		takedir = Path(d['path_root'] or self.get_paths()['take'])
+		takedir = Path(d['path_root'] or self.get_paths()['take_dir'])
 		ff(self, 'Open Main Take Folder', takedir,
 		   icon = qicons2.apps.dragon_scenefolder_16)

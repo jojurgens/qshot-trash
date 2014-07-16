@@ -17,13 +17,14 @@ from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
+import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.untangle_xml as untangle_xml
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 # THINK: Do we want to log all events? If so, this will be done for every frame shot.
 EVENTLOG = True
-if EVENTLOG:
+if not EVENTLOG:
 	import qshot.sql.events
 	qshot.sql.events.NO_EVENTS = True
 
@@ -67,35 +68,23 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            exposure_num = takedata['exposure_num'])
 
 	# read various camera related data from the take.xml file
-	if 1:
-		_log1(2, 'Updating take: '%TAKE, vrb, st)
-		xmldata = untangle_xml.extract(takedata['xml'])
-		cam = xmldata['X1']['cameraSettings']
-
-		DATA.update({'aperture': cam['Aperture'],
-		             'iso': cam['ISO'],
-		             'shutter': cam['Shutter Speed'],
-		             'image_quality': cam['Image Quality']})
-		# We usually get the audio path from the path template, but whatever is
-		# set in the take.xmlfile takes priority.
-		# todo: Should we audio_offset save this in microseconds or frames?
-		DATA['audio_offset'] = xmldata['audio']['segment']['microsecondOffset']
-		DATA['audio_offset'] = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
-		DATA['audio']        = xmldata['audio']['soundFile']
-##	except Exception as err:
-##		_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
+	_read_xml_data(st, vrb, TAKE, takedata, DATA)
 
 	# Real length of take, ie number of jpg frames.
-	# (What if it's only raw?. Maybe count files in feed dir instead)
+# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
 	# inside Dragon with virtual, held and hidden frames
 	files_fullres    = takedata['takedir'].files('*.jpg')
+
+	# Check for raw frames if no jpg files found
+	if not files_fullres:
+		files_fullres    = takedata['takedir'].files('*.'+dconfig.RAW_EXT)
 	DATA['length_real'] = len(files_fullres)
 
-	if not TAKE.status: # set status if it isnt set
-		DATA['status']  = ['created','shooting'][TAKE.length_real > 0]
+	if not TAKE.status or TAKE.status=='planned': # set status if it isnt set
+		DATA['status']  = ['rdy','ip'][TAKE.length_real > 0]
 
 	_log_dict(2, DATA, vrb)
 
@@ -117,8 +106,37 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	return TAKE
 
+def _read_xml_data(st, vrb, TAKE, takedata, DATA):
+	# todo: Which camera to read
+	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
+	def read():
+		xmldata = untangle_xml.extract(takedata['xml'])
+		cam = xmldata['X1']['cameraSettings']
+
+		DATA.update({'aperture': cam['Aperture'],
+			         'iso':      cam['ISO'],
+			         'shutter':  cam['Shutter Speed'],
+			         'image_quality': cam['Image Quality']})
+		# We usually get the audio path from the path template, but whatever is
+		# set in the take.xmlfile takes priority.
+		# todo: Should we audio_offset save this in microseconds or frames?
+		DATA['audio_offset'] = xmldata['audio']['segment']['microsecondOffset']
+		DATA['audio_offset'] = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
+		DATA['audio']        = xmldata['audio']['soundFile']
+
+	if 'qshot-dev' in __file__:
+		return read()
+	else:
+		try:
+			return _read_xml_data(st, vrb, TAKE, takedata, DATA)
+		except Exception as err:
+			_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
+
+
 def _create_version(project, shot, TAKE, takedata,
                    verbosity=3, start_time=0):
+	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
+
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
 	            render_subdirs = takedata['takedir'],
@@ -129,7 +147,6 @@ def _create_version(project, shot, TAKE, takedata,
 	            get_dates      = True,
 	            get_size       = True,
 	            prnt           = True)
-
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s'%takedata['takedir'], verbosity, start_time)
@@ -205,15 +222,20 @@ if __name__=='__main__':
 	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
 
 	for pth in [
-	    r'D:\solan2\footage\q002.0\takes\q002-0_s001-0.dgn\q002-0_s001-0_Take_anim2-t1\q002-0_s001-0_anim2-t1_X1']:
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
+	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
 		start_time = time.time()
 		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 		takedata.update({
-		    'layer': 'anim2',
+		    'layer': 'xsheet',
 		    'takenum': 1,
 		    'projectname': 'solan2',
-		    'seqname': 'q002.0',
-		    'shotname': 'q002.0_s001.0'
+		    'seqname': 'q349.8',
+		    'shotname': takedata['name'][:13]
 		})
 		scan_takedir(takedata, start_time=start_time)
 		print '\nDID TAKE in ',round(time.time()-start_time, 3)

@@ -28,8 +28,9 @@ def get_solan_audio(projectname, seqname, shotname):
 	       % (projectname, seqname, shotname)
 
 
+NEW_NAMES = True
 def get_paths(projectname='', seqname='', shotname='',
-              layer='', takenum=1, exposure_num=1, **swallow):
+              layer='', takenum=1, exposure_num=1, dragon_only=False, **swallow):
 	args = locals().copy()
 	if not shotname:
 		if 'code' in swallow and swallow.get('entity_type')!='Take':
@@ -72,40 +73,104 @@ def get_paths(projectname='', seqname='', shotname='',
 	# --------------------------------------------------------------------------
 
 # general dragon stuff
-	args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
-	args['scene_dir']      = args['scene']
+	#args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
+	if NEW_NAMES:
+		args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
+	else:
+		args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
+		args['scene_dir']      = args['scene']
+
 
 	if layer:
 		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
 	else:
 		args['take_name']  = '{takenum:01d}'.format(**args)
-	args['take']           = '{scene}/{scene_name}_Take_{take_name}'.format(**args)
+
+	if NEW_NAMES:
+		args['take_dir']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
+	else:
+		args['take']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
+		args['take_dir']   = args['take']
 
 	args['exposure_name']  = '{scene_name}_{take_name}_X{exposure_num}'.format(**args)
-	args['exposure']       = '{take}/{exposure_name}'.format(**args)
-	args['exposure_dir']   = args['exposure']
 
-	args['backup']         = '{take}/{scene_name}_{take_name}_backup'.format(**args)
-	args['backup_dir']     = args['backup']
-	args['feed']           = '{take}/{scene_name}_{take_name}_feed'.format(**args)
-	args['feed_dir']       = args['feed']
-	args['hq']             = '{take}/{scene_name}_{take_name}_feed/hq'.format(**args)
-	args['hq_dir']         = args['hq']
+	# exposure
+	if NEW_NAMES:
+		args['exposure_dir']   = '{take_dir}/{exposure_name}'.format(**args)
+	else:
+		args['exposure']       = '{take_dir}/{exposure_name}'.format(**args)
+		args['exposure_dir']   = args['exposure']
 
-	args['frame']          = '{exposure}/{exposure_name}_%04d.%s'.format(**args)
-	args['frame_feed']     = '{feed}/feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
-	args['frame_hq']       = '{hq}/{exposure_name}_%04d.%s'.format(**args)
+	# backup
+	if NEW_NAMES:
+		args['backup_dir']     = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
+	else:
+		args['backup']         = '{take_dir}/{scene_name}_{take_name}_backup'.format(**args)
+		args['backup_dir']     = args['backup']
 
+	# feed
+	if NEW_NAMES:
+		args['feed_dir']       = '{take_dir}/{scene_name}_{take_name}_feed'.format(**args)
+	else:
+		args['feed']           = '{take_dir}/{scene_name}_{take_name}_feed'.format(**args)
+		args['feed_dir']       = args['feed']
+
+	# hq
+	if NEW_NAMES:
+		args['hq_dir']         = '{take_dir}/{scene_name}_{take_name}_feed/hq'.format(**args)
+	else:
+		args['hq']             = '{take_dir}/{scene_name}_{take_name}_feed/hq'.format(**args)
+		args['hq_dir']         = args['hq']
+
+	args['frame_name']     = '{exposure_name}_%04d.%s'.format(**args)
+	args['frame']          = '{exposure_dir}/{frame_name}'.format(**args)
+
+	args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
+	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
+	args['frame_hq']       = '{hq_dir}/{exposure_name}_%04d.%s'.format(**args)
+
+	# xsheet
 	args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
-	args['xsheet']         = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
-	args['xsheet_dir']     = args['xsheet']
-	args['xml']            = args['take'] + '/take.xml'
+	if NEW_NAMES:
+		args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+		args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
+	else:
+		args['xsheet']         = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
+		args['xsheet_dir']     = args['xsheet']
+
+	args['xml']            = args['take_dir'] + '/take.xml'
 
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
-	del(args['seq-name'], args['swallow'])
+	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
+	          'shotname', 'takenum', 'shot_shortname'):
+		del(args[k])
+
+
+
+	if dragon_only:
+		for k in [
+	              'audio_dir',
+	              'audio_seq',
+	              'audio_shot',
+	              'comp_dir',
+	              'editorial_dir',
+	              'editorial_root',
+	              'exposure_num',
+	              'footage_dir',
+	              'output_comp',
+	              'output_comp_root',
+	              'plate_root',
+	              'project_root',
+	              'projectname',
+	              'root',
+	              'scene_name',
+	              'seq_dir',
+	              'seqname',
+	              'shot_dir',]:
+			del(args[k])
 	return args
 
 # fixme: resolves takenum wrong

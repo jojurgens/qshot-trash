@@ -167,7 +167,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def get_takedata(self):
 		takepaths = self.get_paths()
-		return paths.resolve_takedata_from_path(takepaths['takedir'])
+		return paths.resolve_takedata_from_path(takepaths['take_dir'])
 
 	def create_take(self, create_db=True, create_files=True):
 		import qshot.programs.dragon.create_take as create
@@ -491,11 +491,11 @@ class Form(QtCore.QObject, details._FormBase):
 		#return
 		if CONFIG.IS_DEV:
 			paths = self.DADDY.get_paths()
-			self.gui.f_path.setText(paths['take'])
+			self.gui.f_path.setText(paths['take_dir'])
 		else:
 			try:
 				paths = self.DADDY.get_paths()
-				self.gui.f_path.setPlainText(paths['take'])
+				self.gui.f_path.setPlainText(paths['take_dir'])
 			except Exception as err:
 				self.gui.f_path.setPlainText(repr(err))
 
@@ -631,7 +631,7 @@ def show_cuts(parent, shotname):
 
 
 def shoot_test_frame(paths):
-	files = paths['exposure'].files('*.jpg')
+	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
 	jpg = Path(paths['frame'] % (i, 'jpg'))
 	cr2 = Path(paths['frame'] % (i, 'cr2'))
@@ -649,8 +649,8 @@ def shoot_test_frame(paths):
 
 	import qshot.programs.dragon.dragon_callback as callback
 	callback.handle_things(None,
-	                       paths['seqname'],
-	                       paths['shot_shortname'],
+	                       paths['scene_name'].split('_')[0],
+	                       paths['scene_name'].split('_')[1],
 	                       paths['take_name'],
 	                       'CC',
 	                       str(i),
