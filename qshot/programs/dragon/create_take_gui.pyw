@@ -10,6 +10,30 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
+"""
+På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
+sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
+og Slipp Jimmy ri hadde vært i produksjon siden slutten av 60-tallet,.
+
+Etter en sped begynnelse med noen tester gjort i 3d Studio Max, og en reklame
+for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i 2004 -med en
+stygg liten fyr for Elkjøp og den første av det som skulle bli mange
+reklamefilmer med den pedofile bjørnen PomBar og hans venn CrissCross.
+
+De første årene ble filmene animert i Maya, og så rendret i 3ds Max med V-Ray.
+
+I tillegg til Pombar, produserte Qvisten også flere ambisiøse reklamefilmer for
+Rema. Da Qvisten så skulle gå igang med Kutoppen, ble det bestemt at også den skulle lages i Maya. Opprinnelig var planen å lage den i Flash, men å bruke Maya ville gi mye bedre animasjon
+
+Ettersom Kutoppen kun besto av flate polyginkarakterer uten skygge, gikk
+rendringen på noen få sekunder pr frame. Det skulle blis siste gang. Dette
+suger.
+
+
+
+"""
+
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -120,7 +144,8 @@ class CreateTakeGui(window2.MainWindow):
 	             lighting_camera = '',
 	             audiopath = '',
 	             thumbnail = None,
-	             total_length = 0):
+	             total_length = 0,
+	             lazy = False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
@@ -128,13 +153,20 @@ class CreateTakeGui(window2.MainWindow):
 		self.lengths = {
 		    'original': total_length
 		}
-		del(self.args['self'])
-
-		self.form = Form(self)
-		self.form.set_values_from_shot(shotname, animator, lighting_camera,
-		                               'Truls', thumbnail)
-
+		del(self.args['self'], self.args['lazy'])
 		self.takes = None
+
+		if not lazy:
+			self.build()
+
+	def build(self):
+		self.form = Form(self)
+		self.form.signal_save.connect(self.save)
+		self.form.signal_shoot_frame.connect(self.shoot)
+
+		a = self.args
+		self.form.set_values_from_shot(**a)
+
 
 
 	def settingsWrite(self):
@@ -199,22 +231,18 @@ class CreateTakeGui(window2.MainWindow):
 ##			return
 ##		else:
 		if 1:
-			# temp hack
-			print 'create take temp arg hack'
-			projectname = 'solan2'
-			seqname = paths['seqname']
-			shotname = paths['shotname']
-
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
-			new_take = create.create_take_db(projectname, seqname, shotname,
-			                               layer        = self.form.gui.f_layer.currentText(),
-			                               takenum      = self.form.gui.f_takenum.value(),
-			                               create_files = create_files,
-			                               paths        = paths,
-			                               copy_xsheet  = paths['xsheet'].exists(),
-			                               error_callback=_on_error)
+			new_take = create.create_take_db(self.args['projectname'],
+			                                 self.args['seqname'],
+			                                 self.args['shotname'],
+			                                 layer        = self.form.gui.f_layer.currentText(),
+			                                 takenum      = self.form.gui.f_takenum.value(),
+			                                 create_files = create_files,
+			                                 paths        = paths,
+			                                 copy_xsheet  = paths['xsheet'].exists(),
+			                                 error_callback=_on_error)
 			if not new_take:
 				return
 			self.take_created.emit(new_take)
@@ -277,16 +305,16 @@ class CreateTakeGui(window2.MainWindow):
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
-		paths = self.DADDY.get_paths()
+		paths = self.get_paths()
 
-		if not paths['take'].exists():
+		if not paths['take_dir'].exists():
 			AngryBobby(self, 'Oh dear lord',
 			           'Create the take first, you mongrel',
 			           showCancel=False)
 			return
 
 		for i in range(self.form.gui.shoot_frames_spinBox.value()):
-			self.click.play()
+			self.form.click.play()
 			#paths = self.DADDY.get_paths()
 			shoot_test_frame(paths)
 
@@ -294,20 +322,23 @@ class CreateTakeGui(window2.MainWindow):
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 	def save(self):
-		from qshot.sql.model import Take
-		#takes = Take.find(take.projectname=='solan2',
-		#                  shotname=self.args['shotname'])
+		if self.form._setting_initial_values:
+			return
 		if not self.form.current_take:
 			return
 ##			AngryBobby(self, message=("Something isn't working.\n"
 ##			                          "Please tell Jo that error 82912 ocurred"))
+		import qshot.api.take as api_take
+
 		take = self.form.current_take
 		gui = self.form.gui
 
-		import qshot.api.take as api_take
-		reload(api_take)
+		status = gui.f_status.getValue()
+		if status:
+			status = status.code
+
 		api_take.update(take,
-		                status   = qth.getValue(gui.f_status),
+		                status   = status,
 		                lens     = qth.getValue(gui.f_lens),
 		                camera   = qth.getValue(gui.f_camera),
 		                comment  = qth.getValue(gui.f_comments),
@@ -317,7 +348,6 @@ class CreateTakeGui(window2.MainWindow):
 		                commit=True)
 
 
-
 import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
@@ -325,15 +355,15 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def __init__(self, daddy):
 		super(Form, self).__init__(daddy)
+
 		self.form = self
 		self.DADDY = daddy
-		self._build()
-		#self.form.set_values_from_shot()
-		#self.form.set_path()
-		self._connect_slots()
-
+		self._setting_initial_values = False
 		self.takes = None
 		self.current_take = None
+
+		self._build()
+		self._connect_slots()
 
 	def _build(self):
 		self.gui = Ui_MainWindow()
@@ -358,8 +388,12 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
 
-		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
-		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
+		for combo in ('f_layer', 'f_animator', 'f_lighting_camera', 'f_camera_assistant'):
+			widget = getattr(self.gui, combo)
+			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
+			widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
+		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
+
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_length.valueChanged.connect(self._on_set_length)
@@ -399,6 +433,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def _set_take_from_combo(self, num):
+		self._setting_initial_values = True
 		take = self.takes[num-1]
 		self.current_take = take
 		if take.thumbnail:
@@ -427,9 +462,12 @@ class Form(QtCore.QObject, details._FormBase):
 ##		qth.setValue(self.gui.f_camera_assistant, self.DADDY.args.get('camera_assistant',''), True)
 
 		self.gui.label_shotname.setText(shotname)
+
 		qth.setValue(self.gui.f_animator, animator, True)
 		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
 		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+
+		self.gui.f_status.setValue(status)
 
 		if thumbnail:
 			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
@@ -440,6 +478,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.set_layer('anim1')
 		self.set_dirty(False)
+		self._setting_initial_values = False
 		#self.DADDY.setting_initial_values = False
 
 
@@ -447,7 +486,10 @@ class Form(QtCore.QObject, details._FormBase):
 		values = {}
 		for k, widget in self.gui.__dict__.items():
 			if k.startswith('f_'):
-				values[k[2:]] = qth.getValue(widget, setGetHack=hasattr(widget, 'getValue'))
+				if hasattr(widget, 'getValue'):
+					values[k[2:]] = widget.getValue()
+				else:
+					values[k[2:]] = qth.getValue(widget)
 		return values
 
 
@@ -480,7 +522,7 @@ class Form(QtCore.QObject, details._FormBase):
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return
 		if widget._defaultValue != value:
-			self.save()
+			self.signal_save.emit()
 		if hasattr(widget, 'setDirty'):
 			widget.setDirty(False)
 
@@ -731,7 +773,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	#gui = main(None, 'solan2', 'q002.0', 'q002.0_s001.0')
 
-	SHOT = 'q002.0_s002.0'
+	SHOT = 'q164.0_s001.0'
 	gui = main(1,1,1,1,
 	           DEBUG={'animator': u'Cesar',
 	                  'audiopath': True,
