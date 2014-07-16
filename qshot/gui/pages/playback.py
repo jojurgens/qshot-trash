@@ -8,6 +8,8 @@ from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as hlp
 import qshot.config_tasks
 import qshot.config as CONFIG
+import qshot.icons2 as qicons2
+import qshot.gui.toolbar3 as tb3
 from qshot.config import FEATURE, COMMERCIAL
 
 import qshot.qt.icons as qicons
@@ -350,3 +352,46 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 	def __commands():
 		pass
+
+
+class PlaybackButtons(object):
+	__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
+	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
+
+	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
+		self.play_button = tb3.make_iconbutton(owner, layout, label,
+		                                       qicons2.film.play_darktheme,
+		                                       self._emit_play,
+		                                       #iconWidth=18, iconHeight=18,
+		                                       tooltip = 'Play Sequence in Rv (Control+Spacebar)')
+		return self.play_button
+
+
+	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
+		self.play_selected_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.film.play_smallArrow_darktheme,
+		                                self._emit_play_selected,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
+
+
+	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
+		self.play_selected_button = tb3.make_iconbutton(
+		                                owner, layout, label,
+		                                qicons2.film.play_versions_darktheme_16,
+		                                self._emit_play_both_solan_hack,
+		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
+		return self.play_selected_button
+
+	def _emit_play(self, *x):
+		self.__signal('emit play')
+		self.play.emit()
+
+	def _emit_play_selected(self, *x):
+		self.__signal('emit play_selected')
+		self.play_selected.emit()
+
+	def _emit_play_both_solan_hack(self, *x):
+		self.__signal('emit play_both_solan_hack')
+		self.play_both_solan_hack.emit()

@@ -6,6 +6,7 @@ from qshot.qt.widgets import busySpinner
 from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3
+import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as qwidgets
 from qshot.gui.widgets import RotatedLabel
 import qshot.gui.actions as actions
@@ -13,54 +14,11 @@ import qshot.config as CONFIG
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-
 TASKFILTERS = False
 
-class _ToolbarButtons(object):
-	__debug = register_logger(_LOGNAME+'._ToolbarButtons').debug
-	__signal = register_logger(_LOGNAME+'._ToolbarButtons.signals').warn
-
-	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
-		self.play_button = tb3.make_iconbutton(owner, layout, label,
-		                                       qicons2.film.play_darktheme,
-		                                       self._emit_play,
-		                                       #iconWidth=18, iconHeight=18,
-		                                       tooltip = 'Play Sequence in Rv (Control+Spacebar)')
-		return self.play_button
 
 
-	def add_play_selected_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		self.play_selected_button = tb3.make_iconbutton(
-		                                owner, layout, label,
-		                                qicons2.film.play_smallArrow_darktheme,
-		                                self._emit_play_selected,
-		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
-		return self.play_selected_button
-
-
-	def add_play_both_button(self, owner, layout, label='Play Selected', w=25, h=20):
-		self.play_selected_button = tb3.make_iconbutton(
-		                                owner, layout, label,
-		                                qicons2.film.play_versions_darktheme_16,
-		                                self._emit_play_both_solan_hack,
-		                                tooltip = 'Play Selected Shots in Rv (Spacebar)')
-		return self.play_selected_button
-
-	def _emit_play(self, *x):
-		self.__signal('emit play')
-		self.play.emit()
-
-	def _emit_play_selected(self, *x):
-		self.__signal('emit play_selected')
-		self.play_selected.emit()
-
-	def _emit_play_both_solan_hack(self, *x):
-		self.__signal('emit play_both_solan_hack')
-		self.play_both_solan_hack.emit()
-
-
-
-class ToolBar(tb3.ToolBar, _ToolbarButtons):
+class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	page_type = 'Shot'
 	toolbar_sequence_selected = QtCore.pyqtSignal(str)
 	toolbar_step_selected = QtCore.pyqtSignal(str)
@@ -212,7 +170,7 @@ class ToolBar(tb3.ToolBar, _ToolbarButtons):
 
 
 
-class ToolButtonBar(QtGui.QFrame, _ToolbarButtons):
+class ToolButtonBar(QtGui.QFrame, playback.PlaybackButtons):
 	__logname = 'qgui.pages.shot.toolbar.ToolButtonBar'
 	__debug  = register_logger(__logname).debug
 	__signal = register_logger(__logname+'.signals').warn

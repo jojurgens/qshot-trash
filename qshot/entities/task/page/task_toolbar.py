@@ -2,10 +2,11 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
+import qshot.gui.pages.playback as playback
 import qshot.gui.actions as actions
 import qshot.gui.widgets as widgets
 
-class ToolBar(tb3.ToolBar, tb3._PlaybackButtons):
+class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	play_selected = QtCore.pyqtSignal()
 	def add_items(self):
 		super(ToolBar, self).add_items()
