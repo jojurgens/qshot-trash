@@ -44,7 +44,7 @@ class ToolBar(QtGui.QToolBar):
 				widget.setFocusPolicy(Qt.NoFocus)
 
 	def add_spacer(self, width, height, expanding):
-		add_spacer(self.mainLayout, width, height, expanding)
+		qth.createSpacer(self.mainLayout, width, height, expanding)
 
 	def add_items_first(self):
 		self._add_create_button()

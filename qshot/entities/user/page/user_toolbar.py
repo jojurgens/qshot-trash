@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
 from qshot.gui.widgetss.searchField import SearchField
@@ -37,4 +38,4 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.flt_long_gone)
 
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		tb3.add_spacer(self.mainLayout, 1, 1, True)
+		qth.createSpacer(self.mainLayout, 1, 1, True)

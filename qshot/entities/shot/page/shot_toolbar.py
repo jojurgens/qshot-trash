@@ -45,13 +45,13 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		if CONFIG.debug['show_layout_labels']:
 			self.mainLayout.addWidget(QtGui.QLabel(self.page_type+'_toolbar.Entity2Toolbar'))
 
-		#tb3.add_spacer(self.mainLayout, 10, 1, False)
+		#qth.createSpacer(self.mainLayout, 10, 1, False)
 
 		if CONFIG.SHOT_TOOLBAR_SEQCOMBO:
 			seq = self.add_sequence_combo()
 			self.mainLayout.addWidget(seq)
 
-		tb3.add_spacer(self.mainLayout, 10, 1, False)
+		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 
@@ -60,9 +60,9 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		#self.add_play_options_button(None, self.mainLayout, label='')
 
-		tb3.add_spacer(self.mainLayout, 1, 1, False)
+		qth.createSpacer(self.mainLayout, 1, 1, False)
 		self.add_step_combo(None, self.mainLayout)
-		tb3.add_spacer(self.mainLayout, 10, 1, False)
+		qth.createSpacer(self.mainLayout, 10, 1, False)
 
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
@@ -76,10 +76,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		super(ToolBar, self).add_items()
 
-		tb3.add_spacer(self.mainLayout, 10, 1, True)
+		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def _RULLETRAPPEN_export_qucktime(self):
-		tb3.add_spacer(self.mainLayout, 20, 1, False)
+		qth.createSpacer(self.mainLayout, 20, 1, False)
 		def export_sequences(*x):
 			import qshot.projects.rulletrappen.rvio_seq_export as ex
 			gui = ex.ExportGui(self)
@@ -206,7 +206,7 @@ class ToolButtonBar(QtGui.QFrame, playback.PlaybackButtons):
 			self.layout.addWidget(RotatedLabel('shot_toolbar.ToolButtonBar', 90))
 
 		# empty top area - height is toolbar.height - layout.spacing
-		tb3.add_spacer(self.layout, 1, 40, False)
+		qth.createSpacer(self.layout, 1, 40, False)
 
 		self.setLayout(self.layout)
 

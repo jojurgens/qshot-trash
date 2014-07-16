@@ -3,6 +3,7 @@
 #from qshot.gui.toolbar import *
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as entity_widgets
@@ -33,7 +34,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 	def add_items(self):
 		self.__debug('')
-		tb3.add_spacer(self.mainLayout, 10, 1, False)
+		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
 		self.add_playback_menu()
@@ -52,7 +53,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 ##			self.addWidget(QtGui.QLabel(' '))
 ##			self.addWidget(QtGui.QPushButton('Filter...'))
 
-		tb3.add_spacer(self.mainLayout, 10, 1, True)
+		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 
 	def add_step_buttons(self):
