@@ -42,13 +42,15 @@ class RadioMenu(QtGui.QMenu):
 		return items
 
 	def checkedAction(self):
-		for ac in self._actions.values():
-			if ac.isChecked():
-				return ac
+		if self._actions:
+			for ac in self._actions.values():
+				if ac.isChecked():
+					return ac
 
 	def checked(self):
 		ac = self.checkedAction()
-		return ac.VALUE
+		if ac:
+			return ac.VALUE
 
 	def getValue(self):
 		return self.checked()
@@ -93,11 +95,12 @@ class StatusRadioMenu(RadioMenu):
 		return values
 
 
-class StatusMenuButton(QtGui.QPushButton):
+class StatusMenuButton(QtGui.QLabel):
 	signal_status_changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent, statuses=None, currentStatus='', firstEmpty=True):
 		super(StatusMenuButton, self).__init__(parent)
+		self.setLayoutDirection(Qt.LeftToRight)
 
 		self._menu = StatusRadioMenu(self)#, statuses, firstEmpty)
 		self.setMenu(self._menu)
@@ -113,6 +116,9 @@ class StatusMenuButton(QtGui.QPushButton):
 			self.setIcon(currentStatus.icon.getQIcon())
 
 		self._menu.signal_radioMenu_changed.connect(self.onStatusChanged)
+
+		self.setStyleSheet('background-repeat:no-repeat;'
+		                   'background-position:left top')
 
 	def addItems(self, statuses):
 		self._menu.addItems(statuses)
@@ -133,16 +139,146 @@ class StatusMenuButton(QtGui.QPushButton):
 		return self._menu.setChecked(status)
 
 
+class EntityComboNEW(QtGui.QComboBox):
+	signal_combo_changed = QtCore.pyqtSignal(object)
+
+	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):
+		QtGui.QComboBox.__init__(self, parent)
+		self.DICT = self.__dict__
+
+		self.data = data
+		self.display_key = display_key
+		self.first_empty = first_empty
+
+		self.currentIndexChanged.connect(self.onChanged)
+		if data:
+			self.addItems(data, display_key, first_empty)
+
+	def addItems(self, data, display_key=None, first_empty=None):
+		self.clear()
+		self.data = data
+		if display_key is not None:
+			self.display_key = display_key
+		if first_empty is not None:
+			self.first_empty = first_empty
+
+		self.blockSignals(True)
+		if self.first_empty:
+			super(EntityComboNEW, self).addItem('')
+
+		for item in data:
+			self.addItem(item)
+		self.blockSignals(False)
+
+
+	def addItem(self, item):
+		if 'icon' in item:
+			try:
+				icon = item.icon.getQIcon()
+			except:
+				icon = qicons.Icon(item['icon']).getQIcon()
+			super(EntityComboNEW, self).addItem(icon, item[self.display_key])
+		else:
+			super(EntityComboNEW, self).addItem(item[self.display_key])
+
+
+	def onChanged(self, idx):
+		if not self.data:
+			return
+		if self.first_empty and idx == 0:
+			self.signal_combo_changed.emit(None)
+			self.setToolTip('')
+			self.setStatusTip('')
+			return
+		elif self.first_empty:
+			idx -= 1
+
+		self.signal_combo_changed.emit(self.data[idx])
+
+		self.setToolTip(self.data[idx]['name'])
+		self.setStatusTip(self.data[idx]['name'])
+
+	def getValue(self):
+		if not self.data:
+			return None
+		idx = self.currentIndex()
+		if self.first_empty:
+			idx -= 1
+		if idx == -1:
+			return None
+		data = self.data[idx]
+		#if 'ID' in data:
+		return data#
+
+	def setValue(self, value, blockSignals=True):
+		data_by_code = dict((d['code'], d) for d in self.data)
+		if value in data_by_code:
+			qth.setValue(self, data_by_code[value]['name'], blockSignals)
+			return
+		elif 'name' in self.data[0].keys():
+			data_by_name = dict((d['name'], d) for d in self.data)
+			if value in data_by_name:
+				qth.setValue(self, data_by_name[value], blockSignals)
+				return
+		print ValueError(value)
+
+
+
+class StatusCombo(EntityComboNEW):
+	def __init__(self, parent=None, data=None, display_key='name',
+	            first_empty=True):
+		super(StatusCombo, self).__init__(parent, display_key=display_key,
+		                                  first_empty=first_empty)
+		self.statuses = []
+		if data:
+			self.addItems(data)
+
+	def validateStatuses(self, values):
+		for i, v in enumerate(values):
+			if not v:
+				continue
+			if not isinstance(v, cnft.Status):
+				values[i] = cnft.STATUSES[v]
+		return values
+
+	def addItems(self, statuses):
+		statuses = self.validateStatuses(statuses)
+		super(StatusCombo, self).addItems(statuses)
+
+##	def getValue(self, statuses):
+##		statuses = self.validateStatuses(statuses)
+##		super(StatusCombo, self).addItems(statuses)
+
+
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	mainWidget = QtGui.QWidget()
+##	layout = QtGui.QVBoxLayout(mainWidget)
+##	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
+##	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
+##	layout.addWidget(widget)
+##	layout.addWidget(label)
+##	widget.signal_status_changed.connect(lambda x:
+##	                                    label.setText(str(x).replace(',','\n ')))
+##	mainWidget.show()
+##	app.exec_()
+
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
+	widget = StatusCombo(mainWidget)
+	widget.addItems(['ip','apr','Final'])
 	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
+
+	def onChanged(x):
+		x = str(x)
+		print x
+		label.setText(str(x).replace(',','\n '))
+	widget.signal_combo_changed.connect(onChanged)
+
 	layout.addWidget(widget)
 	layout.addWidget(label)
-	widget.signal_status_changed.connect(lambda x:
-	                                    label.setText(str(x).replace(',','\n ')))
 	mainWidget.show()
 	app.exec_()
-
