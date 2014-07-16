@@ -1,69 +1,67 @@
 from qshot.qt import QtCore,Qt,QtGui
 import qshot.config_tasks as cnft
 
+class RadioMenu(QtGui.QMenu):
+	signal_radioMenu_changed = QtCore.pyqtSignal(object)
 
-class StatusMenuNEW(QtGui.QMenu):
-	signal_status_changed = QtCore.pyqtSignal(object)
-
-	def __init__(self, parent, statuses=None, firstEmpty=True):
-		super(StatusMenuNEW, self).__init__(parent)
-		self._statuses = []
+	def __init__(self, parent):
+		super(RadioMenu, self).__init__(parent)
+		self._items = []
 		self._actions = {}
 		self._currentAction = None
 		self._blockSignals = False
-		if statuses:
-			self.addStatuses(statuses, firstEmpty)
 
-	def addStatuses(self, statuses, firstEmpty=True):
+	def addItems(self, items, firstEmpty=True):
+		items = self.validateItems(items)
 		if firstEmpty:
-			statuses = statuses[:]
-			statuses.insert(0, {})
+			items = items[:]
+			items.insert(0, {})
 
-		for i, st in enumerate(statuses):
-			if not st:
+		for i, item in enumerate(items):
+			if not item:
 				continue
-			if not isinstance(st, cnft.Status):
-				statuses[i] = cnft.STATUSES[st]
-		self._statuses = statuses
+		self._items = items
 
 		ag = QtGui.QActionGroup(self, exclusive=True)
-		for st in statuses:
-			if not st:
+		for item in items:
+			if not item:
 				a = ag.addAction(QtGui.QAction('', self, checkable=False))
-				a.STATUS = None
+				a.VALUE = None
 				self._actions[None] = a
 
 			else:
-				a = ag.addAction(QtGui.QAction(st.name, self, checkable=True))
-				a.STATUS = st
-				a.setIcon(st.icon.getQIcon())
-				self._actions[st.code] = a
+				a = ag.addAction(QtGui.QAction(item.name, self, checkable=True))
+				a.VALUE = item
+				a.setIcon(item.icon.getQIcon())
+				self._actions[item.code] = a
 
 			a.triggered[bool].connect(lambda x, ac=a: self.somethingSelected(ac))
 			self.addAction(a)
+
+	def validateItems(self, items):
+		return items
 
 	def checkedAction(self):
 		for ac in self._actions.values():
 			if ac.isChecked():
 				return ac
 
-	def checkedStatus(self):
+	def checked(self):
 		ac = self.checkedAction()
-		return ac.STATUS
+		return ac.VALUE
 
 	def getValue(self):
-		return self.checkedStatus()
+		return self.checked()
 
-	def setChecked(self, status):
-		if not status:
+	def setChecked(self, value):
+		value = self.validateItems([value])[0]
+		if not value:
 			self.setCheckable(False)
 			return
 		else:
 			self.setCheckable(True)
 
-		if not isinstance(status, cnft.Status):
-			status = cnft.STATUSES[status]
-		self._actions[status.code].setChecked(True)
+		self._actions[value.code].setChecked(True)
 
 	def setCheckable(self, state):
 		for key, ac in self._actions.items():
@@ -75,18 +73,25 @@ class StatusMenuNEW(QtGui.QMenu):
 			return
 		self._currentAction = action
 		self._blockSignals = True
-		if not action.STATUS:
+		if not action.VALUE:
 			self.setCheckable(False)
 		else:
 			self.setCheckable(True)
 			action.setChecked(True)
 		self._blockSignals = False
-		#if action.STATUS
-		self.signal_status_changed.emit(action.STATUS)
+		self.signal_radioMenu_changed.emit(action.VALUE)
 
-##	def showEvent(self, event):
-##		if self.checkedAction():
-##			self
+
+
+class StatusRadioMenu(RadioMenu):
+	def validateItems(self, values):
+		for i, v in enumerate(values):
+			if not v:
+				continue
+			if not isinstance(v, cnft.Status):
+				values[i] = cnft.STATUSES[v]
+		return values
+
 
 class StatusMenuButton(QtGui.QPushButton):
 	signal_status_changed = QtCore.pyqtSignal(object)
@@ -94,8 +99,11 @@ class StatusMenuButton(QtGui.QPushButton):
 	def __init__(self, parent, statuses=None, currentStatus='', firstEmpty=True):
 		super(StatusMenuButton, self).__init__(parent)
 
-		self._menu = StatusMenuNEW(self, statuses, firstEmpty)
+		self._menu = StatusRadioMenu(self)#, statuses, firstEmpty)
 		self.setMenu(self._menu)
+
+		if statuses:
+			self.addItems(statuses)
 
 		if currentStatus:
 			if isinstance(currentStatus, basestring):
@@ -104,10 +112,10 @@ class StatusMenuButton(QtGui.QPushButton):
 			self.setText(currentStatus.name)
 			self.setIcon(currentStatus.icon.getQIcon())
 
-		self._menu.signal_status_changed.connect(self.onStatusChanged)
+		self._menu.signal_radioMenu_changed.connect(self.onStatusChanged)
 
-	def addStatuses(self, statuses):
-		self._menu.addStatuses(statuses)
+	def addItems(self, statuses):
+		self._menu.addItems(statuses)
 
 	def onStatusChanged(self, status):
 		if not status:
@@ -119,27 +127,10 @@ class StatusMenuButton(QtGui.QPushButton):
 		self.signal_status_changed.emit(status)
 
 	def getValue(self):
-		return self._menu.checkedStatus()
+		return self._menu.getValue()
 
 	def setValue(self, status):
 		return self._menu.setChecked(status)
-
-
-
-##if __name__=='__main__':
-##	def onStatusChanged(status):
-##		butt.setText(status.name)
-##		butt.setIcon(status.icon.getQIcon())
-##
-##	app = QtGui.QApplication([])
-##	butt = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
-####	menu = StatusMenuNEW(None, ['ip','apr','Final'])
-####	menu.setChecked('ip')
-####	butt.setMenu(menu)
-####	butt.setIcon(menu.checkedStatus().icon.getQIcon())
-####	menu.signal_status_changed.connect(onStatusChanged)
-##	butt.show()
-##	app.exec_()
 
 
 if __name__=='__main__':
@@ -147,10 +138,11 @@ if __name__=='__main__':
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
-	label = QtGui.QLabel(str(widget.getValue()))
+	label = QtGui.QLabel(str(widget.getValue()).replace(',','\n '))
 	layout.addWidget(widget)
 	layout.addWidget(label)
-	widget.signal_status_changed.connect(lambda x: label.setText(str(x)))
+	widget.signal_status_changed.connect(lambda x:
+	                                    label.setText(str(x).replace(',','\n ')))
 	mainWidget.show()
 	app.exec_()
 
