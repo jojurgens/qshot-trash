@@ -141,12 +141,12 @@ class EntityCombo(QtGui.QComboBox):
 	def set_value(self, value, blockSignals=True):
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
-			qth.setValue(self, data_by_code[value]['name'], blockSignals)
+			qth.setComboValue(self, data_by_code[value]['name'], blockSignals)
 			return
 		elif 'name' in self.data[0].keys():
 			data_by_name = dict((d['name'], d) for d in self.data)
 			if value in data_by_name:
-				qth.setValue(self, data_by_name[value], blockSignals)
+				qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
 		print ValueError(value)
 
@@ -465,7 +465,7 @@ class StepCombo(QtGui.QComboBox):
 		self.setStatusTip(tip)
 
 		if step.lower() in ('date','status', 'step'):
-			qth.setValue(self, step.capitalize(), True)
+			qth.setComboValue(self, step.capitalize(), True)
 			return
 
 		if isinstance(step, basestring):
