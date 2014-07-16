@@ -643,6 +643,40 @@ class _FormBase(object):
 			#	value = str(value)
 				widget.setValue(value, True)
 
+	def set_widget_value2(self, widget, value):
+		if isinstance(widget, basestring):
+			widget = getattr(self.gui, 'f_'+widget)
+		if isinstance(widget, QtGui.QRadioButton):
+			return
+		widget.setStyleSheet('')
+
+		if hasattr(widget, 'setValue') \
+		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+			widget.setValue(value)
+
+		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
+	         and value is None:
+			qth.setValue(widget, -1, True)
+
+		elif isinstance(widget, QtGui.QComboBox):
+			if value is None:
+				value = '' # set to empty (first) combo item
+			qth.setValue(widget, value, True)#._QCombo_setMultiCock(widget, False)
+
+		elif isinstance(widget, QtGui.QDateEdit)\
+	         and value is None:
+			widget.setDate(QtCore.QDate.currentDate())
+
+		elif isinstance(widget, QtGui.QCheckBox):
+			widget.setTristate(False)
+			#widget.setText(widget.text().split(' (multiple values)')[0])
+			#widget.setStyleSheet('')
+			widget.setChecked(value or False)
+			widget.setEnabled(True)
+
+		else:
+			qth.setValue(widget, value, True)
+
 
 	def clear(self, save=False):
 		self.check_for_unsaved_changes()

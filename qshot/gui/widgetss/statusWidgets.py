@@ -211,16 +211,25 @@ class EntityComboNEW(QtGui.QComboBox):
 		return data#
 
 	def setValue(self, value, blockSignals=True):
+		raise Exception('fuck no')
+		self.blockSignals(blockSignals)
+		if value in ('',None):
+			if self.first_empty:
+				self.setCurrentIndex(0)
+				self.blockSignals(False)
+				return
+			else:
+				raise ValueError('value is none')
+
 		data_by_code = dict((d['code'], d) for d in self.data)
 		if value in data_by_code:
-			qth.setValue(self, data_by_code[value]['name'], blockSignals)
-			return
-		elif 'name' in self.data[0].keys():
-			data_by_name = dict((d['name'], d) for d in self.data)
-			if value in data_by_name:
-				qth.setValue(self, data_by_name[value], blockSignals)
-				return
-		print ValueError(value)
+			items = [self.itemText(i) for i in range(self.count())]
+			for i, itemText in enumerate(items):
+				if itemText==value:
+					widget.setCurrentIndex(i)
+					self.blockSignals(False)
+					return
+		raise ValueError('sdkjkdjf')
 
 
 
@@ -244,6 +253,17 @@ class StatusCombo(EntityComboNEW):
 	def addItems(self, statuses):
 		statuses = self.validateStatuses(statuses)
 		super(StatusCombo, self).addItems(statuses)
+
+	def setValue(self, value, blockSignals=True):
+		self.blockSignals(blockSignals)
+		if value in ('',None):
+			self.setCurrentIndex(0)
+		else:
+			for i, st in enumerate(self.data):
+				if st.code==value:
+					self.setCurrentIndex(i)
+		self.blockSignals(False)
+
 
 ##	def getValue(self, statuses):
 ##		statuses = self.validateStatuses(statuses)

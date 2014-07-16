@@ -347,6 +347,8 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
 		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
+		self.gui.f_status.addItems(['wtg','rdy','ip','rev','apr','rej','hld','omt','fin'])
+
 
 	def _connect_slots(self):
 		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
@@ -406,15 +408,18 @@ class Form(QtCore.QObject, details._FormBase):
 			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
 			self.gui.button_shoot.setIcon(icon)
 
-		qth.setValue(self.gui.f_id, take.id)
-		qth.setValue(self.gui.f_layer, take.layer)
-		qth.setValue(self.gui.f_takenum, take.takenum)
+		for k in ('id', 'layer', 'takenum', 'animator', 'lighting_camera',
+		          'camera_assistant', 'status'):
+			self.set_widget_value2(k, take[k])
+
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-		qth.setValue(self.gui.f_length, longest_length)
+		self.set_widget_value2('length', longest_length)
+		self._setting_initial_values = False
 
 
-	def set_values_from_shot(self, shotname, animator, lighting_camera,
-	                         camera_assistant, thumbnail, **swallow):
+	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
+	                         camera_assistant='', status='', thumbnail='', **swallow):
+		self._setting_initial_values = True
 		#self.DADDY._setting_initial_values = True
 ##		self.gui.label_shotname.setText(self.DADDY.args['shotname'])
 ##		qth.setValue(self.gui.f_animator, self.DADDY.args['animator'], True)
@@ -442,7 +447,7 @@ class Form(QtCore.QObject, details._FormBase):
 		values = {}
 		for k, widget in self.gui.__dict__.items():
 			if k.startswith('f_'):
-				values[k[2:]] = qth.getValue(widget)
+				values[k[2:]] = qth.getValue(widget, setGetHack=hasattr(widget, 'getValue'))
 		return values
 
 
