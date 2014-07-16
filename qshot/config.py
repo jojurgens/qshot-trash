@@ -14,8 +14,8 @@ RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
 ARCHIVE        = 'R:/'
 ARCHIVE_INC    = r'\\qarchive01\archive'
 
-if os.getenv('USERDOMAIN').lower() == 'knut':
-	FEATURE = 'D:/'
+##if os.getenv('USERDOMAIN').lower() == 'knut':
+##	FEATURE = 'D:/'
 
 for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
@@ -89,7 +89,7 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create': True,
+    'reload_dragon_create': False,
     'reload_grid_menus':   True,
 
     'load_time_total':     False,

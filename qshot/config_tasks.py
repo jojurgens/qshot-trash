@@ -1,7 +1,7 @@
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-#import qshot.icons as _qicons
-#_status_icons = _qicons.Shotgun().status
+import qshot.icons as _qicons
+import qshot.icons2 as _qicons2
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -55,6 +55,56 @@ class Status(sdict):
 
 
 
+
+##class Status2(str):
+##	entity_type = 'Status'
+##	STATUS_IDS = 0
+##
+##	def __new__(class_, code, name, weight=None, icon=None, steps=None):
+##		return str.__new__(Status2, code)
+##
+##	def __init__(self, code, name, weight=None, icon=None, steps=None):
+##		_status_icons = _qicons.Shotgun().status
+##
+##		self.code = code
+##		self.name = name or code
+##		if code=='wtg':
+##			self.icon = _qicons2.qshot.waiting_to_start
+##		elif code=='ip':
+##			self.icon = _qicons2.qshot.sg_ip
+##		elif code=='tchk':
+##			self.icon = _qicons.qshot.techCheck
+##		#if code=='xsheet':
+##		#	self.icon = _qicons.filetypes.xml
+##		elif code=='view':
+##			self.icon = _qicons.qshot.view
+##		elif code=='tfix':
+##			self.icon = _qicons.qshot.techFix
+##		elif code=='ign':
+##			self.icon = _qicons.shotgun.omt
+##		elif code=='vwd':
+##			self.icon = _qicons.qshot.green_check12
+##		else:
+##			self.icon = icon or _status_icons(code)
+##
+##		if not self.icon and code not in ('slap',):
+##			print 'WARNING: Missing icon for ' + name
+##
+##		self.steps = steps
+##		self.weight = weight
+##
+##		self.id = self.__class__.STATUS_IDS
+##		self.__class__.STATUS_IDS += 1
+##
+##		str.__new__(Status2, self.code)
+##
+##	def __repr__(self):
+##		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+##
+##	@property
+##	def ID(self):
+##		return {'entity_type': self.entity_type, 'code': self.code, 'id': self.id}
+
 class Statuses(sdict):
 	class NoneStatus(object):
 		code = None
@@ -89,12 +139,15 @@ class Statuses(sdict):
 	]
 
 
-	def __init__(self, statuses=None):
+	def __init__(self, statuses=None, version=1):
 		statuses =  statuses or self._statuses
 		self._status_by_code, self._status_by_name, self._status_by_weight = {}, {}, []
 		for i, s in enumerate(statuses):
 			kwargs = len(s)==3 and s[2] or {}
-			s = Status(code=s[0], name=s[1], weight=i+1, **kwargs)
+			if version==2:
+				s = Status2(code=s[0], name=s[1], weight=i+1, **kwargs)
+			else:
+				s = Status(code=s[0], name=s[1], weight=i+1, **kwargs)
 			self._status_by_code[s.code] = s
 			self._status_by_name[s.name] = s
 			self._status_by_weight.append(s)
@@ -121,6 +174,7 @@ class Statuses(sdict):
 
 
 STATUSES = Statuses()
+##STATUSES2 = Statuses(version=2)
 
 class GalleryStatuses(Statuses):
 	_statuses = [

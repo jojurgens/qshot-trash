@@ -66,6 +66,8 @@ def update(take,
 	for k, v in args.items():
 		if v != -1:
 			setattr(take, k, v)
+	if commit:
+		take.commit()
 	return take
 
 

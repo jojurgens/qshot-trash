@@ -131,6 +131,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
+		                                                         'hidden': not SOLAN,
 		                                                         'showTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),

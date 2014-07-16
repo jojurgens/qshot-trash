@@ -176,6 +176,8 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		data = self._celldata
+		if not data:
+			return
 		self.value = data
 		if isinstance(data, basestring):
 			status = data

@@ -95,7 +95,7 @@ Exposure Name : {7}
 Image Path    : {8}'''.format(*args))
 		text += '\n\n'+takedata_pprint
 		for i, k in enumerate(['Production', 'Scene', 'Take', 'Action', 'Frame',
-		                      'Exposure', 'Exposure Name', 'Image Path']):
+		                       'Exposure', 'Exposure Name', 'Image Path']):
 			log('    sys.arg '+k.ljust(1)+': '+args[i+1])
 			time.sleep(0.002)
 

@@ -84,16 +84,16 @@ def create_take_db(arg1, seqname='', shotname='',
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	"""
 	loc = locals().copy()
-	del(loc['arg1'])
+	#del(loc['arg1'])
 	import qshot.api.take as take_api
 	import qshot.programs.dragon.cuts as take_cuts
-
-	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
-		                                  layer, takenum)
 
 	shot = _resolve_first_arg(arg1, seqname, shotname,
 	                          joinedload=['audio_file', 'tasks', 'takes'],
 	                          **swallow)
+
+	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname, shot.code,
+		                                  layer, takenum)
 
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
@@ -460,26 +460,6 @@ def write_take_xml(takedir,
 
 
 if __name__=='__main__':
-	from qshot.sql.model import Shot
-	shots = Shot.find(Shot.projectname=='solan2',
-	                  Shot.seqname=='q349.8')
-	cutlist = []
-	for i, s in enumerate(shots):
-		cut = get_frameshit(s.cut_duration,
-		                    is_first = (i==0),
-		                    is_last = (i==len(shots)-1))
-		cut['shot'] = s.code
-		cut['shot_in'] = s.cut_in
-		cut['shot_out'] = s.cut_out
-		cutlist.append(cut)
-
-	import qshot.lib.prettytable
-	headers = ('shot,shot_in,shot_out,take_in,pre_silence,head,cut_in,cut_out,tail,post_silence,take_out,'
-	           'length_shot,length_take,length_audio').split(',')
-	table = qshot.lib.prettytable.PrettyTable(headers)
-	for h in headers:
-		table.align[h] = 'r'
-	for cut in cutlist:
-		row = [cut[k] for k in headers]
-		table.add_row(row)
-	print table
+	project, seqname, shotname, layer, takenum, exposure_num = (
+	    'solan2','q164.0','q164.0_s001.0','suppe',1,1)
+	create_take_db(project, seqname, shotname, layer, takenum, exposure_num)

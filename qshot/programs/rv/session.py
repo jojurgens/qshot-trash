@@ -116,7 +116,7 @@ def session(cutlist, write=True, path='', options=None):
 		filename = str(uuid.uuid1()) + '.rv'
 		path = '%s/%s' % (tempdirpath, filename)
 	sessionfile = Path(path)
-	print sessionfile.str.replace('/','\\')
+	#print sessionfile.str.replace('/','\\')
 	text = ('%s%s' % (HEADER, '\n'.join(session_cuts)))
 	#if CONFIG.IS_DEV:
 	#	print text
