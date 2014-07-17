@@ -1055,12 +1055,18 @@ p, li { white-space: pre-wrap; }
                      </widget>
                     </item>
                     <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_19">
+                     <layout class="QHBoxLayout" name="horizontalLayout_21">
                       <property name="spacing">
                        <number>0</number>
                       </property>
                       <item>
-                       <widget class="QLabel" name="label_13">
+                       <widget class="QLabel" name="label_16">
+                        <property name="minimumSize">
+                         <size>
+                          <width>36</width>
+                          <height>0</height>
+                         </size>
+                        </property>
                         <property name="font">
                          <font>
                           <weight>75</weight>
@@ -1068,15 +1074,92 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="text">
-                         <string>Same as </string>
+                         <string>Tags</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="lineEdit"/>
+                       <widget class="CompletionTextEdit" name="f_tags">
+                        <property name="minimumSize">
+                         <size>
+                          <width>242</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>238</width>
+                          <height>34</height>
+                         </size>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_19">
+                      <property name="spacing">
+                       <number>0</number>
+                      </property>
+                      <item>
+                       <widget class="QLabel" name="label_13">
+                        <property name="minimumSize">
+                         <size>
+                          <width>36</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="font">
+                         <font>
+                          <weight>75</weight>
+                          <bold>true</bold>
+                         </font>
+                        </property>
+                        <property name="text">
+                         <string>Group</string>
+                        </property>
+                       </widget>
                       </item>
                       <item>
-                       <widget class="QPushButton" name="pushButton">
+                       <widget class="QLineEdit" name="f_group">
+                        <property name="minimumSize">
+                         <size>
+                          <width>200</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="maximumSize">
+                         <size>
+                          <width>191</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string/>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="button_showShotCompleter">
+                        <property name="maximumSize">
+                         <size>
+                          <width>20</width>
+                          <height>16777215</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>+</string>
+                        </property>
+                        <property name="flat">
+                         <bool>true</bool>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="button_loadShotGroup">
                         <property name="maximumSize">
                          <size>
                           <width>20</width>
@@ -1449,6 +1532,26 @@ p, li { white-space: pre-wrap; }
                          </property>
                         </spacer>
                        </item>
+                       <item>
+                        <widget class="QPushButton" name="button_cameraAttachment">
+                         <property name="maximumSize">
+                          <size>
+                           <width>20</width>
+                           <height>20</height>
+                          </size>
+                         </property>
+                         <property name="text">
+                          <string/>
+                         </property>
+                         <property name="icon">
+                          <iconset>
+                           <normaloff>../../icons/fileicons/image.png</normaloff>../../icons/fileicons/image.png</iconset>
+                         </property>
+                         <property name="flat">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
                       </layout>
                      </item>
                      <item>
@@ -1703,7 +1806,7 @@ p, li { white-space: pre-wrap; }
                      <x>0</x>
                      <y>0</y>
                      <width>364</width>
-                     <height>285</height>
+                     <height>286</height>
                     </rect>
                    </property>
                    <layout class="QVBoxLayout" name="verticalLayout">
@@ -3274,8 +3377,8 @@ QPushButton::pressed {
    <slot>setFocus()</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>103</x>
-     <y>469</y>
+     <x>115</x>
+     <y>515</y>
     </hint>
     <hint type="destinationlabel">
      <x>91</x>

@@ -559,10 +559,42 @@ class _FormBase(object):
 	def __init__(self, daddy):
 		self.form = self
 		self.DADDY = daddy
+		self.shotCompleter = {}
 
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
+
+	def show_shot_completer(self, parent):
+		if not self.shotCompleter:
+			import qshot.qt.omnibar.omnibar_shots as omshots
+
+			loader = omshots.DataLoader()
+			sm = self.shotCompleter = omshots.Omnibar(None, loader)
+
+			sm.setMaximumSize(QtCore.QSize(200,25))
+			sm.setMinimumSize(QtCore.QSize(200,25))
+			sm._view.setMinimumWidth(250)
+			sm._view.setMaximumHeight(250)
+			print 'Built shotCompleter', sm
+		self.shotCompleter.show()
+		self.shotCompleter.setFocus()
+		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+		#self.shotCompleter.move(10,10)
+		point = QtGui.QCursor.pos()
+		self.shotCompleter.move(point.x()-10, point.y()+10)
+
+		def onSomethingSelected(x):
+			if not x:
+				return
+			text = parent.text().split(' ')
+			text.append(x['code'])
+			text = ' '.join(sorted(set(text)))
+			parent.setText(text)
+		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
+		#print 'sm move', self.shotCompleter.pos()
+		#self.shotCompleter.raise_()
 
 
 	def widgets(self):
@@ -868,84 +900,12 @@ class Form(_FormBase):
 
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(DADDY))
 
-		for previous, current, next in [
-		    [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
-		    [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
-		    [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
-			[self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
-		    [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
-		    [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
-		    ]:
-			current.focusPrevious.connect(previous.setFocus)
-			current.focusNext.connect(next.setFocus)
+		self._connect_tabbing()
 
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
-		# todo: make a single helper function for all this
-		for name, widget in self.widgets().items():
-			if 'thumbnail' in name:
-				continue
-			hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
+		self._connect_editSignal_to_setDirty(DADDY)
 
-			if hotkey:
-				def focusBunny(widget):
-					widget.setFocus()
-				action = QtGui.QAction(DADDY)
-				action.setShortcut(hotkey)
-				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w))
-				DADDY.addAction(action)
-
-			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
-				# Use this for all editable combos
-				# do we need editFinished or does it emit currentIndexChanged
-				widget.valueChanged.connect(
-				    lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
-
-			elif isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged[str].connect(
-				    lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
-
-			elif isinstance(widget, (details_widgets.CompletionTextEdit, details_widgets.LineEdit)):
-				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-				widget.looseFocus.connect(self._on_widget_lost_focus)
-
-			elif isinstance(widget, (QtGui.QCheckBox)):
-				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
-
-			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-				                % (name, str(widget)))
-
-		for rb, value in [(self.gui.rb_dialogueUnknown, None),
-	                      (self.gui.rb_dialogueNo, False),
-	                      (self.gui.rb_dialogueYes, True)]:
-			rb.clicked.connect(lambda w=rb, v=value, *x:
-				                   scratch.save(DADDY, w, 'has_dialogue', v))
-
-		for name, widget in self.gui.__dict__.items():
-			if name.startswith('add_puppet_'):
-				widget.clicked[bool].connect(lambda x, w=widget: self.add_puppet(w))
-
-		self.gui.puppet_combo.currentIndexChanged.connect(
-		    lambda *x: self.add_puppet(self.gui.puppet_combo))
-
-
-		puppet_names = []
-		for pu in cnf.PUPPET:
-			puppet_names.extend(pu.split(' '))
-		self.gui.f_sm_notes.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.NOTE+puppet_names+cnf.PROP))
-
-		self.gui.f_sm_passes.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.PASSES))
-		self.gui.f_sm_prop_anim.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.PROP))
-		self.gui.f_sm_puppet.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET))
-		self.gui.f_sm_moco.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.MOCO))
-		self.gui.f_sm_rig.setCompleter(
-		              details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET+cnf.PROP))
+		self._connect_puppet_widgets()
 
 		self.gui.f_location.blockSignals(True)
 		self.gui.f_location.clear()
@@ -956,6 +916,88 @@ class Form(_FormBase):
 
 		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+
+		self.gui.button_showShotCompleter.clicked[bool]\
+		    .connect(lambda x: self.show_shot_completer(self.gui.f_group))
+
+	def _connect_tabbing(self):
+		for previous, current, next in [
+	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
+	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
+	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
+	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
+	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
+	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
+	        ]:
+			current.focusPrevious.connect(previous.setFocus)
+			current.focusNext.connect(next.setFocus)
+
+	def _connect_editSignal_to_setDirty(self, DADDY):
+			for name, widget in self.widgets().items():
+				if 'thumbnail' in name:
+					continue
+				hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
+
+				if hotkey:
+					def focusBunny(widget):
+						widget.setFocus()
+					action = QtGui.QAction(DADDY)
+					action.setShortcut(hotkey)
+					action.triggered[bool].connect(lambda x, w=widget: focusBunny(w))
+					DADDY.addAction(action)
+
+				if isinstance(widget, details_widgets.ComboBox):
+					# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
+					# Use this for all editable combos
+					# do we need editFinished or does it emit currentIndexChanged
+					widget.valueChanged.connect(
+					    lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+
+				elif isinstance(widget, QtGui.QComboBox):
+					widget.currentIndexChanged[str].connect(
+					    lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+
+				elif isinstance(widget, (details_widgets.CompletionTextEdit, details_widgets.LineEdit)):
+					widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
+					widget.looseFocus.connect(self._on_widget_lost_focus)
+
+				elif isinstance(widget, (QtGui.QCheckBox)):
+					widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+
+				else:
+					print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+					                % (name, str(widget)))
+
+			for rb, value in [(self.gui.rb_dialogueUnknown, None),
+	                      (self.gui.rb_dialogueNo, False),
+	                      (self.gui.rb_dialogueYes, True)]:
+				rb.clicked.connect(lambda w=rb, v=value, *x:
+					                   scratch.save(DADDY, w, 'has_dialogue', v))
+
+	def _connect_puppet_widgets(self):
+		for name, widget in self.gui.__dict__.items():
+			if name.startswith('add_puppet_'):
+				widget.clicked[bool].connect(lambda x, w=widget: self.add_puppet(w))
+
+		self.gui.puppet_combo.currentIndexChanged.connect(
+	        lambda *x: self.add_puppet(self.gui.puppet_combo))
+
+		puppet_names = []
+		for pu in cnf.PUPPET:
+			puppet_names.extend(pu.split(' '))
+		self.gui.f_sm_notes.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.NOTE+puppet_names+cnf.PROP))
+
+		self.gui.f_sm_passes.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PASSES))
+		self.gui.f_sm_prop_anim.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PROP))
+		self.gui.f_sm_puppet.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET))
+		self.gui.f_sm_moco.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.MOCO))
+		self.gui.f_sm_rig.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET+cnf.PROP))
 
 
 
@@ -1130,6 +1172,7 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 ##	butt.setMenu(menu)
 ##	butt.show()
 ##	app.exec_()
+
 
 
 import qshot.gui.menus
