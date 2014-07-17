@@ -24,6 +24,9 @@ class ToolBar(QtGui.QToolBar):
 	             config_page = None,
 	             view_controller = None):#, projectname_decrepate=''):
 		super(ToolBar, self).__init__(parent)
+		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
+		self.setFloatable(True)
+		self
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
 		self.page_type = page_type
@@ -38,7 +41,6 @@ class ToolBar(QtGui.QToolBar):
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
-		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
 
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
@@ -97,7 +99,9 @@ class ToolBar(QtGui.QToolBar):
 			    qgrid_toolbar.ViewMenuButton2(self, self.view_buttons)
 			self.mainLayout.addWidget(self.view_buttons_menuButton)
 
+		self.view_buttons.blockSignals(True)
 		self.mainLayout.addWidget(self.view_buttons)
+		self.view_buttons.blockSignals(False)
 
 		BUTTONS = self.view_buttons.buttons # oh dear
 		self.view_controller.setupViewButtons(self,
@@ -107,6 +111,25 @@ class ToolBar(QtGui.QToolBar):
 		    button_visibility = BUTTONS['setColumnVisibility'],
 		    button_grouping   = BUTTONS['setGrouping'],
 		    thumbSlider       = self.view_buttons.viewSlider_thumbnails)
+
+	def resizeEvent(self, event):
+		super(ToolBar, self).resizeEvent(event)
+		if CONFIG.VIEWBUTTONS==1:
+			buttRow = self.view_buttons
+			menuButt = self.view_buttons_menuButton
+			print 'self.isVisible()', self.isVisible()
+			if self.isVisible():
+				print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
+				if buttRow.isVisible():# and not menuButt.isVisible():
+					print 'HIDE'
+					#menuButt.setVisible(True)
+					menuButt.setActive(False)
+				else:
+					print 'SHOW'
+					#menuButt.setStyleSheet('background-color:fuchsia')
+					menuButt.setActive(True)
+
+
 
 
 def make_iconbutton(owner, layout, text, iconPath, signal=None,
