@@ -8,6 +8,8 @@ import qshot.configg.gui as config_gui
 WIDTH = 193
 WIDTH_W_SLIDER = 298
 utf = str
+INDIVIDUAL_BUTTONS = False
+
 class ViewButtonRow(QtGui.QFrame):
 	hidden = QtCore.pyqtSignal()
 	shown  = QtCore.pyqtSignal()
@@ -20,8 +22,12 @@ class ViewButtonRow(QtGui.QFrame):
 		self.firstLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.firstLayout)
 
+		#self.firstLayout.addLayout(self.mainLayout)
+		self.shitWidget = QtGui.QWidget()
+		self.firstLayout.addWidget(self.shitWidget)
+
 		self.mainLayout = QtGui.QHBoxLayout()
-		self.firstLayout.addLayout(self.mainLayout)
+		self.shitWidget.setLayout(self.mainLayout)
 		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
 
 		#self.setMinimumWidth(WIDTH)
@@ -231,25 +237,40 @@ class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent, viewButtonRow):
 		super(ViewMenuButton, self).__init__(parent)
 		self._hasButtonRow = False
-		self.setLayoutDirection(Qt.RightToLeft)
+		if INDIVIDUAL_BUTTONS:
+			self.setLayoutDirection(Qt.RightToLeft)
 		self._viewButtonRow = viewButtonRow
 		self._viewButtonRow_initialLayout = viewButtonRow.layout()
 		self._menu = ViewWidgetMenu(parent)
 		self.setMenu(self._menu)
 		viewButtonRow.hidden.connect(self.onRowHide)
 		viewButtonRow.shown.connect(self.onRowShow)
-		self.SHOWN = 0
 
-		#set_view_icon(self, 'columns-darkbg.png')
+		set_view_icon(self, 'columns-darkbg.png')
+		self.setMaximumWidth(40)
 		#self.hide()
 
 	def onRowHide(self):
 		print 'onRowHide'
-		self._menu._layout.addLayout(self._viewButtonRow.mainLayout)
-		self._hasButtonRow = True
-		self.show()
-		self.SHOWN += 1
-		self.setText(str(self.SHOWN))
+		if not self._hasButtonRow:
+			self._menu._widget.setMinimumWidth(180)
+			v = self._viewButtonRow
+			lay = self._menu._layout
+			if INDIVIDUAL_BUTTONS:
+				lay.addWidget(v.buttons['reload'])
+				lay.addWidget(v.buttons['setGrouping'])
+				lay.addWidget(v.buttons['setColumnVisibility'])
+				lay.addWidget(v.buttons['setView_cards'])
+				lay.addWidget(v.buttons['setviewLayout_box'])
+				lay.addWidget(v.buttons['setView_grid'])
+				lay.addWidget(v.viewSlider_thumbnails)
+			else:
+				lay.addWidget(v.shitWidget)
+				v.viewLabel.hide()
+
+			#self._menu._layout.addWidget()
+			self._hasButtonRow = True
+			self.show()
 
 	def onRowShow(self):
 		print 'onRowShow'
@@ -266,11 +287,13 @@ class ViewWidgetMenu(QtGui.QMenu):
 ##		self.viewButtonRow = ViewButtonRow(self)
 ##		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
 		self._widget = QtGui.QWidget(self)
-		self._layout = QtGui.QVBoxLayout(self._widget)
+		self._layout = QtGui.QHBoxLayout(self._widget)
 		self._widget.setLayout(self._layout)
-		self._layout.addWidget(QtGui.QPushButton('aaa'))
 
-		qth.makeAction(self, 'aaaaa')
+		self._layout.setSpacing(0)
+		#self._layout.addWidget(QtGui.QPushButton('aaa'))
+
+		#qth.makeAction(self, 'aaaaa')
 		widgetAction = QtGui.QWidgetAction(self)
 		widgetAction.setDefaultWidget(self._widget)
 		self.addAction(widgetAction)
@@ -289,12 +312,14 @@ class ViewWidgetMenu2(QtGui.QMenu):
 	def __init__(self, parent, viewButtonRow):
 		super(ViewWidgetMenu2, self).__init__(parent)
 
-		#self.viewButtonRow = ViewButtonRow(self)
-		#self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
-		self.viewButtonRow = viewButtonRow
-		viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
+		self.viewButtonRow = ViewButtonRow(self)
+		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
+		#self.viewButtonRow = viewButtonRow
+		#viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
 
 		widgetAction = QtGui.QWidgetAction(self)
 		widgetAction.setDefaultWidget(self.viewButtonRow)
 		self.addAction(widgetAction)
+
+
 
