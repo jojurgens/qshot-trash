@@ -163,10 +163,6 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		self._settings_apply()
 		super(StatefulTabWidget, self).showEvent(event)
 
-if CONFIG.SPLIT_TAB_WIDGET:
-	import qshot.qt.widgets.splitTabWidget as splitTabWidget
-	StatefulTabWidget = splitTabWidget.SplitTabWidget
-
 
 def getStatefulWidgets(topWidget):
 	stateful = []

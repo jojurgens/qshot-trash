@@ -10,6 +10,25 @@ WIDTH_W_SLIDER = 298
 utf = str
 INDIVIDUAL_BUTTONS = True
 
+class ViewButtonsController(QtCore.QObject):
+	def __init__(self, parent, viewController):
+		super(ViewButtonsController, self).__init__(parent)
+
+		self.menuButton = ViewMenuButton(parent)
+		self.buttonWidget = self.view_buttons = ViewButtonRow(parent)
+		self.buttons = self.buttonWidget.buttons
+		self.menu = self.menuButton._menu
+
+		#BUTTONS = self.buttonWidget.buttons # oh dear
+		viewController.setupViewButtons(parent,
+	        button_grid       = self.buttons['setView_grid'],
+	        button_thumbnails = self.buttons['setviewLayout_box'],
+	        button_cards      = self.buttons['setView_cards'],
+	        button_visibility = self.buttons['setColumnVisibility'],
+	        button_grouping   = self.buttons['setGrouping'],
+	        thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
+
+
 class ViewButtonRow(QtGui.QFrame):
 	hidden = QtCore.pyqtSignal()
 	shown  = QtCore.pyqtSignal()
@@ -239,14 +258,14 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 
 
 class ViewMenuButton(QtGui.QPushButton):
-	def __init__(self, parent, viewButtonRow):
+	def __init__(self, parent):#, viewButtonRow):
 		super(ViewMenuButton, self).__init__(parent)
 		self._hasButtonRow = False
 		#self.setLayoutDirection(Qt.RightToLeft)
 		#if INDIVIDUAL_BUTTONS:
 		#	self.setLayoutDirection(Qt.RightToLeft)
-		self._viewButtonRow = viewButtonRow
-		self._viewButtonRow_initialLayout = viewButtonRow.layout()
+		#self._viewButtonRow = viewButtonRow
+		#self._viewButtonRow_initialLayout = viewButtonRow.layout()
 		self._menu = ViewWidgetMenu(parent)
 		#self.setMenu(self._menu)
 		self.setStyleSheet('color:rgb(175,175,175)')
@@ -260,7 +279,7 @@ class ViewMenuButton(QtGui.QPushButton):
 	def setActive(self, state):
 		if state is False and self._hasButtonRow:
 			#self.setStyleSheet('background-color:grey')
-			v = self._viewButtonRow
+			#v = self._viewButtonRow
 ##			self._viewButtonRow.firstLayout.addLayout(
 ##			    self._viewButtonRow.mainLayout)
 
