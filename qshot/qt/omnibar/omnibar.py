@@ -107,41 +107,32 @@ class OmniCompleter(QtGui.QCompleter):
 from qshot import Path
 class Omnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
-	def __init__(self, loader, custom=None, parent=None):
+	def __init__(self, loader, custom=None, parent=None,
+	             showSearchButton=True):
 		super(Omnibar, self).__init__(parent)
 
 		## -- locals
 		custom = custom or []
-		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'loader.gif'))
-		view = QtGui.QListView(self)
-		self._view = view
 		width = 100
 		height = 25
 		#self.setPlaceholderText('Search Projects...')
 
-		import qshot.icons2 as qicons2
-		self.button = QtGui.QToolButton(self)
-		self.button.setIcon(qicons2.actions.search.getQIcon())
-		self.button.setStyleSheet('border: 3px; padding: 3px;')
-		self.button.setCursor(QtCore.Qt.ArrowCursor)
+		if showSearchButton:
+			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'loader.gif'))
+			import qshot.icons2 as qicons2
+			self.button = QtGui.QToolButton(self)
+			self.button.setIcon(qicons2.actions.search.getQIcon())
+			self.button.setStyleSheet('border: 3px; padding: 3px;')
+			self.button.setCursor(QtCore.Qt.ArrowCursor)
 
-		## -- members
-		self._loader = loader
-		self._label = QtGui.QLabel(self)
-		self._model = QtGui.QStandardItemModel(self)
-		self._proxy = QtGui.QSortFilterProxyModel(self)
-		self._proxy.setFilterRole(constants.FILTER_ROLE)
-		self._completer = OmniCompleter(self._proxy, self)
-		self._loader.setModel(self._model)
+			self._label = QtGui.QLabel(self)
+			self._label.setMovie(self._movie)
+			self._label.move(width - 18, 2)
+			self._label_hidden = False
+		else:
+			self._label = False
 
-		## -- Setup members
-		self._label.setMovie(self._movie)
-		self._label.move(width - 18, 2)
-		self._label_hidden = False
-
-		self._completer.setModel(self._proxy)
-		self._completer.setPopup(view)
-		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+		self._setupCompleter(loader)
 
 		## -- Setup UI
 		#self.setMaximumSize(QtCore.QSize(width, height))
@@ -149,29 +140,46 @@ class Omnibar(QtGui.QLineEdit):
 		self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		self.setStyleSheet(constants.MAIN_STYLE)
-		self.setCompleter(self._completer)
 		self.setEnabled(False)
 		self.setPlaceholderText('Gathering files...')
 		#self.installEventFilter(OmnibarEventFilter(self))
 
-		## -- Setup locals
+##		for cmd in custom:
+##			item = QtGui.QStandardItem('#%s' % cmd[0])
+##			item.setData('#%s' % cmd[0].lower(), constants.FILTER_ROLE)
+##			item.setData(cmd[1], constants.LONG_NAME_ROLE)
+##			item.setData(cmd[2], constants.COMMAND_ROLE)
+##			self._model.appendRow(item)
+
+		## -- Start threads
+		if self._label:
+			self._movie.start()
+		self._loader.start()
+
+	def _setupCompleter(self, loader):
+		self._loader = loader
+
+		view = QtGui.QListView(self)
+		self._view = view
+		self._model = QtGui.QStandardItemModel(self)
+		self._proxy = QtGui.QSortFilterProxyModel(self)
+		self._proxy.setFilterRole(constants.FILTER_ROLE)
+
+		self._completer = OmniCompleter(self._proxy, self)
+		self._loader.setModel(self._model)
+		self.setCompleter(self._completer)
+
+		self._completer.setModel(self._proxy)
+		self._completer.setPopup(view)
+		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+
+
 		view.setModel(self._proxy)
 		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
 
 		## -- Events
 		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
 		self._loader.finished.connect(self.endGather)
-
-		for cmd in custom:
-			item = QtGui.QStandardItem('#%s' % cmd[0])
-			item.setData('#%s' % cmd[0].lower(), constants.FILTER_ROLE)
-			item.setData(cmd[1], constants.LONG_NAME_ROLE)
-			item.setData(cmd[2], constants.COMMAND_ROLE)
-			self._model.appendRow(item)
-
-		## -- Start threads
-		self._movie.start()
-		self._loader.start()
 
 	def showEvent(self, event):
 		self.setText('')
