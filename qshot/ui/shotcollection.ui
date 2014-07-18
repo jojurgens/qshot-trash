@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>363</width>
-    <height>695</height>
+    <width>286</width>
+    <height>568</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -47,11 +47,44 @@
      </item>
      <item>
       <widget class="QPushButton" name="button_create">
+       <property name="maximumSize">
+        <size>
+         <width>45</width>
+         <height>16777215</height>
+        </size>
+       </property>
        <property name="focusPolicy">
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string> Create Collection </string>
+        <string>New</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <widget class="QLabel" name="label">
+       <property name="minimumSize">
+        <size>
+         <width>121</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>Find collection with shot: </string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="ShotOmnibar" name="f_select_shot_placeholder">
+       <property name="placeholderText">
+        <string>Shot</string>
        </property>
       </widget>
      </item>
@@ -63,12 +96,12 @@
       <widget class="QLabel" name="label_3">
        <property name="minimumSize">
         <size>
-         <width>63</width>
+         <width>121</width>
          <height>0</height>
         </size>
        </property>
        <property name="text">
-        <string>Search</string>
+        <string>Add Shot</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -89,39 +122,6 @@
       </widget>
      </item>
     </layout>
-   </item>
-   <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_3">
-     <item>
-      <widget class="QLabel" name="label">
-       <property name="minimumSize">
-        <size>
-         <width>63</width>
-         <height>0</height>
-        </size>
-       </property>
-       <property name="text">
-        <string>Select Shot:</string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="ShotOmnibar" name="f_select_shot_placeholder"/>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <widget class="QFrame" name="frame">
-     <property name="frameShape">
-      <enum>QFrame::StyledPanel</enum>
-     </property>
-     <property name="frameShadow">
-      <enum>QFrame::Raised</enum>
-     </property>
-    </widget>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_4">

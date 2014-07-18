@@ -1,18 +1,17 @@
 """Exlusive collections of entities. Each entity can belong to ONE collection"""
 
 import qshot.sql.model as m
-
+import qshot.api._base as api
 from qshot.sql.helpers import print_query
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
 	Create a new collection if it doesn't have one.'''
-	import qshot.api._base as api
 	all_shots = [first] + list(others)
 	all_shots = api.resolve('Shot', all_shots)
 	first, others = all_shots[0], all_shots[1:]
 
-	collection = first.shot_collection
+	#collection = first.shot_collection
 	if first.shot_collection_id:
 		collection = first.shot_collection
 	else:
@@ -29,8 +28,9 @@ def create(first, *others):
 
 def find_one(shot, project=None, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload
-	if not shot['shot_collection_id']:
-		return None
+	shot = api.resolve('Shot', shot, project=project)
+	#if not shot['shot_collection_id']:
+	#	return None
 	# multiple - implement later
 	#query = m.Shot_collection.query().join(m.Shot_collection.shots)\
 	#	    .filter(m.Shot.id.in_(shot_ids))
@@ -63,6 +63,9 @@ def update_name(collection, commit=True):
 
 
 def add_shot(collection, shot, commit=True):
+	collection = api.resolve('Shot_collection', collection)
+	shot = api.resolve('Shot', shot)
+
 	if shot not in collection.shots:
 		collection.shots.append(shot)
 	update_name(collection, False)

@@ -1124,7 +1124,7 @@ p, li { white-space: pre-wrap; }
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLineEdit" name="f_group">
+                       <widget class="QLineEdit" name="shot_collection">
                         <property name="minimumSize">
                          <size>
                           <width>200</width>
@@ -1140,10 +1140,13 @@ p, li { white-space: pre-wrap; }
                         <property name="text">
                          <string/>
                         </property>
+                        <property name="readOnly">
+                         <bool>true</bool>
+                        </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QPushButton" name="button_showShotCompleter">
+                       <widget class="QPushButton" name="button_showShotCollection">
                         <property name="maximumSize">
                          <size>
                           <width>20</width>
@@ -3332,6 +3335,16 @@ QPushButton::pressed {
    <header>qshot.qt.widgets.filmstrip</header>
   </customwidget>
   <customwidget>
+   <class>CompletionTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header location="global">qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
    <header>qshot.gui.pages.details_widgets</header>
@@ -3340,16 +3353,6 @@ QPushButton::pressed {
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.qgrid.gridCombo</header>
-  </customwidget>
-  <customwidget>
-   <class>CompletionTextEdit</class>
-   <extends>QTextEdit</extends>
-   <header>qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
-   <class>ComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>

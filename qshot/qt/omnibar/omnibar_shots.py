@@ -148,7 +148,8 @@ class ShotOmnibar(QtGui.QLineEdit):
 			self._label.move(width - 18, 2)
 			self._label_hidden = False
 		else:
-			self._label = False
+			self._label = None
+			self._label_hidden = True
 
 		if loader is not None:
 			self.setupCompletion(loader)
@@ -156,7 +157,7 @@ class ShotOmnibar(QtGui.QLineEdit):
 		## -- Setup UI
 		#self.setMaximumSize(QtCore.QSize(width, height))
 		#self.setMinimumSize(QtCore.QSize(width, height))
-		self.setPlaceholderText('Search...')
+		#self.setPlaceholderText('Search...')
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		self.setStyleSheet("""
 		           QLineEdit { background: #313437;
@@ -203,7 +204,6 @@ class ShotOmnibar(QtGui.QLineEdit):
 		self._completer.setPopup(view)
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
-
 		view.setModel(self._proxy)
 		view.setItemDelegate(OmnibarDelegate(self, len(self._loader)))
 
@@ -249,12 +249,14 @@ class ShotOmnibar(QtGui.QLineEdit):
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxy.setSourceModel(self._model)
-		self._label.deleteLater()
+		if self._label:
+			self._label.deleteLater()
 		self.setEnabled(True)
-		self.setPlaceholderText('')
+		#self.setPlaceholderText('')
 		self.setFocus()
-		self._label.hide()
-		self._label_hidden = True
+		if self._label:
+			self._label.hide()
+			self._label_hidden = True
 
 
 class OmnibarEventFilter(QtCore.QObject):
@@ -283,9 +285,11 @@ class DataLoader(loader.LoaderThread):
 	def run(self):
 		from qshot.sql.helpers import execute
 		shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
-		                 "FROM Shot WHERE projectname='solan2' and retired!=1"),
+		                 "FROM Shot WHERE projectname='solan2' and retired!=1 "
+		                 "ORDER BY code"),
 		                scoped_session=True)
 		for s in shots:
+			s['entity_type'] = 'Shot'
 			thumbnail = ''
 			if s['_thumbnail']:
 				try:
