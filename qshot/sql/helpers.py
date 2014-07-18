@@ -221,8 +221,17 @@ def setup_one_to_many(One, Many, print_=False):
 	many_name = Many.__tablename__
 	one_lower  = one_name.lower()
 	many_lower = many_name.lower()
-	one_plural  = '%ss' % one_lower
-	many_plural = '%ss' % many_name.lower()
+
+	if one_lower.endswith('y'):
+		one_plural  = '%sies' % one_lower[:-1]
+	else:
+		one_plural  = '%ss' % one_lower
+
+	if many_lower.endswith('y'):
+		many_plural  = '%sies' % many_lower[:-1]
+	else:
+		many_plural  = '%ss' % many_lower
+
 	x = locals()
 
 	if print_:
