@@ -601,6 +601,20 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		return data
 
 
+class Shot_collection(EntityBase, DeclarativeBase):
+	__tablename__ =  whore('Shot_collection')
+
+	def update_name(self):
+		shotcodes = [s.code for s in self.shots]
+		if not name:
+			name = shotcodes[0]
+			if len(shotcodes) > 1:
+				name += ' + %i more' % (len(shotcodes)-1)
+		self.name = name
+
+sqh.setup_one_to_many(Shot_collection,  Shot)
+
+
 
 class Audiofile(EntityBase, DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
@@ -792,6 +806,32 @@ Reply.note = sq.orm.relationship(whore('Note'),
                                  lazy=False)
 Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
 
+
+# ==============================================================================
+
+class Playlist(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Playlist')
+
+	name         = sq.Column(sq.String(128))
+	#seqname      = sq.Column(sq.String(32))
+	type         = sq.Column(sq.String(32))
+	link_type    = sq.Column(sq.String(16))
+	description  = sq.Column(sq.VARCHAR(2048))
+	length       = sq.Column(sq.Integer, default=0)
+	count        = sq.Column(sq.Integer, default=0)
+	_thumbnail   = sq.Column(sq.VARCHAR(2048))
+
+
+class Playlistentry(EntityBase, DeclarativeBase, ProjectLink_mixin):
+	__tablename__ =  whore('Playlistentry')
+	order  = sq.Column(sq.Integer)
+	length = sq.Column(sq.Integer)
+	link_type    = sq.Column(sq.String(16))
+	link_code    = sq.Column(sq.String(256))
+
+sqh.setup_one_to_many(Playlist, Playlistentry)
+sqh.setup_one_to_many(Shot,     Playlistentry)
+sqh.setup_one_to_many(Version,  Playlistentry)
 
 
 # ==============================================================================
@@ -1020,8 +1060,8 @@ Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Take.id')))
 
 #sqh.setup_one_to_many(Take,  Version)
 
-sqh.setup_one_to_many(Sequence,  Shot)
-sqh.setup_one_to_many(Scene,     Shot)
+sqh.setup_one_to_many(Sequence,  Shot)#,  lazy='select')
+sqh.setup_one_to_many(Scene,     Shot)#,  lazy='select')
 
 x_Shot_Asset     = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
 x_Sequence_Asset = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
@@ -1030,6 +1070,7 @@ x_Asset_Element  = sqh.setup_many_to_many(Asset,    Element,  lazy='select') # t
 x_Sequence_Element=sqh.setup_many_to_many(Sequence, Element,  lazy='select') # todo: not lazy on Element side
 x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # todo: not lazy on Element side
 x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # todo: not lazy on Element side
+x_Shot_Playlist      = sqh.setup_many_to_many(Shot, Playlist, lazy='select')
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
 x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
@@ -1042,6 +1083,8 @@ x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
 x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
 x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
 x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
+x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
+x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
 #x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
 
@@ -1055,6 +1098,10 @@ x_Tag_Scene      = sqh.setup_many_to_many(Tag,      Scene,    lazy='select')
 x_Tag_Shot       = sqh.setup_many_to_many(Tag,      Shot,     lazy='select')
 #x_Tag_Take       = sqh.setup_many_to_many(Tag,      Take,     lazy='select')
 x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
+
+##x_Sequence_Playlist  = sqh.setup_many_to_many(Playlist, Sequence, lazy_first='subquery', lazy_second='select')
+##x_Version_Playlist   = sqh.setup_many_to_many(Playlist, Version,  lazy_first='subquery', lazy_second='select')
+##x_Take_Playlist      = sqh.setup_many_to_many(Playlist, Take,     lazy_first='subquery', lazy_second='select')
 
 # ..............................................................................
 
