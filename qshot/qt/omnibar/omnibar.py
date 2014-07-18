@@ -107,10 +107,11 @@ class OmniCompleter(QtGui.QCompleter):
 from qshot import Path
 class Omnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
-	def __init__(self, loader, custom=None, parent=None,
-	             showSearchButton=True):
+	def __init__(self, parent=None, loader=None, custom=None,
+	             showSearchButton=True, autoClose=True):
 		super(Omnibar, self).__init__(parent)
 
+		self._autoClose = autoClose
 		## -- locals
 		custom = custom or []
 		width = 100
@@ -132,7 +133,8 @@ class Omnibar(QtGui.QLineEdit):
 		else:
 			self._label = False
 
-		self._setupCompleter(loader)
+		if loader is not None:
+			self.setupCompletion(loader)
 
 		## -- Setup UI
 		#self.setMaximumSize(QtCore.QSize(width, height))
@@ -151,12 +153,12 @@ class Omnibar(QtGui.QLineEdit):
 ##			item.setData(cmd[2], constants.COMMAND_ROLE)
 ##			self._model.appendRow(item)
 
-		## -- Start threads
-		if self._label:
-			self._movie.start()
-		self._loader.start()
 
-	def _setupCompleter(self, loader):
+	def hideSearchIcon(self):
+		self._label.hide()
+		self._label_hidden = True
+
+	def setupCompletion(self, loader):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
@@ -181,14 +183,19 @@ class Omnibar(QtGui.QLineEdit):
 		self.connect(self._completer, QtCore.SIGNAL('activated(const QModelIndex&)'), self.doit)
 		self._loader.finished.connect(self.endGather)
 
+		if self._label:
+			self._movie.start()
+		self._loader.start()
+
 	def showEvent(self, event):
 		self.setText('')
 		return super(Omnibar, self).showEvent(event)
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
-		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
-		#self.close()
+		self.somethingSelected.emit(index.data(constants.LONG_NAME_ROLE))
+		if self._autoClose:
+			self.close()
 ##        command = index.data(constants.COMMAND_ROLE)
 ##        if hasattr(command, '__call__'):
 ##            if index.data()[0] == '#':
@@ -198,10 +205,10 @@ class Omnibar(QtGui.QLineEdit):
 ##        else:
 ##            exec(str(command), globals())
 
-##	def keyReleaseEvent(self, e):
-##		"""Closes if the user hits escape"""
-##		if e.key() == QtCore.Qt.Key_Escape:
-##			self.close()
+	def keyReleaseEvent(self, e):
+		"""Closes if the user hits escape"""
+		if self._autoClose and e.key() == QtCore.Qt.Key_Escape:
+			self.close()
 
 	def resizeEvent(self, e):
 		super(Omnibar, self).resizeEvent(e)

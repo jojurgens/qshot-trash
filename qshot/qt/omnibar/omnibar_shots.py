@@ -121,12 +121,14 @@ class OmniCompleter(QtGui.QCompleter):
 		return []
 
 from qshot import Path
-class Omnibar(QtGui.QLineEdit):
+
+class ShotOmnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	def __init__(self, parent=None, loader=None, custom=None,
-	             showSearchButton=True):
-		super(Omnibar, self).__init__(parent)
+	             showSearchButton=True, autoClose=True):
+		super(ShotOmnibar, self).__init__(parent)
 
+		self._autoClose = autoClose
 		## -- locals
 		custom = custom or []
 		width = 100
@@ -164,10 +166,9 @@ class Omnibar(QtGui.QLineEdit):
 		                       padding: 2px;
 		                       padding-left: 25px;
 		                       }
-	   """
-)
+	   """)
 		self.setEnabled(False)
-		self.setPlaceholderText('Gathering files...')
+		#self.setPlaceholderText('Gathering files...')
 		#self.installEventFilter(OmnibarEventFilter(self))
 
 ##		for cmd in custom:
@@ -177,13 +178,19 @@ class Omnibar(QtGui.QLineEdit):
 ##			item.setData(cmd[2], constants.COMMAND_ROLE)
 ##			self._model.appendRow(item)
 
-		## -- Start threads
+
+	def hideSearchIcon(self):
+		self._label.hide()
+		self._label_hidden = True
 
 	def setupCompletion(self, loader):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
 		self._view = view
+		self._view.setMinimumWidth(250)
+		self._view.setMaximumHeight(250)
+
 		self._model = QtGui.QStandardItemModel(self)
 		self._proxy = QtGui.QSortFilterProxyModel(self)
 		self._proxy.setFilterRole(constants.FILTER_ROLE)
@@ -210,12 +217,13 @@ class Omnibar(QtGui.QLineEdit):
 
 	def showEvent(self, event):
 		self.setText('')
-		return super(Omnibar, self).showEvent(event)
+		return super(ShotOmnibar, self).showEvent(event)
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
 		self.somethingSelected.emit(index.data(constants.LONG_NAME_ROLE))
-		self.close()
+		if self._autoClose:
+			self.close()
 ##        command = index.data(constants.COMMAND_ROLE)
 ##        if hasattr(command, '__call__'):
 ##            if index.data()[0] == '#':
@@ -227,11 +235,11 @@ class Omnibar(QtGui.QLineEdit):
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
-		if e.key() == QtCore.Qt.Key_Escape:
+		if self._autoClose and e.key() == QtCore.Qt.Key_Escape:
 			self.close()
 
 	def resizeEvent(self, e):
-		super(Omnibar, self).resizeEvent(e)
+		super(ShotOmnibar, self).resizeEvent(e)
 		if not self._label_hidden:
 			try:
 				self._label.move(self.width() - 18, 2)
@@ -274,7 +282,9 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		from qshot.sql.helpers import execute
-		shots = execute(("SELECT id, code, cut_duration, title, _thumbnail FROM Shot WHERE projectname='solan2' and retired!=1"))
+		shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
+		                 "FROM Shot WHERE projectname='solan2' and retired!=1"),
+		                scoped_session=True)
 		for s in shots:
 			thumbnail = ''
 			if s['_thumbnail']:
@@ -296,10 +306,12 @@ class DataLoader(loader.LoaderThread):
 
 #def setupCompleter(widget):
 
-def main():
+def main(standalone=True):
+	if standalone:
+		app = QtGui.QApplication(sys.argv)
+
 	loader = DataLoader()
-	app = QtGui.QApplication(sys.argv)
-	omnibar = Omnibar(None, loader)
+	omnibar = ShotOmnibar(None, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(200,20))
 	omnibar.setMinimumSize(QtCore.QSize(200,20))
@@ -308,7 +320,30 @@ def main():
 
 	omnibar.show()
 
+	if standalone:
+		app.exec_()
+	else:
+		return omnibar
 
-if __name__ == '__main__':
-	main()
-	sys.exit(app.exec_())
+
+##if __name__ == '__main__':
+##	main()
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+
+	loader1 = DataLoader()
+	#omnibar1 = ShotOmnibar(None, loader1, autoClose=False)
+	omnibar1 = ShotOmnibar(None, None, autoClose=False)
+	omnibar1.setupCompletion(loader1)
+
+##	loader2 = DataLoader()
+##	omnibar2 = ShotOmnibar(None, loader2, autoClose=False)
+
+	layout.addWidget(omnibar1)
+	#layout.addWidget(omnibar2)
+	layout.addWidget(QtGui.QPushButton('hshshs'))
+	mainWidget.show()
+
+	app.exec_()
