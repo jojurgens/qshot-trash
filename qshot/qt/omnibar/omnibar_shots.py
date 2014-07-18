@@ -125,7 +125,7 @@ from qshot import Path
 class ShotOmnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	def __init__(self, parent=None, loader=None, custom=None,
-	             showSearchButton=True, autoClose=True):
+	             showSearchButton=True, autoClose=False):
 		super(ShotOmnibar, self).__init__(parent)
 
 		self._autoClose = autoClose

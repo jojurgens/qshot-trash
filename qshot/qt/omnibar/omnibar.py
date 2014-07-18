@@ -108,7 +108,7 @@ from qshot import Path
 class Omnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	def __init__(self, parent=None, loader=None, custom=None,
-	             showSearchButton=True, autoClose=True):
+	             showSearchButton=True, autoClose=False):
 		super(Omnibar, self).__init__(parent)
 
 		self._autoClose = autoClose
@@ -193,7 +193,7 @@ class Omnibar(QtGui.QLineEdit):
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
-		self.somethingSelected.emit(index.data(constants.LONG_NAME_ROLE))
+		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
 		if self._autoClose:
 			self.close()
 ##        command = index.data(constants.COMMAND_ROLE)
