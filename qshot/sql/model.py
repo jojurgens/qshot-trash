@@ -601,7 +601,7 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		return data
 
 
-class Shot_collection(EntityBase, DeclarativeBase):
+class Shot_collection(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	__tablename__ =  whore('Shot_collection')
 
 	def update_name(self):

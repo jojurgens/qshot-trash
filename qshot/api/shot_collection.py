@@ -17,6 +17,7 @@ def create(first, *others):
 		collection = first.shot_collection
 	else:
 		collection = m.Shot_collection(code='%s/%s' % (first.projectname, first.code),
+		                               project = first.project,
 		                               shots=[first])
 		collection.add_to_session()
 	collection.shots.extend(others)
@@ -26,7 +27,7 @@ def create(first, *others):
 
 
 
-def find_one(shot, join_shots=True, join_versions=False, precommit=True):
+def find_one(shot, project=None, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload
 	if not shot['shot_collection_id']:
 		return None
@@ -34,12 +35,18 @@ def find_one(shot, join_shots=True, join_versions=False, precommit=True):
 	#query = m.Shot_collection.query().join(m.Shot_collection.shots)\
 	#	    .filter(m.Shot.id.in_(shot_ids))
 
-	query = m.Shot_collection.query(precommit=precommit).filter(
+	if project:
+		query = m.Shot_collection.query(precommit=precommit).filter(
+		    m.Shot_collection.project_id==project['id'])
+	else:
+		query = m.Shot_collection.query(precommit=precommit).filter(
 		    m.Shot_collection.id==shot['shot_collection_id'])
+
 	if join_versions:
 		query = query.options(joinedload('shots').joinedload('versions'))
 	elif join_shots:
 		query = query.options(joinedload('shots'))
+
 	return query.one()
 
 
