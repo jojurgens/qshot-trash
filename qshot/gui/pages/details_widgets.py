@@ -167,20 +167,20 @@ class ComboBox(QtGui.QComboBox):
 				self.addItem(entry[displayKey])
 		self.blockSignals(False)
 
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = ComboBox()
-	widget.fill([
-	    {'code': 'a', 'name': 'A'},
-	    {'code': 'b', 'name': 'B'},
-	    {'code': 'c', 'name': 'C'}])
-	widget.show()
-	widget2 = ComboBox()
-	widget2.fill([
-	    {'code': 'a', 'name': 'A'},
-	    {'code': 'b', 'name': 'B'},
-	    {'code': 'c', 'name': 'C'}])
-	app.exec_()
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	widget = ComboBox()
+##	widget.fill([
+##	    {'code': 'a', 'name': 'A'},
+##	    {'code': 'b', 'name': 'B'},
+##	    {'code': 'c', 'name': 'C'}])
+##	widget.show()
+##	widget2 = ComboBox()
+##	widget2.fill([
+##	    {'code': 'a', 'name': 'A'},
+##	    {'code': 'b', 'name': 'B'},
+##	    {'code': 'c', 'name': 'C'}])
+##	app.exec_()
 
 
 class DictionaryCompleter(QtGui.QCompleter):
@@ -448,11 +448,32 @@ class DroppableButt(QtGui.QPushButton):
 		self.setStyleSheet(self.styleSheet)
 
 
-if __name__ == "__main__":
+def setup_shot_completer(widget):
+	from qshot.sql.helpers import execute
+	class LoaderThread(QtCore.QThread):
+		found_shit = QtCore.pyqtSignal(list)
 
+		def run(self):
+			from qshot.sql.helpers import execute
+			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired!=1"))
+			self.found_shit.emit([s['code'] for s in shots])
+
+	def on_found_shit(names):
+		completer = DictionaryCompleter(widget, names)
+		widget.setCompleter(completer)
+		print 'Ready to fuck'
+
+	thread = LoaderThread(widget)
+	thread.found_shit.connect(on_found_shit)
+	thread.start()
+
+
+if __name__ == "__main__":
 	app = QtGui.QApplication([])
-	completer = DictionaryCompleter()
 	te = CompletionTextEdit()
-	te.setCompleter(completer)
+	setup_shot_completer(te)
+	te.setToolTip('Enter tags, separated by spaces.\n'
+	              'Each tag must be a single word without spaces (use underscores).\n'
+	              'Any tags that don\'t exist will be added automatically.')
 	te.show()
 	app.exec_()

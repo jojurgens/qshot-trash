@@ -172,6 +172,8 @@ def get_playlist_from_shotlist(self, entities, step_DECREPATED='', quicktime_TEM
 
 		playback_shots = []
 		for take in takes:
+			if not take.versions:
+				continue # todo: show placeholder?
 			v = take.versions[-1]#.extract()
 			# silly billy 2014-06-13: normally offset is negative, but on takes
 			# it is positive. This needs mega improve, man

@@ -87,34 +87,41 @@ class ToolBar(QtGui.QToolBar):
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
 		#reload(qgrid_toolbar)
+		if CONFIG.VIEWBUTTONS == 3:
+			v = self.view_buttons_controller = \
+			    qgrid_toolbar.ViewButtonsController(self, self.view_controller)
+			self.view_buttons = v.buttonWidget
+			self.view_buttons_menuButton = v.menuButton
+			self.mainLayout.addWidget(v.menuButton)
+			self.mainLayout.addWidget(v.buttonWidget)
+		else:
+			self.view_buttons = qgrid_toolbar.ViewButtonRow(self)
 
-		self.view_buttons = qgrid_toolbar.ViewButtonRow(self)
+			if CONFIG.VIEWBUTTONS == 1:
+				self.view_buttons_menuButton = \
+					qgrid_toolbar.ViewMenuButton(self, self.view_buttons)
+				self.mainLayout.addWidget(self.view_buttons_menuButton)
+			elif CONFIG.VIEWBUTTONS == 2:
+				self.view_buttons_menuButton = \
+					qgrid_toolbar.ViewMenuButton2(self, self.view_buttons)
+				self.mainLayout.addWidget(self.view_buttons_menuButton)
 
-		if CONFIG.VIEWBUTTONS == 1:
-			self.view_buttons_menuButton = \
-			    qgrid_toolbar.ViewMenuButton(self, self.view_buttons)
-			self.mainLayout.addWidget(self.view_buttons_menuButton)
-		elif CONFIG.VIEWBUTTONS == 2:
-			self.view_buttons_menuButton = \
-			    qgrid_toolbar.ViewMenuButton2(self, self.view_buttons)
-			self.mainLayout.addWidget(self.view_buttons_menuButton)
+			self.view_buttons.blockSignals(True)
+			self.mainLayout.addWidget(self.view_buttons)
+			self.view_buttons.blockSignals(False)
 
-		self.view_buttons.blockSignals(True)
-		self.mainLayout.addWidget(self.view_buttons)
-		self.view_buttons.blockSignals(False)
-
-		BUTTONS = self.view_buttons.buttons # oh dear
-		self.view_controller.setupViewButtons(self,
-		    button_grid       = BUTTONS['setView_grid'],
-		    button_thumbnails = BUTTONS['setviewLayout_box'],
-		    button_cards      = BUTTONS['setView_cards'],
-		    button_visibility = BUTTONS['setColumnVisibility'],
-		    button_grouping   = BUTTONS['setGrouping'],
-		    thumbSlider       = self.view_buttons.viewSlider_thumbnails)
+			BUTTONS = self.view_buttons.buttons # oh dear
+			self.view_controller.setupViewButtons(self,
+				button_grid       = BUTTONS['setView_grid'],
+				button_thumbnails = BUTTONS['setviewLayout_box'],
+				button_cards      = BUTTONS['setView_cards'],
+				button_visibility = BUTTONS['setColumnVisibility'],
+				button_grouping   = BUTTONS['setGrouping'],
+				thumbSlider       = self.view_buttons.viewSlider_thumbnails)
 
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
-		if CONFIG.VIEWBUTTONS==1:
+		if CONFIG.VIEWBUTTONS > 0:
 			buttRow = self.view_buttons
 			menuButt = self.view_buttons_menuButton
 			print 'self.isVisible()', self.isVisible()

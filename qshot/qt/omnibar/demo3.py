@@ -52,14 +52,14 @@ class DataLoader(LoaderThread):
 		tm = time.time()
 		from qshot.sql.helpers import execute
 		assets = execute(("SELECT id, code, name, project_type, agency, client, "
-				          "year, technique, status FROM Project"))
+		                  "year, technique, status FROM Project"))
 		for ass in assets:
 			subject = (ass['name'] or ass['code'])
 			item = QtGui.QStandardItem(subject)
 			content = str(ass['year']) or ''
 			item.setData(subject.lower(), constants.FILTER_ROLE)
 			item.setData('{project_type}/{technique} - {year}'.format(**ass),
-						 constants.LONG_NAME_ROLE)
+			             constants.LONG_NAME_ROLE)
 			#item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
 			#             constants.LONG_NAME_ROLE)
 			#item.setData(self._func, constants.COMMAND_ROLE)
@@ -74,8 +74,8 @@ def main():
 	app = QtGui.QApplication(sys.argv)
 	omnibar = Omnibar(loader)
 
-	omnibar.setMaximumSize(QtCore.QSize(100,20))
-	omnibar.setMinimumSize(QtCore.QSize(100,20))
+	omnibar.setMaximumSize(QtCore.QSize(300,20))
+	omnibar.setMinimumSize(QtCore.QSize(300,20))
 	omnibar._view.setMinimumWidth(250)
 	omnibar._view.setMaximumHeight(600)
 	omnibar.show()
