@@ -23,7 +23,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setSpacing(9)
-		self.horizontalLayout_4.setContentsMargins(6, -1, -1, -1)
+		self.horizontalLayout_4.setContentsMargins(0, -1, -1, -1)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.label_shotname = QtGui.QLabel(self.centralwidget)
@@ -39,9 +39,36 @@ class Ui_MainWindow(object):
 		self.label_shotname.setObjectName(_fromUtf8("label_shotname"))
 
 		self.horizontalLayout_4.addWidget(self.label_shotname)
+		spacerItem = QtGui.QSpacerItem(46, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem)
+		self.label_select_shot = QtGui.QLabel(self.centralwidget)
+		self.label_select_shot.setStyleSheet(_fromUtf8("QLabel {\n"
+"    color:  grey;\n"
+" }\n"
+"QLabel::hover {\n"
+"    color:  orange;\n"
+"    text-decoration: underline; \n"
+" }"))
+		self.label_select_shot.setObjectName(_fromUtf8("label_select_shot"))
+
+		self.horizontalLayout_4.addWidget(self.label_select_shot)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_4)
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.label_layer_take = QtGui.QLabel(self.centralwidget)
+		self.label_layer_take.setMinimumSize(QtCore.QSize(115, 0))
+		self.label_layer_take.setMaximumSize(QtCore.QSize(115, 16777215))
+		font = QtGui.QFont()
+		font.setPointSize(11)
+		self.label_layer_take.setFont(font)
+		self.label_layer_take.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.label_layer_take.setObjectName(_fromUtf8("label_layer_take"))
+
+		self.horizontalLayout_6.addWidget(self.label_layer_take)
 		self.f_shortname = QtGui.QLabel(self.centralwidget)
-		self.f_shortname.setMinimumSize(QtCore.QSize(56, 0))
-		self.f_shortname.setMaximumSize(QtCore.QSize(56, 16))
+		self.f_shortname.setMinimumSize(QtCore.QSize(0, 0))
+		self.f_shortname.setMaximumSize(QtCore.QSize(33, 16))
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Trebuchet MS"))
 		font.setPointSize(11)
@@ -53,28 +80,16 @@ class Ui_MainWindow(object):
 		self.f_shortname.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 		self.f_shortname.setObjectName(_fromUtf8("f_shortname"))
 
-		self.horizontalLayout_4.addWidget(self.f_shortname)
-		spacerItem = QtGui.QSpacerItem(16, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem)
-		self.label_length_2 = QtGui.QLabel(self.centralwidget)
-		self.label_length_2.setMinimumSize(QtCore.QSize(125, 0))
-		self.label_length_2.setMaximumSize(QtCore.QSize(130, 16777215))
-		font = QtGui.QFont()
-		font.setPointSize(11)
-		self.label_length_2.setFont(font)
-		self.label_length_2.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
-		self.label_length_2.setObjectName(_fromUtf8("label_length_2"))
-
-		self.horizontalLayout_4.addWidget(self.label_length_2)
-		spacerItem1 = QtGui.QSpacerItem(46, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem1)
+		self.horizontalLayout_6.addWidget(self.f_shortname)
+		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem1)
 		self.label_length = QtGui.QLabel(self.centralwidget)
-		self.label_length.setMinimumSize(QtCore.QSize(150, 0))
+		self.label_length.setMinimumSize(QtCore.QSize(0, 0))
 		self.label_length.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 
-		self.horizontalLayout_4.addWidget(self.label_length)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_4)
+		self.horizontalLayout_6.addWidget(self.label_length)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_6)
 		self.line = QtGui.QFrame(self.centralwidget)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
 		self.line.setFrameShadow(QtGui.QFrame.Sunken)
@@ -731,13 +746,14 @@ class Ui_MainWindow(object):
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QTake beta 0.1", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_shotname.setText(QtGui.QApplication.translate("MainWindow", "q888.8_s888.8", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_select_shot.setText(QtGui.QApplication.translate("MainWindow", "Select Shot", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_layer_take.setText(QtGui.QApplication.translate("MainWindow", "anim 1 - take 1", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shortname.setText(QtGui.QApplication.translate("MainWindow", "m88", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length_2.setText(QtGui.QApplication.translate("MainWindow", "anim 1 - take 1", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_length.setText(QtGui.QApplication.translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt; color:#cbcbcb;\">Shot Length:</span><span style=\" font-size:11pt;\"> </span><span style=\" font-size:12pt;\">241 frames/5.9 sec</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt;\">241 frames/5.9 sec</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.shotLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Animator", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(1, QtGui.QApplication.translate("MainWindow", "Cesar", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(2, QtGui.QApplication.translate("MainWindow", "Fabrice", None, QtGui.QApplication.UnicodeUTF8))
