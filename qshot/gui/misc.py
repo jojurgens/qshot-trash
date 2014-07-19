@@ -239,7 +239,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 				print 'got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(loader, parent=self)
+		omnibar = omnibar.Omnibar(self, loader)
 
 		#omnibar.setMaximumSize(QtCore.QSize(100,20))
 		#omnibar.setMinimumSize(QtCore.QSize(100,20))
