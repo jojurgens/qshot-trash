@@ -160,6 +160,7 @@ class DarkScheme(object):
 		BASE_COLOR = QtGui.QColor(*COLORS['base'])
 		HIGHLIGHT_COLOR = Qg.QColor(*self.highlightColor)
 		BRIGHTNESS_SPREAD = self.spread
+		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text']))
 
 		if self.lightness(BASE_COLOR) > 0.5:
 			SPREAD = 100 / BRIGHTNESS_SPREAD
@@ -178,38 +179,88 @@ class DarkScheme(object):
 ##			HIGHLIGHTEDTEXT_COLOR = (240,1, 1)
 
 
+		# Window
+		# A general background color.
 		self.palette.setBrush(QPalette.Window, QBrush(BASE_COLOR))
 
-		self.palette.setBrush(QPalette.WindowText, QBrush(BASE_COLOR.lighter(SPREAD)))
-		self.palette.setBrush(QPalette.Foreground, QBrush(self.baseColor_foreGround))
+		# WindowText
+		# A general foreground color.
+		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+
+##		# obsolete: self.palette.setBrush(QPalette.Foreground, QBrush(self.baseColor_foreGround))
+
+		# Base
+		# Used mostly as the background color for text entry widgets, but can also
+		# be used for other painting - such as the background of combobox drop down
+		# lists and toolbar handles.
 		self.palette.setBrush(QPalette.Base, QBrush(BASE_COLOR))
+
+		# AlternateBase
+		# Used as the alternate background color in views with alternating row colors
 		self.palette.setBrush(QPalette.AlternateBase, QBrush(BASE_COLOR.darker(SPREAD)))
+
+		# Button
+		#The general button background color. This background can be different from
+		#Window as some styles require a different background color for buttons.
+		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
+
+		# Highlight
+		# A color to indicate a selected item or the current item
+		self.palette.setBrush(QPalette.Highlight, QBrush(HIGHLIGHT_COLOR))
+
+		# HighlightedText
+		# A text color that contrasts with Highlight.
+		self.palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
+
 		self.palette.setBrush(QPalette.ToolTipBase, QBrush(BASE_COLOR))
 		self.palette.setBrush(QPalette.ToolTipText, QBrush(BASE_COLOR.lighter(SPREAD)))
 
-		TEXTCOLOR = QBrush(Qg.QColor(*look['colors']['text']))
-		#TEXTCOLOR_disabled = QBrush(Qg.QColor(*text_disabled=))
-		#TEXTCOLOR = QBrush(BASE_COLOR.lighter(SPREAD*1.2))
+##		TEXTCOLOR_disabled = QBrush(Qg.QColor(*text_disabled=))
+##		TEXTCOLOR = QBrush(BASE_COLOR.lighter(SPREAD*1.2))
 
-		# textColor (groupBox, checBox cross on Platique,  NOT checkBox, butttons)
-		#self.palette.setBrush(QPalette.Text, QBrush(BASE_COLOR.lighter(SPREAD*1.2)))
-		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
-		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
-		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+##		# textColor (groupBox, checBox cross on Platique,  NOT checkBox, butttons)
+##		#self.palette.setBrush(QPalette.Text, QBrush(BASE_COLOR.lighter(SPREAD*1.2)))
+##		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
+##		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
+##		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
 
+		# Text
+		# The foreground color used with Base. This is usually the same as the
+		# WindowText, in which case it must provide good contrast with Window and Base.
 		self.palette.setBrush(QPalette.Text,       TEXTCOLOR)
+
+		# ButtonText
+		# A foreground color used with the Button color.
 		self.palette.setBrush(QPalette.ButtonText, TEXTCOLOR)
-		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+##		self.palette.setBrush(QPalette.WindowText, TEXTCOLOR)
+
+		# BrightText
+		#A text color that is very different from WindowText, and contrasts well
+		#with e.g. Dark. Typically used for text that needs to be drawn where Text
+		#or WindowText would give poor contrast, such as on pressed push buttons.
 		self.palette.setBrush(QPalette.BrightText, QBrush(QColor(*BRIGHT_TEXT2)))
-		self.palette.setBrush(QPalette.HighlightedText, TEXTCOLOR)
 
-		self.palette.setBrush(QPalette.Button, QBrush(BASE_COLOR))
-		#self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
+##		self.palette.setBrush(QPalette.ButtonText, QBrush(BASE_COLOR.lighter(SPREAD)))
 
+		# There are some color roles used mostly for 3D bevel and shadow effects.
+		# All of these are normally derived from Window, and used in ways that
+		# depend on that relationship. For example, buttons depend on it to make
+		# the bevels look attractive, and Motif scroll bars depend on Mid to be
+		# slightly different from Window.
+
+		# Lighter than Button color.
 		self.palette.setBrush(QPalette.Light,    QBrush(BASE_COLOR.lighter(SPREAD)))
+
+		# Between Button and Light.
 		self.palette.setBrush(QPalette.Midlight, QBrush(BASE_COLOR.lighter(SPREAD / 2)))
+
+		# Darker than Button
 		self.palette.setBrush(QPalette.Dark,     QBrush(BASE_COLOR.darker(SPREAD)))
+
+		# Between Button and Dark
 		self.palette.setBrush(QPalette.Mid,      QBrush(BASE_COLOR))
+
+		# A very dark color. By default, the shadow color is Qt::black.
 		self.palette.setBrush(QPalette.Shadow,   QBrush(BASE_COLOR.darker(SPREAD * 2)))
 
 		self.palette.setBrush(QPalette.Highlight, QBrush(HIGHLIGHT_COLOR))
