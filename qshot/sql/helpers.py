@@ -8,8 +8,12 @@ from qshot.sql import whore
 SESSION_COUNT = 0
 
 def execute(query_str, as_dict=True, scoped_session=False,
-            print_query=False, print_timing=False, session=None, caller=''):
+            print_query=False, print_timing=False, session=None, caller='',
+            inject = None):
 	#print 'EXECUTE',locals()
+	if inject:
+		if not isinstance(inject[0], (list,tuple)):
+			raise TypeError('inject must be a list of lists')
 	tm = time.time()
 	from qshot.sql.session import SESSION, init
 	global SESSION_COUNT
@@ -33,7 +37,11 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
-				data.append(dict(zip(row.keys(), row.values())))
+				record = dict(zip(row.keys(), row.values()))
+				if inject:
+					for k,v in inject:
+						record[k] = v
+				data.append(record)
 			result = data
 
 	if print_query:
