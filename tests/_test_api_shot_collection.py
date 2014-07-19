@@ -17,11 +17,11 @@ def create(first, *others):
 	all_shots = api.resolve('Shot', all_shots)
 	first, others = all_shots[0], all_shots[1:]
 
-	collection = first.shot_collection
-	if first.shot_collection_id:
-		collection = first.shot_collection
+	collection = first.shot_group
+	if first.shotgroup_id:
+		collection = first.shot_group
 	else:
-		collection = m.Shot_collection(code='%s/%s' % (first.projectname, first.code),
+		collection = m.Shotgroup(code='%s/%s' % (first.projectname, first.code),
 		                               shots=[first])
 		collection.add_to_session()
 	collection.shots.extend(others)
@@ -33,14 +33,14 @@ def create(first, *others):
 
 def find_one(shot, join_shots=True, join_versions=False, precommit=True):
 	from sqlalchemy.orm import joinedload
-	if not shot['shot_collection_id']:
+	if not shot['shotgroup_id']:
 		return None
 	# multiple - implement later
-	#query = m.Shot_collection.query().join(m.Shot_collection.shots)\
+	#query = m.Shotgroup.query().join(m.Shotgroup.shots)\
 	#	    .filter(m.Shot.id.in_(shot_ids))
 
-	query = m.Shot_collection.query(precommit=precommit).filter(
-		    m.Shot_collection.id==shot['shot_collection_id'])
+	query = m.Shotgroup.query(precommit=precommit).filter(
+		    m.Shotgroup.id==shot['shotgroup_id'])
 	if join_versions:
 			query = query.options(joinedload('shots').joinedload('versions'))
 	elif join_shots:

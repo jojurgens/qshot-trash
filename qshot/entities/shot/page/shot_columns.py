@@ -120,7 +120,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
-			('shot_collection_id',            'idd',        'id',       False,   {'hidden': False}),
 
 			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
 		                                               {'wordwrap': True, 'delegate': 'shot'}),
@@ -160,6 +159,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
 		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2,'private': not SOLAN2,
 		                                                                    'cellDelegateClass': FuckYouShortcutDelegate}),
+			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
 
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),

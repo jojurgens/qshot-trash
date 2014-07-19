@@ -5,17 +5,17 @@ import qshot.ui.shotcollection_ui as ui
 reload(ui)
 import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.qgrid.delegates
-import qshot.api.shot_collection as api_scoll
+import qshot.api.shot_collection as api_sgroup
 from qshot.sql.helpers import execute
 
 class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
-		text = ('<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
-		        '{title} - {shot_collection_id}').format(**data._rowSourceData)
+		text = (u'<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
+		        u'{title} - {shotgroup_id}').format(**data._rowSourceData)
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
-class CollectionController(object):
+class ShotGroupController(object):
 	def __init__(self, widget, CHEAP_UGLY_HACK):
 		self.current_collection = None
 		self.widget = widget
@@ -44,11 +44,14 @@ class CollectionController(object):
 	def __create_collection(self, *x):
 		print 'create_collection'
 		from qshot.api._base import resolve
-		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
+		if self.CHEAP_UGLY_HACK:
+			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
+		else:
+			shot = {'projectname': 'solan2', 'project_id': 409}
 		#project = resolve('Shot', shot)
-		from qshot.sql.model import Shot_collection
-		coll = Shot_collection(code='[Empty Collection]',# % (shot.projectname, shot.code),
-		                       name = '[Empty Collection]',
+		from qshot.sql.model import Shotgroup
+		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
+		                       name = '[Empty Group]',
 		                       project_id = shot['project_id'],
 		                       projectname = shot['projectname'],
 		                       #shots=[shot]
@@ -67,8 +70,8 @@ class CollectionController(object):
 		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
 		#for s in shots:
-		reload(api_scoll)
-		collection = api_scoll.remove_shots(self.current_collection, shots)
+		reload(api_sgroup)
+		collection = api_sgroup.remove_shots(self.current_collection, shots)
 		self.widget.signal_shot_removed.emit()
 
 		self.widget.signal_collection_name_changed.emit(collection.name)
@@ -79,7 +82,7 @@ class CollectionController(object):
 		#print 'add_shot', x
 		if self.current_collection:
 			collection = self.current_collection
-			api_scoll.add_shot(self.current_collection, shot)
+			api_sgroup.add_shot(self.current_collection, shot)
 		else:
 			#shots_current_collection
 			QtGui.QMessageBox.information(self.widget,
@@ -87,7 +90,7 @@ class CollectionController(object):
 			            'No collection selected. Please select one or create a new one',
 			            QtGui.QMessageBox.Ok)
 			return
-			#collection = api_scoll.create(shot)
+			#collection = api_sgroup.create(shot)
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
 		self.load_collections(collection)
@@ -95,11 +98,11 @@ class CollectionController(object):
 
 
 	def load_collections(self, slect_collection=None):
-		self.collections = execute("SELECT id,code,name FROM Shot_collection "
+		self.collections = execute("SELECT id,code,name FROM Shotgroup "
 		                           "WHERE projectname='solan2' ORDER BY name",
 		                           scoped_session=True,
-		                           inject = [['entity_type', 'Shot_collection']])
-		combo = self.widget.combo_collection
+		                           inject = [['entity_type', 'Shotgroup']])
+		combo = self.widget.combo_group
 		combo.blockSignals(True)
 		combo.clear()
 		combo.addItem('')
@@ -118,10 +121,10 @@ class CollectionController(object):
 	def select_collection(self, collection):
 		for i, c in enumerate(self.collections):
 			if c['id'] == collection['id']:
-				self.widget.combo_collection.setCurrentIndex(i+1)
+				self.widget.combo_group.setCurrentIndex(i+1)
 				break
 		else:
-			self.widget.combo_collection.setCurrentIndex(0)
+			self.widget.combo_group.setCurrentIndex(0)
 
 
 	def find_collection_w_shot(self, shot):
@@ -129,14 +132,14 @@ class CollectionController(object):
 			# qhsot hack
 			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
 		try:
-			collection = api_scoll.find_one(shot)
+			collection = api_sgroup.find_one(shot)
 		except:
 			collection = None
 		if collection:
 			collection = collection.extract()
 			for i, col in enumerate(self.collections):
 				if col['id'] == collection['id']:
-					self.widget.combo_collection.setCurrentIndex(i+1)
+					self.widget.combo_group.setCurrentIndex(i+1)
 					break
 			else:
 				self.load_collections(collection)
@@ -155,8 +158,8 @@ class CollectionController(object):
 		else:
 			self.current_collection = self.collections[num-1]
 
-			from qshot.sql.model import Shot_collection
-			coll = Shot_collection.find_one(Shot_collection.id==self.current_collection['id'])
+			from qshot.sql.model import Shotgroup
+			coll = Shotgroup.find_one(Shotgroup.id==self.current_collection['id'])
 			shots = [s.extract() for s in coll.shots]
 			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
 
@@ -167,8 +170,8 @@ class CollectionController(object):
 
 
 
-class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
-	_app_id = ['qshot', 'shotCollectionListWidget']
+class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
+	_app_id = ['qshot', 'ShotGroupDialog']
 
 	signal_create_collection    = QtCore.pyqtSignal()
 	signal_collection_selected  = QtCore.pyqtSignal(int)
@@ -189,16 +192,16 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 	             #preSelectCollection=None,
 	             #preSelectShot=''):
 	             ):
-		super(CollectionListWidget, self).__init__(parent)
+		super(ShotGroupDialog, self).__init__(parent)
 
-		self.controller = CollectionController(self, CHEAP_UGLY_HACK)
+		self.controller = ShotGroupController(self, CHEAP_UGLY_HACK)
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
 
 		self.setupUi(self)
 
-		self.setWindowTitle("Shot Collections")
+		self.setWindowTitle("Shot Groups")
 		import qshot.icons2 as qicons2
 		self.setWindowIcon(qicons2.qshot_logo.getQIcon())
 
@@ -222,13 +225,13 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		                                    autoClose=False, showSearchButton=True)
 		self.horizontalLayout_5.addWidget(self.f_select_shot)
 
-		self.combo_collection.currentIndexChanged.connect(
+		self.combo_group.currentIndexChanged.connect(
 		    self.signal_collection_selected)
 
 		self.button_create.clicked[bool].connect(
 			lambda x: self.signal_create_collection.emit())
 
-		self.button_find_collection.clicked[bool].connect(
+		self.button_find_group.clicked[bool].connect(
 			lambda x: self.signal_find_coll_w_shot.emit(None))
 
 		self.button_add_current_shot.clicked[bool].connect(
@@ -247,26 +250,26 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		#self.f_search.setFocus()
 		#self.grid.setFocus()
 
-		#self.combo_collection.view().setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContents)
-		#self.combo_collection.view().setMinimumWidth(333)
-		self.combo_collection.view().setSizePolicy(
+		#self.combo_group.view().setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContents)
+		#self.combo_group.view().setMinimumWidth(333)
+		self.combo_group.view().setSizePolicy(
 		    QtGui.QSizePolicy.MinimumExpanding, QtGui.QSizePolicy.MinimumExpanding)
-		#self.combo_collection.view().setHorizontalPolicy(Qt.QSizePolicy.MinimumExpanding)
+		#self.combo_group.view().setHorizontalPolicy(Qt.QSizePolicy.MinimumExpanding)
 
 ##	def set_minimum_combo_size(self, *x):
 ##		return
-##		comboSize = self.combo_collection.minimumSizeHint()
-##		if comboSize.width() > self.combo_collection.width():
-##			self.combo_collection.setMinimumWidth(self.combo_collection.width())
+##		comboSize = self.combo_group.minimumSizeHint()
+##		if comboSize.width() > self.combo_group.width():
+##			self.combo_group.setMinimumWidth(self.combo_group.width())
 ##		else:
 ##			if comboSize.width() > 666:
-##				self.combo_collection.setMinimumWidth(666)
+##				self.combo_group.setMinimumWidth(666)
 ##			else:
-##				self.combo_collection.setMinimumWidth(comboSize.width())
+##				self.combo_group.setMinimumWidth(comboSize.width())
 ##		if comboSize.height() > 888:
-##			self.combo_collection.setMinimumHeight(888)
+##			self.combo_group.setMinimumHeight(888)
 ##		else:
-##			self.combo_collection.setMinimumHeight(comboSize.height())
+##			self.combo_group.setMinimumHeight(comboSize.height())
 
 	def _add_grid(self):
 		columns = [
@@ -280,13 +283,13 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.grid = qshot.qgrid.controller.Controller(self,
 		                                              lazy = False,
-		                                              name = 'CollectionListWidget',
+		                                              name = 'ShotGroupDialog',
 		                                              app_id = self._app_id,
 		                                              thumbnailRatio = 1.77777,
 		                                              columnConfig = columns)
 
 	def showEvent(self, event):
-		super(CollectionListWidget, self).showEvent(event)
+		super(ShotGroupDialog, self).showEvent(event)
 		self.signal_shown.emit()
 
 	def keyReleaseEvent(self, e):
@@ -302,7 +305,7 @@ def main(parent=None, standalone=False, projectname='', CHEAP_UGLY_HACK=None):
 		app = QtGui.QApplication([])
 		app.dark = True
 
-	gui = CollectionListWidget(parent,
+	gui = ShotGroupDialog(parent,
 	                           projectname=projectname,
 	                           CHEAP_UGLY_HACK=CHEAP_UGLY_HACK)
 ##	                           preSelectCollection=preSelectCollection)
@@ -330,8 +333,8 @@ if __name__=='__main__':
 ##		self.shot = shot
 ##
 ##	def run(self):
-##		collections = execute(("SELECT id, code, name FROM Shot_collection "
-##		                       "WHERE retired!=1 and id=%i") % self.shot['shot_collection_id'])
+##		collections = execute(("SELECT id, code, name FROM Shotgroup "
+##		                       "WHERE retired!=1 and id=%i") % self.shot['shotgroup_id'])
 ##		if collections:
 ##			self.signal_got_result.emit(collections[0]['name'])
 ##		else:
@@ -341,7 +344,7 @@ if __name__=='__main__':
 ##if __name__=='__main__':
 ##	app = QtGui.QApplication([])
 ##	widget = QtGui.QLineEdit()
-##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shot_collection_id':3}))
+##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shotgroup_id':3}))
 ##
 ##	widget.show()
 ##	app.exec_()

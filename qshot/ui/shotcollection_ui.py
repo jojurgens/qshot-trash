@@ -18,21 +18,21 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.label_2 = QtGui.QLabel(Dialog)
-		self.label_2.setMinimumSize(QtCore.QSize(63, 0))
+		self.label_2.setMinimumSize(QtCore.QSize(0, 0))
 		self.label_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 
 		self.horizontalLayout.addWidget(self.label_2)
-		self.combo_collection = QtGui.QComboBox(Dialog)
+		self.combo_group = QtGui.QComboBox(Dialog)
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 		sizePolicy.setHorizontalStretch(0)
 		sizePolicy.setVerticalStretch(0)
-		sizePolicy.setHeightForWidth(self.combo_collection.sizePolicy().hasHeightForWidth())
-		self.combo_collection.setSizePolicy(sizePolicy)
-		self.combo_collection.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.combo_collection.setObjectName(_fromUtf8("combo_collection"))
+		sizePolicy.setHeightForWidth(self.combo_group.sizePolicy().hasHeightForWidth())
+		self.combo_group.setSizePolicy(sizePolicy)
+		self.combo_group.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.combo_group.setObjectName(_fromUtf8("combo_group"))
 
-		self.horizontalLayout.addWidget(self.combo_collection)
+		self.horizontalLayout.addWidget(self.combo_group)
 		self.button_create = QtGui.QPushButton(Dialog)
 		self.button_create.setMaximumSize(QtCore.QSize(45, 16777215))
 		self.button_create.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -43,10 +43,10 @@ class Ui_Dialog(object):
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		self.button_find_collection = QtGui.QPushButton(Dialog)
-		self.button_find_collection.setObjectName(_fromUtf8("button_find_collection"))
+		self.button_find_group = QtGui.QPushButton(Dialog)
+		self.button_find_group.setObjectName(_fromUtf8("button_find_group"))
 
-		self.horizontalLayout_6.addWidget(self.button_find_collection)
+		self.horizontalLayout_6.addWidget(self.button_find_group)
 		self.button_add_current_shot = QtGui.QPushButton(Dialog)
 		self.button_add_current_shot.setObjectName(_fromUtf8("button_add_current_shot"))
 
@@ -87,9 +87,9 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(QtGui.QApplication.translate("Dialog", "Dialog", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("Dialog", "Collection", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_2.setText(QtGui.QApplication.translate("Dialog", "Group", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_create.setText(QtGui.QApplication.translate("Dialog", "New", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_find_collection.setText(QtGui.QApplication.translate("Dialog", "Find Collection", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_find_group.setText(QtGui.QApplication.translate("Dialog", "Find Group", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_add_current_shot.setText(QtGui.QApplication.translate("Dialog", "Add Current Shot ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_3.setText(QtGui.QApplication.translate("Dialog", "Add Shot", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setToolTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))

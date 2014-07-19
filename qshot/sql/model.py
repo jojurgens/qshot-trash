@@ -544,6 +544,8 @@ class Shot(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
 	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
 
+	shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
+
 
 ##	@sq.orm.validates('project')
 ##	def _validate_sequence(self, key, value):
@@ -596,9 +598,11 @@ class Shot(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 		return data
 
 
-class Shot_collection(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
-	__tablename__ =  cap('Shot_collection')
+class Shotgroup(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
+	count = sq.Column(sq.Integer)
+	shotnames = sq.Column(sq.String(256))
 
 ##	def update_name(self):
 ##		shotcodes = [s.code for s in self.shots]
@@ -608,7 +612,7 @@ class Shot_collection(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 ##				name += ' + %i more' % (len(shotcodes)-1)
 ##		self.name = name
 
-sqh.setup_one_to_many(Shot_collection,  Shot)
+sqh.setup_one_to_many(Shotgroup,  Shot)
 
 
 
@@ -1180,7 +1184,7 @@ TABLES = {
     'Audiofile': Audiofile,
     'Playlist': Playlist,
     'Playlistentry': Playlistentry,
-    'Shot_collection': Shot_collection,
+    'Shotgroup': Shotgroup,
     'Task': Task,
     'Tag': Tag,
     'Media': Media,

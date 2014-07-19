@@ -480,24 +480,24 @@ def clear_data(self):
 
 	self.form._set_breakdown_status_buttons(False, False, False)
 
-def show_shot_collection_dialog(self):
-	if self.shot_collection_dialog:
-		if self.shot_collection_dialog.isVisible():
+def show_shot_group_dialog(self):
+	if self.shot_group_dialog:
+		if self.shot_group_dialog.isVisible():
 			return
 
 	import qshot.qt.omnibar.shot_widget as shotcol
 	reload(shotcol)
 
-	self.shot_collection_dialog = shotcol.main(self.gui.widget, CHEAP_UGLY_HACK=self)
-##	if self.DADDY.current_entity['shot_collection_id']:
-##		self.shot_collection_dialog.controller.
-####	                 preSelectCollection = self.DADDY.current_entity['shot_collection_id'],
+	self.shot_group_dialog = shotcol.main(self.gui.widget, CHEAP_UGLY_HACK=self)
+##	if self.DADDY.current_entity['shotgroup_id']:
+##		self.shot_group_dialog.controller.
+####	                 preSelectCollection = self.DADDY.current_entity['shotgroup_id'],
 ####	                 preSelectShot = self.DADDY.current_entity['code'])
-##	#self.shot_collection_dialog.
-	self.shot_collection_dialog.signal_shot_added_to_collection.connect(
+##	#self.shot_group_dialog.
+	self.shot_group_dialog.signal_shot_added_to_collection.connect(
         lambda col, sht: on_shot_added_to_collection(self, col, sht))
 
-	self.shot_collection_dialog.signal_shot_removed.connect(
+	self.shot_group_dialog.signal_shot_removed.connect(
         lambda *x: on_shot_added_to_collection(self))
 
 

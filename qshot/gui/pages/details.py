@@ -559,7 +559,7 @@ class _FormBase(object):
 	def __init__(self, daddy):
 		self.form = self
 		self.DADDY = daddy
-		self.shot_collection_dialog = None
+		self.shot_group_dialog = None
 
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -921,8 +921,8 @@ class Form(_FormBase):
 		#self.gui.button_showShotCompleter.clicked[bool]\
 		#    .connect(lambda x: self.show_shot_completer(self.gui.f_group))
 
-		self.gui.button_showShotCollection.clicked.connect(
-		    self.show_shot_collection_dialog)
+		self.gui.button_showShotGroup.clicked.connect(
+		    self.show_shot_group_dialog)
 
 	def _connect_tabbing(self):
 		for previous, current, next in [
@@ -1066,18 +1066,18 @@ class Form(_FormBase):
 		self.DADDY.setting_initial_values = False
 
 
-		def load_shot_collection(shot, widget):
+		def load_shot_group(shot, widget):
 			from qshot.sql.helpers import execute
-			if shot['shot_collection_id']:
+			if shot['shotgroup_id']:
 				collection = execute(
-				    ("SELECT id, code, name FROM Shot_collection "
-				     "WHERE retired!=1 and id=%i") % shot['shot_collection_id'],
+				    ("SELECT id, code, name FROM Shotgroup "
+				     "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
 				    scoped_session = True)
 				if collection:
 					widget.setText(collection[0]['name'])
 					return
 			widget.setText('')
-		load_shot_collection(sourcedata[0], self.gui.shot_collection)
+		load_shot_group(sourcedata[0], self.gui.shot_group)
 
 
 	def clear(self, save=False):
@@ -1135,9 +1135,9 @@ class Form(_FormBase):
 
 		field.setFocus()
 
-	def	show_shot_collection_dialog(self, *x):
+	def	show_shot_group_dialog(self, *x):
 		reload(scratch)
-		scratch.show_shot_collection_dialog(self)
+		scratch.show_shot_group_dialog(self)
 
 
 	def _copy_solan_data(self, *x):
