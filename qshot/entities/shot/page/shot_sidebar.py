@@ -54,7 +54,12 @@ class SideBar(sidebar.SideBar):
 
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3',
 		                                       'solan2_animatic35','solan2_animatic4'):
-			boxes['sm_vfx'] = Box_SmVfx(self, self.page_type, self._projectname)
+
+
+			boxes['sm_misc'] = Box_SolanMisc(self, self.page_type, self._projectname)
+			accordions['sm_misc'] = add('Search Shot Data', boxes['sm_misc'], False)
+
+			boxes['sm_vfx'] = Box_SolanVfx(self, self.page_type, self._projectname)
 			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
@@ -201,11 +206,54 @@ class Box_SeqList(sidebar.Box):
 		self.content.entitylist_selection_changed.emit([])
 
 
-class Box_SmVfx(sidebar.Box):
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
+
+class Box_SolanMisc(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
 	def build(self):
 		self.__debug('')
-		super(Box_SmVfx, self).build()
+		super(Box_SolanMisc, self).build()
+
+		def label_widget_pair(text, widget):
+			label = QtGui.QLabel(text+' ')
+			label.setMinimumWidth(66)
+			label.setMaximumWidth(66)
+			label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
+
+			#widget.setMinimumWidth(150)
+
+			layout = QtGui.QHBoxLayout()
+			layout.addWidget(label)
+			layout.addWidget(widget)
+			self.mainLayout.addLayout(layout)
+			return layout, label
+
+		self.combo_shotCollections = QtGui.QComboBox()
+		label_widget_pair('Sets', QtGui.QComboBox())
+		label_widget_pair('Puppets', QtGui.QComboBox())
+		label_widget_pair('Props', QtGui.QComboBox())
+		label_widget_pair('Time of Day', QtGui.QComboBox())
+		label_widget_pair('Dialogue', QtGui.QComboBox())
+		#label_widget_pair('Shot Groups', self.combo_shotCollections)
+
+		from qshot.qt.widgets.separator import Separator
+		self.mainLayout.addWidget(Separator())
+
+		ccombo = QtGui.QComboBox()
+		for x in ('Notes','Animation', 'Passes', 'Set Notes', 'Props',
+		          'Camera', 'Camera Move', 'Puppets', 'Rig'):
+			ccombo.addItem(x)
+		label_widget_pair('Search Text', ccombo)
+		textSearch = QtGui.QLineEdit()
+		textSearch.setPlaceholderText('Text search')
+		self.mainLayout.addWidget(textSearch)
+
+
+
+class Box_SolanVfx(sidebar.Box):
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
+	def build(self):
+		self.__debug('')
+		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
 
 		Frame = QtGui.QWidget()
