@@ -168,8 +168,8 @@ folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
 
 executable    = ICONS + 'applications/executable.png'
 
-film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
-clapper = ICONS + 'icons/film/clapper.png'
+#film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
+#clapper = ICONS + 'icons/film/clapper_blue.png'
 firebug = ICONS + 'icons/firebug_16.png'
 
 app_qube =         ICONS + 'applications/executable.png'
@@ -195,7 +195,7 @@ qvistenRed    = ICONS + 'icons/qvisten/qvistenRed.png'
 qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
 
 # package logos
-qshot_logo =  clapper
+qshot_logo =  ICONS + 'icons/film/clapper_blue.png'
 qRender =     actions.render
 qrender =     actions.render
 healthCheck = ICONS + 'icons/medicine.png'

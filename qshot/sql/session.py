@@ -52,6 +52,8 @@ Hook into SqlAlchemy's standard ``do_execute`` method, in order to add
 optional printing and tracking of all queries.
 
 Note that doing this, instead of passing``echo=True``
+...
+huh, did he die? 2014-07-18
 
 To enable printing: ::
 
