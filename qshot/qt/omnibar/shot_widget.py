@@ -44,12 +44,14 @@ class CollectionController(object):
 		print 'create_collection'
 		from qshot.api._base import resolve
 		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
-		shot = resolve('Shot', shot)
+		#project = resolve('Shot', shot)
 		from qshot.sql.model import Shot_collection
-		coll = Shot_collection(code='%s/%s' % (shot.projectname, shot.code),
-		                       name = shot.code + ' (1)',
-		                       project = shot.project,
-		                       shots=[shot])
+		coll = Shot_collection(code='[Empty Collection]',# % (shot.projectname, shot.code),
+		                       name = '[Empty Collection]',
+		                       project_id = shot['project_id'],
+		                       projectname = shot['projectname'],
+		                       #shots=[shot]
+		                       )
 		coll.add_to_session()
 		coll.commit()
 		self.load_collections(coll.extract())
@@ -59,6 +61,18 @@ class CollectionController(object):
 		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
 		#shot = resolve('Shot', shot)
 		self.add_shot(shot)
+
+	def remove_shot(self, *x):
+		from qshot.api._base import resolve
+		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
+		#for s in shots:
+		reload(api_scoll)
+		collection = api_scoll.remove_shots(self.current_collection, shots)
+		self.widget.signal_shot_removed.emit()
+
+		self.widget.signal_collection_name_changed.emit(collection.name)
+		self.load_collections(collection)
+
 
 	def add_shot(self, shot):
 		#print 'add_shot', x
@@ -78,8 +92,6 @@ class CollectionController(object):
 		self.load_collections(collection)
 		self.widget.signal_shot_added_to_collection.emit(collection, shot)
 
-	def remove_shot(self, *x):
-		print 'remove_shot'
 
 	def load_collections(self, slect_collection=None):
 		self.collections = execute("SELECT id,code,name FROM Shot_collection "
@@ -98,6 +110,8 @@ class CollectionController(object):
 		combo.blockSignals(False)
 		if slect_collection:
 			self.select_collection(slect_collection)
+
+		#self.widget.set_minimum_combo_size()
 
 
 	def select_collection(self, collection):
@@ -128,6 +142,8 @@ class CollectionController(object):
 			                              QtGui.QMessageBox.Ok)
 
 
+	def __load_shotlist(): pass
+
 	def on_collection_selected(self, num):
 		if num==0:
 			self.current_collection = None
@@ -154,8 +170,9 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 	signal_collection_selected  = QtCore.pyqtSignal(int)
 	signal_shot_selected        = QtCore.pyqtSignal(object)
 	signal_shot_added_to_collection = QtCore.pyqtSignal(object, object)
+	signal_shot_removed         = QtCore.pyqtSignal()
 	signal_find_coll_w_shot     = QtCore.pyqtSignal(object)
-	signal_remove_shot          = QtCore.pyqtSignal(object)
+	signal_remove_shot          = QtCore.pyqtSignal()
 	signal_shown                = QtCore.pyqtSignal()
 	_signal_add_current_shot     = QtCore.pyqtSignal()
 
@@ -176,6 +193,10 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		self.closeOnEscape = closeOnEscape
 
 		self.setupUi(self)
+
+		self.setWindowTitle("Shot Collections")
+		import qshot.icons2 as qicons2
+		self.setWindowIcon(qicons2.qshot_logo.getQIcon())
 
 		self._add_grid()
 		self.layout().insertWidget(3, self.grid.gridView)
@@ -217,11 +238,26 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.f_search.setFocus()
 
+		#self.combo_collection.view().setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContents)
+		#self.combo_collection.view().setMinimumWidth(333)
+		self.combo_collection.view().setSizePolicy(
+		    QtGui.QSizePolicy.MinimumExpanding, QtGui.QSizePolicy.MinimumExpanding)
+		#self.combo_collection.view().setHorizontalPolicy(Qt.QSizePolicy.MinimumExpanding)
 
-##		if preSelectShot:
-##			self.f_select_shot.blockSignals(True)
-##			self.f_select_shot.setText(preSelectShot)
-##			self.f_select_shot.blockSignals(False)
+##	def set_minimum_combo_size(self, *x):
+##		return
+##		comboSize = self.combo_collection.minimumSizeHint()
+##		if comboSize.width() > self.combo_collection.width():
+##			self.combo_collection.setMinimumWidth(self.combo_collection.width())
+##		else:
+##			if comboSize.width() > 666:
+##				self.combo_collection.setMinimumWidth(666)
+##			else:
+##				self.combo_collection.setMinimumWidth(comboSize.width())
+##		if comboSize.height() > 888:
+##			self.combo_collection.setMinimumHeight(888)
+##		else:
+##			self.combo_collection.setMinimumHeight(comboSize.height())
 
 	def _add_grid(self):
 		columns = [

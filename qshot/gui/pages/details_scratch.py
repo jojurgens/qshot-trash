@@ -14,7 +14,6 @@ from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 
-
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
@@ -498,10 +497,13 @@ def show_shot_collection_dialog(self):
 	self.shot_collection_dialog.signal_shot_added_to_collection.connect(
         lambda col, sht: on_shot_added_to_collection(self, col, sht))
 
+	self.shot_collection_dialog.signal_shot_removed.connect(
+        lambda *x: on_shot_added_to_collection(self))
 
-def on_shot_added_to_collection(self, collection, shot):
+
+def on_shot_added_to_collection(self, *x):
 	#if shot['id'] == self.DADDY.current_entity['id']:
 	self.DADDY.GRID.reload()
 	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 	          if e['id'] == self.DADDY.current_entity['id']]
-	self.DADDY.set_entity(entity[0])
+	self.DADDY.set_entity(entity[0], force=True)
