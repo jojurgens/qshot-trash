@@ -272,7 +272,8 @@ def setup_one_to_many(One, Many, print_=False):
 	                     extension = _events.ChildrenAttributeExtension(),
 	                     post_update = True,
 	                     uselist = False ,
-	                     backref = many_plural))
+	                     backref = many_plural,
+	                     order_by = 'desc(%s.code)' % many_name)) # @3922 order_by doesnt work
 	# --------------------------------------------------------------------------
 
 	doc = 'One to many: ``%s.%s`` / ``%s.%s``' \

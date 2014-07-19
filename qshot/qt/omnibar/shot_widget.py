@@ -138,6 +138,7 @@ class CollectionController(object):
 			from qshot.sql.model import Shot_collection
 			coll = Shot_collection.find_one(Shot_collection.id==self.current_collection['id'])
 			shots = [s.extract() for s in coll.shots]
+			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
 
 			self.widget.grid.updateView(shots)
 
