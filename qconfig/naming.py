@@ -307,34 +307,84 @@ class JobName(unicode):
 
 		return ''
 
-def shotnum(shotname, always_float=False):
+def _seqshot_num(what, name, always_float):
+	if 'qshot.sql.model.Shot' in str(type(name)):
+		name = name.code
+	elif isinstance(name, dict):
+		name = name.get('code', name.get('name'))
+	import re
+	num = re.findall("\d+.\d+", name)
+	if not num:
+		num = re.findall("\d+", name)
+	if what == 'Sequence':
+		num = float(num[0])
+	else:
+		num = float(num[-1])
+	if not always_float and int(num) == num:
+		return int(num)
+	return	num
+
+##def seqnum(name, always_float=False):
+##	"""Returns a sequence name as int or float. This assumes a more or less sensible
+##	naming convention, such as... ::
+##
+##	  >>> seqnum('q002.0_s001.0')
+##	  1
+##	  >>> seqnum('q001.0_s001.1')
+##	  1.1
+##	  >>> seqnum('shot12')
+##	  12
+##	  >>> seqnum('s011_test')
+##	  11
+##	"""
+##	return _seqshot_num('Sequence', name, always_float)
+##
+##seqnum('08_a-team_001')
+
+def shotnum(name, always_float=False):
 	"""Returns a shot name as int or float. This assumes a more or less sensible
 	naming convention, such as... ::
 
-	  >>> shotnum('q001.0_s001.0')
+	  >>> shotnum('q002.0_s001.0')
 	  1
-	  >>> shotnum('q001.0_s001.1')
-	  1.1
+	  >>> shotnum('q002.0_s001.5')
+	  1.5
 	  >>> shotnum('shot12')
 	  12
 	  >>> shotnum('s011_test')
 	  11
+	  >>> shotnum('08_a-team_001') # big buck bunny
+	  1
+	  >>> shotnum('09_tree_trunk_011') # big buck bunny
+	  11
 	"""
-	if 'qshot.sql.model.Shot' in str(type(shotname)):
-		shotname = shotname.code
-	elif isinstance(shotname, dict):
-		shotname = shotname['code']
-	import re
-	num = re.findall("\d+.\d+", shotname)
-	if not num:
-		num = re.findall("\d+", shotname)
-	num = float(num[-1])
-	if not always_float and int(num) == num:
-		return int(num)
-	return	num
+	return _seqshot_num('Shot', name, always_float)
+
 assert shotnum('q001_s001.0') == 1
 assert shotnum('q001_s001.1') == 1.1
 assert shotnum('s011_test2') == 11
+assert shotnum('08_a-team_001')
+assert shotnum('09_tree_trunk_011')
+
+def shotnum_groups(shotnames, range_str=True):
+	""" ::
+
+	   >>> shotnum_groups(['q001_s001', 'q001_s004', 'q001_s005', 'q001_s006',
+	   ...                 'q002_s001', 'q002_s002'])
+	   {'q002': '1-2', 'q001': '1, 4-6'}
+	"""
+	seq_shots = {}
+	for q, s in [s.split('_') for s in shotnames]:
+		seq_shots.setdefault(q, [])
+		seq_shots[q].append(shotnum(s))
+
+	if range_str:
+		import qshot.lib.helpers as h
+		for q,s in seq_shots.items():
+			seq_shots[q] = h.range_str(s)
+
+	return seq_shots
+
 
 
 if __name__=='__main__':
