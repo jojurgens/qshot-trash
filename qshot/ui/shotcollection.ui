@@ -144,7 +144,7 @@
         </spacer>
        </item>
        <item>
-        <widget class="QPushButton" name="button_remove_shot_2">
+        <widget class="QPushButton" name="button_add_current_shot">
          <property name="text">
           <string>Add Current Shot </string>
          </property>

@@ -15,16 +15,18 @@ class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
 class CollectionController(object):
-	def __init__(self, widget):
+	def __init__(self, widget, CHEAP_UGLY_HACK):
 		self.current_collection = None
 		self.widget = widget
+		self.CHEAP_UGLY_HACK = CHEAP_UGLY_HACK
 
-		self.widget.signal_create_collection.connect(self.create_collection)
+		self.widget.signal_create_collection.connect(self.__create_collection)
 		self.widget.signal_shot_selected.connect(self.add_shot)
 		self.widget.signal_find_coll_w_shot.connect(self.find_collection_w_shot)
 		self.widget.signal_collection_selected.connect(self.on_collection_selected)
 		self.widget.signal_remove_shot.connect(self.remove_shot)
 		self.widget.signal_shown.connect(self.after_gui_shown)
+		self.widget._signal_add_current_shot.connect(self.__add_current_shot)
 
 
 	def after_gui_shown(self):
@@ -38,14 +40,25 @@ class CollectionController(object):
 ##		#	raise TypeError('collection_id')
 
 
-	def create_collection(self, *x):
+	def __create_collection(self, *x):
 		print 'create_collection'
-		combo = self.widget.combo_collection
-		self.current_collection = None
-		combo.blockSignals(True)
-		combo.setCurrentIndex(0)
-		combo.blockSignals(False)
-		self.widget.grid.clear()
+		from qshot.api._base import resolve
+		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
+		shot = resolve('Shot', shot)
+		from qshot.sql.model import Shot_collection
+		coll = Shot_collection(code='%s/%s' % (shot.projectname, shot.code),
+		                       name = shot.code + ' (1)',
+		                       project = shot.project,
+		                       shots=[shot])
+		coll.add_to_session()
+		coll.commit()
+		self.load_collections(coll.extract())
+
+	def __add_current_shot(self, *x):
+		from qshot.api._base import resolve
+		shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
+		#shot = resolve('Shot', shot)
+		self.add_shot(shot)
 
 	def add_shot(self, shot):
 		#print 'add_shot', x
@@ -53,7 +66,13 @@ class CollectionController(object):
 			collection = self.current_collection
 			api_scoll.add_shot(self.current_collection, shot)
 		else:
-			collection = api_scoll.create(shot)
+			#shots_current_collection
+			QtGui.QMessageBox.information(self.widget,
+			            'Error',
+			            'No collection selected. Please select one or create a new one',
+			            QtGui.QMessageBox.Ok)
+			return
+			#collection = api_scoll.create(shot)
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
 		self.load_collections(collection)
@@ -137,18 +156,20 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 	signal_find_coll_w_shot     = QtCore.pyqtSignal(object)
 	signal_remove_shot          = QtCore.pyqtSignal(object)
 	signal_shown                = QtCore.pyqtSignal()
+	_signal_add_current_shot     = QtCore.pyqtSignal()
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent,
 	             projectname='solan2',
 	             closeOnEscape=False,
+	             CHEAP_UGLY_HACK = None,
 	             #preSelectCollection=None,
 	             #preSelectShot=''):
 	             ):
 		super(CollectionListWidget, self).__init__(parent)
 
-		self.controller = CollectionController(self)
+		self.controller = CollectionController(self, CHEAP_UGLY_HACK)
 		#self.preSelectCollection = preSelectCollection
 		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
@@ -180,6 +201,9 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.button_create.clicked[bool].connect(
 			lambda x: self.signal_create_collection.emit())
+
+		self.button_add_current_shot.clicked[bool].connect(
+			lambda x: self._signal_add_current_shot.emit())
 
 		self.button_remove_shot.clicked[bool].connect(
 			lambda x: self.signal_remove_shot.emit())
@@ -226,15 +250,15 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 
 
 
-def main(parent=None, standalone=False, projectname='', ):
+def main(parent=None, standalone=False, projectname='', CHEAP_UGLY_HACK=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
 		app = QtGui.QApplication([])
 		app.dark = True
 
 	gui = CollectionListWidget(parent,
-	                           projectname=projectname)
-##	                           preSelectShot=preSelectShot,
+	                           projectname=projectname,
+	                           CHEAP_UGLY_HACK=CHEAP_UGLY_HACK)
 ##	                           preSelectCollection=preSelectCollection)
 	if standalone:
 		import qshot.qt.darkscheme
