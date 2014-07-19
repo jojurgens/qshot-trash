@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>323</width>
-    <height>568</height>
+    <height>526</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -64,27 +64,18 @@
     </layout>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_3">
+    <layout class="QHBoxLayout" name="horizontalLayout_6">
      <item>
-      <widget class="QLabel" name="label">
-       <property name="minimumSize">
-        <size>
-         <width>121</width>
-         <height>0</height>
-        </size>
-       </property>
+      <widget class="QPushButton" name="button_find_collection">
        <property name="text">
-        <string>Find collection with shot: </string>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+        <string>Find Collection</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="ShotOmnibar" name="f_select_shot_placeholder">
-       <property name="placeholderText">
-        <string>Shot</string>
+      <widget class="QPushButton" name="button_add_current_shot">
+       <property name="text">
+        <string>Add Current Shot </string>
        </property>
       </widget>
      </item>
@@ -98,7 +89,7 @@
         <widget class="QLabel" name="label_3">
          <property name="minimumSize">
           <size>
-           <width>121</width>
+           <width>0</width>
            <height>0</height>
           </size>
          </property>
@@ -120,33 +111,6 @@
          </property>
          <property name="placeholderText">
           <string/>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item>
-      <layout class="QHBoxLayout" name="horizontalLayout_6">
-       <item>
-        <spacer name="horizontalSpacer_2">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Fixed</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>121</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QPushButton" name="button_add_current_shot">
-         <property name="text">
-          <string>Add Current Shot </string>
          </property>
         </widget>
        </item>

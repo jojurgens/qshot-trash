@@ -10,7 +10,7 @@ class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
-		Dialog.resize(323, 568)
+		Dialog.resize(323, 526)
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -40,20 +40,18 @@ class Ui_Dialog(object):
 
 		self.horizontalLayout.addWidget(self.button_create)
 		self.verticalLayout.addLayout(self.horizontalLayout)
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		self.label = QtGui.QLabel(Dialog)
-		self.label.setMinimumSize(QtCore.QSize(121, 0))
-		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.label.setObjectName(_fromUtf8("label"))
+		self.button_find_collection = QtGui.QPushButton(Dialog)
+		self.button_find_collection.setObjectName(_fromUtf8("button_find_collection"))
 
-		self.horizontalLayout_3.addWidget(self.label)
-		self.f_select_shot_placeholder = ShotOmnibar(Dialog)
-		self.f_select_shot_placeholder.setObjectName(_fromUtf8("f_select_shot_placeholder"))
+		self.horizontalLayout_6.addWidget(self.button_find_collection)
+		self.button_add_current_shot = QtGui.QPushButton(Dialog)
+		self.button_add_current_shot.setObjectName(_fromUtf8("button_add_current_shot"))
 
-		self.horizontalLayout_3.addWidget(self.f_select_shot_placeholder)
-		self.verticalLayout.addLayout(self.horizontalLayout_3)
+		self.horizontalLayout_6.addWidget(self.button_add_current_shot)
+		self.verticalLayout.addLayout(self.horizontalLayout_6)
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
@@ -61,7 +59,7 @@ class Ui_Dialog(object):
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.label_3 = QtGui.QLabel(Dialog)
-		self.label_3.setMinimumSize(QtCore.QSize(121, 0))
+		self.label_3.setMinimumSize(QtCore.QSize(0, 0))
 		self.label_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
@@ -72,22 +70,12 @@ class Ui_Dialog(object):
 
 		self.horizontalLayout_5.addWidget(self.f_search_placeholder)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
-		self.horizontalLayout_6 = QtGui.QHBoxLayout()
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
-		spacerItem = QtGui.QSpacerItem(121, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem)
-		self.button_add_current_shot = QtGui.QPushButton(Dialog)
-		self.button_add_current_shot.setObjectName(_fromUtf8("button_add_current_shot"))
-
-		self.horizontalLayout_6.addWidget(self.button_add_current_shot)
-		self.verticalLayout_2.addLayout(self.horizontalLayout_6)
 		self.verticalLayout.addLayout(self.verticalLayout_2)
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
-		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem1)
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem)
 		self.button_remove_shot = QtGui.QPushButton(Dialog)
 		self.button_remove_shot.setObjectName(_fromUtf8("button_remove_shot"))
 
@@ -101,12 +89,11 @@ class Ui_Dialog(object):
 		Dialog.setWindowTitle(QtGui.QApplication.translate("Dialog", "Dialog", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_2.setText(QtGui.QApplication.translate("Dialog", "Collection", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_create.setText(QtGui.QApplication.translate("Dialog", "New", None, QtGui.QApplication.UnicodeUTF8))
-		self.label.setText(QtGui.QApplication.translate("Dialog", "Find collection with shot: ", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_select_shot_placeholder.setPlaceholderText(QtGui.QApplication.translate("Dialog", "Shot", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_find_collection.setText(QtGui.QApplication.translate("Dialog", "Find Collection", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_add_current_shot.setText(QtGui.QApplication.translate("Dialog", "Add Current Shot ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_3.setText(QtGui.QApplication.translate("Dialog", "Add Shot", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setToolTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_search_placeholder.setStatusTip(QtGui.QApplication.translate("Dialog", "Enter a shot name to search for collections", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_add_current_shot.setText(QtGui.QApplication.translate("Dialog", "Add Current Shot ", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_remove_shot.setText(QtGui.QApplication.translate("Dialog", " Remove Selected ", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt.omnibar.omnibar_shots import ShotOmnibar

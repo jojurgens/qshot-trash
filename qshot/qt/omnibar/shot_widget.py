@@ -2,6 +2,7 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.qgrid.controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
+reload(ui)
 import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.qgrid.delegates
 import qshot.api.shot_collection as api_scoll
@@ -124,6 +125,9 @@ class CollectionController(object):
 
 
 	def find_collection_w_shot(self, shot):
+		if not shot:
+			# qhsot hack
+			shot = self.CHEAP_UGLY_HACK.DADDY.current_entity
 		try:
 			collection = api_scoll.find_one(shot)
 		except:
@@ -204,14 +208,14 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		#self.f_search.autoClose = False
 		#self.f_select_shot.autoClose = False
 
-		self.loader1 = omshots.DataLoader()
-		self.f_search = omshots.ShotOmnibar(self, self.loader1,
-		                                    autoClose=False, showSearchButton=True)
-		self.horizontalLayout_3.addWidget(self.f_search)
+##		self.loader1 = omshots.DataLoader()
+##		self.f_search = omshots.ShotOmnibar(self, self.loader1,
+##		                                    autoClose=False, showSearchButton=True)
+##		self.horizontalLayout_3.addWidget(self.f_search)
 
 		#self.label_3.hide()
 		self.f_search_placeholder.hide()
-		self.f_select_shot_placeholder.hide()
+##		self.f_select_shot_placeholder.hide()
 
 		self.loader2 = omshots.DataLoader()
 		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2,
@@ -224,19 +228,24 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		self.button_create.clicked[bool].connect(
 			lambda x: self.signal_create_collection.emit())
 
+		self.button_find_collection.clicked[bool].connect(
+			lambda x: self.signal_find_coll_w_shot.emit(None))
+
 		self.button_add_current_shot.clicked[bool].connect(
 			lambda x: self._signal_add_current_shot.emit())
+
 
 		self.button_remove_shot.clicked[bool].connect(
 			lambda x: self.signal_remove_shot.emit())
 
-		self.f_search.somethingSelected.connect(
-		    self.signal_find_coll_w_shot)
+##		self.f_search.somethingSelected.connect(
+##		    self.signal_find_coll_w_shot)
 
 		self.f_select_shot.somethingSelected.connect(
 		    self.signal_shot_selected)
 
-		self.f_search.setFocus()
+		#self.f_search.setFocus()
+		#self.grid.setFocus()
 
 		#self.combo_collection.view().setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContents)
 		#self.combo_collection.view().setMinimumWidth(333)
