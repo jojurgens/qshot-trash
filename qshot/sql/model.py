@@ -6,25 +6,20 @@ from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
 import sqlalchemy
-from qshot.sql import whore
+from qshot.sql import capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
-from sqlalchemy import not_, or_, and_, or_
+from qshot.sql._sqlalchemy_imports import not_, or_, and_, or_
 func = sq.expression.func
 
 import qshot.sql.config as _config
-import qshot.sql.base as _base
-from qshot.sql.base import DeclarativeBase, Base, EntityBase, DeclarativeBase
-from qshot.sql.base import ProjectLink_mixin, SequenceLink_mixin
-
+import qshot.sql.base as _b
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
-
-THUMBNAIL = False
 
 from qshot.entities.version.model import Version
 
 def commit():
-	EntityBase.commit()
+	_b.EntityBase.commit()
 
 def _local_paths_hack(key, data):
 	if os.getenv('USERDOMAIN').lower() == 'knut': # joju at home hack
@@ -37,12 +32,12 @@ def _local_paths_hack(key, data):
 	return data
 
 
-class Project(EntityBase, DeclarativeBase):
+class Project(_b.EntityBase, _b.DeclarativeBase):
 	"""
 	The Project entity is the center of the pipeline. Almost all entities except
 	``User`` are children of projects.
 	"""
-	__tablename__ =  whore('Project')
+	__tablename__ =  cap('Project')
 
 	agency      = sq.Column(sq.Unicode(256), nullable=True)
 	client      = sq.Column(sq.Unicode(256), nullable=True)
@@ -105,8 +100,8 @@ class Project(EntityBase, DeclarativeBase):
 
 # ==============================================================================
 
-class User(EntityBase, DeclarativeBase):
-	__tablename__ =  whore('User')
+class User(_b.EntityBase, _b.DeclarativeBase):
+	__tablename__ =  cap('User')
 
 	#_lazy_load = ['tasks']
 
@@ -155,7 +150,7 @@ class User(EntityBase, DeclarativeBase):
 # ==============================================================================
 
 
-class Asset(EntityBase, DeclarativeBase, ProjectLink_mixin):
+class Asset(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 	"""Assets are the individual entities that make up a shot; such as characters,
 props and sets.
 
@@ -173,7 +168,7 @@ The `type` property is used to distinguish between different asset types -
 such as *char, prop,set, vehicle* and *setdress*.
 """
 
-	__tablename__ =  whore('Asset')
+	__tablename__ =  cap('Asset')
 
 	#shots2 = association_proxy('shot_links', 'shot')
 
@@ -319,7 +314,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 # ==============================================================================
 
 
-class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
+class Assetfile(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
 	name           = sq.Column(sq.Unicode(256), nullable=True)
 	type           = sq.Column(sq.Unicode(256), nullable=True)
@@ -354,20 +349,20 @@ class Assetfile(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 
 
-##Project.files = sq.orm.relationship(whore('Assetfile'),
+##Project.files = sq.orm.relationship(cap('Assetfile'),
 ##                                  back_populates = 'asset',
 ##                                  lazy=True)
-##Assetfile.asset = sq.orm.relationship(whore('Asset'),
+##Assetfile.asset = sq.orm.relationship(cap('Asset'),
 ##                                      back_populates='files',
 ##                                      primaryjoin='Assetfile.asset_id==Asset.id',
 ##                                      lazy=False)
-##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+##Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 # ==============================================================================
 
 
-class Element(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Element')
+class Element(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Element')
 
 	type        = sq.Column(sq.Unicode(256), nullable=True)
 	filename   = sq.Column(sq.Unicode(256), nullable=True)
@@ -390,7 +385,7 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 
 
 """
-class Sequence(EntityBase, DeclarativeBase, ProjectLink_mixin):
+class Sequence(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
 The Sequence table has only a limited number of unique attributes, including
@@ -418,7 +413,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 ``Assetfile``, ``Task``
 """
 
-	__tablename__ =  whore('Sequence')
+	__tablename__ =  cap('Sequence')
 
 	title       = sq.Column(sq.Unicode(256), nullable=True)
 	description = sq.Column(sq.Unicode(4000), nullable=True)
@@ -446,8 +441,8 @@ Shots may be added later. Each sequence must have unique names on a per project 
 # ==============================================================================
 
 
-class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Scene')
+class Scene(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Scene')
 
 	description = sq.Column(sq.Unicode(2000), nullable=True)
 	projectname = sq.Column(sq.String(64), nullable=True)
@@ -468,19 +463,19 @@ class Scene(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 
 # Sequence > Scene
-Sequence.scenes = sq.orm.relationship(whore('Scene'),   back_populates='sequence', lazy='select')
-Scene.sequence = sq.orm.relationship(whore('Sequence'), back_populates='scenes', lazy='subquery')
+Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
+Scene.sequence = sq.orm.relationship(cap('Sequence'), back_populates='scenes', lazy='subquery')
 ##                                     primaryjoin='Scene.sequence_id==Sequence.id',
 ##                                      lazy=False)
-Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # ==============================================================================
 
 
 
-class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Shot')
+class Shot(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Shot')
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
@@ -601,24 +596,25 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 		return data
 
 
-class Shot_collection(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Shot_collection')
+class Shot_collection(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Shot_collection')
+	name = sq.Column(sq.String(256))
 
-	def update_name(self):
-		shotcodes = [s.code for s in self.shots]
-		if not name:
-			name = shotcodes[0]
-			if len(shotcodes) > 1:
-				name += ' + %i more' % (len(shotcodes)-1)
-		self.name = name
+##	def update_name(self):
+##		shotcodes = [s.code for s in self.shots]
+##		if not name:
+##			name = shotcodes[0]
+##			if len(shotcodes) > 1:
+##				name += ' + %i more' % (len(shotcodes)-1)
+##		self.name = name
 
 sqh.setup_one_to_many(Shot_collection,  Shot)
 
 
 
-class Audiofile(EntityBase, DeclarativeBase):
+class Audiofile(_b.EntityBase, _b.DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
-	__tablename__ =  whore('Audiofile')
+	__tablename__ =  cap('Audiofile')
 	sourcefile = sq.Column(sq.String(256))
 	#source_in  = sq.Column(sq.Integer)
 	#source_out = sq.Column(sq.Integer)
@@ -645,8 +641,8 @@ class Audiofile(EntityBase, DeclarativeBase):
 # ==============================================================================
 
 
-class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Note')
+class Note(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Note')
 
 	author         = sq.Column(sq.String(64), nullable=True)
 	written_by     = sq.Column(sq.String(10), nullable=True)
@@ -769,8 +765,8 @@ class Note(EntityBase, DeclarativeBase, ProjectLink_mixin):
 # ==============================================================================
 
 
-class Recipient(DeclarativeBase):
-	__tablename__ =  whore('Recipient')
+class Recipient(_b.DeclarativeBase):
+	__tablename__ =  cap('Recipient')
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user_name      = sq.Column(sq.String(256), nullable=True)
@@ -789,28 +785,28 @@ class Recipient(DeclarativeBase):
 # ==============================================================================
 
 
-class Reply(EntityBase, DeclarativeBase):
-	__tablename__ =  whore('Reply')
+class Reply(_b.EntityBase, _b.DeclarativeBase):
+	__tablename__ =  cap('Reply')
 
 	author         = sq.Column(sq.String(64), nullable=True)
 	written_by     = sq.Column(sq.String(10), nullable=True)
 	status         = sq.Column(sq.String(16), nullable=True)
 	content        = sq.Column(sq.String(4444), nullable=True)
 
-Note.replies = sq.orm.relationship(whore('Reply'),
+Note.replies = sq.orm.relationship(cap('Reply'),
                                    back_populates = 'note',
                                    lazy=False)
-Reply.note = sq.orm.relationship(whore('Note'),
+Reply.note = sq.orm.relationship(cap('Note'),
                                  back_populates='replies',
                                  primaryjoin='Reply.note_id==Note.id',
                                  lazy=False)
-Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Note.id')))
+Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
 
 # ==============================================================================
 
-class Playlist(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Playlist')
+class Playlist(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Playlist')
 
 	name         = sq.Column(sq.String(128))
 	#seqname      = sq.Column(sq.String(32))
@@ -822,8 +818,8 @@ class Playlist(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	_thumbnail   = sq.Column(sq.VARCHAR(2048))
 
 
-class Playlistentry(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Playlistentry')
+class Playlistentry(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Playlistentry')
 	order  = sq.Column(sq.Integer)
 	length = sq.Column(sq.Integer)
 	link_type    = sq.Column(sq.String(16))
@@ -836,8 +832,9 @@ sqh.setup_one_to_many(Version,  Playlistentry)
 
 # ==============================================================================
 
-class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
-	__tablename__ =  whore('Take')
+class Take(_b.EntityBase, _b.DeclarativeBase,
+           _b.ProjectLink_mixin, _b.SequenceLink_mixin):
+	__tablename__ =  cap('Take')
 
 	code     = sq.Column(sq.String(64)) # name
 	name     = sq.Column(sq.String(64)) # name
@@ -887,8 +884,8 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 ##		return {}
 
 
-##class Takeframe(EntityBase, DeclarativeBase):
-##	__tablename__ =  whore('Takeframe')
+##class Takeframe(_b.EntityBase, _b.DeclarativeBase):
+##	__tablename__ =  cap('Takeframe')
 ##
 ##	code      = sq.Column(sq.String(64))
 ##	path_base = sq.Column(sq.String(256))
@@ -898,8 +895,8 @@ class Take(EntityBase, DeclarativeBase, ProjectLink_mixin, SequenceLink_mixin):
 # ==============================================================================
 
 
-class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Task')
+class Task(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Task')
 
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
@@ -974,16 +971,16 @@ class Task(EntityBase, DeclarativeBase, ProjectLink_mixin):
 # ==============================================================================
 
 
-class Tag(Base, DeclarativeBase):
-	__tablename__ =  whore('Tag')
+class Tag(_b.Base, _b.DeclarativeBase):
+	__tablename__ =  cap('Tag')
 	code = sq.Column(sq.Unicode(256), nullable=True)
 
 
 # ==============================================================================
 
 
-class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
-	__tablename__ =  whore('Media')
+class Media(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  cap('Media')
 
 	path_root  = sq.Column(sq.String(64))
 	path_base = sq.Column(sq.String(256))
@@ -1011,25 +1008,25 @@ class Media(EntityBase, DeclarativeBase, ProjectLink_mixin):
 
 
 # Shot > MattePaint > Media
-# Shot.tasks = sq.orm.relationship(whore('Task'), back_populates=whore('Shot'), lazy='subquery')
+# Shot.tasks = sq.orm.relationship(cap('Task'), back_populates=cap('Shot'), lazy='subquery')
 
 
-Shot.media = sq.orm.relationship(whore('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
-Media.shot = sq.orm.relationship(whore('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
-Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+Shot.media = sq.orm.relationship(cap('Media'), back_populates='shot', lazy=_config.lazy_load['Shot.media'])
+Media.shot = sq.orm.relationship(cap('Shot'), back_populates='media', lazy=_config.lazy_load['Media.shot'])
+Media.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
-Version.media = sq.orm.relationship(whore('Media'),
+Version.media = sq.orm.relationship(cap('Media'),
                                     back_populates='version',
                                     lazy=_config.lazy_load['Version.media'],
                                     cascade='delete')
-Media.version = sq.orm.relationship(whore('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
-Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Version.id')))
+Media.version = sq.orm.relationship(cap('Version'), back_populates='media', lazy=_config.lazy_load['Media.version'])
+Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
 
 
-class Retired(EntityBase, DeclarativeBase):
+class Retired(_b.EntityBase, _b.DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
 	projectname     = sq.Column(sq.Unicode(256), nullable=False)
@@ -1046,17 +1043,17 @@ class Retired(EntityBase, DeclarativeBase):
 def __relations():pass
 
 # Version/Shot
-Shot.versions = sq.orm.relationship(whore('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
-Version.shot  = sq.orm.relationship(whore('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
-Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+Shot.versions = sq.orm.relationship(cap('Version'),     back_populates='shot',     lazy=_config.lazy_load['Shot.versions'])
+Version.shot  = sq.orm.relationship(cap('Shot'),        back_populates='versions', lazy=_config.lazy_load['Version.shot'])
+Version.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 # Version/Sequence
-Sequence.versions = sq.orm.relationship(whore('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
-Version.sequence = sq.orm.relationship(whore('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
-Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+Sequence.versions = sq.orm.relationship(cap('Version'), back_populates='sequence', lazy =_config.lazy_load['Sequence.versions'])
+Version.sequence = sq.orm.relationship(cap('Sequence'), back_populates='versions', lazy =_config.lazy_load['Version.sequence'])
+Version.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 # Version/Take
-Take.versions = sq.orm.relationship(whore('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
-Version.take  = sq.orm.relationship(whore('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
-Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Take.id')))
+Take.versions = sq.orm.relationship(cap('Version'),     back_populates='take',     lazy=_config.lazy_load['Take.versions'])
+Version.take  = sq.orm.relationship(cap('Take'),        back_populates='versions', lazy=_config.lazy_load['Version.take'])
+Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 
 #sqh.setup_one_to_many(Take,  Version)
 
@@ -1106,39 +1103,39 @@ x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
 # ..............................................................................
 
 # Gallery > Asset
-Asset.files = sq.orm.relationship(whore('Assetfile'),
+Asset.files = sq.orm.relationship(cap('Assetfile'),
                                   back_populates = 'asset',
                                   lazy=True,
                                   doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset = sq.orm.relationship(whore('Asset'),
+Assetfile.asset = sq.orm.relationship(cap('Asset'),
                                       back_populates='files',
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=False,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
-Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Asset.id')))
+Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
 
 # Gallery > Sequence
-Sequence.files = sq.orm.relationship(whore('Assetfile'),
+Sequence.files = sq.orm.relationship(cap('Assetfile'),
                                      back_populates = 'sequence',
                                      lazy=True)
-Assetfile.sequence = sq.orm.relationship(whore('Sequence'),
+Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
                                          back_populates='files',
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=False)
-Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Sequence.id')))
+Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
-Shot.files = sq.orm.relationship(whore('Assetfile'),
+Shot.files = sq.orm.relationship(cap('Assetfile'),
                                  back_populates = 'shot',
                                  lazy=True)
-Assetfile.shot = sq.orm.relationship(whore('Shot'),
+Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      back_populates='files',
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=False)
-Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
+Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 
 # ------------------------------------------------------------------------------
@@ -1147,12 +1144,12 @@ Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(whore('Shot.id')))
 TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
 for table in TASKABLE_ENTITIES:
 	#sqh.setup_one_to_many(Task, table)
-	Name = whore(table.__tablename__)
+	Name = cap(table.__tablename__)
 	name = table.__tablename__.lower()
-	lazy = 'select'
-	table.tasks = sq.orm.relationship(whore('Task'), back_populates=name, lazy=lazy)
+	table.tasks = sq.orm.relationship(cap('Task'), back_populates=name, lazy='select')
 	setattr(Task, name+'_id', sq.Column(sq.Integer, sq.ForeignKey(Name+'.id')))
-	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy=lazy))
+	setattr(Task, name,       sq.orm.relationship(Name, back_populates='tasks', lazy='select'))
+del(Name, name, table)
 
 """setattr(Task, name,       sq.orm.relationship(Name,
 	                                              back_populates='tasks',
@@ -1180,14 +1177,23 @@ TABLES = {
     'Sequence': Sequence,
     'Scene': Scene,
     'Shot': Shot,
+    'Audiofile': Audiofile,
+    'Playlist': Playlist,
+    'Playlistentry': Playlistentry,
+    'Shot_collection': Shot_collection,
     'Task': Task,
     'Tag': Tag,
     'Media': Media,
     'Version': Version,
     'Take': Take
 }
-
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, ProjectLink_mixin)]
+##TABLES = {}
+##for k, v in globals().items():
+##	if isinstance(v, _b.EntityBase):
+##		#and k not in ('_b.Base', '_b.EntityBase', '_b.DeclarativeBase',
+##	    #                                       '_b.ProjectLink_mixin, _b.SequenceLink_mixin'):
+##		TABLES[k] = v
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 
 # ------------------------------------------------------------------------------
@@ -1222,6 +1228,10 @@ def unicode_hell():
 	entities = dict((x['id'], x.extract()) for x in entities)
 	print 'entities full query', round(time.time()-tm, 5)
 
+globals().pop('k',None)
+globals().pop('v',None)
+globals().pop('t',None)
+globals().pop('cap',None)
 
 if __name__=='__main__':
 	pr = Project('aaa')

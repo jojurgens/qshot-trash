@@ -2,6 +2,7 @@
 
 from sqlalchemy.sql.expression import BooleanClauseList
 from sqlalchemy import not_, or_, and_, or_
+import qshot.sql.base as _sql_base
 import qshot.sql.model as m
 
 """
@@ -85,7 +86,7 @@ def do_condition(E, condition):
 			for i, v in enumerate(value):
 				# Slightly different in fancy_find
 				# not sure which is correct - bug 938937
-				if isinstance(v, m.Base):
+				if isinstance(v, _sql_base.Base):
 					v = v.code # fuck no, man
 				elif isinstance(v, dict):
 					values = v['code'] # oh dear

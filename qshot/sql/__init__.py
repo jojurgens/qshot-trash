@@ -16,6 +16,9 @@ else:
 
 def whore(x):
 	return x.capitalize()
+def capitalize(x):
+	return x.capitalize()
+
 
 """
 SELECT

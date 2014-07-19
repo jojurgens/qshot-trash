@@ -89,7 +89,7 @@ def resolve_table(table):
 	'''
 	if callable(table) and hasattr(table, '__tablename__'):
 		return table
-	elif isinstance(table, m.Base):
+	elif isinstance(table, _sql_base.Base):
 		return table.__class__
 	elif isinstance(table, basestring):
 		if table in m.TABLES:
@@ -254,7 +254,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
 	# todo: do one query to get everything, not for each pattern
 	for pattern in patterns:
-		if isinstance(pattern, m.Base):
+		if isinstance(pattern, _base.Base):
 			resolved.append(pattern)
 
 		elif isinstance(pattern, (int, long)):
