@@ -436,12 +436,12 @@ class Ui_Form(object):
 		self.label_16.setObjectName(_fromUtf8("label_16"))
 
 		self.horizontalLayout_21.addWidget(self.label_16)
-		self.f_tags = CompletionTextEdit(self.frame_2)
-		self.f_tags.setMinimumSize(QtCore.QSize(242, 0))
-		self.f_tags.setMaximumSize(QtCore.QSize(238, 34))
-		self.f_tags.setObjectName(_fromUtf8("f_tags"))
+		self.tags = CompletionTextEdit(self.frame_2)
+		self.tags.setMinimumSize(QtCore.QSize(242, 0))
+		self.tags.setMaximumSize(QtCore.QSize(238, 34))
+		self.tags.setObjectName(_fromUtf8("tags"))
 
-		self.horizontalLayout_21.addWidget(self.f_tags)
+		self.horizontalLayout_21.addWidget(self.tags)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_21)
 		self.horizontalLayout_19 = QtGui.QHBoxLayout()
 		self.horizontalLayout_19.setSpacing(0)
@@ -460,6 +460,7 @@ class Ui_Form(object):
 		self.shot_collection.setMinimumSize(QtCore.QSize(200, 0))
 		self.shot_collection.setMaximumSize(QtCore.QSize(191, 16777215))
 		self.shot_collection.setText(_fromUtf8(""))
+		self.shot_collection.setFrame(True)
 		self.shot_collection.setReadOnly(True)
 		self.shot_collection.setObjectName(_fromUtf8("shot_collection"))
 

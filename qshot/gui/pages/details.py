@@ -559,42 +559,42 @@ class _FormBase(object):
 	def __init__(self, daddy):
 		self.form = self
 		self.DADDY = daddy
-		self.shotCompleter = {}
+		self.shot_collection_dialog = None
 
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 
-	def show_shot_completer(self, parent):
-		if not self.shotCompleter:
-			import qshot.qt.omnibar.omnibar_shots as omshots
-
-			loader = omshots.DataLoader()
-			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
-
-			sm.setMaximumSize(QtCore.QSize(200,25))
-			sm.setMinimumSize(QtCore.QSize(200,25))
-			sm._view.setMinimumWidth(250)
-			sm._view.setMaximumHeight(250)
-			print 'Built shotCompleter', sm
-		self.shotCompleter.show()
-		self.shotCompleter.setFocus()
-		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
-		#self.shotCompleter.move(10,10)
-		point = QtGui.QCursor.pos()
-		self.shotCompleter.move(point.x()-10, point.y()+10)
-
-		def onSomethingSelected(x):
-			if not x:
-				return
-			text = parent.text().split(' ')
-			text.append(x['code'])
-			text = ' '.join(sorted(set(text)))
-			parent.setText(text)
-		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
-		#print 'sm move', self.shotCompleter.pos()
-		#self.shotCompleter.raise_()
+##	def show_shot_completer(self, parent):
+##		if not self.shotCompleter:
+##			import qshot.qt.omnibar.omnibar_shots as omshots
+##
+##			loader = omshots.DataLoader()
+##			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
+##
+##			sm.setMaximumSize(QtCore.QSize(200,25))
+##			sm.setMinimumSize(QtCore.QSize(200,25))
+##			sm._view.setMinimumWidth(250)
+##			sm._view.setMaximumHeight(250)
+##			print 'Built shotCompleter', sm
+##		self.shotCompleter.show()
+##		self.shotCompleter.setFocus()
+##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+##		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+##		#self.shotCompleter.move(10,10)
+##		point = QtGui.QCursor.pos()
+##		self.shotCompleter.move(point.x()-10, point.y()+10)
+##
+##		def onSomethingSelected(x):
+##			if not x:
+##				return
+##			text = parent.text().split(' ')
+##			text.append(x['code'])
+##			text = ' '.join(sorted(set(text)))
+##			parent.setText(text)
+##		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
+##		#print 'sm move', self.shotCompleter.pos()
+##		#self.shotCompleter.raise_()
 
 
 	def widgets(self):
@@ -881,6 +881,7 @@ class Form(_FormBase):
 		self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 
+
 	def create_take(self, *x):
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		gui = shot_actions.create_take(self.DADDY, self.DADDY.current_entity)
@@ -917,8 +918,11 @@ class Form(_FormBase):
 		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
 
-		self.gui.button_showShotCompleter.clicked[bool]\
-		    .connect(lambda x: self.show_shot_completer(self.gui.f_group))
+		#self.gui.button_showShotCompleter.clicked[bool]\
+		#    .connect(lambda x: self.show_shot_completer(self.gui.f_group))
+
+		self.gui.button_showShotCollection.clicked.connect(
+		    self.show_shot_collection_dialog)
 
 	def _connect_tabbing(self):
 		for previous, current, next in [
@@ -933,46 +937,46 @@ class Form(_FormBase):
 			current.focusNext.connect(next.setFocus)
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
-			for name, widget in self.widgets().items():
-				if 'thumbnail' in name:
-					continue
-				hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
+		for name, widget in self.widgets().items():
+			if 'thumbnail' in name:
+				continue
+			hotkey = cnf.CONFIG.get(name,cnf.CONFIG.get('f_'+name, {})).get('hotkey')
 
-				if hotkey:
-					def focusBunny(widget):
-						widget.setFocus()
-					action = QtGui.QAction(DADDY)
-					action.setShortcut(hotkey)
-					action.triggered[bool].connect(lambda x, w=widget: focusBunny(w))
-					DADDY.addAction(action)
+			if hotkey:
+				def focusBunny(widget):
+					widget.setFocus()
+				action = QtGui.QAction(DADDY)
+				action.setShortcut(hotkey)
+				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w))
+				DADDY.addAction(action)
 
-				if isinstance(widget, details_widgets.ComboBox):
-					# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
-					# Use this for all editable combos
-					# do we need editFinished or does it emit currentIndexChanged
-					widget.valueChanged.connect(
-					    lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+			if isinstance(widget, details_widgets.ComboBox):
+				# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				# do we need editFinished or does it emit currentIndexChanged
+				widget.valueChanged.connect(
+			        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
 
-				elif isinstance(widget, QtGui.QComboBox):
-					widget.currentIndexChanged[str].connect(
-					    lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged[str].connect(
+			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
 
-				elif isinstance(widget, (details_widgets.CompletionTextEdit, details_widgets.LineEdit)):
-					widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-					widget.looseFocus.connect(self._on_widget_lost_focus)
+			elif isinstance(widget, (details_widgets.CompletionTextEdit, details_widgets.LineEdit)):
+				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
+				widget.looseFocus.connect(self._on_widget_lost_focus)
 
-				elif isinstance(widget, (QtGui.QCheckBox)):
-					widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+			elif isinstance(widget, (QtGui.QCheckBox)):
+				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
-				else:
-					print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-					                % (name, str(widget)))
+			else:
+				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+			                    % (name, str(widget)))
 
-			for rb, value in [(self.gui.rb_dialogueUnknown, None),
-	                      (self.gui.rb_dialogueNo, False),
-	                      (self.gui.rb_dialogueYes, True)]:
-				rb.clicked.connect(lambda w=rb, v=value, *x:
-					                   scratch.save(DADDY, w, 'has_dialogue', v))
+		for rb, value in [(self.gui.rb_dialogueUnknown, None),
+	                  (self.gui.rb_dialogueNo, False),
+	                  (self.gui.rb_dialogueYes, True)]:
+			rb.clicked.connect(lambda w=rb, v=value, *x:
+		                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
@@ -1013,6 +1017,7 @@ class Form(_FormBase):
 			self.DADDY.save(widget, value)
 		elif key == 'sm_prop_anim' and (widget._defaultValue or value):
 			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+
 
 	def load(self, sourcedata):
 		super(Form, self).load(sourcedata)
@@ -1061,6 +1066,20 @@ class Form(_FormBase):
 		self.DADDY.setting_initial_values = False
 
 
+		def load_shot_collection(shot, widget):
+			from qshot.sql.helpers import execute
+			if shot['shot_collection_id']:
+				collection = execute(
+				    ("SELECT id, code, name FROM Shot_collection "
+				     "WHERE retired!=1 and id=%i") % shot['shot_collection_id'],
+				    scoped_session = True)
+				if collection:
+					widget.setText(collection[0]['name'])
+					return
+			widget.setText('')
+		load_shot_collection(sourcedata[0], self.gui.shot_collection)
+
+
 	def clear(self, save=False):
 		super(Form, self).clear(save)
 		self.gui.thumbSucker23._thumbnail = None
@@ -1080,6 +1099,7 @@ class Form(_FormBase):
 			butt.setChecked(value)
 			butt.blockSignals(False)
 
+
 	def _save_breakdown_status(self, what):
 		self.set_widget_value('sm_breakdown_status',
 	                          self.gui.f_sm_breakdown_status,
@@ -1087,6 +1107,7 @@ class Form(_FormBase):
 		reload(scratch)
 		ids = [e.sourcedata['id'] for e in self.DADDY.GRID.views().getSelected()]
 		scratch.save_MULTI_SHITBANG(self.DADDY, 'sm_breakdown_status', ids, what)
+
 
 	def add_puppet(self, widget):
 		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
@@ -1113,6 +1134,11 @@ class Form(_FormBase):
 			field.setTextCursor(tc)
 
 		field.setFocus()
+
+	def	show_shot_collection_dialog(self, *x):
+		reload(scratch)
+		scratch.show_shot_collection_dialog(self)
+
 
 	def _copy_solan_data(self, *x):
 		reload(scratch)

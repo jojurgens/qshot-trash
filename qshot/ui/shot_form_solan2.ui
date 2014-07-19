@@ -1082,7 +1082,7 @@ p, li { white-space: pre-wrap; }
                        </widget>
                       </item>
                       <item>
-                       <widget class="CompletionTextEdit" name="f_tags">
+                       <widget class="CompletionTextEdit" name="tags">
                         <property name="minimumSize">
                          <size>
                           <width>242</width>
@@ -1139,6 +1139,9 @@ p, li { white-space: pre-wrap; }
                         </property>
                         <property name="text">
                          <string/>
+                        </property>
+                        <property name="frame">
+                         <bool>true</bool>
                         </property>
                         <property name="readOnly">
                          <bool>true</bool>

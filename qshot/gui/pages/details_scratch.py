@@ -332,10 +332,6 @@ def ssetTHumbHEigHt(self, scrollArea, size='auto'):
 
 def _resize_thumb_webview(self, parent_widget, size='auto'):
 	LOG('')
-	#parent_w, parent_h = parent_widget.width(), parent_widget.height()
-
-
-
 	if size=='tiny':
 		width,height = 240, int(240/1.777777)
 	else:
@@ -484,3 +480,28 @@ def clear_data(self):
 	self.gui.f_title.setFocus()
 
 	self.form._set_breakdown_status_buttons(False, False, False)
+
+def show_shot_collection_dialog(self):
+	if self.shot_collection_dialog:
+		if self.shot_collection_dialog.isVisible():
+			return
+
+	import qshot.qt.omnibar.shot_widget as shotcol
+	reload(shotcol)
+
+	self.shot_collection_dialog = shotcol.main(self.gui.widget, CHEAP_UGLY_HACK=self)
+##	if self.DADDY.current_entity['shot_collection_id']:
+##		self.shot_collection_dialog.controller.
+####	                 preSelectCollection = self.DADDY.current_entity['shot_collection_id'],
+####	                 preSelectShot = self.DADDY.current_entity['code'])
+##	#self.shot_collection_dialog.
+	self.shot_collection_dialog.signal_shot_added_to_collection.connect(
+        lambda col, sht: on_shot_added_to_collection(self, col, sht))
+
+
+def on_shot_added_to_collection(self, collection, shot):
+	#if shot['id'] == self.DADDY.current_entity['id']:
+	self.DADDY.GRID.reload()
+	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
+	          if e['id'] == self.DADDY.current_entity['id']]
+	self.DADDY.set_entity(entity[0])

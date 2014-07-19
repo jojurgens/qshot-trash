@@ -11,7 +11,7 @@ class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		text = ('<b style="font-size: 14px">{code}</b> - {cut_duration} f<br>'
-		        '{title}</td>').format(**data._rowSourceData)
+		        '{title} - {shot_collection_id}').format(**data._rowSourceData)
 		super(ShotShitDelegate, self).paintText(painter, option, index, fontColor, data, text)
 
 class CollectionController(object):
@@ -29,6 +29,14 @@ class CollectionController(object):
 
 	def after_gui_shown(self):
 		self.load_collections()
+##		if self.widget.preSelectCollection:
+##			self.select_collection(self.widget.preSelectCollection)
+##		#if self.widget.preSelectShot:
+##			self.select_collection(self.widget.preSelectCollection)
+##
+##		#if not isinstance(collection_id, (int,long)):
+##		#	raise TypeError('collection_id')
+
 
 	def create_collection(self, *x):
 		print 'create_collection'
@@ -49,6 +57,7 @@ class CollectionController(object):
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
 		self.load_collections(collection)
+		self.widget.signal_shot_added_to_collection.emit(collection, shot)
 
 	def remove_shot(self, *x):
 		print 'remove_shot'
@@ -62,26 +71,42 @@ class CollectionController(object):
 		combo.blockSignals(True)
 		combo.clear()
 		combo.addItem('')
-		slect_num = None
+		#slect_num = None
 		for i, c in enumerate(self.collections):
 			combo.addItem(c['name'])
-			if slect_collection and c['id'] == slect_collection['id']:
-				slect_num = i
+			#if slect_collection and c['id'] == slect_collection['id']:
+			#	slect_num = i
 		combo.blockSignals(False)
-		if slect_num is not None:
-			combo.setCurrentIndex(slect_num+1)
+		if slect_collection:
+			self.select_collection(slect_collection)
+
+
+	def select_collection(self, collection):
+		for i, c in enumerate(self.collections):
+			if c['id'] == collection['id']:
+				self.widget.combo_collection.setCurrentIndex(i+1)
+				break
+		else:
+			self.widget.combo_collection.setCurrentIndex(0)
 
 
 	def find_collection_w_shot(self, shot):
-		collection = api_scoll.find_one(shot)
-		collection = collection.extract()
+		try:
+			collection = api_scoll.find_one(shot)
+		except:
+			collection = None
 		if collection:
+			collection = collection.extract()
 			for i, col in enumerate(self.collections):
 				if col['id'] == collection['id']:
 					self.widget.combo_collection.setCurrentIndex(i+1)
 					break
 			else:
 				self.load_collections(collection)
+		else:
+			QtGui.QMessageBox.information(self.widget, 'Error',
+			                              shot['code'] + ' is not linked to any collection',
+			                              QtGui.QMessageBox.Ok)
 
 
 	def on_collection_selected(self, num):
@@ -108,15 +133,24 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 	signal_create_collection    = QtCore.pyqtSignal()
 	signal_collection_selected  = QtCore.pyqtSignal(int)
 	signal_shot_selected        = QtCore.pyqtSignal(object)
+	signal_shot_added_to_collection = QtCore.pyqtSignal(object, object)
 	signal_find_coll_w_shot     = QtCore.pyqtSignal(object)
 	signal_remove_shot          = QtCore.pyqtSignal(object)
 	signal_shown                = QtCore.pyqtSignal()
 
 	signal_collection_name_changed  = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent, projectname='solan2', closeOnEscape=False):
+	def __init__(self, parent,
+	             projectname='solan2',
+	             closeOnEscape=False,
+	             #preSelectCollection=None,
+	             #preSelectShot=''):
+	             ):
 		super(CollectionListWidget, self).__init__(parent)
+
 		self.controller = CollectionController(self)
+		#self.preSelectCollection = preSelectCollection
+		#self.preSelectShot = preSelectShot
 		self.closeOnEscape = closeOnEscape
 
 		self.setupUi(self)
@@ -139,7 +173,7 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		self.loader2 = omshots.DataLoader()
 		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2,
 		                                    autoClose=False, showSearchButton=True)
-		self.horizontalLayout_2.addWidget(self.f_select_shot)
+		self.horizontalLayout_5.addWidget(self.f_select_shot)
 
 		self.combo_collection.currentIndexChanged.connect(
 		    self.signal_collection_selected)
@@ -156,6 +190,13 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 		self.f_select_shot.somethingSelected.connect(
 		    self.signal_shot_selected)
 
+		self.f_search.setFocus()
+
+
+##		if preSelectShot:
+##			self.f_select_shot.blockSignals(True)
+##			self.f_select_shot.setText(preSelectShot)
+##			self.f_select_shot.blockSignals(False)
 
 	def _add_grid(self):
 		columns = [
@@ -185,12 +226,16 @@ class CollectionListWidget(QtGui.QDialog, ui.Ui_Dialog):
 
 
 
-def main(standalone=False, projectname=''):
+def main(parent=None, standalone=False, projectname='', ):
+	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
 		app = QtGui.QApplication([])
 		app.dark = True
 
-	gui = CollectionListWidget(None, projectname=projectname)
+	gui = CollectionListWidget(parent,
+	                           projectname=projectname)
+##	                           preSelectShot=preSelectShot,
+##	                           preSelectCollection=preSelectCollection)
 	if standalone:
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(gui)
@@ -206,4 +251,27 @@ def main(standalone=False, projectname=''):
 
 
 if __name__=='__main__':
-	main(True)
+	main(None, True)
+
+
+##class CollectionLoaderThread(QtCore.QThread):
+##	signal_got_result = QtGui.QLineEdit(dict)
+##	def __init__(self, shot):
+##		self.shot = shot
+##
+##	def run(self):
+##		collections = execute(("SELECT id, code, name FROM Shot_collection "
+##		                       "WHERE retired!=1 and id=%i") % self.shot['shot_collection_id'])
+##		if collections:
+##			self.signal_got_result.emit(collections[0]['name'])
+##		else:
+##			self.signal_got_result.emit('')
+##
+##
+##if __name__=='__main__':
+##	app = QtGui.QApplication([])
+##	widget = QtGui.QLineEdit()
+##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shot_collection_id':3}))
+##
+##	widget.show()
+##	app.exec_()
