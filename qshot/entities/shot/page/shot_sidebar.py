@@ -20,11 +20,13 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.qt.icons as qicons
+import qshot.qt.qtwidgets as qtwidgets
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers
 import qshot.config as CONFIG
 _LOGNAME = qshot.loggers.get_logname(__file__)
+
 
 # Shot
 class SideBar(sidebar.SideBar):
@@ -65,9 +67,6 @@ class SideBar(sidebar.SideBar):
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
 
-##		if self.config_page['projectname'] in ('solan','solan2'):
-##			accordions['tasks'].hide()
-
 		for name in ('seqlist', 'tasks'):
 			accordions[name].clear_selection.connect(
 			        lambda: boxes[name].content.clear_selection())
@@ -80,29 +79,39 @@ class SideBar(sidebar.SideBar):
 		if 'sm_vfx' in self.boxes:
 			self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
 
-
-##		self.boxes['seqlist'].content.entitylist_selection_changed.connect(
-##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
-##
-##		self.boxes['tasks'].content.taskfilters_changed.connect(
-##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
-##
-##		self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(
-##		    lambda *x: self.emit_signal(self._emit_filters_changed, *x))
+		self._setup_custom_search_widgets()
 
 
-		"""
-		self.hide_deleted = QtGui.QCheckBox('Hide deleted shots')
-		self.hide_deleted.setChecked(True)
-		self.hide_deleted.setVisible('jj' in __file__)
-		self.mainLayout.addWidget(self.hide_deleted)
-		"""
-##	def emit_signal(self, signal, *args):
-##		signal.emit(*args)
+	def _setup_custom_search_widgets(self):
+		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')
+		#self.custom_search_checkbox.setStyleSheet(CHECKBO_STYLESHEET)
+		CONFIG._set_tooltip(self.custom_search_checkbox, 'shot_sidebar 02w2js')
+		self.custom_search = qtwidgets.LineEdit(self,
+		                                        readOnly=True,
+		                                        visible=False,
+		                                        styleSheet='color:yellow')
+		CONFIG._set_tooltip([self.custom_search_checkbox,self.custom_search],
+		                    'shot_sidebar 02w2js')
+
+		def onClicked(*x):
+			self.custom_search.hide()
+			self.custom_search_checkbox.hide()
+			self._emit_filters_changed()
+
+		self.custom_search_checkbox.clicked.connect(onClicked)
+		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
+		self.mainLayout.insertWidget(1, self.custom_search)
+
 
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
 		filters = {}
+		if hasattr(self, 'custom_search_checkbox')\
+		   and self.custom_search_checkbox.isChecked():
+			key, value = self.custom_search.text().split(':')
+			filters['conditions'] = {'operator': 'all',
+			                         'conditions': [[key, 'is', value]]}
+			return filters
 		sequences = self.boxes['seqlist'].content.selected_entities()
 		linked_tasks = self.boxes['tasks'].content.get_values()
 
@@ -120,10 +129,12 @@ class SideBar(sidebar.SideBar):
 
 		return filters
 
+
 	def _on_clear_taskfilters(self, *x):
 		self.__debug('')
 		self.taskfilters.clear()
 		self.sidebar_filters_changed.emit()
+
 
 	def fill_seqlist(self, seqnames):
 		self.__debug2('')
@@ -140,6 +151,7 @@ class SideBar(sidebar.SideBar):
 		self.__debug2('')
 		self.boxes['seqlist'].set_value(seqnames, blockSignals)
 
+
 	def add_comments_filter(self):
 		self.__debug2('')
 		self.gui.field_comments_placeholder.hide()
@@ -147,10 +159,6 @@ class SideBar(sidebar.SideBar):
 		self.field_comments.setFixedHeight(40)
 		self.gui.verticalLayout_4.addWidget(self.field_comments)
 
-
-##	def _emit_signal(self, signal, *args):
-##		self.__signal('Sidebar emit %s(%s)' % (signal, args))
-##		signal.emit(*args)
 
 
 class Box_SeqList(sidebar.Box):
@@ -212,6 +220,7 @@ class Box_SolanMisc(sidebar.Box):
 	def build(self):
 		self.__debug('')
 		super(Box_SolanMisc, self).build()
+		import qshot.gui.pages.details_config as dconfig
 
 		def label_widget_pair(text, widget):
 			label = QtGui.QLabel(text+' ')
@@ -227,13 +236,31 @@ class Box_SolanMisc(sidebar.Box):
 			self.mainLayout.addLayout(layout)
 			return layout, label
 
-		self.combo_shotCollections = QtGui.QComboBox()
-		label_widget_pair('Sets', QtGui.QComboBox())
-		label_widget_pair('Puppets', QtGui.QComboBox())
-		label_widget_pair('Props', QtGui.QComboBox())
-		label_widget_pair('Time of Day', QtGui.QComboBox())
-		label_widget_pair('Dialogue', QtGui.QComboBox())
-		#label_widget_pair('Shot Groups', self.combo_shotCollections)
+		#self.combo_shotCollections = QtGui.QComboBox()
+		def comboBox(values):
+			combo = QtGui.QComboBox(self)
+			combo.addItem('')
+			for v in values:
+				combo.addItem(v)
+			#combo.view().sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.MinimumExpanding)
+			combo.view().setMinimumHeight(len(values)*14)
+			combo.currentIndexChanged.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+			return combo
+
+		self.f_location = comboBox(dconfig.SETS)
+		label_widget_pair('Sets', self.f_location)
+
+		self.f_sm_puppet = comboBox(dconfig.PUPPET)
+		label_widget_pair('Puppets', self.f_sm_puppet)
+
+		self.f_sm_prop = comboBox(dconfig.PROP)
+		label_widget_pair('Props', self.f_sm_prop)
+
+		self.f_time_of_day = comboBox(dconfig.TIME_OF_DAY)
+		label_widget_pair('Time of Day', self.f_time_of_day)
+
+		self.f_has_dialogue = comboBox(['?', 'Yes', 'No'])
+		label_widget_pair('Dialogue', self.f_has_dialogue)
 
 		from qshot.qt.widgets.separator import Separator
 		self.mainLayout.addWidget(Separator())
@@ -407,4 +434,6 @@ class SeqListWidget(sidebar.EntityListWidget):
 
 
 if __name__ == '__main__':
-	_demo()
+	sidebar._demo(SideBar, {'projectname': 'solan2',
+	                        'name':'solan2',
+	                        'page_type':'Shot'})

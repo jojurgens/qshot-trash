@@ -16,6 +16,10 @@ if __name__=='__main__':
 	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
 	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.py" '
 	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons\qrc.qrc"'))
+	pr = subprocess.Popen(
+	    (r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
+	     r'-o "C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui_qrc.py" '
+	     r'"C:\qvisten_pipeline\qshot-dev\qshot\ui\icons_gui\gui.qrc"'))
 
 
 	time.sleep(2)

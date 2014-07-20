@@ -135,6 +135,10 @@ class DarkScheme(object):
 		if not lazy:
 			self.generateScheme()
 
+##		#from qshot.qt.QtGui import QApplication
+##		import qshot.configg.colors.dark as dark
+##		QtGui.QApplication.setStyleSheet(QApplication.instance(), dark.CHECKBOX_STYLESHEET)
+
 
 	def lightness(self, color):
 		"""Returns simple averaged lightness of a QColor
