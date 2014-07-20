@@ -123,22 +123,29 @@ def do_condition(E, condition):
 
 		else:
 			if comparison == 'is not':
+				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
+
 			if comparison=='is':
 				clause = field==value
+
+			elif comparison=='is_null':
+				clause = or_(field=='', field==None)
+
 			elif comparison == 'is_not':
 				clause = field != value
-			elif comparison == 'contains':
-				if value == '*':
+
+			elif comparison == 'contains' and value == '*':
 					clause = and_(field!='', field!=None)
-				else:
-					if 	'*' in value:
-						value = value.replace('*','%')
-					if not value.startswith('%'):
-						value = '%'+value
-					if not value.endswith('%'):
-						value += '%'
-					clause = field.like(value)
+
+			elif comparison == 'contains':
+				if '*' in value:
+					value = value.replace('*','%')
+				if not value.startswith('%'):
+					value = '%'+value
+				if not value.endswith('%'):
+					value += '%'
+				clause = field.like(value)
 			else:
 				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
