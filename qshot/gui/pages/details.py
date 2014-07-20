@@ -924,6 +924,9 @@ class Form(_FormBase):
 		self.gui.button_showShotGroup.clicked.connect(
 		    self.show_shot_group_dialog)
 
+		self.gui.button_loadShotGroup.clicked.connect(
+		    self.load_shotgroup)
+
 	def _connect_tabbing(self):
 		for previous, current, next in [
 	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
@@ -1138,6 +1141,10 @@ class Form(_FormBase):
 	def	show_shot_group_dialog(self, *x):
 		reload(scratch)
 		scratch.show_shot_group_dialog(self)
+
+	def load_shotgroup(self):
+		reload(scratch)
+		scratch.load_shotgroup(self)
 
 
 	def _copy_solan_data(self, *x):

@@ -507,3 +507,16 @@ def on_shot_added_to_collection(self, *x):
 	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 	          if e['id'] == self.DADDY.current_entity['id']]
 	self.DADDY.set_entity(entity[0], force=True)
+
+
+def load_shotgroup(self):
+	current_group = self.gui.shot_group.text()
+	if not current_group:
+		return
+	# hack hck hack
+	sidebar = self.DADDY.DADDY.sidebar
+	sidebar.custom_search_checkbox.setVisible(True)
+	sidebar.custom_search.setVisible(True)
+	sidebar.custom_search.setText('shotgroup_name:'+current_group)
+	sidebar.custom_search_checkbox.setChecked(True)
+	sidebar._emit_filters_changed()
