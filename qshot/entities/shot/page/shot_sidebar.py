@@ -2,7 +2,7 @@
 
 NEW_THANHG = False
 
-import os, sys
+import os, sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -24,6 +24,7 @@ import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
+import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.loggers
 import qshot.config as CONFIG
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -59,11 +60,29 @@ class SideBar(sidebar.SideBar):
 		                                       'solan2_animatic35','solan2_animatic4'):
 
 
-			boxes['sm_misc'] = Box_SolanMisc(self, self.page_type, self._projectname)
-			accordions['sm_misc'] = add('Search Shot Data', boxes['sm_misc'], False)
+			def add_newstyle_box(key, label, class_):
+				boxes[key] = class_(self, self.page_type, self._projectname)
+				accordions[key] = add(label, boxes[key], False)
 
-			boxes['sm_vfx'] = Box_SolanVfx(self, self.page_type, self._projectname)
-			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
+				boxes[key].signal_box2_is_dirty.connect(
+				    lambda x: accordions[key].setShowClearButton(x, True))
+
+				boxes[key].signal_box2_changed.connect(
+				    lambda x: self._emit_filters_changed())
+
+				accordions[key].clear_selection.connect(
+					lambda *x: boxes[key].clear_selection())
+
+			add_newstyle_box('sm_misc', 'Search Shot Data', Box_SolanMisc)
+			add_newstyle_box('sm_vfx',  'Search Vfx', Box_SolanVfx)
+
+##			boxes['sm_misc'] = Box_SolanMisc(self, self.page_type, self._projectname)
+##			accordions['sm_misc'] = add('Search Shot Data', boxes['sm_misc'], False)
+##			boxes['sm_misc'].signal_box2_is_dirty.connect(
+##			    lambda x: accordions['sm_misc'].setShowClearButton(x, True))
+##
+##			boxes['sm_vfx'] = Box_SolanVfx(self, self.page_type, self._projectname)
+##			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
 
 		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
 		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
@@ -78,9 +97,17 @@ class SideBar(sidebar.SideBar):
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
 
-		if 'sm_vfx' in self.boxes:
-			self.boxes['sm_misc'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
-			self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
+##		if 'sm_vfx' in self.boxes:
+##			boxes['sm_misc'].signal_box2_changed.connect(self._emit_filters_changed)
+##			boxes['sm_vfx'].signal_box2_changed.connect(self._emit_filters_changed)
+##
+##			accordions['sm_misc'].clear_selection.connect(
+##			    lambda *x: boxes['sm_misc'].clear_selection())
+##			accordions['sm_vfx'].clear_selection.connect(
+##			    lambda *x: boxes['sm_vfx'].clear_selection())
+##
+##			#accordions['sm_misc'].clear_selection.connect(boxes['sm_misc'])
+##			#accordions['sm_vfx'].signal_box2_changed.connect(self._emit_filters_changed)
 
 		self._setup_custom_search_widgets()
 
@@ -110,7 +137,10 @@ class SideBar(sidebar.SideBar):
 
 	def get_filters(self):
 		self.__critical('get database filters from sidebar')
-		filters = {}
+		ID = int(time.time())
+		self.LOAD_IDS.append(time.time())
+		filters = {'uid': ID}
+
 		if hasattr(self, 'custom_search_checkbox')\
 		   and self.custom_search_checkbox.isChecked():
 			key, value = self.custom_search.text().split(':')
@@ -127,16 +157,18 @@ class SideBar(sidebar.SideBar):
 			filters['linked'] = {'Task': linked_tasks}
 		filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
+		filters['conditions'] = {'operator': 'all', 'conditions': []}
 		if 'sm_vfx' in self.boxes:
-			bananas = self.boxes['sm_vfx'].get_values()
-			if bananas:
-				filters['conditions'] = bananas
+			vfx_conditions = self.boxes['sm_vfx'].get_filters(ID)
+			if vfx_conditions:
+				filters['conditions']['conditions'].append(vfx_conditions)
 
-		import qshot.gui.scratch as scratch
-		if 'qshot-dev' in __file__:
-			reload(scratch)
-		filters = scratch.shot_solan_filters(self, filters)
+			shot_data_conditions = self.boxes['sm_misc'].get_filters(ID)
+			if shot_data_conditions:
+				filters['conditions']['conditions'].append(shot_data_conditions)
 
+		if not filters['conditions']['conditions']:
+			del(filters['conditions'])
 		return filters
 
 
@@ -225,60 +257,60 @@ class Box_SeqList(sidebar.Box):
 
 
 
-class Box_SolanMisc(sidebar.Box):
+class Box_SolanMisc(sidebar_box2.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanMisc').debug
+
 	def build(self):
 		self.__debug('')
 		super(Box_SolanMisc, self).build()
 		import qshot.gui.pages.details_config as dconfig
 
-		def label_widget_pair(text, widget):
-			label = QtGui.QLabel(text+' ')
-			label.setMinimumWidth(66)
-			label.setMaximumWidth(66)
-			label.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignRight|QtCore.Qt.AlignVCenter)
+		self.widgets = []
 
-			#widget.setMinimumWidth(150)
-
-			layout = QtGui.QHBoxLayout()
-			layout.addWidget(label)
-			layout.addWidget(widget)
-			self.mainLayout.addLayout(layout)
-			return layout, label
-
-		#self.combo_shotCollections = QtGui.QComboBox()
 		def comboBox(values):
+##			class COBBO(QtGui.QComboBox):
+##				def paintEvent(self, event):
+##					super(COBBO, self).paintEvent(event)\
+##
+##					painter = QtGui.QPainter()
+##					painter.begin(self)
+##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
+##					rect = self.rect()
+##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
+##					painter.end()
+
 			combo = QtGui.QComboBox(self)
 			combo.setFocusPolicy(Qt.NoFocus)
 			combo.addItem('')
 			for v in values:
 				combo.addItem(v)
-			#combo.view().sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.MinimumExpanding)
+			combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
 			combo.view().setMinimumHeight(len(values)*14)
-			combo.currentIndexChanged.connect(lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+
+			combo.currentIndexChanged.connect(lambda *x: self.on_changed())
+			self.widgets.append(combo)
 			return combo
 
 		self.f_location = comboBox(dconfig.SETS)
-		label_widget_pair('Sets', self.f_location)
+		self._add_label_widget_pair('Sets', self.f_location, True)
 
 		self.f_sm_puppet = comboBox(dconfig.PUPPETS_ONLY)
-		label_widget_pair('Puppets', self.f_sm_puppet)
+		self._add_label_widget_pair('Puppets', self.f_sm_puppet, True)
 
 		self.f_sm_prop_anim = comboBox(dconfig.PROP)
-		label_widget_pair('Props', self.f_sm_prop_anim)
+		self._add_label_widget_pair('Props', self.f_sm_prop_anim, True)
 
 		self.f_time_of_day = comboBox(dconfig.TIME_OF_DAY)
-		label_widget_pair('Time of Day', self.f_time_of_day)
+		self._add_label_widget_pair('Time of Day', self.f_time_of_day, True)
 
 		self.f_has_dialogue = comboBox(['?', 'Yes', 'No'])
-		label_widget_pair('Dialogue', self.f_has_dialogue)
-
+		self._add_label_widget_pair('Dialogue', self.f_has_dialogue, True)
 
 		self.f_sm_breakdown_status = comboBox(['same', 'reject', 'missing'])
-		label_widget_pair('Breakdown', self.f_sm_breakdown_status)
+		self._add_label_widget_pair('Breakdown', self.f_sm_breakdown_status, True)
 
 		self.f_sm_anm_source = comboBox(['2', '3'])
-		label_widget_pair('Animatic', self.f_sm_anm_source)
+		self._add_label_widget_pair('Animatic', self.f_sm_anm_source, True)
 
 		from qshot.qt.widgets.separator import Separator
 		self.mainLayout.addWidget(Separator())
@@ -288,19 +320,19 @@ class Box_SolanMisc(sidebar.Box):
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchCombo.addItem(name)
 		self.textSearchCombo.setCurrentIndex(1)
-		label_widget_pair('Search Text', self.textSearchCombo)
+		self._add_label_widget_pair('Search Text', self.textSearchCombo)
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
+		self.widgets.append(self.textSearch)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
-		self.textSearch.textEditedDelayed.connect(
-		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.textSearch.textEditedDelayed.connect(lambda *x: self.on_changed())
 		self.mainLayout.addWidget(self.textSearch)
 
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
-				self.signal_box_changed_NEW_SIGNAL.emit()
+				self.signal_boxfilters2_changed.emit(self)
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'
@@ -310,14 +342,22 @@ class Box_SolanMisc(sidebar.Box):
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
+	def get_filters(self, ID=None):
+		import qshot.gui.scratch as scratch
+		if 'qshot-dev' in __file__:
+			reload(scratch)
+		return scratch.shot_solan_filters(self, ID)
 
 
-class Box_SolanVfx(sidebar.Box):
+
+class Box_SolanVfx(sidebar_box2.Box):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Box_SolanVfx').debug
 	def build(self):
 		self.__debug('')
 		super(Box_SolanVfx, self).build()
 		import qshot.ui.shot_form_sm_search_vfx_ui as ui
+
+		self.widgets = []
 
 		Frame = QtGui.QWidget()
 		self.mainLayout.addWidget(Frame)
@@ -328,31 +368,39 @@ class Box_SolanVfx(sidebar.Box):
 		import qshot.gui.pages.details_config as cnf
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
 
+		# todo: either override all widgets, or make a single
+		# setValueSignalFactoryThingamaboob function for all widget types
 		for name, widget in self.gui.__dict__.items():
 			if isinstance(widget, QtGui.QCheckBox):
-				widget.clicked.connect(
-				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+				widget.clicked.connect(lambda *x: self.on_changed())
+				self.widgets.append(widget)
+
 			if isinstance(widget, QtGui.QRadioButton):
-				widget.clicked.connect(
-				    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+				widget.clicked.connect(lambda *x: self.on_changed())
+
 		self.gui.f_sm_mattepaint.valueChanged.connect(
-		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		    lambda *x: self.on_changed())
+
 		self.gui.combo_comparison.currentIndexChanged.connect(
-		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		    lambda *x: self.on_changed())
 
 		self.gui.f_sm_vfx.setDelay(0.3)
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
-		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		    lambda *x: self.on_changed())
 
 		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
 		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
 
+		self.widgets.append(self.gui.f_sm_vfx)
+		self.widgets.append(self.gui.f_sm_mattepaint)
 
-	def get_values(self):
+
+	def get_filters(self, ID=None):
 		import qshot.gui.scratch as scratch
 		if 'qshot-dev' in __file__:
 			reload(scratch)
-		return scratch.shot_solan_vfx_filters(self)
+			return scratch.shot_solan_vfx_filters(self, ID)
+	get_values = get_filters
 
 
 

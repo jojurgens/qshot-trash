@@ -24,6 +24,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
 		self.DICT = self.__dict__
+		self.LOAD_IDS = []
 		_WIDGETNAMEX = _WIDGETNAMEX or config_page['name'] + '/SideBar'
 		if CONFIG.BETA_DELAYED_BUILD:
 			self.CALLBACK_WHEN_BUILT = None
@@ -291,7 +292,51 @@ class FilterBox(Box):
 
 
 
-class FilterBox2(QtGui.QFrame):
+class FilterBox2_base(QtGui.QFrame):
+	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+
+
+	def __init__(self, parent, what, values=None, height=None, show_count=False):
+		assert isinstance(what, basestring)
+		self.DATA = self.__dict__
+		self.values = values
+		self.dirty = False
+		self.what = what
+		self.show_count = show_count
+		#self.content = self
+		#self.checkboxes = {}
+		#self.all_shit = []
+		super(FilterBox, self).__init__(parent, '', '')
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+
+
+	def build(self):
+		#super(FilterBox, self).build()
+		#self.grid = FAEN_I_HELVETE(self.values)
+		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
+		self.listWidget.signal_selection_changed.connect(
+		    lambda: self.signal_boxfilters_changed.emit())
+
+		self.mainLayout.addWidget(self.listWidget)
+		self.mainLayout.setContentsMargins(5,15,5,5)
+
+
+	def load(self, gui_values):
+		pass
+
+	def clear_selection(self, blockSignals=False):
+		pass
+
+	def set_box_dirty(self, x=None, y=None, selection=None):
+		pass
+
+
+
+
+class FilterBox2(FilterBox2_base):
 	#__debug = lambda *x: x
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox2').debug
@@ -323,8 +368,6 @@ class FilterBox2(QtGui.QFrame):
 		        'width': 22
 		    }]
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
-	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
-	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
 	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False):
 		#self._column = column
@@ -613,6 +656,7 @@ class ListWidget(QtGui.QListWidget):
 def _demo(sidebar_class, config_page, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot
+	import pprint
 
 
 	class Demo(MainWindow):
@@ -626,11 +670,18 @@ def _demo(sidebar_class, config_page, **kwargs):
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
 			                        config_page=config_page)
+			self.sidebar.SEARCH_FIELD_UGLY_HACK = QtGui.QLineEdit()
+			self.sidebar.sidebar_filters_changed.connect(self.on_changed_filters)
 			widget.setLayout(self.sidebar.mainLayout)
-			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton(''))
+			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 		def sequence_selected(self, selected):
 			print 'sequence_selected', map(str, selected)
+
+		def on_changed_filters(self, *x):
+			print '-'*80
+			filters = self.sidebar.get_filters()
+			print pprint.pformat(filters)
 
 
 	Demo.launch(dark=True)

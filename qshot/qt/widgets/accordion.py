@@ -609,8 +609,11 @@ class AccordionItem(QGroupBox):
 	def showClearButton(self):
 		return self._showClearButton
 
-	def setShowClearButton(self, state):
+	def setShowClearButton(self, state, repaint=False):
 		self._showClearButton = state
+		if repaint:
+			self.repaint()
+
 
 	def setCollapsed( self, state = True ):
 		self.__debug(str(state))
