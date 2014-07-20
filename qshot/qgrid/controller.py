@@ -503,32 +503,46 @@ class Controller(QtCore.QObject):
 
 		if button_grouping:
 			menu = menus.GroupingMenu(parent, self.COLUMNS, '', self.gridView)
-			menu.sig_setGrouping.connect(self.setGroupingNEW)
-			menu.sig_setGroupingOff.connect(self.gridView.setGroupingOff)
-			menu.sig_expandGroups.connect(self.gridView.expandGroups)
-			menu.sig_collapseGroups.connect(self.gridView.collapseGroups)
+			menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
+			menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
+			menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
+			menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
 
 			button_grouping.setMenu(menu)
 
 		if thumbSlider:
 			if self.views.currentViewType != 'boxView':
 				thumbSlider.hide()
-			thumbSlider.valueChanged.connect(self.boxView.setThumbSize)
-			self.boxView.signal_requestResize.connect(
-			    lambda size: thumbSlider.setValue(size))
+			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
+			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG):
-		if isinstance(grouping_NEW_CONFIG, basestring):
-			grouping_NEW_CONFIG = {
-			    'columns': [grouping_NEW_CONFIG],
-			    'sortGroups': [['a','asc']],
-			    'sortRows': [['a','asc'], ['b','desc']]
-			}
-		elif not grouping_NEW_CONFIG:
-			grouping_NEW_CONFIG
+		if not grouping_NEW_CONFIG and self.model().modelGroupBy:
 
-		self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
-		self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.model().setGrouping(None)
+			self.gridView.setGrouping(None)
+
+##			#self.model().setGrouping(None)
+##			self.model().modelGroupBy = None
+##			#self.refreshModel()
+##			self.gridView.setGroupingOff(groupingHACK=True,
+##			                             setModelShit=False)
+##			self.model().setGrouping(None)
+##			self.gridConfig['grouping_NEW_CONFIG'] = None
+			self.updateView(self.sourceData(), emit_layout_changed=False)
+
+		elif grouping_NEW_CONFIG:
+			if isinstance(grouping_NEW_CONFIG, basestring):
+				grouping_NEW_CONFIG = {
+					'columns': [grouping_NEW_CONFIG],
+					'sortGroups': [['a','asc']],
+					'sortRows': [['a','asc'], ['b','desc']]
+				}
+			elif not grouping_NEW_CONFIG:
+				grouping_NEW_CONFIG
+
+			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
 
 		self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 

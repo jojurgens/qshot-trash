@@ -64,11 +64,13 @@ class ViewMenu(BaseMenu):
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
+
 	sig_setGrouping = QtCore.pyqtSignal(str)
 	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
+
 	sig_restoreDefaults = QtCore.pyqtSignal()
 
 	__logname = 'qshot.qgrid.menus.ViewMenu'
@@ -287,13 +289,30 @@ class ViewMenu(BaseMenu):
 	def groupingMenu(self):
 		menu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
 		self.addAction(menu.menuAction())
-		menu.sig_setGrouping.connect(lambda n: self.emit_signal('setGrouping', n))
-		menu.sig_setTaskGrouping.connect(lambda step, what: \
-		                    self.emit_signal('setTaskGrouping', step, what))
+
+##		for signal in ('sig_setGrouping', 'sig_setTaskGrouping', 'sig_setGroupingOff',
+##		               'sig_expandGroups', 'sig_expandGroups', 'sig_collapseGroups'):
+##			subMenu_signal  = getattr(menu, signal)
+##			thisMenu_signal = getattr(menu, signal)
+##			getattr(menu, signal).connect(lambda *x: getattr(self, signal).emit(*x))
+
+##		menu.sig_setGrouping.connect(lambda *x: = QtCore.pyqtSignal(str)
+##	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
+##	sig_setGroupingOff = QtCore.pyqtSignal()
+##	sig_expandGroups = QtCore.pyqtSignal()
+##	sig_collapseGroups = QtCore.pyqtSignal()
+##
+##		#menu.sig_setGrouping.connect(lambda n: self.emit_signal('setGrouping', n))
+##		#menu.sig_setTaskGrouping.connect(lambda step, what: \
+##		#                   self.emit_signal('setTaskGrouping', step, what))
+##
+##		menu.signal_groupingCommand.connect(
+##		    lambda *x:
 
 		menu.setTitle("Grouping")
 		icon = qicons.icon(_icons+"grouping-dark.png")
 		menu.setIcon(icon)
+		self.groupingMenu = menu
 		return menu
 
 

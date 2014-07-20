@@ -59,7 +59,7 @@ class GroupingMixin(object):
 ##			self.model().setGrouping(columnName)
 ####			self.signal_setGrouping.emit(columnName)
 		self.expandAll()
-		self.spanAll()
+		self.spanAll(True)
 
 
 	def setTaskGrouping(self, step, what):
@@ -67,27 +67,24 @@ class GroupingMixin(object):
 		self.setGrouping('task:%s/%s'%(step, what))
 
 
-	def setGroupingOff(self, groupingHACK=False):
+	def setGroupingOff(self, groupingHACK=False, setModelShit=True):
 		self.__debug('')
 		self.groupBy = ''
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
+		self.spanAll(False)
 
 		if self.columns()._columns_[0]['name']==' ':
-			self.showColumn(' ')
-
-		self.model().setGrouping('')
-		if not groupingHACK:
-			self.CONTROLLER.updateView()
+			self.hideColumn(' ')
 
 
-	def spanAll(self):
+	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
 		self.__debug('')
 		row_count = self.model().rowCount(QtCore.QModelIndex())
 		for row in range(row_count):
-			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), True)
+			self.setFirstColumnSpanned(row, QtCore.QModelIndex(), state)
 
 
 	def expandGroups(self, matchText=''):
@@ -1088,16 +1085,19 @@ class ViewBase(DragDropMixin):
 			self.restoreDefaults.emit()
 
 		menu.sig_restoreDefaults.connect(emit)
-		if hasattr(menu, 'sig_showHideColumn') and  isinstance(self, TreeView):
-			menu.sig_showHideColumn.connect(self.showHideColumn)
-			if hasattr(self, 'signal_setGrouping'): # QTreeView only for now
-				menu.sig_setGrouping.connect(lambda x: self.signal_setGrouping.emit(x))
-			menu.sig_setTaskGrouping.connect(self.setTaskGrouping)
-			menu.sig_sortTaskColumn.connect(self.sortTaskColumn)
-			menu.sig_setGroupingOff.connect(self.setGroupingOff)
-			menu.sig_expandGroups.connect(self.expandGroups)
-			menu.sig_collapseGroups.connect(self.collapseGroups)
-		#menu.sig_hoverCells.connect(self.setHoverCells)
+
+##		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
+##			gmenu
+		menu.sig_showHideColumn.connect(self.showHideColumn)
+		#menu.sig_sortTaskColumnmenu.sig_.connect( lambda *x: self.sortTaskColumn(*x))
+
+		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
+			gmenu = menu.groupingMenu
+			gmenu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
+			gmenu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit(None))
+			gmenu.sig_expandGroups.connect(   lambda:   self.expandGroups())
+			gmenu.sig_collapseGroups.connect( lambda:   self.collapseGroups())
+
 
 		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
 		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))

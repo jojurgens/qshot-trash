@@ -18,6 +18,11 @@ if 1:
 		assert columnNames == parent.itemData
 
 		groupedRows = {}
+
+##		if self.modelGroupBy and self.modelGroupBy not in self.COLUMNS:
+##			# this may happen if a column has been removed or renamed sinece last time
+##			self.modelGroupBy = None
+
 		if self.modelGroupBy:
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
