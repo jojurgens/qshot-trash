@@ -516,7 +516,8 @@ def load_shotgroup(self):
 	# hack hck hack
 	sidebar = self.DADDY.DADDY.sidebar
 	sidebar.custom_search_checkbox.setVisible(True)
-	sidebar.custom_search.setVisible(True)
+	#sidebar.custom_search.setVisible(True)
 	sidebar.custom_search.setText('shotgroup_name:'+current_group)
 	sidebar.custom_search_checkbox.setChecked(True)
+	sidebar.accordion_widget.setEnabled(False)
 	sidebar._emit_filters_changed()

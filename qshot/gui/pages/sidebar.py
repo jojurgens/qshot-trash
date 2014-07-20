@@ -88,7 +88,7 @@ class SideBar(stateful.StatefulScrollArea):
 		return self.get_filters('SideBar.has_filters') != {}
 
 
-	def _emit_filters_changed(self):
+	def _emit_filters_changed(self, *x):
 		self.__debug2('')
 		self.sidebar_filters_changed.emit()
 
@@ -610,7 +610,7 @@ class ListWidget(QtGui.QListWidget):
 
 
 
-def _demo(sidebar_class, **kwargs):
+def _demo(sidebar_class, config_page, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot
 
@@ -625,9 +625,7 @@ def _demo(sidebar_class, **kwargs):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			self.sidebar = sidebar_class(self,
-			                        config_page={'projectname':
-			                                     'test', 'name':'kkdkdk',
-			                                     'page_type':'dkdkdkd'})
+			                        config_page=config_page)
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, QtGui.QPushButton(''))
 

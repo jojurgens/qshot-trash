@@ -185,11 +185,39 @@ for a in assets:
 	if a['code'] not in PUPPET and a['type'].lower()=='char':
 		PUPPET.append(a['code'])
 
+
+PUPPETS_ONLY = '''
+Solan
+Ludvig
+Reodor Felgen
+Frimand Plosen
+Melvind Snerken
+Emanuel Desperados
+Olram Slaapen
+Olvar Kleppvold
+
+Builder
+coffeseller/shop lady
+cow
+
+Goat
+Lumberjack
+Old Man
+Oliana
+Postmann
+Vusvol'''.strip().split('\n')
+PUPPET = [w for w in PUPPET if w]
+
+for a in assets:
+	if a['code'] not in PUPPET and a['type'].lower()=='char':
+		PUPPET.append(a['code'])
+
+
 CHEESE = '''
 None
 Solan
 Ludvig
-Reodor Felgen
+Reodor
 Frimand Plosen
 Melvind Snerken
 Emanuel Desperados
@@ -312,3 +340,16 @@ zoom'''.split('\n')
 MOCO = [w for w in MOCO if w]
 
 PASSES = ['foreground', 'background', 'checkerboard']
+
+TEXTSEARCH_COLUMNS = [
+    ['Title',     'title'],
+    ['Notes',     'sm_notes'],
+    ['Animation', 'sm_anim'],
+    ['Passes',    'sm_anim'],
+    ['Set Notes', 'sm_anim'],
+    ['Puppets',   'sm_puppet'],
+    ['Rig',       'sm_rig'],
+    ['Props',     'sm_prop_anim'],
+    ['Camera',    'sm_camera'],
+    ['Camera Move','sm_moco']
+]

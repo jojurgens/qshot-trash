@@ -20,6 +20,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot.qt.icons as qicons
+import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
@@ -76,7 +77,9 @@ class SideBar(sidebar.SideBar):
 
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
+
 		if 'sm_vfx' in self.boxes:
+			self.boxes['sm_misc'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
 			self.boxes['sm_vfx'].signal_box_changed_NEW_SIGNAL.connect(self._emit_filters_changed)
 
 		self._setup_custom_search_widgets()
@@ -94,11 +97,13 @@ class SideBar(sidebar.SideBar):
 		                    'shot_sidebar 02w2js')
 
 		def onClicked(*x):
+			self.accordion_widget.setEnabled(True)
 			self.custom_search.hide()
 			self.custom_search_checkbox.hide()
 			self._emit_filters_changed()
 
 		self.custom_search_checkbox.clicked.connect(onClicked)
+		self.custom_search_checkbox.hide()
 		self.mainLayout.insertWidget(0, self.custom_search_checkbox)
 		self.mainLayout.insertWidget(1, self.custom_search)
 
@@ -126,6 +131,11 @@ class SideBar(sidebar.SideBar):
 			bananas = self.boxes['sm_vfx'].get_values()
 			if bananas:
 				filters['conditions'] = bananas
+
+		import qshot.gui.scratch as scratch
+		if 'qshot-dev' in __file__:
+			reload(scratch)
+		filters = scratch.shot_solan_filters(self, filters)
 
 		return filters
 
@@ -239,6 +249,7 @@ class Box_SolanMisc(sidebar.Box):
 		#self.combo_shotCollections = QtGui.QComboBox()
 		def comboBox(values):
 			combo = QtGui.QComboBox(self)
+			combo.setFocusPolicy(Qt.NoFocus)
 			combo.addItem('')
 			for v in values:
 				combo.addItem(v)
@@ -250,11 +261,11 @@ class Box_SolanMisc(sidebar.Box):
 		self.f_location = comboBox(dconfig.SETS)
 		label_widget_pair('Sets', self.f_location)
 
-		self.f_sm_puppet = comboBox(dconfig.PUPPET)
+		self.f_sm_puppet = comboBox(dconfig.PUPPETS_ONLY)
 		label_widget_pair('Puppets', self.f_sm_puppet)
 
-		self.f_sm_prop = comboBox(dconfig.PROP)
-		label_widget_pair('Props', self.f_sm_prop)
+		self.f_sm_prop_anim = comboBox(dconfig.PROP)
+		label_widget_pair('Props', self.f_sm_prop_anim)
 
 		self.f_time_of_day = comboBox(dconfig.TIME_OF_DAY)
 		label_widget_pair('Time of Day', self.f_time_of_day)
@@ -262,17 +273,42 @@ class Box_SolanMisc(sidebar.Box):
 		self.f_has_dialogue = comboBox(['?', 'Yes', 'No'])
 		label_widget_pair('Dialogue', self.f_has_dialogue)
 
+
+		self.f_sm_breakdown_status = comboBox(['same', 'reject', 'missing'])
+		label_widget_pair('Breakdown', self.f_sm_breakdown_status)
+
+		self.f_sm_anm_source = comboBox(['2', '3'])
+		label_widget_pair('Animatic', self.f_sm_anm_source)
+
 		from qshot.qt.widgets.separator import Separator
 		self.mainLayout.addWidget(Separator())
 
-		ccombo = QtGui.QComboBox()
-		for x in ('Notes','Animation', 'Passes', 'Set Notes', 'Props',
-		          'Camera', 'Camera Move', 'Puppets', 'Rig'):
-			ccombo.addItem(x)
-		label_widget_pair('Search Text', ccombo)
-		textSearch = QtGui.QLineEdit()
-		textSearch.setPlaceholderText('Text search')
-		self.mainLayout.addWidget(textSearch)
+		self.textSearchCombo = QtGui.QComboBox()
+
+		for name, code in dconfig.TEXTSEARCH_COLUMNS:
+			self.textSearchCombo.addItem(name)
+		self.textSearchCombo.setCurrentIndex(1)
+		label_widget_pair('Search Text', self.textSearchCombo)
+
+		# text search ClearableLineEdit
+		self.textSearch = qLineEdit.ClearableLineEdit()
+		self.textSearch.setPlaceholderText('Text search')
+		self.textSearch.setDelay(0.3)
+		self.textSearch.textEditedDelayed.connect(
+		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
+		self.mainLayout.addWidget(self.textSearch)
+
+		def onChangeSearchColumn(*x):
+			if self.textSearch.text():
+				self.signal_box_changed_NEW_SIGNAL.emit()
+		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
+
+		tip = ('Search for text in given field.\n'
+		       'Use * for wildards.\n'
+		       'Enter * to search for all shots with text in given field.\n'
+		       'Enter / to search for all shots with no text in given field.')
+		self.textSearch.setToolTip(tip)
+		self.textSearchCombo.setToolTip(tip)
 
 
 
@@ -308,24 +344,15 @@ class Box_SolanVfx(sidebar.Box):
 		self.gui.f_sm_vfx.textEditedDelayed.connect(
 		    lambda *x: self.signal_box_changed_NEW_SIGNAL.emit())
 
-
 		self.gui.f_sm_vfx.setPlaceholderText('Vfx Comments')
 		self.gui.f_sm_mattepaint.lineEdit().setPlaceholderText('Matte Paintings')
 
 
 	def get_values(self):
-		import qshot.entities.shot.page as page
-		reload(page)
-		return page.get_values(self)
-####		# todo: shouldnt have to return more than the actual list of condition dicts
-##		return {
-##	        'conditions': {
-##	            'operator': 'and',
-##	            'conditions': conditions
-##	            }
-##	        }
-
-
+		import qshot.gui.scratch as scratch
+		if 'qshot-dev' in __file__:
+			reload(scratch)
+		return scratch.shot_solan_vfx_filters(self)
 
 
 
