@@ -293,6 +293,8 @@ class FilterBox(Box):
 
 
 class FilterBox2_base(QtGui.QFrame):
+	# This was SUPPOSED to be the start of a FilterBox refactor, but we're
+	# making an entirely new one instead. This one will be decrepated.
 	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
@@ -307,7 +309,7 @@ class FilterBox2_base(QtGui.QFrame):
 		#self.content = self
 		#self.checkboxes = {}
 		#self.all_shit = []
-		super(FilterBox, self).__init__(parent, '', '')
+		super(FilterBox2_base, self).__init__(parent)
 		if height:
 			self.setMinimumHeight(height)
 			self.setMaximumHeight(height)
@@ -377,7 +379,7 @@ class FilterBox2(FilterBox2_base):
 		self.what = what
 		self._debug_printing = _debug_printing
 
-		super(FilterBox2, self).__init__(parent)
+		super(FilterBox2, self).__init__(parent, what)
 
 		if height:
 			self.setMinimumHeight(height)

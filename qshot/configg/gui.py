@@ -12,9 +12,7 @@ print_calls = {
 }
 sql_echo = False
 sql_echo_updates = False
-
 note_space = True
-
 
 default_page_config = {
     'auto_load': False,

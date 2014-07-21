@@ -287,8 +287,10 @@ class ExplorerWidget(QtGui.QWidget):
 		# why this happen w data on solan? Does it happen anywhere else?
 		if not data:
 			data = self.entities
-			if data[0]['projectname'] != 'solan2':
-				data
+
+		if isinstance(data, dict):
+			data = [data]
+
 		# todo: whole what/self.what thing is confusing
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button:
@@ -345,7 +347,6 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 		if not os.path.exists(path):
-			print 'MISSING:',path
 			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
 			self.hide_widgets()
 			self.set_url_field(path)

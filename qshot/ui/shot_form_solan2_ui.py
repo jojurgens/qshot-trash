@@ -92,7 +92,7 @@ class Ui_Form(object):
 		font.setFamily(_fromUtf8("Trebuchet MS"))
 		font.setPointSize(11)
 		font.setWeight(50)
-		font.setBold(False)
+		font.setBold(True)
 		self.f_shortname.setFont(font)
 		self.f_shortname.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_shortname.setStyleSheet(_fromUtf8("color: orange;"))

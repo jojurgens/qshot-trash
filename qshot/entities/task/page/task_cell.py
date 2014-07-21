@@ -229,7 +229,6 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 	_lazy = True
 
 	def set_data(self):
-		print 'load date'
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		self.value_display, icon = pretty_date(self.value)

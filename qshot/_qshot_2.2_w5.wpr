@@ -545,9 +545,6 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'recursive': True,
                         'watch_for_changes': True}]
 proj.file-type = 'shared'
-proj.launch-config = {loc('programs/dragon/dragon_callback.py'): ('project',
-        (u'"q002.0" "s001-0" "anim-t1" CC 3 1 X1 "D:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim-t1/q002-0_s001-0_anim-t1_X1/q002-0_s001-0_anim-t1_X1_0003.cr2"',
-         '')),
-                      loc('programs/dragon/scan_scene.py'): ('project',
-        (u'"q002.0" "s001-0" "anim2-t1" CC 23 1 X1 "D:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim2-t1/q002-0_s001-0_anim2-t1_X1/q002-0_s001-0_anim2-t1_X1_0023.cr2"',
+proj.launch-config = {loc('gui/main.py'): ('project',
+        (u'clear_settings',
          ''))}

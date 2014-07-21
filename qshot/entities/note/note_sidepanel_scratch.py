@@ -232,7 +232,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		self.GRID.load_notes(notes)
 	else:
 		self.box.clear(self.box)
-		self.GRID.load(notes)
+		self.GRID.load_notes(notes)
 		self.box.set_create_note_mode(False) # shows Add Note button
 		#NOTEEDIT_set_mode(self.box, 'view', True)
 		showhide_all(self)

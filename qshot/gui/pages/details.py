@@ -880,7 +880,10 @@ class Form(_FormBase):
 			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
 		self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-
+		font = self.gui.f_shortname.font()
+		font.setLetterSpacing(font.AbsoluteSpacing, 2.0)
+		font.setBold(True)
+		self.gui.f_shortname.setFont(font)
 
 	def create_take(self, *x):
 		import qshot.entities.shot.page.shot_actions as shot_actions
@@ -1036,8 +1039,7 @@ class Form(_FormBase):
 			self.gui.label_length.hide()
 
 		self.gui.f_id.setText(str(ent['id']))
-		self.gui.f_shortname.setText(ent['shortname'])
-		self.gui.f_shortname.setStyleSheet('color: rgb(%s)' % ent['_color'])
+		self._set_shortname_label(ent)
 
 		# Refresh gui and end busyCursor before loading webView.
 		# It feels faster
@@ -1081,6 +1083,25 @@ class Form(_FormBase):
 					return
 			widget.setText('')
 		load_shot_group(sourcedata[0], self.gui.shot_group)
+
+	def _set_shortname_label(self, ent):
+		self.gui.f_shortname.setText(ent['shortname'])
+		color = ent['_color']
+		if color:
+			COLORS = COLORS = {
+		        'red':  [(1,1,1), (255,57,57)],
+		        'green': [(1,1,1), (59,167,0)],
+		        'pink': [(1,1,1), (255,90,241)],
+		        'orange': [(255,198,0), (255,156,0)],
+		        'brown': [(190,85,0), (184,108,0)],
+		        'turquoise': [(0,234,255), (0,176,189)],
+		        'blue': [(112,159,255),    (0,96,255)],
+		        'fuchsia': [(201, 137, 255), (172,32,207)]
+		        }
+			rgb = COLORS[color][0]
+			if rgb==(1,1,1):
+				rgb = COLORS[color][1]
+			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
 
 
 	def clear(self, save=False):
