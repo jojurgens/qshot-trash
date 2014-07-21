@@ -10,25 +10,26 @@ from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, Ve
 import qshot.qgrid.delegates
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
+import qshot.gui.scratch as guiscratch
 
+RELOAD_SHOTNAME_PAINT = False
 class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
 		data = item.itemData[index.column()]
-		sourcedata = item._sourceData_
-		if 'color' not in sourcedata:
-			if sourcedata['_color']:
-				sourcedata['color'] = map(int, sourcedata['_color'].split(','))
-			else:
-				sourcedata['color'] = None
-		#data = data or index.internalPointer().itemData[index.column()]
-
 		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
-
-		if sourcedata['color']:
-			fontColor =  QtGui.QColor(*sourcedata['color'])
-
+		if RELOAD_SHOTNAME_PAINT:
+			reload(guiscratch)
+		fontColor = guiscratch.ShortNameDelegate__getColors(data)
 		return fontColor, backgroundColor
+
+	def paintText(self, painter, option, index,
+	              fontColor, data, text, margin_left=0, margin_right=0,
+	              horizontal_align=None, vertical_align=Qt.AlignTop):
+		guiscratch.ShortNameDelegate__paintText(self, painter, option, index,
+		                                        fontColor, data, text, margin_left, margin_right,
+		                                        horizontal_align, vertical_align)
+
 
 class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
@@ -119,18 +120,37 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 			#ThumbnailColumn(width=180),
-			('id',            'id',        'id',       False,   {'hidden': True}),
-			('shot_collection_id',            'idd',        'id',       False,   {'hidden': False}),
+
+			('id',            'Database Id',   'id',       False,   {'hidden': True,
+		                                                         'columnGroup': 'Main'}),
+			#('shot_collection_id',            'idd',        'id',       False,   {'hidden': False}),
+
+
+##			('projectname',    'Project',   'str',     False,   {'hidden': True,
+##		                                                         'columnGroup': 'Main'}),
+			('seqname',        'Sequence',  'str',     False,   {'hidden': True,
+		                                                         'columnGroup': 'Main'}),
+			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
+		                                                         'wordwrap': True,
+		                                                         'columnGroup': 'Main'}),
+
 
 			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
-		                                               {'wordwrap': True, 'delegate': 'shot'}),
+		                                               {'wordwrap': True,
+		                                                'delegate': 'shot',
+		                                                'columnGroup': 'Main'}),
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': ShortNameDelegate,
-		                                                       'hidden': not SOLAN2,'private': not SOLAN2}),
+		                                                       'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                       'columnGroup': 'Main'}),
+			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
 
 
-			('title',          '',         'str',      True,    {'hidden': not SOLAN, 'wordwrap': 1}),
+			('title',          '',         'str',      True,    {'hidden': not SOLAN,
+		                                                         'wordwrap': 1,
+		                                                         'columnGroup': 'Main'}),
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
 			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
 		                                                         'hidden': not SOLAN,
 		                                                         'showTooltip': True,
@@ -146,45 +166,66 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                 'width':50,
 ##		                                                         'showTooltip': True,
 ##				                                                 'cellDelegateClass': PriorityColorDelegate}),
-			('cut_in',        'Cut In',    'int',      edit   , {'hidden': not _MAYA}),
-			('cut_out',       'Cut Out',   'int',      edit   , {'hidden': not _MAYA}),
+			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
+			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
 
-			('edit_in',       'Edit In',   'int',      edit   , {'hidden': not _MAYA and projectname!='solan2_animatic35'}),
-			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
+			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA and projectname!='solan2_animatic35',
+		                                                         'columnGroup': 'Editorial'}),
+			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
+		                                                         'columnGroup': 'Editorial'}),
 
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('sm_match',  'Cut/Frames match',    'str',      False,        {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                    'cellDelegateClass': FuckYouRasmusDelegate}),
-			('sm_breakdown_status',  'BD Status',    'str',      True,     {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                    'cellDelegateClass': FuckYouMaipoDelegate}),
-		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
-		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                    'cellDelegateClass': FuckYouShortcutDelegate}),
-			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
 
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
-##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
-			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+			('fps',           '',          'int',      False,   {'align': 'right',
+		                                                         'hidden': True,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1,
+		                                                         'hidden':True,
+		                                                         'showTooltip': True,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True,
+		                                                         'columnGroup': 'Editorial'}),
+		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2,
+		                                                                 'private': not SOLAN2,
+		                                                                 'columnGroup': 'Editorial'}),
 
-			('projectname',    'Project',   'str',     False,   {'hidden': True}),
-			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
-			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA, 'wordwrap': True}),
 
-			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
-		                                                         'private': 'solan2_animatic2' not in projectname,
-		                                                         'width':250,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True}),
+			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': FuckYouRasmusDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': FuckYouMaipoDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': FuckYouShortcutDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
-		    ('audio',         'Audio',         'str',  True,    {'wordwrap': 1, 'hidden':True, 'showTooltip': True}),
-		    ('audio_offset',  'Audio Offset',  'int',  True,    {'hidden':True}),
-		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2,'private': not SOLAN2}),
+##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
+##		                                                         'private': 'solan2_animatic2' not in projectname,
+##		                                                         'width':250,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True}),
 
-		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True, 'auditing':True}),
-			('created_at',     'Created on',   'str',      False, {'hidden': True, 'auditing':True}),
-			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True, 'auditing':True}),
-			('updated_at',     'Updated on',   'str',      False, {'hidden': True, 'auditing':True}),
+
+		    ('created_by_str', 'Created by',   'str',      False, {'hidden': True,
+		                                                           'columnGroup': 'Auditing',
+		                                                           'auditing':True}),
+			('created_at',     'Created on',   'str',      False, {'hidden': True,
+		                                                           'columnGroup': 'Auditing',
+		                                                           'auditing':True}),
+			('updated_by_str', 'Updated by',   'str',      False, {'hidden': True,
+		                                                           'columnGroup': 'Auditing',
+		                                                           'auditing':True}),
+			('updated_at',     'Updated on',   'str',      False, {'hidden': True,
+		                                                           'columnGroup': 'Auditing',
+		                                                           'auditing':True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
 		    #VersionCountColumn('version_count', 'Count'),
@@ -206,6 +247,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				                             {'private': not SOLAN,
 				                              'hidden': not SOLAN,
 				                              'wordwrap': False,
+				                              'columnGroup': ['Solan Breakdown', 'Solan Vfx']['vfx' in code],
 				                              #'cellContextMenu': contextmenus.get(code),
 				                              'lineBreaks': code.startswith('sm_'),
 				                              'showTooltip': code.startswith('sm_'),
@@ -217,7 +259,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'audio_offset', 'description', 'screenplay',
+		                'audio_offset', 'description', 'screenplay', 'shortname', 'title',
 		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes', 'sm_prop_anim',
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
@@ -272,7 +314,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
 		                }
 	            }
-		self.insert_task_columns(insert_after='scenename')
+		self.insert_task_columns(insert_after='title')
 		self.do_that_thing()
 
 		if SOLAN:# and 'jj' in __file__:
@@ -297,12 +339,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		steps = config_tasks.get_steps('Shot', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+		i += 1
 
 		for y, step in enumerate(steps):
 			task_column = TaskSummaryColumn('task:'+step,
 						                    step.capitalize(),
 						                    editable = False,
 						                    width = 66,
+			                                columnGroup = 'Tasks',
 						                    step = step,
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):

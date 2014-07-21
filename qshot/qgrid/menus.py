@@ -278,26 +278,38 @@ class ColumnsMenu(BaseMenu):
 		super(ColumnsMenu, self).__init__(parent)
 		self.actions = {}
 		self.columns = columns
+		self.columnGroupMenus = {}
 
 		self.addItems()
 
 	def addItems(self):
+		# import qshot.qgrid.scratch as scratch  reload(scratch)  scratch.columnMenu_addItems(self)
 		self.aboutToShow.connect(self.onShow)
-
 		columns = self.columns.getColumns(hidden=True)
 
 		for col in columns:
 			if col.get('private') or col['code']==' ':
 				continue
 
-			action = QtGui.QAction(self)
+			if col.get('columnGroup') not in (None, 'Main'):
+				colgroup = col.columnGroup
+				if colgroup not in self.columnGroupMenus:
+					menu = QtGui.QMenu(colgroup)
+					menu.setTearOffEnabled(True)
+					self.addAction(menu.menuAction())
+					self.columnGroupMenus[colgroup] = menu
+				menu = self.columnGroupMenus[colgroup]
+			else:
+				menu = self
+
+			action = QtGui.QAction(menu)
 			action.triggered[bool].connect(
-			    lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
+		        lambda x, n=col['code']: self.sig_showHideColumn.emit(n))
 			action.setText(col['nicename'])
 			action.setCheckable(True)
 			if col.get('headerIcon') is not None:
 				action.setIcon(QtGui.QIcon(col['headerIcon']))
-			self.addAction(action)
+			menu.addAction(action)
 			self.actions[col['code']] = action
 
 		if QCONFIG.debug['show_menu_labels']:
@@ -326,13 +338,15 @@ class GroupingMenu(BaseMenu):
 		self.VIEW = view
 		self.columnsOnly = columnsOnly
 		self.columns = columns
+		self.columnGroupMenus = {}
 		self.actions = {}
 		self.addItems()
 
 	def addItems(self):
 		import qshot.scratch as scratc
-		if QCONFIG.debug['reload_grid_menus']:
-			reload(scratc)
+##		if QCONFIG.debug['reload_grid_menus']:
+##			reload(scratc)
+		reload(scratc)
 		scratc.groupingMenu_addItems(self)
 
 	def onShow(self):

@@ -25,9 +25,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('client',            'Product',     'str',      True,   None),
 			('agency',            '',            'str',      True,   None),
 			('name',              'Name',        'str',      True,   None),
+			('code',              'Code',        'str',      True,   None),
 			ProjectTechniqueColumn(gridConfig=gridConfig), # technique
 			ProjectStatusColumn(gridConfig=gridConfig),    # status
-			('code',              'Code',        'str',      True,   None),
 			('year',              '',            'str',      True,   None),
 
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
@@ -41,36 +41,37 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                                                             'lineBreaks': False}),
 
 
-			('crew_director',     'Director',      'str',    True,  {'hidden': True}),
-			('crew_producer',     'Producer',      'str',    True,  {'hidden': True}),
-			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True}),
-			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True}),
+			('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
 			('credits',           'Art Director',  'str',    True,  {'hidden': True,
-		                                                             'lineBreaks': True}),
+		                                                             'lineBreaks': True,
+		                                                             'columnGroup': 'Crew'}),
 
 			('start_date',        '',            'str',      False, {'hidden': True}),
 			('due_date',          'Deadline',    'str',      False, {'hidden': True}),
 
-		    ('created_by_str',    'Created by',  'str',      False, {'hidden': True, 'auditing':True}),
-			('created_at',        'Created on',  'str',      False, {'hidden': True, 'auditing':True}),
-			('updated_by_str',    'Updated by',  'str',      False, {'hidden': True, 'auditing':True}),
-			('updated_at',        'Updated on',  'str',      False, {'hidden': True, 'auditing':True}),
+		    ('created_by_str',    'Created by',  'str',      False, {'hidden': True, 'auditing':True, 'columnGroup': 'Auditing'}),
+			('created_at',        'Created on',  'str',      False, {'hidden': True, 'auditing':True, 'columnGroup': 'Auditing'}),
+			('updated_by_str',    'Updated by',  'str',      False, {'hidden': True, 'auditing':True, 'columnGroup': 'Auditing'}),
+			('updated_at',        'Updated on',  'str',      False, {'hidden': True, 'auditing':True, 'columnGroup': 'Auditing'}),
 
 			('youtube',           '',            'str',      True,  {'hidden': True}),
 			('vimeo',             '',            'str',      True,  {'hidden': True}),
 
-			('path_root',         '',            'str',      True,  {'wordwrap':True}),
-			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
-			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
-			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
-			('path_root_exists',  '',            'bool',     False, {'hidden': True}),
-			('path_movie_exists', '',            'bool',     False, {'hidden': True}),
-			('path_online_exists','',            'bool',     False, {'hidden': True}),
-			('path_offline_exists','',           'bool',     False, {'hidden': True}),
+			('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
-			('online_verified','',            'bool',    True,     {'hidden': True}),
+			('online_verified','',            'bool',    True,     {'hidden': True, 'columnGroup': 'Files'}),
 			('count_sequence', 'Sequence Count','int',   False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count', 'int',      False,    {'width': 30}),

@@ -1,34 +1,37 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 
-def groupingMenu_addItems(self):
-	def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
+
+
+def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False):
-		action = QtGui.QAction(parent)
+	action = QtGui.QAction(parent)
 
-		action.setText(label)
+	action.setText(label)
 
-		if callback:
-			action.triggered[bool].connect(callback)
+	if callback:
+		action.triggered[bool].connect(callback)
 
-		if icon:
-			qicon = QtGui.QIcon()
-			qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-			action.setIcon(qicon)
+	if icon:
+		qicon = QtGui.QIcon()
+		qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		action.setIcon(qicon)
 
-		if tooltip:
-			action.setToolTip(tooltip)
-			action.setStatusTip(tooltip)
+	if tooltip:
+		action.setToolTip(tooltip)
+		action.setStatusTip(tooltip)
 
-		if not enabled:
-			action.setDisabled(True)
+	if not enabled:
+		action.setDisabled(True)
 
-		#if checkable or checked:
-		action.setCheckable(checkable)
-		if checked:
-			action.setChecked(True)
+	#if checkable or checked:
+	action.setCheckable(checkable)
+	if checked:
+		action.setChecked(True)
 
-		parent.addAction(action)
+	parent.addAction(action)
+
+def groupingMenu_addItems(self):
 
 	if not self.columnsOnly:
 		makeAction(self, 'Expand All', lambda x: self.sig_expandGroups.emit())
@@ -48,26 +51,43 @@ def groupingMenu_addItems(self):
 			continue
 		if not col['grouping']:
 			continue
+
 		if col['datatype'] in ('task','task2'):
+			if 'Tasks' not in self.columnGroupMenus:
+				menu = QtGui.QMenu('Tasks')
+				menu.setTearOffEnabled(True)
+				self.addAction(menu.menuAction())
+				self.columnGroupMenus['Tasks'] = menu
 			taskColumns.append(col)
 			continue
 
-		action = QtGui.QAction(self)
+		if col.get('columnGroup') not in (None, 'Main'):
+			colgroup = col.columnGroup
+			if colgroup not in self.columnGroupMenus:
+				menu = QtGui.QMenu(colgroup)
+				menu.setTearOffEnabled(True)
+				self.addAction(menu.menuAction())
+				self.columnGroupMenus[colgroup] = menu
+			menu = self.columnGroupMenus[colgroup]
+		else:
+			menu = self
+
+		action = QtGui.QAction(menu)
 		action.triggered[bool].connect(
 	        lambda c, n=col['code']: self.sig_setGrouping.emit(str(n)))
 		action.setText(col['nicename'])
 		action.setCheckable(True)
 		#if col.get('headerIcon') is not None:
 		#	action.setIcon(QtGui.QIcon(col['headerIcon']))
-		self.addAction(action)
+		menu.addAction(action)
 		#self.actions[col['code']] = action
 
 	if taskColumns:
 		self.addSeparator()
-
+		taskMenu = self.columnGroupMenus['Tasks']
 		for col in taskColumns:
 			for x in ('Artist', 'Status'):
-				action = QtGui.QAction(self)
+				action = QtGui.QAction(taskMenu)
 				action.triggered[bool].connect(
 			        lambda c, s=col['step'], n=col['code']: \
 			        self.sig_setTaskGrouping.emit(s,n))
@@ -75,7 +95,7 @@ def groupingMenu_addItems(self):
 				action.setCheckable(True)
 				if col.get('headerIcon') is not None:
 					action.setIcon(QtGui.QIcon(col['headerIcon']))
-				self.addAction(action)
+				taskMenu.addAction(action)
 				self.actions[col['code']] = action
 			self.addSeparator()
 
