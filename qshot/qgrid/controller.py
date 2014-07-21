@@ -351,6 +351,8 @@ class Controller(QtCore.QObject):
 		vm = self.viewManager
 		vm.gridView.restoreDefaults.connect(self.settingsRestore) # decrepate? - well, some guis may need it?
 		vm.gridView.signal_setGrouping.connect(self.setGroupingNEW)
+		vm.gridView.sig_setTaskGrouping.connect(
+		    lambda step,what: self.setGroupingNEW('task:%s/%s'%(step, what)))
 		vm.gridView.doubleClicked.connect(
 		    lambda x: self.emitSignal('0225 doubleClicked',
 		                              self.signal_doubleClick, vm.gridView, x))
@@ -516,19 +518,14 @@ class Controller(QtCore.QObject):
 			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
 			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
 
+
 	def setGroupingNEW(self, grouping_NEW_CONFIG):
+		self.__debug(str(grouping_NEW_CONFIG))
 		if not grouping_NEW_CONFIG and self.model().modelGroupBy:
+			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 			self.model().setGrouping(None)
 			self.gridView.setGrouping(None)
-
-##			#self.model().setGrouping(None)
-##			self.model().modelGroupBy = None
-##			#self.refreshModel()
-##			self.gridView.setGroupingOff(groupingHACK=True,
-##			                             setModelShit=False)
-##			self.model().setGrouping(None)
-##			self.gridConfig['grouping_NEW_CONFIG'] = None
 			self.updateView(self.sourceData(), emit_layout_changed=False)
 
 		elif grouping_NEW_CONFIG:
@@ -538,13 +535,11 @@ class Controller(QtCore.QObject):
 					'sortGroups': [['a','asc']],
 					'sortRows': [['a','asc'], ['b','desc']]
 				}
-			elif not grouping_NEW_CONFIG:
-				grouping_NEW_CONFIG
+				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
 			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
 
-		self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
 	def __settings(self):pass
 
@@ -589,8 +584,8 @@ class Controller(QtCore.QObject):
 		tm = time.time()
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
-			# The user has just restored defaults. don't save prefs if thats the case,
-			# so as not to write the current setting over again.
+			# The user has just restored defaults, so don't write the
+			# current settings over again.
 			self.__debug('Cancel settingsSave')
 			return
 
@@ -675,4 +670,3 @@ class Controller(QtCore.QObject):
 
 	def model(self):
 		return self.MODEL
-

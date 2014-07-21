@@ -1080,24 +1080,15 @@ class ViewBase(DragDropMixin):
 	    )
 		menu.setupMenu(colname)
 
-		def emit():
-			self.__signal('')
-			self.restoreDefaults.emit()
-
-		menu.sig_restoreDefaults.connect(emit)
-
-##		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
-##			gmenu
 		menu.sig_showHideColumn.connect(self.showHideColumn)
-		#menu.sig_sortTaskColumnmenu.sig_.connect( lambda *x: self.sortTaskColumn(*x))
+		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
-			gmenu = menu.groupingMenu
-			gmenu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
-			gmenu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit(None))
-			gmenu.sig_expandGroups.connect(   lambda:   self.expandGroups())
-			gmenu.sig_collapseGroups.connect( lambda:   self.collapseGroups())
-
+			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
+			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit(None))
+			menu.sig_setTaskGrouping.connect(lambda *x:self.sig_setTaskGrouping.emit(*x))
+			menu.sig_expandGroups.connect(   lambda:   self.expandGroups())
+			menu.sig_collapseGroups.connect( lambda:   self.collapseGroups())
 
 		menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
 		menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
@@ -1166,6 +1157,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_setGrouping = QtCore.pyqtSignal(str)
+	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
 
 	showingContextMenu = QtCore.pyqtSignal(object)
 	restoreDefaults = QtCore.pyqtSignal()
