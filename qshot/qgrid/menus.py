@@ -252,6 +252,8 @@ class ViewMenu(BaseMenu):
 
 
 	def groupingMenu(self):
+		if not QCONFIG.ALPHA:
+			return
 		gmenu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
 		self.addAction(gmenu.menuAction())
 

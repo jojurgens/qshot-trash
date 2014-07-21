@@ -152,8 +152,6 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			self.seqCombo.build()
 			self.seqCombo.combo.currentIndexChanged.connect(self.on_sequence_selected)
 			self.seqCombo.combo.completed.connect(self.on_sequence_selected)
-			self.seqCombo.setVisible(CONFIG.DEMO)
-			#self.seqCombo.setEnabled(CONFIG.DEMO)
 			return self.seqCombo
 
 		def fill_seqlist(self, sequences):

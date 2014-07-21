@@ -2,7 +2,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.config as qsconfig
+import qshot.config as QCONFIG
 import qshot.configg.gui as config_gui
 
 WIDTH = 193
@@ -15,6 +15,7 @@ class ViewButtonsController(QtCore.QObject):
 		super(ViewButtonsController, self).__init__(parent)
 
 		self.menuButton = ViewMenuButton(parent)
+		self.menuButton.setVisible(QCONFIG.ALPHA)
 		self.buttonWidget = self.view_buttons = ViewButtonRow(parent)
 		self.buttons = self.buttonWidget.buttons
 		self.menu = self.menuButton._menu
@@ -57,7 +58,7 @@ class ViewButtonRow(QtGui.QFrame):
 
 		self.add_items(direction)
 
-##	if qsconfig.VIEWBUTTONS==1:
+##	if QCONFIG.VIEWBUTTONS==1:
 ##		def hideEvent(self, event):
 ##			#self.setMinimumWidth(self.width())
 ##			super(ViewButtonRow, self).hideEvent(event)
@@ -194,7 +195,7 @@ class ViewButton(QtGui.QPushButton):
 def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
 	icondir = qshot.rootdir + '/qgrid/icons/' + ('10/','16/')[size=='large']
 	icon = qicons.Icon(icondir+icon_on)
-	if config_gui.SCHEME=='white':
+	if config_gui.SCHEME=='light':
 		image = icon.getQImage()
 		image.invertPixels(QtGui.QImage.InvertRgb)
 		pixmap = QtGui.QPixmap(image)

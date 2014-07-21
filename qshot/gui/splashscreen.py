@@ -1,5 +1,5 @@
 import os, sys, time
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 import qshot
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -12,6 +12,7 @@ NO_SPLASHSCREEN = any([x.lower() in sys.executable.lower() for x in ('maya','nuk
 
 if NO_SPLASHSCREEN or not hasattr(QtGui, 'SHOW_SPLASHSCREEN'):
 	class Splash(object):
+		VISIBLE = False
 		def showMessage(self, message, *x, **xx):
 			pass#prinxt message
 		def hide(self):
@@ -24,6 +25,7 @@ else:
 
 	class Splash(QtGui.QSplashScreen):
 		__info = loggers.register_logger(_LOGNAME+'.Splash').info
+		VISIBLE = True
 		def __init__(self, parent):
 			super(Splash, self).__init__(parent)
 			self.__info('CLEAR_LOGVIEW!')
@@ -46,12 +48,33 @@ else:
 
 			self.__info(message+' - '+time_passed)
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.3.png")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.3.png"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.3.png")
+		def paintEvent(self, event):
+			super(Splash, self).paintEvent(event)
+			painter = QtGui.QPainter(self)
+			painter.setRenderHint( painter.Antialiasing )
+			pen = QtGui.QPen(QtGui.QColor(240,240,240))
+			painter.setPen(pen)
+
+			font = QtGui.QFont('Arial')
+			painter.setFont(font)
+
+			r = self.rect()
+			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+			painter.drawText(x + w - 30, y + h -15,  25, 15,
+		                     Qt.AlignRight | Qt.AlignBottom, qshot.__version_string__)
+			painter.end()
+
+		def hideEvent(self, event):
+			super(Splash, self).hideEvent(event)
+			self.__class__.VISIBLE = False
+
+
+	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg")
+	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg"):
+		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg")
 	else:
-		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2.3.png")
+		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

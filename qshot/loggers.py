@@ -3,7 +3,7 @@ import sys, os
 import logging, logging.handlers
 import qshot.config as CONFIG
 
-LOGGING = False
+LOGGING = 1
 LOCALS = False
 LOG_TO_STDOUT = False
 

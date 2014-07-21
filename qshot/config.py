@@ -4,6 +4,8 @@ import socket as _socket
 IS_DEV = 'qshot-dev' in __file__
 IS_MAYA = False
 
+ALPHA = False#'qshot-dev' in __file__
+
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
 COMMERCIAL     = 'P:/'
@@ -47,7 +49,7 @@ LOAD_SETTINGS = {
     }
 
 
-EMIT_DATA = True
+EMIT_DATA = not ALPHA
 EMIT_INDEXES = True
 DEMO = False
 GUI_DEBUG = False
@@ -55,17 +57,16 @@ GUI_TIPS = False
 LAZY_DATA_INIT     = False
 INJECT = True
 VIEWBUTTONS = 3
-
+SHOT_TOOLBAR_SEQCOMBO = False
 INFINITE_TASK_LOAD_FIX = True
 
-SCHEME = 'dark'
+#SCHEME = 'dark'
 
-SHOT_TOOLBAR_SEQCOMBO = False
 
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
+VIEW_GROUPING = ALPHA
 
-VIEW_GROUPING = IS_DEV
 
 PRINT_TIMING = IS_DEV
 LOCATE = True

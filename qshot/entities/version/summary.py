@@ -4,9 +4,7 @@ import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.config
-_WHITE = qshot.config.SCHEME=='white'
-
-
+import qshot.configg.gui
 
 
 def get_version_summary(version, all_versions=None):
@@ -46,7 +44,7 @@ def get_version_summary(version, all_versions=None):
 	#KODE = version['code']
 	#NAME=version['name']
 	#html = [('<font color=LightBlue>{code}</font>{status} {KODE} - {NAME}').format(**locals())]
-	title_color = ('lightBlue','blue')[_WHITE]
+	title_color = ('lightBlue','blue')[qshot.configg.gui.SCHEME=='light']
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]
 	if errors:
 		html.append(errors)

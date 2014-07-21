@@ -84,6 +84,7 @@ class PageManager(QtGui.QWidget):
 	             app_id=None,
 	             HACK=False):
 		super(PageManager, self).__init__(parent)
+		self.__debug('')
 
 		self._app_id = app_id
 		self.DICT = self.__dict__
@@ -112,6 +113,7 @@ class PageManager(QtGui.QWidget):
 
 	# linkbar
 	def add_page(self, project, etype, build=True):
+		self.__debug('')
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		self.__debug('')
@@ -232,6 +234,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def add_entity_page(self, entity_type, project=None, **kwargs):
+		self.__debug(entity_type)
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		if entity_type=='Help':
@@ -253,11 +256,16 @@ class PageManager(QtGui.QWidget):
 		    'config_global': self.config_global}
 		args.update(kwargs)
 
-		return module.Page(self.gui.centralwidget, **args)
+		SPLASH.showMessage('Build %s page' % entity_type, True)
+		page = module.Page(self.gui.centralwidget, **args)
+		SPLASH.showMessage('Built %s page' % entity_type, True)
+		self.__debug('add_entity_page done')
+		return page
 
 
 	def set_page(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, processEvents=None):
+		self.__debug('')
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
@@ -369,6 +377,7 @@ class PageManager(QtGui.QWidget):
 
 
 	def reload_page(self):
+		self.__debug('')
 		page = self.current_page()
 		page.load('Main.reload_page', maintain_selection=True)
 
@@ -376,6 +385,7 @@ class PageManager(QtGui.QWidget):
 	# ugly hack party
 	def _on_page_selected(self, name):
 		'''self.set_page(name) > StackedLayout.set_page(name) > StackedLayout.page_selected.emit(name)> here'''
+		self.__debug(name)
 		name = str(name)
 		self.__debug('PageManager._on_page_selected')
 

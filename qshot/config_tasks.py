@@ -18,6 +18,7 @@ class Status(sdict):
 
 		self.code = code
 		self.name = name or code
+		self._args = locals().copy()
 		if code=='wtg':
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
@@ -48,6 +49,11 @@ class Status(sdict):
 
 	def __repr__(self):
 		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+
+	def __deepcopy__(self, memo):
+		#return Status(self.code, self.name, self.weight)
+		return {'code': self.code, 'name': self.name,
+		        'entity_type': 'Status', 'id': self.id}
 
 	@property
 	def ID(self):

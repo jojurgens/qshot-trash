@@ -35,7 +35,7 @@ import qshot.loggers
 
 import qshot.config
 import qshot.configg.gui as config_gui
-WHITE = config_gui.SCHEME=='white'
+WHITE = config_gui.SCHEME=='light'
 from qshot.configg.gui import look
 COLORS = look['colors']['accordion']
 

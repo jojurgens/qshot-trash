@@ -434,8 +434,6 @@ class DisplayData(QtCore.QObject):
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-			if cn=='version_latest' and rowdata['seqname']=='q010.0':
-				cn
 			row[cn] = cellClass(i, cn, rowdata, columnConfig,
 			                    gridConfig = self.gridConfig,
 			                    requestRefreshCallback = self.requestRefreshCallback,

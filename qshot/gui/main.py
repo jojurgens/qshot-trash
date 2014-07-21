@@ -219,7 +219,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 			painter.begin(self)
 
-			border_color = [(30,30,30),(130,130,130)][CONFIG.SCHEME=='white']
+			border_color = [(30,30,30),(130,130,130)][config_gui.SCHEME=='light']
 			pen = QtGui.QPen(QtGui.QColor(*border_color))
 			pen.setWidth(1)
 			painter.setPen(pen)
@@ -682,10 +682,7 @@ class QshotWindow(qtwindow.MainWindow):
 		                        title, message,
 		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                        QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.Yes:
-			import qshot.gui.main
-			qshot.gui.main.QshotWindow.launch(dark=True, clear_settings=True)
-
+		return reply==QtGui.QMessageBox.Yes
 
 
 	def show_help(self, *x):
@@ -1465,7 +1462,7 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.widget.setMaximumHeight(29)
 
 	def _set_stylesheet(self):
-		if CONFIG.SCHEME=='white':
+		if config_gui.SCHEME=='light':
 			return
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])

@@ -6,6 +6,8 @@ from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
+from qshot.gui.splashscreen import SPLASH
+
 _LOGNAME = get_logname(__file__)
 
 
@@ -92,6 +94,8 @@ class Grid(object):
 	         select_rows=None, emit_selection_changed=False):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
+		if SPLASH.VISIBLE:
+			SPLASH.showMessage('Loading data', True)
 ##		ffilters = filters
 ##
 
@@ -443,6 +447,9 @@ class Grid(object):
 		self._print_timing	('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                       %(len(entitylist), self.page_type.lower()), tm)
 
+
+		if SPLASH.VISIBLE:
+			SPLASH.showMessage('Loaded data', True)
 		#self.CONTROLLER.signal_dataLoaded.emit(entitylist)
 
 

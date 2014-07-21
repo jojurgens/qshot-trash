@@ -13,6 +13,9 @@ a,b, c = 220, 180, 240
 
 fancy_tooltip = False
 fancy_tooltip2 = False
+
+_no_chrome_combo = False
+
 look = sdict(**{
     'documentMode': not NOISY,
     'stylesheets': {
@@ -89,7 +92,20 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                                       stop: 0 rgb(63,63,63), stop: 1 rgb(51,51,51));
-                }"""
+                }""",
+
+        'noChromeCombo': ['', """
+                QComboBox {
+                   background-color: transparent;
+
+                }
+                QComboBox::hover {
+                    background: rgb(68,68,68);
+                 }
+
+                QAbstractItemView {
+                     border: 1px solid rgb(28,28,28);
+                 }"""][_no_chrome_combo]
     },
     'colors': {
         'fuckShot': '',#'background-color:rgb(38,38,38)',

@@ -409,6 +409,7 @@ class StepCombo(QtGui.QComboBox):
 		self.__debug('')
 		self.page_type = page_type
 
+		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(78)
@@ -421,18 +422,6 @@ class StepCombo(QtGui.QComboBox):
 			layout.addWidget(self)
 
 		self.fill(steps)
-		self.setStyleSheet("""
-				        QComboBox {
-				           background-color: transparent;
-
-				        }
-		                QComboBox::hover {
-		                    background: rgb(68,68,68);
-		                 }
-
-		                QAbstractItemView {
-		                     border: 1px solid rgb(28,28,28);
-		                 }""")
 
 	def fill(self, steps):
 		self.steps = steps
