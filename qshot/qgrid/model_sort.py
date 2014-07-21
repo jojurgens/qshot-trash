@@ -35,7 +35,7 @@ if 1:
 						groupValue = 'No Task'
 						continue
 
-					step, what = self.modelGroupBy.split(':')[1].split('/')
+					#step, what = self.modelGroupBy.split(':')[1].split('/')
 					task = row['task:'+step].value
 					if not task:
 						groupValue = 'No Task'
@@ -49,6 +49,8 @@ if 1:
 					else:
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
+					groupSortValue = groupValue # todo: status sorting
+					#row[self.modelGroupBy].get('value_sort') or groupValue
 
 				else:
 					# OTHER GROUPING
