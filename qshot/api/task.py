@@ -2,7 +2,8 @@ import time
 import datetime as dt
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.api._base as _sql_base
+import qshot.api._base as base
+import qshot.sql.base as _sql_base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh

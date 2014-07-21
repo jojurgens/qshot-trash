@@ -54,7 +54,6 @@ def on_searchfield_textChanged(sidebar, lineedit, text, set_clear_filters_button
 	if text:
 		if set_clear_filters_button:
 			set_clear_filters(sidebar, force_on=True)
-
 	else:
 		if set_clear_filters_button:
 			set_clear_filters(sidebar)

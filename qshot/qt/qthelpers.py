@@ -234,7 +234,6 @@ def setValue(widget, value, blockSignals=False):#, setGetHack=False):#, errors='
 		#widget.setDate(QtCore.QDate(year, month, date))
 
 	else:
-
 		if blockSignals:
 			widget.blockSignals(False)
 		raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1].split("'")[0])

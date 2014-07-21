@@ -1156,6 +1156,12 @@ p, li { white-space: pre-wrap; }
                           <height>16777215</height>
                          </size>
                         </property>
+                        <property name="toolTip">
+                         <string>Add shots to Shot Groups</string>
+                        </property>
+                        <property name="statusTip">
+                         <string>Add shots to Shot Groups</string>
+                        </property>
                         <property name="text">
                          <string>+</string>
                         </property>
@@ -1171,6 +1177,12 @@ p, li { white-space: pre-wrap; }
                           <width>20</width>
                           <height>16777215</height>
                          </size>
+                        </property>
+                        <property name="toolTip">
+                         <string>Load all shots belonging to same Shot Group as current</string>
+                        </property>
+                        <property name="statusTip">
+                         <string>Load all shots belonging to same Shot Group as current</string>
                         </property>
                         <property name="text">
                          <string/>

@@ -166,7 +166,9 @@ class ClearableLineEdit(QtGui.QLineEdit):
 
 
 	def clear(self, blockSignals=False):
-		self.setText('')
+		self.setText(self.defaultText)
+		self.clearButton.hide()
+
 		if not blockSignals:
 			self.textEdited.emit('')
 			self.textEdited.emit('')

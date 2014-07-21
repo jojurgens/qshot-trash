@@ -147,10 +147,13 @@ def _set_color(widget, r,g,b):
 	if GUI_DEBUG:
 		widget.setStyleSheet('background-color: rgb(%i,%i,%i)' % (r,g,b))
 
-def _set_tooltip(widget, text):
+def _set_tooltip(widgets, text):
 	if GUI_TIPS and text and IS_DEV:
-		widget.setToolTip(text)
-		widget.setStatusTip(text)
+		if not isinstance(widgets, (list, tuple)):
+			widgets = [widgets]
+		for wdg in widgets:
+			wdg.setToolTip(text)
+			wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
 	from qshot.qt import QtGui
