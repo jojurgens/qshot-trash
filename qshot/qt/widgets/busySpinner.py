@@ -342,6 +342,53 @@ class Busy_Indicator_Widget(QWidget):
 
         painter.end()
 
+"""
+from shot.toolbar
+
+
+class Spinner(busySpinner.Busy_Indicator_Widget):
+	def __init__(self, parent, label):
+		super(Spinner, self).__init__(parent)
+		self._label = label
+		#self.thread_manager = None
+
+	def on_thread_started(self, thread_manager):
+		self.startAnimation()
+		self.show()
+		if len(thread_manager.running_threads)>1:
+			self._label.show()
+		self.set_label_and_tooltip(thread_manager)
+		#QtGui.QApplication.processEvents()
+		#self.thread_manager = thread_manager
+
+	def on_thread_stopped(self, thread_manager):
+		thread_count = len(thread_manager.running_threads)
+		if thread_count == 0:
+			self.hide()
+			self._label.hide()
+			self.stopAnimation()
+		self.set_label_and_tooltip(thread_manager)
+		#self.set_thread_counter(thread_manager)
+
+	def set_label_and_tooltip(self, thread_manager):
+		running_threads = thread_manager.running_threads.values()
+		count = len(running_threads)
+		self._label.setText(['',str(count)][count>1])
+
+		#thread_descriptions = []
+		#for t in running_threads
+		# round(time.time()-t.time_started, 3)
+		tooltip = '\n'.join(sorted([t.description for t in running_threads]))
+		#    ['%s - %s' % (t.description, round(time.time()-t.time_started, 3))\
+		#               for t in running_threads]))
+		self.setToolTip('<font color=white>'+tooltip)
+		self._label.setToolTip('<font color=white>'+tooltip)
+
+##	def set_thread_counter(self, thread_manager):
+##		running_threads = thread_manager.running_threads
+##		count = len(thread_manager.running_threads)
+##		self._label.setText(str(count))
+"""
 if __name__=='__main__':
     from qtlib.window2 import launch
     launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=False)
