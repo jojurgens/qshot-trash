@@ -1,6 +1,5 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qgrid.toolbar as qgrid_toolbar
@@ -36,6 +35,7 @@ class ToolBar(QtGui.QToolBar):
 		self.DADDY = DADDY_DECREPATE
 
 		self.mainLayout = self
+		self.setContentsMargins(0,0,0,0)
 		self.add_items_first()
 		self.add_items()
 		self.add_spacer(1,1,True)
@@ -51,6 +51,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def add_items_first(self):
 		self._add_create_button()
+		self._add_edit_button()
 		self._add_open_dir_button()
 
 	def add_items(self):
@@ -59,15 +60,24 @@ class ToolBar(QtGui.QToolBar):
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			butt = widgets.FlatHoverButt(self,
-			                             icon=qicons.actions.new.getQIcon())
+			                             icon=qicons2.actions.new.getQIcon())
 			butt.clicked[bool].connect(self.signal_create)
 			self.mainLayout.addWidget(butt)
+
+
+	def _add_edit_button(self, force=False):
+		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
+			butt = widgets.FlatHoverButt(self,
+				                         icon=qicons2.actions.edit_document.getQIcon())
+			butt.clicked.connect(lambda *x: self.signal_command('edit', {}))
+			self.mainLayout.addWidget(butt)
+
 
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = widgets.FlatHoverButt(self,
 			                             tip = 'Open folder(s) - Control+O',
-			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
+			                             icon=qicons2.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
