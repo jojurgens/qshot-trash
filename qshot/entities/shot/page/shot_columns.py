@@ -120,6 +120,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			FilmStripColumn(gridConfig=gridConfig, width=128),
 			#ThumbnailColumn(width=180),
 			('id',            'id',        'id',       False,   {'hidden': True}),
+			('shot_collection_id',            'idd',        'id',       False,   {'hidden': False}),
 
 			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
 		                                               {'wordwrap': True, 'delegate': 'shot'}),
