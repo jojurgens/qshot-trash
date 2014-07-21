@@ -11,6 +11,8 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
 """
+FAEN TA DETTE ASS:
+
 På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
 sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
 og Slipp Jimmy ri hadde vært i produksjon siden slutten av 60-tallet,.

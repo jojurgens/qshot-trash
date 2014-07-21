@@ -161,7 +161,6 @@ def is_url(string):
     except:
         return False
 
-# vim: set expandtab ts=4 sw=4:
 
 def extract(xmlfile):
     from qshot import Path

@@ -1,4 +1,6 @@
 """
+WARNING: SOme of thee documentation is probably oit of date.
+
 Functions for creating DragonFrame take folders and take.xml files; and for
 creating new Qshot ``Takes`` in the database.
 

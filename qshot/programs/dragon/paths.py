@@ -38,7 +38,7 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	_orig_names = seqname, shotname
 
-	# qvisten naming convention
+# qvisten naming convention
 	# - todo: setting for whether to split shotname
 	args['seq-name']       = seqname.replace('.','-')
 	args['seqname']        = seqname.replace('-','.')
@@ -72,8 +72,7 @@ def get_paths(projectname='', seqname='', shotname='',
 
 	# --------------------------------------------------------------------------
 
-# general dragon stuff
-	#args['scene']          = '{root}/{scene_name}.dgn'.format(**args)
+	# general dragon stuff
 	if NEW_NAMES:
 		args['scene_dir']      = '{root}/{scene_name}.dgn'.format(**args)
 	else:
@@ -147,8 +146,6 @@ def get_paths(projectname='', seqname='', shotname='',
 	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
 	          'shotname', 'takenum', 'shot_shortname'):
 		del(args[k])
-
-
 
 	if dragon_only:
 		for k in [

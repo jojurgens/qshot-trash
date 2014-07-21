@@ -19,8 +19,6 @@ from qshot.sql.model import Shot
 
 def error_callback(x):
 	print x
-	#raw_input(x)
-	#sys.exit(0)
 
 def _too_bool(x):
 	if x in ('0','False'):
@@ -30,7 +28,7 @@ def _too_bool(x):
 	return x
 
 def extract_sys_argv(lst, dct=None):
-	'''Dirt ugly hack to extract keyword arguments from commandline call. ::
+	'''Ugly hack to extract keyword arguments from commandline call. ::
 
 	  >> $ hello.py -arg1 val1 -arg2 val2
 	  {'arg1': 'val1', 'arg2': 'val2'}

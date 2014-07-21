@@ -117,6 +117,7 @@ def print_table(cutlist):
 		table.add_row(row)
 	print table
 
+
 def main(projectname, seqname, shots=None, skip_existing=True,
          overwrite=False, error_callback=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
@@ -136,6 +137,7 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 
 	print_table(cutlist)
 	return cutlist
+
 
 if __name__=='__main__':
 	main('solan2', 'q349.8', skip_existing=False, overwrite=True)
