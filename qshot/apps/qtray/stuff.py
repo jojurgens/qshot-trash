@@ -1,11 +1,4 @@
 import os, sys, time
-##if not any(['qshot_2_2' in f for f in sys.path]):
-##	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2')
-##
-##for i,p in enumerate(sys.path):
-##	if 'qshot_2_0' in p:
-##		sys.path[i] = 's:/whathefuck'
-
 def _start(x):
 	os.startfile(x)
 
@@ -242,24 +235,11 @@ QVISTEN_TOOLS =  {
                          'icon': qicons.icons.command_prompt_16,
                          'start': QSCRIPTS + 'qconfig/environment/environment_gui.pyw'},
                         '-',
-
-                        {'label': 'qShot 2.1',
-                         'icon': qicons.film.clapper_blue,
-                         'func': lambda x: launch_qshot('2.1')
-                        },
                         {'label': 'qShot 2.2 debug',
                          'icon': qicons.film.clapper_blue,
                          'func': lambda x: launch_qshot_NEW('2.2', quiet=False)},
 
-##                        {'label': 'qShot 2.1 debug',
-##                         'icon': qicons.film.clapper_blue,
-##                         'func': lambda x: launch_qshot('2.1', quiet=False)},
-
-##                        {'label': 'qShot 2.0',
-##                         'icon': qicons.film.clapper_blue,
-##                         'func': lambda x: launch_qshot('2.0')},
-
-                        {'label': 'qShot 1.6.5 (Pelle/Solan)',
+                        {'label': 'qShot 1.6.5',
                          'icon': qicons.Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/icons/film/clapper.png'),
                          'func': lambda x: launch_qshot('1.6.5')},
                         ]
@@ -421,22 +401,27 @@ VERSION = {
 
                 {'label': 'qScripts Release',  'icon': qicons.qvistenIcons.qvistenGreen,  'func': lambda x: set_qscripts_version(x, 'current')},
                 {'label': 'qScripts Beta',     'icon': qicons.qvistenIcons.qvistenYellow, 'func': lambda x: set_qscripts_version(x, 'beta')},
-                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
+##                {'label': 'qScripts Alpha',    'icon': qicons.qvistenIcons.qvistenRed,    'func': lambda x: set_qscripts_version(x, 'jj2')},
                 {'label': 'qScripts Local',    'icon': qicons.qvistenIcons.qvistenBlue,   'func': lambda x: set_qscripts_version(x, 'jj_local'), 'visible': USERNAME=='jo'},
                 '-',
-                {'label': 'qShot release',
-                 'icon': qicons.film.clapper_blue,
-                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/')
-                },
-                {'label': 'qShot beta',
-                 'icon': qicons.film.clapper_green,
-                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_beta/qscripts/packages/')
-                },
-                {'label': 'qShot alpha',
+                {'label': 'Restore qShot Defaults',
                  'icon': qicons.film.clapper_red,
-                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/')
-                },
+                 'func': 'qshot_restore'},
+
+##                {'label': 'qShot release',
+##                 'icon': qicons.film.clapper_blue,
+##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/')
+##                },
+##                {'label': 'qShot beta',
+##                 'icon': qicons.film.clapper_green,
+##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_beta/qscripts/packages/')
+##                },
+##                {'label': 'qShot alpha',
+##                 'icon': qicons.film.clapper_red,
+##                 'func': lambda x: launch_qshot('2.1', 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/')
+##                },
                 '-',
+
                 {'label': 'Kill all running Pythons',  'icon': ICONDIR + 'logos/python-32.png',
                  'func': lambda x: kill_pythons()},
 

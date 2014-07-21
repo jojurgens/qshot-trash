@@ -21,7 +21,7 @@ try:
 	import qshot.icons2 as qicons
 except:
 	import _dependencies.icons as qicons
-	
+
 class Menu(object):
 
 	def loadGui(self):
@@ -67,6 +67,24 @@ class Menu(object):
 						self.menuItem(menu, item['label'],
 							          lambda item=item: self.startfile(item['start']),
 							          item['icon'], item.get('tooltip'))
+
+					elif item['func'] == 'qshot_restore':
+						def qshot_restore(*x):
+							reply = QtGui.QMessageBox.question(menu,
+		                        'Restore Setting',
+							    ('This will restore all qShots setttings. \n'
+							     'You should only use this if qShot crashes during startup.\n'
+							     'Do you want to continue?'),
+		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+							if reply==QtGui.QMessageBox.Yes:
+								import qshot.gui.main
+								import subprocess
+								subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
+								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+
+						self.menuItem(menu, item['label'],
+							          qshot_restore,
+						              item['icon'], item.get('tooltip'))
 					else:
 						self.menuItem(menu, item['label'],
 							          lambda func=item['func']: func(self),
