@@ -66,6 +66,7 @@ del(imp, startup)
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
+import qshot.api._base as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
@@ -88,48 +89,6 @@ import qshot.programs.dragon.paths as paths
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
 
-BUTTON_STYLESHEET = {
-    'blue': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: #4479BA;
-            color:  white;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }
-        QPushButton::hover {
-             background: orange;
-             color: black;
-          }""",
-    'grey': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(100,100,100);
-            color: #FFF;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-        }
-        QPushButton::hover {
-            background: orange;
-            color: black;
-        }
-        QPushButton::checked {
-            background: #4479BA;
-            color: white;
-         }""",
-    'disabled': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(110,110,110);
-            color: rgb(150,150,150);
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }"""
-    }
-
 
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
@@ -137,17 +96,17 @@ class CreateTakeGui(window2.MainWindow):
 
 	def __init__(self,
 	             parent=None,
-	             projectname = '',
-	             seqname = '',
-	             shotname = '',
+	             projectname  = '',
+	             seqname      = '',
+	             shotname     = '',
 	             shot_id      = None,
 	             shot_length  = None,
 	             shot_seconds = None,
 	             length_with_handles = None,
-	             animator = '',
+	             animator     = '',
 	             lighting_camera = '',
-	             audiopath = '',
-	             thumbnail = None,
+	             audiopath    = '',
+	             thumbnail    = None,
 	             total_length = 0,
 	             load_take = None,
 	             lazy = False):
@@ -183,8 +142,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
 
-		a = self.args
-		self.form.set_values_from_shot(**a)
+		self.form.set_values_from_shot(**self.args)
 
 
 	def load_take(self):
@@ -281,11 +239,12 @@ class CreateTakeGui(window2.MainWindow):
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
-		   and event.key() == Qt.Key_Enter:
-			if event.modifiers() & Qt.ControlModifier:
-				self.create_take()
-			else:
+		   and event.key() == Qt.Key_Enter\
+		   and 'qshot-dev' in __file__:
 				self.shoot()
+		elif event.modifiers() & Qt.ControlModifier:
+			if event.key()==Qt.Key_W:
+				self.close()
 
 		super(CreateTakeGui, self).keyPressEvent(event)
 
@@ -371,7 +330,7 @@ class CreateTakeGui(window2.MainWindow):
 		                animator = qth.getValue(gui.f_animator),
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
-		                return_changes = True,
+		                #return_changes = True,
 		                commit=True)
 		self.take_saved.emit(take)
 
@@ -415,7 +374,8 @@ class Form(QtCore.QObject, details._FormBase):
 		        lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
-		    lambda x: show_cuts(self, self.gui.label_shotname.text()))
+		    lambda x: show_cuts(self.gui.widget,
+		                        self.gui.label_shotname.text()))
 
 		for combo in ('f_layer', 'f_animator', 'f_lighting_camera', 'f_camera_assistant'):
 			widget = getattr(self.gui, combo)
@@ -551,7 +511,7 @@ class Form(QtCore.QObject, details._FormBase):
 			#self.gui.f_length.setValue(length)
 		else:
 			length = self.DADDY.lengths.get(what, 1)
-			self.gui.f_length.setValue(length)
+		self.gui.f_length.setValue(length)
 
 	def _on_set_length(self, value):
 		self.DADDY.lengths[self.get('layer')] = value
@@ -668,7 +628,7 @@ class AngryBobby(QtGui.QDialog):
 		  'Cancel': QtGui.QDialogButtonBox.Cancel,
 		  'Yes': QtGui.QDialogButtonBox.Yes,
 		}
-		#self.result = None
+
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
@@ -809,66 +769,110 @@ def _write_xml(paths, i):
 	paths['xml'].write(text)
 
 
-def main(parent, projectname, seqname, shotname, DEBUG=None):
-	if DEBUG:
-		return CreateTakeGui(**DEBUG)
 
-	import qshot.api.shot as shot_api
-	import qshot.programs.dragon.cuts as drcuts
-	reload(shot_api)
-	reload(drcuts)
-	shots = shot_api.find(project=projectname,
-	                      seqname=seqname,
-	                      joinedload=['audio_file','tasks','takes'],
-	                      query = False)
-	cuts = drcuts.get_cutlist(shots=shots)
-	cut = [c for c in cuts if c['shotname']==shotname][0]
-	shot = cut['shot']
+BUTTON_STYLESHEET = {
+    'blue': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: #4479BA;
+            color:  white;
+            border: solid 1px #20538D;
+            border-radius: 4px;
+         }
+        QPushButton::hover {
+             background: orange;
+             color: black;
+          }""",
+    'grey': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(100,100,100);
+            color: #FFF;
+            border: solid 1px #20538D;
+            border-radius: 4px;
+        }
+        QPushButton::hover {
+            background: orange;
+            color: black;
+        }
+        QPushButton::checked {
+            background: #4479BA;
+            color: white;
+         }""",
+    'disabled': """
+        QPushButton {
+            padding: 7px;
+            font-weight: bold;
+            background: rgb(110,110,110);
+            color: rgb(150,150,150);
+            border: solid 1px #20538D;
+            border-radius: 4px;
+         }"""
+    }
 
-	tasks = dict((t['step'],t) for t in shot['tasks'])
-	animator, dop, audio_path = '','',''
-	if 'anim' in tasks:
-		animator = tasks['anim']['usernames']
-	if 'light' in tasks:
-		dop = tasks['light']['usernames']
 
-	gui = CreateTakeGui(parent      = parent,
-	                    projectname = projectname,
-	                    seqname     = seqname,
-	                    shotname    = shot.code,
-	                    #shot_id     = shot.id,
-	                    animator    = animator,
-	                    lighting_camera = dop,
-	                    total_length = cut['length_take'],
-	                    audiopath    = shot.audio is not None,
-	                    thumbnail    = shot.thumbnail)
-	return gui
-
-
-if __name__=='__main__':
-	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
-	#gui = main(None, 'solan2', 'q002.0', 'q002.0_s001.0')
-
-	SHOT = 'q164.0_s001.0'
-	gui = main(1,1,1,1,
-	           DEBUG={'animator': u'Cesar',
-	                  'audiopath': True,
-	                  'lighting_camera': u'Morten.s',
-	                  'parent': None,
-	                  'projectname': 'solan2',
-	                  'seqname': SHOT.split('_')[0],
-	                  #'shot_id': 18574L,
-	                  'shotname': SHOT,
-	                  'thumbnail': {'filmstrip': {'frames': 16,
-	                                              'gapsize': 5L,
-	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',
-	                                              'sizes': '320'},
-	                                'thumbnail': {'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_thumbnail_%i.jpg',
-	                                              'sizes': [64, 128, 240, 320, 512, 720],
-	                                              'sourceframe': 40}},
-	                  'total_length': 100L})
-	#take.move(QtCore.QPoint(1600, 50))
-	applyScheme(gui)
-	gui.show()
-	sys.exit(app.exec_())
+##def main(parent, projectname, seqname, shotname, DEBUG=None):
+##	if DEBUG:
+##		return CreateTakeGui(**DEBUG)
+##
+##	import qshot.api.shot as shot_api
+##	import qshot.programs.dragon.cuts as drcuts
+##	reload(shot_api)
+##	reload(drcuts)
+##	shots = shot_api.find(project=projectname,
+##	                      seqname=seqname,
+##	                      joinedload=['audio_file','tasks','takes'],
+##	                      query = False)
+##	cuts = drcuts.get_cutlist(shots=shots)
+##	cut = [c for c in cuts if c['shotname']==shotname][0]
+##	shot = cut['shot']
+##
+##	tasks = dict((t['step'],t) for t in shot['tasks'])
+##	animator, dop, audio_path = '','',''
+##	if 'anim' in tasks:
+##		animator = tasks['anim']['usernames']
+##	if 'light' in tasks:
+##		dop = tasks['light']['usernames']
+##
+##	gui = CreateTakeGui(parent      = parent,
+##	                    projectname = projectname,
+##	                    seqname     = seqname,
+##	                    shotname    = shot.code,
+##	                    #shot_id     = shot.id,
+##	                    animator    = animator,
+##	                    lighting_camera = dop,
+##	                    #total_length = cut['length_take'],
+##	                    audiopath    = shot.audio is not None,
+##	                    thumbnail    = shot.thumbnail)
+##	return gui
+##
+##
+##if __name__=='__main__':
+##	from qshot.qt.darkscheme import applyScheme
+##	app = QtGui.QApplication([])
+##	#gui = main(None, 'solan2', 'q002.0', 'q002.0_s001.0')
+##
+##	SHOT = 'q164.0_s001.0'
+##	gui = main(1,1,1,1,
+##	           DEBUG={'animator': u'Cesar',
+##	                  'audiopath': True,
+##	                  'lighting_camera': u'Morten.s',
+##	                  'parent': None,
+##	                  'projectname': 'solan2',
+##	                  'seqname': SHOT.split('_')[0],
+##	                  #'shot_id': 18574L,
+##	                  'shotname': SHOT,
+##	                  'thumbnail': {'filmstrip': {'frames': 16,
+##	                                              'gapsize': 5L,
+##	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',
+##	                                              'sizes': '320'},
+##	                                'thumbnail': {'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_thumbnail_%i.jpg',
+##	                                              'sizes': [64, 128, 240, 320, 512, 720],
+##	                                              'sourceframe': 40}},
+##	                  'total_length': 100L})
+##	#take.move(QtCore.QPoint(1600, 50))
+##	applyScheme(gui)
+##	gui.show()
+##	sys.exit(app.exec_())

@@ -186,48 +186,51 @@ def ding_dong_diddle(data):
 
 
 
+def default_stylesheets():
+	# note that this is defined in a function, not in main namespace, because we
+	# dont; want to import qt just yet
+	import qshot.ui.icons_gui.gui_qrc
 
-import qshot.ui.icons_gui.gui_qrc
-CHECKBOX_STYLESHEET = ("""
-    QCheckBox {
-        spacing: 5px;
-        color: red;
-    }
+	CHECKBOX_STYLESHEET = ("""
+		QCheckBox {
+		    spacing: 5px;
+		    color: red;
+		}
 
-    QCheckBox::indicator {
-        width: 13px;
-        height: 13px;
-    }
+		QCheckBox::indicator {
+		    width: 13px;
+		    height: 13px;
+		}
 
-    QCheckBox::indicator:unchecked {
-        image: url(:/icons/checkBox/unchecked.png);
-    }
+		QCheckBox::indicator:unchecked {
+		    image: url(:/icons/checkBox/unchecked.png);
+		}
 
-    QCheckBox::indicator:unchecked:hover {
-        image: url(:/icons/checkBox/unchecked_hover.png);
-    }
+		QCheckBox::indicator:unchecked:hover {
+		    image: url(:/icons/checkBox/unchecked_hover.png);
+		}
 
-    QCheckBox::indicator:unchecked:pressed {
-        image: url(:/icons/checkBox/unchecked_hover.png);
-    }
+		QCheckBox::indicator:unchecked:pressed {
+		    image: url(:/icons/checkBox/unchecked_hover.png);
+		}
 
-    QCheckBox::indicator:checked {
-        image: url(:/icons/checkBox/checked.png);
-    }
+		QCheckBox::indicator:checked {
+		    image: url(:/icons/checkBox/checked.png);
+		}
 
-    QCheckBox::indicator:checked:hover {
-        image: url(:/icons/checkBox/checked_hover.png);
-    }
+		QCheckBox::indicator:checked:hover {
+		    image: url(:/icons/checkBox/checked_hover.png);
+		}
 
-    QCheckBox::indicator:checked:pressed {
-        image: url(:/icons/checkBox/checked_hover.png);
-    }
+		QCheckBox::indicator:checked:pressed {
+		    image: url(:/icons/checkBox/checked_hover.png);
+		}
 
-    QCheckBox::indicator:indeterminate:hover {
-        image: url(:/icons/checkBox/checked-checkbox-16.png);
-    }
+		QCheckBox::indicator:indeterminate:hover {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);
+		}
 
-    QCheckBox::indicator:indeterminate:pressed {
-        image: url(:/icons/checkBox/checked-checkbox-16.png);
-    }
-""")
+		QCheckBox::indicator:indeterminate:pressed {
+		    image: url(:/icons/checkBox/checked-checkbox-16.png);
+		}
+	""")

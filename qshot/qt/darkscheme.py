@@ -23,7 +23,7 @@ WINDOW_BUTTON_TEXT = (222, 1, 1)
 
 text = (200,200,200)
 disabled_text = (115, 115, 115)
-disabled_background = (60, 60, 60)
+disabled_background = (65, 65, 65)
 
 BASE_LIGHT = 60
 #VIEW = 250

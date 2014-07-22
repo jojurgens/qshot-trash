@@ -210,7 +210,7 @@ class Box_FilterColumn(sidebar.Box):
 			label = QtGui.QLabel(self)
 			self.all_shit.append((lay, cb, spacer, label))
 
-			cb.setText(entry['value'])
+			cb.setText(entry['value'] or '')
 			cb.clicked[bool].connect(self.changed)
 
 			self.checkboxes[entry['value']] = cb

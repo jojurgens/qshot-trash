@@ -89,8 +89,8 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create': False,
-    'reload_grid_menus':   True,
+    'reload_dragon_create': True,
+    'reload_grid_menus':   False,
 
     'load_time_total':     False,
     'show_layout_labels':  False,
@@ -103,6 +103,7 @@ debug = {
 }
 if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'
+reload_dragon = debug['reload_dragon_create']
 
 if not IS_DEV:
 	for k in debug.keys():

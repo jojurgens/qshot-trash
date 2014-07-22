@@ -1,21 +1,37 @@
+import qshot.config as CONFIG
 
-def show_create_gui(page, shot):
-##	def after_save(records):
-##		ids = [r.id for r in records]
-##		page.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+def show_create_gui(take_page, shot):
 	import qshot.programs.dragon.create_take_gui as cr
-	reload(cr)
-	page.GRID.CONTROLLER
-	# use whichever shot is selected
-	#shot = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
-	if shot:
-		gui = cr.CreateTakeGui(shot=shot)
-	else:
-		gui = cr.CreateTakeGui()
-	#gui.take_created.connect(lambda r: take_after_save_slot(page, r))
+	if CONFIG.reload_dragon:
+		reload(cr)
 
-	gui.take_created.connect(lambda t: on_take_edited(page, t))
-	gui.take_saved.connect(  lambda t: on_take_edited(page, t))
+
+	# Note: When called from Shot page, the CreateTake gui is child of the take
+	# subtab page, so that it's the same when CreateTake is launched from Details tab
+	# or from the Take subtab.
+	# If this is called from main take page, that is the parent
+
+	if shot:
+		anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
+		light_task = [t for t in shot['tasks'] if t['step']=='light']
+		ARGS = dict(projectname = shot['projectname'],
+		            seqname     = shot['seqname'],
+		            shotname    = shot['code'],
+		            shot_id     = shot['id'],
+		            shot_length = shot['cut_duration'],
+		            shot_seconds= shot['seconds'],
+		            #thumbnail   = shot['thumbnail']
+		            )
+		if anim_task:
+			ARGS['animator'] = anim_task[0]['usernames']
+		if light_task:
+			ARGS['lighting_camera'] = light_task[0]['usernames']
+		gui = cr.CreateTakeGui(take_page.widget, **ARGS)
+	else:
+		gui = cr.CreateTakeGui(take_page.widget)
+
+	gui.take_created.connect(lambda t: on_take_edited(take_page, t))
+	gui.take_saved.connect(  lambda t: on_take_edited(take_page, t))
 
 	gui.show()
 	return gui

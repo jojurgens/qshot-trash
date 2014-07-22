@@ -869,14 +869,18 @@ class Form(_FormBase):
 
 	def create_take(self, *x):
 		import qshot.entities.take.page.take_actions as take_actions
-		gui = take_actions.show_create_gui(self.DADDY, self.DADDY.current_entity)
+		if CONFIG.reload_dragon:
+			reload(take_actions)
+		# The take page is child of the take subtab page, so it's the same when
+		# CreateTake is launched from Details tab or from the Take subtab
+		gui = take_actions.show_create_gui(self.DADDY.DADDY.sub_tabs.tabs['Take'].content,
+		                                   self.DADDY.current_entity)
 		import weakref
 		self.DADDY._take_guis.append(weakref.proxy(gui))
 
 	def _on_take_edited(self, *x):
-		import qshot.gui.scratch as scr
-		reload(scr)
-		print 'reload #9302', scr
+		if CONFIG.reload_dragon:
+			reload(scr)
 		scr.on_take_created(self, *x)
 
 	def _connect_slots(self):

@@ -239,7 +239,8 @@ class ExplorerWidget(QtGui.QWidget):
 		hlayout.addWidget(self.spacer)
 
 		self.sub_panel = QtGui.QTabWidget(self)
-		self.tab_fileinfo = FileInfoTab(self.sub_panel)
+		self.tab_fileinfo = FileInfoTab(self.sub_panel,
+		                                SUBTAB_ARGS['app_id'])
 		self.tab_svn = SvnTab(self.sub_panel)
 		self.tab_debug = DebugTab(self.sub_panel)
 		self.tab_debug.hide()
@@ -896,7 +897,7 @@ TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
 class FileInfoTab(QtGui.QWidget):
-	def __init__(self, parent):
+	def __init__(self, parent, app_id):
 		super(FileInfoTab, self).__init__(parent)
 		self.main_layout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.main_layout)
@@ -913,7 +914,7 @@ class FileInfoTab(QtGui.QWidget):
 		images = [(r"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/"
 		           "packages/qshot/qshot_2_1/qshot/lib/Ida_Lupino_03.jpg")]
 
-		self.image = imageviewer.MainWindow(self, images)
+		self.image = imageviewer.MainWindow(self, images, app_id=app_id)
 		self.image.setContentsMargins(0,0,0,0)
 		self.image.toolbar.hide()
 		self.image.layout().setContentsMargins(0,0,0,0)
