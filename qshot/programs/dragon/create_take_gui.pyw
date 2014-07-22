@@ -137,38 +137,39 @@ class CreateTakeGui(window2.MainWindow):
 
 	def __init__(self,
 	             parent=None,
-	             shot = None,
 	             projectname = '',
 	             seqname = '',
 	             shotname = '',
-	             #shot_id = 0,
+	             shot_id      = None,
+	             shot_length  = None,
+	             shot_seconds = None,
+	             length_with_handles = None,
 	             animator = '',
 	             lighting_camera = '',
 	             audiopath = '',
 	             thumbnail = None,
 	             total_length = 0,
 	             load_take = None,
-	             lazy = False,
-	             **swallow):
+	             lazy = False):
+##	             **swallow):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
+
+		# okay, just do it here. We dont wasnna have to query database and all that
+		# in order to use dragon.cuts,get_cutlist()
+		if not length_with_handles:
+			length_with_handles  = shot_length + 20
+
 		self.args = locals().copy()
 
-		if shot:
-			if projectname or seqname or shotname:
-				raise ValueError('Cannoth pass projectname, seqname or shotname when also passing shot')
-			projectname = shot['projectname']
-			seqname     = shot['seqname']
-			shotname    = shot['code']
+		del(self.args['self'], self.args['lazy'], self.args['load_take'], self.args['length_with_handles'])
 
-##			self.lengths = {'shot_length': total_length}
-##		else:
-##			self.lengths = {'shot_length': total_length}
-
-		del(self.args['self'], self.args['lazy'])
 		self.takes = None
-
+		self.lengths = {
+		    'shot_no_handles': shot_length,
+		    'length_with_handles': length_with_handles
+		    }
 		if not lazy:
 			self.build()
 
@@ -311,9 +312,8 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_length(self):
-		return True
 		if 'anim' in self.form.get('layer'):
-			if self.form.get('length') != self.lengths['original']:
+			if self.form.get('length') != self.lengths['length_with_handles']:
 				msg = QtGui.QMessageBox
 				ask = msg.question(self,
 				        'Not default length',
@@ -403,6 +403,7 @@ class Form(QtCore.QObject, details._FormBase):
 					getattr(self.gui, k).hide()
 
 		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
+		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
 		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
 		self.gui.f_status.addItems(['wtg','rdy','ip','rev','apr','rej','hld','omt','fin'])
@@ -446,6 +447,17 @@ class Form(QtCore.QObject, details._FormBase):
 			widget = getattr(self.gui, f)
 			widget.currentIndexChanged[str].connect(lambda x: self.signal_save.emit())
 
+	def _handle_commands(self, what):
+		lengths = self.DADDY.lengths
+		if what=='set_length_default':
+			if 'anim' in self.get('layer'):
+				self.gui.f_length.setValue(lengths['length_with_handles'])
+			else:
+				self.gui.f_length.setValue(1)
+		elif what=='set_length_shot_no_handles':
+			self.gui.f_length.setValue(lengths['shot_no_handles'])
+		elif what=='set_length_shot':
+			self.gui.f_length.setValue(lengths['length_with_handles'])
 
 	def load_takes_in_combo(self, *x):
 		# todo: Move all of this up and just use signals
@@ -481,7 +493,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
-	                         camera_assistant='', status='', thumbnail='', **swallow):
+	                         camera_assistant='', status='', thumbnail='',
+	                         shot_length=0, shot_seconds='', **swallow):
 		self._setting_initial_values = True
 		#self.DADDY._setting_initial_values = True
 ##		self.gui.label_shotname.setText(self.DADDY.args['shotname'])
@@ -508,9 +521,8 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
 		self.gui.label_layer_take.setStyleSheet('color:grey')
-		#self.gui.label_length.setText('%i frames/%s sec' % ()
+		self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 		self._setting_initial_values = False
-		#self.DADDY.setting_initial_values = False
 
 
 	def get_values(self):
@@ -532,10 +544,11 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_layer(self, what):
-		return
 		if 'anim' in what:
-			length = self.DADDY.lengths.get(what, self.DADDY.args['total_length'])
-			self.gui.f_length.setValue(length)
+			length = self.DADDY.lengths.get(what,
+			                                self.DADDY.lengths['length_with_handles'])
+			#.lengths.get(what, self.DADDY.args['total_length'])
+			#self.gui.f_length.setValue(length)
 		else:
 			length = self.DADDY.lengths.get(what, 1)
 			self.gui.f_length.setValue(length)
@@ -604,7 +617,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 
-		for k in 'f_layer f_takenum f_aperture f_shutter f_iso'.split(' '):
+		for k in 'f_layer f_takenum f_aperture f_shutter f_iso f_length'.split(' '):
 			widget = getattr(self.gui, k)
 			widget.setDisabled(mode=='edit')
 		self.gui.take_combo.setEnabled(mode=='edit')
@@ -706,12 +719,17 @@ class AngryBobby(QtGui.QDialog):
 
 
 class FrameLengthMenu(QtGui.QMenu):
+	signal_command = QtCore.pyqtSignal(str)
 	def __init__(self, parent, take=None):
 		super(FrameLengthMenu, self).__init__(parent)
 
-		qth.makeAction(self, 'Reset length to default')
-		qth.makeAction(self, 'Set length to same as anim take')
-		qth.makeAction(self, 'Set length to same as anim take (without handles)')
+		qth.makeAction(self, 'Set default',
+		               lambda *x: self.signal_command.emit('set_length_default'))
+		#qth.makeAction(self, 'Set length to same as Anim take', lambda *x: self.signal_command.emit('set_length_default'))
+		qth.makeAction(self, 'Set shot length (with handles)',
+		               lambda *x: self.signal_command.emit('set_length_shot'))
+		qth.makeAction(self, 'Set to shot length (without handles)',
+	           lambda *x: self.signal_command.emit('set_length_shot_no_handles'))
 
 
 def show_cuts(parent, shotname):
