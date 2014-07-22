@@ -85,6 +85,9 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_6.addItem(spacerItem1)
 		self.label_length = QtGui.QLabel(self.centralwidget)
 		self.label_length.setMinimumSize(QtCore.QSize(0, 0))
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		self.label_length.setFont(font)
 		self.label_length.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 
@@ -749,11 +752,7 @@ class Ui_MainWindow(object):
 		self.label_select_shot.setText(QtGui.QApplication.translate("MainWindow", "Select Shot", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_layer_take.setText(QtGui.QApplication.translate("MainWindow", "anim 1 - take 1", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_shortname.setText(QtGui.QApplication.translate("MainWindow", "m88", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length.setText(QtGui.QApplication.translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt;\">241 frames/5.9 sec</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_length.setText(QtGui.QApplication.translate("MainWindow", "241 frames/5.9 sec", None, QtGui.QApplication.UnicodeUTF8))
 		self.shotLabel_3.setText(QtGui.QApplication.translate("MainWindow", "Animator", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(1, QtGui.QApplication.translate("MainWindow", "Cesar", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_animator.setItemText(2, QtGui.QApplication.translate("MainWindow", "Fabrice", None, QtGui.QApplication.UnicodeUTF8))
