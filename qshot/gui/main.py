@@ -455,12 +455,6 @@ class QshotWindow(qtwindow.MainWindow):
 			self.__debug('set_thumbnail_size %i'%sz)
 			self.current_page()._set_thumbnail_size(sz)
 
-
-##	def keyPressEvent(self, event):
-##		super(QshotWindow, self).keyPressEvent(event)
-##		prinxt 'keyEvent', (event.type(), event.key(), event.modifiers(), event.text(),
-##		       event.isAutoRepeat(), event.count())
-
 	def _on_data_loaded(self, data):
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.current_page())
@@ -705,7 +699,6 @@ class QshotWindow(qtwindow.MainWindow):
 		for hotkey, x, text in self._hotkeyActions:
 			if hotkey=='-':
 				html += '</table><hr color=grey><table>'
-				#html += '</table><table style="color: grey" width=100%><tr><td></td></tr><table>'
 			else:
 				html += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, text)
 		html += '</table>'
@@ -973,10 +966,6 @@ class Config(DictMixin):
 				continue
 			elif isinstance(v, QtGui.QWidget):
 				continue
-##			elif k=='widgets':
-##				self.__debug('widgets: %s' % ', '.join(v.keys()))
-##			else:
-##				self.__debug('%s: %s' % (k, v))
 			qsettings.setValue(k, v)
 
 		self.save_pages(qsettings)
@@ -998,10 +987,6 @@ class Config(DictMixin):
 		task_page = self._parent.pages.pages['MyTasks']
 		if task_page:
 			page_settings['Task']['filters'] = task_page.sidebar.get_gui_values()
-
-##		for projectname, shotpage in qsettings.value('pages')['Shot'].items():
-##			page_settings['Shot'].setdefault(projectname, {})
-##			page_settings['Shot'][projectname]['step'] = shotpage.step
 		qsettings.setValue('pages', page_settings)
 
 
@@ -1081,19 +1066,7 @@ class NoteCountThread(QtCore.QThread):
 			all_notes, new_notes = scratch.get_user_note_count()
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
-
-##class KeepAliveThread(QtCore.QThread):
-##	count = 1
-##	def run(self):
-##		while 1:
-##			import qshot.sql.model as m
-##			print "Stayin' alive", self.count
-##			m.Project.find(m.Project.code=='big_buck_bunny', precommit=False)
-##			self.count += 1
-##			if 'jxj' in __file__:
-##				time.sleep(10)
-##			else:
-##				time.sleep(60)
+			
 
 class Header(qshot_ui.Ui_MainWindow):
 ##	signal_set_page = QtCore.pyqtSignal(str)
@@ -1274,18 +1247,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.set_note_count()
 
 
-##	def _setup_buttons_stylesheet(self):
-##		#if not getattr(QtGui.QApplication.instance(), 'dark', True):
-##		#palette = QtGui.QPalette()
-##
-##		for k, v in self.__dict__.items():
-##			if k.startswith('pageLink_'):
-##				button = getattr(self, k)
-##				#button.setPalette(palette)
-##				#button.setFlat(True)
-##				button.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
-
-
 	def _setup_chrome(self):
 		if self.no_chrome:
 			if SHOW_RELOADBUTT:
@@ -1392,9 +1353,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		self.toolMenu.show_database_connections.connect(
 	        lambda: misc.show_database_connections(self._parent))
-
-		#self.toolMenu.signal_saved_bug_report.connect(
-		#    lambda: misc.on_saved_bug_report(self._parent))
 
 		def show_database_queries():
 			misc.show_database_queries(self._parent)

@@ -24,10 +24,6 @@ _LOGNAME = 'qgui.entity_tabs'
 class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
 
-##	def __init__(self, parent):
-##		super(TornOffPanelWindow, self).__init__(parent)
-##		self.resize(800, 600)
-
 	def closeEvent(self, event):
 		self.hide()
 		self.signal_closed.emit()
@@ -43,12 +39,6 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._is_torn_off = False
 		self._icon = qicons.gui.open_in_new_window.getQPixmap()
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
-		#self.setDocumentMode(look['documentMode']) FAEN!
-		#self.setStyleSheet('border: 1px solid rgb(68,68,68);')
-##		self.setStyleSheet('border-top: 1px rgb(168,68,168);'
-##		                   'border-left: 1px rgb(168,68,68);'
-##		                   'border-right: 1px solid rgb(168,68,68);'
-##		                   'border-bottom: 1px solid transparent;')
 
 		self.setDocumentMode(False)
 
@@ -183,14 +173,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		                qicons.icons.gallery_grey.getQIcon(),
 		                'Gallery')
 
-##		if page_type == 'Shot':
-##			self.tabs['Asset'] = LinkedAssetsTab(self,
-##			                                self.config_page,
-##			                                link_type=page_type)#, app_id, config_global)
-##			ADD_TAB(self.tabs['Asset'],
-##			            qicons.shotgun.Asset.getQIcon(),
-##			            'Assets')
-
 		if page_type == 'Project':
 			try:
 				self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
@@ -217,11 +199,6 @@ class EntityTabWidget(TearOffableTabWidget):
 		visibletab = visible_tabs and visible_tabs[0] or None
 		self.__debug(str(visibletab))
 		return visibletab
-
-##	def setEnabled(self, x):
-##		super(EntityTabWidget, self).setEnabled(x)
-##	def setDisabled(self, x):
-##		super(EntityTabWidget, self).setDisabled(x)
 
 
 	def clear(self):
@@ -353,7 +330,6 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		elif page_type=='Sequence':
 			if visible_tab._widget_namex=='Explore':
-				#set_shitfucker('Asset', 'root', data)
 				filters = {'conditions': {
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
@@ -392,19 +368,6 @@ class EntityTabWidget(TearOffableTabWidget):
 					             shotname = data[0]['code'])
 			else:
 				visible_tab.load(data)
-
-##			elif visible_tab._widget_namex=='LinkedAssetsTab':
-##				# shaddap, need a load method on EntityTab.
-##				# EntityTab.content is actual page, such stupidity
-##				visible_tab.load([d['id'] for d in data])
-##
-##			else:
-##				#filters = ['id', 'is', [d['id'] for d in data]]
-##				# VERSION TAB REFACTOR THIS, MAN!
-##				filters = {'conditions': {
-##					'conditions': [['shot_id', 'is', [d['id'] for d in data]]],
-##					'operator': 'and'}}
-##				visible_tab.load(filters, clear=False, _caller='EntityTabWidget')
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
@@ -511,7 +474,6 @@ class LinkedShotsTab(EntityTab):
 
 
 	def load(self, data):
-		#filters = ['id', 'is', [d['id'] for d in data]]
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 		    'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
@@ -588,8 +550,6 @@ class LinkedTasksTab(EntityTab):
 		entities = config_tasks.sort_tasks_by_step(entities)
 		for i, e in enumerate(entities):
 			e['SORT_FIELD'] = i
-			#e['TEXT_COLOR'] = {'code': 'yellow'}
-			#e['code'] = '<font color=red>%s</font>'%e['code']
 
 		self.content.GRID._on_data_loaded(entities)
 
@@ -733,20 +693,7 @@ class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
 
 
-class WevView(QtGui.QWidget):
-	def __init__(self, parent):
-		super(WevView, self).__init__(parent)
 
-		from qshot.qt import QtWebKit
-
-		#super(WEBTEST,self).__init__(parent)
-		#self.widget = self
-		#self.setUrl(QtCore.QUrl('http://www.mrdoob.com/#/137/voxels_liquid'))
-		layout = QtGui.QVBoxLayout(self)
-		#self.widget.setLayout(layout)
-		self.webview = QtWebKit.QWebView(self)
-		layout.addWidget(self.webview)
-		self.webview.setUrl(QtCore.QUrl('http://dhtmlx.com/docs/products/dhtmlxGantt/01_basic.html'))
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

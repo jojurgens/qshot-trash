@@ -166,10 +166,6 @@ class EntityPage(object):
 	             config_page = None,
 	             config_global = None,
 	             initialView = '',
-##	             hide_toolbar = False,
-##	             hide_sidebar = False,
-##	             hide_details = False,
-##	             hide_subtabs = False,
 	             widget_name = '',
 	             parentPage = None, # PARENT GRID HACK
 	             is_subtab = False,
@@ -308,12 +304,6 @@ class EntityPage(object):
 
 		config = self.config_page
 		pg = self.page_layout
-##		if config['has_toolbar']:
-##			self.toolBar = self._set_toolbar()
-##			pg.grid_mainLayout.insertWidget(0, self.toolBar)
-##			pg._splitter_center__top_frame.addWidget(QtGui.QPushButton)
-##		else:
-##			pg._splitter_center__top_frame.hide()
 
 		if config['has_subtabs']:# and CONFIG.debug['build_subtabs']:
 			self.sub_tabs = self._build_subtabs()
@@ -1206,15 +1196,6 @@ class EntityPage(object):
 				self.show_error('Images only, thank you')
 				return
 
-##	# do in caller
-##	try:
-##		self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-##	except:
-##		pass
-##
-##			self.GRID.reload('_on_received_drop (movie)')
-##			return
-
 
 		# all types support thumbnail, yes?
 		if self.page_type in ('Asset','User','AssetFile'):
@@ -1388,10 +1369,6 @@ class EntityPage(object):
 		self.__debug('')
 		settings = QtCore.QSettings(*self._app_id)
 		settings.beginGroup(self.page_type)
-
-##		if hasattr(self, 'splitter'):
-##			settings.setValue('splitter_geometry', self.splitter.saveGeometry())
-##			settings.setValue('splitter_state', self.splitter.saveState())
 
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'

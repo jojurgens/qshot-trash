@@ -102,19 +102,6 @@ if 1:
 		else:
 			return self.chdir(root+'/'+what+dev)
 
-##		what = what or 'root'
-##		if not data[0]['path_root']:
-##			#if data['project']
-##			self.show_message('Project root folder not defined', timeout=2000)
-##			self.treewidget.hide()
-##			self.spacer.show()
-##			return
-##
-##
-##		#path = qshot.projectpaths.projectpaths.assetdir(data[0])
-##		set_dir = self.chdir(data[0]['path_root'])
-##		return (False, True)[set_dir]
-
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', called_from=''):
@@ -211,27 +198,6 @@ if 1:
 		else:
 			self.what = what
 
-
-##		if not self.shotname:
-##			if self.seqname:
-##				self.what =
-##				if not what and not self.what:
-##			if self.shotname:
-##				self.what = 'shotdir'
-##			elif seqname:
-##				self.what = 'seqdir'
-##			else:
-##				raise ValueError('what')
-##		#else:
-		#	what = self.what
-		#	self.what = what
-		#if not shotname and seqname:
-		#	what = 'seqdir'
-##		elif not what:
-##			what = self.what or ('shotdir', 'seqdir')[not self.shotname]
-##		else:
-##			self.what = what
-
 		if projectpaths:
 			self.projectpaths = projectpaths
 		elif not same or not self.projectpaths:
@@ -276,10 +242,6 @@ if 1:
 				path = Path(FEATURE+'solan2_animatic2/footage/%s'%shotname)
 
 
-##		except Exception as err:
-##			self.show_message('Python projectpaths error:<br>'+unicode(err))
-##			self.treewidget.hide()
-##			return
 
 		tm2 = time.time()-tm
 		tm = time.time()

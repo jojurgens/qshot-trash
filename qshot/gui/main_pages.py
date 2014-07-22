@@ -63,15 +63,10 @@ class PageManager(QtGui.QWidget):
 	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
 	#signal_show_takes		      = QtCore.pyqtSignal(bool)
 
-	#show_panel             = QtCore.pyqtSignal(str)
-	#switch_to              = QtCore.pyqtSignal(str, list)
 	set_pagebuttons_checkstate = QtCore.pyqtSignal(str)
-	#show_info_popup4 = QtCore.pyqtSignal(list, int)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(list)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
-	#signal_page__grid_selection_changed         = QtCore.pyqtSignal(object, object, list)
-	#signal_page__grid_selection_changed_v2      = QtCore.pyqtSignal(object, object)
 	if CONFIG.EMIT_INDEXES:
 		signal_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
 		signal_after_view_selection_changed_INDEXES = QtCore.pyqtSignal(object, object, list)
@@ -301,7 +296,6 @@ class PageManager(QtGui.QWidget):
 		self.signal_set_window_title.emit('')
 		self.set_pagebuttons_checkstate.emit(page_type)
 
-		#previous_page.widget.hide()
 		if CONFIG.process_events and processEvents is not False:
 			QtGui.QApplication.processEvents() #
 

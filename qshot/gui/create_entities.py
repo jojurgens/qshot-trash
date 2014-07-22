@@ -103,14 +103,6 @@ class CreateEntity(qtwindow.MainWindow):
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
 			self.setValue(lineEdit, '')
 
-##	def findEditableWidgets(self):
-##		widgets = []
-##		for widget in (QtGui.QLineEdit, QtGui.QPlainTextEdit,
-##		               QtGui.QSpinBox, QtGui.QDoubleSpinBox):
-##			widgets.extend(self.findChildren(textWidget)
-##		for widget in (QtGui.QSpinBox, QtGui.QDoubleSpinBox):
-##			widgets.extend(self.findChildren(textWidget)
-
 	def test(self):
 		from random import randint
 		for lineEdit in self.findChildren(QtGui.QLineEdit):

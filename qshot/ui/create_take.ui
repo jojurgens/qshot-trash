@@ -1682,6 +1682,9 @@ QPushButton::checked {
          </item>
          <item>
           <widget class="QLineEdit" name="f_path">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <property name="styleSheet">
             <string notr="true">color: rgb(173, 173, 173);
 background-color:   transparent;</string>

@@ -1156,6 +1156,9 @@ p, li { white-space: pre-wrap; }
                           <height>16777215</height>
                          </size>
                         </property>
+                        <property name="focusPolicy">
+                         <enum>Qt::NoFocus</enum>
+                        </property>
                         <property name="toolTip">
                          <string>Add shots to Shot Groups</string>
                         </property>
@@ -1177,6 +1180,9 @@ p, li { white-space: pre-wrap; }
                           <width>20</width>
                           <height>16777215</height>
                          </size>
+                        </property>
+                        <property name="focusPolicy">
+                         <enum>Qt::NoFocus</enum>
                         </property>
                         <property name="toolTip">
                          <string>Load all shots belonging to same Shot Group as current</string>
@@ -1558,6 +1564,9 @@ p, li { white-space: pre-wrap; }
                            <height>20</height>
                           </size>
                          </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
                          <property name="text">
                           <string/>
                          </property>
@@ -1654,6 +1663,9 @@ p, li { white-space: pre-wrap; }
                                <width>60</width>
                                <height>16777215</height>
                               </size>
+                             </property>
+                             <property name="focusPolicy">
+                              <enum>Qt::NoFocus</enum>
                              </property>
                             </widget>
                            </item>
@@ -3375,6 +3387,8 @@ QPushButton::pressed {
   <tabstop>f_sm_passes</tabstop>
   <tabstop>f_sm_anim</tabstop>
   <tabstop>f_sm_notes</tabstop>
+  <tabstop>tags</tabstop>
+  <tabstop>shot_group</tabstop>
   <tabstop>f_sm_set</tabstop>
   <tabstop>f_sm_prop_anim</tabstop>
   <tabstop>f_sm_camera</tabstop>
@@ -3385,6 +3399,8 @@ QPushButton::pressed {
   <tabstop>f_sm_rig</tabstop>
   <tabstop>f_sm_mattepaint</tabstop>
   <tabstop>f_sm_vfx</tabstop>
+  <tabstop>f_sm_breakdown_status</tabstop>
+  <tabstop>checkBox</tabstop>
  </tabstops>
  <resources/>
  <connections>
