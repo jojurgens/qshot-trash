@@ -155,7 +155,6 @@ class Details(QtGui.QWidget):
 
 		#self._add_grid()
 		self._build_entity_subpage()
-		self._build_takes_tab()
 
 		#self.gui.f_id.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
@@ -240,23 +239,6 @@ class Details(QtGui.QWidget):
 ##		self.window.setWindowTitle(self.config_page['projectname'])
 ##		self.window.show()
 ##		"""
-
-	def _build_takes_tab(self):
-		import qshot.gui.pages.entity_tabs as entity_tabs
-
-		config_page = self.config_page.copy()
-		config_page.update({
-		    'has_details': False,
-		    'name':  self.config_page['page_type']+'/DetailsPage-TakesTab-LALALA',
-		    'has_notes': False,
-		    'has_sidebar': False,
-		    'has_subtabs': False,
-		    'main_area_tabs': False
-		})
-
-		self.gui.tab_takes = entity_tabs.LinkedTakesTab(self, config_page=config_page)
-		self.gui.tabWidget.addTab(self.gui.tab_takes, 'Piss i Akvariet')
-
 
 
 	def showEvent(self, event):
