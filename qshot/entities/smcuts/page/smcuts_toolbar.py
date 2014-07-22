@@ -4,7 +4,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
-import qshot.gui.actions as actions
+import qshot.programs.dragon.commands as drcommands
 
 
 class ToolBar(tb3.ToolBar):
@@ -64,7 +64,7 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False)
 
 	def _export_audio(self, *x):
-		actions.export_audio('solan2', self.SEQNAME)
+		drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
 
 	def _create_xsheets(self, *x):
 		import qshot.programs.dragon.commands
@@ -78,7 +78,7 @@ class ToolBar(tb3.ToolBar):
 				                       QtGui.QMessageBox.Ok)
 			return
 
-		actions.create_xsheets('solan2', self.SEQNAME)
+		drcommands.create_xsheets_command('solan2', self.SEQNAME, bat=True)
 
 	def _open_audiodir(self, *x):
 		Path(CONFIG.FEATURE+'solan2/editorial/sequences/%s/audio/shots' % self.SEQNAME).startfile()

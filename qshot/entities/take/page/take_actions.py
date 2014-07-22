@@ -9,7 +9,9 @@ def show_create_gui(page):
 	# use whichever shot is selected
 	shot = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 	if shot:
-		gui = cr.CreateTakeGui(load_shot=shot[0])
+		gui = cr.CreateTakeGui(projectname = shot[0]['projectname'],
+		                       seqname = shot[0]['seqname'],
+		                       shotname = shot[0]['code'])
 	else:
 		gui = cr.CreateTakeGui()
 	gui.take_created.connect(lambda r: take_after_save_slot(page, r))

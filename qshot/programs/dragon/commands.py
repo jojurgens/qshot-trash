@@ -11,6 +11,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import Path
+import qshot.config as CONFIG
 import qshot.programs.dragon.solan_audio as aud
 import qshot.programs.dragon.create_take as crt
 import qshot.programs.dragon.cuts as cuts
@@ -89,6 +90,22 @@ def create_xsheets(projectname, seqname,
 	return paths['xsheet']
 
 
+def create_xsheets_command(projectname, seqname, bat=False):
+	'''Build a commandline string to call ``create_xsheets``'''
+	dragondir = Path(__file__).parent
+	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
+        .format(pyfile=dragondir+'/commands.py',
+                projectname='solan2',
+                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+                seqname=seqname)
+
+	print command
+	if bat:
+		bat = Path().tempfile(suffix='.bat').write(command)
+		bat.startfile()
+	return command
+
+
 def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 	missing = []
 	if not shots:
@@ -110,6 +127,21 @@ def export_audio(projectname, seqname,
 	         overwrite=overwrite,
 	         skip_existing=skip_existing,
 	         error_callback=error_callback)
+
+def export_audio_command(projectname, seqname, callback=None, bat=False):
+	'''Build a commandline string to call ``export_audio``'''
+	dragondir = Path(__file__).parent
+
+	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
+	    .format(pyfile=dragondir+'/commands.py',
+	            projectname='solan2',
+	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
+	            seqname=seqname)
+	print command
+	if bat:
+		bat = Path().tempfile(suffix='.bat').write(command)
+		bat.startfile()
+	return command
 
 if __name__=='__main__':
 	print ' '.join(sys.argv)

@@ -1,3 +1,5 @@
+"""Misc commands called from gui. Unlie actions; these are not dependent on the gui"""
+
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp
 
@@ -30,3 +32,4 @@ def get_shotdir(shot, projectpaths=None):
 
 def get_versiondir(version, *x, **xx):
 	return Path(version['path_root'], version['path_base']).parent
+

@@ -37,8 +37,8 @@ class Page(shot_page.Page):
 		super(Page, self).__init__(*args, **kwargs)
 
 	def cmd_create(self):
-		if 'qshot-dev' in __file__:
-			reload(take_actions)
+		#if 'qshot-dev' in __file__:
+		#	reload(take_actions)
 		take_actions.show_create_gui(self)
 
 	def cmd_edit(self):
