@@ -220,6 +220,10 @@ class CreateAsset(CreateEntity):
 		self.project = resolve('Project', project)
 		self.resize(370,250)
 
+		# dont try to do anything smart if user has dropped a folder or file;
+		# it may be none-default
+		self.something_dropped = False
+
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.update_paths)
@@ -245,11 +249,17 @@ class CreateAsset(CreateEntity):
 			    projectdir = self.project.path_root,
 			    code=values['code'],
 			    asset_type=values['type'] or '[ASSET_TYPE]')
-			self.gui.f_path_root.setText(shit)
-			self.gui.f_path_ref.setText(shit.published().name)
+
+			if self.something_dropped not in ('dir','file'):
+				self.gui.f_path_root.setText(shit)
+
+			if self.something_dropped != 'file':
+				self.gui.f_path_ref.setText(shit.published().name)
+
 		except Exception as err:
-			self.gui.f_path_root.setText(repr(err))
-			self.gui.f_path_ref.setText('')
+			if not self.something_dropped:
+				self.gui.f_path_root.setText(repr(err))
+				self.gui.f_path_ref.setText('')
 
 
 	def _create_entities(self, **kwargs):
@@ -286,6 +296,7 @@ class CreateAsset(CreateEntity):
 			                     #thumbnail_path = kwargs.pop('thumbnail'),
 			                     **kwargs))
 
+		self.something_dropped = False
 		return entities
 
 
@@ -337,6 +348,8 @@ class CreateAsset(CreateEntity):
 			qth.setValue(self.gui.f_type, category)
 			self.gui.f_path_root.setText(path)
 			self.gui.f_path_ref.setText(filename)
+
+			self.something_dropped = ['dir', 'file'][filename!='']
 		else:
 			event.ignore()
 
