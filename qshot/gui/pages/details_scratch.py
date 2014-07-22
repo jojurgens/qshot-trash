@@ -346,7 +346,8 @@ def _resize_thumb_webview(self, parent_widget, size='auto'):
 		if width > 720:
 			width = 720
 		height = int(width/1.7777)
-		self.gui.debugLabel.setText('%s %s / %s %s - %s' % (width, height, parent_w, parent_h, resized ))
+##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
+##		                            % (width, height, parent_w, parent_h, resized ))
 
 	w,h = 12,12
 

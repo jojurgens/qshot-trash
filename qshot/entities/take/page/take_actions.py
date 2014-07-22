@@ -1,21 +1,24 @@
 
-def show_create_gui(page):
-	def after_save(records):
-		ids = [r.id for r in records]
-		page.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+def show_create_gui(page, shot):
+##	def after_save(records):
+##		ids = [r.id for r in records]
+##		page.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
 	import qshot.programs.dragon.create_take_gui as cr
 	reload(cr)
-
+	page.GRID.CONTROLLER
 	# use whichever shot is selected
-	shot = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+	#shot = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 	if shot:
-		gui = cr.CreateTakeGui(projectname = shot[0]['projectname'],
-		                       seqname = shot[0]['seqname'],
-		                       shotname = shot[0]['code'])
+		gui = cr.CreateTakeGui(shot=shot)
 	else:
 		gui = cr.CreateTakeGui()
-	gui.take_created.connect(lambda r: take_after_save_slot(page, r))
+	#gui.take_created.connect(lambda r: take_after_save_slot(page, r))
+
+	gui.take_created.connect(lambda t: on_take_edited(page, t))
+	gui.take_saved.connect(  lambda t: on_take_edited(page, t))
+
 	gui.show()
+	return gui
 
 
 def show_edit_gui(page):
@@ -41,8 +44,8 @@ def show_edit_gui(page):
 	gui.show()
 
 
-def take_after_save_slot(page, records):
-	if not isinstance(records, (list,tuple)):
-		records = [records]
-	ids = [r.id for r in records]
-	page.GRID.reload(filters=None, force_load=ids, select_rows=ids)
+def on_take_edited(page, takes):
+	import qshot.gui.scratch as scr
+	reload(scr)
+	print 'reload #9302', scr
+	scr.on_take_created(page, takes)

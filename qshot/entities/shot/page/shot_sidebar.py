@@ -316,7 +316,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		self.mainLayout.addWidget(Separator())
 
 		self.textSearchCombo = QtGui.QComboBox()
-
+		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:
 			self.textSearchCombo.addItem(name)
 		self.textSearchCombo.setCurrentIndex(1)
@@ -332,7 +332,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
-				self.signal_boxfilters2_changed.emit(self)
+				self.signal_box2_changed.emit(self)
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
 
 		tip = ('Search for text in given field.\n'

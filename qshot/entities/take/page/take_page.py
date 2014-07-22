@@ -39,7 +39,10 @@ class Page(shot_page.Page):
 	def cmd_create(self):
 		#if 'qshot-dev' in __file__:
 		#	reload(take_actions)
-		take_actions.show_create_gui(self)
+		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+		if not shots:
+			return self.show_error('No shot selected', title='Error')
+		take_actions.show_create_gui(self, shots[0])
 
 	def cmd_edit(self):
 		take_actions.show_edit_gui(self)

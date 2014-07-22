@@ -40,6 +40,15 @@ Qvisten og det som på den tiden var Skandinavias største animasjonsstudio -
 A-Film i København. Karakter-modellering, rigging og animasjon ble gjort i
 Oslo, mens set-modellering og all teksturering ble gjort av A-Film. Filmen
 ble lyssatt og rendret i Danmark.
+
+Animasjon: Maya
+Modellering: Maya, MudBox, ZBrush
+Render: Arnold
+Comp: Nuke
+
+Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede pipeline systemet Qshot.
+Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
+
 """
 
 
@@ -121,31 +130,14 @@ BUTTON_STYLESHEET = {
          }"""
     }
 
-class Click(QtCore.QObject):
-
-	def __init__(self, soundFile, parent=None):
-		super(Click, self).__init__(parent)
-
-		self.soundFile = soundFile
-		from PyQt4.phonon import Phonon
-		self.mediaObject = Phonon.MediaObject(self)
-		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
-		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
-		self.mediaSource = Phonon.MediaSource(RESOURCES + 'camera-shutter-click-03.mp3')
-		self.mediaObject.setCurrentSource(self.mediaSource)
-
-	def play(self):
-		self.mediaObject.stop()
-		self.mediaObject.seek(0)
-		self.mediaObject.play()
-
-
 
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent=None,
+	def __init__(self,
+	             parent=None,
+	             shot = None,
 	             projectname = '',
 	             seqname = '',
 	             shotname = '',
@@ -156,14 +148,24 @@ class CreateTakeGui(window2.MainWindow):
 	             thumbnail = None,
 	             total_length = 0,
 	             load_take = None,
-	             lazy = False):
+	             lazy = False,
+	             **swallow):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
 		self.args = locals().copy()
-		self.lengths = {
-		    'original': total_length
-		}
+
+		if shot:
+			if projectname or seqname or shotname:
+				raise ValueError('Cannoth pass projectname, seqname or shotname when also passing shot')
+			projectname = shot['projectname']
+			seqname     = shot['seqname']
+			shotname    = shot['code']
+
+##			self.lengths = {'shot_length': total_length}
+##		else:
+##			self.lengths = {'shot_length': total_length}
+
 		del(self.args['self'], self.args['lazy'])
 		self.takes = None
 
@@ -309,6 +311,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_length(self):
+		return True
 		if 'anim' in self.form.get('layer'):
 			if self.form.get('length') != self.lengths['original']:
 				msg = QtGui.QMessageBox
@@ -351,6 +354,7 @@ class CreateTakeGui(window2.MainWindow):
 ##			AngryBobby(self, message=("Something isn't working.\n"
 ##			                          "Please tell Jo that error 82912 ocurred"))
 		import qshot.api.take as api_take
+		reload(api_take)
 
 		take = self.form.current_take
 		gui = self.form.gui
@@ -367,6 +371,7 @@ class CreateTakeGui(window2.MainWindow):
 		                animator = qth.getValue(gui.f_animator),
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
+		                return_changes = True,
 		                commit=True)
 		self.take_saved.emit(take)
 
@@ -499,8 +504,11 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_shoot.setIcon(
 			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
 
-		self.set_layer('anim1')
+		self.set_layer('')
 		self.set_dirty(False)
+		self.gui.label_layer_take.setText('No Take Loaded')
+		self.gui.label_layer_take.setStyleSheet('color:grey')
+		#self.gui.label_length.setText('%i frames/%s sec' % ()
 		self._setting_initial_values = False
 		#self.DADDY.setting_initial_values = False
 
@@ -524,6 +532,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_layer(self, what):
+		return
 		if 'anim' in what:
 			length = self.DADDY.lengths.get(what, self.DADDY.args['total_length'])
 			self.gui.f_length.setValue(length)
@@ -582,6 +591,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['blue'])
 			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['grey'])
 			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['grey'])
+			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			self.HACKFUCK = True
 			self.gui.mode_create.setChecked(True)
@@ -591,6 +601,8 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_finish_take.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.button_open_dir.setStyleSheet(BUTTON_STYLESHEET['disabled'])
 			self.gui.button_open_refresh_qshot.setStyleSheet(BUTTON_STYLESHEET['disabled'])
+			self.gui.label_layer_take.setText('No Take Loaded')
+			self.gui.label_layer_take.setStyleSheet('color:grey')
 
 		for k in 'f_layer f_takenum f_aperture f_shutter f_iso'.split(' '):
 			widget = getattr(self.gui, k)
@@ -603,6 +615,28 @@ class Form(QtCore.QObject, details._FormBase):
 			if isinstance(select_take, dict):
 				select_take = select_take['code']
 			qth.setValue(self.gui.take_combo, select_take)
+
+
+
+class Click(QtCore.QObject):
+
+	def __init__(self, soundFile, parent=None):
+		super(Click, self).__init__(parent)
+
+		self.soundFile = soundFile
+		from PyQt4.phonon import Phonon
+		self.mediaObject = Phonon.MediaObject(self)
+		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
+		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
+		self.mediaSource = Phonon.MediaSource(RESOURCES + 'camera-shutter-click-03.mp3')
+		self.mediaObject.setCurrentSource(self.mediaSource)
+
+	def play(self):
+		self.mediaObject.stop()
+		self.mediaObject.seek(0)
+		self.mediaObject.play()
+
+
 
 
 class AngryBobby(QtGui.QDialog):

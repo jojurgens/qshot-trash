@@ -44,34 +44,20 @@ from qshot import Path
 ##	                qicons2.filetypes.csv)
 
 
-def create_take(page, shot):
-	def take_created_callback(take):
-		# cheap hack to send take_created signal upwards to anyone who needs to  know
-		page.GRID.CONTROLLER.signal_command.emit('take_created', {'take':take})
+##def create_take(page, shot):
+##	def take_created_callback(take):
+##		# cheap hack to send take_created signal upwards to anyone who needs to  know
+##		page.GRID.CONTROLLER.signal_command.emit('take_created', {'take':take})
+##
+##	import qshot.programs.dragon.create_take_gui as create_take_gui
+##	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
+##
+##	t = create_take_gui.main(None, **shot)
+##	t.take_created.connect(take_created_callback)
+##	t.show()
+##	page._gui_create_take = t
+##	return t
 
-	import qshot.programs.dragon.create_take_gui as create_take_gui
-	if CONFIG.debug['reload_dragon_create']: reload(create_take_gui)
-
-	t = create_take_gui.main(None, shot['projectname'], shot['seqname'], shot['code'])
-	t.take_created.connect(take_created_callback)
-	t.show()
-	page._gui_create_take = t
-	return t
-
-def on_take_created(parent, take):
-	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
-	# what if its shwoing a different shot
-	try:
-		try:
-			take_tab = parent.sub_tabs.tabs['Take'].content
-		except:
-			take_tab = parent.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
-
-		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
-		if take.id not in current_takes:
-			subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
-	except Exception as err:
-		print 'Insert take in tab failed:', repr(err)
 
 
 def _create_take_action(menu):

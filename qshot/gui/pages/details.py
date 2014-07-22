@@ -868,11 +868,16 @@ class Form(_FormBase):
 		self.gui.f_shortname.setFont(font)
 
 	def create_take(self, *x):
-		import qshot.entities.shot.page.shot_actions as shot_actions
-		gui = shot_actions.create_take(self.DADDY, self.DADDY.current_entity)
-
+		import qshot.entities.take.page.take_actions as take_actions
+		gui = take_actions.show_create_gui(self.DADDY, self.DADDY.current_entity)
 		import weakref
 		self.DADDY._take_guis.append(weakref.proxy(gui))
+
+	def _on_take_edited(self, *x):
+		import qshot.gui.scratch as scr
+		reload(scr)
+		print 'reload #9302', scr
+		scr.on_take_created(self, *x)
 
 	def _connect_slots(self):
 		DADDY = self.DADDY

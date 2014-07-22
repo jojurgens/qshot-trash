@@ -202,3 +202,26 @@ def ShortNameDelegate__paintText(self,
                      Qt.AlignLeft | Qt.AlignTop,
                      text)
 	painter.restore()
+
+
+
+
+
+def on_take_edited(parent, takes):
+	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
+	# what if its showing a different shot
+##	if not isinstance(records, (list,tuple)):
+##		records = [records]
+##	ids = [r.id for r in records]
+##	page.GRID.reload(filters=None, force_load=ids, select_rows=ids)
+	try:
+		try:
+			take_tab = parent.sub_tabs.tabs['Take'].content
+		except:
+			take_tab = parent.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
+
+		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
+		if take.id not in current_takes:
+			subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
+	except Exception as err:
+		print 'Insert take in tab failed:', repr(err)
