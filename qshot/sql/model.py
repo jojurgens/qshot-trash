@@ -13,6 +13,7 @@ func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _b
+from qshot.sql.base import DeclarativeBase
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 
@@ -32,7 +33,7 @@ def _local_paths_hack(key, data):
 	return data
 
 
-class Project(_b.EntityBase, _b.DeclarativeBase):
+class Project(_b.EntityBase, DeclarativeBase):
 	"""
 	The Project entity is the center of the pipeline. Almost all entities except
 	``User`` are children of projects.
@@ -100,7 +101,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase):
 
 # ==============================================================================
 
-class User(_b.EntityBase, _b.DeclarativeBase):
+class User(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  cap('User')
 
 	#_lazy_load = ['tasks']
@@ -150,7 +151,7 @@ class User(_b.EntityBase, _b.DeclarativeBase):
 # ==============================================================================
 
 
-class Asset(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Assets are the individual entities that make up a shot; such as characters,
 props and sets.
 
@@ -314,7 +315,7 @@ such as *char, prop,set, vehicle* and *setdress*.
 # ==============================================================================
 
 
-class Assetfile(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
 	name           = sq.Column(sq.Unicode(256), nullable=True)
 	type           = sq.Column(sq.Unicode(256), nullable=True)
@@ -361,7 +362,7 @@ class Assetfile(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 # ==============================================================================
 
 
-class Element(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Element(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Element')
 
 	type        = sq.Column(sq.Unicode(256), nullable=True)
@@ -385,7 +386,7 @@ ALTER TABLE `qshot3`.`sequence` ADD COLUMN `screenplay` VARCHAR(6666);
 
 
 """
-class Sequence(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
 The Sequence table has only a limited number of unique attributes, including
@@ -441,7 +442,7 @@ Shots may be added later. Each sequence must have unique names on a per project 
 # ==============================================================================
 
 
-class Scene(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Scene')
 
 	description = sq.Column(sq.Unicode(2000), nullable=True)
@@ -474,7 +475,7 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 
-class Shot(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
@@ -598,7 +599,7 @@ class Shot(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 		return data
 
 
-class Shotgroup(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shotgroup')
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
@@ -616,7 +617,7 @@ sqh.setup_one_to_many(Shotgroup,  Shot)
 
 
 
-class Audiofile(_b.EntityBase, _b.DeclarativeBase):
+class Audiofile(_b.EntityBase, DeclarativeBase):
 	"""Represents an audio file connected to a shot"""
 	__tablename__ =  cap('Audiofile')
 	sourcefile = sq.Column(sq.String(256))
@@ -645,7 +646,7 @@ class Audiofile(_b.EntityBase, _b.DeclarativeBase):
 # ==============================================================================
 
 
-class Note(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Note')
 
 	author         = sq.Column(sq.String(64), nullable=True)
@@ -769,7 +770,7 @@ class Note(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 # ==============================================================================
 
 
-class Recipient(_b.DeclarativeBase):
+class Recipient(DeclarativeBase):
 	__tablename__ =  cap('Recipient')
 
 	id = sq.Column(sq.Integer, primary_key=True)
@@ -789,7 +790,7 @@ class Recipient(_b.DeclarativeBase):
 # ==============================================================================
 
 
-class Reply(_b.EntityBase, _b.DeclarativeBase):
+class Reply(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  cap('Reply')
 
 	author         = sq.Column(sq.String(64), nullable=True)
@@ -809,7 +810,7 @@ Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
 # ==============================================================================
 
-class Playlist(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Playlist(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlist')
 
 	name         = sq.Column(sq.String(128))
@@ -822,7 +823,7 @@ class Playlist(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail   = sq.Column(sq.VARCHAR(2048))
 
 
-class Playlistentry(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Playlistentry(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Playlistentry')
 	order  = sq.Column(sq.Integer)
 	length = sq.Column(sq.Integer)
@@ -836,7 +837,7 @@ sqh.setup_one_to_many(Version,  Playlistentry)
 
 # ==============================================================================
 
-class Take(_b.EntityBase, _b.DeclarativeBase,
+class Take(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin, _b.SequenceLink_mixin):
 	__tablename__ =  cap('Take')
 
@@ -888,7 +889,7 @@ class Take(_b.EntityBase, _b.DeclarativeBase,
 ##		return {}
 
 
-##class Takeframe(_b.EntityBase, _b.DeclarativeBase):
+##class Takeframe(_b.EntityBase, DeclarativeBase):
 ##	__tablename__ =  cap('Takeframe')
 ##
 ##	code      = sq.Column(sq.String(64))
@@ -899,7 +900,7 @@ class Take(_b.EntityBase, _b.DeclarativeBase,
 # ==============================================================================
 
 
-class Task(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Task')
 
 	def __init__(self, *args, **kwargs):
@@ -975,7 +976,7 @@ class Task(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
 # ==============================================================================
 
 
-class Tag(_b.Base, _b.DeclarativeBase):
+class Tag(_b.Base, DeclarativeBase):
 	__tablename__ =  cap('Tag')
 	code = sq.Column(sq.Unicode(256), nullable=True)
 
@@ -983,7 +984,7 @@ class Tag(_b.Base, _b.DeclarativeBase):
 # ==============================================================================
 
 
-class Media(_b.EntityBase, _b.DeclarativeBase, _b.ProjectLink_mixin):
+class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
 
 	path_root  = sq.Column(sq.String(64))
@@ -1030,7 +1031,7 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
-class Retired(_b.EntityBase, _b.DeclarativeBase):
+class Retired(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'retired'
 	entity_type     = sq.Column(sq.String(16), nullable=False)
 	projectname     = sq.Column(sq.Unicode(256), nullable=False)
@@ -1194,7 +1195,7 @@ TABLES = {
 ##TABLES = {}
 ##for k, v in globals().items():
 ##	if isinstance(v, _b.EntityBase):
-##		#and k not in ('_b.Base', '_b.EntityBase', '_b.DeclarativeBase',
+##		#and k not in ('_b.Base', '_b.EntityBase', 'DeclarativeBase',
 ##	    #                                       '_b.ProjectLink_mixin, _b.SequenceLink_mixin'):
 ##		TABLES[k] = v
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
