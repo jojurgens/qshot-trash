@@ -1615,7 +1615,9 @@ class FileOperations(object):
 				# source and dest are identical; nothing more to do.
 				if verbosity==2:
 					print '    destination exists / is same age; abort'
-				return self
+				#if errors=='strict'
+				# 2014-07-22 return destination even if it exists
+				return destination
 
 			if not overwrite and not overwrite_older:
 				raise OSError('Target exists')
