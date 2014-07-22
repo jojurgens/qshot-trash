@@ -15,24 +15,31 @@ FAEN TA DETTE ASS:
 
 På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
 sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
-og Slipp Jimmy ri hadde vært i produksjon siden slutten av 60-tallet,.
+og Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
 
-Etter en sped begynnelse med noen tester gjort i 3d Studio Max, og en reklame
-for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i 2004 -med en
+Etter en sped begynnelse med noen Bad-Bulls tester gjort i 3d Studio Max, og en reklame
+for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i 2004 - med en
 stygg liten fyr for Elkjøp og den første av det som skulle bli mange
 reklamefilmer med den pedofile bjørnen PomBar og hans venn CrissCross.
 
 De første årene ble filmene animert i Maya, og så rendret i 3ds Max med V-Ray.
 
-I tillegg til Pombar, produserte Qvisten også flere ambisiøse reklamefilmer for
-Rema. Da Qvisten så skulle gå igang med Kutoppen, ble det bestemt at også den skulle lages i Maya. Opprinnelig var planen å lage den i Flash, men å bruke Maya ville gi mye bedre animasjon
+Qvisten første større 3d-produksjon var TV serien Kutoppen. Selv om det
+ferdige resultatet så ut som flat tegnefilm, ble den faktisk animert og
+rendret i Maya. Opprinnelig var det meningen å animere den i Flash, men Maya
+ville gi mye bedre karakter-animasjons muligheter, og ville gi Qvisten
+mulighet til å utvikle seg på data animasjon før man gikk gang med mer
+ambisiøse prosjekter.
 
 Ettersom Kutoppen kun besto av flate polyginkarakterer uten skygge, gikk
 rendringen på noen få sekunder pr frame. Det skulle blis siste gang. Dette
 suger.
 
-
-
+Kurt blir Grusom var Qvistens første 3d langfilm. Arbeidet ble delt mellom
+Qvisten og det som på den tiden var Skandinavias største animasjonsstudio -
+A-Film i København. Karakter-modellering, rigging og animasjon ble gjort i
+Oslo, mens set-modellering og all teksturering ble gjort av A-Film. Filmen
+ble lyssatt og rendret i Danmark.
 """
 
 
@@ -136,6 +143,7 @@ class Click(QtCore.QObject):
 
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
+	take_saved = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent=None,
 	             projectname = '',
@@ -147,6 +155,7 @@ class CreateTakeGui(window2.MainWindow):
 	             audiopath = '',
 	             thumbnail = None,
 	             total_length = 0,
+	             load_take = None,
 	             lazy = False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
@@ -161,6 +170,11 @@ class CreateTakeGui(window2.MainWindow):
 		if not lazy:
 			self.build()
 
+		# a bit hacky, but hey
+		if load_take:
+			self.form.set_edit_mode('edit', reload_takes=True, select_take=load_take)
+
+
 	def build(self):
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
@@ -169,6 +183,9 @@ class CreateTakeGui(window2.MainWindow):
 		a = self.args
 		self.form.set_values_from_shot(**a)
 
+
+	def load_take(self):
+		self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)
 
 
 	def settingsWrite(self):
@@ -186,6 +203,7 @@ class CreateTakeGui(window2.MainWindow):
 			err = AngryBobby(self, title=err.__class__.__name__,
 			                 message=str(err), showCancel=False)
 
+
 	def fetch_takes(self):
 		from qshot.sql.model import Take
 		self.takes = Take.find(Take.projectname=='solan2',
@@ -199,9 +217,11 @@ class CreateTakeGui(window2.MainWindow):
 		                       self.form.gui.f_layer.currentText(),
 		                       self.form.gui.f_takenum.value())
 
+
 	def get_takedata(self):
 		takepaths = self.get_paths()
 		return paths.resolve_takedata_from_path(takepaths['take_dir'])
+
 
 	def create_take(self, create_db=True, create_files=True):
 		import qshot.programs.dragon.create_take as create
@@ -348,6 +368,7 @@ class CreateTakeGui(window2.MainWindow):
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
 		                commit=True)
+		self.take_saved.emit(take)
 
 
 import qshot.gui.pages.details as details
@@ -579,6 +600,8 @@ class Form(QtCore.QObject, details._FormBase):
 		if reload_takes:
 			self.load_takes_in_combo()
 		if select_take:
+			if isinstance(select_take, dict):
+				select_take = select_take['code']
 			qth.setValue(self.gui.take_combo, select_take)
 
 

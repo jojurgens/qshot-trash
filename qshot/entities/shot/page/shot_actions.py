@@ -59,10 +59,19 @@ def create_take(page, shot):
 	return t
 
 def on_take_created(parent, take):
-	subpage = parent.sub_tabs.tabs['Take'].content
-	current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
-	if take.id not in current_takes:
-		subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
+	# insert take in Take tab. This has lots of isssues: What if tab isnt built,
+	# what if its shwoing a different shot
+	try:
+		try:
+			take_tab = parent.sub_tabs.tabs['Take'].content
+		except:
+			take_tab = parent.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
+
+		current_takes = [t['id'] for t in subpage.ENTITY_LIST2]
+		if take.id not in current_takes:
+			subpage.GRID.INJECT_NEW_PROJECT_LALALA([take.extract()])
+	except Exception as err:
+		print 'Insert take in tab failed:', repr(err)
 
 
 def _create_take_action(menu):
