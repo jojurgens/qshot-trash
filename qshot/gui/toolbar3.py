@@ -69,7 +69,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
 			butt = widgets.FlatHoverButt(self,
 				                         icon=qicons2.actions.edit_document.getQIcon())
-			butt.clicked.connect(lambda *x: self.signal_command('edit', {}))
+			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
 

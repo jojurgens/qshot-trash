@@ -89,7 +89,7 @@ def resolve_table(table):
 	'''
 	if callable(table) and hasattr(table, '__tablename__'):
 		return table
-	elif isinstance(table, _sql_base.Base):
+	elif isinstance(table, m.DeclarativeBase):
 		return table.__class__
 	elif isinstance(table, basestring):
 		if table in m.TABLES:

@@ -43,4 +43,4 @@ def take_after_save_slot(page, records):
 	if not isinstance(records, (list,tuple)):
 		records = [records]
 	ids = [r.id for r in records]
-	page.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+	page.GRID.reload(filters=None, force_load=ids, select_rows=ids)

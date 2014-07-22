@@ -3,7 +3,6 @@ import datetime as dt
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
-import qshot.sql.base as _sql_base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
@@ -215,12 +214,12 @@ def create(entity,
            code = -1,
            commit =  True,
            **kwargs):
-	if not isinstance(entity, (_sql_base.Base, dict)):
+	if not isinstance(entity, (m.DeclarativeBase, dict)):
 		raise TypeError('yeah, i know. improve this')
 	entity = base.resolve_entity(entity['entity_type'], entity)
 ##	elif len(args)==2:
 ##		assert isinstance(args[0], (basestring))
-##		assert isinstance(args[0], (basestring, int, long, dict, _sql_base.Base))
+##		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
 ##		entity = base.resolve_entity(*args)
 ##	else:
 ##		raise ArithmeticError('Must pass entity_type and identifier, or entity')
@@ -235,7 +234,7 @@ def create(entity,
 	#status = status or 'wtg'
 	#artist = artist or []
 
-	if not isinstance(entity, _sql_base.Base): # msut improve
+	if not isinstance(entity, m.DeclarativeBase): # msut improve
 		raise TypeError("'entity' must be an SqlAlchemy instance")
 
 	if code in ('',None):

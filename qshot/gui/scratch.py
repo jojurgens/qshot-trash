@@ -1,17 +1,22 @@
 def set_url(self, **kwargs):
-	from copy import deepcopy
+	if not kwargs.get('filters'):
+		if 'projectname' in kwargs:
+			return 'qshot://{projectname}/{page_type}'.format(**kwargs)
+		else:
+			return 'qshot://{page_type}'.format(**kwargs)
 	widget = self.gui.url
 	if 'qshot-dev' in __file__:
-		filters = _extract_url(kwargs, deepcopy, widget)
+		filters = _extract_url(kwargs, widget)
 	else:
 		try:
-			filters = _extract_url(kwargs, deepcopy, widget)
+			filters = _extract_url(kwargs, widget)
 		except Exception as err:
 			url = repr(err)
 	import pprint
 	widget.setToolTip(pprint.pformat(filters))
 
-def _extract_url(kwargs, deepcopy, widget):
+def _extract_url(kwargs, widget):
+	from copy import deepcopy
 	ffilters = kwargs['filters']
 	filters = deepcopy(kwargs['filters'])
 	if 'conditions' in filters:

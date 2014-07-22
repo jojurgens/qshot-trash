@@ -140,7 +140,8 @@ def create_take_db(arg1, seqname='', shotname='',
 	if copy_xsheet:
 		source = paths['xsheet']
 		dest = paths['xml']
-		source.copy_to(dest, overwrite=dconfig.OVERWRITE)
+		source.copy(dest, overwrite=dconfig.OVERWRITE)
+		assert(source.isfile())
 	else:
 		result = write_take_xml(paths['take_dir'], **args)
 		if isinstance(result, BaseException):

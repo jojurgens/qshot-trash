@@ -342,6 +342,8 @@ class Grid(object):
 			self.view2().setCursor(Qt.BusyCursor)
 		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
 		filters = filters or self._current_filters
+		if filters==-666:
+			filters
 		# _current_filters isnt set on Note page
 
 		ids = []

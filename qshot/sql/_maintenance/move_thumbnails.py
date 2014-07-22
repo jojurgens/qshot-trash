@@ -62,39 +62,40 @@ def move_thumbnail(entity, commit=False):
 			thumb['thumbnail_path']	    = thumb_dest.str.replace('//','/')
 
 # FILMSTRIP
-	moved = False
-	strip_source = Path(thumb['filmstrip_path'])
-	if OLD_DIR in strip_source:
-		strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
+	if 'filmstrip_path' in thumb:
+		moved = False
+		strip_source = Path(thumb['filmstrip_path'])
+		if OLD_DIR in strip_source:
+			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 
-		if '%' in strip_source:
-			sizes = []
-			if isinstance(thumb['filmstrip_sizes'], basestring):
-				sizes = [int(thumb['filmstrip_sizes'])]
-			elif thumb['filmstrip_sizes']:
-				sizes = thumb['filmstrip_sizes']
-			for size in sizes:
-				result = _do_move(strip_source%size, strip_dest%size)
-				if result:
-					moved = True
-		else:
-			moved = _do_move(strip_source%size, strip_dest%size)
+			if '%' in strip_source:
+				sizes = []
+				if isinstance(thumb['filmstrip_sizes'], basestring):
+					sizes = [int(thumb['filmstrip_sizes'])]
+				elif thumb['filmstrip_sizes']:
+					sizes = thumb['filmstrip_sizes']
+				for size in sizes:
+					result = _do_move(strip_source%size, strip_dest%size)
+					if result:
+						moved = True
+			else:
+				moved = _do_move(strip_source%size, strip_dest%size)
 
-		if moved:
-			thumb['old_filmstrip_path'] = thumb['filmstrip_path']
-			thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
-
-
-	# copy source; not on versions, tasks, shots
-	if 'thumbnail_source' in thumb:
-		source_path = Path(thumb['thumbnail_source'])
-		if OLD_DIR in source_path:
-			source_new = source_path.replace(OLD_DIR, target_dir_source)
-
-			moved = _do_move(source_path, source_new)
 			if moved:
-				thumb['old_thumbnail_source'] = thumb['thumbnail_source']
-				thumb['thumbnail_source']	= source_new.str.replace('//','/')
+				thumb['old_filmstrip_path'] = thumb['filmstrip_path']
+				thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
+
+
+##	# copy source; not on versions, tasks, shots
+##	if 'thumbnail_source' in thumb:
+##		source_path = Path(thumb['thumbnail_source'])
+##		if OLD_DIR in source_path:
+##			source_new = source_path.replace(OLD_DIR, target_dir_source)
+##
+##			moved = _do_move(source_path, source_new)
+##			if moved:
+##				thumb['old_thumbnail_source'] = thumb['thumbnail_source']
+##				thumb['thumbnail_source']	= source_new.str.replace('//','/')
 
 	entity._thumbnail = str(thumb)
 
@@ -128,10 +129,13 @@ def move_thumbnails(entity_type, projectname=''):
 
 	for i, e in enumerate(entities):
 		moved = move_thumbnail(e)
-		if moved:
-			print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
-		else:
-			print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
+		try:
+			if moved:
+				print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
+			else:
+				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
+		except:
+			print 'UNICODE ERROR', e.id
 
 	table.commit()
 

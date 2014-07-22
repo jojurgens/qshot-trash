@@ -1443,6 +1443,8 @@ class EntityPage(object):
 			                                callback=lambda what, path: grabbed(self, what, path),
 			                                thumbnailButton=what=='thumbnail_screengrab',
 			                                galleryButton=what=='gallery_screengrab')
+		else:
+			self.widget.signal_command.emit(what, args)
 			#w = self.tankthumb.centralWidget()
 			#self.tankthumb.centralWidget().thumbnail_changed.connect(
 			#                                    lambda: grabbed(self, w.path, selected))

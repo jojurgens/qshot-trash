@@ -44,6 +44,7 @@ def export_audio(projectname, seqname, callback=None):
 	bat = Path().tempfile(suffix='.bat').write(command)
 	bat.startfile()
 
+
 def create_xsheets(projectname, seqname):
 	import qshot.programs.dragon
 	dragondir = Path(qshot.programs.dragon.__file__).parent
