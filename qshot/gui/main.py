@@ -629,22 +629,36 @@ class QshotWindow(qtwindow.MainWindow):
 		pass
 
 
-	def show_info_popup(self, message, timeout=4000):
+	def show_info_popup(self, message, timeout=4000, underMouse=False,
+	                    point=None):
 		self.__debug('')
 		if timeout<100:
 			print 'timeout is in microseconds, you monkey'
-		from qshot.qt.gpl.message import PopupMessageWidget
+		import qshot.qt.gpl.message as pop
+		print 'reload messge'
+		reload(pop)
+
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
 
-		parent = self.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-		if not self.popup:
-			self.popup = PopupMessageWidget(parent)
+		if underMouse or point:
+			popup = pop.PopupMessageWidget(self)
+			popup.showMessage(message, timeout=timeout)
+			if point:
+				point = self.mapFromGlobal(point)
+				popup.updatePosition(point=point)
+			else:
+				popup.updatePosition(underMouse=True)
+			return popup
 
-		self.popup.showMessage(message, timeout=timeout)
+		else:
+			parent = self.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
+			if not self.popup:
+				self.popup = pop.PopupMessageWidget(parent)
 
-		left_pos = (parent.width()/2) - (self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
+			self.popup.showMessage(message, timeout=timeout)
+			left_pos = (parent.width()/2) - (self.popup.width()/2)
+			self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		if CONFIG.process_events_on_row_select:
 			QtGui.QApplication.processEvents()
@@ -742,15 +756,19 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug(what)
 		if what == 'jump_to':
 			page = self.set_page(self.project, 'Shot',
-			                     set_project=True,
-			                     processEvents=False,
-			                     clear=True)
+				                 set_project=True,
+				                 processEvents=False,
+				                 clear=True)
 			#page.set_sequence(args)
 			# dirty hack, make this a proper method on shotpage
 			seqs = [q for q in args['sequences']]
 			page.sidebar.boxes['seqlist'].content.select_items(seqs)
 			page.load(_caller='jump_to')
 			QtGui.QApplication.processEvents()
+
+		elif what=='popupMessage':
+			print 'TISSEFANT'
+			self.show_info_popup(**args)
 
 
 	def __set_debug_text(self, text=''):
@@ -771,6 +789,7 @@ class QshotWindow(qtwindow.MainWindow):
 ##						                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
 ##						                   model.modelSortBy[0],
 ##						                   model.modelSortConfig))
+
 
 
 from qshot.lib.dicts import DictMixin

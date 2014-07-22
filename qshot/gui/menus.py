@@ -40,9 +40,11 @@ class ViewContextMenu(QtGui.QMenu):
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
-	def __init__(self, parent, *args, **kwargs):
+	def __init__(self, parent, mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('start showing menu')
+		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
+		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
 ##		widget = QtGui.QWidget(self)
@@ -240,10 +242,24 @@ class ViewContextMenu(QtGui.QMenu):
 
 			#pth = self.first.sourcedata['thumbnail']
 			if thumbnail:
-				pth = thumbnail['thumbnail_path']
+				pth = thumbnail.get('thumbnail_path')
 				if pth:
 					pth = os.path.dirname(pth)
-				os.startfile(pth)
+				if not pth:
+					# this is sent all the way up to mainWindow, which took forever, and it
+					# completely pointless, since grid already has a similar method
+					self.signal_command.emit('popupMessage',
+					                         {'message': 'This entity has no thumbnail',
+					                          'timeout': 1000,
+					                          'point': self._mouseClickPosition})
+
+				elif not os.path.exists(pth):
+					self.signal_command.emit('popupMessage',
+					                         {'message': 'Could not find thumbnail folder',
+					                          'timeout': 1000,
+					                          'point': self._mouseClickPosition})
+				else:
+					os.startfile(pth)
 		#	self.first.treeItemx.get('thumbnail').get('value')['thumbnail_path']
 
 		#if refresh:
