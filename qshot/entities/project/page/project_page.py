@@ -146,9 +146,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return
 
 		if len(entities)==0:
-			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2,
-			                'Hey, come on', 'Nothing selected',
-			                QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(self.widget,
+			                          'Error', 'Nothing selected',
+			                          QtGui.QMessageBox.Ok)
 			return
 
 		for entity in entities:

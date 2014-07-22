@@ -48,7 +48,7 @@ _ICONS2 = {
 
 import qshot.lib.helpers as h
 class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
-	lazy = True
+	_lazy = True
 	def set_data(self):
 		self.value_display = ''
 		if self.value:
@@ -60,7 +60,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 
 class AuthorDateSummary(qshot.qgrid.data.Cell):
-	lazy = True
+	_lazy = True
 	def set_data(self):
 		author = self._rowSourceData['author'] or ''
 		datestr = ''
@@ -77,7 +77,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		return self.value_display
 
 class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
-	lazy = True
+	_lazy = True
 	def set_data(self):
 		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
 		return self.value_display
@@ -137,7 +137,7 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 
 class ProjectEntityCell(EntityCell):
-	lazy = True
+	_lazy = True
 	def set_data(self):
 		super(ProjectEntityCell, self).set_data()
 		d = self._rowSourceData

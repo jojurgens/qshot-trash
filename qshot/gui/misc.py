@@ -103,6 +103,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			                 'kongsberg_uae',
 			                 #'aukrust_maaneferd',
 			                 'solan2_animatic3',
+			                 'solan2_animatic35',
 			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)

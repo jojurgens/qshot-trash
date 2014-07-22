@@ -52,7 +52,8 @@ class SideBar(sidebar.SideBar):
 		                               config_page=self.config_page)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3'):
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3',
+		                                       'solan2_animatic35','solan2_animatic4'):
 			boxes['sm_vfx'] = Box_SmVfx(self, self.page_type, self._projectname)
 			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
 
@@ -158,6 +159,28 @@ class Box_SeqList(sidebar.Box):
 			self.content = SeqListWidget(self, self._projectname,
 			                             config_page=self.config_page, **self._kwargs)
 		self.mainLayout.addWidget(self.content)
+		self.mainLayout.setSpacing(0)
+		self.mainLayout.setContentsMargins(9,9,9,0)
+
+		buttLay = QtGui.QHBoxLayout()
+		buttLay.setMargin(0)
+
+		import qshot.gui.widgets as widgets
+		stylesheet = """QPushButton {color: grey;}
+		                QPushButton::hover {color: rgb(200,200,200);}"""
+		self.button_selectAll = widgets.FlatHoverButt('Select All', width=55)
+		self.button_selectAll.setStyleSheet(stylesheet)
+		self.button_selectAll.clicked[bool].connect(self.select_all)
+
+		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
+		self.button_clear.setStyleSheet(stylesheet)
+		self.button_clear.clicked[bool].connect(self.clear_selection)
+
+		buttLay.addWidget(self.button_selectAll)
+		buttLay.addWidget(self.button_clear)
+		buttLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+
+		self.mainLayout.addLayout(buttLay)
 
 	def set_value(self, seqs, blockSignals=True):
 		self.__debug('')
@@ -167,9 +190,15 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		return self.content.sequences
 
-	def select_all(self):
+	def select_all(self, *x):
 		self.__debug('')
 		self.content.selectAll()
+		self.content.entitylist_selection_changed.emit([])
+
+	def clear_selection(self, *x):
+		self.__debug('')
+		self.content.clearSelection()
+		self.content.entitylist_selection_changed.emit([])
 
 
 class Box_SmVfx(sidebar.Box):

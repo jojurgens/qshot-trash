@@ -8,7 +8,7 @@ class DatabaseError(BaseException):
 print_calls = {
     'startup': False,
     'api.query/args': False,
-    'sql.find.find_shots - query': True
+    'sql.find.find_shots - query': False
 }
 sql_echo = False
 sql_echo_updates = False
@@ -44,7 +44,8 @@ pages = {
 
 def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\
-		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3'):
+		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3',
+	                                                  'solan2_animatic35','solan2_animatic4'):
 		return True
 	if what=='main_area_tabs_for_fucks_sake'\
 	   and 'solan' in project['code']\

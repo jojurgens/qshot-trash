@@ -115,6 +115,7 @@ class QshotWindow(qtwindow.MainWindow):
 	             FUCK_YEAH = False,
 	             no_chrome = NO_CHROME,
 	             error_log = '',
+	             clear_settings = False,
 	             **kwargs):
 		self.__debug('START')
 		self.parts_of_gui_hidden = False
@@ -141,7 +142,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.popup = None
 
-		self.config_global = Config(self)
+		self.config_global = Config(self, clear_settings)
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
@@ -806,14 +807,17 @@ class Config(DictMixin):
 	        'show_time_range': True}
     }
 
-	def __init__(self, parent):
+	def __init__(self, parent, clear_settings=False):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return
 		self.__debug('')
 
 		self._parent = parent
-		self.get_saved_settings()
+		if clear_settings:
+			self._saved_settings = {}
+		else:
+			self.get_saved_settings()
 		self.set_defaults()
 
 		self.playback['audio_offset'] = 0
@@ -1679,17 +1683,19 @@ class StatusBarContents(object):
 		self.info_thingy.setText(info+'  ')
 
 _INSTANCE = None
-def main():
+def main(*args):
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
 			_INSTANCE.show()
 		else:
 			import weakref
-			gui = QshotWindow.launch(dark=True)
+			gui = QshotWindow.launch(dark=True,
+			                         clear_settings='clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		return QshotWindow.launch(dark=True)
+		return QshotWindow.launch(dark=True,
+		                          clear_settings='clear_settings' in args)
 
 if __name__=='__main__':
-	main()
+	main(*sys.argv)

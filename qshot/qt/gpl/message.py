@@ -32,18 +32,20 @@ class PopupMessageWidget(QtGui.QLabel):
         padding: 2px;
     }
     '''
+    linkClicked  = QtCore.pyqtSignal(str)
 
     # Padding
     paddingLeft = 10
     # Padding
     paddingBottom = 10
 
-    def __init__(self, parent, animationIn = False):
+    def __init__(self, parent, animationIn = False, offsetY=0):
         '''
         This label is managed from PMXMessageOverlay mixin, should not be
         used outside this module
         '''
         QtGui.QLabel.__init__(self, parent)
+        self.offsetY = offsetY
 
         self.setStyleSheet(self.STYLESHEET)
         self.linkActivated.connect(self.linkHandler)
@@ -92,16 +94,19 @@ class PopupMessageWidget(QtGui.QLabel):
             self.animationIn.start()
 
     def linkHandler(self, link):
-        callback = self.linkMap.get(link, None)
-        if callback is None:
-            self.logger.warn("No callback for %s" % link)
-            return
-        if not callable(callback):
-            self.logger.warn("Callback for %s is not callable: %s" % (link, callback))
-            return
-
-        self.logger.debug( "Running callback: %s %s" % (link, callback))
-        callback()
+        self.linkClicked.emit(link)
+##        from qshot import Path
+##        Path(link).mkdir()
+##        callback = self.linkMap.get(link, None)
+##        if callback is None:
+##            self.logger.warn("No callback for %s" % link)
+##            return
+##        if not callable(callback):
+##            self.logger.warn("Callback for %s is not callable: %s" % (link, callback))
+##            return
+##
+##        self.logger.debug( "Running callback: %s %s" % (link, callback))
+##        callback()
 
     def updatePosition(self, point = None):
         if point is not None:
@@ -111,7 +116,7 @@ class PopupMessageWidget(QtGui.QLabel):
             x = rect.width() - self.width() - self.paddingLeft
             y = rect.height() - self.height() - self.paddingBottom
 
-        self.setGeometry(x, y, self.width(), self.height())
+        self.setGeometry(x, y+self.offsetY, self.width(), self.height())
 
     def enterEvent(self, event):
         if self.timeoutTimer.isActive():

@@ -86,7 +86,7 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create': True,
+    'reload_dragon_create': False,
 
     'load_time_total':     False,
     'show_layout_labels':  False,

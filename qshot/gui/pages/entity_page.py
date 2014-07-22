@@ -1531,6 +1531,7 @@ class EntityPage(object):
 			ids = [r.id for r in records]
 			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
+		reload(cr)
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
 

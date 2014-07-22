@@ -29,7 +29,7 @@ replace it.
 #config.IN_MEMORY = False
 
 """
-The sesion itself will be created the moment we import session.py
+The session itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 

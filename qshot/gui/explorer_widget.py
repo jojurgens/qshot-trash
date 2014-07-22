@@ -252,7 +252,7 @@ class ExplorerWidget(QtGui.QWidget):
 		hlayout.addWidget(self.sub_panel)
 
 
-		self.show_treewidget
+		self.show_widgets
 		self.spacer.show()
 
 		#self.sidebar = SideBar(self)
@@ -314,13 +314,13 @@ class ExplorerWidget(QtGui.QWidget):
 			reload(scratch)#
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
-	def hide_treewidget(self):
-		return
+	def hide_widgets(self):
 		self.treewidget.hide()
 		self.sub_panel.hide()
 		self.spacer.show()
+	hide_treewidget = hide_widgets
 
-	def show_treewidget(self):
+	def show_widgets(self):
 		self.treewidget.show()
 		self.sub_panel.show()
 		self.spacer.hide()
@@ -331,21 +331,23 @@ class ExplorerWidget(QtGui.QWidget):
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
 			self.show_message('Qvisten only', timeout=500)
-			self.hide_treewidget()
+			self.hide_widgets()
 			return False
 
 		if not os.path.exists(path):
-			print 'MISSING:',path
-			self.show_message("MISSING: "+path, timeout=2000)
-			self.hide_treewidget()
+			self.show_message('<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+			self.hide_widgets()
+			self.set_url_field(path)
 			return False
+		elif self.popup:
+			self.popup.hide()
 
 		try:
 			self.treewidget.chdir(path)
-			self.show_treewidget()
+			self.show_widgets()
 			return True
 		except Exception as err:
-			self.hide_treewidget()
+			self.hide_widgets()
 
 			self.show_message(u'OS Error: %s'%err)
 
@@ -369,9 +371,17 @@ class ExplorerWidget(QtGui.QWidget):
 			self.popup.hide()
 		self.popup = PopupMessageWidget(self)
 		self.popup.showMessage(text, timeout=timeout)
-		self.popup.updatePosition(QtCore.QPoint((self.width()/2)-100,30))
+		pos_x = (self.width()/2)-(self.popup.width()/2)
+		self.popup.updatePosition(QtCore.QPoint(pos_x, 50))
 
+		self.popup.linkClicked.connect(self._on_link_clicked)
 
+	def _on_link_clicked(self, link):
+		Path(link).mkdir()
+		self.popup.hide()
+		args = self._shitfuck_args
+		args.update(args.pop('kwargs'))
+		args.pop('self')
 
 
 class ToolBar(QtGui.QToolBar):
@@ -394,7 +404,15 @@ class ToolBar(QtGui.QToolBar):
 			# jj: added open folder action
 			self.addWidget(QtGui.QLabel(' '))
 			def open_dir():
-				os.startfile(self.adress_field.text())
+				path = Path(self.adress_field.text())
+				if not path.exists():
+					for i in range(20):
+						path = path.parent
+						if path.exists():
+							path.startfile()
+							break
+				else:
+					path.startfile()
 			self.open_folder_action = ex.create_action(self, '',
 				                     icon=qicons2.folder_open.getQIcon(),
 				                     triggered=open_dir)
