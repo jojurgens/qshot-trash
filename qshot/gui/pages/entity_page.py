@@ -494,7 +494,8 @@ class EntityPage(object):
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
-			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS)
+			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
+			                                       HACK_SHIT_daddy_Page=self)
 			parent_layout.addWidget(sub_tabs)
 
 			sub_tabs.signal_window_torn_off.connect(
