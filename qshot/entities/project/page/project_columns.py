@@ -2,7 +2,8 @@
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, ProjectStatusColumn
+from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, \
+     ProjectStatusColumn, ProjectFileSizeCell, ProjectFileCountCell
 
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
@@ -60,7 +61,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('youtube',           '',            'str',      True,  {'hidden': True}),
 			('vimeo',             '',            'str',      True,  {'hidden': True}),
 
-			('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
+		                                                             'cellClass': ProjectFileSizeCell}),
+
+		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
+		                                                             'cellClass': ProjectFileCountCell}),
+		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),

@@ -89,6 +89,9 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
+	report         = sq.Column(sq.String(256), nullable=True)
+	size           = sq.Column(sq.Integer, nullable=True)
+	file_count     = sq.Column(sq.Integer, nullable=True)
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \

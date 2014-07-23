@@ -122,9 +122,40 @@ class ProjectTechniqueCell(ProjectTypeCell):
 class ProjectStatusCell(ProjectTypeCell):
 	pass
 
-##icons_type   = dt_project.ProjectTypeIcons()
-##icons_status = dt_project.ProjectStatusIcons()
-##icons_tech   = dt_project.ProjectTechniqueIcons()
+def sizeof_fmt(num):
+	#num = num / 1024.0 / 1024.0
+	for x in [' mb',' gb',' tb']:
+		if num < 1024.0:
+			return "%3.1f %s" % (num, x)
+		num /= 1024.0
+
+class ProjectFileSizeCell(Cell):
+	def set_data(self):
+		data = self._celldata
+		self.value = data and data or ''
+		self.value_sort = self.value
+		self.value_display = ''
+		if self.value:
+			self.value_display = sizeof_fmt(self.value)
+
+
+def group(number):
+	s = '%d' % number
+	groups = []
+	while s and s[-1].isdigit():
+		groups.append(s[-3:])
+		s = s[:-3]
+	return s + ','.join(reversed(groups))
+
+class ProjectFileCountCell(Cell):
+	def set_data(self):
+		data = self._celldata
+		self.value = data and data or ''
+		self.value_sort = self.value
+		self.value_display = ''
+		if self.value:
+			self.value_display = group(self.value)
+
 
 
 def get_icon(type, what):
