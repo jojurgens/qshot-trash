@@ -12,6 +12,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
@@ -44,6 +45,15 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	                   joinedload=['sequence', 'tasks'])
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+
+	# temp hack
+	if 'model.Take' in str(type(takedata)):
+		print 'Take is already database record'
+		db_take = takedata
+		# NO, FUCK YOU
+		# takedata = paths.resolve_takedata_from_path(db_take.path_base)
+		takedata = db_take.extract()
+
 	code = api_take.get_code(**takedata)
 
 	# Get take from database. Create it if it doesn't exist.
@@ -54,11 +64,15 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
 		# Always use EventLog when new take is created
 		qshot.sql.events.NO_EVENTS = False
+
+	if not TAKE.id:
+		# todo: Need to deal with relative paths here
+		TAKE.path_base = takedata['takedir']
+		TAKE.xml = takedata['xml']
 	_log1(1, 'Updating take: '%TAKE, vrb, st)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	# todo: what about xml path and such?
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -83,6 +97,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	if not files_fullres:
 		files_fullres    = takedata['takedir'].files('*.'+dconfig.RAW_EXT)
 	DATA['length_real'] = len(files_fullres)
+	#DATA['lengthxsheet'] = len(files_fullres)
 
 	if not TAKE.status or TAKE.status=='planned': # set status if it isnt set
 		DATA['status']  = ['rdy','ip'][TAKE.length_real > 0]
@@ -110,7 +125,17 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 	# todo: Which camera to read
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
+##	# todo shit
+##	# Take.path_base; takedata['take_dir']
+##	#if 'xml' in take:
+##	take_xml = takedata['xml']
+##	#else:
+##	#	take_xml = Path(takedata['path_base']).parent / 'take.xml'
+
 	def read():
+		if CONFIG.reload_dragon:
+			reload(untangle_xml)
+
 		xmldata = untangle_xml.extract(takedata['xml'])
 		cam = xmldata['X1']['cameraSettings']
 
@@ -118,20 +143,23 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 			         'iso':      cam['ISO'],
 			         'shutter':  cam['Shutter Speed'],
 			         'image_quality': cam['Image Quality']})
+
 		# We usually get the audio path from the path template, but whatever is
 		# set in the take.xmlfile takes priority.
 		# todo: Should we audio_offset save this in microseconds or frames?
 		DATA['audio_offset'] = xmldata['audio']['segment']['microsecondOffset']
 		DATA['audio_offset'] = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
 		DATA['audio']        = xmldata['audio']['soundFile']
+		DATA['length_xsheet']= len(xmldata['edl'])
 
 	if 'qshot-dev' in __file__:
 		return read()
 	else:
 		try:
-			return _read_xml_data(st, vrb, TAKE, takedata, DATA)
+			return read()
 		except Exception as err:
-			_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
+			#_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
+			print 'xml decode error: %s' % repr(err)
 
 
 def _create_version(project, shot, TAKE, takedata,

@@ -877,11 +877,36 @@ class Take(_b.EntityBase, DeclarativeBase,
 	#fps      = sq.Column(sq.Integer)
 	#omit     = sq.Column(sq.Integer)
 	comment   = sq.Column(sq.Unicode(2048))
-	path_root = sq.Column(sq.String(256)) # 'filePath_audio',
+	#path_base = sq.Column(sq.String(256)) # 'filePath_audio',
+	path_base = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio     = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio_offset = sq.Column(sq.Integer) # 'filePath_audio',
 	_thumbnail   = sq.Column(sq.VARCHAR(2048))
-	xml          = sq.Column(sq.PickleType)
+	#xml          = sq.Column(sq.VARCHAR(256))
+
+##	#@property
+##	def xml(self, path_root=''):
+##		return os.path.dirname(self.path(path_root)) + '/take.xml'
+##
+##	def path(self, path_root=''):
+##		if not path_root:
+##			path_root = self.project.path_root
+##		return path_root + '/' + self.path_base
+##
+##
+##	__metashit = {
+##	    'extract': {
+##	        #'properties': ['xml'],
+##	        'functions': ['path']
+##	    }
+##	}
+##
+##	def extract(self, extract_thumbnails=True):
+##		data = super(Take, self).extract(extract_thumbnails)
+####		for k in self.__metashit['extract']['properties']:
+####			data[k] = getattr(self, k)
+##		for k in self.__metashit['extract']['functions']:
+##			data[k] = getattr(self, k)()
 
 ##	@property
 ##	def thumbnail(self):
