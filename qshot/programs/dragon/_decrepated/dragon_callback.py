@@ -70,14 +70,14 @@ log = log.debug
 ##sys.stout = LoggerWriter()
 ##sys.stderr = LoggerWriter()
 
-import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.scan_scene as scan
 
 def handle_things(*args):
 	tm = time.time()
 	if 1:
 		takedir = Path(args[-1]).parent
-		takedata_pprint = paths.resolve_takedata_from_path(takedir)
+		takedata_pprint = take_paths.resolve_takedata_from_path(takedir)
 		takedata_pprint = pprint.pformat(takedata_pprint)
 
 		if args[4] not in ('CC', 'DELETE'):
@@ -104,7 +104,7 @@ Image Path    : {8}'''.format(*args))
 		takedir = Path(args[-1]).parent
 		log('Takedir: '+takedir)
 
-		takedata = paths.resolve_takedata_from_path(takedir)
+		takedata = take_paths.resolve_takedata_from_path(takedir)
 		for k,v in takedata.items():
 			log('    %s: %s' % (k,v))
 			time.sleep(0.002)
@@ -120,11 +120,17 @@ Image Path    : {8}'''.format(*args))
 
 
 if __name__=='__main__':
+	# "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_callback.py" %* 1
+	import datetime
+	logfile = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\dragon_shit_log.txt')
+	text = '%s - %s\n' % (datetime.datetime.now(), sys.argv[1:])
+	logfile.write(text, append=True)
+	#time.sleep(5)
 	if sys.argv[4] not in ('CC', 'DELETE'):
 		log(sys.argv[4] +' ' + ', '.join(sys.argv[1:]))
 		sys.exit(0)
 
-	critical(' '.join(sys.argv[1:]))
-	handle_things()
+	#critical(' '.join(sys.argv[1:]))
+	#handle_things()
 	#except Exception as err:
 	#	critical('%s: %s' % (err.__class__.__name__, str(err)))
