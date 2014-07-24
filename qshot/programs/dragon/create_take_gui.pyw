@@ -117,7 +117,7 @@ class CreateTakeGui(window2.MainWindow):
 
 		# okay, just do it here. We dont wasnna have to query database and all that
 		# in order to use dragon.cuts,get_cutlist()
-		if not length_with_handles:
+		if not length_with_handles and shot_length:
 			length_with_handles  = shot_length + 20
 
 		self.args = locals().copy()
@@ -278,7 +278,7 @@ class CreateTakeGui(window2.MainWindow):
 				        'Not default length',
 				        ('The correct length for this shot is %i (including handles).\n'
 				        'Are you sure you want to create a take with different length') \
-				        % self.lengths['original'],
+				        % self.lengths['length_with_handles'],
 				        msg.Yes | msg.No, msg.Yes)
 				return ask == msg.Yes
 		return True
@@ -300,7 +300,8 @@ class CreateTakeGui(window2.MainWindow):
 		for i in range(self.form.gui.shoot_frames_spinBox.value()):
 			self.form.click.play()
 			#paths = self.DADDY.get_paths()
-			shoot_test_frame(paths)
+			shoot_test_frame(paths, refresh_qshot=True)
+			self.take_saved.emit(self.form.current_take)
 
 		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
@@ -432,6 +433,32 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.take_combo.blockSignals(False)
 
 
+	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
+	                         camera_assistant='', status='', thumbnail='',
+	                         shot_length=0, shot_seconds='', **swallow):
+		self._setting_initial_values = True
+		self.gui.label_shotname.setText(shotname)
+
+		#qth.setValue(self.gui.f_status, status, True)
+		qth.setValue(self.gui.f_animator, animator, True)
+		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
+		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+
+		if thumbnail:
+			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
+			                                thumbnail['filmstrip'])
+		else:
+			self.gui.button_shoot.setIcon(
+			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
+
+		self.set_layer('')
+		self.set_dirty(False)
+		self.gui.label_layer_take.setText('No Take Loaded')
+		self.gui.label_layer_take.setStyleSheet('color:grey')
+		self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+		self._setting_initial_values = False
+
+
 	def _set_take_from_combo(self, num):
 		self._setting_initial_values = True
 		take = self.takes[num-1]
@@ -449,39 +476,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
 		self.set_widget_value2('length', longest_length)
-		self._setting_initial_values = False
+		self.gui.f_status.setValue(take['status'])
 
-
-	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
-	                         camera_assistant='', status='', thumbnail='',
-	                         shot_length=0, shot_seconds='', **swallow):
-		self._setting_initial_values = True
-		#self.DADDY._setting_initial_values = True
-##		self.gui.label_shotname.setText(self.DADDY.args['shotname'])
-##		qth.setValue(self.gui.f_animator, self.DADDY.args['animator'], True)
-##		qth.setValue(self.gui.f_lighting_camera, self.DADDY.args['lighting_camera'], True)
-##		qth.setValue(self.gui.f_camera_assistant, self.DADDY.args.get('camera_assistant',''), True)
-
-		self.gui.label_shotname.setText(shotname)
-
-		qth.setValue(self.gui.f_animator, animator, True)
-		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
-		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
-
-		self.gui.f_status.setValue(status)
-
-		if thumbnail:
-			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
-			                                thumbnail['filmstrip'])
-		else:
-			self.gui.button_shoot.setIcon(
-			    qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
-
-		self.set_layer('')
-		self.set_dirty(False)
-		self.gui.label_layer_take.setText('No Take Loaded')
-		self.gui.label_layer_take.setStyleSheet('color:grey')
-		self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 		self._setting_initial_values = False
 
 
@@ -714,7 +710,7 @@ def show_cuts(parent, shotname):
 	widget.load(shotname.split('_')[0])
 
 
-def shoot_test_frame(paths):
+def shoot_test_frame(paths, refresh_qshot=True, subprocess=False):
 	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
 	jpg = Path(paths['frame'] % (i, 'jpg'))
@@ -731,22 +727,33 @@ def shoot_test_frame(paths):
 	cr2.write('')
 	_write_xml(paths, i)
 
-	import qshot.programs.dragon.dragon_callback as callback
-	callback.handle_things(None,
-	                       paths['scene_name'].split('_')[0],
-	                       paths['scene_name'].split('_')[1],
-	                       paths['take_name'],
-	                       'CC',
-	                       str(i),
-	                       str(paths['exposure_num']),
-	                       'X%s'%paths['exposure_num'],
-	                       cr2)
+	if refresh_qshot:
+		if subprocess:
+			paths.update({'cr2': cr2, 'i':i})
+			callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
+			callback = str(CALLBACK) + ' ' + callback.format(**paths)
+			print callback
+			process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+			print process.communicate()
+		else:
+			import qshot.programs.dragon.dragon_callback as callback
+			callback.handle_things(None,
+				                   paths['scene_name'].split('_')[0],
+				                   paths['scene_name'].split('_')[1],
+				                   paths['take_name'],
+				                   'CC',
+				                   str(i),
+				                   str(paths['exposure_num']),
+				                   'X%s'%paths['exposure_num'],
+				                   cr2)
+		return locals()
 
 ##	paths.update({'cr2': cr2, 'i':i})
 ##	callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
 ##	callback = str(CALLBACK) + ' ' + callback.format(**paths)
 ##	print callback
 ##	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
+
 
 
 def _write_xml(paths, i):
