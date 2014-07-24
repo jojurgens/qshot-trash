@@ -52,10 +52,20 @@ The xsheet project contains one take for each shot:
 
 """
 
-HEAD = 10
-TAIL = 10
-DESKTOP_INI = True
-FPS = 24
+##HEAD = 10
+##TAIL = 10
+##DESKTOP_INI = True
+##FPS = 24
+##
+### dragon starts on 1, premiere/qshot on 0, what to do
+##OFFSET = 1
 
-# dragon starts on 1, premiere/qshot on 0, what to do
-OFFSET = 1
+
+# useless dragon action script
+"""
+:: pikk = %4
+:: IF pikk == 'CC' (
+::  	echo %* 1>>"C:\qvisten_pipeline\dragonlog.txt"
+:: )
+echo %* 1>>"C:\qvisten_pipeline\dragon_log.txt"
+"""

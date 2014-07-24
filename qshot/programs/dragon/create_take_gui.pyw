@@ -341,6 +341,7 @@ class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 
+
 	def __init__(self, daddy):
 		super(Form, self).__init__(daddy)
 
@@ -369,10 +370,18 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_status.addItems(['wtg','rdy','ip','rev','apr','rej','hld','omt','fin'])
 
 
+	def scan_scene(self):
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		scan.scan_takedir(self.current_take, refresh_thumbnail=True)
+
+
+
 	def _connect_slots(self):
 		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(
 		        lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
+		self.gui.button_open_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self.gui.widget,
@@ -710,7 +719,7 @@ def show_cuts(parent, shotname):
 	widget.load(shotname.split('_')[0])
 
 
-def shoot_test_frame(paths, refresh_qshot=True, subprocess=False):
+def shoot_test_frame(paths, refresh_qshot=True, run_as_subprocess=False):
 	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
 	jpg = Path(paths['frame'] % (i, 'jpg'))
@@ -726,34 +735,6 @@ def shoot_test_frame(paths, refresh_qshot=True, subprocess=False):
 	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 	cr2.write('')
 	_write_xml(paths, i)
-
-	if refresh_qshot:
-		if subprocess:
-			paths.update({'cr2': cr2, 'i':i})
-			callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
-			callback = str(CALLBACK) + ' ' + callback.format(**paths)
-			print callback
-			process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
-			print process.communicate()
-		else:
-			import qshot.programs.dragon.dragon_callback as callback
-			callback.handle_things(None,
-				                   paths['scene_name'].split('_')[0],
-				                   paths['scene_name'].split('_')[1],
-				                   paths['take_name'],
-				                   'CC',
-				                   str(i),
-				                   str(paths['exposure_num']),
-				                   'X%s'%paths['exposure_num'],
-				                   cr2)
-		return locals()
-
-##	paths.update({'cr2': cr2, 'i':i})
-##	callback = '"{seqname}" "{shot_shortname}" "{take_name}" CC {i} {exposure_num} X{exposure_num} "{cr2}"'
-##	callback = str(CALLBACK) + ' ' + callback.format(**paths)
-##	print callback
-##	process = subprocess.Popen(CALLBACK.str + ' ' + callback.format(**paths), shell=True)
-
 
 
 def _write_xml(paths, i):
