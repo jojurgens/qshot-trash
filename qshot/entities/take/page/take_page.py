@@ -1,4 +1,5 @@
 import qshot
+import qshot.config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.take.page.take_menu as take_menu
 import qshot.entities.take.page.take_actions as take_actions
@@ -45,6 +46,8 @@ class Page(shot_page.Page):
 		take_actions.show_create_gui(self, shots[0])
 
 	def cmd_edit(self):
+		if CONFIG.reload_dragon:
+			reload(take_actions)
 		take_actions.show_edit_gui(self)
 
 

@@ -4,8 +4,6 @@ def show_create_gui(take_page, shot):
 	import qshot.programs.dragon.create_take_gui as cr
 	if CONFIG.reload_dragon:
 		reload(cr)
-
-
 	# Note: When called from Shot page, the CreateTake gui is child of the take
 	# subtab page, so that it's the same when CreateTake is launched from Details tab
 	# or from the Take subtab.
@@ -39,24 +37,39 @@ def show_create_gui(take_page, shot):
 
 def show_edit_gui(page):
 	import qshot.programs.dragon.create_take_gui as cr
-	reload(cr)
+	import qshot.api.shot as api_shot
+	if CONFIG.reload_dragon:
+		reload(cr)
+		reload(api_shot)
 
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities()
 	if slected:
 		take = slected[0]
 	else:
+		# if nothing selected but only ONE take visible, use that
 		if len(page.ENTITY_LIST2)==1:
 			take = page.ENTITY_LIST2[0]
 		else:
 			QtGui.QMessageBox.error(page.widget, 'Error',
 		                            'Nothing selected', QtGui.QMessageBox.Ok)
 			return
+	# fetch the shot from database
+	shot = api_shot.find(projectname = take['projectname'],
+	                     code = take['shotname'],
+	                     api2 = True,
+	                     return_new=True)
+	shot = shot['data'][0]
 
-	gui = cr.CreateTakeGui(projectname = take['projectname'],
-                           shotname = take['shotname'],
+	# launch the gui
+	gui = cr.CreateTakeGui(projectname = shot['projectname'],
+	                       seqname     = shot['seqname'],
+	                       shotname    = shot['code'],
+	                       shot_id     = shot['id'],
+	                       shot_length = shot['cut_duration'],
+	                       shot_seconds= shot['seconds'],
                            load_take = take)
-	gui.take_saved.connect(lambda r: take_after_save_slot(page, r))
+	gui.take_saved.connect(lambda r: on_take_edited(page, r))
 	gui.show()
 
 
@@ -64,4 +77,4 @@ def on_take_edited(page, takes):
 	import qshot.gui.scratch as scr
 	reload(scr)
 	print 'reload #9302', scr
-	scr.on_take_created(page, takes)
+	scr.on_take_edited(page, takes)
