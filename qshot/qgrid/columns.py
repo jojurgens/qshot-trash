@@ -13,24 +13,12 @@ class ColumnConfig(object):
 		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
 		alwaysHideColumns = self.args['gridConfig'].get('alwaysHideColumns', {})
 
-		if alwaysHideColumns:
-			alwaysHideColumns
-
 		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				config = config or {}
-				col = {
-					'code':     code,
-					'name':     code,
-					'grouping': code not in self.args['no_grouping'],
-					'nicename': name or self.get_nicename(code),
-					'datatype': datatype,
-					'editable': editable,
-					'hidden':   config.get('hidden', False),
-				    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
-				}
+				col = self._create_column_entry(code, name, datatype, defaultWidths,
+								                editable, widthOverrides, config)
 				if config:
 					col.update(config)
 
@@ -63,6 +51,11 @@ class ColumnConfig(object):
 ##				else:
 ##					entry.width = defaultWidths.get(entry.code, 50)
 
+
+		if 'created_by_str' not in [c['code'] for c in self.columns]:
+			self._add_auditing_columns(datatype, defaultWidths, widthOverrides)
+
+
 		for col in self.columns:
 			if col['code'] in alwaysHideColumns:
 				col['hidden'] = True
@@ -71,6 +64,34 @@ class ColumnConfig(object):
 
 		self.set_colors()
 		self.set_tooltip()
+
+	def _add_auditing_columns(self, datatype, defaultWidths, widthOverrides):#, insertAfter=None):
+		for code, name, datetype in [
+	        ('created_by_str',    'Created by',  'str'),
+	        ('created_at',        'Created on',  'str'),
+	        ('updated_by_str',    'Updated by',  'str'),
+	        ('updated_at',        'Updated on',  'str')]:
+
+			entry = self._create_column_entry(code, name, datatype, defaultWidths,
+		                                False, widthOverrides,
+		                                {'hidden': True, 'auditing':True,
+		                                 'columnGroup': 'Auditing'})
+			self.columns.append(entry)
+
+	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,
+	                         widthOverrides, config):
+			col = {
+		        'code':     code,
+		        'name':     code,
+		        'grouping': code not in self.args['no_grouping'],
+		        'nicename': name or self.get_nicename(code),
+		        'datatype': datatype,
+		        'editable': editable,
+		        'hidden':   config.get('hidden', False),
+		        'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
+		        #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+		    }
+			return col
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
