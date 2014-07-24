@@ -1,17 +1,13 @@
 import time
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.api._base as base
+import datetime as _dt
+import qshot.api._base as _base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.sql.helpers as sqh
-import qshot.api.query as query
-import qshot.config_tasks as config_tasks
+import qshot.api.query as _api_query
 
-
-from qshot.loggers import register_logger, get_logname
-__debug = register_logger(get_logname(__file__)).debug
-__critical = register_logger(get_logname(__file__)).critical
+import qshot.loggers as _loggers
+__debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
+__critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
 
 
@@ -54,15 +50,29 @@ def find(entity_type,
          link_type  = -1,
 
          # what to return
-         return_query = True,
-         extract = False,
-         return2 = False,
+         query_id        = None,
+         return_old      = None,
+         return_new      = None,
+         return_query    = None,
+         extract_results = None,
 
          *expressions,
          **kwargs
     ):
+	tm = time.time()
+	query_start_date = _dt.datetime.now()
+	if (return_old,return_new,return_query,extract_results) == (None,None,None):
+		raise ArithmeticError('Must specify return2,return_query,extract')
 	expressions = list(expressions)
 	initial_args = locals().copy()
+
+	for k,v in initial_args.items():
+		if v==-1:
+			initial_args.pop(k)
+		if k in ('query_id', 'return_old', 'return_new',
+		         'return_query', 'extract_results'):
+			initial_args.pop(k)
+
 	TABLE = m.TABLES[entity_type]
 
 	ARGS = {}
@@ -109,7 +119,7 @@ def find(entity_type,
 		for k, v in ARGS.items():
 			if v != -1:
 				if k == 'project':
-					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 					"""
 					something really isnt working here:
 					DOESNT WORK:
@@ -119,21 +129,21 @@ def find(entity_type,
 					"""
 					QUERY_ARGS['expressions'].append(TABLE.project_id==ARGS['project'].id)
 
-					ARGS['project'] = base.resolve_entity('Project', ARGS['project'])
+					ARGS['project'] = _base.resolve_entity('Project', ARGS['project'])
 
 				elif k in TABLE.columns()\
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
 	# --------------------------------------------------------------------------
-	queryset = query.QuerySet(entity_type, **QUERY_ARGS)
+	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		date_query = query.DateQuery(q, ARGS['dates'])
+		date_query = _api_query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
-		q = date_query.query
+		q = date_query._api_query
 
 	queryset.query = q
 
@@ -146,20 +156,23 @@ def find(entity_type,
 			return [s.extract() for s in shots]
 		return shots
 
-	if return2:
+	if return_old:
+		return queryset.all()
+	elif return_new:
 		records = queryset.all()
 		result = {
-		    'query': queryset,
-		    'records': records,
-		    'data': [r.extract() for r in records],
-		    'args': initial_args
+		    'query':      queryset,
+		    'datatype':   'dict',
+		    'records':    records,
+		    'data':       [r.extract() for r in records],
+		    'args':       initial_args,
+		    'time':       time.time()-tm,
+		    'start_date': query_start_date,
+		    'end_date':   _dt.datetime.now()
 		}
 		return result
-
-	if query:
+	elif return_query:
 		return queryset
-	elif extract:
-		return [rec.extract() for rec in query]
-	else:
-		return queryset.all()
+	elif extract_results:
+		return [rec.extract() for rec in _api_query]
 

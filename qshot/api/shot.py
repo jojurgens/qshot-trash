@@ -26,11 +26,15 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(*args, **kwargs):
-	if CONFIG.IS_DEV:
-		import qshot.api.find as api_find
-		return api_find.find('Shot', *args, **kwargs)
-	else:
-		return _find(*args, **kwargs)
+	import qshot.api.find as api_find
+	reload(api_find)
+	print '23827 reload api.find'
+	return api_find.find('Shot', *args, **kwargs)
+##	if kwargs.get('api2'):
+##		import qshot.api.find as api_find
+##		return api_find.find('Shot', *args, **kwargs)
+##	else:
+##		return _find(*args, **kwargs)
 
 
 def create(
