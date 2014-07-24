@@ -182,12 +182,13 @@ def extract(xmlfile):
                     data['edl'].append([int(c['file']), int(c['vframe'])])
                 continue
 
-            if name == 'scen_cameraSettings' and child._attributes['camera']==u"UScreenCapture":
-                continue
+            if name == 'scen_cameraSettings':
+                if child._attributes['camera']==u"UScreenCapture":
+                    continue
             #    name = 'cameraSettings (%s)' % child._attributes['camera']
-            if name == 'scen_pass':
+            elif name == 'scen_pass':
                 name = child._attributes['name']#'scen_pass (%s)' % child._attributes['name']
-            if name=='scen_edl':
+            elif name=='scen_edl':
                 name = 'edl'
             if name in data:
                 used_names.setdefault(name, 0)
@@ -205,7 +206,11 @@ def extract(xmlfile):
                 #print  extracted['property'], extracted['value']
             else:
                 name = name.replace('scen_','')
-                if name in data:
+                if name == 'cameraSettings':
+                    # there may be some fringe cases where multiple cameras are used
+                    data.setdefault(name, [])
+                    data[name].append(extracted)
+                elif name in data:
                     data[name].update(extracted)
                 else:
                     data[name] = extracted
@@ -255,7 +260,7 @@ def extract(xmlfile):
 if __name__=='__main__':
     import time
     tm = time.time()
-    data = extract(r"D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\take.xml")
+    data = extract(r'N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t6/take.xml')
     tm = round(time.time()-tm, 3)
     import pprint
     print pprint.pformat(data)
