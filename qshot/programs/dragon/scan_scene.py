@@ -20,7 +20,7 @@ import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as paths
-import qshot.programs.dragon.untangle_xml as untangle_xml
+import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 # THINK: Do we want to log all events? If so, this will be done for every frame shot.
@@ -49,12 +49,11 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# temp hack
 	if 'model.Take' in str(type(takedata)):
 		print 'Take is already database record'
-		db_take = takedata
-		# NO, FUCK YOU
-		# takedata = paths.resolve_takedata_from_path(db_take.path_base)
-		takedata = db_take.extract()
-
-	code = api_take.get_code(**takedata)
+##		db_take = takedata
+##		takedata = db_take.extract()
+		code = takedata.code
+	else:
+		code = api_take.get_code(**takedata)
 
 	# Get take from database. Create it if it doesn't exist.
 	# todo: Maybe `create_if` is a little unintuitive
@@ -80,7 +79,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
-	            exposure_num = takedata['exposure_num'])
+	            #exposure_num = takedata['exposure_num']
+	            )
 
 	# read various camera related data from the take.xml file
 	_read_xml_data(st, vrb, TAKE, takedata, DATA)
@@ -145,11 +145,12 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 
 		# We usually get the audio path from the path template, but whatever is
 		# set in the take.xmlfile takes priority.
-		# todo: Should we audio_offset save this in microseconds or frames?
-		DATA['audio_offset'] = xmldata['audio']['segment']['microsecondOffset']
-		DATA['audio_offset'] = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
-		DATA['audio']        = xmldata['audio']['soundFile']
-		DATA['length_xsheet']= len(xmldata['edl'])
+		# todo: Should we save audio_offset in microseconds or frames?
+		DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
+		DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
+		DATA['audio']         = xmldata['audio']['soundFile']
+		DATA['length_xsheet'] = len(xmldata['edl'])
+		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 
 	if 'qshot-dev' in __file__:
 		return read()
@@ -242,29 +243,37 @@ log = loggers.register_logger(logname).debug
 
 
 
+
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
+##	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
+##		takedata.update({
+##		    'layer': 'xsheet',
+##		    'takenum': 1,
+##		    'projectname': 'solan2',
+##		    'seqname': 'q349.8',
+##		    'shotname': takedata['name'][:13]
+##		})
 if __name__=='__main__':
+	start_time = time.time()
 	from qshot.programs.dragon import paths
-	total_time = time.time()
 
 	TM = time.time()
 	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
 
-	for pth in [
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s002-0\xsheet_q349.8_s002-0_X1',
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s003-0\xsheet_q349.8_s003-0_X1',
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s004-0\xsheet_q349.8_s004-0_X1',
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s005-0\xsheet_q349.8_s005-0_X1',
-	    r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s006-0\xsheet_q349.8_s006-0_X1']:
+	for pth in ['N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t5/q002-0_s001-0_anim1-t5_X1']:
 		start_time = time.time()
 		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
-		takedata.update({
-		    'layer': 'xsheet',
-		    'takenum': 1,
-		    'projectname': 'solan2',
-		    'seqname': 'q349.8',
-		    'shotname': takedata['name'][:13]
-		})
+
 		scan_takedir(takedata, start_time=start_time)
 		print '\nDID TAKE in ',round(time.time()-start_time, 3)
 		takedata
+
+##if __name__=='__main__':
+##	start_time = time.time()
+##	from qshot.sql.model import Take
+##	take = Take.find_one(Take.code=='q002.0_s001.0_anim1_t5_x1')
+##	scan_takedir(take, start_time=start_time)
