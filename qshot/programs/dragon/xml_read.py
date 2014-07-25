@@ -1,0 +1,225 @@
+import sys
+import qshot
+if (qshot.ROOT_EXTERNAL + '/untangle') not in sys.path:
+    sys.path.append(qshot.ROOT_EXTERNAL + '/untangle')
+import untangle
+from qshot import Path
+
+def read(xmlfile):
+    from qshot import Path
+    xmlfile = Path(xmlfile)
+    text = xmlfile.read()
+    tree = untangle.parse(text)
+
+    NOTES = {}
+
+    data = _extract_node(tree.children[0], {}, NOTES)
+    data['scene'] = {}
+    for k, v in data.items():
+        if isinstance(v, basestring):
+            data['scene'][k] = data.pop(k)
+
+    _extract_notes(NOTES, data)
+
+    data = _cleanup(data)
+    # fuck this cleanup shit
+    for k, v in [(kk,vv) for kk,vv in data.items() if kk.startswith('X')]:
+        for i, cam in enumerate(data[k]['cameraSettings']):
+            data[k]['cameraSettings'][i] = _cleanup(cam)
+
+    _extract_camera(data)
+
+    data['xml'] = {
+        'path': xmlfile.str,
+        'created': xmlfile.created().str,
+        'modified': xmlfile.modified().str,
+        'text': text
+    }
+
+    return data
+
+
+
+def _extract_node(node, data, NOTES):
+    used_names = {}
+    data = node._attributes
+    notes = []
+
+    if node._name == 'scen_audio':
+        data = {
+            'soundFile': node._attributes['soundFile'],
+            'soundFileRelative': node._attributes['soundFileRelative']}
+        data.update(node.children[0]._attributes)
+        return {'audio': data}
+
+    if not node.children:
+        name = node._name.replace('scen_','')
+        if name == 'videoSource':
+            pass
+        elif node._attributes:
+            return {node._name.replace('scen_',''): node._attributes}
+        elif node.cdata:
+            return {node._name.replace('scen_',''): node.cdata}
+
+
+    for child in node.children:
+        name = child._name
+##        if node.children:
+##            print node._name, node.children
+##            pikkefitte = [_extract_node(c, -1, -1) for c in node.children]
+##            print node._name, pikkefitte
+
+        if name in ('scen_channels', 'scen_stereoSetup', 'scen_xsheetColumn',
+                    'scen_dmx3Setup', 'scen_mocoSetup'):
+            continue
+
+        if name=='scen_edl':
+            data['edl'] = []
+            for c in child.children:
+                data['edl'].append([int(c['file']), int(c['vframe'])])
+            continue
+
+        if name == 'scen_cameraSettings' \
+           and child._attributes['camera']==u"UScreenCapture":
+            continue
+        #    name = 'cameraSettings (%s)' % child._attributes['camera']
+        elif name == 'scen_pass':
+            name = child._attributes['name']#'scen_pass (%s)' % child._attributes['name']
+        elif name=='scen_edl':
+            name = 'edl'
+        elif name == 'scen_xnote':
+            #for x in child.children:
+            #    notes.append(x)
+            notes = child
+        elif name in data:
+            used_names.setdefault(name, 0)
+            used_names[name] += 1
+            name = '%s (%i)' % (name, used_names[name])
+
+        if name == 'scen_cameraSettings':
+            name
+        extracted = _extract_node(child, {}, NOTES)
+
+        if not extracted:
+            continue
+
+        if extracted.keys()==['audio']: # fok dat
+            data['audio'] = extracted['audio']
+
+        elif notes:
+            entry = notes._attributes
+            name = entry['name'].lower()
+            NOTES.setdefault(name, [])
+            for c1 in notes.children:
+                #values = c1._attributes
+                #values['frame'] = int(values['frame'])
+                NOTES[name].append(c1._attributes)
+                for c2 in c1.children:
+                    print '       c2',c2._name, c2._attributes
+
+        elif sorted(extracted.keys()) == [u'property', u'value']:
+            if extracted['property'] in ('External Flash', 'color', 'Picture Style',):
+                continue
+            data[extracted['property']] = extracted['value']
+            #print  extracted['property'], extracted['value']
+
+        elif extracted.keys()==['setting']:
+            name = extracted['setting']['property']
+            data[name] = extracted['setting']['value']
+
+        else:
+            name = name.replace('scen_','')
+            if name == 'cameraSettings':
+                # there may be some fringe cases where multiple cameras are used
+                data.setdefault(name, [])
+                data[name].append(extracted)
+            elif name == 'xnote':
+                # there may be some fringe cases where multiple cameras are used
+                #if 'frame' in
+                data.setdefault('notes', {})
+                data['notes'].setdefault(extracted['name'], [])
+                if 'note' in extracted:
+                    data['notes'][extracted['name']].append(extracted['note'])
+            elif name in data:
+                data[name].update(extracted)
+            else:
+                data[name] = extracted
+
+    return data
+
+
+def _cleanup(item):
+    for k, v in item.items():
+        k = str(k)
+        if v=='true':
+            item[k] = True
+        elif v=='false':
+            item[k] = False
+        elif isinstance(v, dict):
+            item[k] = _cleanup(v)
+        elif isinstance(v, list):
+            item[k] = v
+        elif v and isinstance(v, basestring):
+            if all([x.isdigit() for x in v])\
+               or v[0]=='-' and all([x.isdigit() for x in v[1:]]):
+                item[k] = int(v)
+            else:
+                item[k] = str(v)
+        else:
+            item[k] = str(v)
+##                elif all([x.isdigit() for x in v.replace('.','')]):
+##                    item[k] = round(float(v), len(v.split('.')[1]))
+    return item
+
+
+
+def _extract_camera(data):
+    captureSource = data.pop('captureSource')
+
+    # copy relevant camera info. If there is more than one exposure, use the
+    # first one if 2; second one if 3 or more
+    if 'X3' in data:
+        camera = [x for x in data['X2']['cameraSettings'] \
+                  if x['camera']==captureSource['captureSource']][0]
+        camera['_x'] = 'X2'
+    else:
+        camera = [x for x in data['X1']['cameraSettings'] \
+                  if x['camera']==captureSource['captureSource']][0]
+        camera['_x'] = 'X1'
+
+    data['camera'] = camera
+    data['camera']['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+
+def _extract_notes(NOTES, data):
+    if not NOTES:
+        data['notes'] = {}
+        data['notes_frames'] = {}
+        return
+
+    notes2 = {}
+    #data['notes'] = NOTES
+
+    for category in NOTES:
+        notes2.setdefault(category, {})
+        for entry in NOTES[category]:
+            notes2[category][int(entry['frame'])] = entry['message']
+
+    fr = {}
+    for category in NOTES:
+        for entry in NOTES[category]:
+            fr.setdefault(entry['frame'], {})
+            fr[entry['frame']][category] = entry['message']
+    data['notes'] = notes2
+    data['notes_frames'] = fr
+
+
+
+
+if __name__=='__main__':
+    import time
+    tm = time.time()
+    data = read(r'N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t5/take.xml')
+    tm = round(time.time()-tm, 3)
+    import pprint
+    print pprint.pformat(data)
+    print tm

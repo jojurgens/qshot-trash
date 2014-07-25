@@ -133,11 +133,10 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 ##	#	take_xml = Path(takedata['path_base']).parent / 'take.xml'
 
 	def read():
-		if CONFIG.reload_dragon:
-			reload(untangle_xml)
-
-		xmldata = untangle_xml.extract(takedata['xml'])
-		cam = xmldata['X1']['cameraSettings']
+		#if CONFIG.reload_dragon:
+		#	reload(xml_read)
+		xmldata = xml_read.read(takedata['xml'])
+		cam = xmldata['camera']
 
 		DATA.update({'aperture': cam['Aperture'],
 			         'iso':      cam['ISO'],
