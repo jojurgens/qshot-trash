@@ -51,8 +51,9 @@ def show_edit_gui(page):
 		if len(page.ENTITY_LIST2)==1:
 			take = page.ENTITY_LIST2[0]
 		else:
-			QtGui.QMessageBox.error(page.widget, 'Error',
-		                            'Nothing selected', QtGui.QMessageBox.Ok)
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.critical(page.widget, 'Error',
+			                           'Nothing selected', QtGui.QMessageBox.Ok)
 			return
 	# fetch the shot from database
 	shot = api_shot.find(projectname = take['projectname'],

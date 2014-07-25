@@ -13,7 +13,7 @@ del(imp, startup)
 
 from qshot.sql.model import Shot, Audiofile
 from qshot import Path
-from qshot.programs.dragon import HEAD, TAIL, OFFSET
+from qshot.programs.dragon.config import HEAD, TAIL, OFFSET
 import qshot.programs.dragon.paths as drpaths
 import qshot.apps.export_movie.export as export
 

@@ -1,5 +1,5 @@
 from qshot import Path
-from qshot.programs.dragon import HEAD, TAIL, OFFSET, FPS
+from qshot.programs.dragon.config import HEAD, TAIL, OFFSET, FPS
 import qshot.programs.dragon.paths as drpaths
 
 HELP = {

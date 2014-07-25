@@ -2,7 +2,7 @@ from qshot.sql.model import Project, Shot, Take
 import qshot.api._base as api_base
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
-	return '%s_%s_t%s_x%s' % (shotname, layer, takenum, exposure)
+	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
 
 
 def create_if(project, shot, code, commit=True):
@@ -35,11 +35,13 @@ def update(take,
            layer     = -1,
            takenum   = -1,
            exposure_num = -1,
+           exposures = -1,
            status    = -1,
 
            image_quality = -1,
            length_full = -1,
            length_real = -1,
+           length_xsheet = -1,
            head      = -1,
            tail      = -1,
            animator  = -1,

@@ -141,6 +141,8 @@ look = sdict(**{
         }
     }
 })
+look['colors']['grid']['text'] = look['colors']['text']
+
 
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:

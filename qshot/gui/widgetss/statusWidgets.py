@@ -256,12 +256,17 @@ class StatusCombo(EntityComboNEW):
 
 	def setValue(self, value, blockSignals=True):
 		self.blockSignals(blockSignals)
-		if value in ('',None):
+		if value in ('',None) and self.first_empty:
 			self.setCurrentIndex(0)
 		else:
+			if self.data[0] in ('',None):
+				raise ValueError('first data entry is empty')
 			for i, st in enumerate(self.data):
 				if st.code==value:
-					self.setCurrentIndex(i)
+					if self.first_empty:
+						self.setCurrentIndex(i+1)
+					else:
+						self.setCurrentIndex(i)
 		self.blockSignals(False)
 
 

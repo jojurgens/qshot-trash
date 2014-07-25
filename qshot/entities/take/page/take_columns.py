@@ -59,6 +59,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'hidden': True}),
 		    ('exposure_num',  'Exp num',   'str',        False, {'cellDelegateClass':TakeColorDelegate,
 		                                                         'hidden': True}),
+		    ('length_full',    '',         'int',        False, {'cellDelegateClass':TakeColorDelegate,
+		                                                         'hidden': True}),
+		    ('length_real',    '',         'int',        False, {'cellDelegateClass':TakeColorDelegate,
+		                                                         'hidden': True}),
 
 		    ('animator',        'Animator',       'str', True,  {'hidden': True}),
 		    ('lighting_camera', 'Cinematography', 'str', True,  {'hidden': True}),

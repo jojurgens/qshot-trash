@@ -144,7 +144,7 @@ def get_paths(projectname='', seqname='', shotname='',
 			args[k] = Path(v)
 
 	for k in ('seq-name', 'swallow', 'dragon_only', 'layer',
-	          'shotname', 'takenum', 'shot_shortname'):
+	          'shotname', 'takenum'):
 		del(args[k])
 
 	if dragon_only:

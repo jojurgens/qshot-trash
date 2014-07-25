@@ -74,8 +74,8 @@ def create_xsheets(projectname, seqname,
 
 	for cut in cutlist:
 		paths = take_paths.get_paths(projectname, seqname, **cut)
-		crt.create_xsheets(xsheet_takedir=paths['xsheet'],
-		                  overwrite=overwrite,
+		crt.create_xsheets(xsheet_path = paths['xsheet'],
+		                  overwrite = overwrite,
 		                  error_callback = error_callback,
 		                  **cut)
 

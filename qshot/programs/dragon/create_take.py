@@ -150,9 +150,13 @@ def create_take_db(arg1, seqname='', shotname='',
 	# Run scan_scene right away after creating folders, in order to create the
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
+	if CONFIG.reload_dragon:
+		reload(scan)
+
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['exposure_dir']) # fixme: resolves takenum wrong
 
+	# scan the take in order to craete actual Take databse record. This is kinda ugly
 	take = scan.scan_takedir(takedata, refresh_thumbnail=False, commit=True)
 
 	return take
@@ -358,7 +362,7 @@ def create_xsheets(projectname='', seqname='', shotname='',
 	return Path(paths['xsheet'])
 """
 
-def create_xsheets(xsheet_takedir=None,
+def create_xsheets(xsheet_path=None,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
@@ -389,7 +393,7 @@ def create_xsheets(xsheet_takedir=None,
 			return error_callback('Audio file missing: %s' % Path(audio_shot).name)
 		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
 
-	return write_take_xml(xsheet_takedir, **locals())
+	return write_take_xml(**locals())
 ##	length_audio_ms = int((length_audio / float(fps)) * 1000000)
 ##	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
 ##
@@ -413,7 +417,7 @@ def create_xsheet_tasks(shots):
 	shots
 
 
-def write_take_xml(takedir,
+def write_take_xml(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
@@ -445,7 +449,7 @@ def write_take_xml(takedir,
 		length_audio_ms = 0
 		pre_silence_ms = 0
 
-	xml = Path(takedir, 'take.xml')
+	xml = Path(xsheet_path)
 	if not overwrite and xml.exists():
 		if error_callback:
 			error_callback('Error: %s already exists' % xml.parent.name)

@@ -205,9 +205,19 @@ class Base(object):
 				data['note_count'] = {}
 			del(data['_note_count'])
 
+		# make sure all keys are strings (in case extracted data is used as **kwargs)
+		for k, v in data.items():
+			data[str(k)] = data.pop(k)
+
+		# make sure all keys are strings (in case extracted da6ta is used as **kwargs)
+		for k, v in data.items():
+			if isinstance(k, unicode):
+				raise TypeError('unicode: '+k)
+
 		if data.get('project_id') and self.__tablename__!='Project':
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 			return data
+
 		return data
 
 	# ---------------------------------------------
