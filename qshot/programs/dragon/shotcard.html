@@ -75,73 +75,6 @@ span.Mel{color: #96F;  font-size:18px; }
 
 div {overflow:hidden;}
 
-span.shitbang {
-	background: orange;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
-span.track {
-	background: orange;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-span.vfx {
-	background: pink;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-span.tod {
-	background: #3CF;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
-span.rig {
-	background: #F6F;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
-span.bs {
-	background: #FF0;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
-span.xx {
-	background: #6F0;
-	color: black;
-	font-size: 16px;
-	padding-top: 2px;
-	padding-bottom: 2px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
 
 span.printed {
 	color: gray;
@@ -167,6 +100,18 @@ td.lightGreyBorder {
 	border-left: 1px solid grey;
 	background-color: white;
 	padding-left: 5px
+}
+
+#td_bottomRow {
+	background-color: red;
+}
+#div_bottomRow:  {
+	border: 1px solid grey;
+	margin-top:5px;
+	padding:5px;						
+	text-align:justify
+	border-collapse: collapse;
+	background-color: yellow
 }
 </style>
 	</head>
@@ -204,7 +149,7 @@ td.lightGreyBorder {
 		</table>
 		<!-- end header -->
 
-		<!-- BANG A BANANA -->
+		<!-- MAIN TABLE -->
 		<table class=kuk width=710 style="table-layout:fixed;">
 			<tr>
 				<td colspan=2 valign=top>
@@ -289,20 +234,16 @@ td.lightGreyBorder {
                         {group}</div>
 				</td>
 			</tr>
-			<tr>
-				<td width="210">
+			<tr >
+				<td width="210" id="td_bottomRow">
 					<!-- SET -->
-					<div style="border: 1px solid grey;
-						margin-top:5px;
-						padding:5px;
-						border-collapse: collapse;
-						background-color: {set_color}"> <b> {set}</b>
+					<div id="div_bottomRow"  
+                    	style="background-color: {set_color}"> <b> {set}</b>
 					</div>
 				</td>
 				<td width="165">
 					<div style="border: 1px solid grey;
-						margin-top:5px;
-						background-color: white">
+						margin-top:5px;">
 
                     <table style="table-layout:fixed; font-size:14px; padding:1px">
                         <tr>
@@ -325,16 +266,13 @@ td.lightGreyBorder {
 					</div>
 				</td>
 				<td width="145">
-					<!--<div style="border: 1px solid grey;
+                	<div style="border: 1px solid grey;
 						margin-top:5px;
 						padding:5px;
                         text-align:justify
 						border-collapse: collapse;
-						background-color: white">
-                        	<span class="rig">rig</span>
-                            <span class="bs">blue</span>
-                      <span class="xx">xx</span></div>
-                      -->
+						background-color: white"> &nbsp</div>
+                      
 				</td>
 		</table>
 	  </div>
