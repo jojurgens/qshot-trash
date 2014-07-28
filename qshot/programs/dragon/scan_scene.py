@@ -19,7 +19,7 @@ import qshot.api.take as api_take
 import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
-import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict
 
@@ -40,8 +40,11 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	del(verbosity, start_time)
 
 	# Get project and shot from database
-	project = api.resolve('Project', takedata['projectname'])
-	shot = api.resolve('Shot', takedata['shotname'], project,
+	project = api.resolve('Project',
+	                      takedata['projectname'])
+	shot = api.resolve('Shot',
+	                   takedata['shotname'],
+	                   project,
 	                   joinedload=['sequence', 'tasks'])
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
@@ -52,12 +55,14 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 ##		db_take = takedata
 ##		takedata = db_take.extract()
 		code = takedata.code
+		TAKE = takedata
+		takedata = takedata.extract() # hack
 	else:
 		code = api_take.get_code(**takedata)
 
-	# Get take from database. Create it if it doesn't exist.
-	# todo: Maybe `create_if` is a little unintuitive
-	TAKE = api_take.create_if(project, shot, code, commit=False)
+		# Get take from database. Create it if it doesn't exist.
+		# todo: Maybe `create_if` is a little unintuitive
+		TAKE = api_take.create_if(project, shot, code, commit=False)
 
 	if not EVENTLOG and not TAKE.id:
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
@@ -65,9 +70,11 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		qshot.sql.events.NO_EVENTS = False
 
 	if not TAKE.id:
-		# todo: Need to deal with relative paths here
-		TAKE.path_base = takedata['takedir']
-		TAKE.xml = takedata['xml']
+		if CONFIG.MULTI_EXPOSURE:
+			paths = take_paths.get_paths(dragon_only=False, **takedata)
+			TAKE.path_base = paths['take_dir']
+		else:
+			TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st)
 
 	# Add more data to the take
@@ -86,16 +93,18 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_read_xml_data(st, vrb, TAKE, takedata, DATA)
 
 	# Real length of take, ie number of jpg frames.
-# (What if it's only raw?. Maybe count files in feed dir instead)
+	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
 	# inside Dragon with virtual, held and hidden frames
-	files_fullres    = takedata['takedir'].files('*.jpg')
+	#of 'takedir' in takedata
+	exposure_dir = DIRHACK('exposure', takedata)
+	files_fullres = exposure_dir.files('*.jpg')
 
 	# Check for raw frames if no jpg files found
 	if not files_fullres:
-		files_fullres    = takedata['takedir'].files('*.'+dconfig.RAW_EXT)
+		files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 	DATA['length_real'] = len(files_fullres)
 	#DATA['lengthxsheet'] = len(files_fullres)
 
@@ -122,20 +131,19 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 	return TAKE
 
+def DIRHACK(exposure, takedata):
+	return Path(takedata.get('takedir', takedata.get('path_base')))
+
 def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 	# todo: Which camera to read
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
-##	# todo shit
-##	# Take.path_base; takedata['take_dir']
-##	#if 'xml' in take:
-##	take_xml = takedata['xml']
-##	#else:
-##	#	take_xml = Path(takedata['path_base']).parent / 'take.xml'
 
 	def read():
-		#if CONFIG.reload_dragon:
-		#	reload(xml_read)
-		xmldata = xml_read.read(takedata['xml'])
+		if CONFIG.reload_dragon:
+			reload(xml_read)
+
+		paths = take_paths.get_paths(**takedata)
+		xmldata = xml_read.read(paths['xml'])
 		cam = xmldata['camera']
 
 		DATA.update({'aperture': cam['Aperture'],
@@ -165,10 +173,11 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 def _create_version(project, shot, TAKE, takedata,
                    verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
+	exposure_dir = DIRHACK('exposure', takedata)
 
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
-	            render_subdirs = takedata['takedir'],
+	            render_subdirs = exposure_dir,
 	            metadata       = None,
 	            cut_in         = 1,
 	            cut_out        = TAKE.length_real,
@@ -178,7 +187,7 @@ def _create_version(project, shot, TAKE, takedata,
 	            prnt           = True)
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
-	_log1(1, 'Look for versions in %s'%takedata['takedir'], verbosity, start_time)
+	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
 	file_versions = scan.find_versions_on_disk(**args)
 	_log1(1, 'Found version (%i files)' % len(file_versions[0].files), verbosity, start_time)
 
@@ -259,14 +268,13 @@ log = loggers.register_logger(logname).debug
 ##		})
 if __name__=='__main__':
 	start_time = time.time()
-	from qshot.programs.dragon import paths
 
 	TM = time.time()
 	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
 
-	for pth in ['N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t5/q002-0_s001-0_anim1-t5_X1']:
+	for pth in ['N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t4/q002-0_s001-0_anim1-t4_X1']:
 		start_time = time.time()
-		takedata = paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
+		takedata = take_paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 
 		scan_takedir(takedata, start_time=start_time)
 		print '\nDID TAKE in ',round(time.time()-start_time, 3)
