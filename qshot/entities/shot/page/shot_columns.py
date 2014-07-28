@@ -3,108 +3,12 @@ edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripColumn
-from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
-import qshot.qgrid.delegates
-from qshot.qt.color import Color2
-from qshot.qgrid.config import colors as COLORS
-import qshot.gui.scratch as guiscratch
+import qshot.qgrid.columns
+import qshot.entities.version.column as version_columns
+import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.shot.page.shot_cell as shot_cell
+from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
-RELOAD_SHOTNAME_PAINT = False
-class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		item = index.internalPointer()
-		data = item.itemData[index.column()]
-		fontColor, backgroundColor = super(ShortNameDelegate, self).getColors(painter, option, index, data)
-		if RELOAD_SHOTNAME_PAINT:
-			reload(guiscratch)
-		fontColor = guiscratch.ShortNameDelegate__getColors(data)
-		return fontColor, backgroundColor
-
-	def paintText(self, painter, option, index,
-	              fontColor, data, text, margin_left=0, margin_right=0,
-	              horizontal_align=None, vertical_align=Qt.AlignTop):
-		guiscratch.ShortNameDelegate__paintText(self, painter, option, index,
-		                                        fontColor, data, text, margin_left, margin_right,
-		                                        horizontal_align, vertical_align)
-
-
-class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(22,22,22)
-
-		if data['value'] in (1,'1'):
-			backgroundColor = Color2((255,224,123)).qbrush
-		elif data['value'] in (2,'2'):
-			backgroundColor = Color2((254,194,58)).qbrush
-		elif data['value'] in (3,'3'):
-			backgroundColor = Color2((255,90,90)).qbrush
-		else:
-			backgroundColor = Color2((120,120,120)).qbrush
-
-		return fontColor, backgroundColor
-
-
-class FuckYouRasmusDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(22,22,22)
-
-		if data['value'] ==  'c: 1, f: 1':
-			backgroundColor = Color2((100,200,85)).qbrush
-		elif data['value'] ==  'c: 0, f: 0':
-			backgroundColor = Color2((120,220,85)).qbrush
-		elif data['value'] == 'c: 1, f: 0':
-			backgroundColor = Color2((255,91,90)).qbrush
-		elif data['value'] == 'c: 0, f: 1':
-			backgroundColor = Color2((144,144, 255)).qbrush
-		elif data['value'] == 'NEW':
-			backgroundColor = Color2((255,210,0)).qbrush
-		else:
-			return super(FuckYouRasmusDelegate, self).getColors(painter, option, index, data)
-
-		return fontColor, backgroundColor
-
-
-class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(22,22,22)
-
-		if data['value'] ==  'same':
-			backgroundColor = Color2((124,190,124)).qbrush
-		elif data['value'] ==  'reject':
-			backgroundColor = Color2((240,95,95)).qbrush
-		elif data['value'] == 'missing':
-			backgroundColor = Color2((255,189,68)).qbrush
-		else:
-			backgroundColor = Color2((120,120,120)).qbrush
-		return fontColor, backgroundColor
-
-
-class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
-		data = data or index.internalPointer().itemData[index.column()]
-		columnCode = data._columnConfig['code']
-
-		fontColor =  QtGui.QColor(40,40,40)
-
-		if data['value'] ==  '2':
-			backgroundColor = Color2((154,219,255)).qbrush
-		elif data['value'] ==  '3':
-			backgroundColor = Color2((255,228,154)).qbrush
-		else:
-			backgroundColor = Color2((120,120,120)).qbrush
-		return fontColor, backgroundColor
 
 import qshot.qt.icons as qicons
 
@@ -119,7 +23,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, width=128),
-			#ThumbnailColumn(width=180),
 
 			('id',            'Database Id',   'id',       False,   {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
@@ -139,7 +42,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                               {'wordwrap': True,
 		                                                'delegate': 'shot',
 		                                                'columnGroup': 'Main'}),
-			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': ShortNameDelegate,
+			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': not SOLAN2,'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
@@ -196,15 +99,15 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': FuckYouRasmusDelegate,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': FuckYouMaipoDelegate,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': FuckYouShortcutDelegate,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
@@ -228,9 +131,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                           'auditing':True}),
 
 		    #VersionInfoColumn('image_sequence_info', 'Version Info', hidden=True),
-		    #VersionCountColumn('version_count', 'Count'),
-		    VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
-		    VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
+		    #version_columns.VersionCountColumn('version_count', 'Count'),
+		    version_columns.VersionColumn('version_latest',  'Latest Version', hidden=SOLAN, gridConfig=gridConfig),
+		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
 		]
 
 		if SOLAN:
@@ -342,7 +245,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		i += 1
 
 		for y, step in enumerate(steps):
-			task_column = TaskSummaryColumn('task:'+step,
+			task_column = task_cell.TaskSummaryColumn('task:'+step,
 						                    step.capitalize(),
 						                    editable = False,
 						                    width = 66,
