@@ -16,7 +16,9 @@ import qshot.qt.icons as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.stateful
 import qshot.loggers
+from qshot import Path
 from qshot.configg.gui import look
+from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
 
 _LOGNAME = 'qgui.entity_tabs'
@@ -135,6 +137,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		if page_type == 'Project':
 			self.setCurrentIndex(1)
 
+
 	def build_tabs(self, page_type):
 		ADD_TAB = self.addTab
 
@@ -156,9 +159,13 @@ class EntityTabWidget(TearOffableTabWidget):
 		            "Versions")
 
 		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
-		if page_type == 'Shot' and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+		if page_type == 'Shot' \
+		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+
+			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
+			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
 		if page_type == 'Sequence':
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
@@ -210,9 +217,11 @@ class EntityTabWidget(TearOffableTabWidget):
 			tab.clear()
 		self.__debug('EntityTabWidget.clear() done')
 
+
 	def _on_current_changed(self, *x):
 		if self._last_load_data:
 			self.load(**self._last_load_data)
+
 
 	def load(self, data, projectname='', seqname='', what=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
@@ -612,6 +621,112 @@ class LinkedTakesTab(EntityTab):
 		reload(scratch)
 		scratch.LinkedTakesTab__load(self, data)
 
+
+
+class ShotCardTab(EntityTab):
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/ShotCardTab'
+		super(ShotCardTab, self).__init__(parent, 'ShotCard', config_page,
+		                                      initialView = None,
+		                                      toolbar_module = None)
+
+	def build(self):
+		class ShotcardToolbar(QtGui.QWidget):
+			signal_print = QtCore.pyqtSignal()
+			signal_tear_off = QtCore.pyqtSignal()
+			signal_open_in_browser = QtCore.pyqtSignal()
+
+			def __init__(self, parent):
+				super(ShotcardToolbar, self).__init__(parent)
+				lay = QtGui.QVBoxLayout(self)
+				self.setLayout(lay)
+				lay.setMargin(0)
+				self.setContentsMargins(0,0,0,0)
+
+				butt1 = FlatHoverButt(self, width=25)
+				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
+				butt1.setIcon(qicons2.actions.printer.getQIcon())
+				lay.addWidget(butt1)
+
+				butt3 = FlatHoverButt(self, width=25)
+				butt3.clicked[bool].connect(lambda x: self.signal_open_in_browser.emit())
+				butt3.setIcon(qicons2.apps.chrome.getQIcon())
+				lay.addWidget(butt3)
+
+				butt2 = FlatHoverButt(self, width=25)
+				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
+				butt2.setIcon(qicons2.gui.open_in_new_window.getQIcon())
+				lay.addWidget(butt2)
+				butt2.hide()
+
+				lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum,
+				                              QtGui.QSizePolicy.Expanding))
+
+
+		mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(mainLayout)
+		widget = QtGui.QWidget(self)
+		mainLayout.addWidget(widget)
+		layout = QtGui.QHBoxLayout()
+		widget.setLayout(layout)
+		#layout.setMargin(0)
+		#self.setLayout(layout)
+		#self.setContentsMargins(0,0,0,0)
+
+		from qshot.qt.QtWebKit import QWebView
+		self.content = QWebView(self)
+		self.toolbar = ShotcardToolbar(self)
+		layout.addWidget(self.content)
+		layout.addWidget(self.toolbar)
+
+		self.toolbar.signal_print.connect(self.print_page)
+		self.toolbar.signal_tear_off.connect(self.tear_off)
+		self.toolbar.signal_open_in_browser.connect(self.open_in_browser)
+
+		#self.content.widget.setContentsMargins(0,0,0,0)
+
+	def load(self, data, dark_background=True):
+		self.data = data
+		html = self.get_html(self.data)
+		self.content.setHtml(html)
+		self.toolbar.show()
+
+	def get_html(self, data, dark_background=True):
+		import qshot.programs.dragon.shotcards.shotcard as shotcard
+		html = shotcard.write(data)
+
+		css_url = ('file:///' +  os.path.dirname(shotcard.__file__).replace('\\','/') +\
+		           '/shotcard.css')
+		html = html.replace('shotcard.css', css_url)
+
+		if dark_background:
+			html = html.replace(
+			    '<body style="font-family: Arial, Verdana, sans-serif; background-color:white">',
+			    '<body style="font-family: Arial, Verdana, sans-serif; background-color:rgb(88,88,88)">')
+		return html
+
+	def clear(self):
+		self.content.setHtml('')
+
+	def tear_off(self, *x):
+		pass
+
+	def print_page(self):
+		#html = self.content.html()
+		#page = Path().tempfile(suffix='.html')
+		#self.preview = QtGui.QPrintPreviewDialog(self.content)
+		#self.preview.exec_()
+		printer = QtGui.QPrinter(QtGui.QPrinter.HighResolution)
+		#printer.setOutputFormat(QtGui.QPrinter.PdfFormat)
+		printer.setOutputFileName("out.pdf")
+		self.content.print_( printer )
+
+	def open_in_browser(self):
+		html = self.get_html(self.data, dark_background=False)
+		page = Path().tempfile(suffix='.html')
+		page.write(html)
+		import webbrowser
+		webbrowser.open_new_tab(page)
 
 
 class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
