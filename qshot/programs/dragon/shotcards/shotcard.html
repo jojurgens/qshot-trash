@@ -2,118 +2,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-		<title>Untitled Document</title>
-		<style>
-p.first {
-	background-color: gray;
-}
-p.second {
-	background-color: red;
-}
-/*
-FORMATTED
-span.So{ color: red; font-size:18px; }
-span.Lu{ color: blue; font-size:18px; }
-span.Re{ color: green; font-size:18px; }
-span.Plo{color: fuchsia; font-size:18px; }
-span.Em{ color: brown; font-size:18px; }
-span.Kle{color: orange; font-size:18px; }
-span.Olr{color: teal; font-size:18px; }
-span.Mel{color: #96F;  font-size:18px; }
-*/
+		<title>ShotCards</title>
 
-span.So{ color: red; font-size:18px; }
-span.Lu{ color: blue; font-size:18px; }
-span.Re{ color: green; font-size:18px; }
-span.Plo{color: fuchsia; font-size:18px; }
-span.Em{ color: brown; font-size:18px; }
-span.Kle{color: orange; font-size:18px; }
-span.Olr{color: teal; font-size:18px; }
-span.Mel{color: #96F;  font-size:18px; }
-
-#circle {
-	width:25px;
-	height:25px;
-	border-radius:250px;
-	margin-right: 3px;
-	float: left;
-	font-size:14px;
-	font-weight: 300px;
-	color:black;
-	line-height:25px;
-	text-align:center;
-	background:orange
-}
-#square {
-	width:25px;
-	height:24px;
-	margin-right: 3px;
-	float: left;
-	font-size:14px;
-	font-weight: 300px;
-	color:black;
-	line-height:25px;
-	text-align:center;
-	background:orange
-}
-
-#halfCircle {
-     height:24px;
-     width:25px;
-     border-radius: 25px 25px 0 0;
-     	-moz-border-radius: 25px 25px 0 0;
-     	-webkit-border-radius: 20px 20px 0 0;
-	margin-right: 3px;
-	float: left;
-	font-size:14px;
-	font-weight: 300px;
-	color:black;
-	line-height:25px;
-	text-align:center;
-	background:orange
-}
-
-div {overflow:hidden;}
-
-
-span.printed {
-	color: gray;
-	font-size: 12px;
-}
-.table {
-	font: Arial, Verdana, sans-serif;
-}
-span.shot_shortcode {
- 	font-size: 60px;
-	font-weight: 800;
-	font-family: Arial, Geneva, sans-serif;
-	color: orange;
-}
-table.kuk {
-	border: 5px solid lightGrey;
-	background-color: lightGrey;
-	border-collapse: collapse;
-	vertical-align: top;
-	padding: 0px
-}
-td.lightGreyBorder {
-	border-left: 1px solid grey;
-	background-color: white;
-	padding-left: 5px
-}
-
-#td_bottomRow {
-	background-color: red;
-}
-#div_bottomRow:  {
-	border: 1px solid grey;
-	margin-top:5px;
-	padding:5px;						
-	text-align:justify
-	border-collapse: collapse;
-	background-color: yellow
-}
-</style>
+    <link href="shotcard.css" rel="stylesheet" type="text/css" />
 	</head>
 	<body style="font-family: Arial, Verdana, sans-serif; background-color:white">
 	 <!-- card start-->
@@ -237,45 +128,60 @@ td.lightGreyBorder {
 			<tr >
 				<td width="210" id="td_bottomRow">
 					<!-- SET -->
-					<div id="div_bottomRow"  
-                    	style="background-color: {set_color}"> <b> {set}</b>
+					<div id="div_bottomRow" style="background-color:{set_color}"> 
+                    	<b> {set}</b>
 					</div>
 				</td>
-				<td width="165">
-					<div style="border: 1px solid grey;
-						margin-top:5px;">
+				<td width="165" id="td_bottomRow" style="padding:0px">
+					<div id="div_bottomRow" style="padding:0px">
 
-                    <table style="table-layout:fixed; font-size:14px; padding:1px">
+                    <table style="table-layout:fixed; font-size:14px; padding:0px" border=0>
                         <tr>
-                            <td width=28px style="padding:5px; background:{dlg_color}">{dl}</td>
+                            <td width=28px style="padding:1px; color:green;"><b>{dl}<b></td>
                             <td width=1px></td>
-                            <td width=25px  style="padding:5px; padding-left:8px; background:#FC0; ">vfx</td>
+                            <td width=25px  style="padding:1px; padding-left:8px; color:blue;"><b>{fx}</b></td>
                             <td width=1px></td>
-                            <td width=90px%px  style="padding:5px; background:#6CF; margin-left:5px;">{tod}</td>
+                            <td width=90px%px  style="padding:1px;">{tod}</td>
                         </tr></table>
                   </div>
 				</td>
-                <td width="236">
-					<!-- SET -->
-					<div style="border: 1px solid grey;
-						margin-top:5px;
-						margin-left:5px;
-						padding:5px;
-						border-collapse: collapse;
-						background-color: {moco_color}"> <b> {moco}</b>
+                <td width="236"  id="td_bottomRow">
+					<!-- CAMERA MOVE -->
+					<div id="div_bottomRow" style="background-color: {moco_color}"> 
+                    	<b> {moco}</b> <!--style="background-color: {set_color}"-->
 					</div>
 				</td>
-				<td width="145">
-                	<div style="border: 1px solid grey;
-						margin-top:5px;
-						padding:5px;
-                        text-align:justify
-						border-collapse: collapse;
-						background-color: white"> &nbsp</div>
-                      
+				<td width="145"  id="td_bottomRow">
+                	<div id="div_bottomRow"> 
+                    	&nbsp
+					</div>
+
 				</td>
 		</table>
 	  </div>
      <!-- card end-->
+     <br />     <br />     <br />
+ 
+ <b>    
+<div style="width:100; margin:5; background-color:#81CFFE">165 Flaaklypa Tidende int. </div>
+<div style="width:100; margin:5; background-color:#9AFF9A">161 Forest modules         </div>
+<div style="width:100; margin:5; background-color:#8FF"   >117 Flaaklypa Town ext.    </div>
+<div style="width:100; margin:5; background-color:#FFE4C4">95	 Cabin_gorge            </div>
+<div style="width:100; margin:5; background-color:#FFA4A4">74	 Slidre Town            </div>
+<div style="width:100; margin:5; background-color:#FFFACD">69	 Frozen Lake            </div>
+<div style="width:100; margin:5; background-color:#FFD700">60	 Reodor House int.      </div>
+<div style="width:100; margin:5; background-color:#ADD8E6">58	 Reodor Camp1           </div>
+<div style="width:100; margin:5; background-color:#40E0D0">47	 Reodor Camp2           </div>
+<div style="width:100; margin:5; background-color:#66CDAA">37	 Cave                   </div>
+<div style="width:100; margin:5; background-color:#F0E68C">37	 Reodor House ext.      </div>
+<div style="width:100; margin:5; background-color:#EBC996">28	 Forest Kleppvold Camp1 </div>
+<div style="width:100; margin:5; background-color:#DEB887">28	 Frozen Riverbed        </div>
+<div style="width:100; margin:5; background-color:#FFC125">28	 Farm Ruin ext          </div>
+<div style="width:100; margin:5; background-color:#FFC1C1">24	 Forest Kleppvold Camp2 </div>
+<div style="width:100; margin:5; background-color:#FFFACD">23	 Flaaklypa extension    </div>
+<div style="width:100; margin:5; background-color:#E0EEEE">17	 Mountaintop            </div>
+<div style="width:100; margin:5; background-color:#FFAEB9">11	 Hillside               </div>
+<div style="width:100; margin:5; background-color:#7FFFD4">9	 Cabin int              </div>
+-->
 	</body>
 </html>

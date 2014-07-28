@@ -16,8 +16,9 @@ def write(shots):
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
 
-	htmlfile2 = htmlfile.replace('shotcard', 'shotcard_out')
+	htmlfile2 = htmlfile.replace('shotcard.html', 'shotcard_out.html')
 	htmlfile2.write(html)
+	print htmlfile2
 
 
 COLORS = {
@@ -30,6 +31,28 @@ COLORS = {
         'blue': [(112,159,255),    (0,96,255)],
         'fuchsia': [(201, 137, 255), (172,32,207)]
         }
+
+SET_COLORS = {
+	'Flaaklypa Tidende int.': '#B3CFFF',
+	'Forest modules':         '#9AFF9A',
+	'Flaaklypa Town ext.':    '#8FF   ',
+	'Cabin_gorge':            '#FFE4C4',
+	'Slidre Town':            '#FFA4A4',
+	'Frozen Lake':            '#FFFACD',
+	'Reodor House int.':      '#FFD700',
+	'Reodor Camp1':           '#ADD8E6',
+	'Reodor Camp2':           '#40E0D0',
+	'Cave':                   '#66CDAA',
+	'Reodor House ext.':      '#F0E68C',
+	'Forest Kleppvold Camp1': '#FFE1FF',
+	'Frozen Riverbed':        '#DEB887',
+	'Farm Ruin ext':          '#FFC125',
+	'Forest Kleppvold Camp2': '#FFC1C1',
+	'Flaaklypa extension':    '#FFFACD',
+	'Mountaintop':            '#E0EEEE',
+	'Hillside':               '#FFAEB9',
+	'Cabin int':              '#7FFFD4',
+}
 
 PUPPET_SHAPES = True
 
@@ -60,6 +83,8 @@ if __name__=='__main__':
 			for k, (sn,css,color) in ass_shortnames.items():
 				if k in text:
 					entries.append('<div id=%s style="background-color:%s">%s</div>' % (css, color, sn))
+			if not entries:
+				return '&nbsp'
 			space = '\n                        	'
 			return space + space.join(entries)
 	else:
@@ -71,12 +96,21 @@ if __name__=='__main__':
 			for k, v in ass_shortnames.items():
 				if k in text:
 					entries.append('<span class=%s>%s</span>' % (v,v))
+			if not entries:
+				return '&nbsp'
 			space = '\n                        	'
 			return space + space.join(entries)
 
 	shots = []
-	for s in shotdata:
+	for s in shotdata:#[100:300][::2]:
 		has_dialogue = s['has_dialogue'] not in (False,0,None)
+##		has_vfx = ([s[x] not in (False,None,'') \
+##		               for x in s.keys() if x.startswith('vfx')])
+##		has_vfxx = ','.join(map(str, has_vfx))
+##		has_vfxx = has_vfxx.replace('False','f')
+		has_vfx = any([s[x] not in (False,None,'') \
+		               for x in s.keys() if x.startswith('vfx')])
+
 		length = '%s fr - %s sec' % (s['cut_duration'],
 		                             round(s['cut_duration']/24.0, 1))
 		thumb = eval(s['_thumbnail'])
@@ -92,22 +126,18 @@ if __name__=='__main__':
 		    'rig':     s['sm_rig'],
 		    'set':     s['location'],
 		    's':       s['shortname'],
-		    'thumbnail': thumb,
-		    'shortname_color': '%i,%i,%i' % COLORS[s['_color']][1],
-		    'printed':  datetime.datetime.now().strftime('%b %d'),
+		    'tod':     s['time_of_day'],
+		    'moco':    s['sm_moco'],
+		    'dl': ('','dlg')[has_dialogue],
+		    'fx': ('','FITTE')[has_vfx],
 		    'group':   s['shotgroup_name'],
 
+		    'thumbnail': thumb,
+		    'printed':  datetime.datetime.now().strftime('%b %d'),
 
-		    'dlg_color': ('','#CF0')[has_dialogue],
-		    'dl': ('','dlg')[has_dialogue],
-
-		    'tod': s['time_of_day'],
-
-		    'moco':    s['sm_moco'],
-		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)],
-		    #CCF
-
-		    'set_color': 'green',
+		    'set_color': SET_COLORS.get(s['location'], ''),
+		    'shortname_color': '%i,%i,%i' % COLORS[s['_color']][1],
+		    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
 		}
 		for k,v in shot.items():
 			if v is None:
