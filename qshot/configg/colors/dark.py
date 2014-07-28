@@ -186,18 +186,14 @@ def ding_dong_diddle(data):
 			data[k] = ding_dong_diddle(v)
 	return data
 
-
-
-def default_stylesheets():
-	# note that this is defined in a function, not in main namespace, because we
-	# dont; want to import qt just yet
-	import qshot.ui.icons_gui.gui_qrc
-
-	CHECKBOX_STYLESHEET = ("""
+CHECKBOX = ("""
 		QCheckBox {
 		    spacing: 5px;
-		    color: red;
+	        margin-right: 3px;
+	        margin-bottom: 4px;
+	        text-ali
 		}
+	    QLabel { qproperty-alignment: AlignBottom; }
 
 		QCheckBox::indicator {
 		    width: 13px;
@@ -236,3 +232,141 @@ def default_stylesheets():
 		    image: url(:/icons/checkBox/checked-checkbox-16.png);
 		}
 	""")
+
+
+colors = {
+	    'tab_1': '64',
+	    'tab_2': '63',
+	    'tab_3': '62',
+	    'tab_4': '62',
+
+	    'sel_1': '85',
+	    'sel_2': '85',
+	    'sel_3': '70',
+	    'sel_4': '70'
+	}
+
+##				                         stop: 0.4 rgb(T2,T2,T2),
+##				                         stop: 0.5 rgb(T3,T3,T3),
+##
+##				                         stop: 0.4 rgb(S2,S2,S2),
+##				                         stop: 0.5 rgb(S3,S3,S3),
+TABWIDGET = """
+        QTabWidget::pane { /* The tab widget frame */
+             border-top: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 0px;
+             border-top: 1px solid rgb(55,55,55);
+         }
+         /*
+         QTabWidget::tab-bar {
+             left: 5px; / * move to the right by 5px * /
+         }
+         */
+
+         /* Style the tab using the tab sub-control. Note that
+             it reads QTabBar _not_ QTabWidget */
+
+         QTabBar::tab {
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(T1,T1,T1),
+                                         stop: 1.0 rgb(T4,T4,T4));
+             border: 1px solid rgb(50,50,50);
+             border-bottom: 0px;
+             /*border-bottom-color: pink; */
+             border-top-left-radius: 4px;
+             border-top-right-radius: 4px;
+             min-width: 8ex;
+
+             padding: 2px;
+             padding-left: 5px;
+             padding-right: 5px;
+         }
+
+         QTabBar::tab:selected, QTabBar::tab:hover {
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(S1,S1,S1),
+                                         stop: 1.0 rgb(S4,S4,S4));
+         }
+         /*
+         QTabBar::tab:selected {
+             border-color: #9B9B9B;
+             border-bottom-color: yellow; * same as pane color *
+         }
+         */
+
+         QTabBar::tab:!selected {
+             margin-top: 3px; /* make non-selected tabs look smaller */
+         }
+
+         /* make use of negative margins for overlapping tabs */
+         QTabBar::tab:selected {
+             /* expand/overlap to the left and right by 4px */
+             margin-left: 0px;
+             margin-right: 0px;
+         }
+
+         QTabBar::tab:first:selected {
+             margin-left: 0; /* the first selected tab has nothing to overlap with on the left */
+         }
+
+         QTabBar::tab:last:selected {
+             margin-right: 0; /* the last selected tab has nothing to overlap with on the right */
+         }
+
+         QTabBar::tab:only-one {
+             margin: 0; /* if there is only one tab, we don't want overlapping margins */
+         }"""
+
+TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
+                         .replace('T2', colors['tab_2'])\
+                         .replace('T3', colors['tab_3'])\
+                         .replace('T4', colors['tab_4'])\
+                         .replace('S1', colors['sel_1'])\
+                         .replace('S2', colors['sel_2'])\
+                         .replace('S3', colors['sel_3'])\
+                         .replace('S4', colors['sel_4'])
+
+
+HORIZONTAL_TABS = """
+        QTabWidget::pane {
+             border-left: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 0px;
+             border-left: 1px solid rgb(1,55,155);
+         }
+         QTabBar::tab {
+             background: rgb(1,T4,222);
+             border: 1px solid rgb(50,50,50);
+             border-bottom: 0px;
+             border-top-right-radius: 4px;
+             border-bottom-right-radius: 4px;
+             min-width: 8ex;
+
+             padding: 2px;
+             padding-top: 5px;
+             padding-bottom: 5px;
+         }
+
+         QTabBar::tab:selected, QTabBar::tab:hover {
+             background: rgb(65,1,S4);
+         }"""
+
+TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
+                         .replace('T2', colors['tab_2'])\
+                         .replace('T3', colors['tab_3'])\
+                         .replace('T4', colors['tab_4'])\
+                         .replace('S1', colors['sel_1'])\
+                         .replace('S2', colors['sel_2'])\
+                         .replace('S3', colors['sel_3'])\
+                         .replace('S4', colors['sel_4'])
+
+
+
+def default_stylesheet():
+	# note that this is defined in a function, not in main namespace, because we
+	# dont; want to import qt just yet
+	import qshot.ui.icons_gui.gui_qrc
+
+
+	return CHECKBOX #+ TABWIDGET

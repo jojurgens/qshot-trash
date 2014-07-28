@@ -376,6 +376,11 @@ def applyScheme(gui, dark=True, style='plastique'):
 				colorScheme.applyStyle(gui.gui.widget)
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
+
+		import qshot.configg.colors.dark
+		stylesheet = qshot.configg.colors.dark.default_stylesheet()
+		QtGui.QApplication.instance().setStyleSheet(stylesheet)
+
 	return colorScheme
 
 '''Menu with modified palette, where disabled actions only have dimmed text,

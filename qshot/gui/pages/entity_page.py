@@ -324,6 +324,8 @@ class EntityPage(object):
 		   or config.get('has_notes'):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
+			#from qshot.configg.colors.dark import HORIZONTAL_TABS
+			#self.sidebar_right_tabwidget.setStyleSheet(HORIZONTAL_TABS)
 		else:
 			pg._widget_right.hide()
 			return
