@@ -190,6 +190,7 @@ class Ui_MainWindow(object):
 
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.statusLabel)
 		self.f_status = StatusCombo(self.frame)
+		self.f_status.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_status.setObjectName(_fromUtf8("f_status"))
 
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
@@ -659,6 +660,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout.addWidget(self.label)
 		self.f_path = QtGui.QLineEdit(self.groupBox_3)
+		self.f_path.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_path.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);\n"
 "background-color:   transparent;"))
 		self.f_path.setFrame(False)
@@ -666,6 +668,15 @@ class Ui_MainWindow(object):
 		self.f_path.setObjectName(_fromUtf8("f_path"))
 
 		self.horizontalLayout.addWidget(self.f_path)
+		self.shoot_frames_refreshCheckBox = QtGui.QCheckBox(self.groupBox_3)
+		self.shoot_frames_refreshCheckBox.setChecked(True)
+		self.shoot_frames_refreshCheckBox.setObjectName(_fromUtf8("shoot_frames_refreshCheckBox"))
+
+		self.horizontalLayout.addWidget(self.shoot_frames_refreshCheckBox)
+		self.shoot_frames_thumbnailCheckBox = QtGui.QCheckBox(self.groupBox_3)
+		self.shoot_frames_thumbnailCheckBox.setObjectName(_fromUtf8("shoot_frames_thumbnailCheckBox"))
+
+		self.horizontalLayout.addWidget(self.shoot_frames_thumbnailCheckBox)
 		self.f_id = QtGui.QLineEdit(self.groupBox_3)
 		self.f_id.setMaximumSize(QtCore.QSize(40, 16777215))
 		self.f_id.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -733,7 +744,9 @@ class Ui_MainWindow(object):
 		self.menubar.addAction(self.menuDebug.menuAction())
 
 		self.retranslateUi(MainWindow)
+		QtCore.QObject.connect(self.shoot_frames_refreshCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.shoot_frames_thumbnailCheckBox.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
+		MainWindow.setTabOrder(self.f_comments, self.f_animator)
 		MainWindow.setTabOrder(self.f_animator, self.f_lighting_camera)
 		MainWindow.setTabOrder(self.f_lighting_camera, self.f_camera_assistant)
 		MainWindow.setTabOrder(self.f_camera_assistant, self.f_layer)
@@ -744,7 +757,9 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.f_camera, self.f_aperture)
 		MainWindow.setTabOrder(self.f_aperture, self.f_shutter)
 		MainWindow.setTabOrder(self.f_shutter, self.f_iso)
-		MainWindow.setTabOrder(self.f_iso, self.f_comments)
+		MainWindow.setTabOrder(self.f_iso, self.f_status)
+		MainWindow.setTabOrder(self.f_status, self.copyFromLineEdit)
+		MainWindow.setTabOrder(self.copyFromLineEdit, self.shoot_frames_thumbnailCheckBox)
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "QTake beta 0.1", None, QtGui.QApplication.UnicodeUTF8))
@@ -881,6 +896,8 @@ class Ui_MainWindow(object):
 		self.button_open_dir_3.setText(QtGui.QApplication.translate("MainWindow", "Settings", None, QtGui.QApplication.UnicodeUTF8))
 		self.groupBox_3.setTitle(QtGui.QApplication.translate("MainWindow", "Shoot Notes ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label.setText(QtGui.QApplication.translate("MainWindow", "Take Folder:", None, QtGui.QApplication.UnicodeUTF8))
+		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))
+		self.shoot_frames_thumbnailCheckBox.setText(QtGui.QApplication.translate("MainWindow", "thm", None, QtGui.QApplication.UnicodeUTF8))
 		self.menuDo_Shit.setTitle(QtGui.QApplication.translate("MainWindow", "Sequence", None, QtGui.QApplication.UnicodeUTF8))
 		self.menuDebug.setTitle(QtGui.QApplication.translate("MainWindow", "Debug", None, QtGui.QApplication.UnicodeUTF8))
 		self.menuSync.setTitle(QtGui.QApplication.translate("MainWindow", "Sync", None, QtGui.QApplication.UnicodeUTF8))

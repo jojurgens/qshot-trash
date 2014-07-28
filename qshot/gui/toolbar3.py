@@ -134,16 +134,16 @@ class ToolBar(QtGui.QToolBar):
 		if CONFIG.VIEWBUTTONS > 0:
 			buttRow = self.view_buttons
 			menuButt = self.view_buttons_menuButton
-			print 'self.isVisible()', self.isVisible()
+##			print 'self.isVisible()', self.isVisible()
 			if self.isVisible():
-				print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
+##				print 'vis r/m', buttRow.isVisible(), menuButt.isVisible()
 				if buttRow.isVisible():# and not menuButt.isVisible():
-					print 'HIDE'
-					#menuButt.setVisible(True)
+##					print 'HIDE'
+##					menuButt.setVisible(True)
 					menuButt.setActive(False)
 				else:
-					print 'SHOW'
-					#menuButt.setStyleSheet('background-color:fuchsia')
+##					print 'SHOW'
+##					menuButt.setStyleSheet('background-color:fuchsia')
 					menuButt.setActive(True)
 
 

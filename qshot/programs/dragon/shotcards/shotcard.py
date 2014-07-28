@@ -95,10 +95,16 @@ def do_shot(s):
 
 	length = '%s fr - %s sec' % (s['cut_duration'],
 	                             round(s['cut_duration']/24.0, 1))
-	thumb = eval(s['_thumbnail'])
-	thumb = 'file:///' + thumb['thumbnail_path']
-	if '%' in thumb:
-		thumb = thumb % 240
+	if s['_thumbnail']=='deferred':
+		thumb = ''
+	else:
+		thumb = eval(s['_thumbnail'])
+		thumb = 'file:///' + thumb['thumbnail_path']
+		if '%' in thumb:
+			thumb = thumb % 240
+	shortname_color = SHOT_COLORS.get(s['_color'], '')
+	if shortname_color:
+		shortname_color = '%i,%i,%i' % shortname_color[1]
 	shot = {
 	    'code':    s['code'].replace('_',' '),
 	    'title':   s['title'],
@@ -118,7 +124,7 @@ def do_shot(s):
 	    'printed':  datetime.datetime.now().strftime('%b %d'),
 
 	    'set_color': SET_COLORS.get(s['location'], ''),
-	    'shortname_color': '%i,%i,%i' % SHOT_COLORS[s['_color']][1],
+	    'shortname_color': shortname_color,
 	    'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
 	}
 	for k,v in shot.items():

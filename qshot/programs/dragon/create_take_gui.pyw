@@ -110,7 +110,6 @@ class CreateTakeGui(window2.MainWindow):
 	             total_length = 0,
 	             load_take = None,
 	             lazy = False):
-##	             **swallow):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 		self.DICT = self.__dict__
@@ -159,7 +158,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def open_dir(self):
 		try:
-			Path(self.form.gui.f_path.toPlainText()).startfile()
+			Path(self.form.gui.f_path.text()).startfile()
 		except Exception as err:
 			err = AngryBobby(self, title=err.__class__.__name__,
 			                 message=str(err), showCancel=False)
@@ -301,14 +300,11 @@ class CreateTakeGui(window2.MainWindow):
 			self.form.click.play()
 			#paths = self.DADDY.get_paths()
 			shoot_test_frame(paths)
-		self.formk.scan_scene()
-		self.take_saved.emit(self.form.current_take)
 
 		# refresh qshot's take data
-		self.parent().scan_scene()
+		self.form.scan_scene()
+		self.take_saved.emit(self.form.current_take)
 
-
-		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
 	def save(self):
@@ -378,7 +374,8 @@ class Form(QtCore.QObject, details._FormBase):
 	def scan_scene(self):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
-		scan.scan_takedir(self.current_take, refresh_thumbnail=True)
+		scan.scan_takedir(self.current_take,
+		                  refresh_thumbnail=True)
 
 
 

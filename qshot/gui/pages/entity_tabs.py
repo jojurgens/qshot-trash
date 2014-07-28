@@ -718,7 +718,7 @@ class ShotCardTab(EntityTab):
 		#self.preview.exec_()
 		printer = QtGui.QPrinter(QtGui.QPrinter.HighResolution)
 		#printer.setOutputFormat(QtGui.QPrinter.PdfFormat)
-		printer.setOutputFileName("out.pdf")
+		#printer.setOutputFileName("out.pdf")
 		self.content.print_( printer )
 
 	def open_in_browser(self):

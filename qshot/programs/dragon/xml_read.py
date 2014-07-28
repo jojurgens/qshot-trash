@@ -27,7 +27,7 @@ def read(xmlfile):
         for i, cam in enumerate(data[k]['cameraSettings']):
             data[k]['cameraSettings'][i] = _cleanup(cam)
 
-    _extract_camera(data)
+    data['camera'] = _extract_camera(data)
 
     data['xml'] = {
         'path': xmlfile.str,
@@ -174,21 +174,21 @@ def _cleanup(item):
 
 
 def _extract_camera(data):
-    captureSource = data.pop('captureSource')
-
+    import qshot.programs.dragon.config as dconfig
+    captureSource = data.pop('captureSource', dconfig.CAMERA)
     # copy relevant camera info. If there is more than one exposure, use the
     # first one if 2; second one if 3 or more
+    exposure = data['X1']
     if 'X3' in data:
-        camera = [x for x in data['X2']['cameraSettings'] \
-                  if x['camera']==captureSource['captureSource']][0]
-        camera['_x'] = 'X2'
-    else:
-        camera = [x for x in data['X1']['cameraSettings'] \
-                  if x['camera']==captureSource['captureSource']][0]
-        camera['_x'] = 'X1'
+        exposure = data['X2']
+    elif 'X3' in data:
+        exposure = data['X3']
 
-    data['camera'] = camera
-    data['camera']['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    camera = [x for x in exposure['cameraSettings'] \
+                      if x['camera']==captureSource][0]
+    camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
+    return camera
+
 
 def _extract_notes(NOTES, data):
     if not NOTES:

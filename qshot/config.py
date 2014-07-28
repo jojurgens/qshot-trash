@@ -105,6 +105,8 @@ if debug['show_imseq_info_tooltip'] or debug['show_tooltip_cell_pformat']:
 	print 'Warning: debug pformat tooltip is enabled. This may slow things down a lot'
 reload_dragon = debug['reload_dragon_create']
 
+MULTI_EXPOSURE = False
+
 if not IS_DEV:
 	for k in debug.keys():
 		debug[k] = False

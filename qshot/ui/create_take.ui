@@ -428,7 +428,11 @@ QLabel::hover {
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="StatusCombo" name="f_status"/>
+             <widget class="StatusCombo" name="f_status">
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
+             </widget>
             </item>
            </layout>
           </item>
@@ -1698,6 +1702,23 @@ background-color:   transparent;</string>
           </widget>
          </item>
          <item>
+          <widget class="QCheckBox" name="shoot_frames_refreshCheckBox">
+           <property name="text">
+            <string>rfr</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="shoot_frames_thumbnailCheckBox">
+           <property name="text">
+            <string>thm</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <widget class="QLineEdit" name="f_id">
            <property name="maximumSize">
             <size>
@@ -1828,6 +1849,7 @@ background-color:   transparent;</string>
   </customwidget>
  </customwidgets>
  <tabstops>
+  <tabstop>f_comments</tabstop>
   <tabstop>f_animator</tabstop>
   <tabstop>f_lighting_camera</tabstop>
   <tabstop>f_camera_assistant</tabstop>
@@ -1839,10 +1861,29 @@ background-color:   transparent;</string>
   <tabstop>f_aperture</tabstop>
   <tabstop>f_shutter</tabstop>
   <tabstop>f_iso</tabstop>
-  <tabstop>f_comments</tabstop>
+  <tabstop>f_status</tabstop>
+  <tabstop>copyFromLineEdit</tabstop>
+  <tabstop>shoot_frames_thumbnailCheckBox</tabstop>
  </tabstops>
  <resources>
   <include location="icons/qrc.qrc"/>
  </resources>
- <connections/>
+ <connections>
+  <connection>
+   <sender>shoot_frames_refreshCheckBox</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>shoot_frames_thumbnailCheckBox</receiver>
+   <slot>setEnabled(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>598</x>
+     <y>493</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>667</x>
+     <y>493</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
 </ui>

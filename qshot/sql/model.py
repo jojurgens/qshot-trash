@@ -13,7 +13,8 @@ func = sq.expression.func
 
 import qshot.sql.config as _config
 import qshot.sql.base as _b
-from qshot.sql.base import DeclarativeBase
+# need to import Base for backw compatibility
+from qshot.sql.base import DeclarativeBase, Base
 import qshot.sql.events as _events
 import qshot.sql.helpers as sqh
 

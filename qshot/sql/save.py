@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 import time
-from qshot.sql.model import Base, TABLES, Asset, Shot, Task, User
+from qshot.sql.model import DeclarativeBase, TABLES, Asset, Shot, Task, User
 
 from qshot.loggers import register_logger
 __debug = register_logger('qshot.sql.save').debug
@@ -84,7 +84,7 @@ def create_tasks(link_type, step, entities, commit = True,
 
 def _create_tasks_check_entities(entities):
 	entity_ids = None
-	if all([[isinstance(x, Base) for x in entities]]):
+	if all([[isinstance(x, DeclarativeBase) for x in entities]]):
 		pass
 	elif all([[isinstance(x, (int, long)) for x in entities]]):
 		entity_ids = entities
