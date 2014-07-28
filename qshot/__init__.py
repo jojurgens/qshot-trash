@@ -50,27 +50,31 @@ elif 'beta' in _pth:
 rootdir = opd(__file__).replace('\\','/')
 shitdir = opd(rootdir)
 testdir = shitdir + '/tests'
-rootdir_qshot_releases = opd(opd(rootdir))
-rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+#rootdir_qshot_releases = opd(opd(rootdir))
+#rootdir_qscripts = opd(opd(rootdir_qshot_releases))
+ROOT = rootdir
+ROOT_PACKAGE = shitdir
+ROOT_EXTERNAL = shitdir + '/external'
+
 del(opd)
 
 # ------------------------------------------------------------------------------
 
 # STARTUP PATHS
-try:
-	import qconfig.environment as qenv
-except:
-	_sys.path.append(rootdir_qscripts)
-	_sys.path.append(rootdir_qscripts+'/packages')
-	try:
-		# temp git hack
-		import qconfig.environment as qenv
-	except:
-		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
-			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
-		else:
-			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
-		import qconfig.environment as qenv
+##try:
+##	import qconfig.environment as qenv
+##except:
+##	_sys.path.append(rootdir_qscripts)
+##	_sys.path.append(rootdir_qscripts+'/packages')
+##	try:
+##		# temp git hack
+##		import qconfig.environment as qenv
+##	except:
+##		if _os.path.exists(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts'):
+##			_sys.path.append(r'C:\Users\joju\OneDrive\pipeline\qscripts\qscripts_jj2\qscripts')
+##		else:
+##			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
+##		import qconfig.environment as qenv
 
 try:
 	from qshot.lib.qpath import Path, PathStr

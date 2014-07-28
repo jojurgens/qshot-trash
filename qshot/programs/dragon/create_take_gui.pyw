@@ -300,8 +300,13 @@ class CreateTakeGui(window2.MainWindow):
 		for i in range(self.form.gui.shoot_frames_spinBox.value()):
 			self.form.click.play()
 			#paths = self.DADDY.get_paths()
-			shoot_test_frame(paths, refresh_qshot=True)
-			self.take_saved.emit(self.form.current_take)
+			shoot_test_frame(paths)
+		self.formk.scan_scene()
+		self.take_saved.emit(self.form.current_take)
+
+		# refresh qshot's take data
+		self.parent().scan_scene()
+
 
 		#print process.communicate()
 		self.setCursor(QtCore.Qt.ArrowCursor)
@@ -719,7 +724,7 @@ def show_cuts(parent, shotname):
 	widget.load(shotname.split('_')[0])
 
 
-def shoot_test_frame(paths, refresh_qshot=True, run_as_subprocess=False):
+def shoot_test_frame(paths):
 	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
 	jpg = Path(paths['frame'] % (i, 'jpg'))
@@ -835,32 +840,28 @@ BUTTON_STYLESHEET = {
 ##	                    audiopath    = shot.audio is not None,
 ##	                    thumbnail    = shot.thumbnail)
 ##	return gui
-##
-##
-##if __name__=='__main__':
-##	from qshot.qt.darkscheme import applyScheme
-##	app = QtGui.QApplication([])
-##	#gui = main(None, 'solan2', 'q002.0', 'q002.0_s001.0')
-##
-##	SHOT = 'q164.0_s001.0'
-##	gui = main(1,1,1,1,
-##	           DEBUG={'animator': u'Cesar',
-##	                  'audiopath': True,
-##	                  'lighting_camera': u'Morten.s',
-##	                  'parent': None,
-##	                  'projectname': 'solan2',
-##	                  'seqname': SHOT.split('_')[0],
-##	                  #'shot_id': 18574L,
-##	                  'shotname': SHOT,
-##	                  'thumbnail': {'filmstrip': {'frames': 16,
-##	                                              'gapsize': 5L,
-##	                                              'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_filmstrip_%i.jpg',
-##	                                              'sizes': '320'},
-##	                                'thumbnail': {'path': u'S:/pipeline/qshot_storage/thumbnails/Version/11267//q002.0_s001.0_thumbnail_%i.jpg',
-##	                                              'sizes': [64, 128, 240, 320, 512, 720],
-##	                                              'sourceframe': 40}},
-##	                  'total_length': 100L})
-##	#take.move(QtCore.QPoint(1600, 50))
-##	applyScheme(gui)
-##	gui.show()
-##	sys.exit(app.exec_())
+
+
+if __name__=='__main__':
+	ARGS = {'lazy': False,
+	        'seqname': u'q002.0',
+	        'parent': None,
+	        'load_take': None,
+	        'shotname': u'q002.0_s001.0',
+	        'shot_seconds': '3.2 sec',
+	        'length_with_handles': None,
+	        'lighting_camera': '',
+	        'shot_length': 79,
+	        'projectname': u'solan2',
+	        'total_length': 0,
+	        'audiopath': '',
+	        'shot_id': 18574,
+	        'thumbnail': None,
+	        'animator': u'Cesar'}
+
+	from qshot.qt.darkscheme import applyScheme
+	app = QtGui.QApplication([])
+	gui = CreateTakeGui(**ARGS)
+	#applyScheme(gui)
+	gui.show()
+	sys.exit(app.exec_())

@@ -1,3 +1,5 @@
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS = True
 if 0:
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname=='solan2')

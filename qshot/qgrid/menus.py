@@ -165,7 +165,7 @@ class ViewMenu(BaseMenu):
 
 		# Grouping
 		if self.gridConfig['enableGrouping']:
-			action = self.groupingMenu()
+			action = self.buildGroupingMenu()
 			action.setIcon(icons['grouping'].getQIcon())
 			action.sig_setGrouping.connect(
 				lambda n: self.emit_signal('setGrouping', n))
@@ -251,8 +251,8 @@ class ViewMenu(BaseMenu):
 		return menu
 
 
-	def groupingMenu(self):
-		if not QCONFIG.ALPHA:
+	def buildGroupingMenu(self):
+		if not QCONFIG.VIEW_GROUPING:
 			return
 		gmenu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
 		self.addAction(gmenu.menuAction())
