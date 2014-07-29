@@ -14,18 +14,19 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('  '))
 
-		b = self.status_gui_button = widgets.FlatHoverButt(self, 'Status Summary',
+		if self.project['code'] in ('knutsen','rulletrappen'):
+			b = self.status_gui_button = widgets.FlatHoverButt(self, 'Status Summary',
 		                                                   tip='Show task status summary',
 		                                                   icon=qicons2.view.bar_chart_grey.getQIcon(),
 		                                                   width = 120)
 
-		self.statusMenu = QtGui.QMenu(self)
-		ac = actions._show_task_status_action(
-		                   self, 'action', 'Asset', 'knutsen', 'Knutsen Assets')
-		self.statusMenu.addAction(ac)
-		ac = actions._show_task_status_action(
-		                   self, 'action', 'Shot', 'knutsen', 'Knutsen Shots')
-		self.statusMenu.addAction(ac)
-		b.setMenu(self.statusMenu)
+			self.statusMenu = QtGui.QMenu(self)
+			ac = actions._show_task_status_action(
+				               self, 'action', 'Asset', 'knutsen', 'Knutsen Assets')
+			self.statusMenu.addAction(ac)
+			ac = actions._show_task_status_action(
+				               self, 'action', 'Shot', 'knutsen', 'Knutsen Shots')
+			self.statusMenu.addAction(ac)
+			b.setMenu(self.statusMenu)
 
-		self.addWidget(self.status_gui_button)
+			self.addWidget(self.status_gui_button)

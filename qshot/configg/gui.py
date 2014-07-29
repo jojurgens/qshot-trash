@@ -5,6 +5,9 @@ class UserError(Exception):
 class DatabaseError(BaseException):
 	pass
 
+
+CUSTOM_STYLESHEETS = True
+
 print_calls = {
     'startup': False,
     'api.query/args': False,

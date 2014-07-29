@@ -160,7 +160,7 @@ class TaskThumbnailColumn(qshot.qgrid.columns.Column):
 
 # merge this w ProjectStatus and shit
 class TaskStepColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
         'code': 'step',
@@ -179,7 +179,7 @@ class TaskStepColumn(qshot.qgrid.columns.Column):
 
 # merge this w ProjectStatus and shit
 class TaskStatusColumn(qshot.qgrid.columns.Column):
-	_statuses = qshot.config_tasks.get_statuses('', '',  '')
+	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
         'code': 'status',

@@ -709,14 +709,10 @@ class EntityPage(object):
 			self.CONTROLLER.signal_dataLoaded.connect(
 				lambda x: self.widget.signal_data_loaded.emit(x))
 
+
+			# selection changed signals:
 			# controller.selectionChanged routes all selectionChanged from grids
 			# through one signal. Passes view and list of a selection dicts
-
-			self.CONTROLLER.signal_selectionChanged.connect(
-			    self._on_grid_selection_changed)
-
-			# selection changed signals
-
 			if CONFIG.EMIT_DATA:
 				self.CONTROLLER.signal_selectionChanged.connect(
 				    lambda *x: self.widget.signal_view_selection_changed.emit(self, *x))

@@ -76,6 +76,8 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 	for cut in cuts:
 		code = cut.clip_name[:13]
 		cut.CODE = code
+		if code=='ERROR':
+			return
 		if code in existing_names:
 			if 'a' not in existing_names[code].CODE:
 				existing_names[code].CODE = code+'a'
@@ -85,6 +87,7 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 					cut.CODE = code+x
 					letters = None
 		existing_names[cut.CODE] = cut
+
 
 	VERSIONS = []
 	new_shots = []
@@ -250,14 +253,16 @@ def copy_breakdown_data(source, dest):
 
 
 if __name__=='__main__':
-	existing_seqs = execute("SELECT `code` FROM Sequence WHERE projectname = 'solan2_animatiasdasdasdasdasdasdc35'")
-	existing_seqs = [q['code'] for q in existing_seqs]
+	existing_seqs = execute("SELECT `seqname` FROM Shot "
+	                        "WHERE projectname = 'solan2_animatic35' AND seqname IS NOT NULL "
+	                        "GROUP BY seqname ORDER BY seqname")
+	existing_seqs = [q['seqname'] for q in existing_seqs]
 	edls = Path('N:/solan2_animatic35/editorial/publish/edl/').files('*.edl')
 	all_seqs = [edl.stem.split('_')[0] for edl in edls]
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
 	for seq in new_seqs:
 		print seq
-		#get_paths(seq)
+		get_paths(seq)
 		import_sequence(seq)
 		seq
 	seq

@@ -80,7 +80,7 @@ class ComboView(QtGui.QListView):
 
 class CheckBoxCombo(QComboBox):
 	# changed signal is emitted by onClicked and onEditTextChanged
-	# This happens while combo view is still visiible or while editing the text
+	# This happens while combo view is still visible or while editing the text
 	checkStateChanged = QtCore.pyqtSignal(list)
 	finishedEditing = QtCore.pyqtSignal(list)
 	#tabKeyPressed = QtCore.pyqtSignal(object)

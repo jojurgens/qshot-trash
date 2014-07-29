@@ -267,7 +267,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
 
-		if not CONFIG.IS_DEV:
+		if not CONFIG.DEMO:
 			self.gui.url.hide()
 ##			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
 ##			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
@@ -861,28 +861,28 @@ class Config(DictMixin):
 ##					avoid_goddamn_crash(v, depth+4)
 ##		avoid_goddamn_crash(settings)
 
-##		if not settings:
-##			'''When launching a new version for the first time, copy over settings
-##			from previously used one (if any). Do not copy grid settings, since
-##			that just lead to a world of pain if columns have been added or removed.
-##
-##			TODO: Some way of counting columns, to detect if columms have changed.
-##			TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-##			previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##			for k in dict((k, previous_qsettings.value(k)) \
-##			                         for k in previous_qsettings.allKeys()):
-##				if not k.startswith('views:'):
-##					settings[k] = previous_qsettings.value(k)
-##			settings
+		if not settings:
+			'''When launching a new version for the first time, copy over settings
+			from previously used one (if any). Do not copy grid settings, since
+			that just lead to a world of pain if columns have been added or removed.
 
-##		try:
-##			if settings.get('last_version_used') != qshot.__doc_version__:
-##				settings.pop('initial_page', None)
-##				settings['last_version_used'] = qshot.__version__
-##		except:
-##			if settings.get('last_version_used') != qshot.__version__:
-##				settings.pop('initial_page', None)
-##				settings['last_version_used'] = qshot.__version__
+			TODO: Some way of counting columns, to detect if columms have changed.
+			TODO: This doesnt seem to work with everything - Splitter positions, for example'''
+			previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
+			for k in dict((k, previous_qsettings.value(k)) \
+			                         for k in previous_qsettings.allKeys()):
+				if not k.startswith('views:'):
+					settings[k] = previous_qsettings.value(k)
+			settings
+
+		try:
+			if settings.get('last_version_used') != qshot.__doc_version__:
+				settings.pop('initial_page', None)
+				settings['last_version_used'] = qshot.__version__
+		except:
+			if settings.get('last_version_used') != qshot.__version__:
+				settings.pop('initial_page', None)
+				settings['last_version_used'] = qshot.__version__
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
@@ -1066,7 +1066,7 @@ class NoteCountThread(QtCore.QThread):
 			all_notes, new_notes = scratch.get_user_note_count()
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(60)
-			
+
 
 class Header(qshot_ui.Ui_MainWindow):
 ##	signal_set_page = QtCore.pyqtSignal(str)
@@ -1567,15 +1567,24 @@ class StatusBarContents(object):
 		self.statusbar = statusbar
 		self.build()
 
+	def paintEvent(self, event):
+		super(StatusBarContents, self).paintEvent(event)
+		r = self.rect()
+		painter = QtGui.QPainter(self)
+		fontColor = QtGui.QColor(111,222,222)
+		painter.setPen(fontColor.toRgb())
+		painter.drawText(x + 20,
+		                     y + 2,
+		                     w - 6,
+		                     h - 2,
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     'satan')
+
 	def build(self):
 		QtGui.QApplication.instance().setStyleSheet(
 		    "QStatusBar::item { border: 0px solid black; }");
 
 		class LabelWithMenu(QtGui.QLabel):
-			#def __init__(self, daddy):
-			#	super(LabelWithMenu, self).__init__(parent)
-			#	self.daddy = daddy
-
 			def contextMenuEvent(self, event):
 				import qshot.qt.qthelpers as qth
 				menu = QtGui.QMenu(self)
@@ -1584,75 +1593,51 @@ class StatusBarContents(object):
 
 			def move_window(self, *x):
 				window = self.parent().parent()
-				#desktop = QtGui.QApplication.desktop()
-				#geometry = desktop.screenGeometry(self.gui.widget)
-				#availableGeometry = desktop.availableGeometry(self.gui.widget)
 				window.move(50,50)
 				window.resize(666,666)
 
 
 		self.info_thingy = LabelWithMenu(self.daddy)
-		self.info_thingy.setMinimumWidth(99)
-		self.info_thingy.setStyleSheet('border: 0px solid black')
+		self.info_thingy.setMinimumWidth(70)
+		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.info_thingy.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('')
-		self.memory_thingy.setStyleSheet('border: 0px solid black')
+		self.memory_thingy = QtGui.QLabel('faen')
+		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memory_thingy.setAlignment(Qt.AlignRight)
-		self.memory_thingy.setMinimumWidth(1)
-		self.memory_thingy.setMaximumWidth(1)
-##		self.memory_thingy.setAlignment(Qt.AlignRight)
-##		self.memory_thingy.setMinimumWidth(130)
-##		self.memory_thingy.setMaximumWidth(130)
+		#self.memory_thingy.setMinimumWidth(1)
+		#self.memory_thingy.setMaximumWidth(1)
 
 		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid black; color:grey')
+		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
 
 		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(100)
-		self.qshot_version.setMaximumWidth(100)
+		self.qshot_version.setMinimumWidth(80)
+		self.qshot_version.setMaximumWidth(80)
 
 		if CONFIG.IS_DEV:
 			import datetime
 			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
 			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(150)
-			self.qshot_version.setMaximumWidth(150)
+			self.qshot_version.setMinimumWidth(111)
+			self.qshot_version.setMaximumWidth(111)
 
 		self.qshot_version.setText(versionstr)
 
 		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
-
-##		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.addPermanentWidget(QtGui.QLabel('    '))
+		self.statusbar.addPermanentWidget(self.memory_thingy)
 		self.statusbar.addPermanentWidget(self.info_thingy)
 		self.statusbar.setSizeGripEnabled(False)
+		self.statusbar.setStyleSheet('border: 0px')
+
+		self.memory_thingy.hide()
+		self.qshot_version.hide()
 
 
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
-##		try:
-##			from wmi import WMI
-##			w = WMI('.')
-##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##				              "WHERE IDProcess=%d" % os.getpid()))
-##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##
-##			if result > 1800:
-##				if not hasattr(self, 'MEMORY_WARNING'):
-##					self.show_message('My head is gonna explode',
-##						              'qShot is running out of memory. Please restart')
-##					self.MEMORY_WARNING = True
-##
-##			result = str(round(result, 2))
-##			self.memory_thingy.setText(
-##				'<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			if not 'jxj' in __file__:
-##				self.memory_thingy.hide()
-##			#prinxt 'wmi:', round(time.time()-tm, 4)
-##		except:
-##			pass
+		if self.memory_thingy.isVisible():
+			self._set_memory_info(tm)
 
 		if not info:
 			page = page or self.daddy.current_page() # calling owner class is for cowards
@@ -1660,6 +1645,29 @@ class StatusBarContents(object):
 				return
 			info = page.get_info()
 		self.info_thingy.setText(info+'  ')
+
+##	def _set_memory_info(self, tm):
+##		try:
+##			from wmi import WMI
+##			w = WMI('.')
+##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+##		                      "WHERE IDProcess=%d" % os.getpid()))
+##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+##
+##			if result > 1800:
+##				if not hasattr(self, 'MEMORY_WARNING'):
+##					self.show_message('My head is gonna explode',
+##				                      'qShot is running out of memory. Please restart')
+##					self.MEMORY_WARNING = True
+##
+##			result = str(round(result, 2))
+##			self.memory_thingy.setText(
+##		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+##			#if not 'jxj' in __file__:
+##			#	self.memory_thingy.hide()
+##			#prinxt 'wmi:', round(time.time()-tm, 4)
+##		except Exception as err:
+##			self.memory_thingy.setText(str(err))
 
 _INSTANCE = None
 def main(*args):

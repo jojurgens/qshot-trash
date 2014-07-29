@@ -6,7 +6,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.configg.gui import look, SCHEME
+from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
 COLORS = look['colors']
 
 from qshot.loggers import register_logger, get_logname
@@ -377,9 +377,10 @@ def applyScheme(gui, dark=True, style='plastique'):
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		import qshot.configg.colors.dark
-		stylesheet = qshot.configg.colors.dark.default_stylesheet()
-		QtGui.QApplication.instance().setStyleSheet(stylesheet)
+		if CUSTOM_STYLESHEETS:
+			import qshot.configg.colors.dark
+			stylesheet = qshot.configg.colors.dark.default_stylesheet()
+			QtGui.QApplication.instance().setStyleSheet(stylesheet)
 
 	return colorScheme
 

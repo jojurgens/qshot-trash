@@ -204,7 +204,7 @@ class StatusGrid(Controller):
 		import qshot.config_tasks as config_tasks
 		step_config = config_tasks.STEPS3[self._entity_type]
 		status_config = dict((st.code, st) \
-		                     for st in config_tasks.get_statuses('', '',  ''))
+		                     for st in config_tasks.get_statuses('Task', '',  ''))
 		#self._source_data = data
 
 		import random

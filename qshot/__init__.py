@@ -14,15 +14,15 @@ try:
 	_FILE.close()
 	__version__	 = _text[0]
 except:
-	__version__ = '2.2.3x'
+	__version__ = '2.2.5x'
 
 __packagename__ = 'qShot'
-__previous_version__ = '2.2.2'
+__previous_version__ = '2.2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.3'
+__doc_version__ = '2.2.5'
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2.5')
+__id__ = ('qshot', '2.2.x')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)

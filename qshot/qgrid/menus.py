@@ -2,6 +2,7 @@ import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh
 import qshot.config as QCONFIG
@@ -297,6 +298,7 @@ class ColumnsMenu(BaseMenu):
 				colgroup = col.columnGroup
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
+					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 					menu.setTearOffEnabled(True)
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu

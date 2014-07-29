@@ -47,8 +47,6 @@ class ViewContextMenu(QtGui.QMenu):
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
-
-
 		# THIS BELONGS TO BASEMENU BUT WE WANT TO RELOAD SO CLASSY HACKSHIT
 		#super(BaseMenu, self).__init__(parent)
 		palette = QtGui.QPalette()
@@ -310,7 +308,7 @@ class ViewContextMenu(QtGui.QMenu):
 		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
 		seq._thumbnail = shot._thumbnail
 		seq.session.commit()
-		
+
 		self.signal_set_dirty.emit({'page_type': 'Sequence',
 		                            'projectname': data['projectname']})
 		self.setCursor(Qt.ArrowCursor)

@@ -1,5 +1,5 @@
 """
-WARNING: SOme of thee documentation is probably oit of date.
+WARNING: Some of thee documentation is probably oit of date.
 
 Functions for creating DragonFrame take folders and take.xml files; and for
 creating new Qshot ``Takes`` in the database.
@@ -143,7 +143,7 @@ def create_take_db(arg1, seqname='', shotname='',
 		source.copy(dest, overwrite=dconfig.OVERWRITE)
 		assert(source.isfile())
 	else:
-		result = write_take_xml(paths['take_dir'], **args)
+		result = write_take_xml(paths['xml'], **args)
 		if isinstance(result, BaseException):
 			return
 
@@ -454,7 +454,6 @@ def write_take_xml(xsheet_path,
 		if error_callback:
 			error_callback('Error: %s already exists' % xml.parent.name)
 			return OSError('%s already exists' % xml.parent.name)
-		raise OSError('%s already exists' % xml.parent.name)
 
 	text = tpl.take_xml(endFrame    = take_out,
 	                    clipLength  = length_audio_ms,

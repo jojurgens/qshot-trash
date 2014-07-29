@@ -582,6 +582,7 @@ class ResizeImage_mixin(object):
 
 	def printColumnWidths(self):
 		import pprint
+		#xx = dict((x,v) for x,v in self.getColumnWidths().items() if v!=0)
 		print pprint.pformat(self.getColumnWidths())
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()

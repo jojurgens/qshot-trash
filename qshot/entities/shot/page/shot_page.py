@@ -225,10 +225,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			text = 'xxx'
 		self.__debug(text)
 
-		if CONFIG.IS_DEV:
-			return str(round(time.time()-tm,2)) + 's ' + text
-		else:
-			return text
+##		if CONFIG.IS_DEV:
+##			return str(round(time.time()-tm,2)) + 's ' + text
+		return text
 
 
 	def _on_hotkey_pressed(self, hotkey):

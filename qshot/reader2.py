@@ -366,7 +366,7 @@ def count_notes(task_ids): # not in use
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  joinedload=-1, conditions=None, step=''):
+                  joinedload=-1, conditions=None, step='', uid=None):
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
 

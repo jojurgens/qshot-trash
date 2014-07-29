@@ -502,11 +502,11 @@ class Grid(object):
 ##		if isinstance(value, dict) and 'VALUE' in value:
 ##			value = value['VALUE']
 ##		#self.widget.model_data_changed.emit() # first or last?
-
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
 			self.__signal('already received, abort')
 			self.RECEIVED.append(bugfixwhore)
+			# breakpoint!
 			return
 		self.RECEIVED.append(bugfixwhore)
 

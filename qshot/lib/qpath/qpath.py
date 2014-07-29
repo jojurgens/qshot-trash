@@ -2025,7 +2025,7 @@ class ReadWrite(object):
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
 		if self.isdir():
-			raise Exception, "'i%s' is a directory. Need a file." % self.str
+			raise Exception, "'%s' is a directory. Casnnot write." % self
 		if not os.path.exists(self):
 			self.mkfile()
 		return file(self, mode)
