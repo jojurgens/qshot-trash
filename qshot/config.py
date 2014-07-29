@@ -4,7 +4,6 @@ import socket as _socket
 IS_DEV = 'qshot-dev' in __file__
 IS_MAYA = False
 
-ALPHA = False#'qshot-dev' in __file__
 
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
@@ -36,7 +35,7 @@ from configg.gui import look
 
 process_events = False
 process_events_on_row_select = False
-SOLAN_NEW_LOAD = False
+#SOLAN_NEW_LOAD = False
 
 LOAD_SETTINGS = {
     'defer_thumbs': False,
@@ -49,23 +48,27 @@ LOAD_SETTINGS = {
     }
 
 
-EMIT_DATA = not ALPHA
-EMIT_INDEXES = True
+BETA = False
 DEMO = False
+
+EMIT_DATA = True
+EMIT_INDEXES = False
+
 GUI_DEBUG = False
 GUI_TIPS = False
 LAZY_DATA_INIT     = False
 INJECT = True
-VIEWBUTTONS = 3
+
+
+VIEWBUTTONS = True
+VIEWBUTTONS_VERSION = 3
 INFINITE_TASK_LOAD_FIX = True
 
-#SCHEME = 'dark'
-
+NEW_STYLE_STATUSES = True
+VIEW_GROUPING = BETA
 
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
-VIEW_GROUPING = True
-
 
 PRINT_TIMING = IS_DEV
 LOCATE = True

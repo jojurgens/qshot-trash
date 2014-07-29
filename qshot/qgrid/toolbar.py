@@ -4,6 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.configg.gui as config_gui
+import qshot.qgrid.menus
 
 WIDTH = 193
 WIDTH_W_SLIDER = 298
@@ -11,66 +12,120 @@ utf = str
 INDIVIDUAL_BUTTONS = True
 
 class ViewButtonsController(QtCore.QObject):
+	signal_setView = QtCore.pyqtSignal(str)
+	signal_setThumbSize = QtCore.pyqtSignal(int)
+
 	def __init__(self, parent, viewController):
 		super(ViewButtonsController, self).__init__(parent)
 
 		self.menuButton = ViewMenuButton(parent)
-		self.menuButton.setVisible(QCONFIG.ALPHA)
+		menuRow = self.menuButton._menu.viewButtonRow
 		self.buttonWidget = self.view_buttons = ViewButtonRow(parent)
 		self.buttons = self.buttonWidget.buttons
 		self.menu = self.menuButton._menu
 
-		#BUTTONS = self.buttonWidget.buttons # oh dear
-		viewController.setupViewButtons(parent,
-	        button_grid       = self.buttons['setView_grid'],
-	        button_thumbnails = self.buttons['setviewLayout_box'],
-	        button_cards      = self.buttons['setView_cards'],
-	        button_visibility = self.buttons['setColumnVisibility'],
-	        button_grouping   = self.buttons['setGrouping'],
-	        thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
+		if QCONFIG.VIEWBUTTONS:
+			for butts in [self.buttonWidget.buttons,
+			             menuRow.buttons]:
+				for name, what in [('setView_grid', 'gridView'),
+				            ('setviewLayout_box', 'boxView'),
+				            ('setView_cards', 'cardView')]:
+					butts[name].clicked[bool].connect(
+				                   lambda x, w=what: self.signal_setView.emit(w))
+
+				# signal_reload_grid is emitted from toolbar
+				butts['reload'].clicked[bool].connect(lambda x: \
+		                                self.parent().signal_reload_grid.emit())
+
+				# column vis menu
+				menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
+				                                     viewController.COLUMNS)
+				def gagag(X):
+					viewController.gridView.showHideColumn(X)
+				menu.sig_showHideColumn.connect(gagag)
+				butts['setColumnVisibility'].setMenu(menu)
+
+				# groupingMenu
+				menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
+				                viewController.COLUMNS, '', viewController.gridView)
+				butts['setGrouping'].setMenu(menu)
+
+				menu.sig_setGrouping.connect(   lambda *x: viewController.setGroupingNEW())
+				menu.sig_setGroupingOff.connect(lambda *x: viewController.gridView.setGroupingOff(*x))
+				menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
+				menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
+
+			self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
+					                     lambda x: self.signal_setThumbSize.emit(x))
+			menuRow.viewSlider_thumbnails.valueChanged.connect(
+					                     lambda x: self.signal_setThumbSize.emit(x))
+
+			# ugly hack: Call controller from here, to hook up the signals etc
+			viewController.setupViewButtons2(self)
+
+		else:
+			viewController.setupViewButtons(parent,
+			            button_grid       = self.buttons['setView_grid'],
+			            button_thumbnails = self.buttons['setviewLayout_box'],
+			            button_cards      = self.buttons['setView_cards'],
+			            button_visibility = self.buttons['setColumnVisibility'],
+			            button_grouping   = self.buttons['setGrouping'],
+			            thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
 
 
 class ViewButtonRow(QtGui.QFrame):
-	hidden = QtCore.pyqtSignal()
-	shown  = QtCore.pyqtSignal()
-
-	def __init__(self, parent, config=None, GROUPING_FIX_THIS=False, direction=''):#, page_type, config):
+	def __init__(self, parent, config=None,
+	             GROUPING_FIX_THIS=False,
+	             direction='',
+	             sliderBelow=False):#, page_type, config):
 		super(ViewButtonRow, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.config = config
-		#self.setStyleSheet('background-color:pink')
-
-		self.firstLayout = QtGui.QHBoxLayout(self)
-		self.setLayout(self.firstLayout)
-
-		#self.firstLayout.addLayout(self.mainLayout)
-		self.shitWidget = QtGui.QWidget()
-		self.firstLayout.addWidget(self.shitWidget)
-
-		self.mainLayout = QtGui.QHBoxLayout()
-		self.shitWidget.setLayout(self.mainLayout)
+		self.sliderBelow = sliderBelow
 		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
 
-		#self.setMinimumWidth(WIDTH)
-		self.setContentsMargins(0,0,0,0) # ltrb
-		self.firstLayout.setContentsMargins(0,0,0,0)
-		self.shitWidget.setContentsMargins(0,0,0,0)
-		self.mainLayout.setContentsMargins(0,0,0,0)
+		if sliderBelow:
+			vertLayout = QtGui.QVBoxLayout()
+			self.setLayout(vertLayout)
 
-		self.add_items(direction)
+			self.mainLayout = QtGui.QHBoxLayout()
+			self.add_items(direction)
+			vertLayout.addLayout(self.mainLayout)
+			vertLayout.addWidget(self.viewSlider_thumbnails)
 
-##	if QCONFIG.VIEWBUTTONS==1:
-##		def hideEvent(self, event):
-##			#self.setMinimumWidth(self.width())
-##			super(ViewButtonRow, self).hideEvent(event)
-##			self.hidden.emit()
-##
-##		def showEvent(self, event):
-##			super(ViewButtonRow, self).showEvent(event)
-##			self.shown.emit()
-##
-##		def resizeEvent(self, e):
-##			super(ViewButtonRow, self).resizeEvent(e)
-##			print self.width()
+			self.setContentsMargins(0,0,0,0)
+			vertLayout.setMargin(0)
+			self.mainLayout.setMargin(0)
+		else:
+			self.firstLayout = QtGui.QHBoxLayout(self)
+			self.setLayout(self.firstLayout)
+
+			self.shitWidget = QtGui.QWidget()
+			self.firstLayout.addWidget(self.shitWidget)
+
+			self.mainLayout = QtGui.QHBoxLayout()
+			self.shitWidget.setLayout(self.mainLayout)
+			self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
+
+			self.setContentsMargins(0,0,0,0) # ltrb
+			self.firstLayout.setContentsMargins(0,0,0,0)
+			self.shitWidget.setContentsMargins(0,0,0,0)
+			self.mainLayout.setContentsMargins(0,0,0,0)
+
+			self.add_items(direction)
+		self.hideSlider()
+
+	def showSlider(self):
+		if self.sliderBelow:
+			self.viewSlider_thumbnails.setEnabled(True)
+		else:
+			self.viewSlider_thumbnails.show()
+
+	def hideSlider(self):
+		if self.sliderBelow:
+			self.viewSlider_thumbnails.setEnabled(False)
+		else:
+			self.viewSlider_thumbnails.hide()
 
 
 	def add_items(self, direction):
@@ -79,14 +134,11 @@ class ViewButtonRow(QtGui.QFrame):
 		                                direction)
 
 		self.buttons['setView_grid'].clicked[bool].connect(
-		    lambda x: self.viewSlider_thumbnails.hide())
+		    lambda x: self.hideSlider())
 		self.buttons['setView_cards'].clicked[bool].connect(
-		    lambda x: self.viewSlider_thumbnails.show())
+		    lambda x: self.showSlider())
 		self.buttons['setviewLayout_box'].clicked[bool].connect(
-		    lambda x: self.viewSlider_thumbnails.show())
-
-		self.buttons['reload'].clicked[bool].connect(lambda x: \
-		                                self.parent().signal_reload_grid.emit())
+		    lambda x: self.showSlider())
 
 
 	def _addSlider(self):
@@ -114,12 +166,12 @@ class ViewButtonRow(QtGui.QFrame):
 
 
 
-
 FLAT = False
 ICON_SIZE = 'small'
 class ViewButton(QtGui.QPushButton):
 	def __init__(self, parent, icon, doc, flat=FLAT, size=ICON_SIZE):
 		super(ViewButton, self).__init__(parent)
+		self.DICT = self.__dict__
 		self._flat = flat
 		if flat:
 			self.setMouseTracking(True)
@@ -158,37 +210,77 @@ class ViewButton(QtGui.QPushButton):
 		if self._flat:
 			self.setFlat(True)
 
-##	def mouseEvent(self, event):
-##		pos = event.pos()
-##		posX, posY = pos.x(), pos.y()
-##		prinxt event, posX, posY
 
 
-##	def eventFilter(self, source, event):
-##		prinxt 'eventFilter', source, event
-##		if event.type() == QtCore.QEvent.MouseMove:
-##			if event.buttons() == QtCore.Qt.NoButton:
-##				pos = event.pos()
-##				prinxt('x: %d, y: %d' % (pos.x(), pos.y()))
-##			else:
-##				pass # do other stuff
-##		return super(ViewButton, self).eventFilter(source, event)
-##
-##	def showPopupMessage(self, text, timeout=1000):
-##		from qshot.qt.gpl.message import PopupMessageWidget
-##
-##		if not getattr(self, 'popup', None):
-##			self.popup = PopupMessageWidget(self)
-##		self.popup.showMessage('FiskeFett', timeout=timeout)
-##
-##		left_pos = (self.width()/2) - (self.popup.width()/2)
-##		self.popup.updatePosition(QtCore.QPoint(left_pos, -20))
-##		return self.popup
-##
-##	def hide_info_popup(self):
-##		if getattr(self, 'popup'):
-##			self.popup.hide()
+class ViewMenuButton(QtGui.QPushButton):
+	def __init__(self, parent):#, viewButtonRow):
+		super(ViewMenuButton, self).__init__(parent)
+		self.DICT = self.__dict__
+		self._hasButtonRow = False
+		self._menu = ViewWidgetMenu(parent)
+		self.setStyleSheet('color:rgb(175,175,175)')
+		self.setMaximumHeight(25)
+		self.setFlat(True)
+		self.setActive(True)
 
+	def setActive(self, state):
+		if state is False:
+			self.setFlat(True)
+			self.setIcon(QtGui.QIcon())
+			self.setText("View:")
+			self.setMaximumWidth(35)
+			self.setMenu(None)
+			self._hasButtonRow = False
+		elif state is True:
+
+			self.setMenu(self._menu)
+			self.setFlat(False)
+			set_view_icon(self, 'columns-darkbg.png')
+			self.setText("")
+			self.setMaximumWidth(45)
+			self._hasButtonRow = True
+
+	def onRowHide(self):
+		if not self._hasButtonRow:
+			self._menu._widget.setMinimumWidth(180)
+			v = self._viewButtonRow
+			lay = self._menu._layout
+			if INDIVIDUAL_BUTTONS:
+				lay.addWidget(v.buttons['reload'])
+				lay.addWidget(v.buttons['setGrouping'])
+				lay.addWidget(v.buttons['setColumnVisibility'])
+				lay.addWidget(v.buttons['setView_cards'])
+				lay.addWidget(v.buttons['setviewLayout_box'])
+				lay.addWidget(v.buttons['setView_grid'])
+				lay.addWidget(v.viewSlider_thumbnails)
+			else:
+				lay.addWidget(v.shitWidget)
+				v.viewLabel.hide()
+
+			self._hasButtonRow = True
+			self.show()
+
+	def onRowShow(self):
+		if self._hasButtonRow:
+			self._hasButtonRow = False
+			self._viewButtonRow.firstLayout.addLayout(
+			    self._viewButtonRow.mainLayout)
+			self.hide()
+
+
+class ViewWidgetMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ViewWidgetMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+
+		self.viewButtonRow = ViewButtonRow(self, direction='rightToLeft',
+		                                   sliderBelow=True)
+		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
+		#self.viewButtonRow.setContentsMargins(0,0,0,0) # ltrb
+
+		widgetAction = QtGui.QWidgetAction(self)
+		widgetAction.setDefaultWidget(self.viewButtonRow)
+		self.addAction(widgetAction)
 
 
 
@@ -205,11 +297,8 @@ def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
 		icon = icon.getQIcon(disabled = (icondir+icon_disabled))
 	button.setIcon(icon)
 
-def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
-	#slef.viewLabel = QtGui.QLabel('View:')
-	#slef.viewLabel.setStyleSheet('color:rgb(175,175,175)')
-	#layout.addWidget(slef.viewLabel)
 
+def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 	slef.viewSlider_thumbnails = slef._addSlider()
 	layout.addWidget(slef.viewSlider_thumbnails)
 	qth.createSpacer(slef.mainLayout, 1, 10, False)
@@ -255,127 +344,5 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
-
-
-
-class ViewMenuButton(QtGui.QPushButton):
-	def __init__(self, parent):#, viewButtonRow):
-		super(ViewMenuButton, self).__init__(parent)
-		self._hasButtonRow = False
-		#self.setLayoutDirection(Qt.RightToLeft)
-		#if INDIVIDUAL_BUTTONS:
-		#	self.setLayoutDirection(Qt.RightToLeft)
-		#self._viewButtonRow = viewButtonRow
-		#self._viewButtonRow_initialLayout = viewButtonRow.layout()
-		self._menu = ViewWidgetMenu(parent)
-		#self.setMenu(self._menu)
-		self.setStyleSheet('color:rgb(175,175,175)')
-		self.setMaximumHeight(25)
-##		viewButtonRow.hidden.connect(self.onRowHide)
-##		viewButtonRow.shown.connect(self.onRowShow)
-
-		#set_view_icon(self, 'columns-darkbg.png')
-		#self.hide()
-
-	def setActive(self, state):
-		if state is False and self._hasButtonRow:
-			#self.setStyleSheet('background-color:grey')
-			#v = self._viewButtonRow
-##			self._viewButtonRow.firstLayout.addLayout(
-##			    self._viewButtonRow.mainLayout)
-
-			self.setFlat(True)
-			self.setIcon(QtGui.QIcon())
-			self.setText("View:")
-			self.setMaximumWidth(35)
-			self.setMenu(None)
-			self._hasButtonRow = False
-			#QtGui.QApplication.processEvents()
-		elif state is True and self._hasButtonRow is False:
-			#self.setStyleSheet('background-color:fuchsia')
-##			v = self._viewButtonRow
-##			lay = self._menu._layout
-##			lay.addWidget(v.shitWidget)
-
-			self.setMenu(self._menu)
-			self.setFlat(False)
-			set_view_icon(self, 'columns-darkbg.png')
-			self.setText("")
-			self.setMaximumWidth(45)
-			self._hasButtonRow = True
-
-	def onRowHide(self):
-		print 'onRowHide'
-		if not self._hasButtonRow:
-			self._menu._widget.setMinimumWidth(180)
-			v = self._viewButtonRow
-			lay = self._menu._layout
-			if INDIVIDUAL_BUTTONS:
-				lay.addWidget(v.buttons['reload'])
-				lay.addWidget(v.buttons['setGrouping'])
-				lay.addWidget(v.buttons['setColumnVisibility'])
-				lay.addWidget(v.buttons['setView_cards'])
-				lay.addWidget(v.buttons['setviewLayout_box'])
-				lay.addWidget(v.buttons['setView_grid'])
-				lay.addWidget(v.viewSlider_thumbnails)
-			else:
-				lay.addWidget(v.shitWidget)
-				v.viewLabel.hide()
-
-			#self._menu._layout.addWidget()
-			self._hasButtonRow = True
-			self.show()
-
-	def onRowShow(self):
-		print 'onRowShow'
-		if self._hasButtonRow:
-			self._hasButtonRow = False
-			self._viewButtonRow.firstLayout.addLayout(
-			    self._viewButtonRow.mainLayout)
-			self.hide()
-
-
-class ViewWidgetMenu(QtGui.QMenu):
-	def __init__(self, parent):
-		super(ViewWidgetMenu, self).__init__(parent)
-
-		self.viewButtonRow = ViewButtonRow(self, direction='rightToLeft')
-		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
-
-##		self._widget = QtGui.QWidget(self)
-##		self._layout = QtGui.QHBoxLayout(self._widget)
-##		self._widget.setLayout(self._layout)
-
-##		self._layout.setSpacing(0)
-		#self._layout.addWidget(QtGui.QPushButton('aaa'))
-
-		#qth.makeAction(self, 'aaaaa')
-		widgetAction = QtGui.QWidgetAction(self)
-		widgetAction.setDefaultWidget(self.viewButtonRow)
-		self.addAction(widgetAction)
-
-
-
-
-class ViewMenuButton2(QtGui.QPushButton):
-	def __init__(self, parent, viewButtonRow):
-		super(ViewMenuButton2, self).__init__(parent)
-		self._menu = ViewWidgetMenu2(parent, viewButtonRow)
-		self.setMenu(self._menu)
-		set_view_icon(self, 'columns-darkbg.png')
-
-class ViewWidgetMenu2(QtGui.QMenu):
-	def __init__(self, parent, viewButtonRow):
-		super(ViewWidgetMenu2, self).__init__(parent)
-
-		self.viewButtonRow = ViewButtonRow(self)
-		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
-		#self.viewButtonRow = viewButtonRow
-		#viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
-
-		widgetAction = QtGui.QWidgetAction(self)
-		widgetAction.setDefaultWidget(self.viewButtonRow)
-		self.addAction(widgetAction)
-
 
 

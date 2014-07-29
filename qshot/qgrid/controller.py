@@ -34,7 +34,7 @@ class Controller(QtCore.QObject):
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
-	semnd arbitrary signals from view contect menus to any parent gui widget.'''
+	semnd arbitrary signals from view context menus to any parent gui widget.'''
 
 	signal_dataLoaded = QtCore.pyqtSignal(list)
 	'''Emitted whenever new data has been loaded into the model'''
@@ -517,6 +517,28 @@ class Controller(QtCore.QObject):
 				thumbSlider.hide()
 			thumbSlider.valueChanged.connect(lambda *x: self.boxView.setThumbSize(*x))
 			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
+
+
+	def setupViewButtons2(self, controller):
+		controller.signal_setView.connect(lambda x: self.setViewLayout(x))
+		controller.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
+
+##		menu = menus.ColumnsMenu(controller.buttonWidget, self.COLUMNS)
+##		def gagag(X):
+##			self.gridView.showHideColumn(X)
+##		menu.sig_showHideColumn.connect(gagag)
+##		controller.buttons['setColumnVisibility'].setMenu(menu)
+##		controller.visibilityMenu = menu
+
+##		menu = menus.Groupingmenu(controller.buttonWidget, self.COLUMNS, '', self.gridView)
+##		menu.sig_setGrouping.connect(   lambda *x: self.setGroupingNEW())
+##		menu.sig_setGroupingOff.connect(lambda *x: self.gridView.setGroupingOff(*x))
+##		menu.sig_expandGroups.connect(  lambda *x: self.gridView.expandGroups(*x))
+##		menu.sig_collapseGroups.connect(lambda *x: self.gridView.collapseGroups(*x))
+##		controller.buttons['setGrouping'].setmenu(menu)
+##		controller.groupingMenu = menu
+
+
 
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG):
