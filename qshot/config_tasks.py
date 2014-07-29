@@ -2,6 +2,7 @@ from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons as _qicons
 import qshot.icons2 as _qicons2
+import qshot.config
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -11,7 +12,7 @@ STATUS_IDS = 0
 class Status(sdict):
 	entity_type = 'Status'
 	STATUS_IDS = 0
-	def __init__(self, code, name, weight=None, icon=None, steps=None):
+	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
 		import qshot.icons as _qicons
 		import qshot.icons2 as _qicons2
 		_status_icons = _qicons.Shotgun().status
@@ -31,24 +32,41 @@ class Status(sdict):
 			self.icon = _qicons.qshot.view
 		elif code=='tfix':
 			self.icon = _qicons.qshot.techFix
-		elif code=='ign':
+		elif code == 'ign':# ('ign', 'Omit'):
 			self.icon = _qicons.shotgun.omt
+##		elif code == 'Final':
+##			self.icon = _qicons.shotgun.fin
+##		elif code == 'On Hold':
+##			self.icon = _qicons.shotgun.hld
 		elif code=='vwd':
 			self.icon = _qicons.qshot.green_check12
 		else:
 			self.icon = icon or _status_icons(code)
 
-		if not self.icon and code not in ('slap',):
-			print 'WARNING: Missing icon for ' + name
+		if not self.icon:
+			self.icon = _qicons2.gui.transparent
 
 		self.steps = steps
 		self.weight = weight
 
-		self.id = self.__class__.STATUS_IDS
-		self.__class__.STATUS_IDS += 1
+		if qshot.config.NEW_STYLE_STATUSES:
+			if not unique:
+				self.id = self.__class__.STATUS_IDS
+				self.__class__.STATUS_IDS += 1
+			else:
+				self.id = None
+		else:
+			self.id = self.__class__.STATUS_IDS
+			self.__class__.STATUS_IDS += 1
 
 	def __repr__(self):
-		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+		if qshot.config.NEW_STYLE_STATUSES:
+			if self.id:
+				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+			else:
+				return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
+		else:
+			return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
 
 	def __deepcopy__(self, memo):
 		#return Status(self.code, self.name, self.weight)
@@ -140,10 +158,13 @@ class Statuses(sdict):
 		('cmpt', 'Complete'),
 		('fin',  'Final'),
 		('omt',  'Omit'),
+		('Omit',  'Omit'),
 		('ign',  'Ignore'),
 		('vwd',  'Viewed')
 	]
+	# and then add all steps
 
+	projects = {}
 
 	def __init__(self, statuses=None, version=1):
 		statuses =  statuses or self._statuses
@@ -160,6 +181,9 @@ class Statuses(sdict):
 
 		self._icons = dict((st.code, st.icon) \
 		                    for st in self._status_by_code.values())
+		# add all step icons
+		self._icons.update(get_step_icon(None))
+
 		self.__dict__.update(self._status_by_code)
 		self.__dict__.update(self._status_by_name)
 
@@ -179,7 +203,6 @@ class Statuses(sdict):
 ##		return self._none
 
 
-STATUSES = Statuses()
 ##STATUSES2 = Statuses(version=2)
 
 class GalleryStatuses(Statuses):
@@ -197,7 +220,6 @@ class GalleryStatuses(Statuses):
 			statuses.append(self[k[0]])
 		return statuses
 
-GALLERY_STATUSES = GalleryStatuses()
 
 # ------------------------------------------------------------------------------
 _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
@@ -285,7 +307,13 @@ CONFIG = _(
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
                 ),
-            status = _solan_task_statuses_2
+
+            status = _(
+                Shot = ['Ready', 'Shooting', 'Shoot Done', 'Conformed',
+                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+                        'Omit', 'On Hold', 'Final'],
+                Task = _solan_task_statuses_2
+            ),
         ),
         aukrust_maaneferd = _(
             steps = _(
@@ -336,12 +364,17 @@ CONFIG = _(
                       Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
                                'fx', 'vfx', 'comp'),
                       Sequence = ('layout', 'anim', 'light', 'render', 'comp')
-                      )
+                      ),
+
+##            status = _(
+##                Shot = ['Not Ready', 'Ready', 'Layout', 'Block', 'Anim',
+##                        'Light', 'Render', 'Fx', 'Vfx', 'Comp', 'Omit', 'On Hold',
+##                        'Final'],
+##                )
             ),
         kongsberg_uae = _(
             steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
-                      Shot  = ('layout', 'anim', 'sim', 'light', 'render',
-                               'fx', 'vfx', 'comp'))
+                      Shot  = ('layout', 'anim', 'light', 'render', 'vfx', 'comp'))
             ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
@@ -402,6 +435,8 @@ def get_step_icon(step): # decrepate this
 	    'breakdown':       qicons.qshot.breakdown,
 
 	}
+	if not step:
+		return icons
 	return icons.get(step, qicons.shotgun.Task)
 
 
@@ -563,11 +598,6 @@ class Steps3(Steps):
 		return steps
 
 
-STEPS = Steps()
-STEPS2 = Steps2()
-STEPS3 = Steps3()
-
-
 def sort_tasks_by_step(entities):
 	sortdict = {}
 	for i, e in enumerate(entities):
@@ -593,11 +623,13 @@ def get_steps(entity_type, projectname, playable=False):
 		steps = [s for s in steps if s in CONFIG.playable_steps]
 	return steps[:]
 
+
 def get_steps2(entity_type, projectname, playable=False):
 	steps = get_steps(entity_type, projectname, playable)
 	if steps is False:
 		return []
 	return [STEPS[st] for st in steps]
+
 
 def get_steps3(entity_type, projectname, playable=False):
 	steps = STEPS3.get(entity_type, projectname, playable)
@@ -630,40 +662,173 @@ def get_steps3(entity_type, projectname, playable=False):
 ##		steps = [s for s in steps if s in CONFIG.playable_steps]
 ##	return steps
 
-
-
-
-
-
-
-def get_artists(entity_type, projectname, step):
+def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
-def get_statuses(entity_type, projectname, step):
-	if projectname not in ('pelle2','solan','solan2'):
-		codes = CONFIG.tasks.default.status
-		return STATUSES.get_statuses(codes)
+if qshot.config.NEW_STYLE_STATUSES:
+	def get_statuses(entity_type, projectname, step=''):
+		if not entity_type:
+			raise ValueError('entity_type')
 
-	status = CONFIG.tasks.get(projectname, {}).get('status', {})
-	codes = status.get(step)
-	if codes:
-		return STATUSES.get_statuses(codes)
+		if entity_type == 'Task' and projectname not in ('pelle2','solan','solan2'):
+			codes = CONFIG.tasks.default.status
+			statuses = STATUSES.get_statuses(codes)
 
-	# nothing found; return default
-	default = CONFIG.tasks.default.status
-	return STATUSES.get_statuses(default)
+		elif entity_type == 'Shot':
+			statuses = STATUSES.projects.get(projectname, {}).get('Shot', [])
+			if not statuses:
+				statuses = get_shot_statuses(projectname)
 
+		elif entity_type=='Task':
+			codes = statuses.get(step)
+			if codes:
+				statuses = STATUSES.get_statuses(codes)
+			else:
+				# nothing found; return default
+				default = CONFIG.tasks.default.status
+				statuses = STATUSES.get_statuses(default)
+
+		# Annoying bug on knutsen/shot status - fix later
+		for i, st in enumerate(statuses):
+			if st is None:
+				statuses.pop(i)
+		return statuses
+####		else:
+####			if all([isinstance(st, basestring) for st in statuses]):
+####				statuses = map(Status, statuses)
+##		return statuses
+else:
+	def get_statuses(entity_type, projectname, step=''):
+		if projectname not in ('pelle2','solan','solan2'):
+			codes = CONFIG.tasks.default.status
+			return STATUSES.get_statuses(codes)
+
+		if step:
+			status = CONFIG.tasks.get(projectname, {}).get('status', {})
+			codes = status.get(step)
+			if codes:
+				return STATUSES.get_statuses(codes)
+
+		# nothing found; return default
+		default = CONFIG.tasks.default.status
+		return STATUSES.get_statuses(default)
+
+
+
+
+
+STATUSES = Statuses()
+GALLERY_STATUSES = GalleryStatuses()
+STEPS = Steps()
+STEPS2 = Steps2()
+STEPS3 = Steps3()
+
+if qshot.config.NEW_STYLE_STATUSES:
+	# SHOT STATUS HACK
+	def __shot_status_hackshit_FUCK_HOW_UGLY():
+##		k_statuses = ['wtg', 'rdy']
+##		k_statuses.extend(get_steps3('Shot', 'knutsen'))
+##		k_statuses.extend(['omt', 'hld', 'fin'])
+##		for i, st in enumerate(k_statuses):
+##			if isinstance(st, str):
+##				k_statuses[i] = Status(code=st,
+##				                       name=STATUSES[st].name,
+##				                       weight=i,
+##				                       icon=STATUSES[st].icon,
+##				                       unique=True)
+##			else:
+##				k_statuses[i] = Status(code=st.code,
+##					                   name=st.name,
+##					                   weight=i,
+##					                   icon=st.icon,
+##					                   unique=True)
+		k_statuses = get_shot_statuses('knutsen')
+		# ----------------------------------------------------------------------
+		s_statuses = ['Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
+			          'Converted', 'Argentina', 'Cleaned', 'Comp',
+			          STATUSES['omt'], STATUSES['hld'], STATUSES['fin']]
+
+		for i, st in enumerate(s_statuses):
+			if isinstance(st, Status):
+				s_statuses[i] = Status(code = st.code,
+					                   name = st.name,
+					                   weight = i,
+					                   icon = st.icon,
+					                   unique = True)
+			elif isinstance(st, str):
+				s_statuses[i] = Status(code=st,
+					                   name=st.capitalize(),
+					                   weight=i,
+					                   unique=True)
+
+		STATUSES.__class__.projects = _(
+			   knutsen = _(Shot = k_statuses),
+			   solan2 = _(Shot = s_statuses)
+			)
+
+
+	def get_shot_statuses(projectname):
+		statuses = ['wtg', 'rdy']
+		statuses.extend(get_steps3('Shot', projectname))
+		statuses.extend(['fin', 'omt', 'hld'])
+		for i, st in enumerate(statuses):
+			if isinstance(st, str):
+				statuses[i] = Status(code=st,
+			                           name=STATUSES[st].name,
+			                           weight=i,
+			                           icon=STATUSES[st].icon,
+			                           unique=True)
+			else:
+				statuses[i] = Status(code=st.code,
+			                           name=st.name,
+			                           weight=i,
+			                           icon=st.icon,
+			                           unique=True)
+
+		OldRange = (0 - len(statuses)+1)
+		NewRange = (100 - 0)
+
+		progresses = []
+		for st in statuses[:-2]:
+			NewValue = (((st.weight - 0) * NewRange) / OldRange) + 0
+			#print st.weight, NewValue*-1
+			#st.progress = NewValue * -1
+			progresses.append(NewValue * -1)
+		progresses.reverse()
+		for i, pr in enumerate(progresses):
+			statuses[i].progress = pr
+
+		STATUSES.__class__.projects[projectname] = _(Shot = statuses)
+		return statuses
+
+
+	__shot_status_hackshit_FUCK_HOW_UGLY()
+
+##		old_min = 0
+##		old_max = len(statuses)
+##		new_min = 0
+##		new_max = 100
+##
+##		for st in statuses:
+##			new_value = ( (st.weight - old_min) / (old_max - old_min) ) * (new_max - new_min) + new_min
+##
+##
 if __name__=='__main__':
-	all_statuses  = get_statuses('', '',  '')
+	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
-	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
-	solan_comp   = get_statuses('Shot', 'solan',  'comp')
-	pelle_anim   = get_statuses('Shot', 'pelle2', 'anim')
-	pelle_render = get_statuses('Shot', 'pelle2', 'render')
-	pelle_comp   = get_statuses('Shot', 'pelle2', 'comp')
+##	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
+##	solan_comp   = get_statuses('Shot', 'solan',  'comp')
+##	pelle_anim   = get_statuses('Shot', 'pelle2', 'anim')
+##	pelle_render = get_statuses('Shot', 'pelle2', 'render')
+##	pelle_comp   = get_statuses('Shot', 'pelle2', 'comp')
 
-	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'design')
-	bbb_comp = get_statuses('Shot', 'bigbuckbunny', 'comp')
+	bbb_design = get_statuses('Task', 'knutsen', 'design')
+	bbb_comp = get_statuses('Task', 'knutsen', 'comp')
+
+
+	knutsen_tasks = get_statuses('Task', 'knutsen')
+	knutsen_shots = get_statuses('Shot', 'knutsen')
+	solan_shots   = get_statuses('Shot', 'solan2')
 	1
 
 

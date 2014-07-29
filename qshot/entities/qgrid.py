@@ -169,50 +169,42 @@ class StatusCell(qshot.qgrid.data.Cell):
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
+		self.pixmap = ''
 		super(StatusCell, self).__init__(*args, **kwargs)
-		import qshot.config_tasks
-		st = qshot.config_tasks.STATUSES
+		#import qshot.config_tasks
+		#st = qshot.config_tasks.STATUSES
 
 
 	def set_data(self):
-		data = self._celldata
-		if not data:
-			return
-		self.value = data
-		if isinstance(data, basestring):
-			status = data
-		else:
-			status = data.get('status', data.get('status_list', data.get('sg_status_list')))
-
-		status_icon, status_text = self.get_icon(status)
-		self.value = data
-		self.value_display = status_icon and status_icon or status_text
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.StatusCell_set_data(self)
 
 
-	def get_icon(self, status):
-		if not status:
-			self.url = ''
-			return '',''
-
-		status_icon = ''
-		img = self._icons.get(status)
-		if img:
-			status_icon = '<img src="file:///%s">' % img
-			self.pixmap = self.PIXMAP(img)
-			self.url = 'file:///' + unicode(img)
-		else:
-			self.pixmap = ''
-
-		status_nicename = ''
-		if status not in qshot.config_tasks.STATUSES:
-			if status.lower() in qshot.config_tasks.STATUSES:
-				status_nicename = qshot.config_tasks.STATUSES[status.lower()].name
-			else:
-				status_nicename = status
-		else:
-			status_nicename = qshot.config_tasks.STATUSES.get(status).name
-
-		return status_icon, status_nicename
+##	def get_icon(self, status):
+##		if not status:
+##			self.url = ''
+##			return '',''
+##
+####		status_icon = ''
+####		img = self._icons.get(status)
+####		if img:
+####			status_icon = '<img src="file:///%s">' % img
+####			self.pixmap = self.PIXMAP(img)
+####			self.url = 'file:///' + unicode(img)
+####		else:
+####			self.pixmap = ''
+##
+##		status_nicename = ''
+##		if status not in qshot.config_tasks.STATUSES:
+##			if status.lower() in qshot.config_tasks.STATUSES:
+##				status_nicename = qshot.config_tasks.STATUSES[status.lower()].name
+##			else:
+##				status_nicename = status
+##		else:
+##			status_nicename = qshot.config_tasks.STATUSES.get(status).name
+##
+##		return status_icon, status_nicename
 
 
 	def PIXMAP(self, img):
@@ -222,21 +214,12 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
-	def paint(self, painter, option, index, data=None, pth=''):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		data = data or index.internalPointer().itemData[index.column()]
+	def paint(self, painter, option, index, data=None):
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
 
-		if data['isGroupingRow']:
-			return self.paintGroupRow(painter, option, index, data)
-		self.paintBackground(painter, option, index)
 
-		if data['pixmap']:
-			painter.drawPixmap((option.rect.width() - data['pixmap'].rect().width()) / 2 + option.rect.x(),
-				               option.rect.y() + 3, data['pixmap'])
-
-		if data['pixmap']:
-			painter.drawPixmap((option.rect.width() - data['pixmap'].rect().width()) / 2 + option.rect.x(),
-				               option.rect.y() + 3, data['pixmap'])
 
 
 class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -249,20 +232,29 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		super(StatusContextMenu, self).__init__(parent, position)
 
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
 
-	def setup_menu(self):
+	def add_items(self):
 		self.__debug('')
 		projectname = self.data['projectname']
-		statuses = qshot.config_tasks.get_statuses('Shot', projectname, self.step)
+		statuses = qshot.config_tasks.get_statuses('Shot', projectname)
 
 		for status in statuses:
-			self.makeAction(status.name + ' (%s)' % status.code,
-			                lambda x, status_code=status.code: self.emit_set_status(ids, status_code),
+			self.makeAction(status.name,
+			                lambda x, status_code=status.code: self.emit_set_status(status_code),
 			                status.icon.getQIcon())
+	setup_menu = add_items
 
-	def emit_set_status(self, ids, status_code):
-		self.__debug('emit_set_status %s - %s' % (ids, status_code))
-		self.set_status.emit(ids, status_code)
+	def emit_set_status(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		#self.set_status.emit(ids, status_code)
+		ids = [e.sourcedata['id'] for e in self.selected]
+		self.signal_command.emit('save_multiple', {'colname': 'status',
+		                                           'ids': ids,
+		                                           'value':status_code})
 
 
 StatusColumn._defaults['cellClass'] = StatusCell

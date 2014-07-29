@@ -1,6 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
-
+import qshot.icons2 as qicons2
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
@@ -56,6 +56,7 @@ def groupingMenu_addItems(self):
 			if 'Tasks' not in self.columnGroupMenus:
 				menu = QtGui.QMenu('Tasks')
 				menu.setTearOffEnabled(True)
+				menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 				self.addAction(menu.menuAction())
 				self.columnGroupMenus['Tasks'] = menu
 			taskColumns.append(col)
@@ -66,6 +67,7 @@ def groupingMenu_addItems(self):
 			if colgroup not in self.columnGroupMenus:
 				menu = QtGui.QMenu(colgroup)
 				menu.setTearOffEnabled(True)
+				menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 				self.addAction(menu.menuAction())
 				self.columnGroupMenus[colgroup] = menu
 			menu = self.columnGroupMenus[colgroup]
@@ -130,3 +132,80 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 	#versions = add_master_version('Take', takes,
 	#                              kwargs.get('step', 'shoot'), inject=True)
 	return takes
+
+
+import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.config_tasks
+COLORS = QGRID_CONFIG2.colors
+
+def StatusCell_set_data(self):
+	status_code = self._celldata
+	if not status_code:
+		self.value, self.value_display, self.value_sort = '','',''
+		#self.pixmap = ''
+
+	entity_type = self._rowSourceData['entity_type']
+	projectname = self._rowSourceData['projectname']
+	project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname)
+	status = [st for st in project_statuses if st.code==status_code]
+	if not status:
+		self.value, self.value_display, self.value_sort = status_code,status_code,status_code
+		self.pixmap = ''
+	else:
+		self.value = status[0]
+		self.value_display = status[0].name
+		self.value_sort = status[0].weight
+		if status[0].icon:
+			img = self._icons.get(status[0].code)
+			if img:
+				self.pixmap = self.PIXMAP(img)
+			else:
+				self.pixmap = None
+
+def StatusDelegate__paint(self, painter, option, index, data):
+	data = data or index.internalPointer().itemData[index.column()]
+
+	if data['isGroupingRow']:
+		return self.paintGroupRow(painter, option, index, data)
+
+	self.paintBackground(painter, option, index)
+	r = option.rect
+	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
+
+	if data.value and data.value.code not in ('omt','hld'):
+		progress = w - int((w/100.0) * data.value.progress)
+		rect_dimensions = x, y, progress, 17
+		rect = QtCore.QRect(*rect_dimensions)
+		color = QtGui.QColor(76,116,59)
+
+		pen = QtGui.QPen()
+		pen.setColor(color)
+		#pen.setWidth(22)
+		painter.setPen(color.toRgb())
+		painter.drawRect(rect) # ltrb
+		painter.fillRect(rect, color)
+
+	fontColor = QtGui.QColor(*COLORS['text'][1])
+	painter.setPen(fontColor.toRgb())
+
+	if data['pixmap']:
+		painter.drawPixmap(x+3, y+2, data['pixmap'])
+		if w > 30:
+			painter.drawText(x + 20,
+		                     y + 2,
+		                     w - 6,
+		                     h - 2,
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     data.value_display)
+##			# narrow column; draw icon centered
+##			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+##				               y + 3,
+##			                   data['pixmap'])
+	else:
+		painter.drawText(x + 2,
+	                     y + 2,
+	                     w - 6,
+	                     h - 2,
+	                     Qt.AlignLeft | Qt.AlignTop,
+	                     data.value_display)
+	#painter.drawLine(x, y, x+20, y)
