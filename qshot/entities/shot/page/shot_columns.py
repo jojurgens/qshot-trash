@@ -2,11 +2,13 @@ import sys
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.shot.page.shot_cell as shot_cell
+import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
 
@@ -18,7 +20,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.projectname = projectname
 		SOLAN2 = 'solan2' in projectname
 		SOLAN = projectname in ('solan', 'solan2', 'solan2_animatic3',
-		                             'solan2_animatic35', 'solan2_animatic4')
+		                        'solan2_animatic35', 'solan2_animatic4')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
@@ -48,9 +50,23 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
 
 
-			('title',          '',         'str',      True,    {'hidden': not SOLAN,
+			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,
 		                                                         'columnGroup': 'Main'}),
+
+		    qgrid.StatusColumn(gridConfig = gridConfig,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
+
+		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
+		                                                         'lineBreaks': True,
+		                                                         'width':50,
+		                                                         'showTooltip': True}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
@@ -59,11 +75,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'showTooltip': True,
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),
-
-		    ('description',    '',         'str',      edit   , {'hidden': True,
-		                                                         'lineBreaks': True,
-		                                                         'width':50,
-		                                                         'showTooltip': True}),
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
 ##		                                                         'private': projectname!='solan2_animatic2',
 ##				                                                 'width':50,
@@ -79,11 +90,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
 
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
 			('fps',           '',          'int',      False,   {'align': 'right',
 		                                                         'hidden': True,
 		                                                         'columnGroup': 'Editorial'}),
@@ -137,10 +144,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		]
 
 		if SOLAN:
-			for code in ('sm_anim sm_set sm_prop_anim sm_prop_special sm_puppet sm_passes '
+			for code in ('sm_anim sm_set sm_prop_anim sm_puppet sm_passes '
 						 'sm_rig sm_camera sm_moco sm_cheese sm_mattepaint sm_vfx vfx_chromakey vfx_mattepainting '
 						 'vfx_setextension vfx_rigremoval vfx_tracking vfx_cg vfx_roto').split(' '):
-				name = code.replace('sm_', '').replace('_', ' ').capitalize()
+				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+				#sm_prop_special
 				type = ['str','bool'][code.startswith('vfx_')]
 
 				cellClass = [None, ListOfThings][code in
@@ -167,57 +175,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                'sm_prop_special', 'sm_puppet', 'sm_rig', 'sm_set', 'sm_vfx',
 		                'version_latest'],
 
-	                'defaultColumnWidths': {'thumbnail': 75,
-		                                    'aspect_ratio': 43,
-		                                    'audio': 130,
-		                                    'audio_offset': 64,
-		                                    'code': 85,
-		                                    'cut_duration': 48,
-		                                    'cut_in': 40,
-		                                    'cut_out': 50,
-		                                    'data': 50,
-		                                    'sm_notes': 119,
-		                                    'description': 119,
-		                                    'edit_in': 41,
-		                                    'edit_out': 48,
-		                                    'fps': 27,
-		                                    'hack': 0,
-		                                    'id': 30,
-		                                    'int_ext': 50,
-		                                    'location': 93,
-		                                    'movie_date': 84,
-		                                    'priority': 20,
-		                                    'projectname': 53,
-		                                    'scenename': 97,
-		                                    'screenplay': 250,
-		                                    'seconds': 53,
-		                                    'seqname': 50,
-		                                    'sm_anim': 150,
-		                                    'sm_camera': 121,
-		                                    'sm_moco': 50,
-		                                    'sm_notes': 50,
-		                                    'sm_prop_anim': 50,
-		                                    'sm_prop_special': 90,
-		                                    'sm_puppet': 127,
-		                                    'sm_rig': 107,
-		                                    'sm_set': 61,
-		                                    'sm_vfx': 103,
-		                                    'time_of_day': 100,
-		                                    'title': 155,
-		                                    'version_errors': 10,
-		                                    'version_latest': 230,
-		                                    'vfx_cg': 34,
-		                                    'vfx_chromakey': 50,
-		                                    'vfx_mattepainting': 50,
-		                                    'vfx_rigremoval': 50,
-		                                    'vfx_setextension': 50,
-		                                    'vfx_tracking': 50},
+	                'defaultColumnWidths': {'sm_prop_special': 71, 'code': 85, 'sm_anm_cuts': 50, 'sm_prop_anim': 81, 'shotgroup_name': 50, 'has_dialogue': 31,
+		                                    'sm_passes': 50, 'sm_moco': 50, 'sm_notes': 138, 'vfx_cg': 41, 'sm_anm_source': 50, 'sm_cheese': 50, 'title': 155,
+		                                    'sm_rig': 103, 'sm_anim': 147, 'sm_match': 50, 'sm_camera': 103, 'vfx_chromakey': 67, 'location': 93, 'shortname': 50,
+		                                    'thumbnail': 95, 'status': 50,  'vfx_tracking': 67, 'sm_set': 102, 'seconds': 53, 'sm_puppet': 91, 'sm_mattepaint': 68,
+		                                    'sm_breakdown_status': 50, 'vfx_rigremoval': 58, 'vfx_roto': 44, 'sm_vfx': 50, 'time_of_day': 58, 'vfx_mattepainting': 65,
+		                                    'vfx_setextension': 62, 'cut_duration': 48},
 	            'columns_hide': {},
 		        'tooltips': {
 		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
 		                }
 	            }
-		self.insert_task_columns(insert_after='title')
+		self.insert_task_columns(insert_after='description')
 		self.do_that_thing()
 
 		if SOLAN:# and 'jj' in __file__:
