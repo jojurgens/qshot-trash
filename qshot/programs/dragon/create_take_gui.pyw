@@ -358,6 +358,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self._setting_initial_values = False
 		self.takes = None
 		self.current_take = None
+		self.shotCompleter = None
 
 		self._build()
 		self._connect_slots()
@@ -409,6 +410,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
 		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
 		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
+		self.gui.button_select_shot.clicked.connect(lambda *x: self.show_shot_completer())
 
 		if FAKE_TAKE:
 			from PyQt4.phonon import Phonon
@@ -437,6 +439,40 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_length.setValue(lengths['shot_no_handles'])
 		elif what=='set_length_shot':
 			self.gui.f_length.setValue(lengths['length_with_handles'])
+
+
+	def show_shot_completer(self):
+		if not self.shotCompleter:
+			import qshot.qt.omnibar.omnibar_shots as omshots
+
+			loader = omshots.DataLoader()
+			sm = self.shotCompleter = omshots.ShotOmnibar(None, loader)
+
+			sm.setMaximumSize(QtCore.QSize(200,25))
+			sm.setMinimumSize(QtCore.QSize(200,25))
+			sm._view.setMinimumWidth(250)
+			sm._view.setMaximumHeight(250)
+			print 'Built shotCompleter', sm
+		self.shotCompleter.show()
+		self.shotCompleter.raise_()
+		self.shotCompleter.setFocus()
+		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
+		#self.shotCompleter.move(10,10)
+		point = QtGui.QCursor.pos()
+		self.shotCompleter.move(point.x()-10, point.y()+10)
+
+		def onSomethingSelected(x):
+			if not x:
+				return
+			self.shotCompleter.hide()
+			self.DADDY.load_shot(x)
+##			text = parent.text().split(' ')
+##			text.append(x['code'])
+##			text = ' '.join(sorted(set(text)))
+##			parent.setText(text)
+		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
+
 
 	def load_takes_in_combo(self, *x):
 		# todo: Move all of this up and just use signals
