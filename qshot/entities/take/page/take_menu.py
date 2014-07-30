@@ -37,6 +37,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		self.setup_rv_actions()
 		self.addSeparator()
+		self.makeAction('Refresh Take Data',
+		                self.scan_scene)
 		self.setup_folder_actions()
 		self.addSeparator()
 
@@ -56,6 +58,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			ff(self, 'Path error', None, None, icon=qicons.firebug, enabled=False)
 			return
 		#shotfolder = d['path_root'] or self.get_paths()['take']
-		takedir = Path(d['path_root'] or self.get_paths()['take_dir'])
+		takedir = Path(d['path_base'] or self.get_paths()['take_dir'])
 		ff(self, 'Open Main Take Folder', takedir,
 		   icon = qicons2.apps.dragon_scenefolder_16)
+
+	def scan_scene(self, *x):
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		for t in self.selected:
+			scan.scan_takedir(t.sourcedata,
+			                  refresh_thumbnail=True)
+			self.signal__reload_data.emit()
+
+
