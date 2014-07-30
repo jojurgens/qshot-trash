@@ -213,7 +213,7 @@ QVISTEN_TOOLS =  {
                 },
                 {'label': 'Qshot Dev',
                  'icon': qicons.film.clapper_red,
-                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw',
+                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\main.py',
                  'visible': 'qshot-dev' in __file__
                 },
                 '-',

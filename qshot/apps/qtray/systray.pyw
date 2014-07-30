@@ -69,15 +69,21 @@ class Menu(object):
 							          item['icon'], item.get('tooltip'))
 
 					elif item['func'] == 'qshot_restore':
+						self._restore_reply = None
 						def qshot_restore(*x):
-							reply = QtGui.QMessageBox.question(menu,
-		                        'Restore Setting',
-							    ('This will restore all qShots setttings. \n'
-							     'You should only use this if qShot crashes during startup.\n'
-							     'Do you want to continue?'),
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
-							if reply==QtGui.QMessageBox.Yes:
+							self._restore_reply = QtGui.QMessageBox.question(menu,
+							                                    'Restore Setting',
+							                                    ('This will restore all qShots setttings. \n'
+							                                     'You should only use this if qShot crashes during startup.\n'
+							                                     'Do you want to continue?'),
+							                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+							if self._restore_reply==QtGui.QMessageBox.Yes:
 								import qshot.gui.main
+##								bat = Path().tempfile(suffix='.bat')
+##								bat.write('c:/python26/python.exe "%s" clear_settings'\
+##								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+##								bat.startfile()
+								# todo: This makes qtray exit
 								import subprocess
 								subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
