@@ -267,14 +267,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
 
-		if not CONFIG.DEMO:
-			self.gui.url.hide()
-##			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
-##			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
-##			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
-##			self.gui.nextButton.setIcon(qicons2.gui.transparent.getQIcon())
-##			self.gui.previousButton_2.setIcon(qicons2.arrow.thin_left_12.getQIcon())
-##			self.gui.nextButton_2.setIcon(qicons2.arrow.thin_right_12.getQIcon())
+##		if not CONFIG.DEMO:
+##			self.gui.url.hide()
+####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
+####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
+####			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
+####			self.gui.nextButton.setIcon(qicons2.gui.transparent.getQIcon())
+####			self.gui.previousButton_2.setIcon(qicons2.arrow.thin_left_12.getQIcon())
+####			self.gui.nextButton_2.setIcon(qicons2.arrow.thin_right_12.getQIcon())
 
 	def __build(self): pass
 
@@ -1565,43 +1565,26 @@ class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
 		self.daddy = daddy
 		self.statusbar = statusbar
+		self.infoText = ''
+
+		def painEvent(event):
+			slef = self.statusbar
+			QtGui.QStatusBar.paintEvent(slef, event)
+			r = slef.rect()
+			painter = QtGui.QPainter(slef)
+			fontColor = QtGui.QColor(222,222,222)
+			painter.setPen(fontColor.toRgb())
+			painter.drawText(r.x() + r.width()-250,
+			                 r.y() + 5,
+			                 250,
+			                 20,
+			                 Qt.AlignRight | Qt.AlignTop,
+			                 self.infoText+'  ')
+		self.statusbar.paintEvent = painEvent
+
 		self.build()
 
-	def paintEvent(self, event):
-		super(StatusBarContents, self).paintEvent(event)
-		r = self.rect()
-		painter = QtGui.QPainter(self)
-		fontColor = QtGui.QColor(111,222,222)
-		painter.setPen(fontColor.toRgb())
-		painter.drawText(x + 20,
-		                     y + 2,
-		                     w - 6,
-		                     h - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     'satan')
-
 	def build(self):
-		QtGui.QApplication.instance().setStyleSheet(
-		    "QStatusBar::item { border: 0px solid black; }");
-
-		class LabelWithMenu(QtGui.QLabel):
-			def contextMenuEvent(self, event):
-				import qshot.qt.qthelpers as qth
-				menu = QtGui.QMenu(self)
-				action = qth.makeAction(menu, 'Move window', self.move_window)
-				menu.exec_(event.globalPos())
-
-			def move_window(self, *x):
-				window = self.parent().parent()
-				window.move(50,50)
-				window.resize(666,666)
-
-
-		self.info_thingy = LabelWithMenu(self.daddy)
-		self.info_thingy.setMinimumWidth(70)
-		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.info_thingy.setAlignment(Qt.AlignRight)
-
 		self.memory_thingy = QtGui.QLabel('faen')
 		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.memory_thingy.setAlignment(Qt.AlignRight)
@@ -1626,9 +1609,7 @@ class StatusBarContents(object):
 
 		self.statusbar.addPermanentWidget(self.qshot_version)
 		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.addPermanentWidget(self.info_thingy)
-		self.statusbar.setSizeGripEnabled(False)
-		self.statusbar.setStyleSheet('border: 0px')
+		self.statusbar.setSizeGripEnabled(True)
 
 		self.memory_thingy.hide()
 		self.qshot_version.hide()
@@ -1644,7 +1625,8 @@ class StatusBarContents(object):
 			if not page or not hasattr(page, 'get_info'):
 				return
 			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
+		self.infoText = info
+		self.statusbar.repaint()
 
 ##	def _set_memory_info(self, tm):
 ##		try:
@@ -1686,3 +1668,5 @@ def main(*args):
 
 if __name__=='__main__':
 	main(*sys.argv)
+
+u'╚┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·┼╕⌐»├⌡┬₧┴░└£≈┐ß╔¥τ[ΘπΣ╧ⁿ]╔ßL'
