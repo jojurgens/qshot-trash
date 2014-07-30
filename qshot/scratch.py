@@ -142,7 +142,7 @@ def StatusCell_set_data(self):
 	status_code = self._celldata
 	if not status_code:
 		self.value, self.value_display, self.value_sort = '','',''
-		#self.pixmap = ''
+	self.pixmap = ''
 
 	entity_type = self._rowSourceData['entity_type']
 	projectname = self._rowSourceData['projectname']
@@ -156,11 +156,13 @@ def StatusCell_set_data(self):
 		self.value_display = status[0].name
 		self.value_sort = status[0].weight
 		if status[0].icon:
-			img = self._icons.get(status[0].code)
-			if img:
-				self.pixmap = self.PIXMAP(img)
-			else:
-				self.pixmap = None
+			self.pixmap = status[0].icon.getQPixmap()
+##			img = self._icons.get(status[0].code)
+##			if img:
+##				self.pixmap = self.PIXMAP(img)
+##			else:
+##				self._icons[status[0].code] = QtGui.QPixmap(img)
+##				self.pixmap = self._icons[status[0].code]
 
 def StatusDelegate__paint(self, painter, option, index, data):
 	data = data or index.internalPointer().itemData[index.column()]
@@ -172,8 +174,13 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
-	if data.value and data.value.code not in ('omt','hld'):
-		progress = w - int((w/100.0) * data.value.progress)
+	if data.value and data.value.code not in ('rej', 'omt','hld'):
+		shitbang = int((w/100.0) * (data.value.progress * 1))
+		progress = shitbang
+
+		code, weight, st_progress = data.value.code, data.value.weight, data.value.progress
+		print '{code}: weight: {weight}, progress: {st_progress}, w: {w}, calc: {shitbang}, result: {progress}'.format(**locals())
+
 		rect_dimensions = x, y, progress, 17
 		rect = QtCore.QRect(*rect_dimensions)
 		color = QtGui.QColor(76,116,59)

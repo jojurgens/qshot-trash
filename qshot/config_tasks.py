@@ -19,7 +19,9 @@ class Status(sdict):
 
 		self.code = code
 		self.name = name or code
+		self.progress = None
 		self._args = locals().copy()
+
 		if code=='wtg':
 			self.icon = _qicons2.qshot.waiting_to_start
 		elif code=='ip':
@@ -40,6 +42,8 @@ class Status(sdict):
 ##			self.icon = _qicons.shotgun.hld
 		elif code=='vwd':
 			self.icon = _qicons.qshot.green_check12
+		elif code in ('processing', 'converted', 'denoised', 'cleanup'):
+			self.icon = _qicons2.qshot.processing
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -220,7 +224,6 @@ class GalleryStatuses(Statuses):
 			statuses.append(self[k[0]])
 		return statuses
 
-
 # ------------------------------------------------------------------------------
 _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
@@ -265,6 +268,12 @@ CONFIG = _(
     fps = _(
         default = 24
         ),
+    status = _(
+        Take = ['wtg', 'rdy', 'ip', 'rev', 'rej', 'apr',
+                'processing', 'converted', 'denoised', 'cleanup',
+                'fin', 'omt', 'hld'],
+        Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
+    ),
     tasks = _(
         all = _(
             status = _status_defaults,
@@ -309,7 +318,7 @@ CONFIG = _(
                 ),
 
             status = _(
-                Shot = ['Ready', 'Shooting', 'Shoot Done', 'Conformed',
+                Shot = ['Ready', 'Shooting', 'Shoot Done',
                         'Converted', 'Argentina', 'Cleaned', 'Comp',
                         'Omit', 'On Hold', 'Final'],
                 Task = _solan_task_statuses_2
@@ -672,31 +681,43 @@ if qshot.config.NEW_STYLE_STATUSES:
 
 		if entity_type == 'Task' and projectname not in ('pelle2','solan','solan2'):
 			codes = CONFIG.tasks.default.status
-			statuses = STATUSES.get_statuses(codes)
+			status_list = STATUSES.get_statuses(codes)
 
 		elif entity_type == 'Shot':
-			statuses = STATUSES.projects.get(projectname, {}).get('Shot', [])
-			if not statuses:
-				statuses = get_shot_statuses(projectname)
+			status_list = STATUSES.projects.get(projectname, {}).get('Shot', [])
+			if not status_list:
+				status_list = get_shot_statuses(projectname)
 
 		elif entity_type=='Task':
-			codes = statuses.get(step)
+			codes = status_list.get(step)
 			if codes:
-				statuses = STATUSES.get_statuses(codes)
+				status_list = STATUSES.get_statuses(codes)
 			else:
 				# nothing found; return default
 				default = CONFIG.tasks.default.status
-				statuses = STATUSES.get_statuses(default)
+				status_list = STATUSES.get_statuses(default)
+
+		else:
+			STATUSES.projects.setdefault(projectname, sdict())
+			status_list = STATUSES.projects[projectname].get('Take', [])
+			if not status_list:
+				status_list = CONFIG.status.Take
+				status_list = make_statuslist(status_list)
+				for st in status_list:
+					print st, st.code, st.weight, st.progress
+				STATUSES.projects[projectname]['Take'] = status_list
+			staticmethod
+			#status_list = map(Status, CONFIG.status.Take)
 
 		# Annoying bug on knutsen/shot status - fix later
-		for i, st in enumerate(statuses):
+		for i, st in enumerate(status_list):
 			if st is None:
-				statuses.pop(i)
-		return statuses
+				status_list.pop(i)
+		return status_list
 ####		else:
-####			if all([isinstance(st, basestring) for st in statuses]):
-####				statuses = map(Status, statuses)
-##		return statuses
+####			if all([isinstance(st, basestring) for st in status_list]):
+####				status_list = map(Status, status_list)
+##		return status_list
 else:
 	def get_statuses(entity_type, projectname, step=''):
 		if projectname not in ('pelle2','solan','solan2'):
@@ -746,7 +767,7 @@ if qshot.config.NEW_STYLE_STATUSES:
 		# ----------------------------------------------------------------------
 		s_statuses = ['Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
 			          'Converted', 'Argentina', 'Cleaned', 'Comp',
-			          STATUSES['omt'], STATUSES['hld'], STATUSES['fin']]
+			          STATUSES['fin'], STATUSES['omt'], STATUSES['hld']]
 
 		for i, st in enumerate(s_statuses):
 			if isinstance(st, Status):
@@ -760,6 +781,20 @@ if qshot.config.NEW_STYLE_STATUSES:
 					                   name=st.capitalize(),
 					                   weight=i,
 					                   unique=True)
+		#-----------------------------------------------------------------------
+		old_range = (0 - len(s_statuses)+1)
+		new_range = (100 - 0)
+
+		progresses = []
+		for st in s_statuses[:-2]:
+			progress = (((st.weight - 0) * new_range) / old_range) + 0
+			#print st.weight, progress*-1
+			#st.progress = progress * -1
+			progresses.append(progress * -1)
+		progresses.reverse()
+		for i, pr in enumerate(progresses):
+			s_statuses[i].progress = pr
+		#-----------------------------------------------------------------------
 
 		STATUSES.__class__.projects = _(
 			   knutsen = _(Shot = k_statuses),
@@ -768,67 +803,102 @@ if qshot.config.NEW_STYLE_STATUSES:
 
 
 	def get_shot_statuses(projectname):
-		statuses = ['wtg', 'rdy']
-		statuses.extend(get_steps3('Shot', projectname))
-		statuses.extend(['fin', 'omt', 'hld'])
-		for i, st in enumerate(statuses):
+		status_list = ['wtg', 'rdy']
+		status_list.extend(get_steps3('Shot', projectname))
+		status_list.extend(['fin', 'omt', 'hld'])
+		for i, st in enumerate(status_list):
 			if isinstance(st, str):
-				statuses[i] = Status(code=st,
+				status_list[i] = Status(code=st,
 			                           name=STATUSES[st].name,
 			                           weight=i,
 			                           icon=STATUSES[st].icon,
 			                           unique=True)
 			else:
-				statuses[i] = Status(code=st.code,
+				status_list[i] = Status(code=st.code,
 			                           name=st.name,
 			                           weight=i,
 			                           icon=st.icon,
 			                           unique=True)
 
-		OldRange = (0 - len(statuses)+1)
-		NewRange = (100 - 0)
+		old_range = (0 - len(status_list)+1)
+		new_range = (100 - 0)
 
 		progresses = []
-		for st in statuses[:-2]:
-			NewValue = (((st.weight - 0) * NewRange) / OldRange) + 0
-			#print st.weight, NewValue*-1
-			#st.progress = NewValue * -1
-			progresses.append(NewValue * -1)
+		for st in status_list[:-2]:
+			progress = (((st.weight - 0) * new_range) / old_range) + 0
+			#print st.weight, progress*-1
+			#st.progress = progress * -1
+			progresses.append(progress * -1)
 		progresses.reverse()
 		for i, pr in enumerate(progresses):
-			statuses[i].progress = pr
+			status_list[i].progress = pr
 
-		STATUSES.__class__.projects[projectname] = _(Shot = statuses)
-		return statuses
+		STATUSES.__class__.projects[projectname] = _(Shot = status_list)
+		return status_list
 
 
 	__shot_status_hackshit_FUCK_HOW_UGLY()
 
+	def make_statuslist(status_list):
+		for i, st in enumerate(status_list):
+			if isinstance(st, basestring) and st in STATUSES:
+				st = STATUSES[st]
+			if isinstance(st, Status):
+				status_list[i] = Status(code = st.code,
+					                   name = st.name,
+					                   weight = i,
+					                   icon = st.icon,
+					                   unique = True)
+			elif isinstance(st, str):
+				status_list[i] = Status(code=st,
+					                   name=st.capitalize(),
+					                   weight=i,
+					                   unique=True)
+		#-----------------------------------------------------------------------
+		old_range = (0 - len(status_list)+3)
+		new_range = (100 - 0)
+
+		progresses = []
+		for st in status_list[:-2]:
+			progress = (((st.weight - 0) * new_range) / old_range) + 0
+			#print st.weight, progress*-1
+			#st.progress = progress * -1
+			progresses.append(progress * -1)
+		#progresses.reverse()
+		for i, pr in enumerate(progresses):
+			status_list[i].progress = pr
+
+		return status_list
+
 ##		old_min = 0
-##		old_max = len(statuses)
+##		old_max = len(status_list)
 ##		new_min = 0
 ##		new_max = 100
 ##
-##		for st in statuses:
+##		for st in status_list:
 ##			new_value = ( (st.weight - old_min) / (old_max - old_min) ) * (new_max - new_min) + new_min
 ##
 ##
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
+
+	take_statuses = get_statuses('Take', 'solan2')
+	take_statuses2 = get_statuses('Take', 'solan2')
+	for i, st in enumerate(take_statuses):
+		assert st is take_statuses2[i]
+
 ##	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
 ##	solan_comp   = get_statuses('Shot', 'solan',  'comp')
 ##	pelle_anim   = get_statuses('Shot', 'pelle2', 'anim')
 ##	pelle_render = get_statuses('Shot', 'pelle2', 'render')
 ##	pelle_comp   = get_statuses('Shot', 'pelle2', 'comp')
-
-	bbb_design = get_statuses('Task', 'knutsen', 'design')
-	bbb_comp = get_statuses('Task', 'knutsen', 'comp')
-
-
-	knutsen_tasks = get_statuses('Task', 'knutsen')
-	knutsen_shots = get_statuses('Shot', 'knutsen')
-	solan_shots   = get_statuses('Shot', 'solan2')
-	1
+##	bbb_comp = get_statuses('Task', 'knutsen', 'comp')
+##
+##
+##	knutsen_tasks = get_statuses('Task', 'knutsen')
+##	knutsen_shots = get_statuses('Shot', 'knutsen')
+##	solan_shots   = get_statuses('Shot', 'solan2')
+##	1
 
 

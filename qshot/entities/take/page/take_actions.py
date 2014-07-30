@@ -8,23 +8,10 @@ def show_create_gui(take_page, shot):
 	# subtab page, so that it's the same when CreateTake is launched from Details tab
 	# or from the Take subtab.
 	# If this is called from main take page, that is the parent
-
 	if shot:
-		anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
-		light_task = [t for t in shot['tasks'] if t['step']=='light']
-		ARGS = dict(projectname = shot['projectname'],
-		            seqname     = shot['seqname'],
-		            shotname    = shot['code'],
-		            shot_id     = shot['id'],
-		            shot_length = shot['cut_duration'],
-		            shot_seconds= shot['seconds'],
-		            #thumbnail   = shot['thumbnail']
-		            )
-		if anim_task:
-			ARGS['animator'] = anim_task[0]['usernames']
-		if light_task:
-			ARGS['lighting_camera'] = light_task[0]['usernames']
-		gui = cr.CreateTakeGui(take_page.widget, **ARGS)
+		import qshot.programs.dragon.commands as dragon_commands
+		args = dragon_commands.extract_args_from_shot(shot)
+		gui = cr.CreateTakeGui(take_page.widget, **args)
 	else:
 		gui = cr.CreateTakeGui(take_page.widget)
 
