@@ -30,7 +30,7 @@ Name               Type     Default    Help
 import os
 from qshot import Path
 import qshot.programs.dragon.config as dconfig
-import qshot.programs.dragon.path_template as tpl
+import qshot.programs.dragon.xml_template as xml_template
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
 import qshot.config as CONFIG
@@ -241,7 +241,7 @@ def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
 	scenedir = Path(scenedir).mkdir()
 	if folder_icon:
-		Path(scenedir, 'Desktop.ini').write(tpl.DESKTOP_INI_SCENE)
+		Path(scenedir, 'Desktop.ini').write(xml_template.DESKTOP_INI_SCENE)
 		os.system('attrib +s "%s"' % scenedir)
 	return scenedir
 
@@ -269,8 +269,8 @@ def create_take_folder(arg1='', seqname='', shotname='',
 	create_scene_folder(paths['scene_dir'], folder_icon)
 
 	if folder_icon:
-		Path(paths['take_dir'], 'Desktop.ini').write(tpl.DESKTOP_INI_TAKE)
-		Path(paths['exposure_dir'], 'Desktop.ini').write(tpl.DESKTOP_INI_FRAME)
+		Path(paths['take_dir'], 'Desktop.ini').write(xml_template.DESKTOP_INI_TAKE)
+		Path(paths['exposure_dir'], 'Desktop.ini').write(xml_template.DESKTOP_INI_FRAME)
 		os.system('attrib +s "%s"' % paths['take_dir'])
 		os.system('attrib +s "%s"' % paths['exposure_dir'])
 	else:
@@ -455,7 +455,7 @@ def write_take_xml(xsheet_path,
 			error_callback('Error: %s already exists' % xml.parent.name)
 			return OSError('%s already exists' % xml.parent.name)
 
-	text = tpl.take_xml(endFrame    = take_out,
+	text = xml_template.take_xml(endFrame    = take_out,
 	                    clipLength  = length_audio_ms,
 	                    shot_in     = shot_in,
 	                    shot_out    = shot_out,
