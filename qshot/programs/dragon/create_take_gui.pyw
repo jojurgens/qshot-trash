@@ -143,6 +143,13 @@ class CreateTakeGui(window2.MainWindow):
 
 		self.form.set_values_from_shot(**self.args)
 
+	def load_shot(self, shot):
+		args = dcmd.extract_args_from_shot(shot)
+		shot = api.resolve('Shot', shot)
+		tasks = shot.tasks
+
+		print 'resolved',shot
+		self.form.set_values_from_shot(**shot.extract())
 
 	def load_take(self):
 		self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)

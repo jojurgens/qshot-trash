@@ -143,6 +143,28 @@ def export_audio_command(projectname, seqname, callback=None, bat=False):
 		bat.startfile()
 	return command
 
+
+def extract_args_from_shot(shot):
+	"""Extracts the arguments required by CreateTakeGui from a shot"""
+	import qshot.api._base as api
+	shot = api.resolve('Shot', shot)
+	anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
+	light_task = [t for t in shot['tasks'] if t['step']=='light']
+	ARGS = dict(projectname = shot['projectname'],
+                seqname     = shot['seqname'],
+                shotname    = shot['code'],
+                shot_id     = shot['id'],
+                shot_length = shot['cut_duration'],
+                shot_seconds= shot['seconds'],
+                #thumbnail   = shot['thumbnail']
+                )
+	if anim_task:
+		ARGS['animator'] = anim_task[0]['usernames']
+	if light_task:
+		ARGS['lighting_camera'] = light_task[0]['usernames']
+	return ARGS
+
+
 if __name__=='__main__':
 	print ' '.join(sys.argv)
 	# export_audio -projectname solan2 -seqname q349.8 -overwrite True -skip_existing False
