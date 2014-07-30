@@ -23,11 +23,11 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>QTake beta 0.1</string>
+   <string>QTake beta 1</string>
   </property>
   <property name="windowIcon">
    <iconset>
-    <normaloff>../../icons/icons/film/clapper_green.png</normaloff>../../icons/icons/film/clapper_green.png</iconset>
+    <normaloff>../../icons/icons/film/camera.png</normaloff>../../icons/icons/film/camera.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -88,18 +88,28 @@
        </spacer>
       </item>
       <item>
-       <widget class="QLabel" name="label_select_shot">
+       <widget class="QPushButton" name="button_select_shot">
+        <property name="maximumSize">
+         <size>
+          <width>65</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="styleSheet">
-         <string notr="true">QLabel {
+         <string notr="true">QPushButton {
     color:  grey;
+	text-align:right;
  }
-QLabel::hover {
+QPushButton::hover {
     color:  orange;
     text-decoration: underline; 
  }</string>
         </property>
         <property name="text">
          <string>Select Shot</string>
+        </property>
+        <property name="flat">
+         <bool>true</bool>
         </property>
        </widget>
       </item>
@@ -963,7 +973,7 @@ QLabel::hover {
                <bool>true</bool>
               </property>
               <property name="insertPolicy">
-               <enum>QComboBox::InsertAtTop</enum>
+               <enum>QComboBox::InsertAlphabetically</enum>
               </property>
               <item>
                <property name="text">
@@ -1074,11 +1084,31 @@ QLabel::hover {
                <bool>true</bool>
               </property>
               <property name="insertPolicy">
-               <enum>QComboBox::InsertAtTop</enum>
+               <enum>QComboBox::InsertAlphabetically</enum>
               </property>
               <item>
                <property name="text">
                 <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1.8</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2.0</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2.2</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2.5</string>
                </property>
               </item>
               <item>
@@ -1109,6 +1139,11 @@ QLabel::hover {
               <item>
                <property name="text">
                 <string>5.0</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>5.6</string>
                </property>
               </item>
               <item>
@@ -1204,25 +1239,6 @@ QLabel::hover {
               </property>
              </widget>
             </item>
-            <item row="5" column="1">
-             <widget class="QSpinBox" name="f_shutter">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>101</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Shutter is extracted automatically from the Dragon take.xml file</string>
-              </property>
-              <property name="statusTip">
-               <string>Shutter is extracted automatically from the Dragon take.xml file</string>
-              </property>
-             </widget>
-            </item>
             <item row="6" column="0">
              <widget class="QLabel" name="iSOLabel_2">
               <property name="enabled">
@@ -1254,31 +1270,6 @@ QLabel::hover {
               </property>
              </widget>
             </item>
-            <item row="6" column="1">
-             <widget class="QSpinBox" name="f_iso">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>101</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>ISO is extracted automatically from the Dragon take.xml file</string>
-              </property>
-              <property name="statusTip">
-               <string>ISO is extracted automatically from the Dragon take.xml file</string>
-              </property>
-              <property name="maximum">
-               <number>120000</number>
-              </property>
-              <property name="value">
-               <number>160</number>
-              </property>
-             </widget>
-            </item>
             <item row="0" column="0">
              <widget class="QLabel" name="copyFromLabel">
               <property name="minimumSize">
@@ -1303,6 +1294,76 @@ QLabel::hover {
             </item>
             <item row="0" column="1">
              <widget class="QLineEdit" name="copyFromLineEdit"/>
+            </item>
+            <item row="5" column="1">
+             <widget class="QComboBox" name="f_shutter">
+              <property name="editable">
+               <bool>true</bool>
+              </property>
+              <property name="insertPolicy">
+               <enum>QComboBox::InsertAlphabetically</enum>
+              </property>
+             </widget>
+            </item>
+            <item row="6" column="1">
+             <widget class="QComboBox" name="f_iso">
+              <property name="editable">
+               <bool>true</bool>
+              </property>
+              <property name="insertPolicy">
+               <enum>QComboBox::InsertAlphabetically</enum>
+              </property>
+              <item>
+               <property name="text">
+                <string/>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>100</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>125</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>160</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>200</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>250</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>320</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>400</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>800</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1600</string>
+               </property>
+              </item>
+             </widget>
             </item>
            </layout>
           </item>
@@ -1859,8 +1920,6 @@ background-color:   transparent;</string>
   <tabstop>f_lens</tabstop>
   <tabstop>f_camera</tabstop>
   <tabstop>f_aperture</tabstop>
-  <tabstop>f_shutter</tabstop>
-  <tabstop>f_iso</tabstop>
   <tabstop>f_status</tabstop>
   <tabstop>copyFromLineEdit</tabstop>
   <tabstop>shoot_frames_thumbnailCheckBox</tabstop>

@@ -76,6 +76,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('aperture',       '',          'int',       True,  {}),
 		    ('shutter',        '',          'str',       True,  {}),
 		    ('aspect',         '',          'str',       True,  {'hidden':True}),
+		    ('image_quality',  '',          'str',       True,  {'hidden':True}),
 		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,
 		                                                         'lineBreaks': True}),

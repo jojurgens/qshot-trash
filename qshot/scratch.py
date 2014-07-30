@@ -175,11 +175,10 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 	if data.value and data.value.code not in ('rej', 'omt','hld'):
-		shitbang = int((w/100.0) * (data.value.progress * 1))
-		progress = shitbang
-
-		code, weight, st_progress = data.value.code, data.value.weight, data.value.progress
-		print '{code}: weight: {weight}, progress: {st_progress}, w: {w}, calc: {shitbang}, result: {progress}'.format(**locals())
+		progress = int((w/100.0) * (data.value.progress * 1))
+		#progress = shitbang
+		#code, weight, st_progress = data.value.code, data.value.weight, data.value.progress
+		#print '{code}: weight: {weight}, progress: {st_progress}, w: {w}, calc: {shitbang}, result: {progress}'.format(**locals())
 
 		rect_dimensions = x, y, progress, 17
 		rect = QtCore.QRect(*rect_dimensions)

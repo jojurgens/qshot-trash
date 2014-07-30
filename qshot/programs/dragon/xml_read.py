@@ -176,6 +176,9 @@ def _cleanup(item):
 def _extract_camera(data):
     import qshot.programs.dragon.config as dconfig
     captureSource = data.pop('captureSource', dconfig.CAMERA)
+    if isinstance(captureSource, dict):
+        # qucik hack
+        captureSource = captureSource['captureSource']
     # copy relevant camera info. If there is more than one exposure, use the
     # first one if 2; second one if 3 or more
     exposure = data['X1']
@@ -184,8 +187,11 @@ def _extract_camera(data):
     elif 'X3' in data:
         exposure = data['X3']
 
+##    for exposure in [v for k,v in data.items() if k.startswith('X')]:
+##        for cam in exposure['cameraSettings']:
+
     camera = [x for x in exposure['cameraSettings'] \
-                      if x['camera']==captureSource][0]
+              if x['camera']==captureSource][0]
     camera['notes'] = data.pop('cameraNotes',{}).pop('cameraNotes','')
     return camera
 
@@ -218,7 +224,7 @@ def _extract_notes(NOTES, data):
 if __name__=='__main__':
     import time
     tm = time.time()
-    data = read(r'N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t5/take.xml')
+    data = read(r"N:\solan2\footage\q349.7\takes\q349-7_s001-0.dgn\q349-7_s001-0_Take_anim1-t3\take.xml")
     tm = round(time.time()-tm, 3)
     import pprint
     print pprint.pformat(data)

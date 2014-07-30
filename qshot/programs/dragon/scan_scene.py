@@ -154,11 +154,12 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 		# We usually get the audio path from the path template, but whatever is
 		# set in the take.xmlfile takes priority.
 		# todo: Should we save audio_offset in microseconds or frames?
-		DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
-		DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
-		DATA['audio']         = xmldata['audio']['soundFile']
-		DATA['length_xsheet'] = len(xmldata['edl'])
-		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
+		if xmldata.get('audio'):
+			DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
+			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
+			DATA['audio']         = xmldata['audio']['soundFile']
+			DATA['length_xsheet'] = len(xmldata['edl'])
+			DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 
 	if 'qshot-dev' in __file__:
 		return read()

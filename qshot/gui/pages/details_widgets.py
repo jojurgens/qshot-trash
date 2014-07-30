@@ -121,10 +121,10 @@ class ComboBox(QtGui.QComboBox):
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
-		print 'onEditingFinished',self.objectName(), text
+		#print 'onEditingFinished',self.objectName(), text
 
 		# this is auto inserted
-		print self.getItems()
+		#print self.getItems()
 		if self.lineEdit().text() not in self.getItems():
 			self.valueChanged.emit(self, self.lineEdit().text())
 ##			# dont think this is ever called
