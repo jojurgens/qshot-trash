@@ -234,6 +234,14 @@ class CreateTakeGui(window2.MainWindow):
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
+
+			new_take.animator         = self.form.get('animator')
+			new_take.lighting_camera  = self.form.get('lighting_camera')
+			new_take.camera_assistant = self.form.get('camera_assistant')
+			new_take.lens             = self.form.get('lens')
+			new_take.comment          = self.form.get('comments')
+			new_take.commit()
+
 			self.take_created.emit(new_take)
 
 			self.form.set_edit_mode('edit', reload_takes=True,
