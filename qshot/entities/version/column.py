@@ -123,6 +123,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		if VERSION in (None, []):
 			self.value, self.value_sort,  self.value_display = None, '',''
 			return
+		#print VERSION['code']
 
 		self.value = VERSION
 		self.value_sort,  self.value_display = '',''
@@ -180,6 +181,18 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		self._rowSourceData['version_latest'] = value
 		#self.value = value
 		#self.set_data(value)
+
+	def inject_take_shitbang(self, value):
+		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
+		self.__debug(value)
+		self._rowSourceData['version_latest'] = value
+		self.value = value
+		if self._lazy:
+			#if 'value_display' in self.__dict__:
+			#	del(self.value_display)
+			pass
+		else:
+			self.set_data()
 
 
 

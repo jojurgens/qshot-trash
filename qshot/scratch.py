@@ -38,7 +38,7 @@ def load_takes(self, projectname, filters, step, load_id):
 
 	# inject versions
 	versions = dict((v['take_id'], v) for v in result_versions['data'])
-	self.inject_column('version_latest', versions)
+	self.inject_column('version_latest', versions, load_id=load_id)
 
 	# inject version thumbnails
 	__tm_inject = time.time()
@@ -46,7 +46,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	for take_id, v in versions.items():
 		if v and v['_thumbnail']:
 			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
-	self.inject2(thumbnails)
+	self.inject2(thumbnails, load_id=load_id)
 	__tm_inject = time.time()-__tm_inject
 
 ##	__tm_processEvents = time.time()

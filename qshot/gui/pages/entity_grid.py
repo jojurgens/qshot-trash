@@ -514,13 +514,16 @@ class Grid(object):
 		self.view2().selectRows(new_rows)
 
 
-	def inject2(self, changed):
+	def inject2(self, changed, load_id=None):
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
 
 		for ID, key, value in changed:
 			if not isinstance(ID, (int, long)):
 				ID = ID['id']
+			if ID not in entities_by_id:
+				# this PROBABLY failed because grid has loaded new data, so this call is obsolete
+				print 'Grid.inject2: obsolete data'
 			row_sourceData = entities_by_id[ID]
 			# thumbnail temp hack here
 			if key=='thumbnail':
@@ -610,21 +613,34 @@ class Grid(object):
 						entity[c] = record[c]
 
 
-	def inject_column(self, key, data):
+	def inject_column(self, key, data, load_id=None):
 		'''Applies updated data on specific columns, for example task and version
 		columns in shotlist.'''
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
+		#id = entities_by_id.keys()[0]
+		#assert entities_by_id[id]
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-
+		print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
 		for e in self.ENTITY_LIST2:
 			e[key] = data.get(e['id'], [])
 			row = rows_by_id[e['id']]
+			cell = rows_by_id[e['id']].get(key)
+
+			if row.values()[0]._rowSourceData is not e:
+				print 'data mismatch 3930'
+
+			if load_id and load_id != self.LOAD_ID:
+				print 'load_id mismatch 3930'
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest':
 				# grouping trouble #4934
-				row[key].inject(data.get(e['id'], []))
+				cell.inject(data.get(e['id'], []))
+			elif e['entity_type'] == 'Take':
+				cell.inject_take_shitbang(data.get(e['id'], []))
 			else:
-				row[key] = data.get(e['id'], [])
+				__current_value = row.get(key)
+				value = data.get(e['id'], [])
+				row[key] = value
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value
