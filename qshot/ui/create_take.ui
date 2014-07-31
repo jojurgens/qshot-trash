@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>505</height>
+    <height>532</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -228,7 +228,7 @@ QPushButton::hover {
       <property name="minimumSize">
        <size>
         <width>0</width>
-        <height>219</height>
+        <height>274</height>
        </size>
       </property>
       <property name="maximumSize">

@@ -12,44 +12,63 @@ import qshot.sql.helpers as sqh
 
 FLUSH = False
 if 1:
-	def GET_FUCKSHIT(entity_type, project, filters, joinedload=None, step=''):
+	def GET_FUCKSHIT(entity_type, project, filters,
+	                 joinedload=None, step='', LOAD_ID=None):
 		tm = time.time()
 		if filters == -666:
 			print 'Warning: load filters not set'
 			filters = {}
 		filters = filters or {}
 
+##		# new style fancyfilters are just a list
+##		if isinstance(filters, list):
+##			fancyfilters = filters
+##			filters = None
+##		else:
+##			fancyfilters = None
+
 		if isinstance(project, basestring):
 			projectname = project
 		else:
 			projectname = project['code']
 
+# SHOT
 		if entity_type=='Shot':
 			result = find_shots(project = projectname,
 			                    joinedload = joinedload,
 			                    step = step,
 			                    **filters)
+# TAKE
 		elif entity_type=='Take':
 			import qshot.scratch as skr
 			reload(skr)
-			result = skr.find_takes(**filters)
+			result = skr.find_takes(filters)
 
+##			import qshot.api.find as api
+##			reload(module)
+##			result = api.find('Take',
+##			                  LOAD_ID = LOAD_ID,
+##			                  return_new = True,
+##			                  **filters)
+
+# VERSION
 		elif entity_type=='Version':
 			result = find_versions(project=projectname, **filters)
 
+# PROJECT
 		elif entity_type=='Project':
 			import qshot.entities.project.find as f
 			result = f.find(filters)
 
-		else:
-# TASKS ------------------------------------------------------------
-			if entity_type=='Task':
+# TASK
+		elif entity_type=='Task':
 
 				if CONFIG.LOAD_SETTINGS['tasks']:
 					result = find_tasks_new(filters)
 				else:
 					result = find_tasks_old(filters)
 
+# ASSETFILE
 			elif entity_type=='Assetfile':
 				import qshot.api.query
 				reload(qshot.api.query)
@@ -66,9 +85,8 @@ if 1:
 					for k, v in e.items():
 						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
 							e[k] = v.replace('\\','/')
-
+# OTHERS
 			else:
-# OTHERS ------------------------------------------------------------
 				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
 				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
 

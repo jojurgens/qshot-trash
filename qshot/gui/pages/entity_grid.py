@@ -89,15 +89,22 @@ class Grid(object):
 
 	def __load(): pass
 
-	def load(self, filters=None, clear=False, force=False, inject=None,
-		     maintain_selection=True, clear_subtabs=True, _caller='',
-	         select_rows=None, emit_selection_changed=False):
+	def load(self,
+	         filters=None,
+	         clear=False,
+	         force=False,
+	         inject=None,
+		     maintain_selection=True,
+	         clear_subtabs=True,
+	         _caller='',
+	         select_rows=None,
+	         emit_selection_changed=False,
+	         LOAD_ID=None):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
-##		ffilters = filters
-##
+		self.LOAD_ID = LOAD_ID or time.time()
 
 		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed
@@ -251,89 +258,13 @@ class Grid(object):
 		projectname = self.projectname
 		if projectname == 'Qvisten':
 			projectname = 'All'
-		return qshot.reader2.GET_FUCKSHIT(self.page_type, projectname,
-		                                  filters, joinedload,
-		                                  step=self.__dict__.get('STEPSTEPSTEP'))
+		return qshot.reader2.GET_FUCKSHIT(self.page_type,
+		                                  projectname,
+		                                  filters,
+		                                  joinedload,
+		                                  step = self.__dict__.get('STEPSTEPSTEP'),
+		                                  LOAD_ID = self.LOAD_ID)
 
-##	def GET_FUCKSHIT(self, filters, joinedload=None):
-##		tm = time.time()
-##		if filters == -666:
-##			print 'Warning: load filters not set'
-##			filters = {}
-##		filters = filters or {}
-##
-##		if self.page_type=='Shot':
-##			if CONFIG.debug['reload_reader']: reload(read)
-##
-##			self.__debug(str(filters))
-##			result = read.find_shots(project = self.projectname,
-##						             joinedload = joinedload,
-##						             step = self.STEPSTEPSTEP,
-##						             **filters)
-##		elif self.page_type=='Take':
-##			if CONFIG.debug['reload_reader']: 1
-##			reload(read)
-##
-##			self.__debug(str(filters))
-##			result = read.find_takes(project = self.projectname, **filters)
-##
-##		elif self.page_type=='Version':
-##			if CONFIG.debug['reload_reader']: reload(read)
-##
-##			self.__debug(str(filters))
-##			result = read.find_versions(project=self.projectname, **filters)
-##
-##		elif self.page_type=='Project':
-##			import qshot.entities.project.find as f
-##			if CONFIG.debug['reload_reader']: reload(f)
-##			self.__debug(str(filters))
-##			result = f.find(filters)
-##
-##		else:
-### TASKS ------------------------------------------------------------
-##			if self.page_type=='Task':
-##				# NEW STYLE RAW QUERY:
-##				import qshot.reader2 as reader2
-##
-##				if CONFIG.LOAD_SETTINGS['tasks']:
-##					#or (hasattr(self.DADDY.toolBar, 'new_load')
-##					#    and self.DADDY.toolBar.new_load.isChecked()):
-##					result = reader2.find_tasks_new(self, filters)
-##				else:
-##					result = reader2.find_tasks_old(self, filters)
-##
-##			else:
-### OTHERS ------------------------------------------------------------
-##				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-##				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
-##
-##				self.__debug(str(filters))
-##				if isinstance(filters, int):
-##					print 'WARNING: filters is int'
-##					filters = {}
-##				queryset = OLD_FIND_SHOTS.QuerySet(self.page_type,
-##				                                   project = self.projectname,
-##				                                   joinedload = joinedload,
-##				                                   **filters)
-##				tm = time.time()
-##				db_entities = queryset.query.all()
-##				print 'DO OLD QUERY', round(time.time()-tm, 3)
-####					import qshot.sql.helpers as sqh
-####					tm = time.time()
-####					raw = sqh.execute(sqh.format_query(queryset.query))
-####					print 'RAW QUERY  ', round(time.time()-tm, 3)
-##
-####				tm = time.time()
-##				result = [e.extract() for e in db_entities]
-####				print 'SQA EXTRACT', round(time.time()-tm, 3)
-##
-##				# temp hack here, haha
-##				for i, e in enumerate(result):
-##					for k, v in e.items():
-##						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-##							e[k] = v.replace('\\','/')
-##
-##		return result
 
 	def reload(self, _caller='', clear=False, filters=None, force_load=None,
 	           select_rows=None, busyCursor=True, emit_selection_changed=False):

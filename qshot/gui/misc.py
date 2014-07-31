@@ -131,14 +131,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.add_project_actions(submenu_old_projects,
 		                         [p for p in projects2 if p and p['status'] != 'Test'])
 
-##		submenu_test_projects = QtGui.QMenu(self)
-##		submenu_test_projects.setTearOffEnabled(True)
-##		submenu_test_projects.setTitle('Test Projects')
-##		self.addMenu(submenu_test_projects)
-##		self.add_project_actions(submenu_test_projects,
-##		                         [p for p in projects2 if p and p['status'] == 'Test'])
-##		self.addSeparator()
-
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])
 
@@ -168,7 +160,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 
 			ac._DATA = prj
-		#self.addSeparator()
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
@@ -235,9 +226,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		loader = DataLoader()
 		omnibar = omnibar.Omnibar(self, loader)
-
-		#omnibar.setMaximumSize(QtCore.QSize(100,20))
-		#omnibar.setMinimumSize(QtCore.QSize(100,20))
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -383,7 +371,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(apps, 'Export qShot to Project csv',
 		               _qshot_to_msproject,
 		               icon=qicons.apps.msproject)
-					   
+
 		self.addSeparator()
 
 		self.add_debug_menu()
@@ -739,5 +727,59 @@ class HelpPage(QtGui.QWidget):
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
 
 
-##	import database_config as qsconfig
 
+
+"""
+##class __HistoryMenu(QtGui.QMenu):
+####	def __init__(self, parent):
+####		super(HistoryMenu, self).__init__(parent)
+####		#self.DADDY = daddy
+##
+##	def showMenu(self, pos):
+##		misc.historyMenu__showMenu(self,pos)
+##
+##class BookmarkMenu(QtGui.QMenu):
+##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
+##
+##	def __init__(self, parent, parent_window):
+##		super(BookmarkMenu, self).__init__(parent)
+##		self._inited = False
+##		self._parent_window = parent_window
+##
+##	def showEvent(self, x):
+##		misc._BookmarkMenu__showEvent(self)
+##		super(BookmarkMenu, self).showEvent(x)
+##
+##	def	setPage(self, project, page):
+##		self._parent_window.set_page2(project, page)
+##
+##	def addBookmark(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__addBookmark(self)
+##
+##	def editBookmarks(self, *x):
+##		reload(misc)
+##		misc._BookmarkMenu__editBookmarks(self)
+##def _BookmarkMenu__showEvent(self):
+##
+##	if not self._inited:
+##		from qshot.qt.qthelpers import makeAction
+##		bookmarks = [
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
+##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
+##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
+##
+##		for project, page in bookmarks:
+##			makeAction(self, '%s - %s' % (project['name'], page),
+##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
+##		self.addSeparator()
+##		makeAction(self, 'Add bookmark')
+##		makeAction(self, 'Edit bokkmarks...')
+##		self._inited = True
+##
+##
+##def _BookmarkMenu__addBookmark(self):
+##	self
+##def _BookmarkMenu__editBookmarks(self):
+##	self
+"""

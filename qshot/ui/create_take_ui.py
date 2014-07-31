@@ -103,7 +103,7 @@ class Ui_MainWindow(object):
 
 		self.verticalLayout_3.addWidget(self.line)
 		self.widget = QtGui.QWidget(self.centralwidget)
-		self.widget.setMinimumSize(QtCore.QSize(0, 219))
+		self.widget.setMinimumSize(QtCore.QSize(0, 274))
 		self.widget.setMaximumSize(QtCore.QSize(16777215, 248))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
@@ -453,6 +453,7 @@ class Ui_MainWindow(object):
 
 		self.formLayout_5.setWidget(6, QtGui.QFormLayout.LabelRole, self.iSOLabel_2)
 		self.copyFromLabel = QtGui.QLabel(self.groupBox_2)
+		self.copyFromLabel.setEnabled(False)
 		self.copyFromLabel.setMinimumSize(QtCore.QSize(60, 0))
 		self.copyFromLabel.setMaximumSize(QtCore.QSize(60, 16777215))
 		self.copyFromLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -460,6 +461,7 @@ class Ui_MainWindow(object):
 
 		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.copyFromLabel)
 		self.copyFromLineEdit = QtGui.QLineEdit(self.groupBox_2)
+		self.copyFromLineEdit.setEnabled(False)
 		self.copyFromLineEdit.setObjectName(_fromUtf8("copyFromLineEdit"))
 
 		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.copyFromLineEdit)
@@ -663,21 +665,24 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout.addWidget(self.f_path)
 		self.shoot_frames_refreshCheckBox = QtGui.QCheckBox(self.groupBox_3)
-		self.shoot_frames_refreshCheckBox.setChecked(True)
+		self.shoot_frames_refreshCheckBox.setChecked(False)
 		self.shoot_frames_refreshCheckBox.setObjectName(_fromUtf8("shoot_frames_refreshCheckBox"))
 
 		self.horizontalLayout.addWidget(self.shoot_frames_refreshCheckBox)
 		self.shoot_frames_thumbnailCheckBox = QtGui.QCheckBox(self.groupBox_3)
+		self.shoot_frames_thumbnailCheckBox.setEnabled(False)
 		self.shoot_frames_thumbnailCheckBox.setObjectName(_fromUtf8("shoot_frames_thumbnailCheckBox"))
 
 		self.horizontalLayout.addWidget(self.shoot_frames_thumbnailCheckBox)
 		self.f_take_id = QtGui.QLineEdit(self.groupBox_3)
+		self.f_take_id.setEnabled(False)
 		self.f_take_id.setMaximumSize(QtCore.QSize(40, 16777215))
 		self.f_take_id.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_take_id.setObjectName(_fromUtf8("f_take_id"))
 
 		self.horizontalLayout.addWidget(self.f_take_id)
 		self.f_shot_id = QtGui.QLineEdit(self.groupBox_3)
+		self.f_shot_id.setEnabled(False)
 		self.f_shot_id.setMaximumSize(QtCore.QSize(40, 16777215))
 		self.f_shot_id.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_shot_id.setObjectName(_fromUtf8("f_shot_id"))

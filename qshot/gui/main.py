@@ -1506,60 +1506,6 @@ class Header(qshot_ui.Ui_MainWindow):
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 
-"""
-##class __HistoryMenu(QtGui.QMenu):
-####	def __init__(self, parent):
-####		super(HistoryMenu, self).__init__(parent)
-####		#self.DADDY = daddy
-##
-##	def showMenu(self, pos):
-##		misc.historyMenu__showMenu(self,pos)
-##
-##class BookmarkMenu(QtGui.QMenu):
-##	set_bookmarked_page = QtCore.pyqtSignal(str, str)
-##
-##	def __init__(self, parent, parent_window):
-##		super(BookmarkMenu, self).__init__(parent)
-##		self._inited = False
-##		self._parent_window = parent_window
-##
-##	def showEvent(self, x):
-##		misc._BookmarkMenu__showEvent(self)
-##		super(BookmarkMenu, self).showEvent(x)
-##
-##	def	setPage(self, project, page):
-##		self._parent_window.set_page2(project, page)
-##
-##	def addBookmark(self, *x):
-##		reload(misc)
-##		misc._BookmarkMenu__addBookmark(self)
-##
-##	def editBookmarks(self, *x):
-##		reload(misc)
-##		misc._BookmarkMenu__editBookmarks(self)
-##def _BookmarkMenu__showEvent(self):
-##
-##	if not self._inited:
-##		from qshot.qt.qthelpers import makeAction
-##		bookmarks = [
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Shot'),
-##			({'code': 'knutsen', 'name': 'Knutsen', 'id': 408}, 'Asset'),
-##			({'code': 'solan2', 'name': 'Solan og Ludvig 2', 'id': 409}, 'Shot')]
-##
-##		for project, page in bookmarks:
-##			makeAction(self, '%s - %s' % (project['name'], page),
-##			           lambda x, pr=project, pg=page: self.setPage(pr,pg))
-##		self.addSeparator()
-##		makeAction(self, 'Add bookmark')
-##		makeAction(self, 'Edit bokkmarks...')
-##		self._inited = True
-##
-##
-##def _BookmarkMenu__addBookmark(self):
-##	self
-##def _BookmarkMenu__editBookmarks(self):
-##	self
-"""
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):

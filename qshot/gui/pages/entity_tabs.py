@@ -184,7 +184,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					qicons.shotgun.Version.getQIcon(),
 					"Versions")
 
-		#if page_type == 'Shot' and self.config_page['project']['technique'] == 'Stop Motion':
+# Shot > Take/Shotcards
 		if page_type == 'Shot' \
 		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
@@ -193,11 +193,12 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
 			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
+# Sequence > Shot
 		if page_type == 'Sequence':
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
-
+# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
 						                          self.config_page,
@@ -206,6 +207,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					qicons.icons.gallery_grey.getQIcon(),
 					'Gallery')
 
+# Project > Users/FileSizes
 		if page_type == 'Project':
 			try:
 				self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
@@ -216,6 +218,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
 			ADD_TAB(self.tabs['filesizes'], "File Sizes")
 
+# LinkedTasks
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Related Tasks')
@@ -223,6 +226,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Tasks')
 
+# Sequence > SmCuts
 		if page_type == 'Sequence':
 			if self.config_page['projectname'] == 'solan2':
 				import qshot.entities.smcuts.page.smcuts_tab as tab
@@ -291,6 +295,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 		tm = time.time()
 
+# Project > Explore/Users/FileSizes
 		if page_type=='Project':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Project')
@@ -305,6 +310,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 			return
 
+# Asset > Explore/Gallery
 		elif page_type=='Asset':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Asset')
@@ -313,6 +319,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 			return
 
+# Take
 		elif page_type=='Take':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Take')
@@ -323,12 +330,13 @@ class EntityTabWidget(TearOffableTabWidget):
 			# just do this here for now, move to reader
 			# Tasks dont load shots by default, so get it now
 			if visible_tab._widget_namex=='Assetfile':
+# Task > Gallery
 				_load_assetfile()
 			elif visible_tab._widget_namex=='Version':
+# Task > Version
 				steps    = list(set([d['step'] for d in data]))
 				shot_ids = list(set([d['shot_id'] for d in data]))
 				# light and step not separate (yet)
-				# IF PELLE
 				for i,st in enumerate(steps):
 					if st=='render':
 						steps[i]='light'
@@ -342,6 +350,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 
 			elif visible_tab._widget_namex=='Explore':
+# Task > Explorer
 				import qshot.sql.model as m
 				if data[0]['link_type']=='Shot':
 					if data[0]['shot_id']:
@@ -368,12 +377,13 @@ class EntityTabWidget(TearOffableTabWidget):
 										   step=data[0]['step'])
 
 
+# Sequence
 		elif page_type=='Sequence':
 			if visible_tab._widget_namex=='Explore':
 				filters = {'conditions': {
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
-				#visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
+##				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 				set_shitfucker('Sequence', what, data,
 							   projectname=self.SUBTAB_ARGS['projectname'],
 							   seqname=seqname)
@@ -407,7 +417,13 @@ class EntityTabWidget(TearOffableTabWidget):
 								   seqname = data[0]['seqname'],
 								   shotname = data[0]['code'])
 			else:
+# Shot > Take
+				if visible_tab._widget_namex == 'LinkedTakesTab':
+					visible_tab.load(data, LOAD_ID=LOAD_ID)
+				else:
+# Shot > misc
 				visible_tab.load(data)
+
 
 
 class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
@@ -781,25 +797,6 @@ class ExploreTab(qshot.qt.widgets.stateful.StatefulFrame):
 	def clear(self):
 		self.content.hide_widgets()
 
-##		thread = ExploreTabThread()
-##		thread.sig_loaded_widget.connect(self._on_loaded_widget)
-##		thread.run()
-##
-##	def _on_loaded_widget(self, widget):
-##		self.mainLayout.addWidget(widget)
-##		self.content = widget
-##
-##
-##class ExploreTabThread(QtCore.QThread):
-##	sig_loaded_widget = QtCore.pyqtSignal(object)
-##	def run(self):
-##		time.sleep(15)
-##		tm = time.time()
-##		from qshot.gui.explorer_widget import ExplorerWidget
-##		widget = ExplorerWidget()
-##		prinxt '\n\nLOADED EXPLORERWIDGET', round(time.time()-tm, 4)
-##		self.sig_loaded_widget.emit(widget)
-
 class ProjectUsersTab(QtGui.QWidget):
 	_widget_namex = 'ProjectUsers'
 	def __init__(self, parent, page_type, projectname, app_id, config_global):
@@ -868,16 +865,6 @@ class ProjectFileSizes(QtGui.QWidget):
 			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
 		else:
 			self.clear()
-
-
-##
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	gui = EntityTabWidget(None, None, ('x','y'), {'a':1})
-##	from qshot.qgrid._dependencies.window2 import applyScheme
-##	applyScheme(gui)
-##	gui.show()
-##	app.exec_()
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
