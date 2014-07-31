@@ -1,6 +1,81 @@
+import time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
+
+
+def load_takes(self, projectname, filters, step, load_id):
+	tm = time.time()
+	import qshot.api.find as api
+	SHIT = {}
+	if QCONFIG.debug['reload_take_find']:
+		reload(api)
+
+	result_takes = api.find('Take', filters,
+	                  load_id = load_id,
+	                  return_new = True)
+	data = result_takes['data']
+	for d in data:
+		d['_thumbnail'] = 'deferred'
+		d['version_latest'] = 'deferred_load'
+
+	__tm_load_shot = time.time()
+	self._on_data_loaded(result_takes['data'],
+	                     emit_selection_changed=False)
+	__tm_load_shot = time.time()-tm
+	print 'SHOT YEAH'
+
+	from qshot.sql.model import Version
+	columns = [Version.id, Version.code, Version.projectname, Version.project_id,
+	           Version.step, Version.status, Version.newest, Version.take_id,
+	           Version.oldest, Version.days, Version.path_base, Version._thumbnail,
+	           Version.missing_frameranges, Version.size, Version.length]
+	result_versions = api.find('Version',
+	                             fancyfilters = ['take_id', 'is',  [x['id'] for x in data]],
+	                             load_id = load_id,
+	                             return_new = True,
+	                             columns = columns)
+
+	# inject versions
+	versions = dict((v['take_id'], v) for v in result_versions['data'])
+	self.inject_column('version_latest', versions)
+
+	# inject version thumbnails
+	__tm_inject = time.time()
+	thumbnails = []
+	for take_id, v in versions.items():
+		if v and v['_thumbnail']:
+			thumbnails.append([take_id, 'thumbnail', v['_thumbnail']])
+	self.inject2(thumbnails)
+	__tm_inject = time.time()-__tm_inject
+
+##	__tm_processEvents = time.time()
+##	QtGui.QApplication.processEvents()
+##	__tm_processEvents = time.time()-__tm_processEvents
+
+
+	SHIT = {
+	    'query take':      round(result_takes['time'],3),
+	    'query_versions':  round(result_versions['time'],3),
+	    'count versions':  result_versions['count'],
+	    'count takes':     result_takes['count'],
+	    'load_grid':       round(__tm_load_shot,3),
+	    'inject_versions': round(__tm_inject,3),
+##	    'process_events':  round(__tm_processEvents,3)
+	}
+
+
+##	# get versions
+##	result_versions_old = api.find('Version',
+##	                           fancyfilters = ['take_id', 'is',  [x['id'] for x in data]],
+##	                           load_id = load_id,
+##	                           order_by='newest',
+##	                           return_new = True)
+##	SHIT['query_versions_old'] = round(result_versions_old['time'],3)
+##	print '\n',load_id
+##	for k in sorted(SHIT.keys()):
+##		print k.ljust(20,'.')+str(SHIT[k])
+
 
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,

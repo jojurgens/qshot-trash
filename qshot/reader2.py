@@ -40,16 +40,7 @@ if 1:
 			                    **filters)
 # TAKE
 		elif entity_type=='Take':
-			import qshot.scratch as skr
-			reload(skr)
-			result = skr.find_takes(filters)
-
-##			import qshot.api.find as api
-##			reload(module)
-##			result = api.find('Take',
-##			                  LOAD_ID = LOAD_ID,
-##			                  return_new = True,
-##			                  **filters)
+			raise Exception('NEW STYLE FUCKMONKEY')
 
 # VERSION
 		elif entity_type=='Version':

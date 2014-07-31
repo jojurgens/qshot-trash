@@ -158,6 +158,8 @@ class Grid(object):
 
 			else:
 				entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
+			if entity_list2 == 'FUCK OFF':
+				return
 
 			tm, xx = self._print_timing('Grid.load: fetched %i %ss'
 			                            % (len(entity_list2), self.page_type.lower()), tm)
@@ -258,6 +260,15 @@ class Grid(object):
 		projectname = self.projectname
 		if projectname == 'Qvisten':
 			projectname = 'All'
+		if self.page_type=='Take':
+			import qshot.scratch as scratch
+			if CONFIG.debug['reload_take_find']:
+				reload(scratch)
+			scratch.load_takes(self, projectname, filters,
+		                       step = self.__dict__.get('STEPSTEPSTEP'),
+		                       load_id = self.LOAD_ID)
+			return 'FUCK OFF'
+
 		return qshot.reader2.GET_FUCKSHIT(self.page_type,
 		                                  projectname,
 		                                  filters,
