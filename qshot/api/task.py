@@ -20,7 +20,9 @@ __critical = register_logger(get_logname(__file__)).critical
 
 
 def find(*args, **kwargs):
-	if CONFIG.IS_DEV:
+	# Api 2.5 find() not used on tasks yet - Task Sidebar are using COUNT, and Task page
+	# load executes the sql statement. Leave it til after release
+	if CONFIG.IS_DEV and not kwargs.get('api_version')==1:
 		import qshot.api.find as api_find
 		return api_find.find('Task', *args, **kwargs)
 	else:

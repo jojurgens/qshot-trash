@@ -475,7 +475,7 @@ def find_tasks_new(filters):
 	filters = {'conditions': filters['conditions'],
 	           'dates': filters.get('dates'),
 	           'text_search': filters.get('text_search')}
-	query = api_task.find(caller='Main Grid.load', **filters)
+	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
 
 	tm = time.time()
 	statement = query.format_query()
