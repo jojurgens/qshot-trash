@@ -106,6 +106,7 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 
 	parent.addAction(action)
 
+
 def groupingMenu_addItems(self):
 
 	if not self.columnsOnly:
@@ -180,19 +181,6 @@ def groupingMenu_addItems(self):
 		self.addAction('m-7132')
 
 
-def LinkedTakesTab__load(self, data):
-	import qshot.reader2 as r2
-	reload(r2)
-	import qshot.api.query as api_query
-	fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
-	takes = find_takes(fancyfilters)
-
-	self.content.GRID._on_data_loaded(takes)
-
-	# hacky banana
-	self.content.GRID._current_filters = {'fancyfilters': fancyfilters}
-
-
 def find_takes(fancyfilters, text_search='', joinedload=None):
 	import qshot.api.query as api_query
 	query = api_query.QuerySet('Take',
@@ -249,7 +237,10 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
-	if data.value and data.value.code not in ('rej', 'omt','hld'):
+	# todo; Statuses on  Solan1 takes
+	if data.value \
+	   and not isinstance(data.value, basestring)\
+	   and data.value.code not in ('rej', 'omt','hld'):
 		progress = int((w/100.0) * (data.value.progress * 1))
 		#progress = shitbang
 		#code, weight, st_progress = data.value.code, data.value.weight, data.value.progress

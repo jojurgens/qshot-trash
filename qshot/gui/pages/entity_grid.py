@@ -524,6 +524,7 @@ class Grid(object):
 			if ID not in entities_by_id:
 				# this PROBABLY failed because grid has loaded new data, so this call is obsolete
 				print 'Grid.inject2: obsolete data'
+				return
 			row_sourceData = entities_by_id[ID]
 			# thumbnail temp hack here
 			if key=='thumbnail':
@@ -620,7 +621,7 @@ class Grid(object):
 		#id = entities_by_id.keys()[0]
 		#assert entities_by_id[id]
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-		print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
+		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
 		for e in self.ENTITY_LIST2:
 			e[key] = data.get(e['id'], [])
 			row = rows_by_id[e['id']]

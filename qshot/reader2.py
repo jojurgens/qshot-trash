@@ -20,13 +20,6 @@ if 1:
 			filters = {}
 		filters = filters or {}
 
-##		# new style fancyfilters are just a list
-##		if isinstance(filters, list):
-##			fancyfilters = filters
-##			filters = None
-##		else:
-##			fancyfilters = None
-
 		if isinstance(project, basestring):
 			projectname = project
 		else:
@@ -60,53 +53,53 @@ if 1:
 					result = find_tasks_old(filters)
 
 # ASSETFILE
-			elif entity_type=='Assetfile':
-				import qshot.api.query
-				reload(qshot.api.query)
-				queryset = qshot.api.query.QuerySet(entity_type,
-				                                    project = projectname,
-				                                    joinedload = joinedload,
-				                                    **filters)
-				tm = time.time()
-				db_entities = queryset.query.all()
-				print 'DO NEW QUERY', round(time.time()-tm, 3)
-				result = [e.extract() for e in db_entities]
+		elif entity_type=='Assetfile':
+			import qshot.api.query
+			reload(qshot.api.query)
+			queryset = qshot.api.query.QuerySet(entity_type,
+		                                        project = projectname,
+		                                        joinedload = joinedload,
+		                                        **filters)
+			tm = time.time()
+			db_entities = queryset.query.all()
+			print 'DO NEW QUERY', round(time.time()-tm, 3)
+			result = [e.extract() for e in db_entities]
 
-				for i, e in enumerate(result):
-					for k, v in e.items():
-						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-							e[k] = v.replace('\\','/')
+			for i, e in enumerate(result):
+				for k, v in e.items():
+					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+						e[k] = v.replace('\\','/')
 # OTHERS
-			else:
-				import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-				if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
+		else:
+			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
+			if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
 
-				if isinstance(filters, int):
-					print 'WARNING: filters is int'
-					filters = {}
-				if entity_type=='Scene':
-					joinedload = ['tasks']
-				queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
-				                                   project = projectname,
-				                                   joinedload = joinedload,
-				                                   **filters)
-				tm = time.time()
-				db_entities = queryset.query.all()
-				print 'DO OLD QUERY', round(time.time()-tm, 3)
+			if isinstance(filters, int):
+				print 'WARNING: filters is int'
+				filters = {}
+			if entity_type=='Scene':
+				joinedload = ['tasks']
+			queryset = OLD_FIND_SHOTS.QuerySet(entity_type,
+		                                       project = projectname,
+		                                       joinedload = joinedload,
+		                                       **filters)
+			tm = time.time()
+			db_entities = queryset.query.all()
+			print 'DO OLD QUERY', round(time.time()-tm, 3)
 ##					import qshot.sql.helpers as sqh
 ##					tm = time.time()
 ##					raw = sqh.execute(sqh.format_query(queryset.query))
 ##					print 'RAW QUERY  ', round(time.time()-tm, 3)
 
 ##				tm = time.time()
-				result = [e.extract() for e in db_entities]
+			result = [e.extract() for e in db_entities]
 ##				print 'SQA EXTRACT', round(time.time()-tm, 3)
 
-				# temp hack here, haha
-				for i, e in enumerate(result):
-					for k, v in e.items():
-						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
-							e[k] = v.replace('\\','/')
+			# temp hack here, haha
+			for i, e in enumerate(result):
+				for k, v in e.items():
+					if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+						e[k] = v.replace('\\','/')
 
 		return result
 

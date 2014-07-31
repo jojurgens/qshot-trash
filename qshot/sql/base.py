@@ -597,7 +597,7 @@ def extract_thumbnail(thumbnail_string, force=False):
 	import datetime
 	from qshot import Path
 
-	if not thumbnail_string:
+	if not thumbnail_string or thumbnail_string=='deferred':
 		return {}
 	else:
 		try:

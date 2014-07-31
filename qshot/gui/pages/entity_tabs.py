@@ -664,10 +664,8 @@ class LinkedTakesTab(EntityTab):
 				                             toolbar_module = None)
 
 	def load(self, data, LOAD_ID):
-		import qshot.scratch as scratch
-		reload(scratch)
-		scratch.LinkedTakesTab__load(self, data, LOAD_ID)
-
+		fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
+		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
 
 class ShotCardTab(EntityTab):

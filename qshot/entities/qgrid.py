@@ -177,34 +177,8 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 	def set_data(self):
 		import qshot.scratch
-		reload(qshot.scratch)
+		#reload(qshot.scratch)
 		qshot.scratch.StatusCell_set_data(self)
-
-
-##	def get_icon(self, status):
-##		if not status:
-##			self.url = ''
-##			return '',''
-##
-####		status_icon = ''
-####		img = self._icons.get(status)
-####		if img:
-####			status_icon = '<img src="file:///%s">' % img
-####			self.pixmap = self.PIXMAP(img)
-####			self.url = 'file:///' + unicode(img)
-####		else:
-####			self.pixmap = ''
-##
-##		status_nicename = ''
-##		if status not in qshot.config_tasks.STATUSES:
-##			if status.lower() in qshot.config_tasks.STATUSES:
-##				status_nicename = qshot.config_tasks.STATUSES[status.lower()].name
-##			else:
-##				status_nicename = status
-##		else:
-##			status_nicename = qshot.config_tasks.STATUSES.get(status).name
-##
-##		return status_icon, status_nicename
 
 
 	def PIXMAP(self, img):
@@ -215,8 +189,8 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
-		import qshot.scratch
-		reload(qshot.scratch)
+		#import qshot.scratch
+		#reload(qshot.scratch)
 		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
 
 
