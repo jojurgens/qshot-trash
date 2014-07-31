@@ -1,3 +1,4 @@
+import os
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" expanded="false" locationY="0"/>')
                   for i in range(99)])
@@ -82,33 +83,6 @@ DESKTOP_INI_FRAME = '''\
 IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\FramesFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
-
-##SCENE_ROOT = """\
-##{rootdir}/{scene}.dgn
-##{rootdir}/{scene}.dgn/DESKTOP_INI_SCENE""".split('\n')
-### {rootdir}/{scene}.dgn/Tests
-##
-##FILES = """\
-##{rootdir}/{scene}.dgn/{scene}_Take_{take}/take.xml
-##{rootdir}/{scene}.dgn/{scene}_Take_{take}/DESKTOP_INI_TAKE""".split('\n')
-##
-##FRAME ='{rootdir}/{scene}.dgn/{scene}_Take_{take}/{scene}_{take}_X1/{scene}_{take}_X1_%04d.%s'
-##
-####{scene_dir}/{take}/{scene}_t{takenum}_X1/DESKTOP_INI_TAKE
-####{scene_dir}/{take}/{scene}_t{takenum}_backup
-####{scene_dir}/{take}/{scene}_t{takenum}_backup/take.xml
-####{scene_dir}/{take}/{scene}_t{takenum}_feed
-####{scene_dir}/{take}/{scene}_t{takenum}_feed/hq
-####{scene_dir}/{take}/{scene}_t{takenum}_X1
-##
-##
-##
-##THUMBNAIL = ("{'filmstrip_sizes': '320', 'thumbnail_sizes': '64,128,240,320,512,720', "
-##             "'version_id': 7574L, 'step': 'comp', 'thumbnail_path': u'S:/pipeline/qshot_storage/thumbnails/Version/5865//q002.0_s001.0_thumbnail_%i.jpg', "
-##             "'source_out': 59L, 'created_at': datetime.datetime(2014, 3, 9, 4, 20, 44, 349000), "
-##             "'filmstrip_path': u'S:/pipeline/qshot_storage/thumbnails/Version/5865//q002.0_s001.0_filmstrip_%i.jpg', 'source_in': 1L,"
-##             "'thumbnail_sourceframe': 31, 'source': Path(u'N:/solan/footage/q002.0/shots/q002.0_s001.0/output_comp/v001/q002.0_s001.0_comp_v001.%04d.%s'), "
-##             "'ext': u'jpeg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 20, 'shot_id': 7574L}")
 
 def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
     """Builds the contents of a DragonFrame ``take.xml`` file.

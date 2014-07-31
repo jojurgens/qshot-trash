@@ -73,7 +73,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('camera',         '',          'str',       True,  {}),
 		    ('lens',           '',          'str',       True,  {}),
 		    ('iso',            '',          'int',       True,  {'hidden':True}),
-		    ('aperture',       '',          'int',       True,  {}),
+		    ('aperture',       '',          'str',       True,  {}),
 		    ('shutter',        '',          'str',       True,  {}),
 		    ('aspect',         '',          'str',       True,  {'hidden':True}),
 		    ('image_quality',  '',          'str',       True,  {'hidden':True}),

@@ -165,6 +165,7 @@ class SpinBoxDelegate(BaseDelegate):
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if value in (None, ''):
 			value = -1
+		#if isinstance(value, basestring):
 		spinBox.setValue(value)
 
 	def setModelData(self, spinBox, model, index):

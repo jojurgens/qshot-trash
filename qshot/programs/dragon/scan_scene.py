@@ -49,11 +49,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
 
-	# temp hack
 	if 'model.Take' in str(type(takedata)):
 		print 'Take is already database record'
-##		db_take = takedata
-##		takedata = db_take.extract()
 		code = takedata.code
 		TAKE = takedata
 		takedata = takedata.extract() # hack
@@ -146,10 +143,14 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 		xmldata = xml_read.read(paths['xml'])
 		cam = xmldata['camera']
 
-		DATA.update({'aperture': cam['Aperture'],
-			         'iso':      cam['ISO'],
+		DATA.update({'iso':      cam['ISO'],
 			         'shutter':  cam['Shutter Speed'],
 			         'image_quality': cam['Image Quality']})
+
+		if dconfig.DRAGON_SET_APERTURE:
+			# When shooting with completely manual lenses, the aperture value in
+			# take.xml will be wrong and must be entered manually
+			DATA['aperture'] = cam['Aperture']
 
 		# We usually get the audio path from the path template, but whatever is
 		# set in the take.xmlfile takes priority.
@@ -189,12 +190,25 @@ def _create_version(project, shot, TAKE, takedata,
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
-	file_versions = scan.find_versions_on_disk(**args)
-	_log1(1, 'Found version (%i files)' % len(file_versions[0].files), verbosity, start_time)
+	versions_on_disk = scan.find_versions_on_disk(**args)
+	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
+
+##	# HQ PROXY DIRTY HACK
+# no, no - you silly man
+##	paths = take_paths.get_paths(**takedata)
+##	args['render_subdirs'] = paths['hq_dir']
+##	versions_on_disk2 = scan.find_versions_on_disk(**args)
+##	v1, v2 = versions_on_disk[0], versions_on_disk2[0]
+##
+##	v1._fullres = v1._proxy
+##	v1._proxy = v2._proxy
+##	# hackfix path_base
+##	#v1.path_base = v1.path_root
+##	v1.errors = None
 
 	# save versions on current shot
 	args = dict(projectdir = FEATURE+'solan2',
-	            versions_on_disk = file_versions,
+	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code+'_shoot',
 	            code = TAKE.code+'_shoot',
 	            layer = TAKE.layer,
@@ -273,7 +287,7 @@ if __name__=='__main__':
 	TM = time.time()
 	# r'N:\solan2\footage\q349.8\dragon_audio_test01\xsheet_q349.8.dgn\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1',
 
-	for pth in ['N:/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t4/q002-0_s001-0_anim1-t4_X1']:
+	for pth in [r'N:\solan2\footage\q349.7\takes\q349-7_s001-0.dgn\q349-7_s001-0_Take_fitteTEST-t2\q349-7_s001-0_fitteTEST-t2_X1']:
 		start_time = time.time()
 		takedata = take_paths.resolve_takedata_from_path(pth) # fixme: resolves takenum wrong
 

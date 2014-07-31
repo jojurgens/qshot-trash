@@ -223,7 +223,7 @@ import qshot.icons2 as qicons
 
 class PlaybackOptionsMenu(QtGui.QMenu):
 
-	def __init__(self, parent, config_global):
+	def __init__(self, parent, config_global, config_page):
 		super(PlaybackOptionsMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.config_global = config_global
@@ -243,6 +243,7 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 				action_group.addAction(action)
 			self.addAction(action)
 			action.setEnabled(enabled)
+
 			return action
 
 
@@ -274,43 +275,54 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 
 		# audio
 		add_action('Load Audio', 'play_audio', None,
-		           lambda x: self.set_rv_option('play_audio', x))
-		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset)
+		           lambda x: self.set_rv_option('play_audio', x),
+		           tooltip='Rv will load much faster when audio playback is off.')
+
+		qth.makeAction(self, 'Set Audio Offset...', self.set_audio_offset,
+		               tooltip='Set audio offset in frames')
 		self.addSeparator()
 
+		label_proxy   = 'Use Proxy (jpg/png)'
+		label_fullres = 'Use Fullres (exr/dpx)'
+		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
+
+		if config_page['page_type'] == 'Take':
+			label_proxy   = 'Use Proxy'
+			label_fullres = 'Use Fullres'
+
 		# proxy
-		add_action('Use Proxy (jpg/png)',   'proxy', actionGroup_proxy_fullres,
-		           lambda x: self.set_rv_option('format', 'proxy'),
-		           checked=self.config_global['playback']['format']!='fullres')
+		add_action(label_proxy,   'proxy', actionGroup_proxy_fullres,
+	               lambda x: self.set_rv_option('format', 'proxy'),
+	               checked=self.config_global['playback']['format']!='fullres')
 
 		# fullres
-		add_action('Use Fullres (exr/dpx)', 'fullres', actionGroup_proxy_fullres,
+		add_action(label_fullres, 'fullres', actionGroup_proxy_fullres,
 		           lambda x: self.set_rv_option('format', 'fullres'),
 		           checked=self.config_global['playback']['format']=='fullres')
+
 		self.addSeparator()
 
 		# rvpush_new
 		add_action('Play in New Player', 'rvpush_new', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', ''))
+		           lambda x: self.set_rv_option('rvpush', ''),
+		           tooltip = 'Launch a new Rv player every time')
 
 		# rvpush_replace
 		add_action('Replace in Current Player', 'rvpush_replace', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'set'))
+		           lambda x: self.set_rv_option('rvpush', 'set'),
+		           tooltip = 'Replace the footage in the last opened Rv player')
 
 		# rvpush_merge
 		add_action('Merge with Currently Playing', 'rvpush_merge', actionGroup_rvpush,
-		           lambda x: self.set_rv_option('rvpush', 'merge'))
+		           lambda x: self.set_rv_option('rvpush', 'merge'),
+		           tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
 		self.addSeparator()
 
 		# quicktime_in_rv
 		quicktime = add_action('Play Quicktimes in Rv', 'quicktime_in_rv', None,
-		                       lambda x: self.set_rv_option('quicktime_in_rv', x))
+		                       lambda x: self.set_rv_option('quicktime_in_rv', x),
+		                       tooltip='Quicktime sucks')
 		quicktime.setChecked(self.config_global['playback']['quicktime_in_rv'])
-
-##		# session_beta
-##		quicktime = add_action('Fancy Playback Beta', 'session_beta', None,
-##		                       lambda x: self.set_rv_option('session_beta', x))
-##		quicktime.setChecked(self.config_global['playback']['session_beta'])
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')

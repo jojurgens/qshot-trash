@@ -473,8 +473,11 @@ def save_versions(projectdir,
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				if db_version[key] != ','.join(value):
-					db_version[key] = value
+				if value:
+					if db_version[key] != ','.join(value):
+						db_version[key] = value
+				elif db_version[key] is not None:
+					db_version[key] = None
 			else:
 				value_db = db_version[key]
 				if key=='size':

@@ -10,24 +10,37 @@ OFFSET = 1
 
 OVERWRITE = 'qshot-dev' in __file__
 
+ISO = 100, 125, 160, 200, 250, 320, 400, 800, 1600
+APERTURE = 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22
+SHUTTER = ("30'' 25'' 20'' 15'' 13'' 10'' 8'' 6'' 5'' 4'' 3''2 2''5 2'' 1''6 1''3 1'' 0''8 0''6 0''5 0''4 0''3"
+           " 1/4 1/5 1/6 1/8 1/10 1/13 1/15 1/20 1/25 1/30 1/40 1/50 1/60 1/80 1/100"
+           " 1/125 1/160 1/200 1/250 1/320 1/400 1/500 1/640 1/800 1/1000").split(' ')
+
+
+DRAGON_SET_APERTURE = False
+"""When shooting with completely manual lenses (eg Canon cameras with Nikon
+lenses), Dragon can't set the aperture, so the aperture value in
+take.xml will be wrong. If so, allow setting Aperture in gui and don't
+extract from take.xml."""
+
 
 PROJECT_CONFIG = {
-    'hakkebakke_pilot': {
-        'take_padding':   1,
-        'head':           0,
-        'tail':           0,
-        'format_fullres': 'cr2',
-        'format_proxy':   'jpg',
-        'camera':         'Canon EOS 7D',
-        'fps':            24
-    },
-    'solan2': {
-        'take_padding':    1,
-        'head':           10,
-        'tail':           10,
-        'format_fullres': 'cr2',
-        'format_proxy':   'jpg',
-        'camera':         'Canon EOS 7D',
-        'fps':            24
-    }
+  'hakkebakke_pilot': {
+    'take_padding':  1,
+    'head':      0,
+    'tail':      0,
+    'format_fullres': 'cr2',
+    'format_proxy':  'jpg',
+    'camera':     'Canon EOS 7D',
+    'fps':      24
+  },
+  'solan2': {
+    'take_padding':  1,
+    'head':      10,
+    'tail':      10,
+    'format_fullres': 'cr2',
+    'format_proxy':  'jpg',
+    'camera':     'Canon EOS 7D',
+    'fps':      24
+  }
 }

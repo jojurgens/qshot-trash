@@ -65,7 +65,7 @@ def _resolve_first_arg(arg1, seqname, shotname, code='',
 		shot = resolve_entity('Shot', shotname, arg1, joinedload=joinedload)
 	return shot
 
-
+#  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
                    paths = None,
@@ -403,7 +403,7 @@ def create_xsheets(xsheet_path=None,
 ##			return error_callback('Error: %s already exists' % xml.parent.name)
 ##		raise OSError('%s already exists' % xml.parent.name)
 ##
-##	text = tpl.take_xml(endFrame    = take_out,
+##	text = xml_template.take_xml(endFrame    = take_out,
 ##	                    clipLength  = length_audio_ms,
 ##	                    shot_in     = shot_in,
 ##	                    shot_out    = shot_out,

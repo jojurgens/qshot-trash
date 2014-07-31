@@ -431,9 +431,18 @@ class StepCombo(QtGui.QComboBox):
 			self.addItem(qicons2.shotgun.Task.getQIcon(), 'Step')
 			self.addItem('')
 		#self.addSe
-		for step in steps:
+		for i, step in enumerate(steps):
 			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
+			if step.code=='date':
+				self.setItemData(i, ("Always play the newest version. If an anim blast "
+				                     "is newer than a render, for example, the anim "
+				                     "blast will be played."), Qt.ToolTipRole)
+			if step.code=='step':
+				self.setItemData(i, ("Always play the version that exists for the highest step. "
+				                     "If there's a new, approved Anim blast, and an old, "
+				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
+
 
 	tooltips = {
 	    'date': ("Always play the newest version. If an Anim blast "

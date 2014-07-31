@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>532</height>
+    <height>505</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -228,7 +228,7 @@ QPushButton::hover {
       <property name="minimumSize">
        <size>
         <width>0</width>
-        <height>248</height>
+        <height>219</height>
        </size>
       </property>
       <property name="maximumSize">
@@ -1075,10 +1075,10 @@ QPushButton::hover {
                </size>
               </property>
               <property name="toolTip">
-               <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
+               <string>F-Stop must be entered here when using manual lenses. Otherwise, it is extracted automatically from the Dragon take.xml file</string>
               </property>
               <property name="statusTip">
-               <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
+               <string>F-Stop must be entered here when using manual lenses. Otherwise, it is extracted automatically from the Dragon take.xml file</string>
               </property>
               <property name="editable">
                <bool>true</bool>
@@ -1272,6 +1272,9 @@ QPushButton::hover {
             </item>
             <item row="0" column="0">
              <widget class="QLabel" name="copyFromLabel">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>60</width>
@@ -1293,7 +1296,11 @@ QPushButton::hover {
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="QLineEdit" name="copyFromLineEdit"/>
+             <widget class="QLineEdit" name="copyFromLineEdit">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+             </widget>
             </item>
             <item row="5" column="1">
              <widget class="QComboBox" name="f_shutter">
@@ -1430,7 +1437,7 @@ QPushButton::hover {
  }</string>
            </property>
            <property name="text">
-            <string>Create Take</string>
+            <string>Create</string>
            </property>
           </widget>
          </item>
@@ -1466,7 +1473,7 @@ QPushButton::hover {
  }</string>
            </property>
            <property name="text">
-            <string>Finish Take</string>
+            <string>Publish</string>
            </property>
           </widget>
          </item>
@@ -1637,49 +1644,6 @@ QPushButton::checked {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="button_open_dir_3">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimumSize">
-            <size>
-             <width>68</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Not implemented</string>
-           </property>
-           <property name="statusTip">
-            <string>Not implemented</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(110,110,110);
-    color: rgb(150,150,150);
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: #4479BA;
-	color: white;
- }</string>
-           </property>
-           <property name="text">
-            <string>Settings</string>
-           </property>
-          </widget>
-         </item>
-         <item>
           <spacer name="verticalSpacer_6">
            <property name="orientation">
             <enum>Qt::Vertical</enum>
@@ -1716,7 +1680,7 @@ QPushButton::checked {
         <number>0</number>
        </property>
        <item>
-        <widget class="CompletionTextEdit" name="f_comments">
+        <widget class="CompletionTextEdit" name="f_comment">
          <property name="font">
           <font>
            <pointsize>9</pointsize>
@@ -1768,19 +1732,41 @@ background-color:   transparent;</string>
             <string>rfr</string>
            </property>
            <property name="checked">
-            <bool>true</bool>
+            <bool>false</bool>
            </property>
           </widget>
          </item>
          <item>
           <widget class="QCheckBox" name="shoot_frames_thumbnailCheckBox">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="text">
             <string>thm</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="f_id">
+          <widget class="QLineEdit" name="f_take_id">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>40</width>
+             <height>16777215</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLineEdit" name="f_shot_id">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="maximumSize">
             <size>
              <width>40</width>
@@ -1834,29 +1820,30 @@ background-color:   transparent;</string>
     </property>
     <addaction name="actionShow_LogWindow"/>
    </widget>
-   <widget class="QMenu" name="menuSync">
-    <property name="title">
-     <string>Sync</string>
-    </property>
-    <addaction name="actionSync_Files"/>
-    <addaction name="actionSync_Qshot"/>
-   </widget>
    <addaction name="menuDo_Shit"/>
-   <addaction name="menuSync"/>
    <addaction name="menuDebug"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionExport_Audio">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Export Audio</string>
    </property>
   </action>
   <action name="actionCreate_X_Sheets">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Create X-Sheets</string>
    </property>
   </action>
   <action name="actionPlay_Sequence_Animatic">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Play Sequence</string>
    </property>
@@ -1872,6 +1859,9 @@ background-color:   transparent;</string>
    </property>
   </action>
   <action name="actionSync_Files">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Sync Files</string>
    </property>
@@ -1910,7 +1900,7 @@ background-color:   transparent;</string>
   </customwidget>
  </customwidgets>
  <tabstops>
-  <tabstop>f_comments</tabstop>
+  <tabstop>f_comment</tabstop>
   <tabstop>f_animator</tabstop>
   <tabstop>f_lighting_camera</tabstop>
   <tabstop>f_camera_assistant</tabstop>
