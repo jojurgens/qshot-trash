@@ -15,14 +15,19 @@ FAEN TA DETTE ASS:
 
 På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
 sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
-og Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
+og langfilmen Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
 
 Etter en sped begynnelse med noen Bad-Bulls tester gjort i 3d Studio Max, og en reklame
 for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i 2004 - med en
 stygg liten fyr for Elkjøp og den første av det som skulle bli mange
 reklamefilmer med den pedofile bjørnen PomBar og hans venn CrissCross.
 
-De første årene ble filmene animert i Maya, og så rendret i 3ds Max med V-Ray.
+De første årene ble filmene animert i Maya, og så rendret i 3ds Max med
+V-Ray. Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
+det medførte mye sorg og smerte, med uendelige mengder feilrenders og andre
+problemer - så gleden var stor da Qvisten som første studio i Norge fikk
+bli med i beta-programmet tilgang på en beta av rnder-programmet Arnold.
+Alle QVisten produksjoner siden det har blitrt gjort i Arnold
 
 Qvisten første større 3d-produksjon var TV serien Kutoppen. Selv om det
 ferdige resultatet så ut som flat tegnefilm, ble den faktisk animert og
@@ -50,7 +55,9 @@ Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede p
 Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
 
 """
-
+# •¬¦‡¤�Î©Œµ¥‡Œ¿¡’ª¬¥¡±¢‰¼€¬
+# '╚`┬╦ƒÇ┤▓┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟░√+╥║╡╜⌠±▒╬└Γ¢₧≤╘₧┼·r▀┼╕⌐»├⌡┬₧┴░└£'
+# ╚`┬╦ƒÇ┤┐Ω⌐µ╥Ç╚╨⌠₧¿╚⌡°┐v┘╛ƒª┬╖╟√+╥║╡╜⌠±╬└Γ¢₧≤╘₧┼·r┼╕⌐»├⌡┬₧┴└
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -85,10 +92,11 @@ LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 from qshot.ui.create_take_ui import Ui_MainWindow
 #import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.commands as dragon_commands
+import qshot.programs.dragon.config as dragon_config
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
-
 
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
@@ -140,35 +148,23 @@ class CreateTakeGui(window2.MainWindow):
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
-
 		self.form.set_values_from_shot(**self.args)
-
-	def load_shot(self, shot):
-		args = dcmd.extract_args_from_shot(shot)
-		shot = api.resolve('Shot', shot)
-		tasks = shot.tasks
-
-		print 'resolved',shot
-		self.form.set_values_from_shot(**shot.extract())
-
-	def load_take(self):
-		self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)
 
 
 	def settingsWrite(self):
 		settings = super(CreateTakeGui, self).settingsWrite()
 		settings.beginGroup('guiValues')
-		#settings.setValue('f_shot', self.form.gui.f_shot.text())
-		#settings.setValue('f_path', self.form.gui.f_path.toPlainText())
 		settings.endGroup()
 
+	def __load():pass
 
-	def open_dir(self):
-		try:
-			Path(self.form.gui.f_path.text()).startfile()
-		except Exception as err:
-			err = AngryBobby(self, title=err.__class__.__name__,
-			                 message=str(err), showCancel=False)
+	def load_shot(self, shot):
+		args = dragon_commands.extract_args_from_shot(shot)
+		shot = api.resolve('Shot', shot)
+		tasks = shot.tasks
+
+		print 'resolved',shot
+		self.form.set_values_from_shot(**shot.extract())
 
 
 	def fetch_takes(self):
@@ -188,6 +184,19 @@ class CreateTakeGui(window2.MainWindow):
 	def get_takedata(self):
 		takepaths = self.get_paths()
 		return paths.resolve_takedata_from_path(takepaths['take_dir'])
+
+
+	def load_take(self):
+		self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)
+
+	def __commands(): pass
+
+	def open_dir(self):
+		try:
+			Path(self.form.gui.f_path.text()).startfile()
+		except Exception as err:
+			err = AngryBobby(self, title=err.__class__.__name__,
+			                 message=str(err), showCancel=False)
 
 
 	def create_take(self, create_db=True, create_files=True):
@@ -239,7 +248,11 @@ class CreateTakeGui(window2.MainWindow):
 			new_take.lighting_camera  = self.form.get('lighting_camera')
 			new_take.camera_assistant = self.form.get('camera_assistant')
 			new_take.lens             = self.form.get('lens')
-			new_take.comment          = self.form.get('comments')
+			new_take.comment          = self.form.get('comment')
+			new_take.camera           = self.form.get('camera')
+			if not dragon_config.DRAGON_SET_APERTURE:
+				new_take.camera       = self.form.get('aperture')
+
 			new_take.commit()
 
 			self.take_created.emit(new_take)
@@ -317,8 +330,9 @@ class CreateTakeGui(window2.MainWindow):
 			shoot_test_frame(paths)
 
 		# refresh qshot's take data
-		self.form.scan_scene()
-		self.take_saved.emit(self.form.current_take)
+		if self.form.gui.shoot_frames_refreshCheckBox.isChecked():
+			self.form.scan_scene()
+			self.take_saved.emit(self.form.current_take)
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
@@ -343,7 +357,7 @@ class CreateTakeGui(window2.MainWindow):
 		                status   = status,
 		                lens     = qth.getValue(gui.f_lens),
 		                camera   = qth.getValue(gui.f_camera),
-		                comment  = qth.getValue(gui.f_comments),
+		                comment  = qth.getValue(gui.f_comment),
 		                animator = qth.getValue(gui.f_animator),
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
 		                camera_assistant = qth.getValue(gui.f_camera_assistant),
@@ -384,15 +398,28 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
 		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
-		self.gui.f_status.addItems(['wtg','rdy','ip','rev','apr','rej','hld','omt','fin'])
+		import qshot.config_tasks as config_tasks
+		reload(config_tasks)
+		statuses = config_tasks.get_statuses('Take', 'solan2')
+		self.gui.f_status.addItems(statuses)
+
+		self.gui.f_status.view().setMinimumHeight(220)
+		self.gui.f_aperture.view().setMinimumHeight(320)
+		self.gui.f_shutter.view().setMinimumHeight(450)
+
+		self.gui.f_shutter.addItem('')
+		for x in dragon_config.SHUTTER:
+			self.gui.f_shutter.addItem(x)
 
 
-	def scan_scene(self):
+	def scan_scene(self, refresh_thumbnail=None):
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
+		if refresh_thumbnail is None:
+			refresh_thumbnail = self.gui.shoot_frames_thumbnailCheckBox.isChecked()
 		scan.scan_takedir(self.current_take,
 		                  refresh_thumbnail=True)
-
+		self.DADDY.take_saved.emit(self.current_take)
 
 
 	def _connect_slots(self):
@@ -405,15 +432,17 @@ class Form(QtCore.QObject, details._FormBase):
 		    lambda x: show_cuts(self.gui.widget,
 		                        self.gui.label_shotname.text()))
 
-		for combo in ('f_layer', 'f_animator', 'f_lighting_camera', 'f_camera_assistant'):
+		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
+		              'f_lens', 'f_camera', 'f_aperture'):
 			widget = getattr(self.gui, combo)
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
 			widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
+
 		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
 
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 		self.gui.f_length.valueChanged.connect(self._on_set_length)
+		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 
 		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
 		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
@@ -423,18 +452,13 @@ class Form(QtCore.QObject, details._FormBase):
 		if FAKE_TAKE:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
-			#self.gui.label.setText(u"FakeTake ™")
 			self.gui.button_shoot.clicked[bool].connect(lambda *x: self.signal_shoot_frame.emit())
 
-		self.gui.f_comments.valueChanged.connect(
+		self.gui.f_comment.valueChanged.connect(
 		    lambda *x: self.set_dirty(True))
 
-		self.gui.f_comments.looseFocus.connect(self._on_widget_lost_focus)
+		self.gui.f_comment.looseFocus.connect(self._on_widget_lost_focus)
 
-		for f in ('f_animator','f_lighting_camera', 'f_camera_assistant',
-		          'f_lens', 'f_camera'):
-			widget = getattr(self.gui, f)
-			widget.currentIndexChanged[str].connect(lambda x: self.signal_save.emit())
 
 	def _handle_commands(self, what):
 		lengths = self.DADDY.lengths
@@ -532,13 +556,18 @@ class Form(QtCore.QObject, details._FormBase):
 			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
 			self.gui.button_shoot.setIcon(icon)
 
-		for k in ('id', 'layer', 'takenum', 'animator', 'lighting_camera',
-		          'camera_assistant', 'status'):
+		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
+		          'camera_assistant', 'status', 'lens', 'camera', 'aperture',
+		          'shutter', 'iso', 'comment'):
 			self.set_widget_value2(k, take[k])
+		self.set_widget_value2('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
 		self.set_widget_value2('length', longest_length)
 		self.gui.f_status.setValue(take['status'])
+
+		self.gui.label_layer_take.setText('%s, take %i' % (self.current_take['layer'],
+		                                               self.current_take['takenum']))
 
 		self._setting_initial_values = False
 
@@ -635,9 +664,13 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 
-		for k in 'f_layer f_takenum f_aperture f_shutter f_iso f_length'.split(' '):
+		if dragon_config.DRAGON_SET_APERTURE:
+			self.gui.f_aperture.setDisabled(mode=='edit')
+
+		for k in 'f_layer f_takenum f_shutter f_iso f_length'.split(' '):
 			widget = getattr(self.gui, k)
 			widget.setDisabled(mode=='edit')
+
 		self.gui.take_combo.setEnabled(mode=='edit')
 
 		if reload_takes:
@@ -910,6 +943,6 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
 	gui = CreateTakeGui(**ARGS)
-	#applyScheme(gui)
+	applyScheme(gui)
 	gui.show()
 	sys.exit(app.exec_())
