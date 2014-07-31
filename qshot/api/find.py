@@ -20,8 +20,11 @@ to evaluate. Consider alternative strategies for improved performance.
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
 def find(entity_type,
-         conditions = None,  # args to queryset
+         FANCY_ARGUMENT = None,
+         fancyfilters = None,
+         conditions = None,
          text_search = '',
+
          columns    = None,
          group_by   = None,
          order_by   = None,
@@ -50,7 +53,7 @@ def find(entity_type,
          link_type  = -1,
 
          # what to return
-         query_id        = None,
+         load_id        = None,
          return_old      = None,
          return_new      = None,
          return_query    = None,
@@ -59,6 +62,17 @@ def find(entity_type,
          *expressions,
          **kwargs
     ):
+	# RESOLVE FANCYFILTERS
+	if isinstance(FANCY_ARGUMENT, dict):
+		text_search = FANCY_ARGUMENT.pop('text_search', None)
+		conditions   = FANCY_ARGUMENT.pop('conditions', None)
+		fancyfilters = FANCY_ARGUMENT.pop('fancyfilters', None)
+		if FANCY_ARGUMENT:
+			raise ValueError('FANCY_ARGUMENT')
+	elif isinstance(FANCY_ARGUMENT, list):
+		fancyfilters = FANCY_ARGUMENT
+	del(FANCY_ARGUMENT)
+
 	tm = time.time()
 	query_start_date = _dt.datetime.now()
 	if (return_old,return_new,return_query,extract_results) == (None,None,None):
@@ -69,7 +83,7 @@ def find(entity_type,
 	for k,v in initial_args.items():
 		if v==-1:
 			initial_args.pop(k)
-		if k in ('query_id', 'return_old', 'return_new',
+		if k in ('load_id', 'return_old', 'return_new',
 		         'return_query', 'extract_results'):
 			initial_args.pop(k)
 
@@ -89,8 +103,8 @@ def find(entity_type,
 	ARGS.update(kwargs)
 
 	QUERY_ARGS = {}
-	for k in ('conditions', 'text_search', 'columns', 'group_by', 'order_by',
-	          'exclude_omitted', 'joinedload', 'expressions'):
+	for k in ('conditions', 'fancyfilters', 'text_search', 'columns', 'group_by',
+	          'order_by', 'exclude_omitted', 'joinedload', 'expressions'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -103,6 +117,7 @@ def find(entity_type,
 
 		# Resolve links. This may fire off separate queries, so lots of optimisation
 		# to do here. We should cache the entities, and use id if that is whats passed.
+		# This ONLY works for one2many, eg tasks
 		if isinstance(ARGS.get('asset'), (int,long)):
 			QUERY_ARGS['expressions'].append(
 				    TABLE.asset_id == ARGS['asset'])
@@ -160,13 +175,27 @@ def find(entity_type,
 		return queryset.all()
 	elif return_new:
 		records = queryset.all()
+		if columns:
+			# namedtuple > dict
+			data = []
+			for rec in records:
+				data.append(rec.__dict__)
+				del(data[-1]['_labels'])
+			timed = time.time()-tm
+		else:
+			data = [r.extract(extract_thumbnails=False)\
+			        for r in records]
+			timed = time.time()-tm
+			for d in data:
+				d['load_id'] = '%s\n%s' % (round(timed,3), load_id)
 		result = {
 		    'query':      queryset,
 		    'datatype':   'dict',
 		    'records':    records,
-		    'data':       [r.extract() for r in records],
+		    'data':       data,
+		    'count':      len(data),
 		    'args':       initial_args,
-		    'time':       time.time()-tm,
+		    'time':       timed,
 		    'start_date': query_start_date,
 		    'end_date':   _dt.datetime.now()
 		}

@@ -326,17 +326,11 @@ class Grid(object):
 			self.DADDY.clear_subtabs()
 
 
-	def _on_data_loaded(self, entitylist=None, inject=False, load_id=None,
+	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
 	                    emit_selection_changed=False):
 		self.__critical('%s._on_data_loaded() - %s entities' \
 				        % (self.__class__.__name__, len(entitylist)))
 		self.view().setEnabled(True)
-##		tm = time.time()
-
-		if hasattr(self.DADDY, 'current_load_id') and load_id:
-			if load_id != self.DADDY.current_load_id:
-				print 'LOAD IS SO OLD'
-				return
 
 		if not entitylist:
 			self.CONTROLLER.clear()

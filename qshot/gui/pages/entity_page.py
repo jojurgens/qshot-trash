@@ -157,6 +157,7 @@ class EntityPage(object):
 	_config_overrides = {}
 	_defaults = {}
 	_column_config = None
+	_PAGE_IDS = {}
 
 	def __init__(self, parent,
 	             project = None,
@@ -172,6 +173,8 @@ class EntityPage(object):
 	             **swallow):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+		self._PAGE_IDS[len(self._PAGE_IDS)] = self
+		self._PAGE_ID = len(self._PAGE_IDS)
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -1099,13 +1102,26 @@ class EntityPage(object):
 			self.details.set_values([r.sourcedata for r in rows])
 		self.__debug('_on_grid_selection_changed done')
 
+
+	def set_load_id(self):
+		selected = self.get_selected_entities()[0]
+		page_or_tab = ['page','subtab'][self.sub_tabs is not None]
+		self.LOAD_ID = '%s/%i(%s) %s/%s %s' % (self.config_page['page_type'],
+		                                       self._PAGE_ID, page_or_tab,
+		                                       selected['entity_type'],
+		                                       selected['id'],
+		                                       time.time())
+
+
 	def _after_grid_selection_changed(self, view, rows):
 		self.__debug('_after_grid_selection_changed start')
+		self.set_load_id()
 
 		if self.sub_tabs:
 			self.__debug('call load on subtabs')
 			self.sub_tabs.load([r.sourcedata for r in rows],
-			                   self.projectname, '', '')
+			                   self.projectname, seqname='', what='',
+			                   LOAD_ID = self.LOAD_ID)
 
 		if self.note_widget:
 			# how to know is visible ASK FOR CURRENT TAB BITCH

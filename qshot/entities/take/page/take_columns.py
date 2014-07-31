@@ -83,6 +83,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('audio',          '',          'str',       True,  {'hidden':True}),
 		    ('path_root',     'Path',       'str',       False, {'wordwrap': True,
 		                                                         'hidden':True}),
+		    ('load_id',        'Take Load',     'str',   False, {'wordwrap': True,
+		                                                          'private': 'qshot-dev' not in __file__}),
+		    ('load_id:version', 'Version Load', 'str',   False, {'wordwrap': True,
+		                                                          'private':  'qshot-dev' not in __file__}),
 		]
 		self.args = {
 		    'gridConfig': gridConfig or {},

@@ -138,6 +138,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
+		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
 		if look['colors']['EntityTabWidget']:
@@ -253,7 +254,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.load(**self._last_load_data)
 
 
-	def load(self, data, projectname='', seqname='', what=''):
+	def load(self, data, projectname='', seqname='', what='', LOAD_ID='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
 		self._last_load_data = {'data':data, 'projectname':projectname,
@@ -401,6 +402,7 @@ class EntityTabWidget(TearOffableTabWidget):
 				raise ValueError('projectname')
 
 			if visible_tab._widget_namex=='Explore':
+# Shot > Explorer
 				if not data:
 					# when a sequence is selected in gui, this is called from
 					# Page.set_sequence with just project and seq names
@@ -422,7 +424,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					visible_tab.load(data, LOAD_ID=LOAD_ID)
 				else:
 # Shot > misc
-				visible_tab.load(data)
+					visible_tab.load(data)
 
 
 
@@ -661,10 +663,10 @@ class LinkedTakesTab(EntityTab):
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
-	def load(self, data):
+	def load(self, data, LOAD_ID):
 		import qshot.scratch as scratch
 		reload(scratch)
-		scratch.LinkedTakesTab__load(self, data)
+		scratch.LinkedTakesTab__load(self, data, LOAD_ID)
 
 
 
