@@ -173,6 +173,7 @@ class ViewButton(QtGui.QPushButton):
 		super(ViewButton, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._flat = flat
+		self.setStyleSheet(config_gui.look['stylesheets']['buttonMenu_noIndicator'])
 		if flat:
 			self.setMouseTracking(True)
 		if size=='large':

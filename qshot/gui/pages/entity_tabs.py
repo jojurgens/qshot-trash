@@ -428,7 +428,10 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 
-		self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
+		try:
+			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
+		except:
+			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
 		self.HACKSHIT_EntityTabWidget = parent
 		self.parent_page_config = parent_page_config
 
