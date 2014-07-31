@@ -1511,6 +1511,93 @@ class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
 		self.daddy = daddy
 		self.statusbar = statusbar
+		self.build()
+
+	def paintEvent(self, event):
+		super(StatusBarContents, self).paintEvent(event)
+		r = self.rect()
+		painter = QtGui.QPainter(self)
+		fontColor = QtGui.QColor(111,222,222)
+		painter.setPen(fontColor.toRgb())
+		painter.drawText(x + 20,
+		                     y + 2,
+		                     w - 6,
+		                     h - 2,
+		                     Qt.AlignLeft | Qt.AlignTop,
+		                     'satan')
+
+	def build(self):
+		QtGui.QApplication.instance().setStyleSheet(
+		    "QStatusBar::item { border: 0px solid black; }");
+
+		class LabelWithMenu(QtGui.QLabel):
+			def contextMenuEvent(self, event):
+				import qshot.qt.qthelpers as qth
+				menu = QtGui.QMenu(self)
+				action = qth.makeAction(menu, 'Move window', self.move_window)
+				menu.exec_(event.globalPos())
+
+			def move_window(self, *x):
+				window = self.parent().parent()
+				window.move(50,50)
+				window.resize(666,666)
+
+
+		self.info_thingy = LabelWithMenu(self.daddy)
+		self.info_thingy.setMinimumWidth(70)
+		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.info_thingy.setAlignment(Qt.AlignRight)
+
+		self.memory_thingy = QtGui.QLabel('faen')
+		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.memory_thingy.setAlignment(Qt.AlignRight)
+		#self.memory_thingy.setMinimumWidth(1)
+		#self.memory_thingy.setMaximumWidth(1)
+
+		self.qshot_version = QtGui.QLabel('')
+		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
+
+		versionstr = 'qshot %s' % (qshot.__version_string__)
+		self.qshot_version.setMinimumWidth(80)
+		self.qshot_version.setMaximumWidth(80)
+
+		if CONFIG.IS_DEV:
+			import datetime
+			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
+			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
+			self.qshot_version.setMinimumWidth(111)
+			self.qshot_version.setMaximumWidth(111)
+
+		self.qshot_version.setText(versionstr)
+
+		self.statusbar.addPermanentWidget(self.qshot_version)
+		self.statusbar.addPermanentWidget(self.memory_thingy)
+		self.statusbar.addPermanentWidget(self.info_thingy)
+		self.statusbar.setSizeGripEnabled(False)
+		self.statusbar.setStyleSheet('border: 0px')
+
+		self.memory_thingy.hide()
+		self.qshot_version.hide()
+
+
+	def set_info(self, info='', page=None, caller=None):#, selected=None):
+		tm = time.time()
+		if self.memory_thingy.isVisible():
+			self._set_memory_info(tm)
+
+		if not info:
+			page = page or self.daddy.current_page() # calling owner class is for cowards
+			if not page or not hasattr(page, 'get_info'):
+				return
+			info = page.get_info()
+		self.info_thingy.setText(info+'  ')
+
+# GODDAMN BIZARRO BUTTFUCKER
+"""
+class StatusBarContents(object):
+	def __init__(self, daddy, statusbar):
+		self.daddy = daddy
+		self.statusbar = statusbar
 		self.infoText = ''
 
 		def painEvent(event):
@@ -1596,6 +1683,7 @@ class StatusBarContents(object):
 ##			#prinxt 'wmi:', round(time.time()-tm, 4)
 ##		except Exception as err:
 ##			self.memory_thingy.setText(str(err))
+"""
 
 _INSTANCE = None
 def main(*args):
