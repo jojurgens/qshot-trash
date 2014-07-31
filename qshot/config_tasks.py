@@ -7,7 +7,171 @@ import qshot.config
 CLEAN = 'cleanup'
 VFX = 'vfx'
 
-STATUS_IDS = 0
+# ------------------------------------------------------------------------------
+_status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
+
+# custom solan status (delivered)
+_t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
+                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
+_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
+
+
+# pelle slap/prw status
+_t = _pelle2_task_statuses_2 = {'render': _status_defaults[:],
+                                'comp': _status_defaults[:]}
+
+_t['comp'].insert(_t['comp'].index('ip'), 'slap')
+_t['render'].insert(_t['render'].index('ip'), 'prw')
+_t['render'].insert(_t['render'].index('ip'), 'prw_apr')
+
+del(_t)
+
+# ------------------------------------------------------------------------------
+
+CONFIG = _(
+    # pipeline steps that have footage which can be played in rv
+    playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
+                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
+                      'shoot', 'conform','convert','clean','slap',],
+    playable_steps_2 = _(
+        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
+
+    page = _(
+        default = 'Shot',
+    ),
+    fps = _(
+        default = 24
+        ),
+    status = _(
+        Take = ['wtg', 'rdy', 'ip', 'rev', 'rej', 'apr',
+                'processing', 'converted', 'denoised', 'cleanup',
+                'fin', 'omt', 'hld'],
+        Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
+    ),
+    tasks = _(
+        all = _(
+            status = _status_defaults,
+            steps = _(
+                Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
+                            'rig', 'facerig', 'customrig', 'skin',
+                            'uv', 'texture', 'shading',
+                            'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
+                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
+                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
+                Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
+                            'setup', 'solve', 'layout','block','anim',
+                            'breakdown','xsheet','shoot', 'conform','convert',
+                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
+                Take     = ('anim', 'render', CLEAN)
+            )
+        ),
+        default = _(
+            status = _status_defaults,
+            steps = _(
+                Asset    = ('design', 'model', 'shading', 'rig'),
+                Shot     = ('anim', 'light', 'render', 'comp')
+            )
+        ),
+
+        All = _(
+            steps = _(
+                Asset = ('design','model','rig'))
+        ),
+
+        solan = _(
+            steps = _(
+                Shot = ('anim', 'light', CLEAN, 'comp')),
+            status = _solan_task_statuses_2
+        ),
+
+        solan2 = _(
+            steps = _(
+                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
+                Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
+                         'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
+                         'john_wright', 'semafor')
+                ),
+
+            status = _(
+                Shot = ['Ready', 'Shooting', 'Shoot Done',
+                        'Converted', 'Argentina', 'Cleaned', 'Comp',
+                        'Omit', 'On Hold', 'Final'],
+                Task = _solan_task_statuses_2
+            ),
+        ),
+
+        aukrust_maaneferd = _(
+            steps = _(
+                Shot = ('layout','anim', 'fx', 'tech', 'light', 'render', 'comp'),
+                Asset = ('design', 'proxy', 'model', 'rig',
+                         'texture', 'shading', 'mattepaint')
+                ),
+            status = _solan_task_statuses_2
+        ),
+
+        solan2_animatic2 = _(
+            steps = _(Shot = ('anim',)),
+            status = _solan_task_statuses_2
+        ),
+
+        solan2_animatic3 = _(
+            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
+            status = _solan_task_statuses_2
+        ),
+
+        solan2_animatic = _(
+            steps = _(Shot = ('anim',)),
+            status = _solan_task_statuses_2
+        ),
+
+        hakkebakke_pilot = _(
+            steps = _(
+                Shot = ('anim','cleanup','comp'))
+        ),
+
+        pelle2 = _(
+            steps = _(
+                Shot = ('anim','light','comp')),
+            status = _pelle2_task_statuses_2
+        ),
+
+        big_buck_bunny = _(
+            steps = _(
+                Asset = ('design','model','uv','shading','texture','rig', 'facerig', 'customrig','skin'),
+                Shot  = ('setup', 'block','anim','light',VFX,'comp')
+            )
+        ),
+
+        rulletrappen = _(
+            steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig'),
+                      Shot  = ('layout','block','anim','light','render','comp'))),
+
+        knutsen = _(
+            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
+                               'shapes', 'rig', 'sim', 'setdress'),
+                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
+                               'fx', 'vfx', 'comp'),
+                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
+                      )
+            ),
+
+        kongsberg_uae = _(
+            steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
+                      Shot  = ('layout', 'anim', 'light', 'render', 'vfx', 'comp'))
+            ),
+
+        idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
+    ) # end tasks
+)
+
+NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'solan2_animatic']
+for prj in NO_TASKS:
+	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
+del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
+
+
+# ******************************************************************************
+
 
 class Status(sdict):
 	entity_type = 'Status'
@@ -83,56 +247,6 @@ class Status(sdict):
 
 
 
-
-##class Status2(str):
-##	entity_type = 'Status'
-##	STATUS_IDS = 0
-##
-##	def __new__(class_, code, name, weight=None, icon=None, steps=None):
-##		return str.__new__(Status2, code)
-##
-##	def __init__(self, code, name, weight=None, icon=None, steps=None):
-##		_status_icons = _qicons.Shotgun().status
-##
-##		self.code = code
-##		self.name = name or code
-##		if code=='wtg':
-##			self.icon = _qicons2.qshot.waiting_to_start
-##		elif code=='ip':
-##			self.icon = _qicons2.qshot.sg_ip
-##		elif code=='tchk':
-##			self.icon = _qicons.qshot.techCheck
-##		#if code=='xsheet':
-##		#	self.icon = _qicons.filetypes.xml
-##		elif code=='view':
-##			self.icon = _qicons.qshot.view
-##		elif code=='tfix':
-##			self.icon = _qicons.qshot.techFix
-##		elif code=='ign':
-##			self.icon = _qicons.shotgun.omt
-##		elif code=='vwd':
-##			self.icon = _qicons.qshot.green_check12
-##		else:
-##			self.icon = icon or _status_icons(code)
-##
-##		if not self.icon and code not in ('slap',):
-##			print 'WARNING: Missing icon for ' + name
-##
-##		self.steps = steps
-##		self.weight = weight
-##
-##		self.id = self.__class__.STATUS_IDS
-##		self.__class__.STATUS_IDS += 1
-##
-##		str.__new__(Status2, self.code)
-##
-##	def __repr__(self):
-##		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
-##
-##	@property
-##	def ID(self):
-##		return {'entity_type': self.entity_type, 'code': self.code, 'id': self.id}
-
 class Statuses(sdict):
 	class NoneStatus(object):
 		code = None
@@ -202,12 +316,6 @@ class Statuses(sdict):
 			default = self._none
 		return self.__dict__.get(key, default)
 
-##	def __getitem__(self, key):
-##		print "Statuses KeyError: '%s'" % key
-##		return self._none
-
-
-##STATUSES2 = Statuses(version=2)
 
 class GalleryStatuses(Statuses):
 	_statuses = [
@@ -223,178 +331,6 @@ class GalleryStatuses(Statuses):
 		for k in self._statuses:
 			statuses.append(self[k[0]])
 		return statuses
-
-# ------------------------------------------------------------------------------
-_status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
-
-# custom solan status (delivered)
-_t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
-                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
-_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
-
-
-# pelle slap/prw status
-_t = _pelle2_task_statuses_2 = {'render': _status_defaults[:],
-                                 'comp': _status_defaults[:]}
-
-_t['comp'].insert(_t['comp'].index('ip'), 'slap')
-_t['render'].insert(_t['render'].index('ip'), 'prw')
-_t['render'].insert(_t['render'].index('ip'), 'prw_apr')
-
-del(_t)
-# ------------------------------------------------------------------------------
-
-"""
-SELECT id, projectname, retired, CODE,step, usernames, STATUS FROM task
-WHERE  link_type='Asset'
-AND step NOT IN ('design', 'sculpt', 'model', 'proxy', 'shapes', 'uv', 'shading', 'texture',
-                 'rig', 'facerig', 'customrig', 'skin', 'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly')
-ORDER BY step, projectname, CODE
-
-KNERTEN: 'animready','animpolish','blockpolish'
-"""
-
-CONFIG = _(
-    # pipeline steps that have footage which can be played in rv
-    playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
-                      'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
-                      'shoot', 'conform','convert','clean','slap',],
-    playable_steps_2 = _(
-        knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
-
-    page = _(
-        default = 'Shot',
-    ),
-    fps = _(
-        default = 24
-        ),
-    status = _(
-        Take = ['wtg', 'rdy', 'ip', 'rev', 'rej', 'apr',
-                'processing', 'converted', 'denoised', 'cleanup',
-                'fin', 'omt', 'hld'],
-        Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
-    ),
-    tasks = _(
-        all = _(
-            status = _status_defaults,
-            steps = _(
-                Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
-                            'rig', 'facerig', 'customrig', 'skin',
-                            'uv', 'texture', 'shading',
-                            'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
-                Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim','light','render',CLEAN, 'fx', VFX,'comp'),
-                Shot     = ('animatic', 'animatic1', 'animatic2', 'animatic3',
-                            'setup', 'solve', 'layout','block','anim',
-                            'breakdown','xsheet','shoot', 'conform','convert',
-                            'light','render', 'fx', CLEAN, VFX,'slap','comp'),
-                Take     = ('anim', 'render', CLEAN)
-            )
-        ),
-        default = _(
-            status = _status_defaults,
-            steps = _(
-                Asset    = ('design', 'model', 'shading', 'rig'),
-                Shot     = ('anim', 'light', 'render', 'comp')
-            )
-        ),
-
-        All = _(
-            steps = _(
-                Asset = ('design','model','rig'))
-        ),
-
-        solan = _(
-            steps = _(
-                Shot = ('anim', 'light', CLEAN, 'comp')),
-            status = _solan_task_statuses_2
-        ),
-        solan2 = _(
-            steps = _(
-                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
-                Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
-                         'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
-                         'john_wright', 'semafor')
-                ),
-
-            status = _(
-                Shot = ['Ready', 'Shooting', 'Shoot Done',
-                        'Converted', 'Argentina', 'Cleaned', 'Comp',
-                        'Omit', 'On Hold', 'Final'],
-                Task = _solan_task_statuses_2
-            ),
-        ),
-        aukrust_maaneferd = _(
-            steps = _(
-                Shot = ('layout','anim', 'fx', 'tech', 'light', 'render', 'comp'),
-                Asset = ('design', 'proxy', 'model', 'rig',
-                         'texture', 'shading', 'mattepaint')
-                ),
-            status = _solan_task_statuses_2
-        ),
-        solan2_animatic2 = _(
-            steps = _(Shot = ('anim',)),
-            status = _solan_task_statuses_2
-        ),
-        solan2_animatic3 = _(
-            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
-            status = _solan_task_statuses_2
-        ),
-        solan2_animatic = _(
-            steps = _(Shot = ('anim',)),
-            status = _solan_task_statuses_2
-        ),
-
-        hakkebakke_pilot = _(
-            steps = _(
-                Shot = ('anim','cleanup','comp'))
-        ),
-
-        pelle2 = _(
-            steps = _(
-                Shot = ('anim','light','comp')),
-            status = _pelle2_task_statuses_2
-        ),
-
-        big_buck_bunny = _(
-            steps = _(
-                Asset = ('design','model','uv','shading','texture','rig', 'facerig', 'customrig','skin'),
-                Shot  = ('setup', 'block','anim','light',VFX,'comp')
-            )
-        ),
-
-        rulletrappen = _(
-            steps = _(Asset = ('design', 'model', 'texture', 'shading', 'shapes', 'rig'),
-                      Shot  = ('layout','block','anim','light','render','comp'))),
-
-        knutsen = _(
-            steps = _(Asset = ('design', 'model', 'proxy', 'texture', 'shading',
-                               'shapes', 'rig', 'sim', 'setdress'),
-                      Shot  = ('layout', 'block', 'anim', 'sim', 'light', 'render',
-                               'fx', 'vfx', 'comp'),
-                      Sequence = ('layout', 'anim', 'light', 'render', 'comp')
-                      ),
-
-##            status = _(
-##                Shot = ['Not Ready', 'Ready', 'Layout', 'Block', 'Anim',
-##                        'Light', 'Render', 'Fx', 'Vfx', 'Comp', 'Omit', 'On Hold',
-##                        'Final'],
-##                )
-            ),
-        kongsberg_uae = _(
-            steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
-                      Shot  = ('layout', 'anim', 'light', 'render', 'vfx', 'comp'))
-            ),
-
-        idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
-    ) # end tasks
-)
-
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'solan2_animatic']
-for prj in NO_TASKS:
-	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
-del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)
-
 
 # ------------------------------------------------------------------------------
 
