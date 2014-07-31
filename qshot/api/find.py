@@ -19,8 +19,10 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
+NO_VALUE = -666
+
 def find(entity_type,
-         FANCY_ARGUMENT = None,
+         magic = None,
          fancyfilters = None,
          conditions = None,
          text_search = '',
@@ -32,25 +34,25 @@ def find(entity_type,
          exclude_omitted = True,
 
          # simple clauses
-         id         = -1,
-         code       = -1,
-         project    = -1,
+         id         = NO_VALUE,
+         code       = NO_VALUE,
+         project    = NO_VALUE,
 
          # relational clauses
-         asset      = -1, # Task, Shot
-         shot       = -1, # Task
+         asset      = NO_VALUE, # Task, Shot
+         shot       = NO_VALUE, # Task
 
          # shot specific clauses
          master_versions = '',
 
          # task specific clauses
-         step       = -1,
-         status     = -1,
-         usernames  = -1,
-         start_date = -1,
-         due_date   = -1,
-         duration   = -1,
-         link_type  = -1,
+         step       = NO_VALUE,
+         status     = NO_VALUE,
+         usernames  = NO_VALUE,
+         start_date = NO_VALUE,
+         due_date   = NO_VALUE,
+         duration   = NO_VALUE,
+         link_type  = NO_VALUE,
 
          # what to return
          load_id        = None,
@@ -64,15 +66,9 @@ def find(entity_type,
          **kwargs
     ):
 	# RESOLVE FANCYFILTERS
-	if isinstance(FANCY_ARGUMENT, dict):
-		text_search = FANCY_ARGUMENT.pop('text_search', None)
-		conditions   = FANCY_ARGUMENT.pop('conditions', None)
-		fancyfilters = FANCY_ARGUMENT.pop('fancyfilters', None)
-		if FANCY_ARGUMENT:
-			raise ValueError('FANCY_ARGUMENT')
-	elif isinstance(FANCY_ARGUMENT, list):
-		fancyfilters = FANCY_ARGUMENT
-	del(FANCY_ARGUMENT)
+	if magic:
+		fancyfilters, conditions, text_search = \
+		    _resolve_magic_argument(magic, fancyfilters, conditions, text_search)
 
 	return_settings = {}
 	for k in ('load_id','return_old','return_new','return_query',
@@ -87,7 +83,7 @@ def find(entity_type,
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
-		if v==-1:
+		if v==NO_VALUE:
 			initial_args.pop(k)
 		if k in ('load_id', 'return_old', 'return_new',
 		         'return_query', 'extract_results'):
@@ -99,11 +95,10 @@ def find(entity_type,
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == -1: # 2014-06-22 exclude -1 args immediately
+		elif v == NO_VALUE: # 2014-06-22 exclude NO_VALUE args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
-				#ARGS[k] = -1
 		else:
 			ARGS[k] = v
 	ARGS.update(kwargs)
@@ -156,6 +151,25 @@ def find(entity_type,
 				     and not (entity_type == 'Task' and k in ('asset', 'shot', 'project')):
 					QUERY_ARGS['expressions'].append(getattr(TABLE, k) == ARGS.pop(k))
 
+	queryset = _do_query(entity_type, QUERY_ARGS, ARGS, master_versions)
+
+	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
+
+
+def _resolve_magic_argument(magic, fancyfilters, conditions, text_search):
+	if isinstance(magic, dict):
+		text_search = magic.pop('text_search', None)
+		conditions   = magic.pop('conditions', None)
+		fancyfilters = magic.pop('fancyfilters', None)
+		if magic:
+			raise ValueError('magic')
+	elif isinstance(magic, list):
+		fancyfilters = magic
+	del(magic)
+	return fancyfilters, conditions, text_search
+
+
+def _do_query(entity_type, QUERY_ARGS, ARGS, master_versions):
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
 	q = queryset.query
@@ -176,8 +190,8 @@ def find(entity_type,
 		if extract:
 			return [s.extract() for s in shots]
 		return shots
+	return queryset
 
-	return _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args)
 
 def _do_return(queryset, return_settings, columns, total_time, query_start_date, initial_args):
 		if return_settings['return_old']:
