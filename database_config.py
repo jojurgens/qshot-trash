@@ -36,3 +36,14 @@ mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
              '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % locals()
 
 # ------------------------------------------------------------------------------
+
+def force_qvisten():
+	global mysql_hostname, mysql_user, mysql_password, mysql_port, mysql_test_database, mysql_url
+	mysql_hostname = '80.241.87.189'
+	mysql_user = 'Qvisten'
+	mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
+	mysql_port = 3307
+	mysql_test_database = False
+
+	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
+             '@%(mysql_hostname)s:%(mysql_port)s/%(mysql_db)s') % globals()

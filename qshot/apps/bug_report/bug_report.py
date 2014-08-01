@@ -28,6 +28,10 @@ USERS = [
     'carl'
 ]
 
+if os.getenv('USERDOMAIN', '').lower() != 'qvisten':
+	import database_config
+	database_config.force_qvisten()
+
 
 class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 	#windowIcon = "ui/icons/mail.png"

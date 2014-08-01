@@ -58,6 +58,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_3.addLayout(self.verticalLayout_2)
 		self.sendButton = QtGui.QPushButton(self.centralwidget)
 		self.sendButton.setMinimumSize(QtCore.QSize(0, 30))
+		self.sendButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.sendButton.setObjectName(_fromUtf8("sendButton"))
 
 		self.verticalLayout_3.addWidget(self.sendButton)
