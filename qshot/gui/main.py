@@ -460,9 +460,6 @@ class QshotWindow(qtwindow.MainWindow):
 	def _on_data_loaded(self, data):
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.current_page())
-##		self.signal_data_loaded.emit(data)
-##		self.statusbar_contents.set_info('', self.current_page())
-		self.__set_debug_text()
 
 	def __pages(self):
 		pass
@@ -712,7 +709,6 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_view_selection_changed_INDEXES(self, page, view, selected):
 			self.__debug('on_view_selection_changed_INDEXES()')
 			self.statusbar_contents.set_info('', page) #
-			self.__set_debug_text()
 
 		def on_after_selection_changed_INDEXES(self, page, view, selected):
 			self
@@ -720,15 +716,9 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_view_selection_changed(self, page, view, selected):
 			self.__debug('on_view_selection_changed()')
 			self.statusbar_contents.set_info('', page) #
-			self.__set_debug_text()
 
 		def on_after_selection_changed(self, page, view, selected):
 			self
-
-##	def on_after_view_selection_changedXXX(self, sourcedata):
-##		self.__debug('on_after_view_selection_changedXXX()')
-##		self.statusbar_contents.set_info('', self.current_page()) #
-##		self.__set_debug_text()
 
 	#---------------------------------------------------------------------------
 
@@ -765,27 +755,6 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='popupMessage':
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
-
-
-	def __set_debug_text(self, text=''):
-		# not in use - should decrepate, but maybe we'll decide to use it again
-		if not SHOW_DEBUG_TEXT:
-			return
-		else:
-			if text:
-				self.debug_label.setText(text)
-			elif text is False:
-				self.debug_label.setText('')
-			else:
-				model = self.current_page().model()
-				self.debug_label.setText('sorting: %s, grouping: %s' \
-			                          % (model.modelSortConfig, model.modelGroupBy))
-##						'colname: %s - sortBy: %s/%s: %s, sortTaskBy: %s' \
-##						                % (colname, model.modelSortBy[0],
-##						                   ('asc','desc')[model.modelSortBy[1]==Qt.DescendingOrder],
-##						                   model.modelSortBy[0],
-##						                   model.modelSortConfig))
-
 
 
 from qshot.lib.dicts import DictMixin
@@ -1483,11 +1452,6 @@ class Header(qshot_ui.Ui_MainWindow):
 
 
 	def _debug_stuff(self):
-		if SHOW_DEBUG_TEXT:
-			self.debug_label = QtGui.QLabel()
-			self.debug_label.setTextFormat(QtCore.Qt.RichText)
-			self.verticalLayout_4.addWidget(self.debug_label)
-
 		if CONFIG.debug['show_layout_labels']:
 			from qshot.gui.widgets import RotatedLabel
 			self.verticalLayout.insertWidget(0, QtGui.QLabel('gui.verticalLayout'))
