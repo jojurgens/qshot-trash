@@ -126,6 +126,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 
 	_sig_recv_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_recv_detailpage_updated = QtCore.pyqtSignal(list)
+	TISSEFANT = QtCore.pyqtSignal()
 
 
 	def __init__(self, parent, page):
@@ -801,8 +802,6 @@ class EntityPage(object):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters()
 
-		#self.set_url(filters)
-
 		self.GRID.load(filters,
 		               clear=clear,
 		               force=force,
@@ -1281,13 +1280,12 @@ class EntityPage(object):
 			self.build()
 			if CONFIG.debug['print_build_timing']:
 				print '    BUILD',self.projectname, self.config_page['page_type'], round(time.time()-tm, 3), 'seconds'
-			try:
-				window = self.widget.parent().parent().parent()
-				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
-					return
-			except:
-				pass
-			#self._auto0000_lo00000ad()
+##			try:
+##				window = self.widget.parent().parent().parent()
+##				if window.BUILDING_WINDOW: # oh dang, need this to prevent dual load?
+##					return
+##			except:
+##				pass
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
@@ -1302,34 +1300,46 @@ class EntityPage(object):
 			self.__debug("self.seqname=''")
 			self.seqname = ''
 
-			try:
-				self.toolBar.initial_load()
-			except:
-				pass
-		self.load(_caller='_after_page_selected')
+		if self._initial_load_ok():
+			print 'do initial load'
+			self.widget.setCursor(Qt.BusyCursor)
+			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
+
+			# very very cheap hack to have all ui elements in place immediately,
+			# not after load has finished
+			tm = time.time()
+			self.widget.hide()
+			QtGui.QApplication.processEvents()
+			self.widget.show()
+			QtGui.QApplication.processEvents()
+			print 'force widget position hack', round(time.time()-tm, 3)
+
+			self._initial_load()
+			print 'initial load done'
+			self._initial_load_done = True
+##		try:
+##			self.toolBar.initial_load()
+##		except:
+##			pass
+##		self._initial_load()
+##		QtGui.QApplication.processEvents()
+##		self.widget.TISSEFANT.connect(self._initial_load)
+##		self.widget.TISSEFANT.emit()
 
 
-##	def _auto0000_lo00000ad(self):
-##		if self.page_type=='Assetfile' \
-##		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
-##			print 'Gallery load - ugliest hack of the week'
-##			self.load(None, projectname=self.projectname,
-##			          _caller='_auto0000_lo00000ad()')
-##		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-##			self.load(None, _caller='_after_page_selected()')
-##			self.config_page['auto_load'] = -1
-
-
-	def _initial_load(self):
+	def _initial_load_ok(self):
 		if self._initial_load_done:
-			return
+			return False
 		try:
 			window = self.widget.parent().parent().parent()
 			if not window._shown:
-				return
+				return False
 		except:
 			print '_initial_load: window._shown failed'
+		return True
 
+
+	def _initial_load(self):
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
@@ -1338,8 +1348,7 @@ class EntityPage(object):
 
 		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
 			self.load(None, _caller='_initial_load()')
-			self.config_page['auto_load'] = -1
-		self._initial_load_done = True
+			self.config_page['auto_load'] = -1 # decrepate?
 
 
 	def _toggle_views(self, which):
@@ -1349,6 +1358,7 @@ class EntityPage(object):
 		else:
 			self.__signal('call controller.views.setLayout')
 			self.CONTROLLER.views.setLayout(which)
+
 
 	def _set_thumbnail_size(self, value):
 		self.__debug('')
@@ -1626,7 +1636,6 @@ class SolanAnimaticTab(QtGui.QWidget):
 			self.page.load(filters)
 		else:
 			self.page.clear()
-
 
 	def load_shitbang(self, data):
 		import qshot.gui.pages.details_scratch as details_scratch

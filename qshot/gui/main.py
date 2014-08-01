@@ -321,6 +321,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def on_window_shown():
 			self.current_page()._initial_load()
 			self.setCursor(Qt.ArrowCursor)
+			self.current_page()._initial_load_done = True
 		self.signal_window_shown.connect(on_window_shown)
 		self.setCursor(Qt.BusyCursor)
 		self.signal_window_shown.emit()

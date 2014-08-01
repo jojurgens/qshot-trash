@@ -313,8 +313,8 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		self.stackedLayout.currentWidget().hide()
-		if CONFIG.process_events and processEvents is not False:
-			QtGui.QApplication.processEvents() #
+##		if CONFIG.process_events and processEvents is not False:
+##			QtGui.QApplication.processEvents() #
 
 		if page_type=='Help':
 			self.stackedLayout.setCurrentWidget(page)

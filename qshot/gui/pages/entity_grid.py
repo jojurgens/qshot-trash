@@ -91,39 +91,38 @@ class Grid(object):
 	def __load(): pass
 
 	def load(self,
-	         filters=None,
-	         clear=False,
-	         force=False,
-	         inject=None,
-		     maintain_selection=True,
-	         clear_subtabs=True,
-	         _caller='',
-	         select_rows=None,
-	         emit_selection_changed=False,
-	         LOAD_ID=None):
+	         filters = None,
+	         clear = False,
+	         force = False,
+	         inject = None,
+		     maintain_selection = True,
+	         clear_subtabs = True,
+	         _caller = '',
+	         select_rows = None,
+	         emit_selection_changed = False,
+	         LOAD_ID = None):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
-		self.LOAD_ID = LOAD_ID or time.time()
+		self.LOAD_ID = LOAD_ID or time.time() # eh...
 
-		if self.auto_load and not filters:
-			# hack to ensure that this is only touched once, even if the changed
-			# signals are fired multiple times
-			if self._current_filters == qshot.NO_VALUE:
-				return
-			self._current_filters = qshot.NO_VALUE
+##		if self.auto_load and not filters:
+##			# hack to ensure that this is only touched once, even if the changed
+##			# signals are fired multiple times
+##			#if self._current_filters == qshot.NO_VALUE:
+##			#	return
+##			self._current_filters = qshot.NO_VALUE
+##
+##			# We need to reset this after a short while. Otherwise, if load fails
+##			# for some reason, _current_filters will remain qshot.NO_VALUE and no more loading
+##			# will happen
+##			QtCore.QTimer.singleShot(1000,
+##			                    lambda: setattr(self, '_current_filters', None))
 
-			# We need to reset this after a short while. Otherwise, if load fails
-			# for some reason, _current_filters will remain qshot.NO_VALUE and no more loading
-			# will happen
-			QtCore.QTimer.singleShot(1000,
-			                    lambda: setattr(self, '_current_filters', None))
-
-		elif filters == self._current_filters and not force:
+		if filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')
 			return
-
 		else:
 			self._current_filters = filters
 

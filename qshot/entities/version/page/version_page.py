@@ -44,11 +44,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.get_sequences(self.projectname)
 
 
-	def _auto0000_lo00000ad(self):
-		'''Load data unless we have *a lot* of sequences (feature film)'''
-		self.__debug('')
+	def _initial_load(self):
 		if not self.sidebar.boxes: # delayed load
-			self.sidebar.CALLBACK_WHEN_BUILT = self._auto0000_lo00000ad
+			self.sidebar.CALLBACK_WHEN_BUILT = self._initial_load
 			return
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
