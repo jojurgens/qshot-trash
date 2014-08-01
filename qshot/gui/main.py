@@ -611,8 +611,9 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def restoreWindowSettings(self):
 		cnf = self.config_global['main_window']
-		if cnf['geometry']:
+		if cnf.get('geometry'):
 			self.restoreGeometry(cnf['geometry'])
+		if cnf.get('state'):
 			self.restoreState(cnf['state'], 1)
 		else:
 			self.resize(1300, 1000)
@@ -850,16 +851,20 @@ class Config(DictMixin):
 			if k=='mainwindow_instance': # ugly old bug, long gone
 				qsettings.remove('mainwindow_instance')
 				continue
-			#print k, qsettings.value(k)
 			settings[k] = qsettings.value(k)
-		#settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
-##		def avoid_goddamn_crash(data, depth=0):
-##			for k, v in data.items():
-##				print ' '*depth, type(v), k
-##				if isinstance(v, dict):
-##					avoid_goddamn_crash(v, depth+4)
-##		avoid_goddamn_crash(settings)
+		# GODAMN gui crashes in WingIde, and NOT standalone.
+		"""
+		def figure_out_goddamn_crash(parent, data, depth=0):
+			for k, v in data.items():
+				if v is None or isinstance(v, (bool,basestring,int,float)):
+					continue
+				if not isinstance(v, (list, dict)):
+					print ' '*depth, parent, type(v), k
+				if isinstance(v, dict):
+					figure_out_goddamn_crash(k, v, depth+4)
+		figure_out_goddamn_crash(None, settings)
+		"""
 
 		if not settings:
 			'''When launching a new version for the first time, copy over settings
@@ -893,11 +898,76 @@ class Config(DictMixin):
 		settings['last_version_used'] = qshot.__version__
 		settings['doc_version'] = qshot.__doc_version__
 
+		#settings = self.skip_settings(settings, others=True, geometry=True, state=True)
+
 		self._saved_settings = settings
 
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
+	# GODAMN gui crashes in WingIde, and NOT standalone.
+	# Something to do with QSettings. Leave it for another day/
+	'''
+	def skip_settings(self, settings, geometry=False, state=False, others=False):
+		"""If experiencing crashes during startup, it may help to clear the
+		preferences. This will only ignore the settings of given type, rather
+		than deleting them outright. If Qshot launches successfully, they will
+		be removed when prefs are saved on shutdown."""
+		deleted = {}
+		def clear_stuff(parent, data, state, geometry, others):
+			for k, v in data.items():
+				if isinstance(v, dict):
+					clear_stuff(k, v, state, geometry, others)
+				elif 'views:' in k:
+					del(data[k])
+					deleted[k] = v
+					continue
+				elif isinstance(v, dict):
+					clear_stuff(k, v, state, geometry, others)
+				if isinstance(v, QtCore.QByteArray)\
+				   and (   (k=='state' and state)\
+				        or (k=='geometry' and geometry)):
+					#print parent, k, type(v)
+					deleted[k] = v
+					del(data[k])
+					continue
+				elif isinstance(v, unicode):
+					data[k] = str(v)
+				elif isinstance(k, unicode):
+					data[str(k)] = v
+				elif isinstance(v, long):
+					data[k] = int(v)
+##
+				if v is None:
+					del(data[k])
+				elif v == '':
+					del(data[k])
+				elif 'view' in k and 'version' in k.lower(): # note shot asset
+					del(data[k])
+
+
+##				elif v is None or isinstance(v, (bool,basestring,int,float)):
+##					if others:
+##						deleted[k] = v
+##						del(data[k])
+##				elif isinstance(v, QtCore.QByteArray)\
+##				   and (   (k=='state' and state)\
+##				        or (k=='geometry' and geometry)):
+##					#print parent, k, type(v)
+##					deleted[k] = v
+##					del(data[k])
+##				elif isinstance(v, dict):
+##					if k in ('initial_project', 'playback'):
+##						continue
+##					clear_stuff(k, v, state, geometry, others)
+		clear_stuff(None, settings, state, geometry, others)
+
+##		for what_the, fuck in settings.items():
+##			if 'views' in what_the:
+##				del(settings[what_the])
+
+		return settings
+	'''
 
 	def set_defaults(self):
 		self.__debug('')
