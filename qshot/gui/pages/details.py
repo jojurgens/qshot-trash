@@ -1152,20 +1152,20 @@ class Form(_FormBase):
 
 	def	show_shot_group_dialog(self, *x):
 		reload(scratch)
-		scratch.show_shot_group_dialog(self)
+		scratch.Form__show_shot_group_dialog(self)
 
 	def load_shotgroup(self):
 		reload(scratch)
-		scratch.load_shotgroup(self)
+		scratch.Form__load_shotgroup(self)
 
 
 	def _copy_solan_data(self, *x):
 		reload(scratch)
-		scratch.copy_solan_data(self)
+		scratch.Form_copy_solan_data(self)
 
 	def clear_data(self, *x):
 		reload(scratch)
-		scratch.clear_data(self)
+		scratch.Form__clear_data(self)
 
 
 

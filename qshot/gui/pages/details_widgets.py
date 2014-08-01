@@ -444,7 +444,7 @@ class DroppableButt(QtGui.QPushButton):
 		data = e.mimeData().data('entity')
 		data = eval(str(data))
 		reload(scratch)
-		scratch.drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
+		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
 		self.setStyleSheet(self.styleSheet)
 
 

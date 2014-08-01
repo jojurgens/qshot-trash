@@ -375,7 +375,7 @@ def wheelEvent(self, event):
 			self.gui.gridCombo.selectPrevious()
 
 
-def copy_solan_data(self, entities=None):
+def Form_copy_solan_data(self, entities=None):
 	entities = entities or self.DADDY.GRID.views().getSelected()
 	for ent in entities:
 		if not isinstance(ent, dict):
@@ -410,7 +410,7 @@ def copy_solan_data(self, entities=None):
 	self.DADDY.set_entity(current_entity, force=True)
 	self.gui.f_title.setFocus()
 
-def drag_drop_solan_data(self, that_id, this_id):
+def Form__drag_drop_solan_data(self, that_id, this_id):
 	from qshot.sql.model import Shot
 	this = Shot.find_one(Shot.id==this_id)
 	other = Shot.find_one(Shot.id==that_id)
@@ -445,7 +445,7 @@ def drag_drop_solan_data(self, that_id, this_id):
 	self.gui.f_title.setFocus()
 
 
-def clear_data(self):
+def Form__clear_data(self):
 	for ent in self.DADDY.GRID.views().getSelected():
 		ent = ent.sourcedata
 		id   = ent['id']
@@ -481,7 +481,7 @@ def clear_data(self):
 
 	self.form._set_breakdown_status_buttons(False, False, False)
 
-def show_shot_group_dialog(self):
+def Form__show_shot_group_dialog(self):
 	if self.shot_group_dialog:
 		if self.shot_group_dialog.isVisible():
 			return
@@ -496,21 +496,40 @@ def show_shot_group_dialog(self):
 ####	                 preSelectShot = self.DADDY.current_entity['code'])
 ##	#self.shot_group_dialog.
 	self.shot_group_dialog.signal_shot_added_to_collection.connect(
-        lambda col, sht: on_shot_added_to_collection(self, col, sht))
+        lambda col, sht: Form__on_shot_added_to_collection(self, col, sht))
 
 	self.shot_group_dialog.signal_shot_removed.connect(
-        lambda *x: on_shot_added_to_collection(self))
+        lambda *x: Form__on_shot_added_to_collection(self))
 
 
-def on_shot_added_to_collection(self, *x):
-	#if shot['id'] == self.DADDY.current_entity['id']:
+##def Form__on_shot_added_to_collection(self, shotgroup, shot):
+##	"""Reset entity so that shotgroup shiows in form. This is buggy"""
+##	print 'current entity', self.DADDY.current_entity['code']
+##	print 'asdded shot   ', shot['code']
+##	print 'shots', ', '.join([e['code'] for e in self.DADDY.GRID.ENTITY_LIST2])
+##	print 'shots', ', '.join([str(e['id']) for e in self.DADDY.GRID.ENTITY_LIST2])
+##	self.DADDY.GRID.reload()
+##	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
+##	          if e['id'] == self.DADDY.current_entity['id']]
+##	if not entity:
+##		print 'current entity', self.DADDY.current_entity['code']
+##		print 'asdded shot   ', shot['code']
+##		print 'shots', ', '.join([e['code'] for e in self.DADDY.GRID.ENTITY_LIST2])
+##		entity
+##	self.DADDY.GRID.reload()
+##	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
+##	          if e['id'] == self.DADDY.current_entity['id']]
+##	self.DADDY.set_entity(entity[0], force=True)
+
+def Form__on_shot_added_to_collection(self, *x):
+	"""Reload grid and force set *same* entity so that shotgroup shows in form
+	and details grid. This is clumsy - should just inject"""
 	self.DADDY.GRID.reload()
 	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 	          if e['id'] == self.DADDY.current_entity['id']]
 	self.DADDY.set_entity(entity[0], force=True)
 
-
-def load_shotgroup(self):
+def Form__load_shotgroup(self):
 	current_group = self.gui.shot_group.text()
 	if not current_group:
 		return
