@@ -33,7 +33,9 @@ class Grid(object):
 		#del(fiskefett) #debug
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
-		self.auto_load = auto_load
+		if auto_load:
+			print 'auto load argument is decrepated'
+		#self.auto_load = auto_load
 		self.page_type = page_type
 		self.projectname = projectname
 		self._name = name

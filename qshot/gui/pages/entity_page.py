@@ -175,6 +175,7 @@ class EntityPage(object):
 		self.DICT = self.__dict__
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
+		self._initial_load_done = False
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -1286,7 +1287,7 @@ class EntityPage(object):
 					return
 			except:
 				pass
-			self._auto0000_lo00000ad()
+			#self._auto0000_lo00000ad()
 
 		if kwargs.get('names'):
 			raise Exception('That wasnt supposed to happen')
@@ -1305,17 +1306,40 @@ class EntityPage(object):
 				self.toolBar.initial_load()
 			except:
 				pass
-			self.load('_after_page_selected')
+		self.load(_caller='_after_page_selected')
 
-	def _auto0000_lo00000ad(self):
+
+##	def _auto0000_lo00000ad(self):
+##		if self.page_type=='Assetfile' \
+##		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
+##			print 'Gallery load - ugliest hack of the week'
+##			self.load(None, projectname=self.projectname,
+##			          _caller='_auto0000_lo00000ad()')
+##		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
+##			self.load(None, _caller='_after_page_selected()')
+##			self.config_page['auto_load'] = -1
+
+
+	def _initial_load(self):
+		if self._initial_load_done:
+			return
+		try:
+			window = self.widget.parent().parent().parent()
+			if not window._shown:
+				return
+		except:
+			print '_initial_load: window._shown failed'
+
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.load(None, projectname=self.projectname,
-			          _caller='_auto0000_lo00000ad()')
+			          _caller='_initial_load()')
+
 		if self.config_page['auto_load'] or self.page_type=='Sequence': # SEQUENCE HACK 2014 1 28
-			self.load(None, _caller='_after_page_selected()')
+			self.load(None, _caller='_initial_load()')
 			self.config_page['auto_load'] = -1
+		self._initial_load_done = True
 
 
 	def _toggle_views(self, which):

@@ -103,6 +103,7 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
 	signal_project_changed    = QtCore.pyqtSignal(dict)
 	signal_data_loaded        = QtCore.pyqtSignal(list)
+	signal_window_shown       = QtCore.pyqtSignal()
 
 	def __init__(self,
 	             parent=None,
@@ -138,6 +139,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.no_chrome = no_chrome
 		sql_error = None#self._test_sql_connection() # empty if everything okay
 		self._unMaximisedSize = None
+		self._shown = False
 
 		self.popup = None
 
@@ -290,32 +292,38 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def show(self):
 		self.__debug('')
+		if self._shown:
+			# avoid multiple calls DURING STARTUP
+			return
 		# stylesheet error
 		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
 		self.__debug('call super show')
 		self.showNormal()
+		self._shown = True # decrepate?
 
-		if CONFIG.process_events:
-			QtGui.QApplication.processEvents() #
-		self.shown = True # decrepate?
-
-		print 'Loaded qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
+		print 'Started qShot in %s seconds' % round(time.time()-TOTAL_TIME,1)
 		print '-'*80
 
-		page = self.current_page()
-
-		if page.config_page['auto_load']:
-			page.load(None, _caller='_after_page_selected()')
-			page.config_page['auto_load'] = -1
+##		page = self.current_page()
+##		if page.config_page['auto_load']:
+##			page.load(None, _caller='_after_page_selected()')
+##			page.config_page['auto_load'] = -1
 
 		if self.gui._note_count[1]:
 			self.show_info_popup('You have %i unread notes'%self.gui._note_count[1], 9000)
 
-		QtGui.QApplication.processEvents()
+		#QtGui.QApplication.processEvents()
 		SPLASH.hide()
-##		self._keep_alive_thread = KeepAliveThread(self)
-##		self._keep_alive_thread.run()
 
+		# Repaint the window in order to show it before load starts.
+		# QtGui.QApplication may cause crashing
+		self.repaint()
+		def on_window_shown():
+			self.current_page()._initial_load()
+			self.setCursor(Qt.ArrowCursor)
+		self.signal_window_shown.connect(on_window_shown)
+		self.setCursor(Qt.BusyCursor)
+		self.signal_window_shown.emit()
 
 
 	def __slots(self): pass
