@@ -135,9 +135,9 @@ def get_values(self):
 		if self.initial_values and self.initial_values[0].get(k) == v:
 			continue
 
-		if v==-1:
-			v = None
-		elif v == '':
+		if v==-1: # no_value break
+			'no_value break'
+		if v in (-1, '', qshot.NO_VALUE):
 			v = None
 
 		cleaned[k] = v
@@ -194,8 +194,12 @@ def save(self, parent_gui, values):
 				continue
 			original_value = getattr(PROJECT, k, None)
 
-			if v==-1:
-				v = None
+			if v==-1: # no_value break
+				'no_value break'
+			if v in (-1, qshot.NO_VALUE):
+				'dont do nothing'
+				continue
+
 			if v in ('',None) and original_value in ('',None):
 				continue
 			elif v != original_value:

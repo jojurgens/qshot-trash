@@ -475,7 +475,7 @@ def get_values(self):
 			continue
 
 		if v==-1:
-			v = None
+			v = None # no_value break
 		elif v == '':
 			v = None
 
@@ -563,7 +563,7 @@ def save(self, values):
 			original_value = getattr(ENTITY, k, None)
 
 			if v==-1:
-				v = None
+				v = None # no_value break
 			if v in ('',None) and original_value in ('',None):
 				continue
 			elif v != original_value:
@@ -635,7 +635,7 @@ def save_shot(self, values): # entity_type
 			original_value = getattr(ENTITY, k, None)
 
 			if v==-1:
-				v = None
+				v = None # no_value break
 			if v in ('',None) and original_value in ('',None):
 				continue
 			elif v != original_value:

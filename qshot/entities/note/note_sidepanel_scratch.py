@@ -5,6 +5,7 @@
 import os
 import datetime
 import datetime as dt
+import qshot
 from qshot.qt import QtCore, QtGui,Qt
 from qshot import Path
 import qshot.sql.helpers as sqh
@@ -141,7 +142,9 @@ def reload_all(self, current_note_id=-1):
 		return
 	# just fetch all notes again
 	# tightly coupled hackshit
-	if current_note_id==-1:
+	if current_note_id == -1: # no_value break
+		'no_value break'
+	if current_note_id in (-1, qshot.NO_VALUE):
 		current_selection = self.GRID.view2().getSelected()
 		if current_selection:
 			current_note_id = current_selection[0].sourcedata['id']

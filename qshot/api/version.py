@@ -1,4 +1,5 @@
 from sqlalchemy.sql.expression import _BinaryExpression
+import qshot
 from qshot.api._base import m, sqh
 import qshot.api.query as api_query
 
@@ -8,7 +9,7 @@ def find(conditions = None,
          linked = None,
          text_search = '',
          step = None,
-         joinedload = -1,
+         joinedload = qshot.NO_VALUE_WHY,
          execute = False,
          extract = False,
          **binary_expressions):

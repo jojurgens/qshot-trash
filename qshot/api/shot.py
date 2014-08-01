@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.api._base as base
@@ -120,7 +121,10 @@ def _find(conditions = None,  # args to queryset
 	for k, v in initial_args.items():
 		if k == 'kwargs':
 			continue
-		elif v == -1: # 2014-06-22 exclude -1 args immediately
+		elif v == -1: # no_value break
+			'no_value break'
+			continue
+		elif v == qshot.NO_VALUE: # 2014-06-22 exclude -1 args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 				expressions.append(v)
@@ -157,7 +161,7 @@ def _find(conditions = None,  # args to queryset
 			QUERY_ARGS['expressions'].append(
 				    TABLE.shot_id == ARGS['shot'])
 
-##	if ARGS['project']  == -1:
+##	if ARGS['project']  == ----1:
 ##		ARGS['project'] = None
 ##	if ARGS['project']:
 ##		ARGS['project'] = base.resolve_entity('Project', ARGS['project'])

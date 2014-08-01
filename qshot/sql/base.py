@@ -361,7 +361,9 @@ class Base(object):
 				if isinstance(load_options, basestring):
 					load_options = [load_options]
 
-				if load_options != -1:
+				if load_options==-1: # no_value break
+					'no_value break'
+				elif load_options != qshot.NO_VALUE:
 					for name in load_options:
 						query = query.options(function(name))
 

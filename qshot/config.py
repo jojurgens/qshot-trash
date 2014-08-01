@@ -38,6 +38,7 @@ database = 'mysql'
 IS_DEV = 'qshot-dev' in __file__
 IS_DEV = False
 IS_MAYA = False
+
 BETA = False
 DEMO = False
 GUI_DEBUG = False

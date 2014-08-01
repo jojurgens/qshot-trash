@@ -11,7 +11,6 @@ from qshot.gui.splashscreen import SPLASH
 _LOGNAME = get_logname(__file__)
 
 
-
 class Grid(object):
 	__logname = 'qgui.entity_pages.Grid'
 	__debug = register_logger(_LOGNAME+'.Grid').debug
@@ -43,7 +42,7 @@ class Grid(object):
 		self._app_id = app_id
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
-		self._current_filters = -666
+		self._current_filters = qshot.NO_VALUE
 		self._selected_rows = None
 
 
@@ -109,12 +108,12 @@ class Grid(object):
 		if self.auto_load and not filters:
 			# hack to ensure that this is only touched once, even if the changed
 			# signals are fired multiple times
-			if self._current_filters == -1:
+			if self._current_filters == qshot.NO_VALUE:
 				return
-			self._current_filters = -1
+			self._current_filters = qshot.NO_VALUE
 
 			# We need to reset this after a short while. Otherwise, if load fails
-			# for some reason, _current_filters will remain -1 and no more loading
+			# for some reason, _current_filters will remain qshot.NO_VALUE and no more loading
 			# will happen
 			QtCore.QTimer.singleShot(1000,
 			                    lambda: setattr(self, '_current_filters', None))
@@ -132,7 +131,7 @@ class Grid(object):
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
 
-		if filters==-1:
+		if filters==qshot.NO_VALUE:
 			filters = {}
 		self.DADDY.set_url(filters)
 
@@ -177,7 +176,7 @@ class Grid(object):
 		time_load = 0
 		time_build = 0
 		shot = 1
-		entity_list = self.GET_FUCKSHIT(filters, joinedload=-1)
+		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY)
 		tm, time_load = self._print_timing('fetched %i {0}s'.format(entity_type.lower())
 	                            % len(entity_list), tm, time_load=time_load)
 
@@ -276,7 +275,7 @@ class Grid(object):
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
 		                                  LOAD_ID = self.LOAD_ID)
 
-
+	"""Dont make new load_id when just reloading"""
 	def reload(self, _caller='', clear=False, filters=None, force_load=None,
 	           select_rows=None, busyCursor=True, emit_selection_changed=False):
 		self.__debug('')
@@ -284,12 +283,12 @@ class Grid(object):
 			self.view2().setCursor(Qt.BusyCursor)
 		_caller = ('reload', 'reload called by '+_caller)[_caller!='']
 		filters = filters or self._current_filters
-		if filters==-666:
+		if filters==qshot.NO_VALUE:
 			filters
 		# _current_filters isnt set on Note page
 
 		ids = []
-		if not filters or filters==-666 and self.ENTITY_LIST2:
+		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
 			ids = [e['id'] for e in self.ENTITY_LIST2]
 			if force_load:
 				ids.extend(force_load)

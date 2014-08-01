@@ -201,7 +201,7 @@ class EntityPage(object):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)
 
-		self._current_filters = -666
+		self._current_filters = qshot.NO_VALUE
 		self.note_widget = None
 		self._is_loading = False
 		self._parentPage = parentPage
@@ -1104,7 +1104,11 @@ class EntityPage(object):
 
 
 	def set_load_id(self):
-		selected = self.get_selected_entities()[0]
+		selected = self.get_selected_entities()
+		if not selected:
+			self.LOAD_ID = str(time.time())
+			return
+		selected = selected[0]
 		page_or_tab = ['page','subtab'][self.sub_tabs is not None]
 		self.LOAD_ID = '%s/%i(%s) %s/%s %s' % (self.config_page['page_type'],
 		                                       self._PAGE_ID, page_or_tab,
@@ -1540,7 +1544,7 @@ class EntityPage(object):
 	def cmd_create(self):
 		def after_save(records):
 			ids = [r.id for r in records]
-			self.GRID.reload(filters=-666, force_load=ids, select_rows=ids)
+			self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)

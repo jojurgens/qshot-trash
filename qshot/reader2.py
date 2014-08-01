@@ -1,6 +1,7 @@
 """Manages communication between the qShot gui and the api.
 All requests shhould go through here"""
 import time
+import qshot
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
 import qshot.sql.model as m
@@ -9,13 +10,17 @@ import qshot.entities.version.version as version
 import qshot.config as CONFIG
 from qshot.api.project import ProjectCache
 import qshot.sql.helpers as sqh
-
+NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
 	                 joinedload=None, step='', LOAD_ID=None):
 		tm = time.time()
-		if filters == -666:
+		if filters == -1: # no_value break
+			print 'Warning: load filters not set'
+			'no_value break'
+			filters = {}
+		elif filters == NO_VALUE:
 			print 'Warning: load filters not set'
 			filters = {}
 		filters = filters or {}
@@ -368,7 +373,7 @@ def count_notes(task_ids): # not in use
 
 
 def find_versions(project=None, sequences=None, linked=None, text_search='',
-                  joinedload=-1, conditions=None, step='', uid=None):
+                  joinedload=qshot.NO_VALUE_WHY, conditions=None, step='', uid=None):
 	import qshot.api.version as version
 	import qshot.entities.version.summary as summary
 
@@ -392,14 +397,21 @@ def find_takes(fancyfilters=None,
 	reload(skr)
 	return skr.find_takes(fancyfilters, joinedload)
 
-def find_shots(conditions=None, project=None, sequences=None, linked=None,
-               text_search='', joinedload=-1, fancyfilters=-1, **kwargs):
+# todo: why joinedload, fancyfilters NO_VALUE
+def find_shots(conditions=None,
+               project=None,
+               sequences=None,
+               linked=None,
+               text_search='',
+               joinedload=qshot.NO_VALUE_WHY,
+               fancyfilters=qshot.NO_VALUE_WHY,
+               **kwargs):
 	tm = time.time()
 	if FLUSH:
 		SESSION.flush()
 	#import qshot.sql._find.find_shots as find_shots
 	import qshot.api.query as api_query
-	if not joinedload or joinedload==-1:
+	if not joinedload or joinedload==qshot.NO_VALUE:
 		joinedload = []
 
 	sequences = sequences or kwargs.pop('seqnames', [])

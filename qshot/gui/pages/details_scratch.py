@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import qshot
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.qt import QtCore, QtGui, Qt
@@ -90,7 +91,7 @@ def set_webviewBABY(self, rows):
 	if self.CONFIG['has_webview']:
 		# this is same codeas in set+webview. Clean up after schema refactor
 		movie_path = ''
-		if rows == -666:
+		if rows == qshot.NO_VALUE:
 			#if not self._current_quicktime:
 			#	return
 			#movie_path = self._current_quicktime
@@ -172,9 +173,9 @@ def ___get_values(self):
 		if self.initial_values and self.initial_values[0].get(k) == v:
 			continue
 
-		if v==-1:
-			v = None
-		elif v == '':
+		if v==-1: # no_value break
+			'no_value break'
+		if v in (-1, '', qshot.NO_VALUE):
 			v = None
 
 		cleaned[k] = v
@@ -185,7 +186,7 @@ def ___get_values(self):
 	cleaned['id'] = qth.getValue(self.gui.f_id) # use current entity
 	return cleaned
 
-
+# TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, key, value):
 	if self.setting_initial_values:
 		return
@@ -250,7 +251,7 @@ def set_webviewBABY(self, rows):
 	if self.CONFIG['has_webview']:
 		# this is same codeas in set+webview. Clean up after schema refactor
 		movie_path = ''
-		if rows == -666:
+		if rows == qshot.NO_VALUE:
 			pass
 		elif rows and self.projectname=='solan':
 			movie_path = FEATURE+'solan/editorial/reels/assets/%s_comp.mov' % rows[0]['code']

@@ -2,6 +2,7 @@ import time
 import pprint
 import datetime as dt
 from datetime import date, timedelta
+import qshot
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
@@ -329,7 +330,7 @@ class QuerySet(object):
 			self.query = scratch.TEXT_SEARCH(self, entity_type, text_search)
 
 
-		if conditions not in (None, -666, {}):
+		if conditions not in (None, qshot.NO_VALUE, {}):
 			self.query = _add_filters(self.entity_class, self.query, conditions)
 
 		self.query = self.query.order_by(CLS.code)

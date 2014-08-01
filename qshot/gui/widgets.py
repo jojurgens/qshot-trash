@@ -132,7 +132,7 @@ class EntityCombo(QtGui.QComboBox):
 		idx = self.currentIndex()
 		if self.first_empty:
 			idx -= 1
-		if idx == -1:
+		if idx == -1:#ok
 			return None
 		data = self.data[idx]
 		#if 'ID' in data:

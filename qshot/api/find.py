@@ -20,7 +20,7 @@ to evaluate. Consider alternative strategies for improved performance.
 
   return self._in_impl(operators.in_op, operators.notin_op, other)
 """
-NO_VALUE = -666
+NO_VALUE = qshot.NO_VALUE
 
 def find(entity_type,
          magic = None,
@@ -84,6 +84,9 @@ def find(entity_type,
 	initial_args = locals().copy()
 
 	for k,v in initial_args.items():
+		if v == -1: # no_value break
+			'no_value break'
+			v = NO_VALUE
 		if v==NO_VALUE:
 			initial_args.pop(k)
 		if k in ('load_id', 'return_old', 'return_new',

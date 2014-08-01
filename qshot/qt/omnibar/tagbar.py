@@ -56,7 +56,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 			option.text = index.data()
 
 		idx = unicode(option.text).lower().find(editortext.lower())
-		if idx == -1:
+		if idx == -1:#ok
 			text = option.text
 		else:
 			text = '%s<span>%s</span>%s' % (

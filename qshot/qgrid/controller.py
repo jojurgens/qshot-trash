@@ -2,7 +2,7 @@ import sys, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
-import qshot.config as qshotConfig
+import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 import qshot.qgrid.config as qgrid_config
 import view as _view
@@ -42,23 +42,23 @@ class Controller(QtCore.QObject):
 	signal_doubleClick = QtCore.pyqtSignal(object, object)
 	'''Emits view instance and row data after double click'''
 
-	if qshotConfig.EMIT_DATA:
+	if QCONFIG.EMIT_DATA:
 		signal_selectionChanged              = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and data for seected rows. During drag operations, this is emitted
 		for every row that is selected, while the mouse is til down.'''
 
-	if qshotConfig.EMIT_INDEXES:
+	if QCONFIG.EMIT_INDEXES:
 		signal_selectionChanged_INDEXES      = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and row data when selection changes. During drag
 	operations, this is emitted for every row that is selected, while the mouse
 	is til down.'''
 
-	if qshotConfig.EMIT_DATA:
+	if QCONFIG.EMIT_DATA:
 		signal_afterSelectionChanged         = QtCore.pyqtSignal(object, list)
 		'''Emits view instance and row data *after* selection has changed (when
 		mouse is released). During drag operations, this is only emitted once..'''
 
-	if qshotConfig.EMIT_INDEXES:
+	if QCONFIG.EMIT_INDEXES:
 		signal_afterSelectionChanged_INDEXES = QtCore.pyqtSignal(object, list)
 	'''Emits view instance and seected row indexes *after* selection has changed (when
 	mouse is released). During drag operations, this is only emitted once..'''
@@ -89,7 +89,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-	             enableGrouping = qshotConfig.VIEW_GROUPING,
+	             enableGrouping = QCONFIG.VIEW_GROUPING,
 	             grouping_NEW_CONFIG = None,
 		         thumbnailRatio = 1,
 
@@ -119,9 +119,9 @@ class Controller(QtCore.QObject):
 		         lazy = False,
 
 	             # SWALLOW
-	             columnWidth_overrideShitbang = -666,
-	             alwaysHideColumns = -666,
-		         fiskeFett = -666,
+	             columnWidth_overrideShitbang = qshot.NO_VALUE,
+	             alwaysHideColumns = qshot.NO_VALUE,
+		         fiskeFett = qshot.NO_VALUE,
 		         ):
 		"""
 		:param dict columnWidth_overrideShitbang: Override default column widths.
@@ -236,7 +236,7 @@ class Controller(QtCore.QObject):
 
 		# todo: data is set in differnt ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in tow places
-		if qshotConfig.VIEW_GROUPING:
+		if QCONFIG.VIEW_GROUPING:
 			self.doGroupingShit()
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
@@ -292,7 +292,7 @@ class Controller(QtCore.QObject):
 		model.DATA_SORTED.connect(lambda *x:
 		        self.emitSignal('model.DATA_SORTED > Controller.signal_modelSorted',
 		                        self.signal_modelSorted, *x))
-##		if qshotConfig.IS_DEV:
+##		if QCONFIG.IS_DEV:
 ##			print 'Install ModelTest'
 ##			tm = time.time()
 ##			import qshot.qgrid._ModelTest as m
@@ -334,12 +334,12 @@ class Controller(QtCore.QObject):
 
 
 		for view in self.viewManager.views():
-			if qshotConfig.EMIT_DATA:
+			if QCONFIG.EMIT_DATA:
 				view.signal_selectionChanged.connect(lambda *x: self.emitSignal('1250 selectionChanged',
 					                                  self.signal_selectionChanged, *x))
 				view.signal_afterSelectionChanged.connect(lambda *x: self.emitSignal('1251 afterSelectionChanged',
 					                                  self.signal_afterSelectionChanged, *x))
-			if qshotConfig.EMIT_INDEXES:
+			if QCONFIG.EMIT_INDEXES:
 				view.signal_selectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1252 selectionChanged_INDEXES',
 					                                  self.signal_selectionChanged_INDEXES, *x))
 				view.signal_afterSelectionChanged_INDEXES.connect(lambda *x: self.emitSignal('1253 afterSelectionChanged_INDEXES',
@@ -429,7 +429,7 @@ class Controller(QtCore.QObject):
 
 		#self.signal_dataLoaded.emit(data or [])
 
-		if qshotConfig.VIEW_GROUPING:
+		if QCONFIG.VIEW_GROUPING:
 			self.doGroupingShit()
 		else:
 ##			modelGroupBy = self.MODEL.modelGroupBy

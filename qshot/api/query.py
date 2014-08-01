@@ -2,6 +2,7 @@ import time
 import pprint
 import datetime as dt
 from datetime import date, timedelta
+import qshot
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
@@ -158,13 +159,18 @@ class QuerySet(object):
 		if not isinstance(conditions, (list, tuple, dict)):
 			raise TypeError('conditions')
 
-		if fancyfilters==-1:
+		if fancyfilters == qshot.NO_VALUE:
 			fancyfilters = None
 		if fancyfilters and conditions:
 			raise Exception('Cannot pass both types of conditions')
 
 		joins = []
-		if isinstance(fancyfilters, list) and fancyfilters:
+		if fancyfilters==-1: # no_value break
+			fancyfilters = None
+			'no_value break'
+		elif fancyfilters==qshot.NO_VALUE:
+			fancyfilters = None
+		elif isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list):
 				# fancyfilters should always be passed as a list containing
 				# individual filter expressions - ie [[id,is,1].
@@ -224,7 +230,9 @@ class QuerySet(object):
 		if text_search:
 			self.add_text_search(entity_type, text_search)
 
-		if conditions not in (None, -666, {}, -1):
+		if conditions == -1: # no_value break
+			'no_value break'
+		if conditions not in (None, qshot.NO_VALUE, {}, -1):
 			self.query = self.query.filter(self.do_condition(self.table,
 			                                                 conditions))
 

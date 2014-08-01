@@ -2,6 +2,7 @@ import time
 import datetime as dt
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
+import qshot
 import qshot.config as qsconfig
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.configg.gui as guiConfig
@@ -67,19 +68,19 @@ class TreeItem(object):
 		This does not work with sourcedata keys that are not defined as a column.'''
 		return self.get(key).get('value')
 
-	def getDisplayValue(self, key, default=-666):
+	def getDisplayValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is displayed in the gui.'''
 		if key not in self.toDict():
-			if default != -666:
+			if default != qshot.NO_VALUE:
 				return default
 			else:
 				raise KeyError(key)
 		return self.get(key).get('value_display')
 
-	def getSortValue(self, key, default=-666):
+	def getSortValue(self, key, default=qshot.NO_VALUE):
 		'''Get the text that is used when sorting the column.'''
 		if key not in self.toDict():
-			if default != -666:
+			if default != qshot.NO_VALUE:
 				return default
 			else:
 				raise KeyError(key)

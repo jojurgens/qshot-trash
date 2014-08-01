@@ -63,7 +63,7 @@ class Imseq(object):
 
 		padding_str = padding(files, '%', errors='warn')
 		if padding_str == -1:
-			path = 'PADDING ERROR:'+files[0]
+			path = 'PADDING ERROR:'+files[0] # breakpoint
 		else:
 			path = ''.join([base, padding_str, ext])
 
