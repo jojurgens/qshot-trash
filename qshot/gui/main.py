@@ -833,9 +833,9 @@ class Config(DictMixin):
 
 		self.playback['audio_offset'] = 0
 
-		'''temp hack: force update of gridDefaults, since they've just changed
-		Todo: Merge new settings into saved settings'''
-		#self.gridDefaults = self._defaults['gridDefaults']
+##		'''temp hack: force update of gridDefaults, since they've just changed
+##		Todo: Merge new settings into saved settings'''
+##		#self.gridDefaults = self._defaults['gridDefaults']
 
 	def get_saved_settings(self):
 		self.__debug('')
@@ -867,18 +867,7 @@ class Config(DictMixin):
 		"""
 
 		if not settings:
-			'''When launching a new version for the first time, copy over settings
-			from previously used one (if any). Do not copy grid settings, since
-			that just lead to a world of pain if columns have been added or removed.
-
-			TODO: Some way of counting columns, to detect if columms have changed.
-			TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-			previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-			for k in dict((k, previous_qsettings.value(k)) \
-			                         for k in previous_qsettings.allKeys()):
-				if not k.startswith('views:'):
-					settings[k] = previous_qsettings.value(k)
-			settings
+			self._copy_settings_from_previous(k, settings)
 
 		try:
 			if settings.get('last_version_used') != qshot.__doc_version__:
@@ -904,6 +893,19 @@ class Config(DictMixin):
 
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
+
+	def _copy_settings_from_previous(self, k, settings):
+		'''When launching a new version for the first time, copy over settings
+		from previously used one (if any). Do not copy grid settings, since
+		that just lead to a world of pain if columns have been added or removed.
+
+		TODO: Some way of counting columns, to detect if columms have changed.
+		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
+		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
+		for k in dict((k, previous_qsettings.value(k)) \
+	                             for k in previous_qsettings.allKeys()):
+			if not k.startswith('views:'):
+				settings[k] = previous_qsettings.value(k)
 
 	# GODAMN gui crashes in WingIde, and NOT standalone.
 	# Something to do with QSettings. Leave it for another day/

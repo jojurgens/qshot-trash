@@ -2,6 +2,7 @@ import time, os
 import socket as _socket
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 IS_DEV = 'qshot-dev' in __file__
+IS_DEV = False
 IS_MAYA = False
 
 
@@ -52,7 +53,7 @@ BETA = False
 DEMO = False
 
 EMIT_DATA = True
-EMIT_INDEXES = False
+EMIT_INDEXES = True
 
 GUI_DEBUG = False
 GUI_TIPS = False
@@ -70,8 +71,8 @@ VIEW_GROUPING = BETA
 BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
-PRINT_TIMING = IS_DEV
-LOCATE = True
+PRINT_TIMING = False
+LOCATE = False
 TRUE = True
 debug = {
     'load_asset_sidebar': True,

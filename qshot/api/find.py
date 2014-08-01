@@ -1,5 +1,6 @@
 import time
 import datetime as _dt
+import qshot
 import qshot.api._base as _base
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
@@ -57,7 +58,7 @@ def find(entity_type,
          # what to return
          load_id        = None,
          return_old      = None,
-         return_new      = None,
+         return_new      = True,
          return_query    = None,
          extract_results = None,
          extract_thumbnails = None,
@@ -219,6 +220,7 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 				for d in data:
 					d['load_id'] = '%s\n%s' % (round(timed,3), return_settings['load_id'])
 			result = {
+			    'api_version': qshot.__api_version__,
 		        'query':      queryset,
 		        'load_id':    return_settings['load_id'],
 		        'datatype':   'dict',
@@ -237,6 +239,3 @@ def _do_return(queryset, return_settings, columns, total_time, query_start_date,
 
 		elif return_settings['extract_results']:
 			return [rec.extract() for rec in _api_query]
-
-
-

@@ -859,7 +859,7 @@ class ProjectFileSizes(QtGui.QWidget):
 
 	def load(self, project):
 		report = project['report']
-		if os.getenv('USERDOMAIN')=='knut':
+		if os.getenv('USERDOMAIN')=='knut' and report:
 			report = report.replace('R:/qshot/foldersizes_reports', 'S:/foldersizes_reports')
 		if report:
 			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))

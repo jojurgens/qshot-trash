@@ -180,7 +180,7 @@ class ExplorerWidget(QtGui.QWidget):
 		# override standard menu
 		self.treewidget.create_context_menu_actions = \
 		    lambda: _override__create_context_menu_actions(self.treewidget)
-		
+
 		# Setup toolbar
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS)
 
@@ -279,7 +279,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		if CONFIG.debug['reload_exploretab']: reload(scratch)#
 		# let's try to fix this button stuff
-		if data[0]['projectname']=='solan2':
+		if data[0].get('projectname')=='solan2':
 			scratch.fix_stupid_buttons(self, entity_type, what, data, set_button, **kwargs)
 
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
