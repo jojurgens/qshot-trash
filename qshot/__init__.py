@@ -7,6 +7,10 @@ HOSTNAME = _socket.gethostname()
 opd = _os.path.dirname
 from qshot.api import *
 
+# ==============================================================================
+
+def __QSHOT_VERSION(): pass
+
 _version = opd(opd(__file__)) + '/version.txt'
 try:
 	_FILE = open(_version, 'r')
@@ -28,10 +32,9 @@ __id__ = ('qshot', '2.2.x')
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
 
-__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
+#__window_title__ = 'qShot %s' % __version_string__.replace('_', ' ')
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-
 
 __qscripts_version__ = 'release'
 _pth = __file__.lower()
@@ -41,12 +44,9 @@ if 'jj' in __file__ \
 	__qscripts_version__ = 'alpha'
 elif 'beta' in _pth:
 	__qscripts_version__ = 'beta'
-##else:
-##	if 'qvisten_pipeline' in _pth and 'qshot_dev' not in _pth:
-##		__qscripts_version__ += ' (local)'
-##	else:
-##		__qscripts_version__ += ' (server)'
 
+# ------------------------------------------------------------------------------
+def __SCRIPT_PATHS(): pass
 
 rootdir = opd(__file__).replace('\\','/')
 shitdir = opd(rootdir)
@@ -60,6 +60,25 @@ ROOT_EXTERNAL = shitdir + '/external'
 del(opd)
 
 # ------------------------------------------------------------------------------
+def __EXCEPTIONS(): pass
+
+# ------------------------------------------------------------------------------
+
+class ArgumentError(Exception):
+	pass
+class UserError(Exception):
+	pass
+class ShotgunError(Exception):
+	pass
+class DatabaseError(BaseException):
+	pass
+
+# ------------------------------------------------------------------------------
+
+def __GLOBALS(): pass
+
+NO_VALUE = -666.12345
+NO_VALUE_WHY = NO_VALUE
 
 # STARTUP PATHS
 ##try:
@@ -76,6 +95,8 @@ del(opd)
 ##		else:
 ##			_sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
 ##		import qconfig.environment as qenv
+
+def __IMPORTS_AND_FUNCTIONS(): pass
 
 try:
 	from qshot.lib.qpath import Path, PathStr

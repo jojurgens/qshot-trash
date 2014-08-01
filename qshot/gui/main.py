@@ -154,7 +154,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setStyleSheet('font-weight:bold')
 
 		# window things
-		self.setWindowTitle(qshot.__window_title__)
+		self.setWindowTitle('qShot %s' % qshot.__version_string__.replace('_', ' '))
 
 		# select what to show initially
 		self.project = None
@@ -177,6 +177,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def set_url(self, **kwargs):
+		if not CONFIG.DEMO:
+			return
 		import qshot.gui.scratch as scrath
 		reload(scrath)
 		scrath.set_url(self, **kwargs)
@@ -267,8 +269,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.gui.previousButton.clicked.connect(lambda *x: self.pages.history_go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pages.history_go(1))
 
-##		if not CONFIG.DEMO:
-##			self.gui.url.hide()
+		if not CONFIG.DEMO:
+			self.gui.url.hide()
 ####			self.gui.previousButton_2.clicked.connect(lambda *x: self.pages.history_go(-1))
 ####			self.gui.nextButton_2.clicked.connect(lambda *x: self.pages.history_go(1))
 ####			self.gui.previousButton.setIcon(qicons2.gui.transparent.getQIcon())
