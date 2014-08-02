@@ -22,6 +22,9 @@ try:
 except:
 	import _dependencies.icons as qicons
 
+#-------------------------------------------------------------------------------
+
+
 class Menu(object):
 
 	def loadGui(self):
@@ -29,8 +32,6 @@ class Menu(object):
 		self.gui = qtools.qTools.launch(None, self.app, childProcess=True)
 
 	def startfile(self, script):
-		#if script:
-	#	ExecuteInThread(script).run()
 		print 'os.startfile("%s")' % script
 		if not os.path.exists(script):
 			raise OSError(script)

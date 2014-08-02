@@ -1,4 +1,5 @@
 import os, sys, time
+import socket
 def _start(x):
 	os.startfile(x)
 
@@ -10,10 +11,21 @@ from qshot import Path
 # from qscripts_config import scriptdir, scriptdir_alpha
 #import qshot
 HERE = os.path.dirname(__file__).replace('\\', '/')
-QSCRIPTS = HERE.split('/packages/')[0] + '/'
-PCKG = QSCRIPTS + 'packages/'
-QSHOT = PCKG + 'qshot/qshot_2_2/'
-ICONDIR = PCKG + '/gui/resources/'
+
+if 's:/' in HERE.lower():
+	QSCRIPTS = HERE.split('/packages/')[0] + '/'
+	PCKG     = QSCRIPTS + 'packages/'
+	QSHOT    = PCKG + 'qshot/qshot_2_2/'
+	ICONDIR  = PCKG + '/gui/resources/'
+else:
+	QSHOT = HERE.split('/apps/')[0] + '/'
+	ICONDIR = os.path.dirname(QSHOT) + 'icons/'
+	PCKG = 'S:/pipeline/qscripts/qscripts_current/qscripts/packages/'
+
+QENV = os.path.dirname(os.path.dirname(QSHOT)) + '/qconfig/environment/environment_gui.pyw'
+##
+##QSCRIPTS = HERE.split('/packages/')[0] + '/'
+##if 'qvisten_pipeline' in HERE:
 
 try:
 	import qshot.icons2 as qicons
@@ -22,7 +34,7 @@ except:
 
 QTRAY_ICONS = HERE + '/icons/'
 USERNAME = os.environ.get('USERNAME', os.environ.get('USER')).lower()
-DEV_USERS = ('jo','steven','raymond','frode','alexander')
+DEV_USERS = ('jo','steven','raymond','frode','alexander','carl')
 _is_dev = 'jj' in __file__
 
 
@@ -45,14 +57,14 @@ def qProject(parent, *x):
 	)
 
 
-def launch_qshot(version, release=PCKG, quiet=True):
+def launch_qshot(version, release=QSHOT, quiet=True):
 	version = version.replace('.','_')
-	scriptfile = (release + 'qshot/qshot_%s/qshot/gui/MAIN.bat' % version,
-                  release + 'qshot/qshot_%s/qshot/MAIN.pyw' % version)[quiet]
+	scriptfile = (release + 'gui/MAIN.bat' % version,
+                  release + 'MAIN.pyw' % version)[quiet]
 	os.chdir(os.path.dirname(scriptfile))
 	os.startfile(scriptfile)
 
-def launch_qshot_NEW(version, release=PCKG, quiet=True):
+def launch_qshot_NEW(version, release=QSHOT, quiet=True):
 	##	version = version.replace('.','_')
 	##	if release=='current' or version=='2_1':
 	##		scriptfile = (release + 'qshot/qshot_%s/qshot/gui/MAIN.bat' % version,
@@ -202,6 +214,11 @@ APP_ICONS = {
 class __QVISTEN_TOOLS: # ide navigation hack
 	pass
 
+
+def show_qshot_dev():
+	return 'qshot-dev' in __file__
+
+
 #pyw = ('.pyw','.py')[os.getenv('USERNAME')=='jo']
 QVISTEN_TOOLS =  {
         'group': 'Qvisten Pipeline',
@@ -213,8 +230,13 @@ QVISTEN_TOOLS =  {
                 },
                 {'label': 'Qshot Dev',
                  'icon': qicons.film.clapper_red,
-                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\main.py',
-                 'visible': 'qshot-dev' in __file__
+                 'start': r'C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py',
+                 'visible': show_qshot_dev()
+                },
+                {'label': 'Qtake',
+                 'icon': qicons.film.camera,
+                 'start': QSHOT+'programs/dragon/create_take_gui.pyw',
+                 'visible': 'qshot-dev' in __file__ or socket.gethostname().lower().startswith('sm')
                 },
                 '-',
                 {'label': 'qWiki', 'icon': ICONDIR+"/icons/help.jpg", 'func': qwiki},
@@ -233,7 +255,7 @@ QVISTEN_TOOLS =  {
                         #'-',
                         {'label': 'Environment Setup',
                          'icon': qicons.icons.command_prompt_16,
-                         'start': QSCRIPTS + 'qconfig/environment/environment_gui.pyw'},
+                         'start': QENV},
                         '-',
                         {'label': 'qShot 2.2 debug',
                          'icon': qicons.film.clapper_blue,
