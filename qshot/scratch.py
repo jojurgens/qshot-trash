@@ -244,19 +244,32 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\
 	   and data.value.code not in ('rej', 'omt','hld'):
-		progress = int((w/100.0) * (data.value.progress * 1))
+		try:
+			progress = int((w/100.0) * (data.value.progress * 1))
+		except Exception as err:
+			progress = None
+			print 'paint error', data.value.code, repr(err)
+		if progress:
+			rect_dimensions = x, y, progress, (h,40)[h>40]
+			rect = QtCore.QRect(*rect_dimensions)
+			color = QtGui.QColor(76,116,59) # green
+			#color = QtGui.QColor(76, 128, 191) # very blue
+			color = QtGui.QColor(68, 121, 186) # blue
 
-		rect_dimensions = x, y, progress, (h,40)[h>40]
-		rect = QtCore.QRect(*rect_dimensions)
-		color = QtGui.QColor(76,116,59)
-		color = QtGui.QColor(68, 121, 186)
+			#pen = QtGui.QPen(color)
+			#pen.setColor(color)
+			#pen.setWidth(22)
+			painter.setPen(color.toRgb())
+			painter.drawRect(rect) # ltrb
+			painter.fillRect(rect, color)
 
-		pen = QtGui.QPen()
-		pen.setColor(color)
-		#pen.setWidth(22)
-		painter.setPen(color.toRgb())
-		painter.drawRect(rect) # ltrb
-		painter.fillRect(rect, color)
+			if h<43:
+				pen = QtGui.QPen(QtGui.QColor(57,57,57))
+				pen.setWidth(1)
+				painter.setPen(pen)
+				painter.drawLine(x,y,w+1066,y)
+
+
 
 	fontColor = QtGui.QColor(*COLORS['text'][1])
 	painter.setPen(fontColor.toRgb())

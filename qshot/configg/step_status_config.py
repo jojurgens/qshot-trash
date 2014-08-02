@@ -189,7 +189,7 @@ del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defa
 
 STATUS_CODES_NAMES = [
 		('wtg',  'Not Ready'),
-		('rdy',  'Ready to Start'),
+		('rdy',  'Ready'),
 		('dlvr', 'Delivered'),
 		('slap', 'Slap', {'steps': ['comp']}),
 		('prw',  'Preview'),

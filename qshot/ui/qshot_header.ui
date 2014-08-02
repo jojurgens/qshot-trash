@@ -71,13 +71,10 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
 border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="styleSheet">
-          <string notr="true">/*background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(200, 200, 200, 255), stop:1 rgba(112, 112, 112, 255));
-*/
-background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(211, 211, 211, 255), stop:1 rgba(115, 115, 115, 255));
-border-bottom-color: rgb(0, 0, 0);
-/*
-background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(88, 88,88, 255), stop:1 rgba(38, 38, 38, 255));
-*/</string>
+          <string notr="true">background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
+                                                               stop:0 rgba(220, 220, 220, 255),
+                                                               stop:1 rgba(180, 180, 180, 255));
+ border-bottom-color: rgb(0, 0, 0);</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -263,16 +260,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -346,16 +343,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -366,16 +363,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -433,16 +430,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -516,16 +513,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -536,16 +533,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -603,16 +600,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -686,16 +683,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>
@@ -706,16 +703,16 @@ background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgb
                       <gradient startx="0.000000000000000" starty="0.000000000000000" endx="0.000000000000000" endy="1.000000000000000" type="LinearGradient" spread="PadSpread" coordinatemode="ObjectBoundingMode">
                        <gradientstop position="0.000000000000000">
                         <color alpha="255">
-                         <red>211</red>
-                         <green>211</green>
-                         <blue>211</blue>
+                         <red>220</red>
+                         <green>220</green>
+                         <blue>220</blue>
                         </color>
                        </gradientstop>
                        <gradientstop position="1.000000000000000">
                         <color alpha="255">
-                         <red>115</red>
-                         <green>115</green>
-                         <blue>115</blue>
+                         <red>180</red>
+                         <green>180</green>
+                         <blue>180</blue>
                         </color>
                        </gradientstop>
                       </gradient>

@@ -8,8 +8,8 @@ TRUE_IRIS_BLUE = (3,180,204)
 
 NOISY = False
 DARK_WINDOW = False
-#SCHEME = 'white'
 a,b, c = 220, 180, 240
+##a,b, c = 70, 60, 55
 
 fancy_tooltip = False
 fancy_tooltip2 = False
@@ -23,7 +23,7 @@ look = sdict(**{
             background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
                                               stop:0 rgba({a}, {a}, {a}, 255),
                                               stop:1 rgba({b}, {b}, {b}, 255));
-        border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
+                                              border-bottom-color: rgb(0, 0, 0);'''.format(a=a,b=b),
 
         'header_subBar': 'background-color: rgb(43,43,43);', # 185
 
@@ -42,6 +42,17 @@ look = sdict(**{
                 QPushButton:hover{color:orange}
                 QPushButton:checked{color: rgb(230,230,230);
                                     font-weight: bold}''',
+
+##        #'header':'background-color: rgb(62,62,62);',
+##        'header_subBar':'background-color: rgb(40,40,40);',
+##        'header_buttons':'''
+##                QPushButton{color: rgb(166,166,166);
+##                            background-color: transparent;
+##                            border-color: transparent;}
+##                QPushButton:hover{color: orange}
+##                QPushButton:checked{color: rgb(255,255,255);
+##                                    font-weight: bold}''',
+##        'subheader_buttons':'',
 
         'header_menu': """
                 QMenu {

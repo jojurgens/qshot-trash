@@ -1,4 +1,5 @@
 import qshot.qt.icons as qicons
+import qshot.config as CONFIG
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
@@ -28,7 +29,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        'offsetTop': 5
 		        }),
 
-		    qgrid.StatusColumn(gridConfig=gridConfig, progressBar=False),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       progressBar=False,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
 
 		    ('shotname',      'Shot',          'str',  False,   {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
