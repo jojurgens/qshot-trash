@@ -237,18 +237,19 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	r = option.rect
 	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
+	DRAW_CENTERED = True
+
 	# todo; Statuses on  Solan1 takes
 	if data.value \
+	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\
 	   and data.value.code not in ('rej', 'omt','hld'):
 		progress = int((w/100.0) * (data.value.progress * 1))
-		#progress = shitbang
-		#code, weight, st_progress = data.value.code, data.value.weight, data.value.progress
-		#print '{code}: weight: {weight}, progress: {st_progress}, w: {w}, calc: {shitbang}, result: {progress}'.format(**locals())
 
-		rect_dimensions = x, y, progress, 17
+		rect_dimensions = x, y, progress, (h,40)[h>40]
 		rect = QtCore.QRect(*rect_dimensions)
 		color = QtGui.QColor(76,116,59)
+		color = QtGui.QColor(68, 121, 186)
 
 		pen = QtGui.QPen()
 		pen.setColor(color)
@@ -261,18 +262,21 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	painter.setPen(fontColor.toRgb())
 
 	if data['pixmap']:
-		painter.drawPixmap(x+3, y+2, data['pixmap'])
 		if w > 30:
+			painter.drawPixmap(x+3, y+2, data['pixmap'])
 			painter.drawText(x + 20,
 		                     y + 2,
 		                     w - 6,
 		                     h - 2,
 		                     Qt.AlignLeft | Qt.AlignTop,
 		                     data.value_display)
-##			# narrow column; draw icon centered
-##			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
-##				               y + 3,
-##			                   data['pixmap'])
+		elif DRAW_CENTERED:
+			# narrow column; draw icon centered
+			painter.drawPixmap((w - data['pixmap'].rect().width()) / 2 + x,
+				               y + 3,
+			                   data['pixmap'])
+		else:
+			painter.drawPixmap(x+2, y+2, data['pixmap'])
 	else:
 		painter.drawText(x + 2,
 	                     y + 2,

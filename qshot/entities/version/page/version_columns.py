@@ -3,6 +3,7 @@ from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.column as version_cell
+import qshot.entities.qgrid as qgrid
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -26,12 +27,16 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		        'offsetLeft': 2,
 		        'offsetTop': 5
 		        }),
+
+		    qgrid.StatusColumn(gridConfig=gridConfig, progressBar=False),
+
 		    ('shotname',      'Shot',          'str',  False,   {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
 		    ('step',          '',              'str',  True,    {'hidden': True, 'wordwrap': True}),
 		    ('layer',          '',             'str',  False,   {'hidden': True, 'wordwrap': True}),
 		    ('name',          'Name',          'str',  True,    {'hidden': True,'wordwrap': True}),
-		    ('status',        'Status',        'str',  False,   {'hidden': True}),
+		    #('status',        'Status',        'str',  False,   {'hidden': True}),
+
 
 		    ('code',          'Code',          'str',  True,    {
 		        'html': True,

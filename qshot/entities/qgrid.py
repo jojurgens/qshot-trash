@@ -154,8 +154,12 @@ class StatusColumn(qshot.qgrid.columns.Column):
 	    'nicename': 'Status',
 	    'cellClass': 123, # defined below
 	    'cellDelegateClass': 123, # defined below
-	    'cellContextMenu': 123 # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'width': 25,
+	    'progressBar': True
 	}
+	def __init__(self, *args, **kwargs):
+		super(StatusColumn, self).__init__(*args, **kwargs)
 
 	def contextmenu(self):
 		return None
@@ -213,13 +217,16 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-		projectname = self.data['projectname']
-		statuses = qshot.config_tasks.get_statuses('Shot', projectname)
+		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		                                           self.data['projectname'])
 
 		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
 			self.makeAction(status.name,
 			                lambda x, status_code=status.code: self.emit_set_status(status_code),
-			                status.icon.getQIcon())
+			                icon)
 	setup_menu = add_items
 
 	def emit_set_status(self, status_code):
