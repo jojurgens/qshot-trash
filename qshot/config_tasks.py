@@ -94,7 +94,8 @@ class Statuses(sdict):
 	_none = NoneStatus()
 
 	_statuses = STATUS_CODES_NAMES
-	projects = {}
+	_projects = {}
+	_tasks = []
 
 	def __init__(self, statuses=None, version=1):
 		statuses =  statuses or self._statuses
@@ -374,20 +375,21 @@ def get_steps3(entity_type, projectname, playable=False):
 def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
+# todo: gettings task statuses over and over again. Need to chache it
 if qshot.config.NEW_STYLE_STATUSES:
 	def get_statuses(entity_type, projectname, step=''):
 		if not entity_type:
 			raise ValueError('entity_type')
 
 		if entity_type == 'Shot':
-			status_list = STATUSES.projects.get(projectname, {}).get('Shot', [])
+			status_list = STATUSES._projects.get(projectname, {}).get('Shot', [])
 			if not status_list:
-				status_list = get_shot_statuses(projectname)
+				status_list = get_shot_statuses2('Shot', projectname)
 
 		elif entity_type=='Task':
 			if projectname not in ('pelle2','solan','solan2'):
 				codes = CONFIG.tasks.default.status
-				status_list = STATUSES.get_statuses(codes)
+				status_list = map_statuslist(codes)
 ##			else:
 ##				codes = STATUSES.get(step)
 ##				if codes:
@@ -399,27 +401,28 @@ if qshot.config.NEW_STYLE_STATUSES:
 			if step:
 				status = CONFIG.tasks.get(projectname, {}).get('status', {})
 				codes = status.get(step)
-				if codes:
-					status_list = STATUSES.get_statuses(codes)
-				else:
-					# nothing found; use default
+				if not codes:
 					codes = CONFIG.tasks.default.status
-					status_list = STATUSES.get_statuses(codes)
+				status_list = map_statuslist(codes)
+##				else:
+##					# nothing found; use default
+##					codes = CONFIG.tasks.default.status
+##					status_list = STATUSES.get_statuses(codes)
 
 		elif entity_type=='Version':
-			status_list = STATUSES.projects.get(projectname, {}).get('Version', [])
+			status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
 			if not status_list:
-				status_list = get_shot_statuses2(projectname, 'Version')
+				status_list = get_shot_statuses2('Version', projectname)
 
 		else:
-			STATUSES.projects.setdefault(projectname, sdict())
-			status_list = STATUSES.projects[projectname].get('Take', [])
+			STATUSES._projects.setdefault(projectname, sdict())
+			status_list = STATUSES._projects[projectname].get('Take', [])
 			if not status_list:
 				status_list = CONFIG.status.default.Take
-				status_list = make_statuslist(status_list)
-				for st in status_list:
-					print st, st.code, st.weight, st.progress
-				STATUSES.projects[projectname]['Take'] = status_list
+				status_list = map_statuslist(status_list)
+				for i, st in enumerate(status_list):
+					print i, st, st.code, st.progress
+				STATUSES._projects[projectname]['Take'] = status_list
 			staticmethod
 			#status_list = map(Status, CONFIG.status.Take)
 
@@ -518,53 +521,53 @@ if qshot.config.NEW_STYLE_STATUSES:
 			)
 	"""
 
-	def get_shot_statuses(projectname):
-		status_list = CONFIG.status.get(projectname, {}).get('Shot')
-		if status_list:
-			status_list = status_list[:]
-		else:
-			status_list = ['DEFAULT SHOT STATUS', 'wtg', 'rdy']
-			status_list.extend(get_steps3('Shot', projectname))
-			status_list.extend(['fin', 'omt', 'hld'])
+##	def get_shot_statuses(projectname):
+##		status_list = CONFIG.status.get(projectname, {}).get('Shot')
+##		if status_list:
+##			status_list = status_list[:]
+##		else:
+##			status_list = ['DEFAULT SHOT STATUS', 'wtg', 'rdy']
+##			status_list.extend(get_steps3('Shot', projectname))
+##			status_list.extend(['fin', 'omt', 'hld'])
+##
+##		for i, st in enumerate(status_list):
+##			if isinstance(st, str):
+##				if st in STATUSES:
+##					status_list[i] = Status(code=st,
+##						                    name=STATUSES[st].name,
+##						                    weight=i,
+##						                    icon=STATUSES[st].icon,
+##						                    unique=True)
+##				else:
+##					status_list[i] = Status(code=st.lower().replace(' ','_'),
+##						                    name=st,
+##						                    weight=i,
+##						                    icon=None,
+##						                    unique=True)
+##			else:
+##				status_list[i] = Status(code=st.code,
+##			                           name=st.name,
+##			                           weight=i,
+##			                           icon=st.icon,
+##			                           unique=True)
+##
+##		old_range = (0 - len(status_list)+1)
+##		new_range = (100 - 0)
+##
+##		progresses = []
+##		for st in status_list[:-2]:
+##			progress = (((st.weight - 0) * new_range) / old_range) + 0
+##			#print st.weight, progress*-1
+##			#st.progress = progress * -1
+##			progresses.append(progress * -1)
+##		progresses.reverse()
+##		for i, pr in enumerate(progresses):
+##			status_list[i].progress = pr
+##
+##		STATUSES.__class__.projects[projectname] = _(Shot = status_list)
+##		return status_list
 
-		for i, st in enumerate(status_list):
-			if isinstance(st, str):
-				if st in STATUSES:
-					status_list[i] = Status(code=st,
-						                    name=STATUSES[st].name,
-						                    weight=i,
-						                    icon=STATUSES[st].icon,
-						                    unique=True)
-				else:
-					status_list[i] = Status(code=st.lower().replace(' ','_'),
-						                    name=st,
-						                    weight=i,
-						                    icon=None,
-						                    unique=True)
-			else:
-				status_list[i] = Status(code=st.code,
-			                           name=st.name,
-			                           weight=i,
-			                           icon=st.icon,
-			                           unique=True)
-
-		old_range = (0 - len(status_list)+1)
-		new_range = (100 - 0)
-
-		progresses = []
-		for st in status_list[:-2]:
-			progress = (((st.weight - 0) * new_range) / old_range) + 0
-			#print st.weight, progress*-1
-			#st.progress = progress * -1
-			progresses.append(progress * -1)
-		progresses.reverse()
-		for i, pr in enumerate(progresses):
-			status_list[i].progress = pr
-
-		STATUSES.__class__.projects[projectname] = _(Shot = status_list)
-		return status_list
-
-	def get_shot_statuses2(projectname, entity_type):
+	def get_shot_statuses2(entity_type, projectname):
 		status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 		if status_list:
 			status_list = status_list[:]
@@ -574,48 +577,50 @@ if qshot.config.NEW_STYLE_STATUSES:
 				status_list = ['DEFAULT %s STATUS'%entity_type, 'wtg', 'rdy']
 				status_list.extend(get_steps3('Shot', projectname))
 				status_list.extend(['fin', 'omt', 'hld'])
+		status_list = map_statuslist(status_list, unique=True)
 
-		for i, st in enumerate(status_list):
-			if isinstance(st, str):
-				if st in STATUSES:
-					status_list[i] = Status(code=st,
-						                    name=STATUSES[st].name,
-						                    weight=i,
-						                    icon=STATUSES[st].icon,
-						                    unique=True)
-				else:
-					status_list[i] = Status(code=st.lower().replace(' ','_'),
-						                    name=st,
-						                    weight=i,
-						                    icon=None,
-						                    unique=True)
-			else:
-				status_list[i] = Status(code=st.code,
-			                           name=st.name,
-			                           weight=i,
-			                           icon=st.icon,
-			                           unique=True)
+##		for i, st in enumerate(status_list):
+##			if isinstance(st, str):
+##				if st in STATUSES:
+##					status_list[i] = Status(code=st,
+##						                    name=STATUSES[st].name,
+##						                    weight=i,
+##						                    icon=STATUSES[st].icon,
+##						                    unique=True)
+##				else:
+##					status_list[i] = Status(code=st.lower().replace(' ','_'),
+##						                    name=st,
+##						                    weight=i,
+##						                    icon=None,
+##						                    unique=True)
+##			else:
+##				status_list[i] = Status(code=st.code,
+##			                           name=st.name,
+##			                           weight=i,
+##			                           icon=st.icon,
+##			                           unique=True)
+##
+##		old_range = (0 - len(status_list)+1)
+##		new_range = (100 - 0)
+##
+##		progresses = []
+##		for st in status_list[:-2]:
+##			progress = (((st.weight - 0) * new_range) / old_range) + 0
+##			#print st.weight, progress*-1
+##			#st.progress = progress * -1
+##			progresses.append(progress * -1)
+##		progresses.reverse()
+##		for i, pr in enumerate(progresses):
+##			status_list[i].progress = pr
 
-		old_range = (0 - len(status_list)+1)
-		new_range = (100 - 0)
-
-		progresses = []
-		for st in status_list[:-2]:
-			progress = (((st.weight - 0) * new_range) / old_range) + 0
-			#print st.weight, progress*-1
-			#st.progress = progress * -1
-			progresses.append(progress * -1)
-		progresses.reverse()
-		for i, pr in enumerate(progresses):
-			status_list[i].progress = pr
-
-		STATUSES.__class__.projects[projectname] = _(Shot = status_list)
+		STATUSES.__class__._projects[projectname] = _(entity_type = status_list)
 		return status_list
 
 
 	#__shot_status_hackshit_FUCK_HOW_UGLY()
 
-	def make_statuslist(status_list):
+	def map_statuslist(status_list, unique=False):
+		"""
 		for i, st in enumerate(status_list):
 			if isinstance(st, basestring) and st in STATUSES:
 				st = STATUSES[st]
@@ -630,13 +635,41 @@ if qshot.config.NEW_STYLE_STATUSES:
 					                   name=st.capitalize(),
 					                   weight=i,
 					                   unique=True)
+		"""
+		for i, st in enumerate(status_list):
+			if isinstance(st, str) and st in STATUSES and unique:
+				#if unique: # cvopy ecisting status to make new unique one
+				status_list[i] = Status(code = st,
+			                            name = STATUSES[st].name,
+			                            weight = i,
+			                            icon = STATUSES[st].icon,
+			                            unique = True)
+			elif isinstance(st, str) and st in STATUSES:
+				#else: # reuse existing status
+				status_list[i] = STATUSES[st]
+			elif isinstance(st, str): # craete new status, only name was given
+					status_list[i]  =  Status(code = st.lower().replace(' ','_'),
+					                          name = st,
+					                          weight = i,
+					                          icon = None,
+					                          unique = True)
+			elif (isinstance(st, Status) and unique)\
+			     or isinstance(st, Step):
+				status_list[i]  =  Status(code = st.code,
+				                          name = st.name,
+				                          weight = i,
+				                          icon = st.icon,
+				                          unique = True)
+			elif isinstance(st, Status):
+				pass
+
 		#-----------------------------------------------------------------------
 		old_range = (0 - len(status_list)+3)
 		new_range = (100 - 0)
 
 		progresses = []
-		for st in status_list[:-2]:
-			progress = (((st.weight - 0) * new_range) / old_range) + 0
+		for i, st in enumerate(status_list[:-2]):
+			progress = (((i - 0) * new_range) / old_range) + 0
 			#print st.weight, progress*-1
 			#st.progress = progress * -1
 			progresses.append(progress * -1)
@@ -659,15 +692,29 @@ if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
 	all_steps  = get_steps('', '',  '')
 
-	take_statuses = get_statuses('Take', 'solan2')
-	shot_statuses = get_statuses('Shot', 'solan2')
+	take_statuses_solan    = get_statuses('Take', 'solan2')
+	shot_statuses_solan    = get_statuses('Shot', 'solan2')
+	version_statuses_solan = get_statuses('Version', 'solan2')
 
-	print 'solan take:', ','.join([st.code for st in take_statuses])
-	print 'solan shot:', ','.join([st.code for st in shot_statuses])
+	shot_statuses_knut    = get_statuses('Shot', 'knutsen')
+	version_statuses_knut = get_statuses('Version', 'knutsen')
+
+
+	task_statuses = get_statuses('Task', 'knutsen')
+
+
+	print 'solan take:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in take_statuses_solan])
+	print 'solan shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_solan])
+	print 'solan version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_solan])
+
+	print 'knuts shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_knut])
+	print 'knuts version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_knut])
+
+	print 'tasks:        \n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in task_statuses])
 
 	# assert all are same instances
 	for i, st in enumerate(get_statuses('Take', 'solan2')):
-		assert st is take_statuses[i]
+		assert st is take_statuses_solan[i]
 
 ##	solan_clean  = get_statuses('Shot', 'solan',  CLEAN)
 ##	solan_comp   = get_statuses('Shot', 'solan',  'comp')
