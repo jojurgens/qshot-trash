@@ -140,7 +140,7 @@ class _TaskSummaryMenu_base(object):
 
 
 	def _add_statuses(self, show_clear=True):
-		statuses = qshot.config_tasks.get_statuses('Shot', self.projectname, self.step)
+		statuses = qshot.config_tasks.get_statuses('Task', self.projectname, self.step)
 
 		for status in statuses:
 			qth.makeAction(self.parent_menu,

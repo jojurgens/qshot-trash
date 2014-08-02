@@ -9,7 +9,7 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
-                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
+                               'breakdown':  ['SOLAN XSHEET STATUS', 'rdy','ip','apr','rej','fin','hld','omt']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 
@@ -30,6 +30,7 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN, 'fx', VFX,'comp',
                       'shoot', 'conform','convert','clean','slap',],
+
     playable_steps_2 = _(
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
 
@@ -44,15 +45,18 @@ CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rev', 'rej', 'apr',
+             Take = ['DEFAULT TAKE STATUS',
+                     'rdy', 'ip', 'rev', 'rej', 'apr',
                      'processing', 'converted', 'denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
+             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'Purge', 'Purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
         ),
         solan2 = _(
-            Shot = ['Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
-			          'Converted', 'Argentina', 'Cleaned', 'Comp',
-			          'fin', 'omt', 'hld']
+            Shot = ['SOLAN SHOT STATUS',
+                    'Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
+                    'Converted', 'Argentina', 'Cleaned', 'Comp',
+                    'fin', 'omt', 'hld']
         )
     ),
 
@@ -104,7 +108,8 @@ CONFIG = _(
                 ),
 
             status = _(
-                Shot = ['rdy', 'Shooting', 'Shoot Done',
+                Shot = ['SOLAN SHOT STATUS',
+                        'rdy', 'Shooting', 'Shoot Done',
                         'Converted', 'Argentina', 'Cleaned', 'Comp',
                         'fin', 'omt', 'hld'],
                 Task = _solan_task_statuses_2
