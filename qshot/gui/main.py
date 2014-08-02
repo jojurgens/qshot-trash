@@ -318,11 +318,14 @@ class QshotWindow(qtwindow.MainWindow):
 		# QtGui.QApplication may cause crashing
 		self.repaint()
 		def on_window_shown():
-			self.current_page()._initial_load()
-			self.setCursor(Qt.ArrowCursor)
-			self.current_page()._initial_load_done = True
+			page = self.current_page()
+			if hasattr(page, '_initial_load'):
+				page._initial_load()
+				self.setCursor(Qt.ArrowCursor)
+				page._initial_load_done = True
 		self.signal_window_shown.connect(on_window_shown)
 		self.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 		self.signal_window_shown.emit()
 
 

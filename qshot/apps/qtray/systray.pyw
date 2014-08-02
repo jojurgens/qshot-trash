@@ -98,7 +98,6 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
-		self.shitFunMenu()
 		if 'jj' in __file__:
 			self.doAddShit(self.menu, contents)
 		else:
@@ -133,17 +132,6 @@ class Menu(object):
 
 		if hasattr(self, 'die'):
 			self.menuItem(menu, 'Quit', self.die, qicons.actions.exit)
-
-
-
-	def shitFunMenu(self):
-		return
-		import shotgun_urls as sgurl
-		reload(sgurl)
-		try:
-			sgurl.ShotgunLinkMenu(self.menu, self, shotgun_on_top=False)
-		except:
-			pass
 
 	def menuItem(self, parent, name, command, icon='', tooltip=''):
 		action = QtGui.QAction(self)

@@ -399,9 +399,9 @@ if qshot.config.NEW_STYLE_STATUSES:
 			if step:
 				status = CONFIG.tasks.get(projectname, {}).get('status', {})
 				codes = status.get(step)
-			if codes:
-				status_list = STATUSES.get_statuses(codes)
-			else:
+				if codes:
+					status_list = STATUSES.get_statuses(codes)
+				else:
 					# nothing found; use default
 					codes = CONFIG.tasks.default.status
 					status_list = STATUSES.get_statuses(codes)
@@ -572,18 +572,18 @@ if qshot.config.NEW_STYLE_STATUSES:
 			status_list = CONFIG.status.get('default', {}).get(entity_type)
 			if not status_list:
 				status_list = ['DEFAULT %s STATUS'%entity_type, 'wtg', 'rdy']
-		status_list.extend(get_steps3('Shot', projectname))
-		status_list.extend(['fin', 'omt', 'hld'])
+				status_list.extend(get_steps3('Shot', projectname))
+				status_list.extend(['fin', 'omt', 'hld'])
 
 		for i, st in enumerate(status_list):
 			if isinstance(st, str):
 				if st in STATUSES:
-				status_list[i] = Status(code=st,
-			                           name=STATUSES[st].name,
-			                           weight=i,
-			                           icon=STATUSES[st].icon,
-			                           unique=True)
-			else:
+					status_list[i] = Status(code=st,
+						                    name=STATUSES[st].name,
+						                    weight=i,
+						                    icon=STATUSES[st].icon,
+						                    unique=True)
+				else:
 					status_list[i] = Status(code=st.lower().replace(' ','_'),
 						                    name=st,
 						                    weight=i,

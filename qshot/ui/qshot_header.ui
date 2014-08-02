@@ -3391,6 +3391,9 @@ QPushButton:focus:pressed {
                    <height>20</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
@@ -3423,6 +3426,9 @@ QPushButton:focus:pressed {
                    <height>20</height>
                   </size>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string/>
                  </property>
@@ -3454,6 +3460,9 @@ QPushButton:focus:pressed {
                    <width>49</width>
                    <height>20</height>
                   </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
                   <string/>
@@ -3517,6 +3526,9 @@ QPushButton:focus:pressed {
                    <weight>50</weight>
                    <bold>false</bold>
                   </font>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">color:red</string>
@@ -8704,6 +8716,9 @@ QPushButton:focus:pressed {
               <height>16777215</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -8723,6 +8738,9 @@ QPushButton:focus:pressed {
               <width>20</width>
               <height>16777215</height>
              </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton{

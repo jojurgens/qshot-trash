@@ -86,7 +86,6 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 class EntityCodeDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		import qshot.entities.qgrid
-		reload(qshot.entities.qgrid)
 		qshot.entities.qgrid.paint(self, painter, option, index)
 
 def paint(self, painter, option, index):

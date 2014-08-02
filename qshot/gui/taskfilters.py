@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.config as CONFIG
 import qshot.loggers
 import qshot.config_tasks
 import qshot.gui.widgets as widgets
@@ -55,9 +56,9 @@ class TaskFilters(QtGui.QWidget):
 			row.task_filters_changed.connect(self._emit_changed)
 			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
-		kuk = QtGui.QHBoxLayout()
-		self.layout.addLayout(kuk)
-		kuk.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		lay = QtGui.QHBoxLayout()
+		self.layout.addLayout(lay)
+		lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                              QtGui.QSizePolicy.Minimum))
 
 
@@ -178,6 +179,17 @@ class TaskFilterRow(QtGui.QWidget):
 	def _add_status_combo(self, step):
 		statuses = qshot.config_tasks.get_statuses('Shot',
 		                                           self.projectname, step)
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			class Bobby:
+				def __init__(self, name):
+					self.name = name
+					self.code = name
+					self.icon = None
+					self.checkBox = False
+			statuses = statuses[:]
+			statuses.insert(0, Bobby('All not started'))
+			statuses.insert(1, Bobby('All in progress'))
+			statuses.insert(2, Bobby('All done'))
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')

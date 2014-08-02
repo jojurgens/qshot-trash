@@ -1297,6 +1297,7 @@ class EntityPage(object):
 			qth.setValue(self.toolBar.shotnames, ','.join(kwargs['names']), True)
 
 			# unset seqname - maybe we could have synced that, but keep it simple
+			# TODO: seriously, is seqname actually used anywhere?
 			self.__debug("self.seqname=''")
 			self.seqname = ''
 
@@ -1317,14 +1318,6 @@ class EntityPage(object):
 			self._initial_load()
 			print 'initial load done'
 			self._initial_load_done = True
-##		try:
-##			self.toolBar.initial_load()
-##		except:
-##			pass
-##		self._initial_load()
-##		QtGui.QApplication.processEvents()
-##		self.widget.TISSEFANT.connect(self._initial_load)
-##		self.widget.TISSEFANT.emit()
 
 
 	def _initial_load_ok(self):
@@ -1642,5 +1635,5 @@ class SolanAnimaticTab(QtGui.QWidget):
 
 ##			def sync_selection(self, view, indexes):
 ##				import qshot.gui.pages.entity_page_scratch as scratch
-##				reload(scratch)
+##				relo ad(s cratch)
 ##				scratch.sync_selection(self, view, indexes)

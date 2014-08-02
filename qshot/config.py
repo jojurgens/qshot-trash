@@ -101,9 +101,10 @@ debug = {
     'reload_dragon_create':   False,
     'reload_grid_menus':   False,
     'reload_take_find':    False,
+    'reload_paint_thumbnail': False,
 
     'load_time_total':     False,
-    'show_layout_labels':  False,
+    'show_layout_labels':  TRUE,
     'show_menu_labels':    LOCATE,
     'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,

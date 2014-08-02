@@ -18,7 +18,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			b = self.status_gui_button = widgets.FlatHoverButt(self, 'Status Summary',
 		                                                   tip='Show task status summary',
 		                                                   icon=qicons2.view.bar_chart_grey.getQIcon(),
-		                                                   width = 120)
+		                                                   width = 125)
 
 			self.statusMenu = QtGui.QMenu(self)
 			ac = actions._show_task_status_action(
