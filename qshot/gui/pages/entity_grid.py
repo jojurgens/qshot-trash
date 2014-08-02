@@ -263,7 +263,7 @@ class Grid(object):
 		if self.page_type=='Take':
 			import qshot.scratch as scratch
 			if CONFIG.debug['reload_take_find']:
-				reload(scratch)
+				reload(scratch)#
 			scratch.load_takes(self, projectname, filters,
 		                       step = self.__dict__.get('STEPSTEPSTEP'),
 		                       load_id = self.LOAD_ID)
@@ -453,7 +453,6 @@ class Grid(object):
 			self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
 
 		if MULTI_SAVE:
-			reload(qshot.sql.save)
 			changed_records = qshot.sql.save.set_multi_value(rowdata[0]['entity_type'],
 			                                                 [d['id'] for d in rowdata],
 			                                                 column['code'],

@@ -60,7 +60,6 @@ if 1:
 # ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.query
-			reload(qshot.api.query)
 			queryset = qshot.api.query.QuerySet(entity_type,
 		                                        project = projectname,
 		                                        joinedload = joinedload,
@@ -77,8 +76,6 @@ if 1:
 # OTHERS
 		else:
 			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
-			if CONFIG.debug['reload_reader']: reload(OLD_FIND_SHOTS)
-
 			if isinstance(filters, int):
 				print 'WARNING: filters is int'
 				filters = {}
@@ -393,9 +390,8 @@ def find_versions(project=None, sequences=None, linked=None, text_search='',
 
 def find_takes(fancyfilters=None,
                text_search='', joinedload=-1):
-	import qshot.scratch as skr
-	reload(skr)
-	return skr.find_takes(fancyfilters, joinedload)
+	import qshot.scratch as scratch
+	return scratch.find_takes(fancyfilters, joinedload)
 
 # todo: why joinedload, fancyfilters NO_VALUE
 def find_shots(conditions=None,
@@ -481,8 +477,6 @@ def find_shots(conditions=None,
 def find_tasks_new(filters):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
-
-	if CONFIG.debug['reload_reader']: reload(api_task)
 
 	filters = {'conditions': filters['conditions'],
 	           'dates': filters.get('dates'),

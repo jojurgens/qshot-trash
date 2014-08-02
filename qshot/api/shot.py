@@ -28,8 +28,6 @@ to evaluate. Consider alternative strategies for improved performance.
 """
 def find(*args, **kwargs):
 	import qshot.api.find as api_find
-	reload(api_find)
-	print '23827 reload api.find'
 	return api_find.find('Shot', *args, **kwargs)
 ##	if kwargs.get('api2'):
 ##		import qshot.api.find as api_find
@@ -222,7 +220,6 @@ def _find(conditions = None,  # args to queryset
 	# --------------------------------------------------------------------------
 	if ENTITY_TYPE == 'Task' and ARGS['dates']:
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		#reload(query)
 		date_query = query.DateQuery(q, ARGS['dates'])
 		date_query.print_()
 		q = date_query.query

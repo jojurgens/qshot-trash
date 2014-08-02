@@ -100,7 +100,6 @@ class ToolBar(QtGui.QToolBar):
 		if not self.view_controller:
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
-		#reload(qgrid_toolbar)
 		if CONFIG.VIEWBUTTONS_VERSION == 3:
 			v = self.view_buttons_controller = \
 			    qgrid_toolbar.ViewButtonsController(self, self.view_controller)

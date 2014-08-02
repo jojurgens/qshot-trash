@@ -488,7 +488,7 @@ def Form__show_shot_group_dialog(self):
 			return
 
 	import qshot.qt.omnibar.shot_widget as shotcol
-	reload(shotcol)
+	if RELOAD: reload(shotcol)
 
 	self.shot_group_dialog = shotcol.main(self.gui.widget, CHEAP_UGLY_HACK=self)
 ##	if self.DADDY.current_entity['shotgroup_id']:
@@ -509,7 +509,7 @@ def Form__show_shot_group_dialog(self):
 ##	print 'asdded shot   ', shot['code']
 ##	print 'shots', ', '.join([e['code'] for e in self.DADDY.GRID.ENTITY_LIST2])
 ##	print 'shots', ', '.join([str(e['id']) for e in self.DADDY.GRID.ENTITY_LIST2])
-##	self.DADDY.GRID.reload()
+##	self.DADDY.GRID.re load()
 ##	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 ##	          if e['id'] == self.DADDY.current_entity['id']]
 ##	if not entity:

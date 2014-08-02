@@ -1068,16 +1068,16 @@ class Ui_Form(object):
 		self.f_vfx_tracking.setObjectName(_fromUtf8("f_vfx_tracking"))
 
 		self.verticalLayout_14.addWidget(self.f_vfx_tracking)
-		self.f_vfx_comp = QtGui.QCheckBox(self.frame_3)
-		self.f_vfx_comp.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
-
-		self.verticalLayout_14.addWidget(self.f_vfx_comp)
 		self.f_vfx_prep = QtGui.QCheckBox(self.frame_3)
 		self.f_vfx_prep.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
 
 		self.verticalLayout_14.addWidget(self.f_vfx_prep)
+		self.f_vfx_comp = QtGui.QCheckBox(self.frame_3)
+		self.f_vfx_comp.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.f_vfx_comp.setObjectName(_fromUtf8("f_vfx_comp"))
+
+		self.verticalLayout_14.addWidget(self.f_vfx_comp)
 		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_14.addItem(spacerItem10)
 		self.horizontalLayout_10.addLayout(self.verticalLayout_14)
@@ -1089,6 +1089,7 @@ class Ui_Form(object):
 		font.setPointSize(9)
 		self.f_sm_mattepaint.setFont(font)
 		self.f_sm_mattepaint.setEditable(True)
+		self.f_sm_mattepaint.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToMinimumContentsLength)
 		self.f_sm_mattepaint.setObjectName(_fromUtf8("f_sm_mattepaint"))
 
 		self.f_sm_mattepaint.addItem(_fromUtf8(""))
@@ -1577,8 +1578,8 @@ class Ui_Form(object):
 		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_roto.setText(QtGui.QApplication.translate("Form", "Roto", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))

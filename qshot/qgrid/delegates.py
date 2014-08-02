@@ -17,7 +17,6 @@ import qshot.qgrid.editors
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
 from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-RELOAD_THUMB = 1
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -297,7 +296,8 @@ class ImageDelegate(BaseDelegate):
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
 		import qshot.qgrid.scratch as scratch
-		if RELOAD_THUMB: reload(scratch)
+		if CONFIG.debug['reload_paint_thumbnail']:
+			reload(scratch)#
 		scratch._paintImage(self, painter, option, index, data, pth)
 
 	def _paintIcon(self, pth, option, painter):
@@ -345,14 +345,12 @@ class ImageDelegate(BaseDelegate):
 class _FilmStripMixin(object):
 
 	def _paintFilmStrip(self, painter, option, index):
+		# used by boxView - not gridView
 
 		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
-		if RELOAD_THUMB: reload(delegates_filmstrip)
+		if CONFIG.debug['reload_paint_thumbnail']:
+			reload(delegates_filmstrip)#
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
-
-##		import qshot.qgrid.scratch as scratch
-##		if RELOAD_THUMB: reload(scratch)
-##		scratch._paintFilmStrip(self, painter, option, index)
 
 	def _drawDebugTooltip(self, option, **kwargs):
 		# show a tooltip BELOW the cell
@@ -397,8 +395,6 @@ class _FilmStripMixin(object):
 			text += ('<br>option.rect: %s').format(**kwargs)
 			text += ('<br>mouseLocalX:{mouseLocalX}').format(**kwargs)
 
-
-		#QtGui.QToolTip.showText(coords_widget, text, self.parent())
 		QtGui.QToolTip.showText(QtCore.QPoint(10,10), text, self.parent())
 
 
@@ -590,7 +586,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##			# draw thumbnail\
 ##			import qshot.qgrid.scratch as scratch
 ##			if 'jsj' in __file__:
-##				reload(scratch)
+##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
 
 
@@ -696,7 +692,8 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 	def _get_html__infoBox(self, img, item, doc):
 		import qshot.qgrid.delegates_scratch as scratch
-		if RELOAD_THUMB: reload(scratch)
+		if CONFIG.debug['reload_paint_thumbnail']:
+			reload(scratch)#
 		return scratch.paint_info_fucker(self, img, item, doc)
 
 

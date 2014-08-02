@@ -440,8 +440,7 @@ class ExportMovieWindow(MainWindow):
 	def scan(self, files):
 		self.__debug('')
 		import qshot.apps.export_movie.imseq as imseq
-		if RELOAD:
-			reload(imseq)
+		if RELOAD: reload(imseq)
 
 		filetypes = []
 		if self.getValue('scan_proxy'):

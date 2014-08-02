@@ -28,7 +28,7 @@ def add_BREAKDOWN_days_fucketi(self):
 ##			task = [t for t in row['sourcedata']['tasks'] if t['step'] == 'breakdown']
 ##			if task:
 ##		ids = [row['sourcedata']['id'] for row in self.selected]
-##		reload(save)
+##		re load(save)
 ##		#save.set_multi_value('Task', ids, key, value)
 
 	#  lambda x, y=i: save_day(y),

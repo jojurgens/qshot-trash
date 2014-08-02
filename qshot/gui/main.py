@@ -182,7 +182,6 @@ class QshotWindow(qtwindow.MainWindow):
 		if not CONFIG.DEMO:
 			return
 		import qshot.gui.scratch as scrath
-		reload(scrath)
 		scrath.set_url(self, **kwargs)
 
 

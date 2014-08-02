@@ -2,7 +2,6 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.qgrid.controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
-reload(ui)
 import qshot.qt.omnibar.omnibar_shots as omshots
 import qshot.qgrid.delegates
 import qshot.api.shot_collection as api_sgroup
@@ -69,8 +68,6 @@ class ShotGroupController(object):
 	def remove_shot(self, *x):
 		from qshot.api._base import resolve
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
-		#for s in shots:
-		reload(api_sgroup)
 		collection = api_sgroup.remove_shots(self.current_collection, shots)
 		self.widget.signal_shot_removed.emit()
 

@@ -507,7 +507,7 @@ class Details(QtGui.QWidget):
 		#self._is_showing_webview = self.gui.webView.isVisible()
 		#self.gui.webView.hide()
 		if hasattr(self.gui, 'thumbSucker23'):
-			#if RELOAD: reload(scratch)
+			#if RELOAD: relo ad(scratch)
 			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
 			                        self.gui.scrollArea,
 			                        self.get_preview_area_size())
@@ -516,7 +516,7 @@ class Details(QtGui.QWidget):
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
-				#if RELOAD: reload(scratch)
+				#if RELOAD: relo ad(scratch)
 				scratch.set_webview(self, self, resize_only=True,
 			                        size=self.get_preview_area_size())
 			#self.gui.webView.show()
@@ -527,7 +527,7 @@ class Details(QtGui.QWidget):
 
 	def _command_delegator(self, what, args):
 		if what=='save_multiple':
-			reload(scratch)
+			if RELOAD: reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
 
 DetailsTab = Details
@@ -870,7 +870,7 @@ class Form(_FormBase):
 	def create_take(self, *x):
 		import qshot.entities.take.page.take_actions as take_actions
 		if CONFIG.reload_dragon:
-			reload(take_actions)
+			reload(take_actions)#
 		# The take page is child of the take subtab page, so it's the same when
 		# CreateTake is launched from Details tab or from the Take subtab
 		gui = take_actions.show_create_gui(self.DADDY.DADDY.sub_tabs.tabs['Take'].content,
@@ -880,7 +880,7 @@ class Form(_FormBase):
 
 	def _on_take_edited(self, *x):
 		if CONFIG.reload_dragon:
-			reload(scr)
+			reload(scr)#
 		scr.on_take_created(self, *x)
 
 	def _connect_slots(self):
@@ -1119,7 +1119,7 @@ class Form(_FormBase):
 		self.set_widget_value('sm_breakdown_status',
 	                          self.gui.f_sm_breakdown_status,
 	                          [{'sm_breakdown_status':what}])
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		ids = [e.sourcedata['id'] for e in self.DADDY.GRID.views().getSelected()]
 		scratch.save_MULTI_SHITBANG(self.DADDY, 'sm_breakdown_status', ids, what)
 
@@ -1151,20 +1151,20 @@ class Form(_FormBase):
 		field.setFocus()
 
 	def	show_shot_group_dialog(self, *x):
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.Form__show_shot_group_dialog(self)
 
 	def load_shotgroup(self):
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.Form__load_shotgroup(self)
 
 
 	def _copy_solan_data(self, *x):
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.Form_copy_solan_data(self)
 
 	def clear_data(self, *x):
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.Form__clear_data(self)
 
 

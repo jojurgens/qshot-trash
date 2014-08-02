@@ -325,8 +325,6 @@ class QuerySet(object):
 
 		if text_search:
 			import qshot.sql._find.fancy_find as scratch
-			#print 'reload qshot.sql._find.fancy_find'
-			#reload(scratch)
 			self.query = scratch.TEXT_SEARCH(self, entity_type, text_search)
 
 

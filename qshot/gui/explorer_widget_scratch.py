@@ -210,7 +210,7 @@ if 1:
 			    'shotdir': data[0]['path_root']
 			}
 			if CONFIG.debug['reload_projectpaths']:
-				reload(qshot.projectpaths) #r
+				reload(qshot.projectpaths)#
 			self.projectpaths = qshot.projectpaths.ProjectPaths(**args)
 
 		if self.popup:

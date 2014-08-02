@@ -71,7 +71,6 @@ def get_layer(qReadNode, **kwargs):
 		knobs.pop(k,'')
 
 	import qshot.solan.solan_projectpaths as solan_paths
-	reload(solan_paths)
 	print "solan_paths.SolanProjectPaths().get_layer(shotname='%s', **%s)" % (shotname, knobs)
 
 	prp = solan_paths.SolanProjectPaths()

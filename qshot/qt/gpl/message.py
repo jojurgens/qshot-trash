@@ -110,9 +110,6 @@ class PopupMessageWidget(QtGui.QLabel):
 ##        callback()
 
     def updatePosition(self, point=None, underMouse=False):
-##        import qshot.qt.gpl.scratch as scr
-##        reload(scr)
-##        scr.updatePosition(self, point, underMouse)
         if underMouse:
             point = self.parent().mapFromGlobal(QtGui.QCursor.pos())
             x,y = point.x() + 10, point.y() + 10

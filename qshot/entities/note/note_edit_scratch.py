@@ -36,7 +36,6 @@ def NOTEEDIT_screenGrab(self):
 		slef._on_received_drop(path)
 
 	import qshot.qt.tank.thumbnail_widget as tankthumb
-	reload(tankthumb)
 	self.tankthumb = tankthumb.main(None,
 	                                callback=lambda what, path: callback(self, what, path),
 	                                noteButton=True)

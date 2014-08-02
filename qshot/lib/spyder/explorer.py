@@ -704,7 +704,6 @@ class DirView(QTreeView):
 			fnames = self.get_selected_filenames()
 		if 'maya' in sys.executable.lower():
 			import qshot.programs.maya.maya_overrides as maya_overrides
-			reload(maya_overrides)
 			maya_overrides.explorer_loadCommand(self, fnames)
 			return
 

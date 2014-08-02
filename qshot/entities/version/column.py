@@ -74,7 +74,7 @@ class VersionCodeCell(qshot.qgrid.data.Cell):
 class TakeCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		import qshot.entities.version.page.version_columns as kuk
-		reload(kuk)
+		#reload(kuk)
 		try:
 			return kuk.TAKE_CODE_setDATA(self)
 		except:

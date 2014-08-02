@@ -14,8 +14,6 @@ SHOW_EXTRA_SHIT = True
 
 def file_operations_menu(self, parent_menu=None, task_specific=True):
 	import qshot.programs.maya.maya_overrides as maya_overrides
-	if CONFIG.IS_DEV:
-		reload(maya_overrides)
 	maya_overrides.file_operations_menu(self, parent_menu)
 
 
@@ -40,9 +38,7 @@ class _TaskSummaryMenu_base(object):
 		else:
 			self._add_statuses(False)
 			import qshot.entities.task.page.scratch as scratch
-			reload(scratch)
 			scratch.add_BREAKDOWN_days_fucketi(self)
-			#self._build_datewidget()
 
 		self.parent_menu.addSeparator()
 

@@ -2,6 +2,7 @@
 http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 """
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.config as CONFIG
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -11,6 +12,7 @@ STARTTEXT = ''
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
 
+RELOAD = CONFIG.debug['reload_details_scratch']
 
 
 
@@ -443,7 +445,7 @@ class DroppableButt(QtGui.QPushButton):
 	def dropEvent(self, e):
 		data = e.mimeData().data('entity')
 		data = eval(str(data))
-		reload(scratch)
+		if RELOAD: reload(scratch)
 		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
 		self.setStyleSheet(self.styleSheet)
 

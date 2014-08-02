@@ -50,7 +50,7 @@ def _extract_url(kwargs, widget):
 	widget.setText(url)
 	return filters
 
-
+from qshot.qt import QtCore,QtGui,Qt
 def ShortNameDelegate__getColors(data):
 	from qshot.configg.gui import SCHEME
 	NAMES = ['red','blue','green','pink','orange','brown',

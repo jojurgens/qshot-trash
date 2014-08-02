@@ -2729,22 +2729,22 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="QCheckBox" name="f_vfx_comp">
-                           <property name="focusPolicy">
-                            <enum>Qt::NoFocus</enum>
-                           </property>
-                           <property name="text">
-                            <string>Comp</string>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
                           <widget class="QCheckBox" name="f_vfx_prep">
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
                            <property name="text">
                             <string>Prep</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QCheckBox" name="f_vfx_comp">
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="text">
+                            <string>Comp</string>
                            </property>
                           </widget>
                          </item>
@@ -2787,6 +2787,9 @@ p, li { white-space: pre-wrap; }
                        </property>
                        <property name="editable">
                         <bool>true</bool>
+                       </property>
+                       <property name="sizeAdjustPolicy">
+                        <enum>QComboBox::AdjustToMinimumContentsLength</enum>
                        </property>
                        <item>
                         <property name="text">

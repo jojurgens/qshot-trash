@@ -168,7 +168,6 @@ class ViewContextMenu(QtGui.QMenu):
 	def retire(self, *x):
 		entity_type = self.first.sourcedata['entity_type']
 		import qshot.api.retire as retire
-		reload(retire)
 		reply = QtGui.QMessageBox.warning(self,
 		                'Delete '+entity_type,
 		                 retire.retire_message(entity_type, self.first.sourcedata['code']),

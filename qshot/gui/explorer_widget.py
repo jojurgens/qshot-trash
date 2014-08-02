@@ -277,7 +277,8 @@ class ExplorerWidget(QtGui.QWidget):
 					self.toolbar.buttons['shotdir'].setChecked(True)
 					self.what = 'shotdir'
 
-		if CONFIG.debug['reload_exploretab']: reload(scratch)#
+		if CONFIG.debug['reload_exploretab']:
+			reload(scratch)#
 		# let's try to fix this button stuff
 		if data[0].get('projectname')=='solan2':
 			scratch.fix_stupid_buttons(self, entity_type, what, data, set_button, **kwargs)
@@ -540,7 +541,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def set_button_visibility(self, entity_type):
 		if CONFIG.debug['reload_exploretab']:
-			reload(scratch)
+			reload(scratch)#
 		scratch.set_button_visibility(self, entity_type)
 
 
@@ -592,7 +593,6 @@ def _override_create_file_manage_actions(self, fnames):
 
 	if 'maya' in sys.executable.lower():
 		import qshot.programs.maya.maya_overrides as maya_overrides
-		reload(maya_overrides)
 		#maya_overrides.explorer_contextMenu(self, names)
 		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		maya_open = ex.create_action(self,'Open',
@@ -700,7 +700,6 @@ class SvnTab(QtGui.QWidget):
 
 	def load(self, path):
 		import qsvn.svnlog2 as svnlog
-		reload(svnlog)
 		log = svnlog.SvnLog()
 		log.read(path, 50)
 		text = log.html()
@@ -757,7 +756,6 @@ class FileInfoTab(QtGui.QWidget):
 	def load(self, path):
 		if path.endswith('take.xml'):
 			import qshot.programs.dragon.untangle_xml as untangle
-			#reload(untangle)
 			data = untangle.extract(path)
 			import pprint
 			text = pprint.pformat(data)

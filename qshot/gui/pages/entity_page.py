@@ -911,7 +911,6 @@ class EntityPage(object):
 
 		import qshot.api.task as task
 		kwargs = {str(key): value}
-		reload(task)
 		tasks = task.create_or_update(step, entities, **kwargs)
 		tasks = [t.extract() for t in tasks]
 
@@ -1135,7 +1134,8 @@ class EntityPage(object):
 				sourcedata = rows[0].sourcedata
 
 			import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-			if CONFIG.debug['reload_notes']: reload(note_sidepanel_scratch)
+			if CONFIG.debug['reload_notes']:
+				reload(note_sidepanel_scratch)#
 
 			self.__debug('call load on NotePanel')
 			note_sidepanel_scratch.PANEL_load_notes(self.note_widget,
@@ -1146,7 +1146,7 @@ class EntityPage(object):
 		if self.config_page['main_area_tabs_for_fucks_sake']\
 		   or self.config_page['solan_sidebar_hack']:
 			import qshot.gui.pages.details_scratch as details_scratch
-			reload(details_scratch)
+			#reload(details_scratch)
 			details_scratch._after_grid_selection_changed(self, view, rows)
 
 
@@ -1446,7 +1446,6 @@ class EntityPage(object):
 			self.cmd_play(**args)
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
-			reload(scratch)
 			scratch.save_MULTI_SHITBANG(self, **args)
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
@@ -1533,7 +1532,6 @@ class EntityPage(object):
 					missing.append(path)
 
 			import qshot.commands as cmd
-			reload(cmd)
 			for r in rows:
 				cmd.open_dir(self.page_type, r.sourcedata,
 				             callback = lambda *x: callback(missing, *x))
@@ -1639,7 +1637,6 @@ class SolanAnimaticTab(QtGui.QWidget):
 
 	def load_shitbang(self, data):
 		import qshot.gui.pages.details_scratch as details_scratch
-		reload(details_scratch)
 		details_scratch.load_shitbang(self, data)
 
 
