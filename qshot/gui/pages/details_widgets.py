@@ -57,7 +57,7 @@ class LineEdit(QtGui.QLineEdit):
 		self.setDirty(False)
 
 	def focusOutEvent(self, event):
-		super(self.__class__, self).focusOutEvent(event)
+		super(LineEdit, self).focusOutEvent(event)
 		print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.text())
 
@@ -186,7 +186,7 @@ class ComboBox(QtGui.QComboBox):
 
 
 class DictionaryCompleter(QtGui.QCompleter):
-	def __init__(self, parent, words):
+	def __init__(self, words, parent):
 ##        words = []
 ##        try:
 ##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
@@ -209,10 +209,11 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None
 		self._defaultValue = ''
+		self.minimumCompletionLength = MINIMUM_LENGTH
 		self.textChanged.connect(self._onTextChanged)
 
 	def focusOutEvent(self, event):
-		super(self.__class__, self).focusOutEvent(event)
+		super(CompletionTextEdit, self).focusOutEvent(event)
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
@@ -342,7 +343,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		if not isShortcut \
 	       and (hasModifier \
 	            or not event.text() \
-	            or len(completionPrefix) < MINIMUM_LENGTH \
+	            or len(completionPrefix) < self.minimumCompletionLength \
 	            or event.text()[-1] in eow):
 			self.completer.popup().hide()
 			return
@@ -359,6 +360,14 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
+class TagTextEdit(CompletionTextEdit):
+	def setValue(self, text, blockSignals=True):
+		import qshot.gui.pages.details_scratch as scratch
+		reload(scratch)
+		text = scratch.tagsstr_setValue(self, text, blockSignals)
+
+		super(CompletionTextEdit, self).setText(text)
+		self.blockSignals(False)
 
 
 

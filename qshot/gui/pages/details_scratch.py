@@ -18,6 +18,23 @@ LOG = register_logger(_LOGNAME).debug
 import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
+import qshot.ui.icons_gui.gui_qrc
+def tagsstr_setValue(self, text, blockSignals):
+	if not text:
+		self._defaultValue = ''
+		return ''
+	tags = [t.strip() for t in text.split(',') if t]
+	return ', '.join(tags)
+##	self._defaultValue_raw = text
+##	img = '<img src=":/icons/transparent.png" width=5>'
+##	span1 = ('<span style="background-color: lightBlue; '
+##	         'color:black;"><img src=":/icons/transparent.png" width=3>')
+##	span2 = '<img src=":/icons/transparent.png" width=3></span>'
+##	text = img.join(['%s%s%s' % (span1, tag, span2) for tag in tags])
+##	text += '<img src=":/icons/transparent.png" width=5>'
+##	self._defaultValue = text
+##	return text
+
 
 def _after_grid_selection_changed(self, view, rows):
 	if not rows:
@@ -223,6 +240,22 @@ def save(self, widget, key, value):
 		cnf.TIME_OF_DAY.append(value)
 	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 		cnf.MATTEPAINT.append(value)
+
+	# update sidebar filters tag combo
+	if key=='tagstr':
+		if any ([x not in cnf.TAGS for x in value.split(' ') if x]):
+			cnf.TAGS.append(value)
+			cnf.TAGS = sorted(set(cnf.TAGS))
+			combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+			combo.blockSignals(True)
+			combo.clear()
+			combo.addItem('')
+			for tag in cnf.TAGS:
+				combo.addItem(tag)
+			combo.blockSignals(False)
+			self.form.gui.f_tagstr.setCompleter(
+				          details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
+
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):

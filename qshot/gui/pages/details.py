@@ -995,21 +995,22 @@ class Form(_FormBase):
 			puppet_names.extend(pu.split(' '))
 
 		self.gui.f_sm_notes.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.NOTE+puppet_names+cnf.PROP))
+		        details_widgets.DictionaryCompleter(cnf.NOTE+puppet_names+cnf.PROP,
+		                                            self.DADDY))
 
 		self.gui.f_sm_passes.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PASSES))
+	                  details_widgets.DictionaryCompleter(cnf.PASSES, self.DADDY))
 		self.gui.f_sm_prop_anim.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PROP))
+	                  details_widgets.DictionaryCompleter(cnf.PROP, self.DADDY))
 		self.gui.f_sm_puppet.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET))
+	                  details_widgets.DictionaryCompleter(cnf.PUPPET, self.DADDY))
 		self.gui.f_sm_moco.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.MOCO))
+	                  details_widgets.DictionaryCompleter(cnf.MOCO, self.DADDY))
 		self.gui.f_sm_rig.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET+cnf.PROP))
+	                  details_widgets.DictionaryCompleter(cnf.PUPPET+cnf.PROP, self.DADDY))
 
 		self.gui.f_tagstr.setCompleter(
-	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.TAGS))
+	                  details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
 		self.gui.f_tagstr.minimumCompletionLength = 1
 
 
