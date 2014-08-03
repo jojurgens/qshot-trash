@@ -867,6 +867,13 @@ class Form(_FormBase):
 		font.setBold(True)
 		self.gui.f_shortname.setFont(font)
 
+		import qshot.configg.gui as config_gui
+		if config_gui.SCHEME == 'light':
+			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
+			palette = self.DADDY.palette()
+			self.gui.f_title.setPalette(palette)
+			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
+
 	def create_take(self, *x):
 		import qshot.entities.take.page.take_actions as take_actions
 		if CONFIG.reload_dragon:
@@ -986,6 +993,7 @@ class Form(_FormBase):
 		puppet_names = []
 		for pu in cnf.PUPPET:
 			puppet_names.extend(pu.split(' '))
+
 		self.gui.f_sm_notes.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.NOTE+puppet_names+cnf.PROP))
 
@@ -999,6 +1007,10 @@ class Form(_FormBase):
 	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.MOCO))
 		self.gui.f_sm_rig.setCompleter(
 	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.PUPPET+cnf.PROP))
+
+		self.gui.f_tagstr.setCompleter(
+	                  details_widgets.DictionaryCompleter(self.DADDY, cnf.TAGS))
+		self.gui.f_tagstr.minimumCompletionLength = 1
 
 
 

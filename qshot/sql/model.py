@@ -24,7 +24,7 @@ def commit():
 	_b.EntityBase.commit()
 
 def _local_paths_hack(key, data):
-	if os.getenv('USERDOMAIN').lower() == 'knut': # joju at home hack
+	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home hack
 		from qshot.config import FEATURE, COMMERCIAL
 		if data[key]:
 			data[key] = data[key].replace('N:/', FEATURE)
@@ -490,6 +490,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
 	status      = sq.Column(sq.String(64), nullable=True)
 	priority    = sq.Column(sq.Integer, nullable=True)
 
@@ -587,6 +588,14 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 				self.cut_duration = duration
 		else:
 			self.cut_duration = None
+
+	@sq.orm.validates('tagstr')
+	def _validate_sequence(self, key, value):
+		if value:
+			if not value.endswith(','):
+				value += ','
+			value = value.replace(', ',',')
+		return value
 
 	@property
 	def seconds(self):

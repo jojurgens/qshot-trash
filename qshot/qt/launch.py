@@ -13,8 +13,8 @@ DEFAULT_STYLE = 'Plastique'
 
 if config_gui.SCHEME=='motif':
 	DEFAULT_STYLE = 'motif'
-if config_gui.SCHEME=='light':
-	DEFAULT_STYLE = 'WindowsVista'
+##if config_gui.SCHEME=='light':
+##	DEFAULT_STYLE = 'WindowsVista'
 
 def qApplication(app=None):
 	"""

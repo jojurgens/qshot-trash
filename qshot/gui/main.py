@@ -847,9 +847,8 @@ class Config(DictMixin):
 					figure_out_goddamn_crash(k, v, depth+4)
 		figure_out_goddamn_crash(None, settings)
 		"""
-
 		if not settings:
-			self._copy_settings_from_previous(k, settings)
+			self._copy_settings_from_previous(settings)
 
 		try:
 			if settings.get('last_version_used') != qshot.__doc_version__:
@@ -876,7 +875,7 @@ class Config(DictMixin):
 		self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
-	def _copy_settings_from_previous(self, k, settings):
+	def _copy_settings_from_previous(self, settings):
 		'''When launching a new version for the first time, copy over settings
 		from previously used one (if any). Do not copy grid settings, since
 		that just lead to a world of pain if columns have been added or removed.
@@ -1488,8 +1487,6 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.widget.setMaximumHeight(29)
 
 	def _set_stylesheet(self):
-		if config_gui.SCHEME=='light':
-			return
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
 		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
 

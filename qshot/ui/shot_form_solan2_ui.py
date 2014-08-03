@@ -462,7 +462,7 @@ class Ui_Form(object):
 		self.label_16.setObjectName(_fromUtf8("label_16"))
 
 		self.horizontalLayout_21.addWidget(self.label_16)
-		self.f_tagstr = CompletionTextEdit(self.frame_2)
+		self.f_tagstr = TagTextEdit(self.frame_2)
 		self.f_tagstr.setMinimumSize(QtCore.QSize(242, 0))
 		self.f_tagstr.setMaximumSize(QtCore.QSize(238, 34))
 		self.f_tagstr.setObjectName(_fromUtf8("f_tagstr"))
@@ -1194,6 +1194,7 @@ class Ui_Form(object):
 		self.quicktimeSettingsButton = QtGui.QPushButton(self.widget_2)
 		self.quicktimeSettingsButton.setMaximumSize(QtCore.QSize(30, 16777215))
 		self.quicktimeSettingsButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.quicktimeSettingsButton.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
 		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.quicktimeSettingsButton.setIcon(icon4)
@@ -1624,7 +1625,6 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_vfx (Alt+V)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.quicktimeSettingsButton.setText(QtGui.QApplication.translate("Form", "  ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_11.setText(QtGui.QApplication.translate("Form", "Shot:", None, QtGui.QApplication.UnicodeUTF8))
 		self.gridCombo.setStatusTip(QtGui.QApplication.translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None, QtGui.QApplication.UnicodeUTF8))
 		self.thumbnailContainer.setStatusTip(QtGui.QApplication.translate("Form", "Filmstrip thumbnail. Drag mouse horizontally to \"scrub\" the shot. Click to see the Quicktime", None, QtGui.QApplication.UnicodeUTF8))
@@ -1642,7 +1642,7 @@ class Ui_Form(object):
 from qshot.qt import QtWebKit
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import CompletionTextEdit, LineEdit, ComboBox
+from qshot.gui.pages.details_widgets import TagTextEdit, ComboBox, CompletionTextEdit, LineEdit
 
 if __name__ == "__main__":
 	import sys

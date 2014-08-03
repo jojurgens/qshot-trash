@@ -510,7 +510,9 @@ class Thumbnail(QtGui.QPushButton):
 		icon1 = QtGui.QIcon()
 		icon1.addPixmap(QtGui.QPixmap(path))
 		self.setIcon(icon1)
+		print 'processEvents 84878'
 		QtGui.QApplication.processEvents()
+		print 'processEvents 84878 done'
 
 	def dragEnterEvent(self, event):
 		if event.mimeData().hasUrls:

@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="icons">
+    <file>transparent.png</file>
     <file>checkBox/checked.png</file>
     <file>checkBox/checked_hover.png</file>
     <file>checkBox/unchecked.png</file>

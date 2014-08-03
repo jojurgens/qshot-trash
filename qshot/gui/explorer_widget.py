@@ -298,7 +298,7 @@ class ExplorerWidget(QtGui.QWidget):
 	def chdir(self, path):
 		if not path:
 			return False
-		if os.getenv('USERDOMAIN', os.getenv('DOMAIN')).lower() != 'qvisten'\
+		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
 			self.show_message('Qvisten only', timeout=500)
 			self.hide_widgets()

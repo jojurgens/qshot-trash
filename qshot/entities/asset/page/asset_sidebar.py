@@ -59,7 +59,6 @@ class SideBar(sidebar.SideBar):
 		acc['asset_subtype'] = add('SubType',      box['asset_subtype'], False)#settings['collapse_state'][boxname])
 		acc['taskfilters']   = add('Task Filters', box['taskfilters'], False)#settings['collapse_state'][boxname])
 
-
 		# hide if not using subtype with this project
 		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()
 		if self._projectname and self._projectname not in prj_w_subtypes:

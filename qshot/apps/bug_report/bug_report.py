@@ -28,7 +28,7 @@ USERS = [
     'carl'
 ]
 
-if os.getenv('USERDOMAIN', '').lower() != 'qvisten':
+if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten':
 	import database_config
 	database_config.force_qvisten()
 

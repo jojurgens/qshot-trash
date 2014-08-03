@@ -3361,6 +3361,9 @@ QPushButton:focus:pressed {
              </property>
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_3">
+               <property name="spacing">
+                <number>0</number>
+               </property>
                <item>
                 <spacer name="spacer_windowButtons">
                  <property name="orientation">
@@ -3396,7 +3399,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_minimize.png</normaloff>../../../../../gui/resources/gui/windows7_minimize.png</iconset>
+                   <normaloff>../../icons/gui/windows7_minimize.png</normaloff>../../icons/gui/windows7_minimize.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3431,7 +3434,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_maximize.png</normaloff>../../../../../gui/resources/gui/windows7_maximize.png</iconset>
+                   <normaloff>../../icons/gui/windows7_maximize.png</normaloff>../../icons/gui/windows7_maximize.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3466,7 +3469,7 @@ QPushButton:focus:pressed {
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>../../../../../gui/resources/gui/windows7_close.png</normaloff>../../../../../gui/resources/gui/windows7_close.png</iconset>
+                   <normaloff>../../icons/gui/windows7_close.png</normaloff>../../icons/gui/windows7_close.png</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -3492,7 +3495,7 @@ QPushButton:focus:pressed {
                <property name="sizeHint" stdset="0">
                 <size>
                  <width>22</width>
-                 <height>1</height>
+                 <height>29</height>
                 </size>
                </property>
               </spacer>
@@ -9028,7 +9031,9 @@ QPushButton:hover{color:orange;}</string>
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="icons_gui/gui.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>window_closeButton</sender>

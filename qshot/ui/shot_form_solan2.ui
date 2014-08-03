@@ -1141,7 +1141,7 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="CompletionTextEdit" name="f_tagstr">
+                          <widget class="TagTextEdit" name="f_tagstr">
                            <property name="minimumSize">
                             <size>
                              <width>242</width>
@@ -3044,7 +3044,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string>  </string>
+                  <string/>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -3507,6 +3507,11 @@ QPushButton::pressed {
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.qgrid.gridCombo</header>
+  </customwidget>
+  <customwidget>
+   <class>TagTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header location="global">qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
  <resources/>

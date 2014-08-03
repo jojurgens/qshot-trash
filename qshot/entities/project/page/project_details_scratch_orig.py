@@ -77,7 +77,9 @@ def set_values(self, rows):
 	# Refresh gui and end busyCursor before loading webView.
 	# It feels faster
 	self.setCursor(Qt.ArrowCursor)
+	print 'processEvents 83092'
 	QtGui.QApplication.processEvents() # hm, messes w notes?
+	print 'processEvents done'
 
 def set_webviewBABY(self, rows):
 	change_movie = False

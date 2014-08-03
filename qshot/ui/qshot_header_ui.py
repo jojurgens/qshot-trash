@@ -1221,6 +1221,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
 		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setSpacing(0)
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		spacerItem6 = QtGui.QSpacerItem(68, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -1265,7 +1266,7 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_3.addWidget(self.window_closeButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
-		spacerItem7 = QtGui.QSpacerItem(22, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem7 = QtGui.QSpacerItem(22, 29, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_5.addItem(spacerItem7)
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
 		self.horizontalLayout_5.setSpacing(0)
@@ -3181,6 +3182,11 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_8.addWidget(self.url)
 		self.verticalLayout.addWidget(self.url_frame)
+		self.pushButton_2 = QtGui.QPushButton(self.centralwidget)
+		self.pushButton_2.setStyleSheet(_fromUtf8("image: url(:/icons/transparent.png);"))
+		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
+
+		self.verticalLayout.addWidget(self.pushButton_2)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -3363,6 +3369,7 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Take.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Assetfile.setText(QtGui.QApplication.translate("MainWindow", "Gallery", None, QtGui.QApplication.UnicodeUTF8))
 		self.projectButton.setText(QtGui.QApplication.translate("MainWindow", "Knutsen og Ludvigsen", None, QtGui.QApplication.UnicodeUTF8))
+		self.pushButton_2.setText(QtGui.QApplication.translate("MainWindow", "PushButton", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_All.setText(QtGui.QApplication.translate("MainWindow", "Play All", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Selected.setText(QtGui.QApplication.translate("MainWindow", "Play Selected", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Versions.setText(QtGui.QApplication.translate("MainWindow", "Play Versions", None, QtGui.QApplication.UnicodeUTF8))

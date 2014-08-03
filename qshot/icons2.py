@@ -78,9 +78,7 @@ class _Icons(_sdict):
 			k = k[1:]
 		return self.__dict__.get(k, '')
 
-
 ICONS = Icon(_ROOT)
-
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')
 filetypes.folder  = ICONS + 'fileicons/folder.gif'
@@ -222,3 +220,5 @@ def get_qvisten_icon():
 	if 'jj' in pth or '_dev' in pth:
 		systray_icon = qvistenIcons.qvistenRed
 	return systray_icon
+
+
