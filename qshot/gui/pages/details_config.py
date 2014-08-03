@@ -1,10 +1,20 @@
 import qshot.sql.helpers as sqh
 
 CONFIG = {
+    'shot_group': {
+        'hotkey': 'Alt+G',
+        'name': 'Layers to shoot',
+        'help': u'Collection of shots with the same setup.',
+    },
+    'tagstr': {
+        'hotkey': 'Alt+T',
+        'name': 'Tags',
+        'help': u'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+    },
     'f_sm_passes':{
         'hotkey': 'Alt+S',
-        'name': 'Passes to shoot',
-        'help': u'Required passes - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
+        'name': 'Layers to shoot',
+        'help': u'Required layers - Anim and Cleanup are default on <i>all</i> shots<br>so adding them here isn\'t necessary.',
     },
     'f_sm_anim':{
         'hotkey': 'Alt+A',

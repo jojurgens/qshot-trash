@@ -19,6 +19,8 @@ class GridSelectCombo(QtGui.QWidget):
 		#self.entity_code = None
 		self.firstEmpty = 0
 		self.currentSelection = None
+		self.setContentsMargins(0,0,0,0)
+		layout.setMargin(0)
 		if not lazy:
 			self.build()
 
@@ -68,8 +70,8 @@ class GridSelectCombo(QtGui.QWidget):
 		self.butt_next = QtGui.QPushButton(self)
 		self.butt_prev.setText('<')
 		self.butt_next.setText('>')
-		self.butt_prev.setMaximumHeight(30)
-		self.butt_next.setMaximumHeight(30)
+		self.butt_prev.setMaximumHeight(25)
+		self.butt_next.setMaximumHeight(25)
 		self.butt_prev.setMaximumWidth(30)
 		self.butt_next.setMaximumWidth(30)
 		#self.butt_prev.setFlat(True)
