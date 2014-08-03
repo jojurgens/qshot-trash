@@ -79,7 +79,7 @@ LOAD_SETTINGS = {
 
 TRUE = True
 debug = {
-    'load_asset_sidebar': True,
+    'load_asset_sidebarWTF': True,
     'build_subtabs':      True,
     'hello':              39239309,
 

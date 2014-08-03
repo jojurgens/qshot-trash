@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import time
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -99,51 +100,59 @@ class AssetCache(object):
 
 		  SELECT projectname FROM Asset WHERE subtype IS NOT NULL GROUP BY projectname
 		"""
-		if not CONFIG.debug['load_asset_sidebar']:
-			return []
+##		if not CONFIG.debug['load_asset_sidebarWTF']:
+##			return []
 		if not self._projects_with_subtypes or refresh:
+			tm = time.time()
 			result = sqh.execute(
-			    ('SELECT projectname FROM Asset WHERE subtype IS NOT NULL '
+			    ('SELECT projectname FROM Asset WHERE subtype IS NOT NULL   AND subtype!="" '
 			     'GROUP BY projectname'''))
 			self._projects_with_subtypes = [x['projectname'] for x in result]
+			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
 		return self._projects_with_subtypes
 
 
 	def get_projects_with_descriptions(self, refresh=False):
 		"""Returns list of projects that have the description field set. Not quite
 		sure what this is for"""
-		if not CONFIG.debug['load_asset_sidebar']:
-			return []
+##		if not CONFIG.debug['load_asset_sidebarWTF']:
+##			return []
 		if not self._projects_with_descriptions or refresh:
+			tm = time.time()
 			result = sqh.execute(
 			    ('SELECT projectname FROM Asset WHERE description IS NOT NULL AND projectname!="knutsen" '
 			     'GROUP BY projectname'''))
 			self._projects_with_descriptions = [x['projectname'] for x in result]
+			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
 		return self._projects_with_descriptions
 
 
 	def get_subtypes(self, refresh=False):
 		"""Returns list of all asset subtypes on all projects."""
-		if not CONFIG.debug['load_asset_sidebar']:
-			return []
+##		if not CONFIG.debug['load_asset_sidebarWTF']:
+##			return []
 		if not self._subtypes or refresh:
+			tm = time.time()
 			result = sqh.execute('''SELECT subtype FROM Asset
 			        WHERE subtype NOT IN ('Background Characters', 'LAUSUNGER',
 			           'Object Characters', 'Old School Characters', 'Character', 'Stationary')
 			        GROUP BY subtype ORDER BY subtype''')
 			self.subtypes = [x['subtype'] for x in result]
+			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
 		return self.subtypes
 
 	def get_techniques(self, refresh=False):
 		"""Returns list of values that have been set in the Asset.techniques column
 		on all projects."""
-		if not CONFIG.debug['load_asset_sidebar']:
-			return []
+##		if not CONFIG.debug['load_asset_sidebarWTF']:
+##			return []
 		if not self._techniques or refresh:
+			tm = time.time()
 			result = sqh.execute(('SELECT technique FROM asset '
 			                      'WHERE technique IS NOT NULL AND technique!="" '
 			                      'GROUP BY technique ORDER BY technique'))
 			self._techniques = [x['technique'] for x in result]
+			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
 		return self._techniques
 
 	def get_assets(self, projectname): # todo: use project_id
