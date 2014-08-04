@@ -58,6 +58,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
 		                       private = not CONFIG.NEW_STYLE_STATUSES),
 
+		    ('tagstr',    'Taags',         'str',      edit   , {'hidden': False,
+		                                                         'lineBreaks': False,
+		                                                         'width':100,
+		                                                         'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+		                                                         'showTooltip': True}),
+
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
 		                                                         'width':50,

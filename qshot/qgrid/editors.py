@@ -109,12 +109,39 @@ class EditorMixin(object):
 
 from qshot.gui.pages.details_widgets import TagTextEdit, DictionaryCompleter
 import qshot.gui.pages.details_config as cnf
+import qshot.sql.helpers as sqh
+import time
+SHOT_TAGS = []
+def refresh_tags():
+	global SHOT_TAGS
+	tm = time.time()
+	_tags_query = sqh.execute(("SELECT tagstr FROM Shot "
+	                           "WHERE projectname!='solan2' AND retired!=1 "
+	                           "GROUP BY tagstr"))
+	tags = []
+	for t in _tags_query:
+		if t['tagstr']:
+			tags.extend(t['tagstr'].split(' '))
+	SHOT_TAGS = sorted(set(tags))
+	print 'tag query', round(time.time()-tm, 3)
+
+
 
 class TagEditor(TagTextEdit):#, AbstractCustomEditor):
-	def __init__(self, parent, readOnly=False):
+	def __init__(self, parent, item, readOnly=False):
 		super(TagEditor, self).__init__(parent)
 		self._editing = False
-		self.setCompleter(DictionaryCompleter(cnf.TAGS, self))
+
+		# cheap shit hack
+		if item._sourceData_['entity_type'] == 'Shot':
+			if item._sourceData_['projectname'] == 'solan2':
+				self._tags = cnf.TAGS
+				self.setCompleter(DictionaryCompleter(cnf.TAGS, self))
+			else:
+				if not SHOT_TAGS:
+					refresh_tags()
+				self.setCompleter(DictionaryCompleter(SHOT_TAGS, self))
+
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.minimumCompletionLength = 1
@@ -123,16 +150,8 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 		super(TagEditor, self)._onTextChanged(*x)
 		self._editing = True
 
-##	def setValue(self, value):
-##		if value is not None and not isinstance(value, basestring):
-##			value = str(value)
-##		self.setText(('',value)[value is not None])
-##		self.selectAll()
-##		return value
-
-##	def getValue(self):
-##		return self.text()
-
+	def afterSetModelData(self, index, value):
+		value
 
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):

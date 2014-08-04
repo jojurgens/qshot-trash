@@ -146,6 +146,7 @@ class EditDelegate_mixin(object):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
+		item = index.internalPointer()
 		if not self.columnSingle:
 			return
 		if self.columnSingle.datatype in ('filmstrip','thumbnail', 'bool'):
@@ -154,10 +155,10 @@ class EditDelegate_mixin(object):
 			return
 		if not self.editable and self.columnSingle.datatype == 'bool':
 			return
-		if index.internalPointer().isGroupingRow:
+		if item.isGroupingRow:
 			return
 
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent)
+		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
 		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
@@ -242,6 +243,8 @@ class EditDelegate_mixin(object):
 			print 'Cannot set code to nada'
 			return
 		model.setData(index, value, QtCore.Qt.EditRole)
+		if hasattr(self.eeditor, 'afterSetModelData'):
+			self.afterSetModelData(index, value)
 		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 

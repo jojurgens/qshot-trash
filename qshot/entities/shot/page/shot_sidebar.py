@@ -22,9 +22,12 @@ accordion.AccordionWidget.NoDragDrop = True
 import qshot.qt.icons as qicons
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
+from qshot.qt.widgets.separator import Separator
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
+import qshot.gui.pages.details_config as dconfig
+
 import qshot.loggers
 import qshot.config as CONFIG
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -263,57 +266,11 @@ class Box_SolanMisc(sidebar_box2.Box):
 	def build(self):
 		self.__debug('')
 		super(Box_SolanMisc, self).build()
-		import qshot.gui.pages.details_config as dconfig
+##		self.widgets = []
 
-		self.widgets = []
-
-		def comboBox(values):
-##			class COBBO(QtGui.QComboBox):
-##				def paintEvent(self, event):
-##					super(COBBO, self).paintEvent(event)\
-##
-##					painter = QtGui.QPainter()
-##					painter.begin(self)
-##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
-##					rect = self.rect()
-##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
-##					painter.end()
-
-			combo = QtGui.QComboBox(self)
-			combo.setFocusPolicy(Qt.NoFocus)
-			combo.addItem('')
-			for v in values:
-				combo.addItem(v)
-			combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
-			combo.view().setMinimumHeight(len(values)*14)
-
-			combo.currentIndexChanged.connect(lambda *x: self.on_changed())
-			self.widgets.append(combo)
-			return combo
-
-		self.f_location = comboBox(dconfig.SETS)
-		self._add_label_widget_pair('Sets', self.f_location, True)
-
-		self.f_sm_puppet = comboBox(dconfig.PUPPETS_ONLY)
-		self._add_label_widget_pair('Puppets', self.f_sm_puppet, True)
-
-		self.f_sm_prop_anim = comboBox(dconfig.PROP)
-		self._add_label_widget_pair('Props', self.f_sm_prop_anim, True)
-
-		self.f_time_of_day = comboBox(dconfig.TIME_OF_DAY)
-		self._add_label_widget_pair('Time of Day', self.f_time_of_day, True)
-
-		self.f_has_dialogue = comboBox(['?', 'Yes', 'No'])
-		self._add_label_widget_pair('Dialogue', self.f_has_dialogue, True)
-
-		self.f_sm_breakdown_status = comboBox(['same', 'reject', 'missing'])
-		self._add_label_widget_pair('Breakdown', self.f_sm_breakdown_status, True)
-
-		self.f_sm_anm_source = comboBox(['2', '3'])
-		self._add_label_widget_pair('Animatic', self.f_sm_anm_source, True)
-
-		from qshot.qt.widgets.separator import Separator
-		self.mainLayout.addWidget(Separator())
+		# TEXT SEARCH
+		self.f_tagstr = self._build_comboBox(dconfig.TAGS)
+		self._add_label_widget_pair('Tags', self.f_tagstr, True)
 
 		self.textSearchCombo = QtGui.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
@@ -324,7 +281,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
-		self.widgets.append(self.textSearch)
+##		self.widgets.append(self.textSearch)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
 		self.textSearch.textEditedDelayed.connect(lambda *x: self.on_changed())
@@ -342,39 +299,62 @@ class Box_SolanMisc(sidebar_box2.Box):
 		self.textSearch.setToolTip(tip)
 		self.textSearchCombo.setToolTip(tip)
 
+		# MISC SEARCH
+		self.mainLayout.addWidget(Separator())
+
+		for code, label, data in [
+		    ('location',     'Sets',        dconfig.SETS),
+		    ('sm_puppet',    'Puppets',     dconfig.PUPPETS_ONLY),
+		    ('sm_prop_anim', 'Props',       dconfig.PROP),
+		    ('time_of_day',  'Time of Day', dconfig.TIME_OF_DAY),
+		    ('has_dialogue', 'Dialogue',    ['?', 'Yes', 'No'])]:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+
+		self.mainLayout.addWidget(Separator())
+
+		for code, label, data in [
+		    ('sm_breakdown_status',
+		                     'Breakdown',   ['same', 'reject', 'missing']),
+		    ('sm_anm_source','Animatic',    ['2', '3'])]:
+			combo = self._build_comboBox(data)
+			setattr(self, 'f_'+code, combo)
+			self._add_label_widget_pair(label, combo)
+
+
+
 	def get_filters(self, ID=None):
-##		import qshot.gui.scratch as scratch
-##		return scratch.shot_solan_filters(self, ID)
 		from qshot.qt.qthelpers import getValue
 		values = {
-		'location':     ['is', getValue(self.f_location)],
-		'sm_puppet':    ['contains', getValue(self.f_sm_puppet)],
-		'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
-		'time_of_day':  ['is', getValue(self.f_time_of_day)],
-		'sm_anm_source':['is', getValue(self.f_sm_anm_source)],
-		'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
+		    'location':     ['is',       getValue(self.f_location)],
+		    'sm_puppet':    ['contains', getValue(self.f_sm_puppet)],
+		    'sm_prop_anim': ['contains', getValue(self.f_sm_prop_anim)],
+		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
+		    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
+		    'tagstr':       ['contains',getValue(self.f_tagstr)],
+		    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
 		}
-##		'has_dialogue': getValue(self.f_has_dialogue),
 
 		entries = []
 		url = []
-##		filters['entries']['entries']
 
 		for k, (operator, value) in values.items():
 			if value:
 				entries.append([k, operator, value])
-##				url.append('%s:%s:%s' % (k, operator, value))
+				# url.append('%s:%s:%s' % (k, operator, value))
 
 		dialogue = getValue(self.f_has_dialogue)
 		if dialogue=='?':
 			entries.append(['has_dialogue', 'is', None])
-##			url.append('has_dialogue:is:None')
+			# url.append('has_dialogue:is:None')
 		if dialogue=='Yes':
 			entries.append(['has_dialogue', 'is', True])
-##			url.append('has_dialogue:is:True')
+			# url.append('has_dialogue:is:True')
 		if dialogue=='No':
 			entries.append(['has_dialogue', 'is', False])
-##			url.append('has_dialogue:is:False')
+			# url.append('has_dialogue:is:False')
 
 		import qshot.gui.pages.details_config as dconfig
 
@@ -385,10 +365,10 @@ class Box_SolanMisc(sidebar_box2.Box):
 
 			if searchText=='/':
 				entries.append([code, 'is_null', None])
-##				url.append('code:is_null:None')
+				# url.append('code:is_null:None')
 			else:
 				entries.append([code, 'contains', searchText])
-##				url.append('code:contains:'+searchText)
+				# url.append('code:contains:'+searchText)
 
 		if entries:
 			filters = {
@@ -403,6 +383,34 @@ class Box_SolanMisc(sidebar_box2.Box):
 		if ID:
 			self.current_filters = filters
 		return filters
+
+
+	def _build_comboBox(self, values):
+##			class COBBO(QtGui.QComboBox):
+##				def paintEvent(self, event):
+##					super(COBBO, self).paintEvent(event)\
+##
+##					painter = QtGui.QPainter()
+##					painter.begin(self)
+##					icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\qt\widgets\close_btn.png")
+##					rect = self.rect()
+##					painter.drawPixmap(rect.x()+rect.width()-30, rect.y()+3, icon)
+##					painter.end()
+
+		combo = QtGui.QComboBox(self)
+		combo.setFocusPolicy(Qt.NoFocus)
+		combo.addItem('')
+		for v in values:
+			combo.addItem(v)
+		combo.sizePolicy().setHorizontalPolicy(QtGui.QSizePolicy.Expanding)
+		height = len(values)*14
+		if height > 666:
+			height = 666
+		combo.view().setMinimumHeight(height)
+
+		combo.currentIndexChanged.connect(lambda *x: self.on_changed())
+##		self.widgets.append(combo)
+		return combo
 
 
 

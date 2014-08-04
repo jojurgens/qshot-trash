@@ -250,6 +250,9 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		super(CompletionTextEdit, self).setText(text)
 		self.blockSignals(False)
 
+	def getValue(self):
+		return self.toPlainText()
+
 	def setCompleter(self, completer):
 		if self.completer:
 			self.disconnect(self.completer, 0, self, 0)
