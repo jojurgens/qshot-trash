@@ -71,12 +71,16 @@ def cleanup_task_users(commit=True, events=False):
 		elif t.usernames:
 			if 'Day' in t.usernames:
 				continue
-			print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
+			try:
+				print 'ORPHAN', t.usernames, users.get(t.usernames).shortname, '- was', t.users
+			except:
+				print 'ORPHAN', repr(t)
+
 			t.users = [users.get(t.usernames)]
 			changed.append(t)
 
 	if changed:
-		print '%i changes' % olen(changed)
+		print '%i changes' % len(changed)
 		if commit:
 			_commit()
 	else:
