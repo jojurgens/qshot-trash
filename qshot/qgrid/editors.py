@@ -107,6 +107,33 @@ class EditorMixin(object):
 ####    def set_background_color(self, background_color):
 ####        set_background_color_palette( self, background_color )
 
+from qshot.gui.pages.details_widgets import TagTextEdit, DictionaryCompleter
+import qshot.gui.pages.details_config as cnf
+
+class TagEditor(TagTextEdit):#, AbstractCustomEditor):
+	def __init__(self, parent, readOnly=False):
+		super(TagEditor, self).__init__(parent)
+		self._editing = False
+		self.setCompleter(DictionaryCompleter(cnf.TAGS, self))
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.minimumCompletionLength = 1
+
+	def _onTextChanged(self, *x):
+		super(TagEditor, self)._onTextChanged(*x)
+		self._editing = True
+
+##	def setValue(self, value):
+##		if value is not None and not isinstance(value, basestring):
+##			value = str(value)
+##		self.setText(('',value)[value is not None])
+##		self.selectAll()
+##		return value
+
+##	def getValue(self):
+##		return self.text()
+
+
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, readOnly=False):
@@ -118,6 +145,7 @@ class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):
 			self.setReadOnly(True)
 		else:
 			self.textChanged.connect(self._onTextChanged)
+
 
 	def _onTextChanged(self, *x):
 		self._editing = True

@@ -157,6 +157,9 @@ class EditDelegate_mixin(object):
 		if index.internalPointer().isGroupingRow:
 			return
 
+		self.eeditor = qshot.qgrid.editors.TagEditor(parent)
+		return self.eeditor
+
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
 			                                        self.columnSingle.lineBreaks,
