@@ -19,16 +19,16 @@ HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
-##	__debug   = qshot.loggers.register_logger(__logname).debug
-##	__warn   = qshot.loggers.register_logger(__logname).warn
-##	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-##	__error   = qshot.loggers.register_logger(__logname).error
+	__debug   = qshot.loggers.register_logger(__logname).debug
+	__warn   = qshot.loggers.register_logger(__logname).warn
+	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
+	__error   = qshot.loggers.register_logger(__logname).error
 
 
-	__debug  = lambda *x: x
-	__warn   = lambda *x: x
-	__signal = lambda *x: x
-	__error  = lambda *x: x
+##	__debug  = lambda *x: x
+##	__warn   = lambda *x: x
+##	__signal = lambda *x: x
+##	__error  = lambda *x: x
 
 	signal_load_called = QtCore.pyqtSignal(object, dict)
 
@@ -128,7 +128,6 @@ class Controller(QtCore.QObject):
 		:param list alwaysHideColumns: Override column visibility.
 		                               This takes precedence over saved settings.
 
-
 		"""
 		self.__debug('')
 		super(Controller, self).__init__(parent)
@@ -204,11 +203,13 @@ class Controller(QtCore.QObject):
 			'GridContextMenuX':        self._classes.get('GridContextMenuX',       menus.ViewContextMenu),
 			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',menus) # temp hack
 		})
-
-
+		self.__debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
+		self.__debug('> Controller._setupData')
 		self.DATA = self._setupData(data)
+		self.__debug('> Controller>._setupModel')
 		self.MODEL = self._setupModel()
+		self.__debug('> Controller>._setupModel done')
 
 		if not lazy:
 			self.build(columnConfig, data)
@@ -274,6 +275,7 @@ class Controller(QtCore.QObject):
 
 
 	def _setupModel(self, sortBy='', groupBy=''):
+		self.__debug('')
 		if sortBy or groupBy:
 			print DeprecationWarning('sortBy, groupBy')
 
@@ -455,7 +457,7 @@ class Controller(QtCore.QObject):
 
 	def emitSignal(self, name, signal, *args):
 		#print('emit %s)' % name)
-		self.__signal('emit %s' % name)
+		self.__signal('Controller emit %s' % name)
 		signal.emit(*args)
 
 	def clear(self):

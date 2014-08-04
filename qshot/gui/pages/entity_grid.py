@@ -9,6 +9,7 @@ import qshot.qgrid.controller
 from qshot.gui.splashscreen import SPLASH
 
 _LOGNAME = get_logname(__file__)
+LOAD_LOGGING = True
 
 
 class Grid(object):
@@ -166,20 +167,25 @@ class Grid(object):
 
 			# Load search results in grid
 			self._on_data_loaded(entity_list2,
+			                     caller='Grid.load',
 		                         emit_selection_changed=emit_selection_changed)
-			self._print_timing	('Grid.load: loaded %i %ss'
+			self._print_timing('Grid.load: loaded %i %ss'
 			                       % (len(entity_list2), self.page_type.lower()), tm)
 
 
 	def _load_progressively(self, entity_type, filters):
+		self.__debug("LOAD PROGRESSIVE")
 		CONFIG.LOAD_SETTINGS['extract_thumbs'] = 0
 		tm = TM = time.time()
 		time_load = 0
 		time_build = 0
 		shot = 1
 		entity_list = self.GET_FUCKSHIT(filters, joinedload=qshot.NO_VALUE_WHY)
-		tm, time_load = self._print_timing('fetched %i {0}s'.format(entity_type.lower())
-	                            % len(entity_list), tm, time_load=time_load)
+		if LOAD_LOGGING:
+			tm, time_load, message = self._print_timing2(
+			    'fetched %i {0}s'.format(entity_type.lower())
+			    % len(entity_list), tm, time_load=time_load)
+			self.__info(message)
 
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
@@ -189,8 +195,9 @@ class Grid(object):
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
-			tm, time_load = self._print_timing	('fetched %i tasks'
-		                                % len(tasks), tm, time_load=time_load)
+				if LOAD_LOGGING:
+					tm, time_load, message = self._print_timing2(
+					    'fetched %i tasks' % len(tasks), tm, time_load=time_load)
 		else:
 			for e in entity_list:
 				if 'tasks' not in e:
@@ -201,12 +208,15 @@ class Grid(object):
 			self.DADDY.clear()
 			return
 
-		self._on_data_loaded(entity_list)
-		skrekk = self._print_timing	('build %i rows'
-	                            % len(entity_list), tm, time_build=time_build)
-		if len(skrekk)==1:
-			skrekk
-		tm, time_build = skrekk
+		self._on_data_loaded(entity_list, caller='Grid._load_progressively')
+
+		if LOAD_LOGGING:
+			tm, time_build, message = self._print_timing2(
+			    'build %i rows' % len(entity_list), tm, time_build=time_build)
+			self.__info(message)
+##		if len(skrekk)==1:
+##			skrekk
+##		tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
@@ -214,8 +224,12 @@ class Grid(object):
 		if entity_list:
 			if entity_type=='Shot':
 				versions = read.add_master_version_to_shot(entity_list, self.DADDY.step)
-				tm, time_load = self._print_timing	('fetch %i versions'
-					                    % len(versions), tm, time_load=time_load)
+
+				if LOAD_LOGGING:
+					tm, time_load, message = self._print_timing2(
+					    'fetch %i versions'  % len(versions), tm, time_load=time_load)
+					self.__info(message)
+
 				if self.projectname=='knutsen'\
 				  and all([x is None for x in versions.values()]):
 					versions # bug 387
@@ -228,8 +242,10 @@ class Grid(object):
 
 				self.inject2(thumbnails)
 				QtGui.QApplication.processEvents()
-				tm, time_build = self._print_timing	('inject %i versions'
-					                    % len(versions), tm, time_build=time_build)
+				if LOAD_LOGGING:
+					tm, time_build, message = self._print_timing2(
+					    'inject %i versions'  % len(versions), tm, time_build=time_build)
+					self.__info(message)
 
 			if not self.model().modelSortConfig['name'].startswith('task'):
 				tm = time.time()
@@ -240,11 +256,20 @@ class Grid(object):
 
 				# inject tasks
 				self.inject_column('tasks', tasks)
-				QtGui.QApplication.processEvents()
-				tm, time_build = self._print_timing	('inject %i tasks'
-			                            % len(tasks), tm, time_build=time_build)
+				if LOAD_LOGGING:
+					tm, time_build, message = self._print_timing2(
+					    'inject %i tasks' % len(tasks), tm, time_build=time_build)
+					self.__info(message)
 
-			if CONFIG.debug['reload_reader']: reload(read)
+				QtGui.QApplication.processEvents()
+
+				if LOAD_LOGGING:
+					tm, time_build, message = self._print_timing2(
+					    'processEvents', tm, time_build=time_build)
+					self.__info(message)
+
+			if CONFIG.debug['reload_reader']:
+				reload(read)#
 
 			print entity_type+' TOTAL', time.time()-TM
 			print '      load', time_load
@@ -338,9 +363,9 @@ class Grid(object):
 
 
 	def _on_data_loaded(self, entitylist=None, inject=False, LOAD_ID=None,
-	                    emit_selection_changed=False):
-		self.__critical('%s._on_data_loaded() - %s entities' \
-				        % (self.__class__.__name__, len(entitylist)))
+	                    emit_selection_changed=False, caller='?'):
+		self.__critical('%s._on_data_loaded() - %s entities; called from %s' \
+				        % (self.__class__.__name__, len(entitylist), caller))
 		self.view().setEnabled(True)
 
 		if not entitylist:
@@ -352,38 +377,46 @@ class Grid(object):
 			self.ENTITY_LIST2.extend(entitylist)
 		else:
 			self.ENTITY_LIST2 = entitylist
-##		tm, xx = self._print_timing	('1 - Grid._on_data_loaded - update entity_list', tm)
+		tm, xx, message = self._print_timing2('1 - Grid._on_data_loaded - update entity_list', tm)
+		self.__info(message)
 
 		# ======================================================================
 		# UPDATE VIEW data
+
+		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView')
 		self.CONTROLLER.updateView(entitylist,
 				                   emit_layout_changed = True,
 				                   inject = inject)
+		self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 
 		if self.ENTITY_LIST2 is not self.CONTROLLER.sourceData():
 			print 'WARNING 9856: Controller data mismatch'
 
-##		tm, xx = self._print_timing	('2 - Grid._on_data_loaded - called controller.updateView', tm)
+##		tm, xx = self._print_timing('2 - Grid._on_data_loaded - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
-####		#tm, xx = self._print_timing	('3 - Grid._on_data_loaded - called controller.updateView', tm)
+####		#tm, xx = self._print_timing('3 - Grid._on_data_loaded - called controller.updateView', tm)
 
 
 		if self._selected_rows:
+			self.__debug('Grid._on_data_loaded > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,
 			                       emit_selection_changed=emit_selection_changed)
-			tm, xx = self._print_timing	('4 - Grid._on_data_loaded - select_rows_by_id', tm)
+			tm,xx,message = self._print_timing2('4 - Grid._on_data_loaded - select_rows_by_id', tm)
 
 		self.view2().setCursor(Qt.ArrowCursor)
 
+		self.__debug('Grid._on_data_loaded > processEvents start')
 		QtGui.QApplication.processEvents()
+		self.__debug('Grid._on_data_loaded > processEvents done')
 
-		self._print_timing	('5 - Grid._on_data_loaded - LOADED %s %s'\
-		                       %(len(entitylist), self.page_type.lower()), tm)
+		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
+		                                    %(len(entitylist), self.page_type.lower()), tm)
+		self.__info(message)
 
 
 		if SPLASH.VISIBLE:
@@ -400,9 +433,11 @@ class Grid(object):
 			time_build += time_passed
 		if time_load is not None:
 			time_load += time_passed
+
+		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+		#self.__info('%s / %s - %s' % (timed1, timed2, text))
 		if CONFIG.debug['print_query_timing']:
-			timed1 = '{0:>5}'.format(round(time.time()-tm,3))
-			timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
 			print '%s / %s - %s' % (timed1, timed2, text)
 
 		if time_build:
@@ -411,6 +446,30 @@ class Grid(object):
 			return time.time(), time_load
 		else:
 			return time.time(), 0
+
+
+	def _print_timing2(self, text, tm, bugfix='', time_build=None, time_load=None):
+		if bugfix:
+			bugfix
+		time_passed = round(time.time()-tm,3)
+		if time_build is not None:
+			time_build += time_passed
+		if time_load is not None:
+			time_load += time_passed
+
+		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
+		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
+		#self.__info('%s / %s - %s' % (timed1, timed2, text))
+		message = '%s / %s - %s' % (timed1, timed2, text)
+		if CONFIG.debug['print_query_timing']:
+			print message
+
+		if time_build:
+			return time.time(), time_build, message
+		elif time_load:
+			return time.time(), time_load, message
+		else:
+			return time.time(), 0, message
 
 
 	def __save(): pass
@@ -493,7 +552,8 @@ class Grid(object):
 		self.__debug('')
 		if not isinstance(new, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._on_data_loaded(new, inject=True)
+		self._on_data_loaded(new, inject=True,
+		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
 		self._emit_layoutChanged()
 
 		rows = self.view().getRows()

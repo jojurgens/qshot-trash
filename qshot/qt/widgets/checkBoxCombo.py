@@ -27,7 +27,7 @@ ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 import qshot.loggers
-LOGGING = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
+NAG = qshot.loggers.annoying_logging['qtlib.widgets.CheckBoxCombo']
 
 
 class ComboModel(QStandardItemModel):
@@ -46,10 +46,11 @@ class ComboView(QtGui.QListView):
 	tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 	hideView = QtCore.pyqtSignal()
-	if LOGGING:
-		__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
-	else:
-		__debug = lambda *x: x
+	#if NAG:
+	__debug = qshot.loggers.register_logger('qtlib.widgets.ComboView').debug \
+		    if NAG else lambda *x: x
+	#else:
+	#	__debug = lambda *x: x
 
 
 	def event(self, event):
@@ -86,7 +87,10 @@ class CheckBoxCombo(QComboBox):
 	#tabKeyPressed = QtCore.pyqtSignal(object)
 	enterKeyPressed = QtCore.pyqtSignal(object)
 
+
 	__debug = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug
+	__debug2 = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').debug \
+		    if NAG else lambda *x: x
 	__critical = qshot.loggers.register_logger('qtlib.widgets.CheckBoxCombo').critical
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
@@ -181,18 +185,18 @@ class CheckBoxCombo(QComboBox):
 
 
 	def getCheckedItems(self):
-		self.__debug('')
+		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
 		#self.__debug(','.join([it.code for it in checked]))
 		return checked
 
 	def getCheckedData(self):
-		self.__debug('')
+		self.__debug2('')
 		return [item.DATA for item in self.getCheckedItems()]
 
 
 	def addItems(self, data):
-		self.__debug('')
+		self.__debug2('')
 		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
 			self.orig_data = data
@@ -310,6 +314,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def setValues(self, items, singleLine=-1, blockSignals=False):
+		self.__debug2('')
 		values = items and [it.DATA for it in items] or []
 
 		#prinxt '   setValues', values, singleLine
@@ -347,10 +352,12 @@ class CheckBoxCombo(QComboBox):
 
 
 	def onViewHide(self):
+		self.__debug2('')
 		self.finishedEditing.emit(self.getCheckedData())
 
 
 	def hidePopup(self):
+		self.__debug2('')
 		if self.lineEdit().MOUSE_WAS_JUST_PRESSED:
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
@@ -388,12 +395,12 @@ class CheckBoxCombo(QComboBox):
 
 	def setCheckStateFromText(self, text=''):
 		'''Set check state on items based on editText'''
-		self.__debug('')
+		self.__debug2('')
 		self.setCheckState(text.split(self.separator))
 
 
 	def setCheckState(self, checkedItems):
-		self.__debug('')
+		self.__debug2('')
 		self.blockSignals(True)
 		checkedItems = checkedItems or []
 
@@ -407,7 +414,7 @@ class CheckBoxCombo(QComboBox):
 
 	def keyPressEvent(self, event): # blahhrgh
 		'''Expands combo when alt is pressed. Extends ``QComboBox.event``.'''
-		self.__debug('')
+		self.__debug2('')
 		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
 		if (event.modifiers() & Qt.AltModifier):
 			print 'CheckBoxCombo.keyPressEvent'
@@ -418,7 +425,7 @@ class CheckBoxCombo(QComboBox):
 
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
-		self.__debug('')
+		self.__debug2('')
 		print 'CheckBoxCombo.onTabKeyPressed', args
 		self.hidePopup()
 		checked = self.getCheckedData()
@@ -437,7 +444,7 @@ class CheckBoxCombo(QComboBox):
 		'''THIS DOESNT BLOODY WORK!
 		Avoid having enter key make the active list item the ONLY checked
 		one; and to uncheck items when hitting enter over checked ones.'''
-		self.__debug('')
+		self.__debug2('')
 		self.setCurrentIndex(0)
 		self.setValues([], True)
 ####		self.changed.
@@ -503,7 +510,7 @@ class CheckBoxCombo(QComboBox):
 	'''
 
 	def setModel(self, model):
-		self.__debug('')
+		self.__debug2('')
 		super(CheckBoxCombo, self).setModel(model)
 		if self.completion:
 			self.pFilterModel.setSourceModel(model)
@@ -515,7 +522,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def setModelColumn(self, column):
-		self.__debug('')
+		self.__debug2('')
 		if self.completion:
 			self.completer.setCompletionColumn(column)
 			self.pFilterModel.setFilterKeyColumn(column)
@@ -523,7 +530,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def view(self):
-		self.__debug('')
+		self.__debug2('')
 		if self.completion:
 			view = self.completer.popup()
 			view.connect(view.selectionModel(),
@@ -547,7 +554,7 @@ class CheckBoxCombo(QComboBox):
 
 
 	def fitHeight(self, maxHeight=None):
-		self.__debug('')
+		self.__debug2('')
 		maxHeight = maxHeight or self.maxHeight
 		v=self.view()
 		h = len(self.children)*13

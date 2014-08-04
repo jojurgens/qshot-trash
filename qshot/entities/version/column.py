@@ -25,7 +25,7 @@ LAZY_ERRORS = False
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-LOGGING = qshot.loggers.annoying_logging['Version.column']
+NAG = qshot.loggers.annoying_logging['Version.column']
 
 
 class VersionColumn(qshot.qgrid.columns.Column):
@@ -43,7 +43,7 @@ class VersionColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionColumn, self).__init__(*args, **kwargs)
 
@@ -57,7 +57,7 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
@@ -96,7 +96,7 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionErrorsColumn').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionErrorsColumn, self).__init__(*args, **kwargs)
 
@@ -108,7 +108,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionSummaryCell').debug
 	def __init__(self, *args, **kwargs):
-		if LOGGING:
+		if NAG:
 			self.__debug('')
 		super(VersionSummaryCell, self).__init__(*args, **kwargs)
 
@@ -148,7 +148,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 			all_versions = self._rowSourceData['version_latest']
 
 		text = summary.get_version_summary(self.value, all_versions)
-		if LOGGING:
+		if NAG:
 			self.__debug('Summary length: %i' % len(text))
 		return text
 
@@ -177,7 +177,10 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 	def inject(self, value):
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
-		self.__debug(value)
+		try:
+			self.__debug('inject version: %s %s' % (value['code'], value['id']))
+		except:
+			self.__debug('inject version')
 		self._rowSourceData['version_latest'] = value
 		#self.value = value
 		#self.set_data(value)
@@ -246,7 +249,7 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 
 ##	__debug = qshot.loggers.register_logger('qshot.entities.version.column.VersionCountCell').debug
 ##	def __init__(self, *args, **kwargs):
-##		if LOGGING:
+##		if NAG:
 ##			self.__debug('')
 ##		super(VersionCountCell, self).__init__(*args, **kwargs)
 

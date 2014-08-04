@@ -30,6 +30,7 @@ import menus
 CHECKBOX_BETA = False
 KEYPRESS = True
 import qshot.loggers
+NAG = qshot.loggers.annoying_logging
 
 EMIT_DATA = qshotConfig.EMIT_DATA
 ##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
@@ -967,12 +968,14 @@ class ViewBase(DragDropMixin):
 
 
 	def getSelectedIndexes(self, caller=''): # rename
-		self.__debug(caller)
+		if NAG['View.getSelected']:
+			self.__debug('')
 		return self.selectionModel().selectedRows()
 
 
 	def getSelectedItems(self): # rename
-		self.__debug('')
+		if qshot.loggers.annoying_logging['View.getSelected']:
+			self.__debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 

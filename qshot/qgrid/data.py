@@ -159,6 +159,35 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		return getattr(self, key) # must use getattr, in case we need to init lazy values
 
 
+
+	def set_data(self):
+		tm = time.time()
+		self.value_edit = self.value
+
+		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
+			values = []
+			# VERY TEMP HACK!!! asset page sequence field
+			for seq in self.value:
+				code = seq['code']
+				if code.endswith('.0'):
+					seq['name'] = 'q'+str(int(code[1:4]))
+				else:
+					seq['name'] = 'q'+str(float(code[1:]))
+
+			#names = [q['code'] for q in self.value]
+
+		if isinstance(self.value,basestring):
+			self.value_display = self.value
+		elif self.value is None:
+			# set value display to empty string when value is nada
+			self.value_display = ''
+		else:
+			# any other data types (int, float, list, tuple, date, etc) are displayed as string
+			self.value_display = unicode(self.value)
+
+		self._time = time.time()-tm
+
+
 	def inject(self, value, model, highlight=False):
 		#self.__debug('')
 		self.value = value
@@ -188,31 +217,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			self.highlighted = False
 			model.layoutChanged.emit()
 		QtCore.QTimer.singleShot(duration, restore_color)
-
-
-	def set_data(self):
-		self.value_edit = self.value
-
-		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
-			values = []
-			# VERY TEMP HACK!!! asset page sequence field
-			for seq in self.value:
-				code = seq['code']
-				if code.endswith('.0'):
-					seq['name'] = 'q'+str(int(code[1:4]))
-				else:
-					seq['name'] = 'q'+str(float(code[1:]))
-
-			#names = [q['code'] for q in self.value]
-
-		if isinstance(self.value,basestring):
-			self.value_display = self.value
-		elif self.value is None:
-			# set value display to empty string when value is nada
-			self.value_display = ''
-		else:
-			# any other data types (int, float, list, tuple, date, etc) are displayed as string
-			self.value_display = unicode(self.value)
 
 
 	def get_tooltip(self):
@@ -267,7 +271,7 @@ class DisplayData(QtCore.QObject):
 	def __init__(self, data, columns, controller, requestRefreshCallback=None,
 	             gridConfig=None, **kwargs):
 		super(DisplayData, self).__init__(None)
-		self.__debug('')
+		self.__debug('DisplayData')
 		self.timing = {
 		    'setText': 0,
 		    'setAlign': 0,
@@ -300,11 +304,13 @@ class DisplayData(QtCore.QObject):
 ##		self._typeCheck(data, columns)
 
 		display_data = []
+		self.__debug('DisplayData > setRowData')
 		for i, row in enumerate(data):
 			if self.DIE:
 				return
-
 			display_data.append(self.setRowData(i, row))
+			self.__debug('DisplayData > setRowData %i' % i)
+		self.__debug('DisplayData > setRowData DONE')
 
 		self.data = display_data
 		self.___DEBUG__DisplayData__init__ = 398398
@@ -429,23 +435,24 @@ class DisplayData(QtCore.QObject):
 		row = Row()
 
 		for cn in self.columnNames: # blahhhrggh, refactor this, bitch
-
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
+
 			row[cn] = cellClass(i, cn, rowdata, columnConfig,
 			                    gridConfig = self.gridConfig,
 			                    requestRefreshCallback = self.requestRefreshCallback,
 			                    sourceData = self.sourceData,
 			                    controller = self.controller)
+			row
 
 		for v in rowdata.values():
-				if isinstance(v, Cell):
-					raise Exception('original source data has been modified')
+			if isinstance(v, Cell):
+				raise Exception('original source data has been modified')
 		for r in row.values():
-				if isinstance(r, dict):
-					raise TypeError('expected cell, got dict')
+			if isinstance(r, dict):
+				raise TypeError('expected cell, got dict')
 
 		return row
 

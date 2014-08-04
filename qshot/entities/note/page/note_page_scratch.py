@@ -157,7 +157,7 @@ def load(self, filters=None, columns=COLUMNS, scoped_session=False, print_=False
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 	if self:
-		self.GRID._on_data_loaded(result)
+		self.GRID._on_data_loaded(result, caller='NooNONONONON.load')
 
 	#if not scoped_session and not result and filters['project']=='solan':
 

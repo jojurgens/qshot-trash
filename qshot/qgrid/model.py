@@ -776,6 +776,7 @@ class TreeModel(TreeModelCore):
 		         parent=None,
 		         darkScheme = False):
 
+		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
 		self.DICT = self.__dict__
 		self._initial_sort_done = False

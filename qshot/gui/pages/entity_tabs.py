@@ -612,7 +612,7 @@ class LinkedTasksTab(EntityTab):
 		for i, e in enumerate(entities):
 			e['SORT_FIELD'] = i
 
-		self.content.GRID._on_data_loaded(entities)
+		self.content.GRID._on_data_loaded(entities, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):
@@ -650,7 +650,7 @@ class LinkedAssetsTab(EntityTab):
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
-		self.content.GRID._on_data_loaded(assets)
+		self.content.GRID._on_data_loaded(assets, caller='LinkedAssetsTab.load')
 
 
 class LinkedTakesTab(EntityTab):
@@ -826,7 +826,7 @@ class ProjectUsersTab(QtGui.QWidget):
 		linked_entities = entity.users
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
-		self.content.GRID._on_data_loaded(linked_entities)
+		self.content.GRID._on_data_loaded(linked_entities, caller='ProjectUsersTab.load')
 
 	def clear(self):
 		self.content.GRID.clear()

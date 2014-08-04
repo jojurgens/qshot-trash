@@ -711,8 +711,10 @@ class EntityPage(object):
 			self.__signal(self.SIGNALS.connect(
 				self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
 
-			self.CONTROLLER.signal_dataLoaded.connect(
-				lambda x: self.widget.signal_data_loaded.emit(x))
+			def emit_data_loaded(x):
+				self.__signal('EntityPage emit data_loaded')
+				self.widget.signal_data_loaded.emit(x)
+			self.CONTROLLER.signal_dataLoaded.connect(emit_data_loaded)
 
 
 			# selection changed signals:
@@ -758,7 +760,10 @@ class EntityPage(object):
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
-		self.widget.data_loaded.connect(self.GRID._on_data_loaded) # when is this used?
+		def _on_data_loaded(*x):
+			self.__debug('EntityPage > call self.GRID._on_data_loaded')
+			self.GRID._on_data_loaded(*x)
+		self.widget.data_loaded.connect(_on_data_loaded) # when is this used?
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			self._mixin__init_slots_after_build()

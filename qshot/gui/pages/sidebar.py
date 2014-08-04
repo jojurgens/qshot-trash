@@ -13,6 +13,7 @@ import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
+NAG = qshot.loggers.annoying_logging['Version.column']
 
 # page
 class SideBar(stateful.StatefulScrollArea):
@@ -20,6 +21,8 @@ class SideBar(stateful.StatefulScrollArea):
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug \
+	    if NAG else lambda *x: x
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
@@ -42,12 +45,12 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def leaveEvent(self, event):
-		self.__debug('')
+		self.__debug2('')
 		self._set_box_height()
 
 
 	def build(self):
-		self.__debug('')
+		self.__debug2('')
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
@@ -66,7 +69,7 @@ class SideBar(stateful.StatefulScrollArea):
 			self.build_widgets()
 
 	def build_widgets(self):
-
+		self.__debug2('')
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
 		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
@@ -90,12 +93,12 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def _emit_filters_changed(self, *x):
-		self.__debug2('')
+		self.__debug('')
 		self.sidebar_filters_changed.emit()
 
 
 	def _set_box_height(self, caller=None):
-		self.__debug('_set_box_height start - called from %s'%caller)
+		self.__debug2('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
 			self.__debug(str(box))
 			if isinstance(box, FilterBox2):

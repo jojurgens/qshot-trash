@@ -469,6 +469,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.current_page()._set_thumbnail_size(sz)
 
 	def _on_data_loaded(self, data):
+		self.__debug('Main emit signal_data_loaded')
 		self.signal_data_loaded.emit(data)
 		self.statusbar_contents.set_info('', self.current_page())
 
