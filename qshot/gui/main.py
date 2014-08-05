@@ -584,7 +584,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
-			sys.exit(0)
+			event.accept()
 
 
 	def toggleMaximize(self, *x):
@@ -641,8 +641,6 @@ class QshotWindow(qtwindow.MainWindow):
 		if timeout<100:
 			print 'timeout is in microseconds, you monkey'
 		import qshot.qt.gpl.message as pop
-		print 'reload messge'
-		reload(pop)
 
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
@@ -1741,11 +1739,14 @@ def main(*args):
 		else:
 			import weakref
 			gui = QshotWindow.launch(dark=True,
+			                         sysexit = 'cProfile' not in args,
 			                         clear_settings='clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		return QshotWindow.launch(dark=True,
-		                          clear_settings='clear_settings' in args)
+		gui = QshotWindow.launch(dark=True,
+		                         sysexit = 'cProfile' not in args,
+		                         clear_settings='clear_settings' in args)
+		return gui
 
 if __name__=='__main__':
 	main(*sys.argv)
