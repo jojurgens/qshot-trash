@@ -329,7 +329,8 @@ def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
 # todo: gettings task statuses over and over again. Need to chache it
-def get_statuses(entity_type, projectname, step=''):
+def get_statuses(entity_type, projectname, step='', caller=''):
+	#print 'get_statuses', caller
 	if not entity_type:
 		raise ValueError('entity_type')
 
