@@ -26,6 +26,17 @@ class ToolBar(tb3.ToolBar):
 ##			is_shot = self.parent().parent().parent().config_page['page_type'] == 'Shot'
 ##		except:
 ##			is_shot = False
+
+		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
+		            icon = qicons2.shotgun.tank_camera.getQIcon(),
+		            tip = 'Create Gallery item from screengrab')
+		self.screenGrab.clicked.connect(lambda *x:
+		    self.signal_command.emit('gallery_screengrab', {}))
+
+		self.mainLayout.addWidget(self.screenGrab)
+		self.mainLayout.addWidget(QtGui.QLabel('  '))
+
+		# ENTITY_TYPE COMBO
 		if not self.config_page['is_subtab']:
 			self.link_type = QtGui.QComboBox(self)
 			self.link_type.addItem('Project')
@@ -35,16 +46,9 @@ class ToolBar(tb3.ToolBar):
 			self.link_type.addItem('All')
 			self.link_type.setCurrentIndex(1)
 			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)
+			self.link_type.currentIndexChanged[str].connect(self._on_link_type_changed)
 			self.mainLayout.addWidget(self.link_type)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
-
-		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
-		            icon = qicons2.shotgun.tank_camera.getQIcon(),
-		            tip = 'Create Gallery item from screengrab')
-		self.screenGrab.clicked.connect(lambda *x:
-		    self.signal_command.emit('gallery_screengrab', {}))
-
-		self.mainLayout.addWidget(self.screenGrab)
 
 		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
 		self.filter_type = assetfile_types.TypeCombo(self)
@@ -55,32 +59,8 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-##		seqs = SequenceCache.sequences(self.config_page['project']['id'])
-##		self.sequence_combo = QtGui.QComboBox()
-##		self.sequence_combo.addItem('')
-##		for seq in seqs:
-##			if seq['title']:
-##				self.sequence_combo.addItem('%s - %s' % (seq['code'],seq['title']))
-##			else:
-##				self.sequence_combo.addItem(seq['code'])
-##		self.mainLayout.addWidget(QtGui.QLabel('  Sequence:  '))
-##		self.mainLayout.addWidget(self.sequence_combo)
-##		self.mainLayout.addWidget(QtGui.QLabel('   '))
 
-
-		self._build_entity_combo('Sequence')
-		self._build_entity_combo('Shot')
-
-##		if is_shot:
-##			self.mainLayout.addWidget(QtGui.QLabel('  Version:  '))
-##			self.filter_version = assetfile_types.VersionCombo(self)
-##			self.filter_version.setMinimumWidth(140)
-##			self.filter_version.view().setMinimumWidth(100)
-##			self.filter_version.view().setMinimumHeight(100)
-##			self.filter_version.signal_combo_changed.connect(self._emit_filters_changed)
-##			self.mainLayout.addWidget(self.filter_version)
-##			self.mainLayout.addWidget(QtGui.QLabel('  '))
-
+		# STATUS COMBO
 		self.status_combo = widgets.EntityCombo2(self,
 		                                config_tasks.GALLERY_STATUSES.statuses())
 		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
@@ -88,10 +68,27 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 
-		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
-		self.mainLayout.addWidget(self.status_combo)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		if not self.config_page['is_subtab']:
+			# cant hide widgets in QToolBar, so put them inside a frame in order
+			# to make them hideable
+			self.seqShotFrame = QtGui.QFrame(self)
+			self.seqShotFrame.setContentsMargins(0,0,0,0)
 
+			layout = QtGui.QHBoxLayout(self.seqShotFrame)
+			layout.setContentsMargins(0,0,0,0)
+
+			self.sequence_label = QtGui.QLabel('    Seqs:')
+			self.sequence_combo = self._build_entity_combo('Sequence')
+
+			self.shot_label = QtGui.QLabel('  Shots:')
+			self.shot_combo = self._build_entity_combo('Shot')
+
+			for widget in (self.sequence_label, self.sequence_combo,
+			               self.shot_label, self.shot_combo):
+				layout.addWidget(widget)
+				widget.hide()
+
+		# DATE
 		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
 		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
@@ -101,7 +98,7 @@ class ToolBar(tb3.ToolBar):
 		self.date_added_edit.setToolTip('Date Added')
 		self.date_added_edit.setStatusTip('Date Added')
 
-
+		# SEARCH PATH
 		from qshot.gui.widgetss.searchField import SearchField
 		self.text_search_path = SearchField(self)
 		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
@@ -118,34 +115,65 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_code.setEnabled(True) # huh?
 		self.text_search_code.setPlaceholderText('Comment')
 
+		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
+		self.mainLayout.addWidget(self.status_combo)
+
+##		if not self.config_page['is_subtab']:
+##			for widget in (self.sequence_label, self.sequence_combo,
+##			               self.shot_label, self.shot_combo):
+##				self.mainLayout.addWidget(widget)
+
+		self.mainLayout.addWidget(self.seqShotFrame)
+
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.date_added_checkbox)
 		self.mainLayout.addWidget(self.date_added_edit)
+
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_path)
+
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_code)
+
 
 	def _build_entity_combo(self, entity_type):
 		combo = QtGui.QComboBox()
 		combo.addItem('')
-		self.mainLayout.addWidget(QtGui.QLabel('  %s:  ' % entity_type))
-		self.mainLayout.addWidget(combo)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		if entity_type=='Sequence':
+			combo.setMinimumWidth(63)
+			combo.setMaximumWidth(63)
+			combo.view().setMinimumWidth(200)
+			combo.view().setMinimumHeight(500)
+		else:
+			combo.setMinimumWidth(100)
+			combo.setMaximumWidth(100)
 
 		import qshot.api.cache as api_cache
 		def fill_combo(entities):
-			for i, e in enumerate(shots):
-				combo.addItem(e['code'])
+			for i, e in enumerate(entities):
+				if e['entity_type'] == 'Sequence':
+					combo.addItem('%s - %s' % (e['code'], e['title']))
+				else:
+					combo.addItem(e['code'])
+
 		thread = api_cache.ApiCacheThread(self, entity_type,
 	                                      self.config_page['project']['id'])
 		thread.found_entities.connect(fill_combo)
 		thread.start()
+
+		return combo
 
 
 	def _emit_filters_changed(self):
 		self.__debug('')
 		self.signal_assetfile_filters_changed.emit()
 
+	def _on_link_type_changed(self, entity_type):
+		if not self.config_page['is_subtab']:
+			self.sequence_label.setVisible(entity_type=='Shot')
+			self.sequence_combo.setVisible(entity_type=='Shot')
+			self.shot_label.setVisible(entity_type=='Shot')
+			self.shot_combo.setVisible(entity_type=='Shot')
 
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
