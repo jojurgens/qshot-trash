@@ -131,11 +131,11 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def __getattr__(self, key):
 		if key=='value_display':
-			self.set_data()
+			value = self.set_data()
 			#if 'value_display' not in self.__dict__:
 			#	raise Exception("self.set_data() did not set the 'value_display' attribute")
 			self.requestRefreshCallback()
-			return self.value_display
+			return value
 
 		if key=='tooltip': # lazy setting
 			self.tooltip = self.get_tooltip()

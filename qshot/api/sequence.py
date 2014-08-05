@@ -230,22 +230,3 @@ def _mysql_test_assets_w_same_code():
 		return
 	raise Exception('Shoulda raised')
 
-
-def _test_SequenceCache():
-	c = SequenceCache()
-	get_projects_with_subtypes = c.get_projects_with_subtypes()
-	get_projects_with_descriptions = c.get_projects_with_descriptions()
-	get_subtypes = c.get_subtypes()
-	get_techniques = c.get_techniques()
-	try:
-		get_assets = c.get_assets('big_buck_bunny')
-	except:
-		print 'get_assets still rasing'
-
-def _run_tests(mysql=False):
-	if mysql:
-		_mysql_test_assets_w_same_code()
-	_test_SequenceCache()
-
-if __name__=='__main__':
-	_run_tests()

@@ -2,6 +2,7 @@ import sys
 EDIT = True
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid
@@ -48,7 +49,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',          'str',        False, {}),
-		    qgrid.StatusColumn(gridConfig=gridConfig),
+		    qgrid.StatusColumn(gridConfig=gridConfig,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
 		    # ('status',        '',          'str',        False, {}),
 
 		    ('shotname',      'Shot',      'str',        False, {'hidden': True,

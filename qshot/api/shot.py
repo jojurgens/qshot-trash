@@ -79,8 +79,8 @@ def create(
 
 	return ENTITY
 
-if __name__=='__main__':
-	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
+##if __name__=='__main__':
+##	create('q666.0_s000.0', 'kongsberg_uae', 'q666.0', title='TestRenders')
 
 def _find(conditions = None,  # args to queryset
          #dates      = None,
@@ -286,9 +286,3 @@ def _check_records(records):
 		return records
 	else:
 		raise TypeError("'records' must be dict or list")
-
-if __name__=='__main__':
-	# todo: move version_latest to queryset
-	shots = find(project='rulletrappen', master_versions='render')
-	for s in shots:
-		print s, s.edit_in, s.edit_out, s.version_latest

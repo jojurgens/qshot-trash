@@ -22,6 +22,7 @@ A35_SHOTS = dict((s.code, s) for s in A35_SHOTS)
 
 A2_SHOTS = Shot.find(Shot.projectname=='solan2')
 A2_SHOTS = dict((s.code, s) for s in A2_SHOTS)
+OVERWRITE_MOV = True
 
 def get_paths(seqname, version_name='v001'):
 	seqname   = seqname
@@ -118,8 +119,8 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 		else:
 			SHOT.sm_anm_source = 3
 
-
-	Project.commit()
+	if new_shots:
+		Project.commit()
 	import qshot.gui.thumbnail.filmstrip as filmstrip
 
 	submit_shots = []
@@ -127,7 +128,7 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 		if not s._thumbnail :
 			filmstrip.do_filmstrip_lalala('solan2_animatic35', True, s.versions, True)
 		mov = Path('N:/solan2_animatic35/editorial/sequences/%s/shots/animatic/%s_animatic35.mov' % (seqname,s.code))
-		if not mov.exists():
+		if not mov.exists() or OVERWRITE_MOV:
 				submit_shots.append({
 		                'audio_offset_frames': s.audio_offset,
 		                'audio':          s.audio,
@@ -260,7 +261,9 @@ if __name__=='__main__':
 	edls = Path('N:/solan2_animatic35/editorial/publish/edl/').files('*.edl')
 	all_seqs = [edl.stem.split('_')[0] for edl in edls]
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
-	for seq in new_seqs:
+	for seq in all_seqs:
+		if seq not in ('q002.0', 'q029.0'):
+			continue
 		print seq
 		get_paths(seq)
 		import_sequence(seq)

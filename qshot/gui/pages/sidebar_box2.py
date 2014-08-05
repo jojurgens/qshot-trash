@@ -60,7 +60,7 @@ class Box(QtGui.QFrame):
 		filters = filters or self.get_filters()
 
 
-	def _add_label_widget_pair(self, text, widget, clearButton=False):
+	def _add_label_widget_pair(self, label, widget, clearButton=False):
 ##		label = QtGui.QLabel(text+' ')
 ##		label.setMinimumWidth(66)
 ##		label.setMaximumWidth(66)
@@ -72,7 +72,7 @@ class Box(QtGui.QFrame):
 ##
 ##		if clearButton:
 ##			butt = QtGui.QPushButton
-		row = WidgetRow(self, text, widget, clearButton)
+		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 
 

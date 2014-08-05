@@ -4,6 +4,23 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def print_CKCOKFUCKSHITBLOOD(self):
+	"""Calculate the time it takes to execute the ``set_data`` method on each
+	``Cell``. Use this to identify bottlenecks"""
+	data = self.DATA.data
+	timing = dict((k, 0) for k in data[0].keys() if not k.startswith('_'))
+	for row in data:
+		for k, cell in row.items():
+			try:
+				timing[cell.colName] += cell._time
+			except:
+				pass
+	timing
+	#timing = sorted(timing, key=lambda x: x[')
+
+
+
+
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
 	import qshot.api.find as api
@@ -210,7 +227,7 @@ def StatusCell_set_data(self):
 
 	entity_type = self._rowSourceData['entity_type']
 	projectname = self._rowSourceData['projectname']
-	project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname)
+	project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.set_data')
 	status = [st for st in project_statuses if st.code==status_code]
 	if not status:
 		self.value, self.value_display, self.value_sort = status_code,status_code,status_code

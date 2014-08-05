@@ -151,7 +151,8 @@ class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 		self._editing = True
 
 	def afterSetModelData(self, index, value):
-		value
+		item = index.internalPointer()
+
 
 
 class TextLineEditor(QtGui.QLineEdit):#, AbstractCustomEditor):

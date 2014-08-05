@@ -158,8 +158,8 @@ class EditDelegate_mixin(object):
 		if item.isGroupingRow:
 			return
 
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
-		return self.eeditor
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
+##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
@@ -244,7 +244,7 @@ class EditDelegate_mixin(object):
 			return
 		model.setData(index, value, QtCore.Qt.EditRole)
 		if hasattr(self.eeditor, 'afterSetModelData'):
-			self.afterSetModelData(index, value)
+			self.eeditor.afterSetModelData(index, value)
 		#self.closeEditor.emit(editor, QtGui.QAbstractItemDelegate.NoHint)
 
 

@@ -251,7 +251,7 @@ class LoggedInUser(object):
 		elif isinstance(user, basestring):
 			cls._USERNAME = user
 			cls._USER = None
-		elif isinstance(user, dict)and user.get('shortname'):
+		elif isinstance(user, dict) and user.get('shortname'):
 				cls._USERNAME = user['shortname']
 				cls._USER = None
 		else:

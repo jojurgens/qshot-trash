@@ -429,6 +429,9 @@ class Controller(QtCore.QObject):
 		self.__debug('Controller.updateView > self.views.updateViews(self.MODEL)')
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
+		import qshot.scratch
+		#reload(qshot.scratch)
+		qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
 		#self.signal_dataLoaded.emit(data or [])
 
 		if QCONFIG.VIEW_GROUPING:

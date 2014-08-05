@@ -589,13 +589,13 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		else:
 			self.cut_duration = None
 
-	@sq.orm.validates('tagstr')
-	def _validate_sequence(self, key, value):
-		if value:
-			if not value.endswith(','):
-				value += ','
-			value = value.replace(', ',',')
-		return value
+##	@sq.orm.validates('tagstr')
+##	def _validate_sequence(self, key, value):
+##		if value:
+##			if not value.endswith(','):
+##				value += ','
+##			value = value.replace(', ',',')
+##		return value
 
 	@property
 	def seconds(self):
@@ -751,7 +751,6 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def set_thumbnail(self, attachment=None):
 		import qshot.sql.maintenance as maint
-		print self._thumbnail
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -774,9 +773,6 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
-
-		print self._thumbnail
-		print
 
 
 
