@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.data
 import qshot.qgrid.delegates
@@ -169,6 +170,7 @@ class StatusColumn(qshot.qgrid.columns.Column):
 
 class StatusCell(qshot.qgrid.data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
+	_lazy = True
 	#pixmaps = {}
 
 	def __init__(self, *args, **kwargs):
@@ -179,9 +181,15 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 	def set_data(self):
+		tm = time.time()
+
 		import qshot.scratch
 		#reload(qshot.scratch)
 		qshot.scratch.StatusCell_set_data(self)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 	def PIXMAP(self, img):

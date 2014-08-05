@@ -1,4 +1,4 @@
-import sys
+import sys, time
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
@@ -326,7 +326,9 @@ class ListOfThings(qshot.qgrid.data.Cell):
 	_lazy = True
 
 	def set_data(self):
+		tm = time.time()
 		super(ListOfThings, self).set_data()
+
 		#self.value = self._rowSourceData.get(self._columnConfig.code)
 		#self.value = sourcedata
 		if self.value:
@@ -338,6 +340,7 @@ class ListOfThings(qshot.qgrid.data.Cell):
 			self.value_edit = self.value_display = ''
 
 		self.value_edit = self.value_display
+		self._time = time.time()-tm
 		return self.value_display
 
 	def validate(self, value):

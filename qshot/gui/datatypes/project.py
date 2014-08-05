@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtGui, QtCore, Qt
 
 from qshot.qt.qthelpers import makeAction
@@ -98,6 +99,7 @@ class ProjectTypeCell(Cell):
 	pixmaps = {}
 
 	def set_data(self):
+		tm = time.time()
 		data = self._celldata
 		self.value = data and data or ''
 		self.value_sort = self.value
@@ -109,6 +111,10 @@ class ProjectTypeCell(Cell):
 			self.pixmap = self.PIXMAP(img)
 		else:
 			self.pixmap = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 	def PIXMAP(self, img):
 		if img not in self.pixmaps:
@@ -131,12 +137,18 @@ def sizeof_fmt(num):
 
 class ProjectFileSizeCell(Cell):
 	def set_data(self):
+		tm = time.time()
+
 		data = self._celldata
 		self.value = data and data or ''
 		self.value_sort = self.value
 		self.value_display = ''
 		if self.value:
 			self.value_display = sizeof_fmt(self.value)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 def group(number):
@@ -149,12 +161,18 @@ def group(number):
 
 class ProjectFileCountCell(Cell):
 	def set_data(self):
+		tm = time.time()
+
 		data = self._celldata
 		self.value = data and data or ''
 		self.value_sort = self.value
 		self.value_display = ''
 		if self.value:
 			self.value_display = group(self.value)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 
 

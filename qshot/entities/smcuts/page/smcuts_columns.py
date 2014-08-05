@@ -1,3 +1,4 @@
+import time
 from qshot.qt import QtGui
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
@@ -9,12 +10,18 @@ _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 class CutTextCell(qshot.qgrid.data.Cell):
 	def set_data(self):
+		tm = time.time()
 		super(CutTextCell, self).set_data()
+
 		tooltip = self._columnConfig.tooltip
 		colname = self._columnConfig.code
 		if colname in self._rowSourceData['calculations']:
 			tooltip += '<br><b>%s</b>' % self._rowSourceData['calculations'][colname]
 		self.tooltip = tooltip
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
 class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, **kwargs):

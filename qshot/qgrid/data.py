@@ -131,11 +131,11 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def __getattr__(self, key):
 		if key=='value_display':
-			value = self.set_data()
+			self.set_data()
 			#if 'value_display' not in self.__dict__:
 			#	raise Exception("self.set_data() did not set the 'value_display' attribute")
 			self.requestRefreshCallback()
-			return value
+			return self.value_display
 
 		if key=='tooltip': # lazy setting
 			self.tooltip = self.get_tooltip()
@@ -162,8 +162,8 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 	def set_data(self):
 		tm = time.time()
-		self.value_edit = self.value
 
+		self.value_edit = self.value
 		if self._columnConfig.code=='sequences' and self.value: # hnggh, when do we use this?
 			values = []
 			# VERY TEMP HACK!!! asset page sequence field
@@ -186,6 +186,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			self.value_display = unicode(self.value)
 
 		self._time = time.time()-tm
+	setGridDatax = set_data
 
 
 	def inject(self, value, model, highlight=False):
@@ -313,6 +314,7 @@ class DisplayData(QtCore.QObject):
 		self.__debug('DisplayData > setRowData DONE')
 
 		self.data = display_data
+		self.DATA_ROWS = display_data
 		self.___DEBUG__DisplayData__init__ = 398398
 		for r in self.data:
 			r.___DEBUG__DisplayData__init__ = 398398
