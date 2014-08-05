@@ -9,11 +9,11 @@ class Sequence(object):
 		self._projects.clear()
 
 	@classmethod
-	def sequences(class_, project_id=None):
+	def sequences(class_, project_id=None, scoped_session=True):
 		if project_id not in class_._projects:
 			query_str = ('SELECT code, title, _thumbnail, status from Sequence '
-			             'WHERE project_id=%i AND retired!=1' % project_id)
-			seqs = sqh.execute(query_str)
+			             'WHERE project_id=%i AND retired!=1 ORDER BY code' % project_id)
+			seqs = sqh.execute(query_str, scoped_session=scoped_session)
 			for q in seqs:
 				q['entity_type'] = 'Sequence'
 				q['project_id'] = project_id
@@ -31,9 +31,9 @@ class Shot(object):
 	def shots(class_, project_id=None, sequence_id=None, scoped_session=True):
 		if project_id not in class_._projects:
 			tm = time.time()
-			query_str = ('SELECT code, title, seqname, sequence_id, status '
-						'from Shot '
-			             'WHERE project_id=%i AND retired!=1' % project_id)
+			query_str = ('SELECT code, title, seqname, sequence_id, status from Shot '
+			             'WHERE project_id=%i AND retired!=1 '
+			             'ORDER BY code') % project_id
 			shots = sqh.execute(query_str, scoped_session=scoped_session)
 			print 'SHOT CACHE: %s sec (%i shots)' % (round(time.time()-tm, 3), len(shots))
 			for s in shots:
@@ -53,13 +53,16 @@ def ApiCacheThread(parent, entity_type, project_id):
 
 		def __init__(self, parent, entity_type, project_id):
 			super(ApiCacheThread, self).__init__(parent)
-			self.entity_type = project_id
+			self.entity_type = entity_type
 			self.project_id = project_id
 
 		def run(self):
+			if self.entity_type=='Sequence':
+				entities = Sequence.sequences(self.project_id, scoped_session=True)
+				self.found_entities.emit(entities)
 			if self.entity_type=='Shot':
-				entities = ShotCache.shots(self.project_id, scoped_session=True)
-			self.found_entities.emit(entities)
+				entities = Shot.shots(self.project_id, scoped_session=True)
+				self.found_entities.emit(entities)
 
 	return ApiCacheThread(parent, entity_type, project_id)
 
