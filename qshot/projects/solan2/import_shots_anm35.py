@@ -52,7 +52,8 @@ def get_paths(seqname, version_name='v001'):
 		#raise OSError('missing files')
 
 
-def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
+def import_sequence(seqname, version_name='v001', create=True,
+                    DO_FOOTAGE=True, overwrite_data=False):
 	paths = {}
 	paths['edl']        = "N:/solan2_animatic35/editorial/publish/edl/%s_%s.edl" % (seqname, version_name)
 	if not Path(paths['edl']).exists():
@@ -97,19 +98,30 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 	for i, cut in enumerate(cuts):
 		code = cut.CODE#clip_name[:13]
 		print code, cut.edit_in.frame, cut.edit_out.frame
-		SHOT = A35_SHOTS.get(code)
-		if SHOT:
-			all_shots.append(SHOT)
-			continue
 
 		#if CREATE_SHOT:
 		for i in range(cut.edit_in.frame, cut.edit_out.frame):
 			dest = _copy_footage(i, paths, code, seqname)
 
+		SHOT = A35_SHOTS.get(code)
+		if SHOT:
+			if overwrite_data:
+				SHOT.cut_in =   cut.edit_in.frame
+				SHOT.cut_out =  cut.edit_out.frame-1
+				SHOT.edit_in =  cut.edit_in.frame
+				SHOT.edit_out = cut.edit_out.frame-1
+				SHOT.audio =    paths['audio']
+				SHOT.audio_offset = cut.edit_in.frame
+
+			all_shots.append(SHOT)
+			continue
+
+
 		SHOT = create_shot(cut, PROJECT, sequence, code, paths['audio'])
 		new_shots.append(SHOT)
 		all_shots.append(SHOT)
-		new_version = create_version(cut, code, SHOT, sequence, dest, PROJECT, version_name, paths['audio'], paths['root'])
+		new_version = create_version(cut, code, SHOT, sequence, dest, PROJECT,
+		                             version_name, paths['audio'], paths['root'])
 
 		if 'animatic2' in cut.clip_name:
 			SHOT.sm_anm_source = 2
@@ -119,7 +131,7 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 		else:
 			SHOT.sm_anm_source = 3
 
-	if new_shots:
+	if new_shots or overwrite_data:
 		Project.commit()
 	import qshot.gui.thumbnail.filmstrip as filmstrip
 
@@ -129,16 +141,16 @@ def import_sequence(seqname, version_name='v001', create=True, DO_FOOTAGE=True):
 			filmstrip.do_filmstrip_lalala('solan2_animatic35', True, s.versions, True)
 		mov = Path('N:/solan2_animatic35/editorial/sequences/%s/shots/animatic/%s_animatic35.mov' % (seqname,s.code))
 		if not mov.exists() or OVERWRITE_MOV:
-				submit_shots.append({
-		                'audio_offset_frames': s.audio_offset,
-		                'audio':          s.audio,
-		                'cut_in':         s.cut_in,
-		                'cut_out':        s.cut_out,
-		                'edit_out':       s.edit_out,
-		                'cut_out':        s.cut_out,
-		                'image_sequence': s.versions[0].pathXX(),
-		                'output_dir':     'N:/solan2_animatic35/editorial/sequences/%s/shots/animatic' % seqname,
-		                'output_name':    '%s_animatic35.mov' % s.code})
+			submit_shots.append({
+		            'audio_offset_frames': s.audio_offset,
+		            'audio':          s.audio,
+		            'cut_in':         s.cut_in,
+		            'cut_out':        s.cut_out,
+		            'edit_out':       s.edit_out,
+		            'cut_out':        s.cut_out,
+		            'image_sequence': s.versions[0].pathXX(),
+		            'output_dir':     'N:/solan2_animatic35/editorial/sequences/%s/shots/animatic' % seqname,
+		            'output_name':    '%s_animatic35.mov' % s.code})
 
 	if submit_shots:
 		EXPORT_ARGS = {
@@ -262,10 +274,10 @@ if __name__=='__main__':
 	all_seqs = [edl.stem.split('_')[0] for edl in edls]
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
 	for seq in all_seqs:
-		if seq not in ('q002.0', 'q029.0'):
+		if seq not in ('q160.0'):
 			continue
 		print seq
 		get_paths(seq)
-		import_sequence(seq)
+		import_sequence(seq, overwrite_data=True)
 		seq
 	seq
