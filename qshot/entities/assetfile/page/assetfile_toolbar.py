@@ -55,6 +55,22 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.filter_type)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
+##		seqs = SequenceCache.sequences(self.config_page['project']['id'])
+##		self.sequence_combo = QtGui.QComboBox()
+##		self.sequence_combo.addItem('')
+##		for seq in seqs:
+##			if seq['title']:
+##				self.sequence_combo.addItem('%s - %s' % (seq['code'],seq['title']))
+##			else:
+##				self.sequence_combo.addItem(seq['code'])
+##		self.mainLayout.addWidget(QtGui.QLabel('  Sequence:  '))
+##		self.mainLayout.addWidget(self.sequence_combo)
+##		self.mainLayout.addWidget(QtGui.QLabel('   '))
+
+
+		self._build_entity_combo('Sequence')
+		self._build_entity_combo('Shot')
+
 ##		if is_shot:
 ##			self.mainLayout.addWidget(QtGui.QLabel('  Version:  '))
 ##			self.filter_version = assetfile_types.VersionCombo(self)
@@ -108,6 +124,22 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.text_search_path)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_code)
+
+	def _build_entity_combo(self, entity_type):
+		combo = QtGui.QComboBox()
+		combo.addItem('')
+		self.mainLayout.addWidget(QtGui.QLabel('  %s:  ' % entity_type))
+		self.mainLayout.addWidget(combo)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+
+		import qshot.api.cache as api_cache
+		def fill_combo(entities):
+			for i, e in enumerate(shots):
+				combo.addItem(e['code'])
+		thread = api_cache.ApiCacheThread(self, entity_type,
+	                                      self.config_page['project']['id'])
+		thread.found_entities.connect(fill_combo)
+		thread.start()
 
 
 	def _emit_filters_changed(self):
