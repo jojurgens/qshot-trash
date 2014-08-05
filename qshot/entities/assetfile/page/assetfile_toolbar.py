@@ -123,7 +123,8 @@ class ToolBar(tb3.ToolBar):
 ##			               self.shot_label, self.shot_combo):
 ##				self.mainLayout.addWidget(widget)
 
-		self.mainLayout.addWidget(self.seqShotFrame)
+		if not self.config_page['is_subtab']:
+			self.mainLayout.addWidget(self.seqShotFrame)
 
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.date_added_checkbox)

@@ -568,7 +568,6 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.label_layer_take.setText('%s, take %i' % (self.current_take['layer'],
 		                                               self.current_take['takenum']))
-
 		self._setting_initial_values = False
 
 
