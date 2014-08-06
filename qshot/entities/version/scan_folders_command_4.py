@@ -12,7 +12,7 @@ del(imp, startup)
 from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
-import qshot.cleanup as cleanup
+#import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
