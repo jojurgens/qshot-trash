@@ -86,7 +86,7 @@ try:
 except:
 	pass
 
-PROJECTNAME = 'rulletrappen'
+PROJECTNAME = 'knutsen'
 class LoadShot(object):
 	def __init__(self, seqname, shotname):
 		self.seqname = seqname
@@ -357,10 +357,15 @@ class QreadGui(QtGui.QMainWindow):
 	def set_sequences(self):
 		self.__debug('')
 		#self._sequences = qshot.shotlist.get_sequences(PROJECTNAME)
-		self._sequences = m.Sequence.find(m.Sequence.projectname=='rulletrappen')
+		self._sequences = m.Sequence.find(m.Sequence.projectname==PROJECTNAME)
 		self.sequencesComboBox.addItem('')
 		for seq in self._sequences:
-			self.sequencesComboBox.addItem(seq.code)
+			if seq.title:
+				self.sequencesComboBox.addItem('%s - %s' % (seq.code, seq.title))
+				self.sequencesComboBox.view().setMinimumWidth(250)
+				self.sequencesComboBox.view().setMinimumHeight(600)
+			else:
+				self.sequencesComboBox.addItem(seq.code)
 
 
 	def set_shots(self, seqname):
@@ -368,6 +373,7 @@ class QreadGui(QtGui.QMainWindow):
 		#if not seqname:
 		#	self.FUCK_MY_BANANA(False)
 		#	return
+		seqname = seqname.split(' - ')[0]
 		if seqname!=seqname:
 			1
 		self.setCursor(QtCore.Qt.BusyCursor)
@@ -375,7 +381,7 @@ class QreadGui(QtGui.QMainWindow):
 		self.projectpaths = prp.ProjectPaths(PROJECTNAME, seqname)
 
 		#self.FUCK_MY_BANANA(True)
-		self._shotlist = m.Shot.find(m.Shot.projectname=='rulletrappen',
+		self._shotlist = m.Shot.find(m.Shot.projectname==PROJECTNAME,
 		                    m.Shot.seqname==seqname)
 		##self._shotlist = qshot.shotlist.ShotList(
 		#	projectname=PROJECTNAME, seqname=seqname, datasource='maya')
@@ -383,6 +389,7 @@ class QreadGui(QtGui.QMainWindow):
 		#self.shotsComboBox.addItem('')
 		for shot in self._shotlist:
 			self.shotsComboBox.addItem(shot.code)
+		self.shotsComboBox.view().setMinimumHeight(len(self._shotlist)*14)
 
 		self.FUCK_MY_BANANA()
 		self.shotsComboBox.blockSignals(False)
@@ -1018,8 +1025,8 @@ def main():
 		gui = LoadShotGui()
 		gui.show()
 	else:
-		from qshot.qgrid._dependencies import window2
-		window2.launch(QreadGui, dark=True, onLoad=testOnLoad)
+		from qshot.qt.launch import launch
+		launch(QreadGui, dark=True, onLoad=testOnLoad)
 
 if __name__ == "__main__":
 	main()

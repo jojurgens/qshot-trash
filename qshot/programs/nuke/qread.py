@@ -9,7 +9,7 @@ This whole thing works fine, but I don't understand it.
 
 
 """
-
+PROJECTNAME = 'knutsen'
 import time
 TM = time.time()
 import os, sys
@@ -156,7 +156,7 @@ class Qread(object):
 ##	def version(self):
 ##		if not self._version:
 ##			print '2215: get versions'
-##			self._versions = get_versions('rulletrappen', self.shotname)
+##			self._versions = get_versions(PROJECTNAME, self.shotname)
 ##			if not self._versions:
 ##				return None
 ##			self._version = self._versions[-1]
@@ -165,7 +165,7 @@ class Qread(object):
 	def get_version(self, layer='main'):
 		#if not self._version:
 		print '2215: get versions'
-		self._versions = get_versions('rulletrappen', self.shotname)
+		self._versions = get_versions(PROJECTNAME, self.shotname)
 		if not self._versions:
 			return None
 		versions = [v for v in self._versions if v.layer==layer]
@@ -520,7 +520,7 @@ if __name__=='__main__':
 	qread = Qread(**{'lazy': True, 'seqname': u'q001.0', 'highres_format': '', 'prnt': False,
 	                 'shotname': u'q001.0_s001.0', 'highres_output_path': '', 'lowres_output_path': '',
 	                 'version': None, 'jpeg_quality': None, 'lowres_format': '', 'version_name': '',
-	                 'projectname': 'rulletrappen'})
+	                 'projectname': PROJECTNAME})
 	qread.set_all_reader_paths()
 	output_paths = qread.get_output_paths()
 	readnodes = qread.get_readnodes()
