@@ -175,6 +175,7 @@ class Qread(object):
 			return versions[-1]
 		return None
 
+
 	def get_output_paths(self):
 		print '9230: get_output_paths()'
 		path_highres = self.highres_output_path \
@@ -230,6 +231,10 @@ class Qread(object):
 # 2014: decrepated set_background_HACK
 
 	def set_reader_paths(self, node, version, passname):
+		if node['disable'].value():
+			print 'Skipping disabled node', node['name'].value()
+			return
+
 		print '-'*80
 		print '8791: set_reader_paths()'
 		#V = self.version
@@ -238,6 +243,8 @@ class Qread(object):
 		passfiles = {'exr': Path(version.pathXX()).parent.files('*%s*exr'%passname)}
 		#pass_files = {'ex
 		exr_tpl = passfiles['exr'][0].splitnum('#', join=True)
+		exr_tpl = exr_tpl.fslash
+
 
 # disabled 2014 rulletrappen
 ##		# **************************************************************
@@ -470,7 +477,12 @@ class Qread(object):
 def get_readnodes(): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
-	for n in nuke.allNodes('qRead'):
+	#if disabled:
+	readnodes = nuke.allNodes('qRead')
+##	else:
+##		readnodes = [n for n in nuke.allNodes('qRead') \
+##		             if not n['disable'].value()]
+	for n in readnodes:
 		key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
 		nodes.setdefault(key, [])
 		nodes[key].append(n)
