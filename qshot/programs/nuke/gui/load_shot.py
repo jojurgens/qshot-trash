@@ -360,12 +360,14 @@ class QreadGui(QtGui.QMainWindow):
 		self._sequences = m.Sequence.find(m.Sequence.projectname==PROJECTNAME)
 		self.sequencesComboBox.addItem('')
 		for seq in self._sequences:
+			"""
 			if seq.title:
 				self.sequencesComboBox.addItem('%s - %s' % (seq.code, seq.title))
 				self.sequencesComboBox.view().setMinimumWidth(250)
 				self.sequencesComboBox.view().setMinimumHeight(600)
 			else:
-				self.sequencesComboBox.addItem(seq.code)
+			"""
+			self.sequencesComboBox.addItem(seq.code)
 
 
 	def set_shots(self, seqname):
