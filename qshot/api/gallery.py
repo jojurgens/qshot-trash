@@ -360,20 +360,26 @@ def copy_source_image(entity_type, entity_id, source):
 
 
 def __stoopid_path_hackshit(Path, path, start_time, _log):
-	orig_path = path = Path(path).replace('.exr', '.png')
+	orig_path = path
+	path = Path(path).replace('.exr', '.png')
 
-	if not path.exists() and 'beauty' not in path:
-		# temp beauty hack
-		parent, num, ext = path.splitnum()
-		if parent[-1] == '.':
-			parent = parent[:-1]
-		path = Path('{parent}-beauty.{num}{ext}'.format(**locals()))
-		if not path.exists():
-			filler = path.parent.files('*.exr')
-			if filler and '_beauty' in filler[0]:
-			# even more temp hack until changing path template in submitter
-				path = Path('{parent}.{num}_beauty{ext}'.format(**locals()))
-		_log(1, "Add 'beauty' to filename", 1, start_time)
+	if '%s' in orig_path:
+		path = Path(path % 'beauty')
+	else:
+		path = Path(path)
+
+##	if not path.exists():# and 'beauty' not in path:
+##		# temp beauty hack
+##		parent, num, ext = path.splitnum()
+##		if parent[-1] == '.':
+##			parent = parent[:-1]
+##		path = Path('{parent}-beauty.{num}{ext}'.format(**locals()))
+##		if not path.exists():
+##			filler = path.parent.files('*.exr')
+##			if filler and '_beauty' in filler[0]:
+##			# even more temp hack until changing path template in submitter
+##				path = Path('{parent}.{num}_beauty{ext}'.format(**locals()))
+##		_log(1, "Add 'beauty' to filename", 1, start_time)
 
 	if not path.exists():
 		# try with different padding
@@ -390,6 +396,8 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
 		raise OSError('File not found '+orig_path)
 	return path
+
+
 
 if __name__=='__main__':
 	start_time = time.time()
