@@ -1,3 +1,4 @@
+# fail rb16 rb25
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)

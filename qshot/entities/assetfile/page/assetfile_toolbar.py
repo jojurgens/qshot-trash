@@ -68,6 +68,12 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 
+		# LATEST VERSION ONLY
+		self.show_latest_version = QtGui.QCheckBox('Latest Only')
+		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
+		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
+
+		# SEQ/SHOT
 		if not self.config_page['is_subtab']:
 			# cant hide widgets in QToolBar, so put them inside a frame in order
 			# to make them hideable
@@ -117,6 +123,9 @@ class ToolBar(tb3.ToolBar):
 
 		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		self.mainLayout.addWidget(self.status_combo)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.show_latest_version)
+
 
 ##		if not self.config_page['is_subtab']:
 ##			for widget in (self.sequence_label, self.sequence_combo,
