@@ -24,6 +24,8 @@ def _log(level, text, verbosity, start_time=0):
 		else:
 			print '[qshot.api.gallery] ' + text
 
+OVERWRITE = True
+
 def create(entity, dropped,
            type=None,
            version='',
@@ -49,10 +51,10 @@ def create(entity, dropped,
 		dropped = [dropped]
 
 	files = map(Path, dropped)
-	files, existing = _exclude_existing(entity, files)
+	new_files, existing_files = _exclude_existing(entity, files)
 
 	records = []
-	for f in files:
+	for f in new_files:
 		_log(1, f, verbosity, start_time)
 		if f.size()==0:
 			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
@@ -66,7 +68,7 @@ def create(entity, dropped,
 		# if this is a a shot test frame and laidadai
 		if type == 'RenderTest' and single_frame:
 			# stupid cocksucker
-			ff = f.replace('_beauty', '')
+			ff = f.replace('_beauty', '').replace('-beauty', '')
 			splat = ff.splitnum()
 			name = splat[0].name
 			if name[-1] in ('.','-','_'):
@@ -255,21 +257,21 @@ def create(entity, dropped,
 		record.commit()
 
 	added_files   = ['file','files'][len(records)>1]
-	skipped_files = ['file','files'][len(existing)>1]
-	skipped_files_have_has = ['has','have'][len(existing)>1]
+	skipped_files = ['file','files'][len(existing_files)>1]
+	skipped_files_have_has = ['has','have'][len(existing_files)>1]
 
-	if records and existing:
+	if records and existing_files:
 		message = ('Added %i %s.\nSkipped %i %s that %s been added previously'
-		           % (len(records), added_files, len(existing), skipped_files, skipped_files_have_has))
+		           % (len(records), added_files, len(existing_files), skipped_files, skipped_files_have_has))
 	elif records:
 		message = ('Added %i %s.' % (len(records), added_files))
-	elif existing:
-		message = ('File already added', 'Files already added')[len(existing)>1]
+	elif existing_files:
+		message = ('File already added', 'Files already added')[len(existing_files)>1]
 	else:
 		message = 'Whatev'
 
 	_log(1, message, verbosity, start_time)
-	return records, existing, message
+	return records, existing_files, message
 
 def _extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
@@ -291,7 +293,7 @@ def _exclude_existing(entity, files):
 # comparing by size/date may not work; only compare path - OR only date/hour
 ##	assetfiles_retired = dict((af.path, af) for af in assetfiles if af.retired)
 ##	if BETTER_CHECK:
-	assetfiles = [(af.name, str(af.file_modified)) for af in assetfiles]
+	assetfiles = [(af.code, str(af.file_modified)) for af in assetfiles]
 ##	else:
 ##		assetfiles         = [af.path for af in assetfiles if not af.retired]
 
@@ -300,11 +302,11 @@ def _exclude_existing(entity, files):
 
 	# check if files have already been added, base on file name and date
 	for f in files:
+		# 2014-08-06 wtf
 		if _is_unicode(f):
 			continue
 		if f.startswith('\\\\'):
-			raise Exception('cannot do unc paths, man') # refactor Path, you bitch
-		#f = Path(f)
+			raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 
 		from math import ceil
 		file_modified = f.created().datetime
