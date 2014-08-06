@@ -473,8 +473,11 @@ def save_versions(projectdir,
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				if db_version[key] != ','.join(value):
-					db_version[key] = value
+				if value:
+					if db_version[key] != ','.join(value):
+						db_version[key] = value
+				elif db_version[key] is not None: # in None, ''
+					db_version[key] = None
 			else:
 				value_db = db_version[key]
 				if key=='size':
@@ -669,6 +672,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			                    versions=[v.id for v in db_versions_new],
 			                    print_=True)
 			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
+			print command
 			#yield db_versions_new + db_versions_updated
 			process = subprocess.Popen(command, shell=True,
 			                           stdin=subprocess.PIPE,
@@ -678,6 +682,8 @@ def _VERSION_DROP_HACK_(shot, dropped):
 			#print process.communicate()
 		else:
 			yield None
+
+
 
 if __name__=='__main__':
 	scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)

@@ -60,21 +60,42 @@ def go_baby(projects, steps=None, shotnames=None, do_scan=DO_SCAN, do_thumbnails
 ##if __name__=='__main__':
 ##	go_baby(['rulletrappen'], ['anim', 'light', 'render'])
 
+"""
+knutsen render q002.0_s003.0 {'single_frame': '', 'ass_id': 23033, 'projectname': 'knutsen', 'render_id': 23033, 'version': 'TEST_JO_DELETE', 'shotname': u'q002.0_s003.0', 'gallery': False}
+"""
+
 if __name__=='__main__':
 	# kongsberg light,comp q001.0_s001.0
 	# knutsen layout q086.0_s001.0
 	# self._icons[step]
 	tm = time.time()
-
+	metadata = None
 	args = sys.argv
-	if len(args)==4:
+	if len(args)>5:
+		projects, steps, shots = args[1:4]
+##		fuck = ''
+##		for x in args[4:]:
+##			if x==',':
+##				fuck += "'',"
+##			elif x.endswith(','):
+##				fuck += "'%s'," % x[:-1]
+##			elif x.endswith(':'):
+##				fuck += "'%s': " % x[:-1]
+##			else:
+##				fuck += x
+##		print fuck
+##		print eval(fuck)
+##		metadata = ' '.join(sys.argv[4:])
+
+	elif len(args)==5:
+		projects, steps, shots, metadata = sys.argv[1:]
+	elif len(args)==4:
 		projects, steps, shots = sys.argv[1:]
 	elif len(args)==3:
 		projects, steps = sys.argv[1:]
 		shots = ''
 	else:
-		raw_input('No project specified')
-		sys.exit(0)
+		raise ValueError('No project specified')
 
 	projects = projects.split(',')
 	steps = steps and steps.split(',')
@@ -102,4 +123,5 @@ if __name__=='__main__':
 ##	versions_comp = main('kongsberg', 'comp', shotnames='q001.0_s001.0')
 	print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__
-	raw_input('Done')
+	#raw_input('Done')
+
