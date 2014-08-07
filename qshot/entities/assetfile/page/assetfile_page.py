@@ -100,56 +100,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def build_query(self):
-		filters = self.get_filters()
-		if self.current_entities: # self.config_page['is_subtab']
-			entity_type = self.current_entities[0]['entity_type']
-			ids = [e['id'] for e in self.current_entities]
-			conditions = [[entity_type.lower()+'_id', 'is', ids]]
-			if entity_type=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
-			else:
-				conditions.append(['link_type', 'is', [entity_type]])
-		else:
-			conditions =  [
-			    ['projectname', 'is', [self.config_page['projectname']]]]
-			# This is *probably* the project wide Gallery page
-			if filters.get('link_type')=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
-			elif 'link_type' in filters and filters['link_type']!='All':
-				conditions.append(['link_type', 'is', [filters['link_type']]])
-
-
-		if filters.get('type'):
-			if filters['type']==[u'(none)']:
-				conditions.append(['type', 'is', None])
-			else:
-				conditions.append(['type', 'is', filters['type']])
-
-		if filters.get('date_added'):
-			conditions.append(['created_at', '>=', filters['date_added']])
-
-##		if filters.get('version'):
-##			conditions.append(['version', 'is', filters['version']])
-
-		if filters.get('status'):
-			conditions.append(['status', 'is', filters['status']]) # todo (none)
-
-		if filters.get('path'):
-			conditions.append(['path_origin', 'contains', filters['path']])
-
-		if filters.get('comment'):
-			conditions.append(['comment', 'contains', filters['comment']])
-
-
-		self.__debug(str(conditions))
-
-		conditions = {
-	        'conditions': {
-	            'operator': 'and',
-	            'conditions': conditions
-	            }
-	        }
-		return conditions
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.Assetfile_build_query(self)
 
 
 	def	_set_toolbar(self):

@@ -2,6 +2,7 @@ import re
 import qshot.sql.model as m
 
 
+
 def expand_shotname(text):
 	try:
 		chunks = text.split('%')

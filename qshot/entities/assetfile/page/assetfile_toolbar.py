@@ -70,32 +70,44 @@ class ToolBar(tb3.ToolBar):
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 
+		# SEQ/SHOT
+		#if not self.config_page['is_subtab']:
+		# cant hide widgets in QToolBar, so put them inside a frame in order
+		# to make them hideable
+		self.seqShotFrame = QtGui.QFrame(self)
+		self.seqShotFrame.setContentsMargins(0,0,0,0)
+
+		layout = QtGui.QHBoxLayout(self.seqShotFrame)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.sequence_label = QtGui.QLabel('    Seqs:')
+		self.sequence_combo = self._build_entity_combo('Sequence')
+		self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
+
+		self.shot_label = QtGui.QLabel('  Shots:')
+		self.shot_combo = self._build_entity_combo('Shot')
+
 		# LATEST VERSION ONLY
 		self.show_latest_version = QtGui.QCheckBox('Latest Only')
 		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
 		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
+		self.show_latest_version.clicked.connect(self._emit_filters_changed)
 
-		# SEQ/SHOT
-		if not self.config_page['is_subtab']:
-			# cant hide widgets in QToolBar, so put them inside a frame in order
-			# to make them hideable
-			self.seqShotFrame = QtGui.QFrame(self)
-			self.seqShotFrame.setContentsMargins(0,0,0,0)
+		for widget in (self.sequence_label, self.sequence_combo,
+	                   self.shot_label, self.shot_combo, self.show_latest_version):
+			layout.addWidget(widget)
+			widget.hide()
+##		else:
+##			try:
+##				daddy = self.parent().parent()
+##				daddy_page = daddy.HACKSHIT_EntityTabWidget_Page
+##				if daddy_page.page_type == 'Shot':
+##					self.show_latest_version = QtGui.QCheckBox('Latest Only')
+##					self.show_latest_version.setToolTip('Only show the most recent version for each shot')
+##					self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
+##					self.show_latest_version.clicked.connect(self._emit_filters_changed)
+##					self.mainLayout.addWidget(
 
-			layout = QtGui.QHBoxLayout(self.seqShotFrame)
-			layout.setContentsMargins(0,0,0,0)
-
-			self.sequence_label = QtGui.QLabel('    Seqs:')
-			self.sequence_combo = self._build_entity_combo('Sequence')
-			self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
-
-			self.shot_label = QtGui.QLabel('  Shots:')
-			self.shot_combo = self._build_entity_combo('Shot')
-
-			for widget in (self.sequence_label, self.sequence_combo,
-			               self.shot_label, self.shot_combo):
-				layout.addWidget(widget)
-				widget.hide()
 
 		# DATE
 		self.date_added_checkbox = QtGui.QCheckBox('')
@@ -127,7 +139,7 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		self.mainLayout.addWidget(self.status_combo)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
-		self.mainLayout.addWidget(self.show_latest_version)
+		#self.mainLayout.addWidget(self.show_latest_version)
 
 
 ##		if not self.config_page['is_subtab']:
@@ -135,8 +147,8 @@ class ToolBar(tb3.ToolBar):
 ##			               self.shot_label, self.shot_combo):
 ##				self.mainLayout.addWidget(widget)
 
-		if not self.config_page['is_subtab']:
-			self.mainLayout.addWidget(self.seqShotFrame)
+		#if not self.config_page['is_subtab']:
+		self.mainLayout.addWidget(self.seqShotFrame)
 
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.date_added_checkbox)
@@ -148,6 +160,7 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.text_search_code)
 
+		self._on_link_type_changed('')
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
@@ -201,9 +214,10 @@ class ToolBar(tb3.ToolBar):
 		    #'hot_id': date_added,
 			'version':    '',
 		    'status':    status}
-		#seq = self.toolBar.sequence_combo.text()
-		#if seq:
-		#	seq
+		if hasattr(self.toolBar, 'sequence_combo'):
+			seq = self.toolBar.sequence_combo.currentText()
+			if seq:
+				filters['shot_id'] = self.toolBar.sequence_combo._shot_ids[seq]
 
 		if not self.config_page['is_subtab']:
 			filters['link_type'] = self.toolBar.link_type.currentText()
@@ -222,6 +236,15 @@ class ToolBar(tb3.ToolBar):
 		if not self.config_page['is_subtab']:
 			self.sequence_label.setVisible(entity_type=='Shot')
 			self.sequence_combo.setVisible(entity_type=='Shot')
+			self.show_latest_version.setVisible(entity_type=='Shot')
+		else:
+			daddy = self.parent().parent()
+			daddy_page = daddy.HACKSHIT_EntityTabWidget_Page
+			if daddy_page.page_type=='Shot':
+				self.show_latest_version.show()
+			else:
+				self.show_latest_version.hide()
+
 ##			self.shot_label.setVisible(entity_type=='Shot')
 ##			self.shot_combo.setVisible(entity_type=='Shot')
 
@@ -268,13 +291,15 @@ class SequenceCombo(QtGui.QComboBox):
 		self._project_id = project_id
 
 	def mousePressEvent(self, *x):
-		super(SequenceCombo, self).mousePressEvent(*x)
 		if not self._sequence_names:
+			self.setCursor(Qt.BusyCursor)
 			self._sequence_names, self._shot_ids = knutsen_shots_w_gallery(self._project_id)
 			self.addItem('')
 			for q in self._sequence_names:
 				self.addItem(q)
 			self.view().setMinimumHeight(len(self._sequence_names*14))
+			self.setCursor(Qt.ArrowCursor)
+		super(SequenceCombo, self).mousePressEvent(*x)
 
 def knutsen_shots_w_gallery(project_id):
 	import time
