@@ -2,6 +2,7 @@ import re
 import qshot.sql.model as m
 
 
+
 def expand_shotname(text):
 	try:
 		chunks = text.split('%')
@@ -52,8 +53,15 @@ def text_search(self, entity_type, text):
 		q = q.filter(m.Task.code.like(text))
 
 	elif entity_type=='Shot':
+		# shortname search
+		# todo: Project config for shortnames; dont include q s
+		if len(text)==3\
+		and text[0] not in ('q','s')\
+		and not text[0].isdigit() and text[1].isdigit() and text[2].isdigit():
+			q = q.filter(m.Shot.shortname==text)
+
 		# qvisten specific
-		if text.startswith('q') and all([x.isdigit() for x in text[1:]]):
+		elif text.startswith('q') and all([x.isdigit() for x in text[1:]]):
 			# string is q1, q01, q001
 			num = int(text[1:])
 			if num < 10:
