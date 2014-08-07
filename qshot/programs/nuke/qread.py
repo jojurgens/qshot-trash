@@ -234,7 +234,6 @@ class Qread(object):
 		if node['disable'].value():
 			print 'Skipping disabled node', node['name'].value()
 			return
-
 		print '-'*80
 		print '8791: set_reader_paths()'
 		#V = self.version
@@ -428,6 +427,21 @@ class Qread(object):
 		if self.lowres_format=='jpeg':
 			write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
 		write_lowres['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_lowres)
+
+		try:
+			write_exr = writenodes.get('qWrite_EXR_master')
+			write_tiff = writenodes.get('qWrite_Tiff_lowres')
+
+			write_exr['file'].setValue(path_highres.replace('.dpx', '.exr'))
+			write_tiff['file'].setValue(path_lowres.replace('.jpeg', '.tiff'))
+			write_tiff['file_type'].setValue('tiff')
+			write_tiff['datatype'].setValue('16 bit')
+			write_tiff['compression'].setValue('LZW')
+		except:
+			pass
+
+		#write_master['file_type'].setValue(self.highres_format)
+		#write_master['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_highres)
 
 		return path_highres
 

@@ -16,7 +16,7 @@ import qshot.programs.nuke.qread as qr
 nuke = qr.nuke
 from qshot.programs.nuke.unittest_version import VERSION
 
-TEST_FILES_ON_DISK=os.getenv('USERDOMAIN')=='QVISTEN'
+TEST_FILES_ON_DISK = os.getenv('USERDOMAIN', '')=='QVISTEN'
 
 class Test_Qread(object):
 
