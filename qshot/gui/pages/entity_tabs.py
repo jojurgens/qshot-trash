@@ -199,6 +199,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			except:
 				print 'PROJECT USERS NADA'
 
+			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
+			ADD_TAB(self.tabs['filesizes'], "File Sizes")
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Related Tasks')
@@ -284,6 +286,8 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
+			elif visible_tab._widget_namex == 'ProjectFileSizes':
+				self.tabs['filesizes'].load(data[0])
 			else:
 				_load_assetfile()
 
@@ -735,20 +739,32 @@ class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
 
 
-class WevView(QtGui.QWidget):
-	def __init__(self, parent):
-		super(WevView, self).__init__(parent)
+class ProjectFileSizes(QtGui.QWidget):
+	_widget_namex = 'ProjectFileSizes'
+	_WIDGETNAMEX = 'ProjectFileSizes'
+	def __init__(self, parent, config_page):
+		super(ProjectFileSizes, self).__init__(parent)
+		from qshot.qt.QtWebKit import QWebView
+		self.webView = QWebView()
+		self.webView.setUrl(QtCore.QUrl(
+			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
 
-		from qshot.qt import QtWebKit
+		lay = QtGui.QVBoxLayout(self)
+		lay.addWidget(self.webView)
 
-		#super(WEBTEST,self).__init__(parent)
-		#self.widget = self
-		#self.setUrl(QtCore.QUrl('http://www.mrdoob.com/#/137/voxels_liquid'))
-		layout = QtGui.QVBoxLayout(self)
-		#self.widget.setLayout(layout)
-		self.webview = QtWebKit.QWebView(self)
-		layout.addWidget(self.webview)
-		self.webview.setUrl(QtCore.QUrl('http://dhtmlx.com/docs/products/dhtmlxGantt/01_basic.html'))
+	def clear(self):
+		#self.webView.setHtml('')
+		self.webView.setUrl(QtCore.QUrl(
+			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
+
+	def load(self, project):
+		report = project['report']
+		if os.getenv('USERDOMAIN', '')=='knut' and report:
+			report = report.replace('R:/qshot/foldersizes_reports', 'S:/foldersizes_reports')
+		if report:
+			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
+		else:
+			self.clear()
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
