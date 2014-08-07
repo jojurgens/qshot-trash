@@ -101,10 +101,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			if p['code'] in ('knutsen',
 			                 'rulletrappen',
 			                 'kongsberg_uae',
-			                 #'aukrust_maaneferd',
-			                 'solan2_animatic3',
 			                 'solan2_animatic35',
-			                 'aukrust_maaneferd',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
@@ -134,13 +131,6 @@ class ProjectButtonMenu(QtGui.QMenu):
 		self.add_project_actions(submenu_old_projects,
 		                         [p for p in projects2 if p and p['status'] != 'Test'])
 
-		submenu_test_projects = QtGui.QMenu(self)
-		submenu_test_projects.setTearOffEnabled(True)
-		submenu_test_projects.setTitle('Test Projects')
-		self.addMenu(submenu_test_projects)
-		self.add_project_actions(submenu_test_projects,
-		                         [p for p in projects2 if p and p['status'] == 'Test'])
-		self.addSeparator()
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self.add_project_actions(self, [x])
