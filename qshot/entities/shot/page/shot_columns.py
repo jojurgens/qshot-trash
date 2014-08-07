@@ -58,7 +58,21 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
 		                       private = not CONFIG.NEW_STYLE_STATUSES),
 
-		    ('tagstr',    'Taags',         'str',      edit   , {'hidden': False,
+
+
+##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+##		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+
+		    ('tagstr',    'Tags',         'str',      edit   , {'hidden': False,
 		                                                         'lineBreaks': False,
 		                                                         'width':100,
 		                                                         'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
@@ -109,19 +123,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': not SOLAN2,
 		                                                                 'private': not SOLAN2,
 		                                                                 'columnGroup': 'Editorial'}),
-
-
-			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
-		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
-		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
-		                                                                 'columnGroup': 'Solan Animatic Merge'}),
-		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
-		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
-		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
 ##			('screenplay',      '',         'str',     edit,    {'hidden':  'solan2_animatic2' not in projectname,
 ##		                                                         'private': 'solan2_animatic2' not in projectname,

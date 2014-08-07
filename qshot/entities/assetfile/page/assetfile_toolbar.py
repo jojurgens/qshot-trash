@@ -164,7 +164,8 @@ class ToolBar(tb3.ToolBar):
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
-			combo = SequenceCombo(self, self.config_page['project']['id'])
+			# won't have project id if this is actually project page - doesnt matter
+			combo = SequenceCombo(self, self.config_page['project'].get('id'))
 		else:
 			combo = QtGui.QComboBox(self)
 		#combo.addItem('')
