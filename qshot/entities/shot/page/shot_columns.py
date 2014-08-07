@@ -10,6 +10,7 @@ from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, Ve
 import qshot.qgrid.delegates
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
+import qshot.entities.shot.page.shot_cell as shot_cell
 
 class PriorityColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
@@ -97,15 +98,31 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('edit_out',      'Edit Out',  'int',      edit   , {'hidden': not _MAYA}),
 
 		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right'}),
-			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
-		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
-		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
-		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
+##			('sm_match',  'Cut/Frames match',    'str',      False,   {'hidden': not SOLAN2,
+##		                                                               'cellDelegateClass': FuckYouRasmusDelegate}),
+##		    ('sm_anm_cuts',   'Cuts 2/3',    'str',      False,   {'hidden': not SOLAN2}),
+##		    ('sm_anm_source',   'Animatic Source',    'int',      False,   {'hidden': not SOLAN2}),
 
 			('seconds',       'Seconds',   'str',      False,   {'align': 'right', 'hidden': False}),
 ##			('movie_date',    '',          'str',      False,   {'align': 'right', 'hidden': not SOLAN, 'wordwrap': True}),
 			('fps',           '',          'int',      False,   {'align': 'right', 'hidden': True}),
+
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
+
+##			('sm_match',  'Cut/Frames match',       'str',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+##		                                                                 'cellDelegateClass': shot_cell.FuckYouRasmusDelegate,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+##		    ('sm_anm_cuts',   'Cuts 2/3',           'str',      False,  {'hidden': not SOLAN2,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+		    ('sm_anm_source',   'Animatic Source',  'int',      False,  {'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
+		                                                                 'columnGroup': 'Solan Animatic Merge'}),
+##			('sm_breakdown_status',  'BD Status',   'str',      True,   {'hidden': not SOLAN2,'private': not SOLAN2,
+##		                                                                 'cellDelegateClass': shot_cell.FuckYouMaipoDelegate,
+##		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
 			('projectname',    'Project',   'str',     False,   {'hidden': True}),
 			('seqname',        'Sequence',  'str',     False,   {'hidden': True}),
