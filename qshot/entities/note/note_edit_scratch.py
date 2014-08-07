@@ -32,6 +32,7 @@ SET_STATUS = CONFIG.IS_DEV
 SHOW_RECIPIENTS = False
 
 def NOTEEDIT_screenGrab(self):
+	LOG('')
 	def callback(slef, what, path):
 		slef._on_received_drop(path)
 
@@ -42,6 +43,7 @@ def NOTEEDIT_screenGrab(self):
 
 
 def find_note(*args, **kwargs):
+	LOG('')
 	return m.Note.find_one(*args, **kwargs)
 
 def DATA_save_dropped_attachment(self, path):
@@ -146,6 +148,7 @@ def filepath_unicode_check(self, path):
 
 
 def NOTEEDIT_load_note_in_form(self, note):
+	LOG('')
 	#self.hide()
 	if 'project' in note and note['project']['status'].lower()!='active':
 		self.setDisabled(True)
@@ -457,7 +460,8 @@ def NOTEEDIT_save_note(self,
 
 def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 		"""Add the note that was created to those displayed
-TODO: Should use standardised inject method"""
+		TODO: Should use standardised inject method"""
+		LOG('')
 		current_notes = self.DADDY.GRID.ENTITY_LIST2
 		if creating_new:
 			# add new note to grid
@@ -583,6 +587,7 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	scroll.setSliderPosition(scroll.maximum())
 
 def DATA_save_reply(note_id, reply_text):
+	LOG('')
 	reply = Reply(code = str(dt.datetime.now()),
 	              content = reply_text,
 	              author = qshot.LoggedInUser.name.capitalize())
@@ -636,6 +641,7 @@ def _add_replybox(self):
 
 
 def NOTEEDIT_check_for_unsaved_changes(self, **kwargs):
+	LOG('')
 	if self.JUST_SHUT_THE_FUCK_UP:
 		return
 	if self.is_writing_note():
@@ -697,6 +703,7 @@ def NOTEEDIT_set_dirty(self, force=False):
 
 
 def NOTEEDIT_check_subject_text(self):
+	LOG('')
 	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
 	if '\n' in text or '\t' in text or text.startswith(' '):
 		text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
@@ -729,6 +736,7 @@ def NOTEEDIT_check_subject_text(self):
 			self.popups['subject_length_warning'].hide()
 
 def NOTEEDIT_is_writing_reply(self):
+	LOG('')
 	return self.gui.frame_add_reply.isVisible()
 
 
@@ -768,6 +776,7 @@ def NOTEEDIT_set_mode(self, what, state):
 
 
 def hide_reply_visibility(self, on_off=False):
+	LOG('')
 	self.gui.button_reply_save.hide()
 	self.gui.button_reply_cancel.hide()
 
@@ -943,6 +952,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 
 
 def show_popup_message(self, what, lines, timeout=4000, move_to=None):
+	LOG('')
 	from qshot.qt.gpl.message import PopupMessageWidget
 	popup = self.popups[what]
 	#if what=='subject_length':

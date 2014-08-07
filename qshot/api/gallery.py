@@ -1,3 +1,4 @@
+# fail rb16 rb25
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)
@@ -25,6 +26,42 @@ def _log(level, text, verbosity, start_time=0):
 			print '[qshot.api.gallery] ' + text
 
 OVERWRITE = True
+LATEST_SHITBANG_VERSION = True
+
+
+def find(conditions, show_latest_version=False):
+	import qshot.api.query
+	queryset = qshot.api.query.QuerySet('Assetfile', conditions)
+	tm = time.time()
+	db_entities = queryset.query.all()
+	print 'DO NEW QUERY', round(time.time()-tm, 3)
+	result = [e.extract() for e in db_entities]
+
+	for i, e in enumerate(result):
+		for k, v in e.items():
+			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+				e[k] = v.replace('\\','/')
+
+	if show_latest_version \
+	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
+		shots_versions = {}
+		for f in result:
+##			version = f['name'].split('_')[-1].split(' ')[0]
+##			if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
+##				#print splat, f
+			shots_versions.setdefault(f['shot_id'], {})
+			shots_versions[f['shot_id']].setdefault(f['version'], [])
+			shots_versions[f['shot_id']][f['version']].append(f)
+
+		latest_versions = []
+		for shot_id, versions in shots_versions.items():
+			#for v in sorted(versions.keys()):
+			latest_shot_versions = versions[sorted(versions.keys())[-1]]
+			latest_versions.extend(latest_shot_versions)
+		print 'Latest version: %i of %i' % (len(result), len(latest_versions))
+		return latest_versions
+
+	return result
 
 def create(entity, dropped,
            type=None,
