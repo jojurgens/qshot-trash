@@ -113,12 +113,14 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
-	def __init__(self, parent, SUBTAB_ARGS):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
 
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
+		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
+		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
 		if look['colors']['EntityTabWidget']:
@@ -424,6 +426,12 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 
+		try:
+			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
+		except:
+			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
+		self.HACKSHIT_EntityTabWidget = parent
+		
 		self.parent_page_config = parent_page_config
 		self.page_module = qshot._get_page_module(page_type,
 		                                          parent_page_config['projectname'],
@@ -460,6 +468,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def build(self):
 		self.__debug('')
 		self.content = self.page_module.Page(self, **self.args)
+		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
+		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
+		self.content.HACKSHIT_EntityTab = self
 		self.content.build()
 		self.setContentsMargins(0,0,0,0)
 		self.content.widget.setContentsMargins(0,0,0,0)
