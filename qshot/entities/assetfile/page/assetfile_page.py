@@ -162,31 +162,32 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def get_filters(self):
-		type = self.toolBar.filter_type.get_value()
-		status = self.toolBar.status_combo.get_value()
-		if type:
-			type = type['name']
-			type = type.split(' ')
-		if status:
-			status = status['code']
-		date_added = None
-		if self.toolBar.date_added_checkbox.isChecked():
-			date_added = self.toolBar.date_added_edit.date().toPyDate()
-
-		filters = {
-		    'type': type,
-			'path': self.toolBar.text_search_path.text(),
-			'comment': self.toolBar.text_search_code.text(),
-			'date_added': date_added,
-			'version': '',
-		    'status': status}
-
-		if not self.config_page['is_subtab']:
-			filters['link_type'] = self.toolBar.link_type.currentText()
-
-##		if hasattr(self.toolBar, 'filter_version'):
-##			filters['version'] = self.toolBar.filter_version.currentText()
-		return filters
+		return self.toolBar.get_filters()
+##		type = self.toolBar.filter_type.get_value()
+##		status = self.toolBar.status_combo.get_value()
+##		if type:
+##			type = type['name']
+##			type = type.split(' ')
+##		if status:
+##			status = status['code']
+##		date_added = None
+##		if self.toolBar.date_added_checkbox.isChecked():
+##			date_added = self.toolBar.date_added_edit.date().toPyDate()
+##
+##		filters = {
+##		    'type': type,
+##			'path': self.toolBar.text_search_path.text(),
+##			'comment': self.toolBar.text_search_code.text(),
+##			'date_added': date_added,
+##			'version': '',
+##		    'status': status}
+##
+##		if not self.config_page['is_subtab']:
+##			filters['link_type'] = self.toolBar.link_type.currentText()
+##
+####		if hasattr(self.toolBar, 'filter_version'):
+####			filters['version'] = self.toolBar.filter_version.currentText()
+##		return filters
 
 
 	def _on_received_drop(self, view, cell, dropped):

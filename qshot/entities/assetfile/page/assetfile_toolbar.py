@@ -17,6 +17,8 @@ class ToolBar(tb3.ToolBar):
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+	def __init__(self, *args, **kwargs):
+		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_items(self):
 		self.__debug('')
@@ -85,6 +87,7 @@ class ToolBar(tb3.ToolBar):
 
 			self.sequence_label = QtGui.QLabel('    Seqs:')
 			self.sequence_combo = self._build_entity_combo('Sequence')
+			self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
 
 			self.shot_label = QtGui.QLabel('  Shots:')
 			self.shot_combo = self._build_entity_combo('Shot')
@@ -147,43 +150,82 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _build_entity_combo(self, entity_type):
-		combo = QtGui.QComboBox()
-		combo.addItem('')
+		if entity_type=='Sequence':
+			combo = SequenceCombo(self, self.config_page['project']['id'])
+		else:
+			combo = QtGui.QComboBox(self)
+		#combo.addItem('')
 		if entity_type=='Sequence':
 			combo.setMinimumWidth(63)
 			combo.setMaximumWidth(63)
 			combo.view().setMinimumWidth(200)
-			combo.view().setMinimumHeight(500)
 		else:
 			combo.setMinimumWidth(100)
 			combo.setMaximumWidth(100)
 
-		import qshot.api.cache as api_cache
-		def fill_combo(entities):
-			for i, e in enumerate(entities):
-				if e['entity_type'] == 'Sequence':
-					combo.addItem('%s - %s' % (e['code'], e['title']))
-				else:
-					combo.addItem(e['code'])
-
-		thread = api_cache.ApiCacheThread(self, entity_type,
-	                                      self.config_page['project']['id'])
-		thread.found_entities.connect(fill_combo)
-		thread.start()
+##		#import qshot.api.cache as api_cache
+##		def fill_combo(entities):
+##			for i, e in enumerate(entities):
+####				if e['entity_type'] == 'Sequence':
+####					raise Exception('
+####					combo.addItem('%s - %s' % (e['code'], e['title']))
+####				else:
+##				combo.addItem(e['code'])
+##
+##		thread = api_cache.ApiCacheThread(self, entity_type,
+##	                                      self.config_page['project']['id'])
+##		thread.found_entities.connect(fill_combo)
+##		thread.start()
 
 		return combo
 
 
-	def _emit_filters_changed(self):
+	def get_filters(self):
+		self.toolBar = self
+		type = self.toolBar.filter_type.get_value()
+		status = self.toolBar.status_combo.get_value()
+		if type:
+			type = type['name']
+			type = type.split(' ')
+		if status:
+			status = status['code']
+		date_added = None
+		if self.toolBar.date_added_checkbox.isChecked():
+			date_added = self.toolBar.date_added_edit.date().toPyDate()
+
+		filters = {
+		    'type':       type,
+			'path':       self.toolBar.text_search_path.text(),
+			'comment':    self.toolBar.text_search_code.text(),
+		    'date_added': date_added,
+		    #'hot_id': date_added,
+			'version':    '',
+		    'status':    status}
+		#seq = self.toolBar.sequence_combo.text()
+		#if seq:
+		#	seq
+
+		if not self.config_page['is_subtab']:
+			filters['link_type'] = self.toolBar.link_type.currentText()
+
+##		if hasattr(self.toolBar, 'filter_version'):
+##			filters['version'] = self.toolBar.filter_version.currentText()
+		return filters
+
+
+	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.signal_assetfile_filters_changed.emit()
+
 
 	def _on_link_type_changed(self, entity_type):
 		if not self.config_page['is_subtab']:
 			self.sequence_label.setVisible(entity_type=='Shot')
 			self.sequence_combo.setVisible(entity_type=='Shot')
-			self.shot_label.setVisible(entity_type=='Shot')
-			self.shot_combo.setVisible(entity_type=='Shot')
+##			self.shot_label.setVisible(entity_type=='Shot')
+##			self.shot_combo.setVisible(entity_type=='Shot')
+
+
 
 class DateEdit(QtGui.QDateEdit):
 	clicked = QtCore.pyqtSignal()
@@ -218,18 +260,67 @@ class DateEdit(QtGui.QDateEdit):
 ##		self.checkBox.setChecked(state)
 ##		self.setStyleSheet(['color:grey',''][state])
 
+class SequenceCombo(QtGui.QComboBox):
+	def __init__(self, parent, project_id):
+		super(SequenceCombo, self).__init__(parent)
+		self._sequence_names = None
+		self._shot_ids = None
+		self._project_id = project_id
+
+	def mousePressEvent(self, *x):
+		super(SequenceCombo, self).mousePressEvent(*x)
+		if not self._sequence_names:
+			self._sequence_names, self._shot_ids = knutsen_shots_w_gallery(self._project_id)
+			self.addItem('')
+			for q in self._sequence_names:
+				self.addItem(q)
+			self.view().setMinimumHeight(len(self._sequence_names*14))
+
+def knutsen_shots_w_gallery(project_id):
+	import time
+	from qshot.sql.helpers import execute
+	tm = time.time()
+	query = """\
+	SELECT Sequence.id AS "Sequence.id", Sequence.code AS "Sequence.code",
+	       Sequence.title AS "Sequence.title", Shot.id AS "Shot.id" FROM Shot
+	LEFT OUTER JOIN `Assetfile` ON Assetfile.shot_id=Shot.id
+	LEFT OUTER JOIN `Sequence` ON Sequence.id=Shot.sequence_id
+	WHERE Assetfile.shot_id IS NOT NULL
+	  AND Shot.project_id=%i
+	  AND Shot.retired!=1 AND Assetfile.retired!=1
+	GROUP BY Shot.id
+	ORDER BY Sequence.code""" % project_id
+	result = execute(query)
+	print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
+	sequence_names = ['%s - %s' % (q['Sequence.code'], q['Sequence.title']) for q in result]
+	sequence_names = sorted(set(sequence_names))
+	shot_ids = {}
+	for q in result:
+		key = '%s - %s' % (q['Sequence.code'], q['Sequence.title'])
+		shot_ids.setdefault(key, [])
+		shot_ids[key].append(q['Shot.id'])
+	return sequence_names, shot_ids
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = ToolBar(None, page_type='Assetfile', project='knutsen', config_page=config_page)
-##	widget = QtGui.QWidget()
-##	lay = QtGui.QVBoxLayout(widget)
-##	checkBox = QtGui.QCheckBox('Enable')
-##	dateedit = DateEdit(widget, checkBox)
-##	def onChange(*x):
-##		print x, dateedit.date().toPyDate()
-##	dateedit.dateChanged.connect(onChange)
-##	lay.addWidget(checkBox)
-##	lay.addWidget(dateedit)
+	widget = ToolBar(None,
+	                 page_type='Assetfile',
+	                 project='knutsen',
+	                 config_page={'is_subtab': False,
+	                              'project': {u'code': u'knutsen',
+	                                          u'id': 408,
+	                                          u'name': u'Knutsen & Ludvigsen',
+	                                          u'project_type': u'Feature Film',
+	                                          u'status': u'Active'},
+	                              'debug': True,
+	                              'page_type': 'Assetfile'})
+
+	def on_filters_changed():
+		filters = widget.get_filters()
+		for k,v in filters.items():
+			if v:
+				print k.ljust(12),v
+	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
+
 	widget.show()
 	app.exec_()
