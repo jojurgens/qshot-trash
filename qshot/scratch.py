@@ -101,7 +101,6 @@ def load_takes(self, projectname, filters, step, load_id):
 	                     emit_selection_changed=False,
 	                     caller='TATATATTATATA.load_takes')
 	__tm_load_shot = time.time()-tm
-	print 'SHOT YEAH'
 
 	from qshot.sql.model import Version
 	columns = [Version.id, Version.code, Version.projectname, Version.project_id,

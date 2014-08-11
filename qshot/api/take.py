@@ -1,3 +1,4 @@
+import qshot
 from qshot.sql.model import Project, Shot, Take
 import qshot.api._base as api_base
 
@@ -23,51 +24,62 @@ def create_if(project, shot, code, commit=True):
 
 
 def update(take,
-           code      = -1,
-           name      = -1,
-           project   = -1,
-           sequence  = -1,
-           shots     = -1,
-           shotname  = -1,
-           versions  = -1,
-           finished  = -1,
+           code         = qshot.NO_VALUE,
+           name         = qshot.NO_VALUE,
+           project      = qshot.NO_VALUE,
+           sequence     = qshot.NO_VALUE,
+           shots        = qshot.NO_VALUE,
+           shotname     = qshot.NO_VALUE,
+           versions     = qshot.NO_VALUE,
+           finished     = qshot.NO_VALUE,
 
-           layer     = -1,
-           takenum   = -1,
-           exposure_num = -1,
-           exposures = -1,
-           status    = -1,
+           layer        = qshot.NO_VALUE,
+           takenum      = qshot.NO_VALUE,
+##           exposure_num = qshot.NO_VALUE,
+           exposures    = qshot.NO_VALUE,
+           status       = qshot.NO_VALUE,
 
-           image_quality = -1,
-           length_full = -1,
-           length_real = -1,
-           length_xsheet = -1,
-           head      = -1,
-           tail      = -1,
-           animator  = -1,
-           lighting_camera = -1,
-           camera_assistant = -1,
-           camera    = -1,
-           lens      = -1,
-           iso       = -1,
-           aperture  = -1,
-           shutter   = -1,
-           camera_motion = -1,
-           aspect    = -1,
-           comment   = -1,
-           path_root = -1,
-           audio     = -1,
-           audio_offset = -1,
-           _thumbnail   = -1,
-           xml          = -1,
+           image_quality= qshot.NO_VALUE,
+           length_full  = qshot.NO_VALUE,
+           length_real  = qshot.NO_VALUE,
+           length_xsheet= qshot.NO_VALUE,
+           head         = qshot.NO_VALUE,
+           tail         = qshot.NO_VALUE,
+           animator     = qshot.NO_VALUE,
+           lighting_camera = qshot.NO_VALUE,
+           camera_assistant = qshot.NO_VALUE,
+           camera       = qshot.NO_VALUE,
+           lens         = qshot.NO_VALUE,
+           iso          = qshot.NO_VALUE,
+           aperture     = qshot.NO_VALUE,
+           shutter      = qshot.NO_VALUE,
+           camera_motion= qshot.NO_VALUE,
+           aspect       = qshot.NO_VALUE,
+           comment      = qshot.NO_VALUE,
+##           path_root    = qshot.NO_VALUE,
+           audio        = qshot.NO_VALUE,
+           audio_offset = qshot.NO_VALUE,
+           _thumbnail   = qshot.NO_VALUE,
+##           xml          = qshot.NO_VALUE,
            commit = True):
 	take = api_base.resolve('Take', take)
+	#print '\n\nUPDATE TAKE', take
+	#print "old ap, new ap: '%s' / '%s'" % (take.aperture, aperture)
 	#if shots!=-1 and not isinstance(shots, )
 	args = locals().copy()
 	del(args['take'], args['commit'])
+	changed = []
 	for k, v in args.items():
-		if v != -1:
-			setattr(take, k, v)
+		current_value = getattr(take, k)
+		if v != qshot.NO_VALUE and v != current_value:
+			if v in ('',None) and current_value in ('', None):
+				continue
+			#if v != getattr(take, k):
+			print 'Update %s' % take
+			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
+			changed.append([take, k, v])
+		# just set the thing no matter what
+		setattr(take, k, v)
 	if commit:
 		take.commit()
 	return take
