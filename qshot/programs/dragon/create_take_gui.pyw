@@ -541,7 +541,8 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
 		self.gui.label_layer_take.setStyleSheet('color:grey')
-		self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+		if shot_length and shot_seconds:
+			self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 		self._setting_initial_values = False
 
 
