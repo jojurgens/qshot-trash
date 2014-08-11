@@ -24,7 +24,7 @@ class ViewContextMenu(QtGui.QMenu):
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()
-	signal_command = QtCore.pyqtSignal(str, dict)
+	signal_command = QtCore.pyqtSignal(str, object)
 
 	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
@@ -364,7 +364,13 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def open_dir(self, pth):
+		# this will be decrepated. Just emit signal, which will be picked up
+		# somwhere upstairs and passed on to EntityPage
 		self.__debug('')
+		if self.entity_type == 'Take':
+			self.signal_command.emit('open_dir_signalBanana', {})
+##			                         [r.treeItemx._sourceData_ for r in self.selected])
+			return
 		self.__signal('open_dir: '+pth)
 
 		while not os.path.exists(pth):

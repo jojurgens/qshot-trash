@@ -68,7 +68,7 @@ class Page(shot_page.Page):
 		if what=='edit':
 			self.show_edit_gui()
 		else:
-			super(Page, self)._command_delegator(what, *args)
+			super(Page, self)._command_delegator(what, args)
 
 	def cmd_create(self):
 		#if 'qshot-dev' in __file__:

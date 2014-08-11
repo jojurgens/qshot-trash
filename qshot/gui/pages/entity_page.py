@@ -1441,6 +1441,12 @@ class EntityPage(object):
 		self.__debug(what)
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
+
+		if what == 'open_dir':
+			self.cmd_open_dir(args)
+		if what == 'open_dir_signalBanana':
+			self.cmd_open_dir(args)
+
 		if what == 'play':
 			self.cmd_play(**args)
 
@@ -1564,6 +1570,11 @@ class EntityPage(object):
 			for r in rows:
 				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
 				                                r.sourcedata['code']))
+		elif self.page_type == 'Take':
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = [dragon_paths.get_paths(**r.sourcedata) for r in rows]
+			paths = [p['take_dir'] for p in paths]
+
 		else:
 			paths = [r.sourcedata['path_root'] for r in rows]
 			paths = [p for p in paths if p]
