@@ -45,16 +45,14 @@ CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['DEFAULT TAKE STATUS',
-                     'rdy', 'ip', 'rev', 'rej', 'apr',
+             Take = ['rdy', 'ip', 'rev', 'rej', 'apr',
                      'processing', 'converted', 'denoised', 'cleanup',
                      'fin', 'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'Purge', 'Purged'],
              Asset = ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
         ),
         solan2 = _(
-            Shot = ['SOLAN SHOT STATUS',
-                    'Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
+            Shot = ['Xsheet', 'Shooting', 'Shoot Done', 'Conformed',
                     'Converted', 'Argentina', 'Cleaned', 'Comp',
                     'fin', 'omt', 'hld']
         )
@@ -108,8 +106,7 @@ CONFIG = _(
                 ),
 
             status = _(
-                Shot = ['SOLAN SHOT STATUS',
-                        'rdy', 'Shooting', 'Shoot Done',
+                Shot = ['rdy', 'Shooting', 'Shoot Done',
                         'Converted', 'Argentina', 'Cleaned', 'Comp',
                         'fin', 'omt', 'hld'],
                 Task = _solan_task_statuses_2

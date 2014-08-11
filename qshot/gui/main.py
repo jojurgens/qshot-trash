@@ -762,7 +762,7 @@ class QshotWindow(qtwindow.MainWindow):
 			page.load(_caller='jump_to')
 			QtGui.QApplication.processEvents()
 
-		elif what=='popupMessage':
+		elif what in ('popupMessage', 'show_info_popup'):
 			print 'TISSEFANT'
 			self.show_info_popup(**args)
 

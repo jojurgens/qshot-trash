@@ -774,10 +774,13 @@ class _FormBase(object):
 				self.DADDY.save()
 
 
-	def show_message(self, lines, timeout=1000):
-		from qshot.qt.gpl.message import PopupMessageWidget
-		if not hasattr(self.DADDY, '_saved_popupmessage'):
+	def show_message(self, lines, timeout=1000, force=False):
+		if 'qshot-dev' not in __file__:
 			return
+		# DECREPATE OR MOVE
+		from qshot.qt.gpl.message import PopupMessageWidget
+		#if not hasattr(self.DADDY, '_saved_popupmessage'):
+		#	return
 		if self._saved_popupmessage:
 			self._saved_popupmessage.hide()
 		w = self.gui.widget

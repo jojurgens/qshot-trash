@@ -111,15 +111,15 @@ class Grid(object):
 ##		if self.auto_load and not filters:
 ##			# hack to ensure that this is only touched once, even if the changed
 ##			# signals are fired multiple times
-##			#if self._current_filters == qshot.NO_VALUE:
+##			#if self._current _filters == qshot.NO_VALUE:
 ##			#	return
-##			self._current_filters = qshot.NO_VALUE
+##			self._current _filters = qshot.NO_VALUE
 ##
 ##			# We need to reset this after a short while. Otherwise, if load fails
-##			# for some reason, _current_filters will remain qshot.NO_VALUE and no more loading
+##			# for some reason, _current _filters will remain qshot.NO_VALUE and no more loading
 ##			# will happen
 ##			QtCore.QTimer.singleShot(1000,
-##			                    lambda: setattr(self, '_current_filters', None))
+##			                    lambda: setattr(self, '_current _filters', None))
 
 		if filters == self._current_filters and not force:
 			self.__debug('filters havent changed- abort load')

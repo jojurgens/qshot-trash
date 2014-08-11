@@ -114,6 +114,9 @@ class TreeItem(object):
 	def sourceData(self):
 		return self.itemData[0]._rowSourceData
 
+	def sourceData_JUST_ONE(self):
+		return self.itemData[0]._rowSourceData
+
 	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------
 	# --------------------------------------------------------------------------

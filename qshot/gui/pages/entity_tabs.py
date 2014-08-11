@@ -676,7 +676,7 @@ class ShotCardTab(EntityTab):
 				                          toolbar_module = None)
 
 	def build(self):
-		class ShotcardToolbar(QtGui.QWidget):
+		class ShotcardToolbar(QtGui.QFrame):
 			signal_print = QtCore.pyqtSignal()
 			signal_tear_off = QtCore.pyqtSignal()
 			signal_open_in_browser = QtCore.pyqtSignal()
@@ -687,11 +687,13 @@ class ShotCardTab(EntityTab):
 				self.setLayout(lay)
 				lay.setMargin(0)
 				self.setContentsMargins(0,0,0,0)
+				self.setMaximumWidth(30)
 
-				butt1 = FlatHoverButt(self, width=25)
-				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
-				butt1.setIcon(qicons2.actions.printer.getQIcon())
-				lay.addWidget(butt1)
+
+##				butt1 = FlatHoverButt(self, width=25)
+##				butt1.clicked[bool].connect(lambda x: self.signal_print.emit())
+##				butt1.setIcon(qicons2.actions.printer.getQIcon())
+##				lay.addWidget(butt1)
 
 				butt3 = FlatHoverButt(self, width=25)
 				butt3.clicked[bool].connect(lambda x: self.signal_open_in_browser.emit())
@@ -699,7 +701,7 @@ class ShotCardTab(EntityTab):
 				lay.addWidget(butt3)
 
 				butt2 = FlatHoverButt(self, width=25)
-				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
+##				butt1.clicked[bool].connect(lambda x: self.signal_tear_off.emit())
 				butt2.setIcon(qicons2.gui.open_in_new_window.getQIcon())
 				lay.addWidget(butt2)
 				butt2.hide()

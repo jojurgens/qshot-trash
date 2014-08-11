@@ -495,6 +495,7 @@ if __name__=='__main__':
 	           framenumber = framenumber,
 	           single_frame=single_frame,
 	           qube_label=qube_label,
+	           #type = 'RenderTest',
 	           errors='strict',
 	           verbosity=3,
 	           start_time=start_time,

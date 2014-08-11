@@ -1184,7 +1184,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="text">
-                            <string>Group</string>
+                            <string>Same As </string>
                            </property>
                           </widget>
                          </item>
@@ -1192,7 +1192,7 @@ p, li { white-space: pre-wrap; }
                           <widget class="QLineEdit" name="shot_group">
                            <property name="minimumSize">
                             <size>
-                             <width>200</width>
+                             <width>185</width>
                              <height>0</height>
                             </size>
                            </property>
