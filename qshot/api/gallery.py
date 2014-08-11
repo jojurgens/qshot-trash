@@ -1,3 +1,4 @@
+# fail rb16 rb25
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)
@@ -25,6 +26,42 @@ def _log(level, text, verbosity, start_time=0):
 			print '[qshot.api.gallery] ' + text
 
 OVERWRITE = True
+LATEST_SHITBANG_VERSION = True
+
+
+def find(conditions, show_latest_version=False):
+	import qshot.api.query
+	queryset = qshot.api.query.QuerySet('Assetfile', conditions)
+	tm = time.time()
+	db_entities = queryset.query.all()
+	print 'DO NEW QUERY', round(time.time()-tm, 3)
+	result = [e.extract() for e in db_entities]
+
+	for i, e in enumerate(result):
+		for k, v in e.items():
+			if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+				e[k] = v.replace('\\','/')
+
+	if show_latest_version \
+	   and ['link_type', 'is', [u'Shot']] in conditions['conditions']:
+		shots_versions = {}
+		for f in result:
+##			version = f['name'].split('_')[-1].split(' ')[0]
+##			if version.startswith('v') and all([x.isdigit() for x in version[1:]]):
+##				#print splat, f
+			shots_versions.setdefault(f['shot_id'], {})
+			shots_versions[f['shot_id']].setdefault(f['version'], [])
+			shots_versions[f['shot_id']][f['version']].append(f)
+
+		latest_versions = []
+		for shot_id, versions in shots_versions.items():
+			#for v in sorted(versions.keys()):
+			latest_shot_versions = versions[sorted(versions.keys())[-1]]
+			latest_versions.extend(latest_shot_versions)
+		print 'Latest version: %i of %i' % (len(result), len(latest_versions))
+		return latest_versions
+
+	return result
 
 def create(entity, dropped,
            type=None,
@@ -112,31 +149,14 @@ def create(entity, dropped,
 
 		user = None
 		if qube_label:
-			try:
-				import qshot.programs.qube.query as qq
-				jobs = qq.jobinfo(fields=['agenda'],
-					              filters={'label': qube_label, 'kind':'arnold'})
-				if jobs:
-					job = jobs[0]
-					dur = qq.calculate_durations(job)
-					ram = qq.get_memory_info(jobs[0])
-					qube_data = {
-						 'duration': qq.calculate_durations(job),
-						 'memory': qq.get_memory_info(job)}
-					for k in ('id','user','label','env','package'):
-						qube_data[k] = job[k]
-					for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
-						del(qube_data['package'][k])
-
-					args['data'] = qube_data
-					_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
-					_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
-					_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
-
-####					user = job['user']
-			except Exception as err:
-				_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-				_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+			if 'qshot-dev' in __file__:
+				args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
+			else:
+				try:
+					args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
+				except Exception as err:
+					_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+					_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 
 		#if 'approved' in f.lower():
 		#	args['status'] = 'apr'
@@ -273,6 +293,34 @@ def create(entity, dropped,
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
 
+def _extract_qube_data(qube_label, start_time, verbosity):
+	sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+	import qshot.programs.qube.query as qq
+	sys.path.pop(0)
+	jobs = qq.jobinfo(fields=['agenda'],
+		              filters={'label': qube_label, 'kind':'arnold'})
+	if jobs:
+		job = jobs[0]
+		dur = qq.calculate_durations(job)
+		ram = qq.get_memory_info(jobs[0])
+		qube_data = {
+			 'duration': qq.calculate_durations(job),
+			 'memory': qq.get_memory_info(job)}
+		for k in ('id','user','label','env','package'):
+			qube_data[k] = job[k]
+		for k in ('regex_errors', 'regex_maxLines', 'regex_outputPaths', 'regex_highlights'):
+			del(qube_data['package'][k])
+
+		_log(1, 'Found Qube Arnold job %s' % job['id'], verbosity, start_time)
+		_log(3, '   Qube time total: %s' % qube_data['duration']['total'], verbosity, start_time)
+		_log(3, '   Arnold peak: %s' % qube_data['memory']['highest'], verbosity, start_time)
+
+		# set the LoggedInUser to whoever submitted this job
+		import qshot
+		qshot.LoggedInUser.set_user(job['user'])
+		return qube_data
+
+
 def _extract_video_thumbnail(f):
 	from qshot.lib.video import create_video_thumbnail
 	import tempfile
@@ -386,18 +434,32 @@ def __stoopid_path_hackshit(Path, path, start_time, _log):
 	if not path.exists():
 		# try with different padding
 		parent, num, ext = path.splitnum()
-		if len(num)==4:
-			num = int(num)
-			path = Path('{parent}-beauty.{num:05d}.png'.format(**locals()))
-			_log(1, "Use 4 digit padding", 1, start_time)
-		else:
-			num = int(num)
-			path = Path('{parent}-beauty.{num}.png'.format(**locals()))
-			_log(1, "Use 5 digit padding", 1, start_time)
-	if not path.exists():
-		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
-		raise OSError('File not found '+orig_path)
-	return path
+		num = int(num)
+		for goddamn in [
+		    '{parent}-beauty.{num:04d}.png',
+		    '{parent}-beauty.{num:05d}.png',
+		    '{parent}{num:04d}_beauty.png',
+		    '{parent}{num:05d}_beauty.png']:
+			path = Path(goddamn.format(**locals()))
+			if path.exists():
+				return path
+
+##		if len(num)==4:
+##			num = int(num)
+##			path = Path('{parent}-beauty.{num:05d}.png'.format(**locals()))
+##			if path.exists():
+##				_log(1, "Use 4 digit padding", 1, start_time)
+##				return path
+##
+##			path = Path('{parent}.{num:05d}_beauty.png'.format(**locals()))
+##		else:
+##			num = int(num)
+##			path = Path('{parent}-beauty.{num}.png'.format(**locals()))
+##			_log(1, "Use 5 digit padding", 1, start_time)
+##	if not path.exists():
+##		_log(1, 'Failed to replace path "%s" with "%s"' % (orig_path, path), 1, start_time)
+	raise OSError('File not found '+orig_path)
+	#return path
 
 
 
@@ -433,6 +495,7 @@ if __name__=='__main__':
 	           framenumber = framenumber,
 	           single_frame=single_frame,
 	           qube_label=qube_label,
+	           #type = 'RenderTest',
 	           errors='strict',
 	           verbosity=3,
 	           start_time=start_time,

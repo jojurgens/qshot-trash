@@ -20,7 +20,7 @@ __packagename__ = 'qShot'
 __previous_version__ = '2.2.2'
 __version_string__ = '%s' % __version__
 __version_letter__ = '' # nuke render submit still using this
-__doc_version__ = '2.2.3'
+__doc_version__ = '2.2.4'
 
 # used when saving qt settings
 __id__ = ('qshot', '2.2.3')

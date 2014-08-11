@@ -224,6 +224,7 @@ class CreateAsset(CreateEntity):
 		# it may be none-default
 		self.something_dropped = False
 
+		self.something_dropped = False
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.update_paths)

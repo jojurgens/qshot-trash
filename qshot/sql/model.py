@@ -93,6 +93,9 @@ class Project(EntityBase, DeclarativeBase):
 
 	youtube        = sq.Column(sq.String(256),  nullable=True)
 	vimeo          = sq.Column(sq.String(256), nullable=True)
+	report         = sq.Column(sq.String(256), nullable=True)
+	size           = sq.Column(sq.Integer, nullable=True)
+	file_count     = sq.Column(sq.Integer, nullable=True)
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -484,10 +487,13 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256), nullable=True)
+	shortname   = sq.Column(sq.String(16), nullable=True)
+	_color      = sq.Column(sq.String(16), nullable=True)
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
-	status      = sq.Column(sq.String(8), nullable=True)
+	tagstr      = sq.Column(sq.Unicode(2000), nullable=True)
+	status      = sq.Column(sq.String(64), nullable=True)
 	priority    = sq.Column(sq.Integer, nullable=True)
 
 	# solan
@@ -544,6 +550,8 @@ class Shot(EntityBase, DeclarativeBase, ProjectLink_mixin):
 	sm_match          = sq.Column(sq.Unicode(256), nullable=True)
 	sm_anm_cuts       = sq.Column(sq.Unicode(256), nullable=True)
 	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
+	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
+	shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 
 ##	@sq.orm.validates('project')

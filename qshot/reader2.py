@@ -29,6 +29,40 @@ if 1:
 			                    joinedload = joinedload,
 			                    step = step,
 			                    **filters)
+		
+		elif entity_type=='Assetfile':
+			import qshot.api.gallery as api_gallery
+			reload(api_gallery)
+			result_api = api_gallery.find(**filters)
+
+			if 'qshot-dev' in __file__:
+				import qshot.api.query
+				queryset = qshot.api.query.QuerySet(entity_type,
+					                                project = projectname,
+					                                joinedload = joinedload,
+					                                **filters)
+				tm = time.time()
+				db_entities = queryset.query.all()
+				print 'DO NEW QUERY', round(time.time()-tm, 3)
+				result = [e.extract() for e in db_entities]
+
+				for i, e in enumerate(result):
+					for k, v in e.items():
+						if 'path' in k and isinstance(v,basestring) and '\\' in v and not v.startswith('\\'):
+							e[k] = v.replace('\\','/')
+
+				if len(result) != len(result_api):
+					if ['link_type', 'is', [u'Shot']] in filters['conditions']['conditions']:
+						print 'gallery mismatch', len(result), len(result_api)
+					else:
+						print 'gallery NOT FUCKING SAMWE', len(result), len(result_api)
+
+			else:
+				print 'gallery same size'
+
+			return result_api
+			
+			
 		elif entity_type=='Take':
 			import qshot.scratch as skr
 			reload(skr)

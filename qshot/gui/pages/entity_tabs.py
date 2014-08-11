@@ -113,12 +113,14 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = qshot.loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
-	def __init__(self, parent, SUBTAB_ARGS):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
 
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
+		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
+		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
 		if look['colors']['EntityTabWidget']:
@@ -197,6 +199,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			except:
 				print 'PROJECT USERS NADA'
 
+			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
+			ADD_TAB(self.tabs['filesizes'], "File Sizes")
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Related Tasks')
@@ -282,6 +286,8 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
+			elif visible_tab._widget_namex == 'ProjectFileSizes':
+				self.tabs['filesizes'].load(data[0])
 			else:
 				_load_assetfile()
 
@@ -424,6 +430,12 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
 
+		try:
+			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
+		except:
+			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
+		self.HACKSHIT_EntityTabWidget = parent
+		
 		self.parent_page_config = parent_page_config
 		self.page_module = qshot._get_page_module(page_type,
 		                                          parent_page_config['projectname'],
@@ -460,6 +472,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def build(self):
 		self.__debug('')
 		self.content = self.page_module.Page(self, **self.args)
+		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
+		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
+		self.content.HACKSHIT_EntityTab = self
 		self.content.build()
 		self.setContentsMargins(0,0,0,0)
 		self.content.widget.setContentsMargins(0,0,0,0)
@@ -724,20 +739,32 @@ class ProjectUserTabGui(qshot.entities.user.page.user_page.Page):
 	_USER_IN_PROJECT_PAGE_HACK___basic_layout = True
 
 
-class WevView(QtGui.QWidget):
-	def __init__(self, parent):
-		super(WevView, self).__init__(parent)
+class ProjectFileSizes(QtGui.QWidget):
+	_widget_namex = 'ProjectFileSizes'
+	_WIDGETNAMEX = 'ProjectFileSizes'
+	def __init__(self, parent, config_page):
+		super(ProjectFileSizes, self).__init__(parent)
+		from qshot.qt.QtWebKit import QWebView
+		self.webView = QWebView()
+		self.webView.setUrl(QtCore.QUrl(
+			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
 
-		from qshot.qt import QtWebKit
+		lay = QtGui.QVBoxLayout(self)
+		lay.addWidget(self.webView)
 
-		#super(WEBTEST,self).__init__(parent)
-		#self.widget = self
-		#self.setUrl(QtCore.QUrl('http://www.mrdoob.com/#/137/voxels_liquid'))
-		layout = QtGui.QVBoxLayout(self)
-		#self.widget.setLayout(layout)
-		self.webview = QtWebKit.QWebView(self)
-		layout.addWidget(self.webview)
-		self.webview.setUrl(QtCore.QUrl('http://dhtmlx.com/docs/products/dhtmlxGantt/01_basic.html'))
+	def clear(self):
+		#self.webView.setHtml('')
+		self.webView.setUrl(QtCore.QUrl(
+			'file:///S:/foldersizes_reports/feature/knerten_03/report_qshot.html'))
+
+	def load(self, project):
+		report = project['report']
+		if os.getenv('USERDOMAIN', '')=='knut' and report:
+			report = report.replace('R:/qshot/foldersizes_reports', 'S:/foldersizes_reports')
+		if report:
+			self.webView.setUrl(QtCore.QUrl('file:///'+report+'/report_qshot.html'))
+		else:
+			self.clear()
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

@@ -1,6 +1,64 @@
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as QCONFIG
 
+def Assetfile_build_query(self):
+	filters = self.get_filters()
+	if self.current_entities: # self.config_page['is_subtab']
+		entity_type = self.current_entities[0]['entity_type']
+		ids = [e['id'] for e in self.current_entities]
+		conditions = [[entity_type.lower()+'_id', 'is', ids]]
+		if entity_type=='Project':
+			conditions.append(['show_in_project_gallery', 'is', [True]])
+		else:
+			conditions.append(['link_type', 'is', [entity_type]])
+	else:
+		conditions =  [
+	        ['projectname', 'is', [self.config_page['projectname']]]]
+		# This is *probably* the project wide Gallery page
+		if filters.get('link_type')=='Project':
+			conditions.append(['show_in_project_gallery', 'is', [True]])
+		elif 'link_type' in filters and filters['link_type']!='All':
+			conditions.append(['link_type', 'is', [filters['link_type']]])
+
+
+	if filters.get('type'):
+		if filters['type']==[u'(none)']:
+			conditions.append(['type', 'is', None])
+		else:
+			conditions.append(['type', 'is', filters['type']])
+
+	if filters.get('date_added'):
+		conditions.append(['created_at', '>=', filters['date_added']])
+
+	if filters.get('shot_id') and filters['link_type']=='Shot':
+		conditions.append(['shot_id', 'is', filters['shot_id']])
+
+##		if filters.get('version'):
+##			conditions.append(['version', 'is', filters['version']])
+
+	if filters.get('status'):
+		conditions.append(['status', 'is', filters['status']]) # todo (none)
+
+	if filters.get('path'):
+		conditions.append(['path_origin', 'contains', filters['path']])
+
+	if filters.get('comment'):
+		conditions.append(['comment', 'contains', filters['comment']])
+
+
+	#self.__debug(str(conditions))
+
+	conditions = {
+        'conditions': {
+            'operator': 'and',
+            'conditions': conditions
+            },
+	    'show_latest_version': self.toolBar.show_latest_version.isChecked()
+        }
+	return conditions
+	
+	
+	
 def groupingMenu_addItems(self):
 	def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False):

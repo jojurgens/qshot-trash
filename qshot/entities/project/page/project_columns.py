@@ -2,7 +2,8 @@
 from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, ProjectStatusColumn
+from qshot.gui.datatypes.project import ProjectTypeColumn, ProjectTechniqueColumn, \
+     ProjectStatusColumn, ProjectFileSizeCell, ProjectFileCountCell
 
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
@@ -25,9 +26,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('client',            'Product',     'str',      True,   None),
 			('agency',            '',            'str',      True,   None),
 			('name',              'Name',        'str',      True,   None),
+			('code',              'Code',        'str',      True,   None),
 			ProjectTechniqueColumn(gridConfig=gridConfig), # technique
 			ProjectStatusColumn(gridConfig=gridConfig),    # status
-			('code',              'Code',        'str',      True,   None),
 			('year',              '',            'str',      True,   None),
 
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':not IS_DEV}),
@@ -59,6 +60,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('youtube',           '',            'str',      True,  {'hidden': True}),
 			('vimeo',             '',            'str',      True,  {'hidden': True}),
 
+		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
+		                                                             'cellClass': ProjectFileSizeCell}),
+		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
+		                                                             'cellClass': ProjectFileCountCell}),
 			('path_root',         '',            'str',      True,  {'wordwrap':True}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True}),
