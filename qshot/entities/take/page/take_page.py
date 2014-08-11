@@ -1,3 +1,4 @@
+import weakref
 import qshot
 import qshot.config as CONFIG
 import qshot.entities.shot.page.shot_page as shot_page
@@ -36,19 +37,7 @@ class Page(shot_page.Page):
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
-
-	def cmd_create(self):
-		#if 'qshot-dev' in __file__:
-		#	reload(take_actions)
-		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
-		if not shots:
-			return self.show_error('No shot selected', title='Error')
-		take_actions.show_create_gui(self, shots[0])
-
-	def cmd_edit(self):
-		if CONFIG.reload_dragon:
-			reload(take_actions)
-		take_actions.show_edit_gui(self)
+		self._create_take_guis = []
 
 
 	def _get_module(self, projectname, what):
@@ -77,4 +66,29 @@ class Page(shot_page.Page):
 
 	def _command_delegator(self, what, args):
 		if what=='edit':
-			self.cmd_edit()
+			self.show_edit_gui()
+		else:
+			super(Page, self)._command_delegator(what, *args)
+
+	def cmd_create(self):
+		#if 'qshot-dev' in __file__:
+		#	reload(take_actions)
+		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+		if not shots:
+			return self.show_error('No shot selected', title='Error')
+		#take_actions.show_create_gui(self.widget, self, shots[0])
+		self.show_create_gui2(shots[0])
+
+	def show_create_gui2(self, shot):
+		if CONFIG.reload_dragon:
+			reload(take_actions)
+		gui = take_actions.show_create_gui2(self.widget, self, shot)
+
+		#self.DADDY._take_guis.append(weakref.proxy(gui))
+		self._create_take_guis.append(weakref.proxy(gui))
+
+	def show_edit_gui(self):
+		if CONFIG.reload_dragon:
+			reload(take_actions)
+		gui = take_actions.show_edit_gui(self)
+

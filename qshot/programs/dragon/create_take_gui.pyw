@@ -89,6 +89,7 @@ here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
+import qshot.config_tasks as config_tasks
 from qshot.ui.create_take_ui import Ui_MainWindow
 #import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
@@ -398,8 +399,6 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
 		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
-		import qshot.config_tasks as config_tasks
-		reload(config_tasks)
 		statuses = config_tasks.get_statuses('Take', 'solan2')
 		self.gui.f_status.addItems(statuses)
 

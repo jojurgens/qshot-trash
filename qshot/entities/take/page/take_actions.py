@@ -1,6 +1,6 @@
 import qshot.config as CONFIG
 
-def show_create_gui(take_page, shot):
+def show_create_gui2(parent, daddy, shot):
 	import qshot.programs.dragon.create_take_gui as cr
 	if CONFIG.reload_dragon:
 		reload(cr)
@@ -11,12 +11,12 @@ def show_create_gui(take_page, shot):
 	if shot:
 		import qshot.programs.dragon.commands as dragon_commands
 		args = dragon_commands.extract_args_from_shot(shot)
-		gui = cr.CreateTakeGui(take_page.widget, **args)
+		gui = cr.CreateTakeGui(parent, **args)
 	else:
-		gui = cr.CreateTakeGui(take_page.widget)
+		gui = cr.CreateTakeGui(parent)
 
-	gui.take_created.connect(lambda t: on_take_edited(take_page, t))
-	gui.take_saved.connect(  lambda t: on_take_edited(take_page, t))
+	gui.take_created.connect(lambda t: on_take_edited(daddy, t))
+	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t))
 
 	gui.show()
 	return gui

@@ -63,7 +63,6 @@ class Details(QtGui.QWidget):
 		self._webView_current_size = [0,0]
 		self._is_showing_webview = False
 		self._thumbnail_current_size = [0,0]
-		self._take_guis = []
 		self._junior = junior
 		self._junior = False # was a stupid idea
 
@@ -885,15 +884,11 @@ class Form(_FormBase):
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 	def create_take(self, *x):
-		import qshot.entities.take.page.take_actions as take_actions
-		if CONFIG.reload_dragon:
-			reload(take_actions)#
-		# The take page is child of the take subtab page, so it's the same when
-		# CreateTake is launched from Details tab or from the Take subtab
-		gui = take_actions.show_create_gui(self.DADDY.DADDY.sub_tabs.tabs['Take'].content,
-		                                   self.DADDY.current_entity)
-		import weakref
-		self.DADDY._take_guis.append(weakref.proxy(gui))
+		# The take page is child of the Shot > Take subtab page, so it's the same
+		# when CreateTake is launched from Details ta, from the Take subtab or when
+		# right clicking a shot
+		take_subtab_page = self.DADDY.DADDY.sub_tabs.tabs['Take'].content
+		take_subtab_page.show_create_gui2(self.DADDY.current_entity)
 
 
 	def _on_take_edited(self, *x):

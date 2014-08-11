@@ -1442,21 +1442,38 @@ class EntityPage(object):
 			self.widget.signal_command.emit(what, args)
 		if what == 'play':
 			self.cmd_play(**args)
+
 		if what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			scratch.save_MULTI_SHITBANG(self, **args)
+
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.create_xsheets(self, args)
+
 		elif what == 'create_take':
-			import qshot.entities.shot.page.shot_actions as ac
-			reload(ac)
-			ac.create_take(self, args)
+			import qshot.entities.take.page.take_actions as take_actions
+			# The take page is child of the Shot > Take subtab page, so it's the same
+			# when CreateTake is launched from Details form, from the Take subtab or when
+			# right clicking a shot
+			if self.page_type == 'Shot':
+				if self.sub_tabs:
+					take_subtab_page = self.sub_tabs.tabs['Take'].content
+				else:
+					# If this is called from a Shot right click menu, BUT it's in the
+					# Details tab shot list grid, then go fuck a silly duck
+					take_subtab_page = self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs['Take'].content
+			else:
+				take_subtab_page = self
+
+			take_subtab_page.show_create_gui2(args)
+
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
 			reload(ac)
 			ac.on_take_created(self, args['take'])
+
 		elif what in ('thumbnail_screengrab', 'gallery_screengrab'):
 			selected = self.view2().getSelected()
 			import qshot.qt.tank.thumbnail_widget as tankthumb
