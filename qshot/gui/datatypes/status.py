@@ -8,7 +8,7 @@ from qshot.qgrid.data import Cell
 from qshot.qgrid.columns import Column
 from qshot.qgrid.delegates_base import BaseDelegate
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 __icons = qicons.Shotgun().status
 
 

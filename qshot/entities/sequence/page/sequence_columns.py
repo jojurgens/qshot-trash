@@ -6,7 +6,7 @@ from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 IS_DEV = False
 class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 

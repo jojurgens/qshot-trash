@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as find

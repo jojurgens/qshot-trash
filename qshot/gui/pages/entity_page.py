@@ -41,7 +41,7 @@ SPLASH.showMessage('Loaded qshot.gui.widgets')
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 class SignalSlotManager(object):
 	__debug = loggers.register_logger('qgui.entity_pages.SignalSlotManager').debug

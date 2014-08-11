@@ -5,7 +5,7 @@ import qshot.lib.helpers as h
 
 
 from qshot.qt.color import Color2
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qgrid.delegates
 import qshot.qgrid.data
 import qshot.qgrid.columns

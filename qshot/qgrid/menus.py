@@ -1,7 +1,7 @@
 import os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.loggers
 from qshot.lib.qpath import Path # blehrrrgggh

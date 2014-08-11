@@ -1,7 +1,7 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.config as QCONFIG
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
 

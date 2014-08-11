@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.sql.helpers as sqh

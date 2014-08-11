@@ -12,7 +12,7 @@ import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 

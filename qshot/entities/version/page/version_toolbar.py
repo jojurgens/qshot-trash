@@ -2,7 +2,7 @@
 #from qshot.lib.qpath import Path
 #from qshot.gui.toolbar import *
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback

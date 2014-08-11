@@ -1,6 +1,6 @@
 from random import randint
 from qshot.qt.qthelpers import makeAction
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 
 def setup_menu(self):

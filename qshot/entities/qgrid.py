@@ -6,7 +6,6 @@ import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 COLORS = QGRID_CONFIG2.colors
-import qshot.icons as qicons
 
 # merge w project.ProjectDelegate
 # decrepate identical class in task_cell

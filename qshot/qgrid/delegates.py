@@ -11,7 +11,7 @@ are not returning the editor to the view.
 from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qgrid.editors
 import qshot.config as CONFIG

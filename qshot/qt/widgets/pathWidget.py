@@ -3,7 +3,7 @@ import os, sys
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit as lineEdit
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 
 

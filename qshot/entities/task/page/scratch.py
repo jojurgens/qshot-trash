@@ -1,7 +1,7 @@
 import datetime as dt
 import os
-import qshot.icons as qicons
-##import qshot.qt.icons as qicons
+import qshot.icons2 as qicons2
+##import qshot.icons2 as qicons
 ##
 ##def set_date(self):
 ##	reloax(timedate)
@@ -435,9 +435,9 @@ if 1:
 			#icon_yellow = r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\gui\resources\qshot\entities\note_yellow_10.png'
 			if data.value['note_count']['open']:
 				if data.value['note_count']['open_todo']:
-					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+					note_icon = qicons2.qshot.note_yellow_10.getQPixmap()
 				else:
-					note_icon = qicons.qshot.note_10.getQPixmap()
+					note_icon = qicons2.qshot.note_10.getQPixmap()
 
 
 				if r.height() < notes_new_line:
@@ -664,7 +664,7 @@ def add_BREAKDOWN_days_fucketi(self):
 	self.parent_menu.addSeparator()
 	active_users_subMenu = QtGui.QMenu(self.parent_menu)
 	active_users_subMenu.setTitle('Breakdown Day')
-	active_users_subMenu.setIcon(qicons.view.calendar.getQIcon())
+	active_users_subMenu.setIcon(qicons2.view.calendar.getQIcon())
 	self.parent_menu.addMenu(active_users_subMenu)
 
 	for i in range(1,40):
@@ -681,7 +681,7 @@ def _build_datewidget(self):
 		self.emit_signal(None, None, x)
 	submenu = QtGui.QMenu(self)
 	submenu.setTitle("Dates")
-	submenu.setIcon(qicons.view.calendar.getQIcon())
+	submenu.setIcon(qicons2.view.calendar.getQIcon())
 	self.addMenu(submenu)
 
 	if self.data['entity_type']=='Task':

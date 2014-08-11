@@ -7,7 +7,7 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.qgrid.menus

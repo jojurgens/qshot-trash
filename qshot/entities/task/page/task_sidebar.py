@@ -27,7 +27,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot import odict
 import qshot.config_tasks as config_tasks

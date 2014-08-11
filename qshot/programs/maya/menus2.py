@@ -31,7 +31,7 @@ except:
 	hud = MayaPlaceHolder()
 
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 
 class MayaCommandsMenu(QtGui.QMenu):

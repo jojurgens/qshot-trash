@@ -10,7 +10,7 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.entities.version.column import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 IS_DEV = False
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate

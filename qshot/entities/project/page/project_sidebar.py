@@ -19,7 +19,7 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.sidebar as sidebar
 import qshot.loggers

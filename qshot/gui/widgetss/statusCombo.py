@@ -230,7 +230,7 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 
 
 def demo():
-	import qshot.qt.icons as qicons
+	import qshot.icons2 as qicons
 	['aiff', 'avi', 'csv', 'document', 'excel', 'exr', 'folder', 'folders',
 	 'jpg', 'ma', 'mb', 'mov', 'nk', 'png', 'psd', 'py', 'pyc', 'rar', 'tga',
 	 'tif', 'tree', 'wav', 'xls']

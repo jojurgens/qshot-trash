@@ -19,7 +19,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 from qshot.qt.widgets.separator import Separator

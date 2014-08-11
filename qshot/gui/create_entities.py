@@ -8,7 +8,7 @@ import qshot.lib.helpers as h
 import qshot
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui as create_user_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui

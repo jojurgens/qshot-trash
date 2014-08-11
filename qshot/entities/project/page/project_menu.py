@@ -1,5 +1,5 @@
 from qshot.qt import QtCore
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.gui.menus
 
 

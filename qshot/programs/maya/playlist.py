@@ -4,7 +4,7 @@ import os
 import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as seqSetup
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 
 import apps.maya.debug.refresh_modules as rfr
 reload(qmc)

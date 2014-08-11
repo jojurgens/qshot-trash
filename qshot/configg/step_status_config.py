@@ -214,51 +214,51 @@ STATUS_CODES_NAMES = [
 #-------------------------------------------------------------------------------
 
 def get_step_icon(step): # decrepate this
-	import qshot.icons as qicons
+	import qshot.icons2 as qicons2
 	icons = {
-	    'animatic': qicons.qshot.cut,
-	    'animatic1': qicons.qshot.cut,
-	    'animatic2': qicons.qshot.cut,
-	    'animatic3': qicons.qshot.cut,
+	    'animatic': qicons2.qshot.cut,
+	    'animatic1': qicons2.qshot.cut,
+	    'animatic2': qicons2.qshot.cut,
+	    'animatic3': qicons2.qshot.cut,
 
-	    'layout': qicons.tasks.layout_12,
-	    'block':  qicons.tasks.block_12,
-	    'anim':   qicons.tasks.anim_12,
-	    'light':  qicons.tasks.light_12,
-	    'render': qicons.tasks.render_12,
-	    'fx':     qicons.tasks.fx_12,
-	    'vfx':    qicons.tasks.fx_12,
-	    'comp':   qicons.tasks.comp_12,
-	    'cleanup':qicons.tasks.cleanup_12,
-	    'clean':  qicons.tasks.cleanup_12,
+	    'layout': qicons2.tasks.layout_12,
+	    'block':  qicons2.tasks.block_12,
+	    'anim':   qicons2.tasks.anim_12,
+	    'light':  qicons2.tasks.light_12,
+	    'render': qicons2.tasks.render_12,
+	    'fx':     qicons2.tasks.fx_12,
+	    'vfx':    qicons2.tasks.fx_12,
+	    'comp':   qicons2.tasks.comp_12,
+	    'cleanup':qicons2.tasks.cleanup_12,
+	    'clean':  qicons2.tasks.cleanup_12,
 
 	    # asset
-	    'design':   qicons.qshot.design,
-	    'model':    qicons.qshot.model,
-	    'sculpt':   qicons.qshot.sculpt,
-	    'proxy':    qicons.qshot.proxy,
-	    'texture':  qicons.qshot.texture,
-	    'shading':  qicons.qshot.shading,
-	    'shapes':   qicons.qshot.shapes,
-	    'rig':      qicons.qshot.rig,
-	    #'rig_custom':qicons.qshot.rig,
-	    'skin':     qicons.qshot.skin,
-	    'fur':      qicons.qshot.fur,
-	    'sim':      qicons.qshot.fur,
-	    'cloth':    qicons.qshot.cloth,
+	    'design':   qicons2.qshot.design,
+	    'model':    qicons2.qshot.model,
+	    'sculpt':   qicons2.qshot.sculpt,
+	    'proxy':    qicons2.qshot.proxy,
+	    'texture':  qicons2.qshot.texture,
+	    'shading':  qicons2.qshot.shading,
+	    'shapes':   qicons2.qshot.shapes,
+	    'rig':      qicons2.qshot.rig,
+	    #'rig_custom':qicons2.qshot.rig,
+	    'skin':     qicons2.qshot.skin,
+	    'fur':      qicons2.qshot.fur,
+	    'sim':      qicons2.qshot.fur,
+	    'cloth':    qicons2.qshot.cloth,
 
 	    # solan2
-	    'func_rig':      qicons.qshot.rig,
-	    'turnaround':    qicons.qshot.Rotate270AntiClockwise3Green,
-	    'maipo/aukrust': qicons.shotgun.rev,
-	    'action_pose':   qicons.qshot.action_pose,
-	    'sendoff':       qicons.qshot.sendoff,
-	    'john_wright':   qicons.qshot.john_wright,
-	    'pedri':         qicons.qshot.pedri,
-	    'semafor':       qicons.qshot.semafor,
-	    'breakdown':       qicons.qshot.breakdown,
+	    'func_rig':      qicons2.qshot.rig,
+	    'turnaround':    qicons2.qshot.Rotate270AntiClockwise3Green,
+	    'maipo/aukrust': qicons2.shotgun.rev,
+	    'action_pose':   qicons2.qshot.action_pose,
+	    'sendoff':       qicons2.qshot.sendoff,
+	    'john_wright':   qicons2.qshot.john_wright,
+	    'pedri':         qicons2.qshot.pedri,
+	    'semafor':       qicons2.qshot.semafor,
+	    'breakdown':     qicons2.qshot.breakdown,
 
 	}
 	if not step:
 		return icons
-	return icons.get(step, qicons.shotgun.Task)
+	return icons.get(step, qicons2.shotgun.Task)

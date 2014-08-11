@@ -12,7 +12,7 @@ import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 from qshot.config import FEATURE, COMMERCIAL
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qgrid.controller
 
 import qshot.gui.menus

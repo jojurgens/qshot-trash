@@ -39,7 +39,7 @@ from qshot.lib.qpath import Path
 SPLASH.showMessage('Loaded qpath', True)
 import qshot.qt.window as qtwindow
 SPLASH.showMessage('Loaded qtwindow', True)
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 SPLASH.showMessage('Loaded qicons', True)
 import qshot.gui.main_pages

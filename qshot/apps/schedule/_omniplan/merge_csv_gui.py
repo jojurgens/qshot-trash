@@ -14,7 +14,7 @@ del(imp, startup)
 
 import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 from qshot.qgrid.controller import Controller
 from qshot.gui.misc import TaskHistory

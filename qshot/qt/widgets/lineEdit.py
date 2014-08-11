@@ -1,7 +1,7 @@
 import os, sys
 from qshot.qt import Qt, QtCore, QtGui
 import qshot.qt.qthelpers as qth
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 #import widgets.dragDropLineEdit as drg
 ##def _context_hack_(self, *args, **kwargs):
 ##	pass

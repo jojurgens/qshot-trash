@@ -11,7 +11,7 @@ from qshot.qt import Qt
 from qshot import Path
 QtCore, QtGui = Qc, Qu
 
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers

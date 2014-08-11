@@ -23,7 +23,7 @@ from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qgrid.delegates
 import qshot.qgrid.view
 import qshot.qgrid.model

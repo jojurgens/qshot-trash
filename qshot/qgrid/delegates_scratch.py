@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot.qt import QtGui, QtCore
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.gui.datatypes.project as dt_project
 import qshot.config_tasks as config_tasks
 

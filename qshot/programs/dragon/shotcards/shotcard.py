@@ -118,7 +118,7 @@ def do_shot(s):
 	    'moco':    s['sm_moco'],
 	    'dl': ('','Dlg')[has_dialogue],
 	    'fx': ('','Vfx')[has_vfx],
-	    'group':   s['shotgroup_name'],
+	    'group':   '&nbsp',#s['shotgroup_name'],
 
 	    'thumbnail': thumb,
 	    'printed':  datetime.datetime.now().strftime('%b %d'),

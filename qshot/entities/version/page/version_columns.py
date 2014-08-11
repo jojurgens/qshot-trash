@@ -1,4 +1,4 @@
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qgrid.columns import Column
 from qshot.gui.datatypes.thumbnail import FilmStripColumn

@@ -11,7 +11,6 @@ from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripColumn
 from qshot.entities.version.column import VersionColumn, TakeCodeCell
 from qshot.entities.version.column import VersionColumn
 import qshot.qgrid.delegates
-import qshot.icons as qicons
 
 
 from qshot.qt.color import Color2

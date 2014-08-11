@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.gui.widgetss.statusCombo as cbCombo
 import qshot.lib.helpers as h

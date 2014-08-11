@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.config_tasks as config_tasks
 import qshot.gui.widgets as entity_widgets
 
