@@ -231,6 +231,9 @@ class Qread(object):
 # 2014: decrepated set_background_HACK
 
 	def set_reader_paths(self, node, version, passname):
+		if node['disable'].value():
+			print 'Skipping disabled node', node['name'].value()
+			return
 		print '-'*80
 		print '8791: set_reader_paths()'
 		#V = self.version
@@ -425,6 +428,16 @@ class Qread(object):
 			write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
 		write_lowres['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_lowres)
 
+		try:
+			write_exr = writenodes.get('qWrite_EXR_master')
+			write_tiff = writenodes.get('qWrite_Tiff_lowres')
+			write_exr['file'].setValue(path_highres.replace('.dpx', '.exr'))
+			write_tiff['file'].setValue(path_lowres.replace('.jpeg', '.tiff'))
+			write_tiff['file_type'].setValue('tiff')
+			write_tiff['datatype'].setValue('16 bit')
+			write_tiff['compression'].setValue('LZW')
+		except:
+			pass
 		return path_highres
 
 
@@ -470,14 +483,14 @@ class Qread(object):
 
 
 
-def get_readnodes(disabled=False): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
+def get_readnodes(): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
 	'''Get list of qReadNode nodes in scene, arrange them by renderpass'''
 	nodes = {}
-	if disabled:
-		readnodes = nuke.allNodes('qRead')
-	else:
-		readnodes = [n for n in nuke.allNodes('qRead') \
-		             if not n['disable'].value()]
+	#if disabled:
+	readnodes = nuke.allNodes('qRead')
+##	else:
+##		readnodes = [n for n in nuke.allNodes('qRead') \
+##		             if not n['disable'].value()]
 	for n in readnodes:
 		key = (n['q_layer'].value().lower(), n['q_renderpass'].value().lower())
 		nodes.setdefault(key, [])
