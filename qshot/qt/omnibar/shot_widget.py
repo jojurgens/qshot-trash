@@ -96,7 +96,8 @@ class ShotGroupController(object):
 
 	def load_collections(self, slect_collection=None):
 		self.collections = execute("SELECT id,code,name FROM Shotgroup "
-		                           "WHERE projectname='solan2' ORDER BY name",
+		                           "WHERE projectname='solan2_animatic35' AND retired != 1 "
+		                           "ORDER BY name",
 		                           scoped_session=True,
 		                           inject = [['entity_type', 'Shotgroup']])
 		combo = self.widget.combo_group

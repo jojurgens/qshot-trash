@@ -253,8 +253,13 @@ def save(self, widget, key, value):
 			for tag in cnf.TAGS:
 				combo.addItem(tag)
 			combo.blockSignals(False)
-			self.form.gui.f_tagstr.setCompleter(
-				          details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
+			try:
+				self.form.gui.f_tagstr.setCompleter(
+				    details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY.widget))
+			except Exception as err:
+				print repr(err)
+				self.form.gui.f_tagstr.setCompleter(
+				    details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
 
 
 
@@ -570,7 +575,8 @@ def Form__on_shot_added_to_collection(self, *x):
 	self.DADDY.GRID.reload()
 	entity = [e for e in self.DADDY.GRID.ENTITY_LIST2
 	          if e['id'] == self.DADDY.current_entity['id']]
-	self.DADDY.set_entity(entity[0], force=True)
+	if entity:
+		self.DADDY.set_entity(entity[0], force=True)
 
 def Form__load_shotgroup(self):
 	current_group = self.gui.shot_group.text()
@@ -584,3 +590,8 @@ def Form__load_shotgroup(self):
 	sidebar.custom_search_checkbox.setChecked(True)
 	sidebar.accordion_widget.setEnabled(False)
 	sidebar._emit_filters_changed()
+
+
+
+def Form__set_shotgroup_field(self):
+	self

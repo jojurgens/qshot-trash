@@ -69,12 +69,12 @@ else:
 			self.__class__.VISIBLE = False
 
 
-	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg")
-	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg"):
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg")
-	else:
-		_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2.jpg")
+##	if os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg"):
+##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\qshot_2.2.jpg")
+##	elif os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg"):
+##		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2.jpg")
+##	else:
+	_splash_pix = QtGui.QPixmap(r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_2_2\splashscreens\qshot_2.2x.jpg")
 
 	#_splash_mask = QtGui.QPixmap(qshot.rootdir_qshot_releases + '/splash/mask.png')
 

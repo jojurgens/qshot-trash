@@ -7,6 +7,7 @@ Re shotting town pass
 """
 import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
+import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
@@ -880,7 +881,8 @@ class Form(_FormBase):
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
 		self.gui.autoLoadButton.hide()
-
+		self.gui.button_cameraAttachment.hide()
+		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 	def create_take(self, *x):
 		import qshot.entities.take.page.take_actions as take_actions
@@ -1083,23 +1085,11 @@ class Form(_FormBase):
 			self.gui.rb_dialogueNo.setChecked(True)
 		# 545454231
 
+		self._load_shotgroup(sourcedata[0], self.gui.shot_group)
+
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
-		self.DADDY.setting_initial_values = False
-
-
-		def load_shot_group(shot, widget):
-			from qshot.sql.helpers import execute
-			if shot['shotgroup_id']:
-				collection = execute(
-				    ("SELECT id, code, name FROM Shotgroup "
-				     "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
-				    scoped_session = True)
-				if collection:
-					widget.setText(collection[0]['name'])
-					return
-			widget.setText('')
-		load_shot_group(sourcedata[0], self.gui.shot_group)
+		self.DADDY.setting_initial_values = None
 
 
 	def _set_shortname_label(self, ent):
@@ -1120,6 +1110,21 @@ class Form(_FormBase):
 			if rgb==(1,1,1):
 				rgb = COLORS[color][1]
 			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
+
+
+	def _load_shotgroup(self, shot, widget):
+		"""Put this in a thread
+		Set the text in the shotgroup field"""
+		from qshot.sql.helpers import execute
+		if shot['shotgroup_id']:
+			collection = execute(
+		        ("SELECT id, code, name FROM Shotgroup "
+		         "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
+		        scoped_session = True)
+			if collection:
+				widget.setText(collection[0]['name'])
+				return
+		widget.setText('')
 
 
 	def clear(self, save=False):

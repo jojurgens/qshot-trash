@@ -366,7 +366,7 @@ def main(parent, callback=None,
 		if callback:
 			thumbWidget.thumbnail_changed.connect(lambda: callback(thumbWidget.path))
 
-	label = QtGui.QLabel('Click above to start grabbing. Drag\'n drop image to save it')
+	label = QtGui.QLabel('Click the camera to start grabbing. Drag\'n drop image to save it')
 	label.setStyleSheet('color: grey')
 	lay.addWidget(label)
 	win.show()

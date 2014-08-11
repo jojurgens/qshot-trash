@@ -706,6 +706,7 @@ def SHOW_HISTORY_FUCK_YEAH(entity_type, entity_id, standalone=False):
 	if standalone:
 		app.exec_()
 
+
 class HelpPage(QtGui.QWidget):
 	project = None
 	def __init__(self, parent):
@@ -725,6 +726,10 @@ class HelpPage(QtGui.QWidget):
 		import qshot
 		url = qshot.shitdir + '/docs/index.html'
 		self.webview.setUrl(QtCore.QUrl('file:///'+url))
+
+	def _swallow(self, *args, **kwargs):
+		pass
+	hotkey_pressed = _swallow
 
 
 

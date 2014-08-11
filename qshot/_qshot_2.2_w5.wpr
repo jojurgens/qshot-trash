@@ -672,7 +672,6 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'recursive': True,
                         'watch_for_changes': True}]
 proj.file-type = 'shared'
-proj.launch-config = {loc('entities/version/scan_folders_command_4.py'): ('p'\
-        'roject',
-        (u'knutsen comp q002.0_s001.0,q002.0_s002.0,q002.0_s003.0,q002.0_s004.0,q002.0_s005.0,q002.0_s006.0,q002.0_s007.0,q002.0_s008.0,q002.0_s009.0,q002.0_s010.0,q002.0_s011.0,q002.0_s012.0,q002.0_s013.0,q002.0_s014.0,q002.0_s015.0,q002.0_s016.0,q002.0_s017.0,q002.0_s018.0,q002.0_s019.0,q002.0_s020.0,q002.0_s021.0,q002.0_s022.0,q002.0_s023.0,q002.0_s024.0,q002.0_s025.0',
+proj.launch-config = {loc('api/gallery.py'): ('project',
+        (u'Shot knutsen q015.5_s002.0 RenderTest 2014-08-06_11.28 1414 middle  f5306621-1d4b-11e4-8063-002590157955 N:/knutsen/footage/q015.5/testrenders/2014-08-06_raymond/q015.5_s002.0_2014-08-06_raymond.1414.exr"',
          ''))}

@@ -431,7 +431,8 @@ class Controller(QtCore.QObject):
 
 		import qshot.scratch
 		#reload(qshot.scratch)
-		qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
+		if data:
+			qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
 		#self.signal_dataLoaded.emit(data or [])
 
 		if QCONFIG.VIEW_GROUPING:
