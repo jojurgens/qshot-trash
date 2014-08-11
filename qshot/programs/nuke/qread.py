@@ -429,6 +429,16 @@ class Qread(object):
 			write_lowres['_jpeg_quality'].setValue(self.jpeg_quality) # yes, this starts with underscore in nuke
 		write_lowres['beforeRender'].setValue("qnuke.create_output_dir('%s')" % path_lowres)
 
+		try:
+			write_exr = writenodes.get('qWrite_EXR_master')
+			write_tiff = writenodes.get('qWrite_Tiff_lowres')
+			write_exr['file'].setValue(path_highres.replace('.dpx', '.exr'))
+			write_tiff['file'].setValue(path_lowres.replace('.jpeg', '.tiff'))
+			write_tiff['file_type'].setValue('tiff')
+			write_tiff['datatype'].setValue('16 bit')
+			write_tiff['compression'].setValue('LZW')
+		except:
+			pass
 		return path_highres
 
 
