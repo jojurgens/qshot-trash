@@ -39,27 +39,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# Get project and shot from database
-	project = api.resolve('Project',
-	                      takedata['projectname'])
-	shot = api.resolve('Shot',
-	                   takedata['shotname'],
-	                   project,
-	                   joinedload=['sequence', 'tasks'])
-	_log1(3, u'Found project: ' + repr(project), vrb, st)
-	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-
-	if 'model.Take' in str(type(takedata)):
-		print 'Take is already database record'
-		code = takedata.code
-		TAKE = takedata
-		takedata = takedata.extract() # hack
-	else:
-		code = api_take.get_code(**takedata)
-
-		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(project, shot, code, commit=False)
+	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not EVENTLOG and not TAKE.id:
 		_log1(1, 'Created new take: '%TAKE, vrb, st)
@@ -127,6 +107,30 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 			_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail, vrb, st)
 
 	return TAKE
+
+def _resolve_things(takedata, vrb, st):
+	# Get project and shot from database
+	project = api.resolve('Project',
+	                      takedata['projectname'])
+	shot = api.resolve('Shot',
+	                   takedata['shotname'],
+	                   project,
+	                   joinedload=['sequence', 'tasks'])
+	_log1(3, u'Found project: ' + repr(project), vrb, st)
+	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+
+	if 'model.Take' in str(type(takedata)):
+		print 'Take is already database record'
+		code = takedata.code
+		TAKE = takedata
+		takedata = takedata.extract() # hack
+	else:
+		code = api_take.get_code(**takedata)
+
+		# Get take from database. Create it if it doesn't exist.
+		# todo: Maybe `create_if` is a little unintuitive
+		TAKE = api_take.create_if(project, shot, code, commit=False)
+	return project, shot, code, TAKE, takedata
 
 def DIRHACK(exposure, takedata):
 	return Path(takedata.get('takedir', takedata.get('path_base')))
