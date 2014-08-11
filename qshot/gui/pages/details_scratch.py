@@ -579,17 +579,35 @@ def Form__on_shot_added_to_collection(self, *x):
 		self.DADDY.set_entity(entity[0], force=True)
 
 def Form__load_shotgroup(self):
-	current_group = self.gui.shot_group.text()
-	if not current_group:
-		return
-	# hack hck hack
-	sidebar = self.DADDY.DADDY.sidebar
-	sidebar.custom_search_checkbox.setVisible(True)
+	current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
+	if current_entity__shotgroup_id:
+		sidebar = self.DADDY.DADDY.sidebar
+		sidebar.custom_search_checkbox.setVisible(True)
+		sidebar.custom_search.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
+		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.accordion_widget.setEnabled(False)
+		sidebar._emit_filters_changed()
+	else:
+		#self.show_message(['Selected shot dfoes not belong to any groups'])
+		self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+		                    {'message': 'Current shot does not belong to any ShotGroup',
+		                     'timeout': 800,
+		                     'underMouse':True})
+##	current_group = self.gui.shot_group.text()
+##	if not current_group:
+##		return
+##	# hack hck hack
 	#sidebar.custom_search.setVisible(True)
-	sidebar.custom_search.setText('shotgroup_name:'+current_group)
-	sidebar.custom_search_checkbox.setChecked(True)
-	sidebar.accordion_widget.setEnabled(False)
-	sidebar._emit_filters_changed()
+
+	# UGLY BUGY HACK RIGHT HERE
+	#import qshot.sql.helpers as sqh
+	#collection = execute(
+	#	            ("SELECT id, code, name FROM Shotgroup "
+	#	             "WHERE retired!=1 and id=%i") % shot['shotgroup_id'],
+	#	            scoped_session = True)
+
+##	sidebar.custom_search.setText('shotgroup_id:'+current_group)
+
 
 
 
