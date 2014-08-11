@@ -96,7 +96,8 @@ class Details(QtGui.QWidget):
 ##			import qshot.ui.shot_form_solan2_junior_ui as ui
 ##		else:
 
-		self._load_shot_grid(self.DADDY.ENTITY_LIST2)
+		self._load_shot_grid(self.DADDY.ENTITY_LIST2,
+		                     self.DADDY.GRID._current_filters)
 
 
 	def __build():pass
@@ -363,7 +364,10 @@ class Details(QtGui.QWidget):
 
 	def __set_values(): pass
 
-	def _load_shot_grid(self, currentRows, caller='', force=True):
+	# load secondary grid with same as primary grid.
+	# this needs major refactor
+	def _load_shot_grid(self, currentRows, daddyGrid_currentFilters,
+	                    caller='', force=True):
 		self.__debug('')
 		main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 		this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
@@ -374,6 +378,7 @@ class Details(QtGui.QWidget):
 		sourcedata = self.DADDY.GRID.CONTROLLER.sourceData()
 		#self.GRID.CONTROLLER.updateView(sourcedata)
 		self.GRID._on_data_loaded(sourcedata)
+		self.GRID._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 
 		#views = self.GRID.views()

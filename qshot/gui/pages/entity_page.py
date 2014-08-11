@@ -829,7 +829,8 @@ class EntityPage(object):
 			except: # TypeError
 				# probably not built yet
 				return
-			self.tab_details._load_shot_grid(self.ENTITY_LIST2)
+			self.tab_details._load_shot_grid(self.ENTITY_LIST2,
+			                                 self.GRID._current_filters)
 
 
 	def clear_subtabs(self):
