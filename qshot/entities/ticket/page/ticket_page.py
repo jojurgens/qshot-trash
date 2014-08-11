@@ -43,6 +43,6 @@ class Page(note_page.Page):
 			                                    blockSignals=True)
 		toolbar.signal_reload_grid.connect(lambda: \
 		                    self.load(_caller='button'))
-		toolbar.signal_open_dir.connect(self.cmd_open_dir)
+		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x)))
 		toolbar.signal_create.connect(self.cmd_create)
 		return toolbar

@@ -54,44 +54,54 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_version_actions(self):
 		versions = [row['sourcedata']['version_latest'] \
 		            for row in self.selected if row['sourcedata']['version_latest']]
-
-		def open_version_folders(versions):
-			if len(versions)>10:
-				self.signal_show_message.emit('warn', 'Too many folders selected',
-				                              'Can\'t open more than 10 folders at a time')
-				return
-
-			for version in versions:
-				pth = Path(version['path_root'],
-					       version['path_base']).parent
-				if pth.exists():
-					pth.startfile()
-
-		def scan_versions():
-			import qshot.gui.misc
-			qshot.gui.misc.scan_versions(self.selected)
-			self.signal_show_message.emit('info', 'Searching',
-			                ('Searching for renders. \n'
-			                 'Refresh the shotlist when the command window closes'))
-
 		self.makeAction('Open Version Folder',
-		                lambda: open_version_folders(versions),
+		                lambda: self.open_version_folders(versions),
 	                    qicons2.filetype_folder_open,
 		                enabled=len(versions))
 
 		self.makeAction('Search for new versions',
-		                scan_versions,
+		                self.scan_versions,
 	                    qicons2.actions.search)
-		def export_quicktime(self):
-			import qshot.gui.thumbnail.thumbnail as thumb
-			reload(thumb)
-			thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
+
+		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
+			self.makeAction('Search for takes on disk',
+				            self.search_for_takes_hacky,
+				            qicons2.apps.dragon_scenefolder_16)
+		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
-	                    lambda x: export_quicktime(self),
+		                self.export_quicktime,
 	                    icon = qicons2.apps.quicktime)
 
 
+
+	def open_version_folders(self, versions):
+		# todo: move to cmd_open_dir?
+		if len(versions)>10:
+			self.signal_show_message.emit('warn', 'Too many folders selected',
+		                                  'Can\'t open more than 10 folders at a time')
+			return
+
+		for version in versions:
+			pth = Path(version['path_root'],
+		               version['path_base']).parent
+			if pth.exists():
+				pth.startfile()
+
+	def search_for_takes_hacky(self):
+		self
+
+	def export_quicktime(self, *x):
+		import qshot.gui.thumbnail.thumbnail as thumb
+		reload(thumb)
+		thumb.SHOT_export_quciktime(self, [x.sourcedata for x in self.selected])
+
+	def scan_versions(self):
+		import qshot.gui.misc
+		qshot.gui.misc.scan_versions(self.selected)
+		self.signal_show_message.emit('info', 'Searching',
+	                    ('Searching for renders. \n'
+	                     'Refresh the shotlist when the command window closes'))
 
 	def setup_path_actions(self):
 		self.__debug('')

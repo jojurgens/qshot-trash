@@ -635,9 +635,9 @@ class Form(QtCore.QObject, details._FormBase):
 		else:
 			try:
 				paths = self.DADDY.get_paths()
-				self.gui.f_path.setPlainText(paths['take_dir'])
+				self.gui.f_path.setText(paths['take_dir'])
 			except Exception as err:
-				self.gui.f_path.setPlainText(repr(err))
+				self.gui.f_path.setText(repr(err))
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
 		if hasattr(self, 'HACKFUCK'):

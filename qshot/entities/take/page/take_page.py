@@ -71,8 +71,6 @@ class Page(shot_page.Page):
 			super(Page, self)._command_delegator(what, args)
 
 	def cmd_create(self):
-		#if 'qshot-dev' in __file__:
-		#	reload(take_actions)
 		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
 			return self.show_error('No shot selected', title='Error')

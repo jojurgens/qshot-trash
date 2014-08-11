@@ -37,6 +37,7 @@ class DatabaseError(BaseException):
 database = 'mysql'
 IS_DEV = 'qshot-dev' in __file__
 IS_DEV = False
+IS_DEV2 = False
 IS_MAYA = False
 
 BETA = False
@@ -50,7 +51,7 @@ VIEWBUTTONS = True
 VIEWBUTTONS_VERSION = 3
 VIEW_GROUPING = True
 NEW_STYLE_STATUSES = False
-MORE_TASKFILTERS_OPTIONS = 'qshot-dev' in __file__
+MORE_TASKFILTERS_OPTIONS = False
 EMIT_DATA = True
 EMIT_INDEXES = True
 INJECT = True

@@ -647,9 +647,10 @@ class EntityPage(object):
 		else:
 			toolbar.signal_reload_grid.connect(lambda: \
 				                self.GRID.reload(_caller='button', busyCursor=False))
-		toolbar.signal_open_dir.connect(self.cmd_open_dir)
-		toolbar.signal_create.connect(self.cmd_create)
-		toolbar.signal_command.connect(self._command_delegator)
+
+		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
+		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
+		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
 		return toolbar
 
 
@@ -1537,6 +1538,7 @@ class EntityPage(object):
 								          'Angry man says:', 'Nothing selected.',
 								          QtGui.QMessageBox.Ok)
 				return
+
 		if len(rows) > 10:
 			reply = QtGui.QMessageBox.question(self.widget,
 		                        "That's a lot",
@@ -1545,7 +1547,6 @@ class EntityPage(object):
 		                        QtGui.QMessageBox.No)
 			if reply==QtGui.QMessageBox.No:
 				return
-
 
 		if self.page_type in ('Shot', 'Version'):
 			missing = []

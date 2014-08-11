@@ -48,12 +48,16 @@ class Page(EntityPage):
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
 		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
-		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
-		self.gui.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+		self.gui.webView.page().mainFrame().setScrollBarPolicy(
+		    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+		self.gui.webView.page().mainFrame().setScrollBarPolicy(
+		    QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 		self.load_image()
 
-		self.gui.button_change_picture.clicked[bool].connect(self.set_picture)
-		self.gui.pushButton.clicked[bool].connect(self.cmd_open_dir)
+		self.gui.button_change_picture.clicked[bool].connect(
+		    lambda *x: self.set_picture(*x))
+		self.gui.pushButton.clicked[bool].connect(
+		    lambda *x: self.cmd_open_dir(*x)))
 
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()

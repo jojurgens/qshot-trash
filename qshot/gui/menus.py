@@ -351,9 +351,9 @@ class ViewContextMenu(QtGui.QMenu):
 			enabled = False
 
 		action = makeAction(parent, label,
-		                  callback = lambda: self.open_dir(path),
-		                  icon = icon,
-		                  enabled = enabled)
+		                    callback = lambda: self.open_dir(path),
+		                    icon = icon,
+		                    enabled = enabled)
 		action.setStatusTip(unicode(path))
 		return action
 

@@ -78,8 +78,8 @@ def update(take,
 			print 'Update %s' % take
 			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
 			changed.append([take, k, v])
-		# just set the thing no matter what
-		setattr(take, k, v)
+
+			setattr(take, k, v)
 	if commit:
 		take.commit()
 	return take

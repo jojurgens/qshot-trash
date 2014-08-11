@@ -59,7 +59,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			return
 		#shotfolder = d['path_root'] or self.get_paths()['take']
 		takedir = Path(d['path_base'] or self.get_paths()['take_dir'])
+
 		ff(self, 'Open Main Take Folder', takedir,
+		   single_selection_only = False,
 		   icon = qicons2.apps.dragon_scenefolder_16)
 
 	def scan_scene(self, *x):

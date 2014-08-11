@@ -8,7 +8,7 @@ CAMERA = 'Canon EOS 7D'
 # dragon starts on frame 1, premiere/qshot on 0, what to do
 OFFSET = 1
 
-OVERWRITE = 'qshot-dev' in __file__
+OVERWRITE = False
 
 ISO = 100, 125, 160, 200, 250, 320, 400, 800, 1600
 APERTURE = 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22

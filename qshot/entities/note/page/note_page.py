@@ -142,8 +142,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# only difference w original method. Call load on page instead of reload on grid
 		#-----------------------------------------------------------------------
 		toolbar.signal_reload_grid.connect(self.reload)
-		toolbar.signal_open_dir.connect(self.cmd_open_dir)
-		toolbar.signal_create.connect(self.cmd_create)
+		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
+		toolbar.signal_create.connect(lambda *x: self.cmd_create(*x))
 		return toolbar
 
 
