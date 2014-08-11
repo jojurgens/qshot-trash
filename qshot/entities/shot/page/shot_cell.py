@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.delegates
+import qshot.qgrid.delegates_base
 import qshot.gui.scratch as guiscratch
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
@@ -97,3 +98,20 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 		else:
 			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor
+
+
+class TagDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def createEditor(self, parent, option, index):
+		import qshot.qgrid.editors
+		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+		return self.eeditor
+
+	def setModelData(self, editor, model, index):
+		#super(TagDelegate, self).setModelData(editor, model, index)
+		qshot.qgrid.delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+		import qshot.api.cache as api_cache
+		item = index.internalPointer()
+		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+		                          item.sourceData_JUST_ONE()['project_id'],
+		                          refresh=True)
+		print tags

@@ -77,10 +77,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
 		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': False,
-		                                                         'lineBreaks': False,
-		                                                         'width':100,
-		                                                         'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
-		                                                         'showTooltip': True}),
+		                                                        'cellDelegateClass': shot_cell.TagDelegate,
+		                                                        'lineBreaks': True,
+		                                                        'width':100,
+		                                                        'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
+		                                                        'showTooltip': True}),
 
 			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': not SOLAN2, 'wordwrap':True}),
 

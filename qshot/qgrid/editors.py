@@ -129,18 +129,15 @@ def refresh_tags():
 
 class TagEditor(TagTextEdit):#, AbstractCustomEditor):
 	def __init__(self, parent, item, readOnly=False):
-		super(TagEditor, self).__init__(parent)
+		super(TagEditor, self).__init__(parent, highlightDirty=False)
 		self._editing = False
 
 		# cheap shit hack
-		if item._sourceData_['entity_type'] == 'Shot':
-			if item._sourceData_['projectname'] == 'solan2':
-				self._tags = cnf.TAGS
-				self.setCompleter(DictionaryCompleter(cnf.TAGS, self))
-			else:
-				if not SHOT_TAGS:
-					refresh_tags()
-				self.setCompleter(DictionaryCompleter(SHOT_TAGS, self))
+		import qshot.api.cache as api_cache
+		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+		                          item.sourceData_JUST_ONE()['project_id'])
+
+		self.setCompleter(DictionaryCompleter(tags, self))
 
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)

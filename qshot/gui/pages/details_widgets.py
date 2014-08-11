@@ -203,12 +203,13 @@ class CompletionTextEdit(QtGui.QTextEdit):
 	focusPrevious = QtCore.pyqtSignal()
 	focusNext = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None):
+	def __init__(self, parent=None, highlightDirty=True):
 		super(CompletionTextEdit, self).__init__(parent)
 		#self.setCompleter(DictionaryCompleter())
 		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None
 		self._defaultValue = ''
+		self._highlightDirty = highlightDirty
 		self.minimumCompletionLength = MINIMUM_LENGTH
 		self.textChanged.connect(self._onTextChanged)
 
@@ -225,7 +226,7 @@ class CompletionTextEdit(QtGui.QTextEdit):
 				onOff = False
 			else:
 				onOff = currentText != self._defaultValue
-		if onOff:
+		if onOff and self._highlightDirty:
 			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		else:
 			self.setStyleSheet('')
