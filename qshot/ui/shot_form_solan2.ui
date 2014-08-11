@@ -2980,7 +2980,7 @@ p, li { white-space: pre-wrap; }
                 <number>0</number>
                </property>
                <item>
-                <widget class="QPushButton" name="checkBox_2">
+                <widget class="QPushButton" name="autoLoadButton">
                  <property name="maximumSize">
                   <size>
                    <width>28</width>

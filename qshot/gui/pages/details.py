@@ -329,6 +329,7 @@ class Details(QtGui.QWidget):
 		self.gui.webView.setHtml('')
 
 
+
 	def _set_filmstrip(self, entity):
 		self.__debug('')
 		#if hasattr(self.gui, 'thumbSucker'):
@@ -344,7 +345,6 @@ class Details(QtGui.QWidget):
 				self.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
 		                                    entity['thumbnail']['filmstrip'],
 		                                    entity['thumbnail'].get('movie'))
-
 
 
 	def clear(self): # from messy home version. test this!
@@ -397,6 +397,7 @@ class Details(QtGui.QWidget):
 			self.gui.tab_takes.load(sourcedata)
 			return
 
+
 	def select_rows_like_daddy(self):
 		selected_in_daddy_grid = self.DADDY.get_selected_entities(quiet=True)
 		if selected_in_daddy_grid:
@@ -409,6 +410,7 @@ class Details(QtGui.QWidget):
 				self.set_entity(self.DADDY.ENTITY_LIST2[0], force=True)
 			except:
 				pass
+
 
 	def on_taskbox_something_changed(self, what, step, data):
 		self.__debug('')
@@ -584,6 +586,7 @@ class _FormBase(object):
 		            for name, widget in self.gui.__dict__.items() \
 		            if name.startswith('f_') or name.startswith('rb_'))
 
+
 	def load(self, sourcedata):
 		self.__debug('set values on %i sourcedata'%len(sourcedata))
 
@@ -613,6 +616,7 @@ class _FormBase(object):
 
 		self.DADDY.multi_selected = len(sourcedata)>1 # decrepate
 		self.DADDY.initial_values = sourcedata
+
 
 	def set_widget_value(self, name, widget, rows):
 		self.__debug(name)
@@ -656,6 +660,7 @@ class _FormBase(object):
 			#elif name == 'year' and isinstance(value, (int,long)):
 			#	value = str(value)
 				widget.setValue(value, True)
+
 
 	def set_widget_value2(self, widget, value):
 		if isinstance(widget, basestring):
@@ -874,6 +879,9 @@ class Form(_FormBase):
 			self.gui.f_title.setPalette(palette)
 			self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
 
+		self.gui.autoLoadButton.hide()
+
+
 	def create_take(self, *x):
 		import qshot.entities.take.page.take_actions as take_actions
 		if CONFIG.reload_dragon:
@@ -885,10 +893,12 @@ class Form(_FormBase):
 		import weakref
 		self.DADDY._take_guis.append(weakref.proxy(gui))
 
+
 	def _on_take_edited(self, *x):
 		if CONFIG.reload_dragon:
 			reload(scr)#
 		scr.on_take_created(self, *x)
+
 
 	def _connect_slots(self):
 		DADDY = self.DADDY
@@ -928,6 +938,7 @@ class Form(_FormBase):
 		self.gui.button_loadShotGroup.clicked.connect(
 		    self.load_shotgroup)
 
+
 	def _connect_tabbing(self):
 		for previous, current, next in [
 	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
@@ -939,6 +950,7 @@ class Form(_FormBase):
 	        ]:
 			current.focusPrevious.connect(previous.setFocus)
 			current.focusNext.connect(next.setFocus)
+
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		for name, widget in self.widgets().items():
@@ -981,6 +993,7 @@ class Form(_FormBase):
 	                  (self.gui.rb_dialogueYes, True)]:
 			rb.clicked.connect(lambda w=rb, v=value, *x:
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
+
 
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
@@ -1088,6 +1101,7 @@ class Form(_FormBase):
 			widget.setText('')
 		load_shot_group(sourcedata[0], self.gui.shot_group)
 
+
 	def _set_shortname_label(self, ent):
 		self.gui.f_shortname.setText(ent['shortname'])
 		color = ent['_color']
@@ -1115,7 +1129,6 @@ class Form(_FormBase):
 		self.gui.webView.setHtml('')
 
 
-
 	def _set_breakdown_status_buttons(self, same, reject, missing):
 		values = [e.sourcedata['sm_breakdown_status']\
 		          for e in self.DADDY.GRID.views().getSelected()]
@@ -1131,7 +1144,10 @@ class Form(_FormBase):
 	def _save_breakdown_status(self, what):
 		self.set_widget_value('sm_breakdown_status',
 	                          self.gui.f_sm_breakdown_status,
-	                          [{'sm_breakdown_status':what}])
+	                          [{'sm_breakdown_status': what}])
+		self._set_breakdown_status_buttons(reject=what=='reject',
+		                                   missing=what=='missing',
+		                                   same=what=='same')
 		if RELOAD: reload(scratch)
 		ids = [e.sourcedata['id'] for e in self.DADDY.GRID.views().getSelected()]
 		scratch.save_MULTI_SHITBANG(self.DADDY, 'sm_breakdown_status', ids, what)
@@ -1167,6 +1183,7 @@ class Form(_FormBase):
 		if RELOAD: reload(scratch)
 		scratch.Form__show_shot_group_dialog(self)
 
+
 	def load_shotgroup(self):
 		if RELOAD: reload(scratch)
 		scratch.Form__load_shotgroup(self)
@@ -1175,6 +1192,7 @@ class Form(_FormBase):
 	def _copy_solan_data(self, *x):
 		if RELOAD: reload(scratch)
 		scratch.Form_copy_solan_data(self)
+
 
 	def clear_data(self, *x):
 		if RELOAD: reload(scratch)
