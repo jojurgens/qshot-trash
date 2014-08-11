@@ -24,7 +24,7 @@ reklamefilmer med den pedofile bjørnen PomBar og hans venn CrissCross.
 
 De første årene ble filmene animert i Maya, og så rendret i 3ds Max med
 V-Ray. Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
-det medførte mye sorg og smerte, med uendelige mengder feilrenders og andre
+Det medførte mye sorg og smerte, med uendelige mengder feilrenders og andre
 problemer - så gleden var stor da Qvisten som første studio i Norge fikk
 bli med i beta-programmet tilgang på en beta av rnder-programmet Arnold.
 Alle QVisten produksjoner siden det har blitrt gjort i Arnold
@@ -358,6 +358,7 @@ class CreateTakeGui(window2.MainWindow):
 		                status   = status,
 		                lens     = qth.getValue(gui.f_lens),
 		                camera   = qth.getValue(gui.f_camera),
+		                aperture = qth.getValue(gui.f_aperture),
 		                comment  = qth.getValue(gui.f_comment),
 		                animator = qth.getValue(gui.f_animator),
 		                lighting_camera  = qth.getValue(gui.f_lighting_camera),
@@ -434,6 +435,7 @@ class Form(QtCore.QObject, details._FormBase):
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
 		              'f_lens', 'f_camera', 'f_aperture'):
 			widget = getattr(self.gui, combo)
+			# todo: Handle currentIndexChanged and textChanged signals together
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
 			widget.lineEdit().textChanged.connect(lambda *x: self.signal_save.emit())
 
