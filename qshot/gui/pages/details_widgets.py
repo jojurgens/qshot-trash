@@ -254,8 +254,11 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		return self.toPlainText()
 
 	def setCompleter(self, completer):
+		# https://github.com/git-cola/git-cola/blob/master/cola/widgets/completion.py
 		if self.completer:
-			self.disconnect(self.completer, 0, self, 0)
+			self.completer.deleteLater()
+			#self.disconnect(self.completer.activated, self.insertCompletion)
+			#self.disconnect(self.completer, 0, self, 0)
 
 		completer.setWidget(self)
 		completer.setCompletionMode(QtGui.QCompleter.PopupCompletion)
@@ -365,12 +368,33 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 class TagTextEdit(CompletionTextEdit):
 	def setValue(self, text, blockSignals=True):
-		import qshot.gui.pages.details_scratch as scratch
-		reload(scratch)
-		text = scratch.tagsstr_setValue(self, text, blockSignals)
-
+		self.blockSignals(blockSignals)
+		self._defaultValue = text
+##		import qshot.gui.pages.details_scratch as scratch
+##		reload(scratch)
+##		text = scratch.tagsstr_setValue(self, text, blockSignals)
 		super(CompletionTextEdit, self).setText(text)
 		self.blockSignals(False)
+
+	def _onTextChanged(self, *x):
+		text = self.toPlainText()
+		if ',' in self.toPlainText():
+			QtGui.QMessageBox.warning(self, 'Error',
+			                          'Commas not allowed', QtGui.QMessageBox.Ok)
+		super(TagTextEdit, self)._onTextChanged(*x)
+##			#self.blockSignals(True)
+##			text = text.replace(',',' ').replace('  ',' ')
+##			self.setValue(text)
+##		text = text.replace('  ',' ')
+##		self.valueChanged.emit(self, text)
+##		self.setDirty()
+
+##	def textChanged(self, *x):
+##		print 'textChanged', x
+##		super(TagTextEdit, self).textChanged(*x)
+##	def textEdited(self, *x):
+##		print 'textEdited', x
+##		super(TagTextEdit, self).textEdited(*x)
 
 
 

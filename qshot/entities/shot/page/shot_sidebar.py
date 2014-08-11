@@ -269,7 +269,11 @@ class Box_SolanMisc(sidebar_box2.Box):
 ##		self.widgets = []
 
 		# TEXT SEARCH
-		self.f_tagstr = self._build_comboBox(dconfig.TAGS)
+		import qshot.api.cache as api_cache
+		project_id = self.parent().config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+		self.f_tagstr = self._build_comboBox(tags)
+
 		self._add_label_widget_pair('Tags', self.f_tagstr, True)
 
 		self.textSearchCombo = QtGui.QComboBox()

@@ -19,12 +19,12 @@ import qshot.config as CONFIG
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 import qshot.ui.icons_gui.gui_qrc
-def tagsstr_setValue(self, text, blockSignals):
-	if not text:
-		self._defaultValue = ''
-		return ''
-	tags = [t.strip() for t in text.split(',') if t]
-	return ', '.join(tags)
+##def tagsstr_setValue(self, text, blockSignals):
+##	if not text:
+##		self._defaultValue = ''
+##		return ''
+##	tags = [t.strip() for t in text.split(',') if t]
+##	return ', '.join(tags)
 ##	self._defaultValue_raw = text
 ##	img = '<img src=":/icons/transparent.png" width=5>'
 ##	span1 = ('<span style="background-color: lightBlue; '
@@ -243,23 +243,29 @@ def save(self, widget, key, value):
 
 	# update sidebar filters tag combo
 	if key=='tagstr':
-		if any ([x not in cnf.TAGS for x in value.split(' ') if x]):
-			cnf.TAGS.append(value)
-			cnf.TAGS = sorted(set(cnf.TAGS))
+		import qshot.api.cache as api_cache
+		project_id = self.config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+		new_tags = [x for x in value.split(' ') if x]
+
+		if any([x not in tags for x in new_tags]) or not new_tags:
+			tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+			#cnf.TAGS.append(value)
+			#cnf.TAGS = sorted(set(cnf.TAGS))
 			combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
 			combo.blockSignals(True)
 			combo.clear()
 			combo.addItem('')
-			for tag in cnf.TAGS:
+			for tag in tags:
 				combo.addItem(tag)
 			combo.blockSignals(False)
-			try:
-				self.form.gui.f_tagstr.setCompleter(
-				    details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY.widget))
-			except Exception as err:
-				print repr(err)
-				self.form.gui.f_tagstr.setCompleter(
-				    details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
+			#try:
+			completer = details_widgets.DictionaryCompleter(tags, self.DADDY.widget)
+			self.form.gui.f_tagstr.setCompleter(completer)
+##			except Exception as err:
+##				print repr(err)
+##				self.form.gui.f_tagstr.setCompleter(
+##				    details_widgets.DictionaryCompleter(tags, self.DADDY))
 
 
 

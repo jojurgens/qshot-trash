@@ -1024,8 +1024,13 @@ class Form(_FormBase):
 		self.gui.f_sm_rig.setCompleter(
 	                  details_widgets.DictionaryCompleter(cnf.PUPPET+cnf.PROP, self.DADDY))
 
+
+		import qshot.api.cache as api_cache
+		project_id = self.DADDY.config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+
 		self.gui.f_tagstr.setCompleter(
-	                  details_widgets.DictionaryCompleter(cnf.TAGS, self.DADDY))
+	                  details_widgets.DictionaryCompleter(tags, self.DADDY))
 		self.gui.f_tagstr.minimumCompletionLength = 1
 
 
