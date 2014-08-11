@@ -3182,11 +3182,6 @@ class Ui_MainWindow(object):
 
 		self.horizontalLayout_8.addWidget(self.url)
 		self.verticalLayout.addWidget(self.url_frame)
-		self.pushButton_2 = QtGui.QPushButton(self.centralwidget)
-		self.pushButton_2.setStyleSheet(_fromUtf8("image: url(:/icons/transparent.png);"))
-		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
-
-		self.verticalLayout.addWidget(self.pushButton_2)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -3369,7 +3364,6 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Take.setText(QtGui.QApplication.translate("MainWindow", "|", None, QtGui.QApplication.UnicodeUTF8))
 		self.pageLink_Assetfile.setText(QtGui.QApplication.translate("MainWindow", "Gallery", None, QtGui.QApplication.UnicodeUTF8))
 		self.projectButton.setText(QtGui.QApplication.translate("MainWindow", "Knutsen og Ludvigsen", None, QtGui.QApplication.UnicodeUTF8))
-		self.pushButton_2.setText(QtGui.QApplication.translate("MainWindow", "PushButton", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_All.setText(QtGui.QApplication.translate("MainWindow", "Play All", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Selected.setText(QtGui.QApplication.translate("MainWindow", "Play Selected", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPlay_Versions.setText(QtGui.QApplication.translate("MainWindow", "Play Versions", None, QtGui.QApplication.UnicodeUTF8))
@@ -3409,7 +3403,6 @@ class Ui_MainWindow(object):
 		self.actionQubeLocker.setText(QtGui.QApplication.translate("MainWindow", "QubeLocker", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionConfigure_Groups.setText(QtGui.QApplication.translate("MainWindow", "Configure ", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionHealthCheck.setText(QtGui.QApplication.translate("MainWindow", "HealthCheck", None, QtGui.QApplication.UnicodeUTF8))
-
 
 if __name__ == "__main__":
 	import sys

@@ -47,8 +47,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': not SOLAN2,'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
-			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
-
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,
@@ -72,11 +70,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
-		    ('tagstr',    'Tags',         'str',      edit   , {'hidden': False,
+		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': False,
 		                                                         'lineBreaks': False,
 		                                                         'width':100,
 		                                                         'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 		                                                         'showTooltip': True}),
+
+			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
+
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
@@ -228,9 +229,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			                                columnGroup = 'Tasks',
 						                    step = step,
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())
-			if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+			#	task_column.hidden = True
+			if self.projectname=='solan2' and step not in ('anim', 'light'):
 				task_column.hidden = True
-			if self.projectname=='solan2' and step not in ('xsheet', 'anim', 'light'):
+			if self.projectname=='solan2_animatic35':# and step not in ('anim', 'light'):
 				task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)
 

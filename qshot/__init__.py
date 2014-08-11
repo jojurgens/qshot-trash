@@ -27,7 +27,7 @@ __doc_version__ = '2.2.5'
 __api_version__ = 2.25
 
 # used when saving qt settings
-__id__ = ('qshot', '2.2.x')
+__id__ = ('qshot', '2.2.5')
 
 # used to restore settings from previous version when switching to new one
 __id_previous__ = ('qshot', __previous_version__)
