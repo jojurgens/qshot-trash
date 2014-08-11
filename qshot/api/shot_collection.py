@@ -54,6 +54,9 @@ def find_one(shot, project=None, join_shots=True, join_versions=False, precommit
 def update_name(collection, commit=True):
 	shotcodes = [s.code for s in collection.shots]
 	#if not name:
+	if not shotcodes:
+		collection.retired = True
+		return
 	name = shotcodes[0]
 	if len(shotcodes) > 1:
 		shotranges = qnaming.shotnum_groups(shotcodes, range_str=True)
@@ -65,11 +68,19 @@ def update_name(collection, commit=True):
 				seqname = k
 			entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
 			collection.name = ' / '.join(entries)
-	for s in collection.shots:
-		s.shotgroup_name = collection.name
+	#for s in collection.shots:
+	#	s.shotgroup_name = collection.name
 	if commit:
 		collection.commit()
 	return collection
+
+
+##def maintenance():
+##	shotgroups = m.Shotgroup.find(m.Shot.projectname=='solan2_animatic35',
+##	                              joined_load=['shots'])
+##	for sg in shotgroups:
+##		for s in sg.shots:
+##			s.shotgroup_name =
 
 
 from qconfig.naming import shotnum
@@ -91,7 +102,8 @@ def remove_shots(collection, shots, commit=True):
 	for s in shots:
 		for i, x in enumerate(collection.shots):
 			if x.id == s['id']:
-				collection.shots.pop(i)
+				s = collection.shots.pop(i)
+				#s.shotgroup = None
 	update_name(collection, False)
 	if commit:
 		collection.commit()

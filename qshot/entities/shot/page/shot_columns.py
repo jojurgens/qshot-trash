@@ -52,6 +52,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': 1,
 		                                                         'columnGroup': 'Main'}),
 
+			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
+		                                                         'hidden': not SOLAN,
+		                                                         'showTooltip': True,
+		                                                         'wordwrap': True,
+		                                                         'lineBreaks': True}),
+
 		    qgrid.StatusColumn(gridConfig = gridConfig,
 		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
 		                       private = not CONFIG.NEW_STYLE_STATUSES),
@@ -76,7 +82,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'tooltip': 'Use tags to identify and search for shots more easily. Separate each tag with a comma.',
 		                                                         'showTooltip': True}),
 
-			('shotgroup_name',            'Group',        'str',       False,   {'hidden': not SOLAN2,'private': not SOLAN2, 'wordwrap':True}),
+			('shotgroup_id',              'Group Id',        'str',       False,   {'hidden': True,'private': not SOLAN2, 'wordwrap':True}),
 
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
@@ -91,11 +97,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
 			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SOLAN}),
-			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
-		                                                         'hidden': not SOLAN,
-		                                                         'showTooltip': True,
-		                                                         'wordwrap': True,
-		                                                         'lineBreaks': True}),
 ##			('priority',       '',         'int',      edit   , {'hidden': projectname!='solan2_animatic2',
 ##		                                                         'private': projectname!='solan2_animatic2',
 ##				                                                 'width':50,

@@ -550,7 +550,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	sm_anm_source	  = sq.Column(sq.Unicode(256), nullable=True)
 	sm_breakdown_status = sq.Column(sq.Unicode(256), nullable=True)
 
-	shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
+	#shotgroup_name = sq.Column(sq.Unicode(256), nullable=True)
 
 
 ##	@sq.orm.validates('project')
@@ -589,6 +589,22 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		else:
 			self.cut_duration = None
 
+##	@sq.orm.validates('shotgroup_id')
+##	def _validate_shots(self, key, value):
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		return qshot.scratch.shotgroup_name_hack(self, key, value)
+##
+##
+##	def shotgroup_name_hack(self, key, value):
+##		import qshot.sql.model as m
+##		if value:
+##			group = m.Shotgroup.find_one(m.Shotgroup.id==value)
+##			self.shotgroup_name = group.name
+##		else:
+##			self.shotgroup_name = None
+##		return value
+
 ##	@sq.orm.validates('tagstr')
 ##	def _validate_sequence(self, key, value):
 ##		if value:
@@ -617,6 +633,7 @@ class Shotgroup(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	name = sq.Column(sq.String(256))
 	count = sq.Column(sq.Integer)
 	shotnames = sq.Column(sq.String(256))
+
 
 ##	def update_name(self):
 ##		shotcodes = [s.code for s in self.shots]
