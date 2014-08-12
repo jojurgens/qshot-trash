@@ -667,6 +667,9 @@ class LinkedTakesTab(EntityTab):
 		fancyfilters = ['shots>Shot.id', 'is', [s['id'] for s in data]]
 		self.content.GRID.load(fancyfilters, LOAD_ID=LOAD_ID)
 
+	def reload(self):
+		self.content.GRID.reload()
+
 
 class ShotCardTab(EntityTab):
 	def __init__(self, parent, config_page):

@@ -181,14 +181,16 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if reply==QtGui.QMessageBox.Yes:
 			if len(self.selected)>1:
-				message2 = 'Are you really absolutely goddamn sure?'
+				message2 = ('Are you really absolutely goddamn sure that<br>'
+				            'you want to delete <b><font size=5>%i</font></b> items?') % len(self.selected)
+
 				if self.first.sourcedata['entity_type']=='Sequence':
 					message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
 						         "sequence, and all tasks, notes and versions that are linked "
 						         "to those shots.")
 				reply = QtGui.QMessageBox.warning(self,
 					            'You will be punished if you fuck up!',
-					             'Are you really absolutely goddamn sure?',
+					             message2,
 					             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 					             QtGui.QMessageBox.No)
 

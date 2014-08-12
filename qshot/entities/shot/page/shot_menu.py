@@ -89,9 +89,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				pth.startfile()
 
 	def search_for_takes_hacky(self):
+		self.parent().setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
+
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
-		scan.find_takes([x.sourcedata for x in self.selected])
+		for sl in self.selected:
+			scan.find_takes([sl.sourcedata])
+		self.signal_command.emit('reload_subtab', {'tab': 'Take'})#, 'processEvents':True})
+		#QtGui.QApplication.processEvents()
+		#scan.find_takes([x.sourcedata for x in self.selected])
+		self.parent().setCursor(Qt.ArrowCursor)
+
 
 	def export_quicktime(self, *x):
 		import qshot.gui.thumbnail.thumbnail as thumb

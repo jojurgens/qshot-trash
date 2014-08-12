@@ -1448,6 +1448,11 @@ class EntityPage(object):
 		if what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
 
+		if what == 'reload_subtab':
+			self.sub_tabs.tabs[args['tab']].reload()
+			#if args.get('processEvents'):
+			#	QtGui.QApplication.processEvents()
+
 		if what == 'play':
 			self.cmd_play(**args)
 
