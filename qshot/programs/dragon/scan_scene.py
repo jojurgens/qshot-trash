@@ -34,6 +34,20 @@ def _log1(level, text, verbosity, start_time=0):
 	_log('qshot/scan_take', level, text, verbosity, start_time)
 
 
+def find_takes(shots):
+	# solan hack
+	for shot in shots: # shot = shits[0]
+		paths = take_paths.get_paths(**shot)
+		if paths['scene_dir'].exists():
+			takedirs = paths['scene_dir'].dirs()
+			for takedir in takedirs: # takedir = takedirs[0]
+				try:
+					takedata = take_paths.resolve_takedata_from_path2(takedir)
+				except:
+					continue
+				scan_takedir(takedata)
+
+
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
                  start_time=0, verbosity=3):
 	vrb, st = verbosity, start_time
@@ -46,12 +60,12 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		# Always use EventLog when new take is created
 		qshot.sql.events.NO_EVENTS = False
 
-	if not TAKE.id:
-		if CONFIG.MULTI_EXPOSURE:
-			paths = take_paths.get_paths(dragon_only=False, **takedata)
-			TAKE.path_base = paths['take_dir']
-		else:
-			TAKE.path_base = takedata['takedir']
+##	if not TAKE.id:
+##		if CONFIG.MULTI_EXPOSURE:
+##			paths = take_paths.get_paths(dragon_only=False, **takedata)
+##			TAKE.path_base = paths['take_dir']
+##		else:
+##		TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st)
 
 	# Add more data to the take
@@ -69,23 +83,29 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# read various camera related data from the take.xml file
 	_read_xml_data(st, vrb, TAKE, takedata, DATA)
 
-	# Real length of take, ie number of jpg frames.
-	# (What if it's only raw?. Maybe count files in feed dir instead)
-	# todo: Just get the version first, then use that count
+	# TEMP X1 - refactor
+	# use actual exposure dir for now?
+	#exposure_dir = DIRHACK('exposure', takedata)
+	paths = take_paths.get_paths(**takedata)
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
 	# inside Dragon with virtual, held and hidden frames
 	#of 'takedir' in takedata
-	exposure_dir = DIRHACK('exposure', takedata)
-	files_fullres = exposure_dir.files('*.jpg')
+	files_fullres = []
+	if paths['exposure_dir'].exists():
+		files_fullres = paths['exposure_dir'].files('*.jpg')
 
-	# Check for raw frames if no jpg files found
-	if not files_fullres:
-		files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
+		# Check for raw frames if no jpg files found
+		if not files_fullres:
+			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
+
+
+	# Real length of take, ie number of jpg frames.
+	# (What if it's only raw?. Maybe count files in feed dir instead)
+	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
-	#DATA['lengthxsheet'] = len(files_fullres)
 
-	if not TAKE.status or TAKE.status=='planned': # set status if it isnt set
+	if not TAKE.status or TAKE.status in ('wtg','rdy'): # set status if it isnt set
 		DATA['status']  = ['rdy','ip'][TAKE.length_real > 0]
 
 	_log_dict(2, DATA, vrb)
@@ -100,7 +120,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
 	if len(files_fullres):
-		db_versions = _create_version(project, shot, TAKE, takedata, vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata, paths['exposure_dir'], vrb, st)
 		TAKE.commit()
 
 		if db_versions:
@@ -132,8 +152,11 @@ def _resolve_things(takedata, vrb, st):
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 	return project, shot, code, TAKE, takedata
 
-def DIRHACK(exposure, takedata):
-	return Path(takedata.get('takedir', takedata.get('path_base')))
+##def DIRHACK(exposure, takedata):
+##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
+##	if 'x1' in takedata.lower():
+##		print 'x1 error 3939'
+
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 	# todo: Which camera to read
@@ -176,10 +199,10 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 			print 'xml decode error: %s' % repr(err)
 
 
-def _create_version(project, shot, TAKE, takedata,
+def _create_version(project, shot, TAKE, takedata, exposure_dir,
                    verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	exposure_dir = DIRHACK('exposure', takedata)
+	#exposure_dir = DIRHACK('exposure', takedata)
 
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = 'shoot',
@@ -195,6 +218,7 @@ def _create_version(project, shot, TAKE, takedata,
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
 	versions_on_disk = scan.find_versions_on_disk(**args)
+	#if versions_on_disk:
 	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
 
 ##	# HQ PROXY DIRTY HACK
