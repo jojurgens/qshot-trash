@@ -120,36 +120,6 @@ class Details(QtGui.QWidget):
 
 		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
 
-		if self.CONFIG['has_taskbox']:
-			self.task_box = taskfilters.TaskFilters(self, self.page_type, None, self.projectname,
-	                                        useBoringCombo=True)
-			self.task_box.signal_something_changed2.connect(self.on_taskbox_something_changed)
-
-			height = len(self.task_box.rows)*25
-			if height < 60:
-				height = 60
-			if hasattr(self.gui, 'tasksContainer'):
-				self.gui.tasksContainer.setMinimumHeight(height+40)
-				self.gui.tasksContainer.setMaximumHeight(height+40)
-				layout = self.gui.tasksContainer.layout()
-				if not layout:
-					layout = QtGui.QHBoxLayout(self.gui.tasksContainer)
-				self.gui.tasksContainer.setLayout(layout)
-				#layout.addWidget(QtGui.QPushButton('FAEN'))
-				layout.addWidget(self.task_box)
-			if hasattr(self.gui, 'tasksContainerPlaceholder'):
-				self.gui.tasksContainerPlaceholder.hide()
-
-		try:
-			#self.gui.solan_demoFrame.hide()
-			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
-			self.gui.tearOff.hide()
-		except:
-			pass
-
-		if hasattr(self.gui, 'button_revert'):
-			self.gui.button_revert.hide()
-
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setUrl(QtCore.QUrl(''))
 			self.gui.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
