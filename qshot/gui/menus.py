@@ -168,24 +168,33 @@ class ViewContextMenu(QtGui.QMenu):
 	def retire(self, *x):
 		entity_type = self.first.sourcedata['entity_type']
 		import qshot.api.retire as retire
+		message = retire.retire_message(entity_type,
+		                        [s.sourcedata['code'] for s in self.selected])
+		title =  '<h1>Danger!</h1>'
+		if len(self.selected)==1:
+			title += '<b>This is your only warning:</b><br>'
 		reply = QtGui.QMessageBox.warning(self,
 		                'Delete '+entity_type,
-		                 retire.retire_message(entity_type, self.first.sourcedata['code']),
+		                 title+'<br>'+message,
 		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 		                 QtGui.QMessageBox.No)
+
 		if reply==QtGui.QMessageBox.Yes:
-			message2 = 'Are you really absolutely goddamn sure?'
-			if self.first.sourcedata['entity_type']=='Sequence':
-				message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
-				             "sequence, and all tasks, notes and versions that are linked "
-				             "to those shots.")
-			reply = QtGui.QMessageBox.warning(self,
-				            'You will be punished if you fuck up!',
-				             'Are you really absolutely goddamn sure?',
-				             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				             QtGui.QMessageBox.No)
+			if len(self.selected)>1:
+				message2 = 'Are you really absolutely goddamn sure?'
+				if self.first.sourcedata['entity_type']=='Sequence':
+					message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
+						         "sequence, and all tasks, notes and versions that are linked "
+						         "to those shots.")
+				reply = QtGui.QMessageBox.warning(self,
+					            'You will be punished if you fuck up!',
+					             'Are you really absolutely goddamn sure?',
+					             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+					             QtGui.QMessageBox.No)
+
 			if reply==QtGui.QMessageBox.Yes:
-				retire.retire(entity_type, self.first.sourcedata)
+				for row in self.selected:
+					retire.retire(entity_type, row.sourcedata)
 				self.signal__reload_data.emit()
 
 		if reply==QtGui.QMessageBox.Yes:
