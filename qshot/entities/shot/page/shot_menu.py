@@ -66,7 +66,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if self.first.treeItemx._sourceData_['projectname'] == 'solan2':
 			self.makeAction('Search for takes on disk',
 				            self.search_for_takes_hacky,
-				            qicons2.apps.dragon_scenefolder_16)
+				            qicons2.actions.search)
 		self.addSeparator()
 
 		self.makeAction("Export Quicktime",
@@ -89,7 +89,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				pth.startfile()
 
 	def search_for_takes_hacky(self):
-		self
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		scan.find_takes([x.sourcedata for x in self.selected])
 
 	def export_quicktime(self, *x):
 		import qshot.gui.thumbnail.thumbnail as thumb
