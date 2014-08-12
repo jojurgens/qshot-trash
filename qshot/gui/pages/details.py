@@ -113,6 +113,13 @@ class Details(QtGui.QWidget):
 		                                               self.DADDY.config_global)
 		self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
 
+		def change_size_bababa(size):
+			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			                        self.gui.scrollArea,
+			                        size)
+
+		self.gui.quicktimeMenu.change_preview_size.connect(change_size_bababa)
+
 		if self.CONFIG['has_taskbox']:
 			self.task_box = taskfilters.TaskFilters(self, self.page_type, None, self.projectname,
 	                                        useBoringCombo=True)
@@ -153,6 +160,7 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'thumbSucker23'):
 			self.gui.thumbSucker23.clicked.connect(self.show_webview)
+			self.gui.thumbSucker23.config_page = self.config_page
 
 		#self._add_grid()
 		self._build_entity_subpage()
@@ -278,6 +286,9 @@ class Details(QtGui.QWidget):
 		# Todo: Some loads go directly to self.form.load, not through here
 		if hasattr(self.gui, 'thumbSucker23') and entity['thumbnail']:
 			self._set_filmstrip(entity)
+			scratch.ssetTHumbHEigHt(self.gui.thumbSucker23,
+			                        self.gui.scrollArea,
+			                        self.get_preview_area_size())
 
 		#self._load_shot_grid([entity], 'set_entity', force=False)
 		self.form.load([entity])
@@ -528,7 +539,7 @@ class Details(QtGui.QWidget):
 			                        size=self.get_preview_area_size())
 			#self.gui.webView.show()
 
-	def _resize_thumb_webview(self, parent_widget, size='auto'):
+	def _resize_thumb_webview(self, parent_widget, size=None):
 		if RELOAD: reload(scratch)
 		return scratch._resize_thumb_webview(self, parent_widget, size)
 
@@ -1214,6 +1225,7 @@ class Form(_FormBase):
 
 
 class QuicktimeSettingsMenu(QtGui.QMenu):
+	change_preview_size = QtCore.pyqtSignal(str)
 	def __init__(self, parent, config_global):
 		super(QuicktimeSettingsMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
@@ -1229,9 +1241,29 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 		self._add_action('Loop Playback',         'loop')
 		self._add_action('Play Audio',            'play_audio')
 		self.addSeparator()
-		self._add_action('Tiny Player',         'size_tiny')
-		self._add_action('Small Player',        'size_small')
-		self._add_action('Auto Size Player',    'size_auto')
+
+		size_actionGroup = QtGui.QActionGroup(self)
+		size_actionGroup.setExclusive(True)
+##		print 'size_tiny', self._config['size_tiny']
+##		print 'size_small', self._config['size_small']
+##		print 'size_auto', self._config['size_auto']
+		self._config.setdefault('size_tiny', False)
+		self._config.setdefault('size_small', False)
+		self._config.setdefault('size_auto', True)
+		if (self._config['size_tiny'] + self._config['size_small']
+		    + self._config['size_auto']) > 1:
+			self._config['size_tiny'] = False
+			self._config['size_small'] = False
+			self._config['size_auto'] = True
+
+
+		sz1 = self._add_action('Tiny Player',         'size_tiny',  size_actionGroup)
+		sz2 = self._add_action('Small Player',        'size_small', size_actionGroup)
+		sz3 = self._add_action('Auto Size Player',    'size_auto',  size_actionGroup)
+
+		sz1.triggered.connect(lambda *x: self.change_preview_size.emit('tiny'))
+		sz2.triggered.connect(lambda *x: self.change_preview_size.emit('small'))
+		sz3.triggered.connect(lambda *x: self.change_preview_size.emit('auto'))
 
 	def _add_action(self, label, key, action_group=None):
 		def set_value(key, value):
@@ -1246,6 +1278,8 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 		if action_group:
 			action_group.addAction(action)
 		self.addAction(action)
+		return action
+
 
 
 ##if __name__=='__main__':

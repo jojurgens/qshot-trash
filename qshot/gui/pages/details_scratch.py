@@ -320,9 +320,11 @@ def set_webviewBABY(self, rows):
 		set_webview(self, self, movie_path)
 
 
-def set_webview(self, parent_widget, movie_path='', resize_only=False, size='auto'):#, width=720, height=405):
+def set_webview(self, parent_widget, movie_path='', resize_only=False, size=None):#, width=720, height=405):
 	LOG('')
 	parent_widget.setStyleSheet('')
+	if size is None:
+		size = self.get_preview_area_size()
 
 	width, height, resized = self._resize_thumb_webview(parent_widget, size)
 	self.gui.webView.show()
@@ -382,9 +384,20 @@ def ssetTHumbHEigHt(self, scrollArea, size='auto'):
 	scrollArea.setMaximumHeight(h+0)
 	#print 'thumb', w,h
 
+##def get_thumbsize_setting(self):
+##	size = 'auto'
+##	try:
+##		tiny = self.config_page['config_global']['playback']['quicktime'].get('size_tiny')
+##		if tiny:
+##			size = 'tiny'
+##	except:
+##		pass
+##	return size
+
 
 def _resize_thumb_webview(self, parent_widget, size='auto'):
 	LOG('')
+
 	if size=='tiny':
 		width,height = 240, int(240/1.777777)
 	else:
