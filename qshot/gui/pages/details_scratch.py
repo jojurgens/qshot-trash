@@ -2,6 +2,7 @@
 import qshot
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
+import qshot.icons2 as qicons2
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
@@ -238,8 +239,23 @@ def save(self, widget, key, value):
 
 	if key=='time_of_day' and value not in cnf.TIME_OF_DAY:
 		cnf.TIME_OF_DAY.append(value)
+
 	if key=='sm_mattepaint' and value not in cnf.MATTEPAINT:
 		cnf.MATTEPAINT.append(value)
+
+	if key=='sm_schedule' and value not in cnf.SCHEDULE:
+		cnf.SCHEDULE.append(value)
+		cnf.SCHEDULE = sorted(cnf.SCHEDULE)
+		# refill sidebar combo
+		# of COURSE this needs to be moved and refactored
+		combo = self.DADDY.sidebar.boxes['sm_misc'].f_sm_schedule
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		for x in cnf.SCHEDULE:
+			combo.addItem(x)
+		combo.blockSignals(False)
+
 
 	# update sidebar filters tag combo
 	if key=='tagstr':
@@ -599,21 +615,94 @@ def Form__on_shot_added_to_collection(self, *x):
 	if entity:
 		self.DADDY.set_entity(entity[0], force=True)
 
+# ---------------------------------
+##def Form__load_shotgroup(self):
+##	current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
+##	if current_entity__shotgroup_id:
+##		sidebar = self.DADDY.DADDY.sidebar
+##		sidebar.custom_search_checkbox.setVisible(True)
+##		sidebar.custom_search.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
+##		sidebar.custom_search_checkbox.setChecked(True)
+##		sidebar.accordion_widget.setEnabled(False)
+##		sidebar._emit_filters_changed()
+##	else:
+##		#self.show_message(['Selected shot dfoes not belong to any groups'])
+##		self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+##		                    {'message': 'Current shot does not belong to any ShotGroup',
+##		                     'timeout': 800,
+##		                     'underMouse':True})
+
+
 def Form__load_shotgroup(self):
-	current_entity__shotgroup_id = self.DADDY.current_entity['shotgroup_id']
-	if current_entity__shotgroup_id:
+	if getattr(self.gui.button_loadShotGroup, 'CLEAR_SEARCH_hackhackhack', False):
+		self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
+
 		sidebar = self.DADDY.DADDY.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setText('shotgroup_id:%i' % current_entity__shotgroup_id)
-		sidebar.custom_search_checkbox.setChecked(True)
-		sidebar.accordion_widget.setEnabled(False)
+		sidebar.custom_search_checkbox.setVisible(False)
+		sidebar.custom_search.setText('')
+		sidebar.custom_search_checkbox.setChecked(False)
+		sidebar.accordion_widget.setEnabled(True)
 		sidebar._emit_filters_changed()
+
 	else:
-		#self.show_message(['Selected shot dfoes not belong to any groups'])
-		self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-		                    {'message': 'Current shot does not belong to any ShotGroup',
-		                     'timeout': 800,
-		                     'underMouse':True})
+		self.gui.button_loadShotGroup.setIcon(qicons2.actions.clear_small.getQIcon())
+		self.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = True
+
+		current_entity__shotgroup_id = self.DADDY.current_entity['sm_schedule']
+		if current_entity__shotgroup_id:
+			sidebar = self.DADDY.DADDY.sidebar
+			sidebar.custom_search_checkbox.setVisible(True)
+			sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+			sidebar.custom_search_checkbox.setChecked(True)
+			sidebar.accordion_widget.setEnabled(False)
+			sidebar._emit_filters_changed()
+		else:
+			#self.show_message(['Selected shot dfoes not belong to any groups'])
+			self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+				                {'message':  'Current shot does not belong to any ShotGroup',
+				                 'timeout': 800,
+				                 'underMouse':True})
+
+
+def Form__load_schedule(self):
+	if getattr(self.gui.button_loadSchedule, 'CLEAR_SEARCH_hackhackhack', False):
+		self.gui.button_loadSchedule.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+		self.gui.button_loadSchedule.CLEAR_SEARCH_hackhackhack = False
+
+		sidebar = self.DADDY.DADDY.sidebar
+		sidebar.custom_search_checkbox.setVisible(False)
+		sidebar.custom_search.setText('')
+		sidebar.custom_search_checkbox.setChecked(False)
+		sidebar.accordion_widget.setEnabled(True)
+		sidebar._emit_filters_changed()
+
+	else:
+		self.gui.button_loadSchedule.setIcon(qicons2.actions.clear_small.getQIcon())
+		self.gui.button_loadSchedule.CLEAR_SEARCH_hackhackhack = True
+
+		current_entity__shotgroup_id = self.DADDY.current_entity['sm_schedule']
+		if current_entity__shotgroup_id:
+			sidebar = self.DADDY.DADDY.sidebar
+			sidebar.custom_search_checkbox.setVisible(True)
+			sidebar.custom_search.setText('sm_schedule:%s' % current_entity__shotgroup_id)
+			sidebar.custom_search_checkbox.setChecked(True)
+			sidebar.accordion_widget.setEnabled(False)
+			sidebar._emit_filters_changed()
+		else:
+			#self.show_message(['Selected shot dfoes not belong to any groups'])
+			self.DADDY.DADDY.widget.signal_command.emit('popupMessage',
+				                {'message': 'Current shot has not been scheduled',
+				                 'timeout': 800,
+				                 'underMouse':True})
+
+
+
+
+
+# ---------------------------------
+
+
 ##	current_group = self.gui.shot_group.text()
 ##	if not current_group:
 ##		return

@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1204</width>
-    <height>830</height>
+    <height>805</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -49,7 +49,7 @@
         <x>0</x>
         <y>0</y>
         <width>1193</width>
-        <height>810</height>
+        <height>785</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -820,7 +820,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>718</height>
+               <height>693</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -873,7 +873,7 @@ QPushButton::pressed {
                    </property>
                    <layout class="QHBoxLayout" name="horizontalLayout_4">
                     <property name="spacing">
-                     <number>10</number>
+                     <number>15</number>
                     </property>
                     <property name="leftMargin">
                      <number>0</number>
@@ -1056,7 +1056,7 @@ p, li { white-space: pre-wrap; }
                       </property>
                       <property name="maximumSize">
                        <size>
-                        <width>16666</width>
+                        <width>273</width>
                         <height>16666</height>
                        </size>
                       </property>
@@ -1150,15 +1150,89 @@ p, li { white-space: pre-wrap; }
                           <widget class="TagTextEdit" name="f_tagstr">
                            <property name="minimumSize">
                             <size>
-                             <width>242</width>
+                             <width>0</width>
                              <height>0</height>
                             </size>
                            </property>
                            <property name="maximumSize">
                             <size>
-                             <width>238</width>
+                             <width>237</width>
                              <height>34</height>
                             </size>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_24">
+                         <property name="spacing">
+                          <number>0</number>
+                         </property>
+                         <item>
+                          <widget class="QLabel" name="label_17">
+                           <property name="minimumSize">
+                            <size>
+                             <width>36</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="font">
+                            <font>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="text">
+                            <string>Sched</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="ComboBox" name="f_sm_schedule">
+                           <property name="minimumSize">
+                            <size>
+                             <width>217</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="editable">
+                            <bool>true</bool>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>25</number>
+                           </property>
+                           <property name="insertPolicy">
+                            <enum>QComboBox::InsertAlphabetically</enum>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="button_loadSchedule">
+                           <property name="maximumSize">
+                            <size>
+                             <width>20</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Load all shots belonging to same Shot Group as current</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Load all shots belonging to same Shot Group as current</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset>
+                             <normaloff>../../icons/icons/arrow/thin_right_8.png</normaloff>../../icons/icons/arrow/thin_right_8.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
                            </property>
                           </widget>
                          </item>
@@ -1184,7 +1258,7 @@ p, li { white-space: pre-wrap; }
                             </font>
                            </property>
                            <property name="text">
-                            <string>Same As </string>
+                            <string>Same</string>
                            </property>
                           </widget>
                          </item>
@@ -1192,13 +1266,13 @@ p, li { white-space: pre-wrap; }
                           <widget class="QLineEdit" name="shot_group">
                            <property name="minimumSize">
                             <size>
-                             <width>185</width>
+                             <width>195</width>
                              <height>0</height>
                             </size>
                            </property>
                            <property name="maximumSize">
                             <size>
-                             <width>191</width>
+                             <width>195</width>
                              <height>16777215</height>
                             </size>
                            </property>
@@ -1904,7 +1978,7 @@ p, li { white-space: pre-wrap; }
                         <x>0</x>
                         <y>0</y>
                         <width>364</width>
-                        <height>276</height>
+                        <height>268</height>
                        </rect>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout">
@@ -3056,7 +3130,7 @@ p, li { white-space: pre-wrap; }
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string>    </string>
+                  <string/>
                  </property>
                  <property name="icon">
                   <iconset>
@@ -3137,7 +3211,7 @@ p, li { white-space: pre-wrap; }
                <x>0</x>
                <y>0</y>
                <width>584</width>
-               <height>381</height>
+               <height>369</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -3526,6 +3600,25 @@ QPushButton::pressed {
    <header location="global">qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>f_title</tabstop>
+  <tabstop>f_sm_passes</tabstop>
+  <tabstop>f_sm_anim</tabstop>
+  <tabstop>f_sm_notes</tabstop>
+  <tabstop>f_tagstr</tabstop>
+  <tabstop>f_sm_schedule</tabstop>
+  <tabstop>shot_group</tabstop>
+  <tabstop>f_sm_set</tabstop>
+  <tabstop>f_sm_prop_anim</tabstop>
+  <tabstop>f_sm_camera</tabstop>
+  <tabstop>f_time_of_day</tabstop>
+  <tabstop>f_sm_moco</tabstop>
+  <tabstop>f_sm_puppet</tabstop>
+  <tabstop>f_sm_cheese</tabstop>
+  <tabstop>f_sm_rig</tabstop>
+  <tabstop>f_sm_mattepaint</tabstop>
+  <tabstop>f_sm_vfx</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>

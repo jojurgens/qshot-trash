@@ -141,12 +141,17 @@ TIME_OF_DAY = ['Dawn',
                'Sunset',
                'Evening',
                'Night']
-tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
+_tits_of_day = sqh.execute("SELECT time_of_day FROM shot WHERE projectname='solan2'"
                           "AND time_of_day NOT IN %s GROUP BY time_of_day" % str(tuple(TIME_OF_DAY)))
-TIME_OF_DAY.extend([x['time_of_day'] for x in tits_of_day])
+TIME_OF_DAY.extend([x['time_of_day'] for x in _tits_of_day])
+
+# ------------------------------------------------------------------------------
 
 
-
+_schedule = sqh.execute(("SELECT sm_schedule FROM Shot "
+                         "WHERE projectname LIKE 'solan2%' AND retired!=1 "
+                         "GROUP BY sm_schedule  ORDER BY sm_schedule "))
+SCHEDULE = [x['sm_schedule'] for x in _schedule if x]
 
 # ------------------------------------------------------------------------------
 

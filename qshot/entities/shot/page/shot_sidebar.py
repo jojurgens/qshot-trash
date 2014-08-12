@@ -266,7 +266,6 @@ class Box_SolanMisc(sidebar_box2.Box):
 	def build(self):
 		self.__debug('')
 		super(Box_SolanMisc, self).build()
-##		self.widgets = []
 
 		# TEXT SEARCH
 		import qshot.api.cache as api_cache
@@ -285,11 +284,11 @@ class Box_SolanMisc(sidebar_box2.Box):
 
 		# text search ClearableLineEdit
 		self.textSearch = qLineEdit.ClearableLineEdit()
-##		self.widgets.append(self.textSearch)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
 		self.textSearch.textEditedDelayed.connect(lambda *x: self.on_changed())
 		self.mainLayout.addWidget(self.textSearch)
+		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
 			if self.textSearch.text():
@@ -320,6 +319,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		self.mainLayout.addWidget(Separator())
 
 		for code, label, data in [
+		    ('sm_schedule', 'Schedule', dconfig.SCHEDULE),
 		    ('sm_breakdown_status',
 		                     'Breakdown',   ['same', 'reject', 'missing']),
 		    ('sm_anm_source','Animatic',    ['2', '3'])]:

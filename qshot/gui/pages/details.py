@@ -1197,6 +1197,9 @@ class Form(_FormBase):
 		if RELOAD: reload(scratch)
 		scratch.Form__load_shotgroup(self)
 
+	def	_load_schedule(self, *x):
+		if RELOAD: reload(scratch)
+		scratch.Form__load_schedule(self)
 
 	def _copy_solan_data(self, *x):
 		if RELOAD: reload(scratch)

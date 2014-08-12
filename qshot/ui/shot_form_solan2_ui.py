@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(1204, 830)
+		Form.resize(1204, 805)
 		Form.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1193, 810))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1193, 785))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -314,7 +314,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 718))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 693))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -340,7 +340,7 @@ class Ui_Form(object):
 		self.solan_demoFrame.setObjectName(_fromUtf8("solan_demoFrame"))
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout(self.solan_demoFrame)
-		self.horizontalLayout_4.setSpacing(10)
+		self.horizontalLayout_4.setSpacing(15)
 		self.horizontalLayout_4.setContentsMargins(0, -1, 0, -1)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
@@ -419,7 +419,7 @@ class Ui_Form(object):
 		self.horizontalLayout_4.addLayout(self.verticalLayout_18)
 		self.frame_2 = QtGui.QFrame(self.solan_demoFrame)
 		self.frame_2.setMinimumSize(QtCore.QSize(0, 0))
-		self.frame_2.setMaximumSize(QtCore.QSize(16666, 16666))
+		self.frame_2.setMaximumSize(QtCore.QSize(273, 16666))
 		self.frame_2.setObjectName(_fromUtf8("frame_2"))
 
 		self.verticalLayout_16 = QtGui.QVBoxLayout(self.frame_2)
@@ -464,12 +464,45 @@ class Ui_Form(object):
 
 		self.horizontalLayout_21.addWidget(self.label_16)
 		self.f_tagstr = TagTextEdit(self.frame_2)
-		self.f_tagstr.setMinimumSize(QtCore.QSize(242, 0))
-		self.f_tagstr.setMaximumSize(QtCore.QSize(238, 34))
+		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 0))
+		self.f_tagstr.setMaximumSize(QtCore.QSize(237, 34))
 		self.f_tagstr.setObjectName(_fromUtf8("f_tagstr"))
 
 		self.horizontalLayout_21.addWidget(self.f_tagstr)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_21)
+		self.horizontalLayout_24 = QtGui.QHBoxLayout()
+		self.horizontalLayout_24.setSpacing(0)
+		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
+
+		self.label_17 = QtGui.QLabel(self.frame_2)
+		self.label_17.setMinimumSize(QtCore.QSize(36, 0))
+		font = QtGui.QFont()
+		font.setWeight(75)
+		font.setBold(True)
+		self.label_17.setFont(font)
+		self.label_17.setObjectName(_fromUtf8("label_17"))
+
+		self.horizontalLayout_24.addWidget(self.label_17)
+		self.f_sm_schedule = ComboBox(self.frame_2)
+		self.f_sm_schedule.setMinimumSize(QtCore.QSize(217, 0))
+		self.f_sm_schedule.setEditable(True)
+		self.f_sm_schedule.setMaxVisibleItems(25)
+		self.f_sm_schedule.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_sm_schedule.setObjectName(_fromUtf8("f_sm_schedule"))
+
+		self.horizontalLayout_24.addWidget(self.f_sm_schedule)
+		self.button_loadSchedule = QtGui.QPushButton(self.frame_2)
+		self.button_loadSchedule.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.button_loadSchedule.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_loadSchedule.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_loadSchedule.setIcon(icon)
+		self.button_loadSchedule.setFlat(True)
+		self.button_loadSchedule.setObjectName(_fromUtf8("button_loadSchedule"))
+
+		self.horizontalLayout_24.addWidget(self.button_loadSchedule)
+		self.verticalLayout_16.addLayout(self.horizontalLayout_24)
 		self.horizontalLayout_19 = QtGui.QHBoxLayout()
 		self.horizontalLayout_19.setSpacing(0)
 		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
@@ -484,8 +517,8 @@ class Ui_Form(object):
 
 		self.horizontalLayout_19.addWidget(self.label_13)
 		self.shot_group = QtGui.QLineEdit(self.frame_2)
-		self.shot_group.setMinimumSize(QtCore.QSize(200, 0))
-		self.shot_group.setMaximumSize(QtCore.QSize(191, 16777215))
+		self.shot_group.setMinimumSize(QtCore.QSize(195, 0))
+		self.shot_group.setMaximumSize(QtCore.QSize(195, 16777215))
 		self.shot_group.setText(_fromUtf8(""))
 		self.shot_group.setFrame(True)
 		self.shot_group.setReadOnly(True)
@@ -503,8 +536,6 @@ class Ui_Form(object):
 		self.button_loadShotGroup.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.button_loadShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_loadShotGroup.setText(_fromUtf8(""))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_loadShotGroup.setIcon(icon)
 		self.button_loadShotGroup.setFlat(True)
 		self.button_loadShotGroup.setObjectName(_fromUtf8("button_loadShotGroup"))
@@ -663,7 +694,7 @@ class Ui_Form(object):
 		self.button_cameraAttachment.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_cameraAttachment.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_cameraAttachment.setIcon(icon1)
 		self.button_cameraAttachment.setFlat(True)
 		self.button_cameraAttachment.setObjectName(_fromUtf8("button_cameraAttachment"))
@@ -781,7 +812,7 @@ class Ui_Form(object):
 		self.scrollArea_puppet_rig.setObjectName(_fromUtf8("scrollArea_puppet_rig"))
 
 		self.scrollAreaWidgetContents_4 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 276))
+		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 268))
 		self.scrollAreaWidgetContents_4.setObjectName(_fromUtf8("scrollAreaWidgetContents_4"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_4)
@@ -1172,8 +1203,8 @@ class Ui_Form(object):
 		self.autoLoadButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.autoLoadButton.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/icons/actions/unlock.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon2.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/icons/actions/lock.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/unlock.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/actions/lock.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
 		self.autoLoadButton.setIcon(icon2)
 		self.autoLoadButton.setCheckable(True)
 		self.autoLoadButton.setFlat(True)
@@ -1185,7 +1216,7 @@ class Ui_Form(object):
 		self.helpButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.helpButton.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.helpButton.setIcon(icon3)
 		self.helpButton.setCheckable(True)
 		self.helpButton.setFlat(True)
@@ -1196,8 +1227,9 @@ class Ui_Form(object):
 		self.quicktimeSettingsButton.setMinimumSize(QtCore.QSize(35, 0))
 		self.quicktimeSettingsButton.setMaximumSize(QtCore.QSize(35, 16777215))
 		self.quicktimeSettingsButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.quicktimeSettingsButton.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("S:/pipeline/qscripts/qscripts_current/qscripts/packages/qshot/qshot_2_2/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.quicktimeSettingsButton.setIcon(icon4)
 		self.quicktimeSettingsButton.setFlat(True)
 		self.quicktimeSettingsButton.setObjectName(_fromUtf8("quicktimeSettingsButton"))
@@ -1228,7 +1260,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 584, 381))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 584, 369))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -1420,6 +1452,22 @@ class Ui_Form(object):
 		self.f_time_of_day.setCurrentIndex(0)
 		self.tabWidget.setCurrentIndex(0)
 		QtCore.QMetaObject.connectSlotsByName(Form)
+		Form.setTabOrder(self.f_title, self.f_sm_passes)
+		Form.setTabOrder(self.f_sm_passes, self.f_sm_anim)
+		Form.setTabOrder(self.f_sm_anim, self.f_sm_notes)
+		Form.setTabOrder(self.f_sm_notes, self.f_tagstr)
+		Form.setTabOrder(self.f_tagstr, self.f_sm_schedule)
+		Form.setTabOrder(self.f_sm_schedule, self.shot_group)
+		Form.setTabOrder(self.shot_group, self.f_sm_set)
+		Form.setTabOrder(self.f_sm_set, self.f_sm_prop_anim)
+		Form.setTabOrder(self.f_sm_prop_anim, self.f_sm_camera)
+		Form.setTabOrder(self.f_sm_camera, self.f_time_of_day)
+		Form.setTabOrder(self.f_time_of_day, self.f_sm_moco)
+		Form.setTabOrder(self.f_sm_moco, self.f_sm_puppet)
+		Form.setTabOrder(self.f_sm_puppet, self.f_sm_cheese)
+		Form.setTabOrder(self.f_sm_cheese, self.f_sm_rig)
+		Form.setTabOrder(self.f_sm_rig, self.f_sm_mattepaint)
+		Form.setTabOrder(self.f_sm_mattepaint, self.f_sm_vfx)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
@@ -1453,7 +1501,10 @@ class Ui_Form(object):
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_notes (Alt+N)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_16.setText(QtGui.QApplication.translate("Form", "Tags", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_13.setText(QtGui.QApplication.translate("Form", "Group", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_17.setText(QtGui.QApplication.translate("Form", "Sched", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_loadSchedule.setToolTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_loadSchedule.setStatusTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_13.setText(QtGui.QApplication.translate("Form", "Same", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_showShotGroup.setToolTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_showShotGroup.setStatusTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_showShotGroup.setText(QtGui.QApplication.translate("Form", "+", None, QtGui.QApplication.UnicodeUTF8))
@@ -1626,7 +1677,6 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_vfx (Alt+V)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.quicktimeSettingsButton.setText(QtGui.QApplication.translate("Form", "    ", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_11.setText(QtGui.QApplication.translate("Form", "Shot:", None, QtGui.QApplication.UnicodeUTF8))
 		self.gridCombo.setStatusTip(QtGui.QApplication.translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None, QtGui.QApplication.UnicodeUTF8))
 		self.thumbnailContainer.setStatusTip(QtGui.QApplication.translate("Form", "Filmstrip thumbnail. Drag mouse horizontally to \"scrub\" the shot. Click to see the Quicktime", None, QtGui.QApplication.UnicodeUTF8))
