@@ -186,6 +186,38 @@ def resolve_takedata_from_path(takedir):
 
 	return locals()
 
+def resolve_takedata_from_path2(takedir):
+	"""Extracts data from the path to a Dragon take folder.
+	This *only* works with Qvisten naming conventions."""
+	#if takedir.endswith('.jpg') or
+
+	if takedir[-2] == 'X':
+		raise ArithmeticError('resolve_takedata_from_path2() does not accept the exposure folder as argument')
+	takedir = Path(takedir)
+
+	projectname = takedir.splitall()[1] # ugly hack
+	seqname      = takedir.name[:6].replace('-','.')
+	shotname     = takedir.name[:13].replace('-','.')
+	layer        = takedir.split('Take_')[-1].split('-')[0]
+	#exposure_num = qs
+	#int(takedir[-1])
+	takenum      = int(takedir[-1])
+	#takestr      = 't%0'+str(1)+'d'
+	code         = takedir.name.replace('_Take_', '_')
+	name         = code[14:].lower()
+	xml          = takedir / 'take.xml'
+
+	if 'xsheet' in takedir:
+		seqname = takedir.name[7:13].replace('-','.')
+		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
+		layer = 'xsheet'
+		exposure_num = 0
+		takenum = 0
+		code = shotname + '_xsheet'
+		name = code
+
+	return locals()
+
 
 if __name__=='__main__':
 	pth = r'D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\q004-0_s001-0_anim-t1_X1'
