@@ -14,6 +14,7 @@ class Box(QtGui.QFrame):
 		self.values = values
 		self.dirty = False
 		self.what = what
+		self.widgets = []
 
 		if height:
 			self.setMinimumHeight(height)
@@ -74,6 +75,7 @@ class Box(QtGui.QFrame):
 ##			butt = QtGui.QPushButton
 		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
+		self.widgets.append(widget)
 
 
 

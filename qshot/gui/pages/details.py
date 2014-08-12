@@ -80,12 +80,14 @@ class Details(QtGui.QWidget):
 		# build gui stuff on form. This all should  probably be moved down to form class
 		import qshot.ui.shot_form_solan2_ui as ui
 
+		# Note: Details.gui and Form.gui are the same (hacky)
 		self.gui = self._setupUi(ui)
 		self.form.gui = self.gui
 
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
+		self.form._fill_combos()
 		self._signalProxy_resized = \
 	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
 		                                         delay=0.2,
@@ -104,6 +106,7 @@ class Details(QtGui.QWidget):
 
 
 	def _setupUi(self, ui):
+		# Note: Details.gui and Form.gui are the same (hacky)
 		self.__debug('Details._setupUi')
 
 		self.gui = ui.Ui_Form()
@@ -128,18 +131,24 @@ class Details(QtGui.QWidget):
 			self.gui.webView.setMinimumSize(QtCore.QSize(615, 400))
 			self.gui.webView.hide()
 
+		if hasattr(self.gui, 'tearOff'):
+			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
+			self.gui.tearOff.hide()
+
+		if hasattr(self.gui, 'button_revert'):
+			self.gui.button_revert.hide()
+
 		if hasattr(self.gui, 'thumbSucker23'):
 			self.gui.thumbSucker23.clicked.connect(self.show_webview)
 			self.gui.thumbSucker23.config_page = self.config_page
 
-		#self._add_grid()
 		self._build_entity_subpage()
 
-		#self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		self.gui.f_id.setVisible(CONFIG.IS_DEV)
+		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
 
 		return self.gui
-		# 393989383
 
 
 	def _build_entity_subpage(self):
@@ -818,6 +827,8 @@ class Form(_FormBase):
 	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
+		# Note: Details.gui and Form.gui are the same (hacky)
+
 		cheese = Path(__file__).parent.parent.parent / 'ui/icons/cheese.png'
 		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
@@ -872,6 +883,19 @@ class Form(_FormBase):
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
+
+	def _fill_combos(self):
+		self.gui.f_location.blockSignals(True)
+		self.gui.f_location.clear()
+		self.gui.f_location.addItem('')
+		for st in sorted(cnf.SETS):
+			self.gui.f_location.addItem(st)
+		self.gui.f_location.blockSignals(False)
+
+		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+
+
 	def create_take(self, *x):
 		# The take page is child of the Shot > Take subtab page, so it's the same
 		# when CreateTake is launched from Details ta, from the Take subtab or when
@@ -889,6 +913,22 @@ class Form(_FormBase):
 	def _connect_slots(self):
 		DADDY = self.DADDY
 
+		self._connect_help(DADDY)
+		self._connect_tabbing()
+		self._connect_editSignal_to_setDirty(DADDY)
+		self._connect_puppet_widgets()
+
+		self.gui.button_showShotGroup.clicked.connect(
+		    self.show_shot_group_dialog)
+
+		self.gui.button_loadShotGroup.clicked.connect(
+		    self.load_shotgroup)
+
+		self.gui.button_loadSchedule.clicked.connect(
+		    self._load_schedule)
+
+
+	def _connect_help(self, DADDY):
 		action = QtGui.QAction(DADDY)
 		action.setShortcut('F1')
 		def show_help(*x):
@@ -897,32 +937,6 @@ class Form(_FormBase):
 		DADDY.addAction(action)
 
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(DADDY))
-
-		self._connect_tabbing()
-
-		self.__debug('Connect edited signals on widgets to self.set_dirty')
-		self._connect_editSignal_to_setDirty(DADDY)
-
-		self._connect_puppet_widgets()
-
-		self.gui.f_location.blockSignals(True)
-		self.gui.f_location.clear()
-		self.gui.f_location.addItem('')
-		for st in sorted(cnf.SETS):
-			self.gui.f_location.addItem(st)
-		self.gui.f_location.blockSignals(False)
-
-		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
-		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
-
-		#self.gui.button_showShotCompleter.clicked[bool]\
-		#    .connect(lambda x: self.show_shot_completer(self.gui.f_group))
-
-		self.gui.button_showShotGroup.clicked.connect(
-		    self.show_shot_group_dialog)
-
-		self.gui.button_loadShotGroup.clicked.connect(
-		    self.load_shotgroup)
 
 
 	def _connect_tabbing(self):
@@ -939,6 +953,7 @@ class Form(_FormBase):
 
 
 	def _connect_editSignal_to_setDirty(self, DADDY):
+		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
@@ -953,7 +968,7 @@ class Form(_FormBase):
 				DADDY.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBo custom widgets wemits signals for changes to lineEdit as well.
+				# The ComboBo custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(

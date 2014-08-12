@@ -151,12 +151,11 @@ TIME_OF_DAY.extend([x['time_of_day'] for x in tits_of_day])
 # ------------------------------------------------------------------------------
 
 
-assets = sqh.execute(("SELECT code, type FROM Asset "
+_assets = sqh.execute(("SELECT code, type FROM Asset "
                      "WHERE projectname='solan2' AND retired!=1 ORDER BY code"))
-assets = [a for a in assets if a['type']]
+_assets = [x for x in _assets if x['type']]
 
-
-SETS = [a['code'] for a in assets if a and a['type'] and a['type'].lower()=='set']
+SETS = [x['code'] for x in _assets if x and x['type'] and x['type'].lower()=='set']
 
 PUPPET = '''
 Solan
@@ -196,7 +195,7 @@ smiling head
 BouncingBoots'''.split('\n')
 PUPPET = [w for w in PUPPET if w]
 
-for a in assets:
+for a in _assets:
 	if a['code'] not in PUPPET and a['type'].lower()=='char':
 		PUPPET.append(a['code'])
 
@@ -223,7 +222,7 @@ Postmann
 Vusvol'''.strip().split('\n')
 PUPPET = [w for w in PUPPET if w]
 
-for a in assets:
+for a in _assets:
 	if a['code'] not in PUPPET and a['type'].lower()=='char':
 		PUPPET.append(a['code'])
 
@@ -296,7 +295,7 @@ wine opener
 '''.split('\n')
 PROP = [w for w in PROP if w]
 
-for a in assets:
+for a in _assets:
 	if a['code'] not in PROP and a['type'].lower()=='prop':
 		PUPPET.append(a['code'])
 
