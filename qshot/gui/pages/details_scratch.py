@@ -378,6 +378,8 @@ def ssetTHumbHEigHt(self, scrollArea, size='auto'):
 	if size=='tiny':
 		w,h = 240, int(240/1.777777)
 	self.resize(QtCore.QSize(w,h))
+	#self.setMinimumWidth(w)
+	#self.setMaximumWidth(w)
 	self.setMinimumHeight(h)
 	self.setMaximumHeight(h)
 	scrollArea.setMinimumHeight(h+0)

@@ -245,9 +245,11 @@ class CreateTakeGui(window2.MainWindow):
 			if not new_take:
 				return
 
+			new_take.status           = self.form.get('status')
 			new_take.animator         = self.form.get('animator')
 			new_take.lighting_camera  = self.form.get('lighting_camera')
 			new_take.camera_assistant = self.form.get('camera_assistant')
+
 			new_take.lens             = self.form.get('lens')
 			new_take.comment          = self.form.get('comment')
 			new_take.camera           = self.form.get('camera')

@@ -57,7 +57,7 @@ class Page(EntityPage):
 		self.gui.button_change_picture.clicked[bool].connect(
 		    lambda *x: self.set_picture(*x))
 		self.gui.pushButton.clicked[bool].connect(
-		    lambda *x: self.cmd_open_dir(*x)))
+		    lambda *x: self.cmd_open_dir(*x))
 
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()

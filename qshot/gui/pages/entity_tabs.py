@@ -187,7 +187,8 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Shot > Take/Shotcards
 		if page_type == 'Shot' \
-		   and self.config_page['projectname'] in ('solan','solan2','hakkebakke_pilot'):
+		   and self.config_page['projectname'] in ('solan','solan2','solan2_animatic35',
+		                                           'solan2_animatic4', 'hakkebakke_pilot'):
 			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
