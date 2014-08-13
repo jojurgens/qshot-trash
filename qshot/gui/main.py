@@ -994,20 +994,23 @@ class Config(DictMixin):
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
 			import qshot.gui.pages.sidebar as sb
+			entitylists = []
 			widgets = []
 			def recurse_children(widget):
-				if isinstance(widget, sb.EntityListWidget):
+				if hasattr(widget, 'save_settings'):
 					widgets.append(widget)
+				if isinstance(widget, sb.EntityListWidget):
+					entitylists.append(widget)
 				try:
 					for c in widget.children():
 						recurse_children(c)
 				except:
 					pass
 			recurse_children(topWidget)#, is_stateful)
-			return widgets
+			return entitylists, widgets
 
 		# remember EntityList selection hack 38k39x
-		entitylists = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
 		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
 		for entlist in entitylists:
@@ -1019,6 +1022,15 @@ class Config(DictMixin):
 			#print key, entlist.selected_entities()
 			sel_ent_lists[key] = entlist.selected_entities()
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
+
+		for widget in widgets:
+			widget.save_settings()
+
+##		widget_settings2 = qsettings.value('widget_settings2', {})
+##		for widget in widgets:
+##			settings = widget.get_gui_settings()
+##			widget_settings2[widget._WIDGET_NAME] = settings
+##		qsettings.setValue('widget_settings2', widget_settings2)
 
 		widgetdata = stateful.getStates(self._parent.centralWidget())#.get_stateful()
 		savedata = qsettings.value('widgets', {})

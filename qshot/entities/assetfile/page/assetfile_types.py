@@ -1,5 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.sql.helpers as sqh
@@ -33,15 +33,30 @@ class AssetFileTypes(object):
 
 
 class TypeCombo(widgets.EntityCombo2):
-	def __init__(self, parent):
+	def __init__(self, parent, select_items=None):
 		super(TypeCombo, self).__init__(parent)
 		self.DICT = self.__dict__
 		self._cache = None
 		#self._current_entities = current_entities
 		#self._config_page = config_page
-		self.PROJECTNAME_UGLY_HACK = ''
+		#self.select_item = select_item
 		self.current_items = [{'name':''}]
-		self.add_items(self.current_items, first_empty=True)
+		if select_items:
+			self.addItem('')
+			for it in select_items:
+				self.addItem(it)
+			self.setCurrentIndex(1)
+			#self.current_items = select_items
+			# some massage required
+##			self.data = [{'name':''}]
+##			self.data.extend([{'name': x} for x in select_items])
+			self.data = [{'name': x} for x in select_items]
+			self.current_items = self.data
+			self.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK = select_items
+		else:
+			self.add_items(self.current_items, first_empty=True)
+			#qth.setValue(self, select_item)
+		self.PROJECTNAME_UGLY_HACK = ''
 
 		class View(QtGui.QListView):
 			def showEvent(self, event):
@@ -56,6 +71,9 @@ class TypeCombo(widgets.EntityCombo2):
 	COMBO_HEIGHT = 16
 
 	def refresh(self, projectname=''):
+		if hasattr(self, 'FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK'):
+			del(self.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
+
 		projectname = projectname or self.PROJECTNAME_UGLY_HACK
 		if not projectname:
 			try:
@@ -83,6 +101,16 @@ class TypeCombo(widgets.EntityCombo2):
 			height = 150
 		self.view().setMinimumHeight(height)
 
+##		# Set value if settings have been saved for this page/combo
+##		if self.select_item:
+##			self.set_value(self.select_item, True)
+
+	def set_value(self, value, blockSignals=True):
+		data_by_name = dict((d['name'], d) for d in self.data)
+		if value in data_by_name:
+			qth.setComboValue(self, value, blockSignals)
+			return
+		print ValueError(value)
 
 
 

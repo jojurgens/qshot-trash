@@ -1,5 +1,6 @@
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.icons as qicons
+import qshot
+import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.gui.widgetss.statusCombo as cbCombo
 import qshot.lib.helpers as h
@@ -15,8 +16,8 @@ _LOGNAME = get_logname(__file__)
 class ToolBar(tb3.ToolBar):
 	page_type = 'Shot'
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
-
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
+
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
 
@@ -38,103 +39,12 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.screenGrab)
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		# ENTITY_TYPE COMBO
-		if not self.config_page['is_subtab']:
-			self.link_type = QtGui.QComboBox(self)
-			self.link_type.addItem('Project')
-			self.link_type.addItem('Asset')
-			self.link_type.addItem('Sequence')
-			self.link_type.addItem('Shot')
-			self.link_type.addItem('All')
-			self.link_type.setCurrentIndex(1)
-			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)
-			self.link_type.currentIndexChanged[str].connect(self._on_link_type_changed)
-			self.mainLayout.addWidget(self.link_type)
-			self.mainLayout.addWidget(QtGui.QLabel('   '))
-
-		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
-		self.filter_type = assetfile_types.TypeCombo(self)
-		self.filter_type.setMinimumWidth(100)
-		self.filter_type.view().setMinimumWidth(100)
-		self.filter_type.view().setMinimumHeight(100)
-		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
-		self.mainLayout.addWidget(self.filter_type)
-		self.mainLayout.addWidget(QtGui.QLabel('  '))
-
-
-		# STATUS COMBO
-		self.status_combo = widgets.EntityCombo2(self,
-		                                config_tasks.GALLERY_STATUSES.statuses())
-		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
-		self.status_combo.setMaximumWidth(40)
-		self.status_combo.view().setMinimumWidth(100)
-		self.status_combo.view().setMinimumHeight(100)
-
-		# SEQ/SHOT
-		#if not self.config_page['is_subtab']:
-		# cant hide widgets in QToolBar, so put them inside a frame in order
-		# to make them hideable
-		self.seqShotFrame = QtGui.QFrame(self)
-		self.seqShotFrame.setContentsMargins(0,0,0,0)
-
-		layout = QtGui.QHBoxLayout(self.seqShotFrame)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.sequence_label = QtGui.QLabel('    Seqs:')
-		self.sequence_combo = self._build_entity_combo('Sequence')
-		self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
-
-		self.shot_label = QtGui.QLabel('  Shots:')
-		self.shot_combo = self._build_entity_combo('Shot')
-
-		# LATEST VERSION ONLY
-		self.show_latest_version = QtGui.QCheckBox('Latest Only')
-		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
-		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
-		self.show_latest_version.clicked.connect(self._emit_filters_changed)
-
-		for widget in (self.sequence_label, self.sequence_combo,
-	                   self.shot_label, self.shot_combo, self.show_latest_version):
-			layout.addWidget(widget)
-			widget.hide()
-##		else:
-##			try:
-##				daddy = self.parent().parent()
-##				daddy_page = daddy.HACKSHIT_EntityTabWidget_Page
-##				if daddy_page.page_type == 'Shot':
-##					self.show_latest_version = QtGui.QCheckBox('Latest Only')
-##					self.show_latest_version.setToolTip('Only show the most recent version for each shot')
-##					self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
-##					self.show_latest_version.clicked.connect(self._emit_filters_changed)
-##					self.mainLayout.addWidget(
-
-
-		# DATE
-		self.date_added_checkbox = QtGui.QCheckBox('')
-		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
-		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
-		self.date_added_edit.dateChanged.connect(self._emit_filters_changed)
-		self.date_added_checkbox.setToolTip('Date Added')
-		self.date_added_checkbox.setStatusTip('Date Added')
-		self.date_added_edit.setToolTip('Date Added')
-		self.date_added_edit.setStatusTip('Date Added')
-
-		# SEARCH PATH
-		from qshot.gui.widgetss.searchField import SearchField
-		self.text_search_path = SearchField(self)
-		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_path.setDelay(0.5)
-		self.text_search_path.setMaximumWidth(150)
-		self.text_search_path.setEnabled(True) # huh?
-		self.text_search_path.setPlaceholderText('Path')
-##		self.text_search_path.setVisible(not is_shot)
-
-		self.text_search_code = SearchField(self)
-		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
-		self.text_search_code.setDelay(0.5)
-		self.text_search_code.setMaximumWidth(150)
-		self.text_search_code.setEnabled(True) # huh?
-		self.text_search_code.setPlaceholderText('Comment')
+		self._add_entity_type_combo()
+		self._add_type_combo()
+		self._add_status_combo()
+		self._add_seq_shot_combos()
+		self._add_date_search()
+		self._add_text_search()
 
 		self.mainLayout.addWidget(QtGui.QLabel('  Status:  '))
 		self.mainLayout.addWidget(self.status_combo)
@@ -161,6 +71,101 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.text_search_code)
 
 		self._on_link_type_changed('')
+
+	def _add_entity_type_combo(self):
+		if not self.config_page['is_subtab']:
+			self.link_type = QtGui.QComboBox(self)
+			self.link_type.addItem('Project')
+			self.link_type.addItem('Asset')
+			self.link_type.addItem('Sequence')
+			self.link_type.addItem('Shot')
+			self.link_type.addItem('All')
+			self.link_type.setCurrentIndex(1)
+			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)
+			self.link_type.currentIndexChanged[str].connect(self._on_link_type_changed)
+			self.mainLayout.addWidget(self.link_type)
+			self.mainLayout.addWidget(QtGui.QLabel('   '))
+
+
+	def _add_type_combo(self):
+		self.mainLayout.addWidget(QtGui.QLabel('  Type:  '))
+		self.filter_type = assetfile_types.TypeCombo(self,
+		                                select_items=self.saved_settings.get('type'))
+		self.filter_type.setMinimumWidth(100)
+		self.filter_type.view().setMinimumWidth(100)
+		self.filter_type.view().setMinimumHeight(100)
+		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
+		self.mainLayout.addWidget(self.filter_type)
+		self.mainLayout.addWidget(QtGui.QLabel('  '))
+
+
+	def _add_status_combo(self):
+		self.status_combo = widgets.EntityCombo2(self,
+	                                    config_tasks.GALLERY_STATUSES.statuses())
+		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
+		self.status_combo.setMaximumWidth(40)
+		self.status_combo.view().setMinimumWidth(100)
+		self.status_combo.view().setMinimumHeight(100)
+
+
+	def _add_seq_shot_combos(self):
+		# SEQ/SHOT
+		#if not self.config_page['is_subtab']:
+		# cant hide widgets in QToolBar, so put them inside a frame in order
+		# to make them hideable
+		self.seqShotFrame = QtGui.QFrame(self)
+		self.seqShotFrame.setContentsMargins(0,0,0,0)
+
+		layout = QtGui.QHBoxLayout(self.seqShotFrame)
+		layout.setContentsMargins(0,0,0,0)
+
+		self.sequence_label = QtGui.QLabel('    Seqs:')
+		self.sequence_combo = self._build_entity_combo('Sequence')
+		self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
+
+		self.shot_label = QtGui.QLabel('  Shots:')
+		self.shot_combo = self._build_entity_combo('Shot')
+
+		# LATEST VERSION ONLY
+		self.show_latest_version = QtGui.QCheckBox('Latest Only')
+		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
+		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
+		self.show_latest_version.clicked.connect(self._emit_filters_changed)
+
+		for widget in (self.sequence_label, self.sequence_combo,
+	               self.shot_label, self.shot_combo, self.show_latest_version):
+			layout.addWidget(widget)
+			widget.hide()
+
+
+	def _add_date_search(self):
+		self.date_added_checkbox = QtGui.QCheckBox('')
+		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
+		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
+		self.date_added_edit.dateChanged.connect(self._emit_filters_changed)
+		self.date_added_checkbox.setToolTip('Date Added')
+		self.date_added_checkbox.setStatusTip('Date Added')
+		self.date_added_edit.setToolTip('Date Added')
+		self.date_added_edit.setStatusTip('Date Added')
+
+
+	def _add_text_search(self):
+		from qshot.gui.widgetss.searchField import SearchField
+		self.text_search_path = SearchField(self)
+		self.text_search_path.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_path.setDelay(0.5)
+		self.text_search_path.setMaximumWidth(150)
+		self.text_search_path.setEnabled(True) # huh?
+		self.text_search_path.setPlaceholderText('Path')
+##	self.text_search_path.setVisible(not is_shot)
+
+		self.text_search_code = SearchField(self)
+		self.text_search_code.textEditedDelayed.connect(self._emit_filters_changed)
+		self.text_search_code.setDelay(0.5)
+		self.text_search_code.setMaximumWidth(150)
+		self.text_search_code.setEnabled(True) # huh?
+		self.text_search_code.setPlaceholderText('Comment')
+
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
@@ -195,36 +200,40 @@ class ToolBar(tb3.ToolBar):
 
 
 	def get_filters(self):
-		self.toolBar = self
-		type = self.toolBar.filter_type.get_value()
-		status = self.toolBar.status_combo.get_value()
+		type = self.filter_type.get_value()
+		status = self.status_combo.get_value()
 		if type:
 			type = type['name']
 			type = type.split(' ')
+
+		if hasattr(self.filter_type, 'FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK'):
+			type = self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK
+			del(self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
+
 		if status:
 			status = status['code']
 		date_added = None
-		if self.toolBar.date_added_checkbox.isChecked():
-			date_added = self.toolBar.date_added_edit.date().toPyDate()
+		if self.date_added_checkbox.isChecked():
+			date_added = self.date_added_edit.date().toPyDate()
 
 		filters = {
 		    'type':       type,
-			'path':       self.toolBar.text_search_path.text(),
-			'comment':    self.toolBar.text_search_code.text(),
+			'path':       self.text_search_path.text(),
+			'comment':    self.text_search_code.text(),
 		    'date_added': date_added,
 		    #'hot_id': date_added,
-			'version':    '',
+			#'version':    '',
 		    'status':    status}
-		if hasattr(self.toolBar, 'sequence_combo'):
-			seq = self.toolBar.sequence_combo.currentText()
+		if hasattr(self, 'sequence_combo'):
+			seq = self.sequence_combo.currentText()
 			if seq:
-				filters['shot_id'] = self.toolBar.sequence_combo._shot_ids[seq]
+				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 
 		if not self.config_page['is_subtab']:
-			filters['link_type'] = self.toolBar.link_type.currentText()
+			filters['link_type'] = self.link_type.currentText()
 
-##		if hasattr(self.toolBar, 'filter_version'):
-##			filters['version'] = self.toolBar.filter_version.currentText()
+##		if hasattr(self, 'filter_version'):
+##			filters['version'] = self.filter_version.currentText()
 		return filters
 
 
@@ -246,8 +255,60 @@ class ToolBar(tb3.ToolBar):
 			else:
 				self.show_latest_version.hide()
 
-##			self.shot_label.setVisible(entity_type=='Shot')
-##			self.shot_combo.setVisible(entity_type=='Shot')
+
+	def save_settings(self):
+		def d0o_it():
+			filters = self.get_filters()
+			filters['date_checkbox'] = self.date_added_checkbox.isChecked()
+			filters['show_latest_version'] = self.show_latest_version.isChecked()
+			#filters['type'] = self.filter_type.get_value()
+			#if filters['type']:
+			#	filters['type'] = filters['type']['name']
+
+			qsettings = QtCore.QSettings(*qshot.__id__)
+			qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
+
+		if 'qshot-dev' in __file__:
+			d0o_it()
+		else:
+			try:
+				d0o_it()
+			except Exception as err:
+				print 'Failed to save toolbar settings:', repr(err)
+
+	def apply_settings(self):
+		settings = self.saved_settings
+		if not settings:
+			return
+
+		import qshot.qt.qthelpers as qth
+		if settings.get('link_type'):
+			qth.setValue(self.link_type, settings['link_type'], True)
+		if settings['show_latest_version']:
+			qth.setValue(self.show_latest_version, True, True)
+##		if settings.get('link_type')=='Shot':
+##			self.show_latest_version.show()
+		if settings['status']:
+			self.status_combo.set_value(settings['status'], True)
+
+		qth.setValue(self.text_search_path, settings['path'], True)
+		qth.setValue(self.text_search_code, settings['comment'], True)
+####		if settings['type']:
+####			qth.setValue(self.filter_type, settings['type'])
+####		if settings['status']:
+####			qth.setValue(self.status_combo, settings['status'], True)
+		if settings['date_checkbox']:
+			qth.setValue(self.date_added_checkbox, True, True)
+			qth.setValue(self.date_added_edit, settings['date_added'], True)
+			self.date_added_edit.setEnabled(True)
+
+		if settings.get('link_type'):
+			self._on_link_type_changed(settings['link_type'])
+##
+##		qth.setValue(self.text_search_path, settings['path'], True)
+##		qth.setValue(self.text_search_code, settings['comment'], True)
+
+
 
 
 
