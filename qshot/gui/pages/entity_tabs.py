@@ -58,7 +58,6 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._is_torn_off = False
 		self._icon = qicons.gui.open_in_new_window.getQPixmap()
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
-
 		self.setDocumentMode(False)
 		self.setStyleSheet(dark.TABWIDGET)
 
@@ -92,7 +91,6 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		super(TearOffableTabWidget, self).mouseMoveEvent(event)
 
 	def tearOff(self):
-		return
 		if not self._window:
 			self._window = TornOffPanelWindow(self.parent())
 			self._window.signal_closed.connect(self.restore)
