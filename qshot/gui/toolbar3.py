@@ -33,6 +33,9 @@ class ToolBar(QtGui.QToolBar):
 		self.DADDY = DADDY_DECREPATE
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
+
 		if 'qshot-dev' in __file__:
 			self.setToolTip(self._WIDGET_NAME)
 
@@ -43,13 +46,24 @@ class ToolBar(QtGui.QToolBar):
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
-
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
 				widget.setFocusPolicy(Qt.NoFocus)
 
+		# apply gui state settings if they have been saved
+		if 'qshot-dev' in __file__:
+			self.apply_settings()
+		else:
+			try:
+				self.apply_settings()
+			except Exception as err:
+				print 'Failed to apply toolbar settings:', repr(err)
+
 	def add_spacer(self, width, height, expanding):
 		qth.createSpacer(self.mainLayout, width, height, expanding)
+
+	def apply_settings(self):
+		pass
 
 	def add_items_first(self):
 		self._add_create_button()
