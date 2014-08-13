@@ -19,30 +19,31 @@ class ViewButtonsController(QtCore.QObject):
 		super(ViewButtonsController, self).__init__(parent)
 
 		self.menuButton = ViewMenuButton(parent)
-		menuRow = self.menuButton._menu.viewButtonRow
+		self.menuRow = self.menuButton._menu.viewButtonRow
 		self.buttonWidget = self.view_buttons = ViewButtonRow(parent)
 		self.buttons = self.buttonWidget.buttons
 		self.menu = self.menuButton._menu
 
 		if QCONFIG.VIEWBUTTONS:
-			for butts in [self.buttonWidget.buttons,
-			             menuRow.buttons]:
+			for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
 				for name, what in [('setView_grid', 'gridView'),
-				                   ('setviewLayout_box', 'boxView'),
-				                   ('setView_cards', 'cardView')]:
+								   ('setviewLayout_box', 'boxView'),
+								   ('setView_cards', 'cardView')]:
+					#butts[name].clicked[bool].connect(
+					#               lambda x, w=what: self.signal_setView.emit(w))
 					butts[name].clicked[bool].connect(
-				                   lambda x, w=what: self.signal_setView.emit(w))
+						lambda x, w=what: self.on_something_clicked(w))
 
 				# signal_reload_grid is emitted from toolbar
 				butts['reload'].clicked[bool].connect(lambda x: \
-		                                self.parent().signal_reload_grid.emit())
+								                      self.parent().signal_reload_grid.emit())
 ##				signal = self.parent().signal_reload_grid
 ##				butts['reload'].clicked[bool].connect(
 ##				    lambda x: self.on_something_clicked('reload', signal=signal))
 
 				# column vis menu
 				menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
-				                                     viewController.COLUMNS)
+								                     viewController.COLUMNS)
 				def gagag(X):
 					viewController.gridView.showHideColumn(X)
 				menu.sig_showHideColumn.connect(gagag)
@@ -57,7 +58,7 @@ class ViewButtonsController(QtCore.QObject):
 
 				# groupingMenu
 				menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
-				                viewController.COLUMNS, '', viewController.gridView)
+								                      viewController.COLUMNS, '', viewController.gridView)
 				butts['setGrouping'].setMenu(menu)
 
 				menu.sig_setGrouping.connect(   lambda *x: viewController.setGroupingNEW())
@@ -66,36 +67,47 @@ class ViewButtonsController(QtCore.QObject):
 				menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
 
 			self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
-					                     lambda x: self.signal_setThumbSize.emit(x))
-			menuRow.viewSlider_thumbnails.valueChanged.connect(
-					                     lambda x: self.signal_setThumbSize.emit(x))
+				lambda x: self.signal_setThumbSize.emit(x))
+			self.menuRow.viewSlider_thumbnails.valueChanged.connect(
+				lambda x: self.signal_setThumbSize.emit(x))
 
 			# ugly hack: Call controller from here, to hook up the signals etc
 			viewController.setupViewButtons2(self)
 
 		else:
 			viewController.setupViewButtons(parent,
-			            button_grid       = self.buttons['setView_grid'],
-			            button_thumbnails = self.buttons['setviewLayout_box'],
-			            button_cards      = self.buttons['setView_cards'],
-			            button_visibility = self.buttons['setColumnVisibility'],
-			            button_grouping   = self.buttons['setGrouping'],
-			            thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
+						                    button_grid       = self.buttons['setView_grid'],
+						                    button_thumbnails = self.buttons['setviewLayout_box'],
+						                    button_cards      = self.buttons['setView_cards'],
+						                    button_visibility = self.buttons['setColumnVisibility'],
+						                    button_grouping   = self.buttons['setGrouping'],
+						                    thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
 
-	def on_something_clicked(self, name, signal=None, *args):
-		print 'CLICKED', name, signal
-##		if name=='showHideColumn':
-##			signal(*args)
-##		else:
-##			signal.emit(*args)
+
+	def on_something_clicked(self, what):
+		print 'CLICKED', what
+		self.signal_setView.emit(what)
+
+		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
+			for name in ['setView_grid', 'setviewLayout_box','setView_cards']:
+				butts[name].blockSignals(True)
+		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
+			JAMMEN_FAEN_DA = {'gridView':'setView_grid', 'boxView':'setviewLayout_box','cardView':'setView_cards'}
+			butts[JAMMEN_FAEN_DA[what]].setChecked(True)
+
+		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
+			for name in ['setView_grid', 'setviewLayout_box','setView_cards']:
+				butts[name].blockSignals(False)
+		self.buttonWidget.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
+		self.menuRow.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 
 
 
 class ViewButtonRow(QtGui.QFrame):
 	def __init__(self, parent, config=None,
-	             GROUPING_FIX_THIS=False,
-	             direction='',
-	             sliderBelow=False):#, page_type, config):
+		         GROUPING_FIX_THIS=False,
+		         direction='',
+		         sliderBelow=False):#, page_type, config):
 		super(ViewButtonRow, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.config = config
@@ -148,15 +160,15 @@ class ViewButtonRow(QtGui.QFrame):
 
 	def add_items(self, direction):
 		self.buttons = add_view_buttons(self, self.mainLayout,
-		                                self.config, self.GROUPING_FIX_THIS,
-		                                direction)
+				                        self.config, self.GROUPING_FIX_THIS,
+				                        direction)
 
 		self.buttons['setView_grid'].clicked[bool].connect(
-		    lambda x: self.hideSlider())
+			lambda x: self.hideSlider())
 		self.buttons['setView_cards'].clicked[bool].connect(
-		    lambda x: self.showSlider())
+			lambda x: self.showSlider())
 		self.buttons['setviewLayout_box'].clicked[bool].connect(
-		    lambda x: self.showSlider())
+			lambda x: self.showSlider())
 
 
 	def _addSlider(self):
@@ -172,8 +184,8 @@ class ViewButtonRow(QtGui.QFrame):
 
 	def set_view_state(self, state, blockSignals=True):
 		button = {'gridView': self.buttons['setView_grid'],
-		          'boxView': self.buttons['setviewLayout_box'],
-		          'cardView': self.buttons['setView_cards']}[state]
+				  'boxView': self.buttons['setviewLayout_box'],
+				  'cardView': self.buttons['setView_cards']}[state]
 		button.blockSignals(blockSignals)
 		button.setChecked(True)
 		button.blockSignals(False)
@@ -240,8 +252,7 @@ class ViewMenuButton(QtGui.QPushButton):
 		self._menu = ViewWidgetMenu(parent)
 		self.setStyleSheet('color:rgb(175,175,175)')
 		self.setMaximumHeight(25)
-		#self.setFlat(True)
-		self.setStyleSheet('background-color:yellow')
+		self.setFlat(True)
 		self.setActive(True)
 
 	def setActive(self, state):
@@ -285,7 +296,7 @@ class ViewMenuButton(QtGui.QPushButton):
 		if self._hasButtonRow:
 			self._hasButtonRow = False
 			self._viewButtonRow.firstLayout.addLayout(
-			    self._viewButtonRow.mainLayout)
+				self._viewButtonRow.mainLayout)
 			self.hide()
 
 
@@ -295,7 +306,7 @@ class ViewWidgetMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 		self.viewButtonRow = ViewButtonRow(self, direction='rightToLeft',
-		                                   sliderBelow=True)
+				                           sliderBelow=True)
 		self.viewButtonRow.setContentsMargins(10,5,10,5) # ltrb
 		#self.viewButtonRow.setContentsMargins(0,0,0,0) # ltrb
 
@@ -330,12 +341,12 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 
 	buttons = {}
 	widgets = [
-        ('setView_grid',       'columns-darkbg.png',         'Show grid view',                     False, buttonLayout, True),
-        ('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
-        ('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
-        ('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
-        ('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
-        ('reload',             'reload.png',                 'Reload',                             True, layout, False)]
+		('setView_grid',       'columns-darkbg.png',         'Show grid view',                     False, buttonLayout, True),
+		('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
+		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
+		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
+		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
+		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
 	#if direction=='rightToLeft':
 	#widgets.reverse()
 
@@ -349,21 +360,20 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 			butt.hide()
 
 	buttons['setviewLayout_box'].setStyleSheet((
-	    'border-left: 1px solid transparent; '
-	    'border-right: 1px solid transparent; '
-	    'border-radius: 0px;'))
+		'border-left: 1px solid transparent; '
+		'border-right: 1px solid transparent; '
+		'border-radius: 0px;'))
 	buttons['setView_grid'].setChecked(True)
 
 	buttong = QtGui.QButtonGroup(slef)
 	for i, butt in enumerate(
-	    ['setView_grid', 'setviewLayout_box', 'setView_cards']):
+		['setView_grid', 'setviewLayout_box', 'setView_cards']):
 		buttong.addButton(buttons[butt])
 		radius = (
-		    'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
-		    '',
-		    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
+			'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
+			'',
+			'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
-
 

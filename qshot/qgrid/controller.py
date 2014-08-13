@@ -525,9 +525,9 @@ class Controller(QtCore.QObject):
 			self.boxView.signal_requestResize.connect(lambda *x: thumbSlider.setValue(*x))
 
 
-	def setupViewButtons2(self, controller):
-		controller.signal_setView.connect(lambda x: self.setViewLayout(x))
-		controller.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
+	def setupViewButtons2(self, viewButtonsController):
+		viewButtonsController.signal_setView.connect(lambda x: self.setViewLayout(x))
+		viewButtonsController.signal_setThumbSize.connect(lambda x: self.boxView.setThumbSize(x))
 
 ##		menu = menus.ColumnsMenu(controller.buttonWidget, self.COLUMNS)
 ##		def gagag(X):
