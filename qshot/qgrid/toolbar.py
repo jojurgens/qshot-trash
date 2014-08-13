@@ -28,14 +28,17 @@ class ViewButtonsController(QtCore.QObject):
 			for butts in [self.buttonWidget.buttons,
 			             menuRow.buttons]:
 				for name, what in [('setView_grid', 'gridView'),
-				            ('setviewLayout_box', 'boxView'),
-				            ('setView_cards', 'cardView')]:
+				                   ('setviewLayout_box', 'boxView'),
+				                   ('setView_cards', 'cardView')]:
 					butts[name].clicked[bool].connect(
 				                   lambda x, w=what: self.signal_setView.emit(w))
 
 				# signal_reload_grid is emitted from toolbar
 				butts['reload'].clicked[bool].connect(lambda x: \
 		                                self.parent().signal_reload_grid.emit())
+##				signal = self.parent().signal_reload_grid
+##				butts['reload'].clicked[bool].connect(
+##				    lambda x: self.on_something_clicked('reload', signal=signal))
 
 				# column vis menu
 				menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
@@ -44,6 +47,13 @@ class ViewButtonsController(QtCore.QObject):
 					viewController.gridView.showHideColumn(X)
 				menu.sig_showHideColumn.connect(gagag)
 				butts['setColumnVisibility'].setMenu(menu)
+
+####				def gagag(X):
+####					viewController.gridView.showHideColumn(X)
+##				callback = viewController.gridView.showHideColumn
+##				menu.sig_showHideColumn.connect(
+##				    lambda col: self.on_something_clicked('showHideColumn', callback, col))
+##				butts['setColumnVisibility'].setMenu(menu)
 
 				# groupingMenu
 				menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
@@ -71,6 +81,14 @@ class ViewButtonsController(QtCore.QObject):
 			            button_visibility = self.buttons['setColumnVisibility'],
 			            button_grouping   = self.buttons['setGrouping'],
 			            thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
+
+	def on_something_clicked(self, name, signal=None, *args):
+		print 'CLICKED', name, signal
+##		if name=='showHideColumn':
+##			signal(*args)
+##		else:
+##			signal.emit(*args)
+
 
 
 class ViewButtonRow(QtGui.QFrame):
@@ -143,8 +161,9 @@ class ViewButtonRow(QtGui.QFrame):
 
 	def _addSlider(self):
 		slider = QtGui.QSlider(self)
-		slider.setFixedWidth(100)
-		slider.setMinimum(30)
+		slider.setMinimumWidth(40)
+		slider.setMaximumWidth(100)
+		slider.setMinimum(20)
 		slider.setMaximum(720)
 		slider.setPageStep(1)
 		slider.setValue(200)
@@ -221,7 +240,8 @@ class ViewMenuButton(QtGui.QPushButton):
 		self._menu = ViewWidgetMenu(parent)
 		self.setStyleSheet('color:rgb(175,175,175)')
 		self.setMaximumHeight(25)
-		self.setFlat(True)
+		#self.setFlat(True)
+		self.setStyleSheet('background-color:yellow')
 		self.setActive(True)
 
 	def setActive(self, state):
