@@ -1,4 +1,5 @@
 from qshot.qt import QtCore, QtGui, Qt
+import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.gui.widgetss.statusCombo as cbCombo
@@ -19,6 +20,7 @@ class ToolBar(tb3.ToolBar):
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
+		self.apply_settings()
 
 	def add_items(self):
 		self.__debug('')
@@ -195,36 +197,35 @@ class ToolBar(tb3.ToolBar):
 
 
 	def get_filters(self):
-		self.toolBar = self
-		type = self.toolBar.filter_type.get_value()
-		status = self.toolBar.status_combo.get_value()
+		type = self.filter_type.get_value()
+		status = self.status_combo.get_value()
 		if type:
 			type = type['name']
 			type = type.split(' ')
 		if status:
 			status = status['code']
 		date_added = None
-		if self.toolBar.date_added_checkbox.isChecked():
-			date_added = self.toolBar.date_added_edit.date().toPyDate()
+		if self.date_added_checkbox.isChecked():
+			date_added = self.date_added_edit.date().toPyDate()
 
 		filters = {
 		    'type':       type,
-			'path':       self.toolBar.text_search_path.text(),
-			'comment':    self.toolBar.text_search_code.text(),
+			'path':       self.text_search_path.text(),
+			'comment':    self.text_search_code.text(),
 		    'date_added': date_added,
 		    #'hot_id': date_added,
-			'version':    '',
+			#'version':    '',
 		    'status':    status}
-		if hasattr(self.toolBar, 'sequence_combo'):
-			seq = self.toolBar.sequence_combo.currentText()
+		if hasattr(self, 'sequence_combo'):
+			seq = self.sequence_combo.currentText()
 			if seq:
-				filters['shot_id'] = self.toolBar.sequence_combo._shot_ids[seq]
+				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 
 		if not self.config_page['is_subtab']:
-			filters['link_type'] = self.toolBar.link_type.currentText()
+			filters['link_type'] = self.link_type.currentText()
 
-##		if hasattr(self.toolBar, 'filter_version'):
-##			filters['version'] = self.toolBar.filter_version.currentText()
+##		if hasattr(self, 'filter_version'):
+##			filters['version'] = self.filter_version.currentText()
 		return filters
 
 
@@ -246,8 +247,43 @@ class ToolBar(tb3.ToolBar):
 			else:
 				self.show_latest_version.hide()
 
-##			self.shot_label.setVisible(entity_type=='Shot')
-##			self.shot_combo.setVisible(entity_type=='Shot')
+
+	def save_settings(self):
+		filters = self.get_filters()
+		filters['date_checkbox'] = self.date_added_checkbox.isChecked()
+		filters['show_latest_version'] = self.show_latest_version.isChecked()
+
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
+
+
+	def apply_settings(self):
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
+		if not settings:
+			return
+
+		import qshot.qt.qthelpers as qth
+		if settings.get('link_type'):
+			qth.setValue(self.link_type, settings['link_type'], True)
+		if settings['show_latest_version']:
+			qth.setValue(self.show_latest_version, True, True)
+		if settings.get('link_type')=='Shot':
+			self.show_latest_version.show()
+
+##		qth.setValue(self.text_search_path, settings['path'], True)
+####		if settings['type']:
+####			qth.setValue(self.filter_type, settings['type'])
+####		if settings['status']:
+####			qth.setValue(self.status_combo, settings['status'], True)
+##		if settings['date_checkbox']:
+##			qth.setValue(self.date_added_checkbox, True, True)
+##			qth.setValue(self.date_added_edit, settings['date_added'], True)
+##
+##		qth.setValue(self.text_search_path, settings['path'], True)
+##		qth.setValue(self.text_search_code, settings['comment'], True)
+
+
 
 
 
