@@ -102,6 +102,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 			                 'rulletrappen',
 			                 'kongsberg_uae',
 			                 'solan2_animatic35',
+			                 'solan2_animatic4',
 			                 'solan2'):
 				main_projects.append(p)
 			else:
@@ -109,8 +110,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 
 		for p in projects2:
 			if p['code'] in ('rulletrappen',
-			                'solan',
-			                'hakkebakke_pilot'):
+			                 'solan',
+			                 'hakkebakke_pilot'):
 				show_last.append(p)
 
 		self.addSeparator()
