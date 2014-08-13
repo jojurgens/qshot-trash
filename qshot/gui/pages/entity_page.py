@@ -159,6 +159,8 @@ class EntityPage(object):
 	_defaults = {}
 	_column_config = None
 	_PAGE_IDS = {}
+	if CONFIG.NEW_WIDGETNAME_HACKS:
+		_PAGES_BY_NAMES = {}
 
 	def __init__(self, parent,
 	             project = None,
@@ -177,6 +179,11 @@ class EntityPage(object):
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._initial_load_done = False
+		if CONFIG.NEW_WIDGETNAME_HACKS:
+			if project:
+				self._NAME_REALLY_REALLY = '%s-%s' % (project['code'], self.page_type)
+			else:
+				self._NAME_REALLY_REALLY = 'x-%s' % (self.page_type)
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -199,6 +206,13 @@ class EntityPage(object):
 		    'initialView': initialView,
 		    'is_subtab':   is_subtab
 		})
+		if CONFIG.NEW_WIDGETNAME_HACKS:
+			self.config_page['widget_name__aug2014'] = self.config_page['name']
+			if self.config_page['name'] in self._PAGES_BY_NAMES:
+				print 'widget name %s already registered'
+			else:
+				self._PAGES_BY_NAMES[self.config_page['name']] = self
+
 		for k in ('main_area_tabs_for_fucks_sake','solan_sidebar_hack'):
 			self.config_page[k] = config2.get_gui_config(self.config_page['page_type'],
 			                                             self.config_page['project'], k)

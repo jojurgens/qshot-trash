@@ -23,8 +23,7 @@ class ToolBar(QtGui.QToolBar):
 	             config_page = None,
 	             view_controller = None):#, projectname_decrepate=''):
 		super(ToolBar, self).__init__(parent)
-		self.setFloatable(True)
-		self
+
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
 		self.page_type = page_type
@@ -32,6 +31,10 @@ class ToolBar(QtGui.QToolBar):
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
 		self.DADDY = DADDY_DECREPATE
+		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
+
+		if 'qshot-dev' in __file__:
+			self.setToolTip(self._WIDGET_NAME)
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)
