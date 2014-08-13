@@ -302,7 +302,7 @@ class EntityPage(object):
 		self.page_layout = page_layout.PageLayout(self.widget, self.config_page)
 
 		if self.config_page.get('main_area_tabs_for_fucks_sake'):
-			self.page_layout.shitTab.currentChanged.connect(self._on_switch_tabs)
+			self.page_layout.shitTab.currentChanged.connect(lambda *x: self._on_switch_tabs(*x))
 
 		self.toolBar, self.sub_tabs, self.sidebar, self.details, self.sidebar_right\
 		    = None, None, None, None, None
@@ -363,7 +363,7 @@ class EntityPage(object):
 			self._solan_shot_sidebar_hack()
 
 	def _solan_shot_sidebar_hack(self):
-		if self.config_page['projectname'] in ('solan2','solan2_animatic3'):
+		if self.config_page['projectname'] == 'solan2_animatic4':
 			other_project = {
 					'code': 'solan2_animatic35',
 					'id': 906,
@@ -374,9 +374,9 @@ class EntityPage(object):
 			tabLabel = 'Animatic 3.5'
 		else:
 			other_project = {
-					u'code': u'solan2',
-					u'id': 409,
-					u'name': u'Solan og Ludvig 2',
+					u'code': u'solan2_animatic4',
+					u'id': 935,
+					u'name': u'Solan og Ludvig 2 animatic 4',
 					u'project_type': u'Feature Film',
 					u'status': u'Active'}
 			tabLabel = 'Animatic 2'

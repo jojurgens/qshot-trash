@@ -18,9 +18,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
+		SOLAN  = 'solan' in projectname
 		SOLAN2 = 'solan2' in projectname
-		SOLAN = projectname in ('solan', 'solan2', 'solan2_animatic3',
-		                        'solan2_animatic35', 'solan2_animatic4')
 
 		self._columns_config = [
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
@@ -40,7 +39,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      projectname=='solan2_animatic35' ,
+			('code',          'Name',      'str',      projectname=='solan2_animatic4' ,
 		                                               {'wordwrap': True,
 		                                                'delegate': 'shot',
 		                                                'columnGroup': 'Main'}),
@@ -108,7 +107,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 
-			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA and projectname!='solan2_animatic35',
+			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA and not SOLAN2,
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -235,8 +234,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			#	task_column.hidden = True
 			if self.projectname=='solan2' and step not in ('anim', 'light'):
 				task_column.hidden = True
-			if self.projectname=='solan2_animatic35':# and step not in ('anim', 'light'):
-				task_column.hidden = True
+			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+			#	task_column.hidden = True
 			self._columns_config.insert(i+y, task_column)
 
 

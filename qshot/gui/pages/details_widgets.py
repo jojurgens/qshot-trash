@@ -404,7 +404,6 @@ class DragDataBitch(QtGui.QPushButton):
 		super(DragDataBitch, self).__init__(parent)
 		self.DADDY_PANEL = DADDY_PANEL
 		self.setText('Drag Shit')
-		self.hide()
 		self.setStyleSheet("""QPushButton {
 	padding: 7px;
 	font-weight: bold;
@@ -482,6 +481,7 @@ class DroppableButt(QtGui.QPushButton):
 	def dropEvent(self, e):
 		data = e.mimeData().data('entity')
 		data = eval(str(data))
+		import qshot.gui.pages.details_scratch as scratch
 		if RELOAD: reload(scratch)
 		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
 		self.setStyleSheet(self.styleSheet)

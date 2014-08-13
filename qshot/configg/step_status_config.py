@@ -178,7 +178,7 @@ CONFIG = _(
 )
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'solan2_animatic',
-            'solan2_animatic2a', 'solan2_animatic2b', 'solan2_animatic3',]
+            'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
 for prj in NO_TASKS:
 	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
 del(NO_TASKS, prj, _solan_task_statuses_2, _pelle2_task_statuses_2, _status_defaults)

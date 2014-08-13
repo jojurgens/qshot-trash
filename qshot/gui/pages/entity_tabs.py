@@ -184,14 +184,14 @@ class EntityTabWidget(TearOffableTabWidget):
 					"Versions")
 
 # Shot > Take/Shotcards
-		if page_type == 'Shot' \
-		   and self.config_page['projectname'] in ('solan','solan2','solan2_animatic35',
-		                                           'solan2_animatic4', 'hakkebakke_pilot'):
-			self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
-			ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
+		if page_type == 'Shot':
+			if self.config_page['projectname'] in ('solan','solan2', 'hakkebakke_pilot'):
+				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
+				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
-			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
-			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
+			if 'solan2' in self.config_page['projectname']:
+				self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
+				ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
 
 # Sequence > Shot
 		if page_type == 'Sequence':

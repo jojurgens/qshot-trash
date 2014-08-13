@@ -46,8 +46,7 @@ pages = {
 
 def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\
-		and page_type=='Shot' and project['code'] in ('solan2','solan2_animatic3',
-	                                                  'solan2_animatic35','solan2_animatic4'):
+		and page_type=='Shot' and project['code'] in ('solan2_animatic35','solan2_animatic2','solan2_animatic4'):
 		return True
 	if what=='main_area_tabs_for_fucks_sake':
 		what

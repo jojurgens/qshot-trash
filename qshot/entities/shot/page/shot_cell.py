@@ -71,7 +71,7 @@ class FuckYouMaipoDelegate(qshot.qgrid.delegates.BaseDelegate):
 		data = data or index.internalPointer().itemData[index.column()]
 		columnCode = data._columnConfig['code']
 
-		fontColor =  QtGui.QColor(22,22,22)
+		fontColor =  QtGui.QColor(1,1,1)
 
 		if data['value'] ==  'same':
 			backgroundColor = Color2((124,190,124)).qbrush
@@ -95,6 +95,8 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 			backgroundColor = Color2((154,219,255)).qbrush
 		elif data['value'] ==  '3':
 			backgroundColor = Color2((255,228,154)).qbrush
+		elif data['value'] ==  '4':
+			backgroundColor = Color2((255,203,245)).qbrush
 		else:
 			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor

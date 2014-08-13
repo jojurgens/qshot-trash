@@ -47,7 +47,7 @@ class CachedQueries(object):
 			query = '''SELECT  id, name, code, status, project_type FROM %s
 			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
 			              'rulletrappen', 'hakkebakke_pilot',
-			              'solan2_animatic2a', 'solan2_animatic2b', 'solan2_animatic3',
+			              'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			              'knerten_03', 'big_buck_bunny', 'sintel', 'EXTW_rigs', 'assetlib')
 			ORDER BY Name''' % whore('Project')
 			self.more_projects_hack =\

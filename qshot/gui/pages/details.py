@@ -28,6 +28,7 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,
     'has_taskbox': False
 }
+COPY_SOLAN_DATA_BUTTON = False
 
 class Details(QtGui.QWidget):
 	page_type = None
@@ -833,10 +834,12 @@ class Form(_FormBase):
 		self.gui.cheeseLabel.setPixmap(QtGui.QPixmap(cheese))
 
 		#self.gui.button_copy_anm2.setVisible(False)
-		if self.DADDY.config_page['project']['code']=='solan2_animatic35':
+		if self.DADDY.config_page['project']['code'] in ('solan2_animatic35','solan2_animatic4'):
 			for thing in ('clear','same','reject','missing','copy'):
 				getattr(self.gui, 'breakdown_'+thing).setVisible(True)
-			self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
+			if COPY_SOLAN_DATA_BUTTON:
+				self.gui.breakdown_copy.clicked[bool].connect(self._copy_solan_data)
+			self.gui.breakdown_copy.setVisible(COPY_SOLAN_DATA_BUTTON)
 			self.gui.breakdown_clear.clicked[bool].connect(self.clear_data)
 			self.gui.button_create_take.setVisible(False)
 
@@ -854,10 +857,12 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 		self.clear()
 
-		if self.DADDY.config_page['projectname']=='solan2':
+		if self.DADDY.config_page['projectname'] in ('solan2_animatic2',
+		                                'solan2_animatic3','solan2_animatic35'):
 			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-			self.gui.horizontalLayout_14.insertWidget(1, self.copyButton)
-		elif self.DADDY.config_page['projectname']=='solan2_animatic35':
+			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
+			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
+		elif self.DADDY.config_page['projectname']=='solan2_animatic4':
 			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
 			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
@@ -1201,9 +1206,10 @@ class Form(_FormBase):
 		if RELOAD: reload(scratch)
 		scratch.Form__load_schedule(self)
 
-	def _copy_solan_data(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form_copy_solan_data(self)
+	if COPY_SOLAN_DATA_BUTTON:
+		def _copy_solan_data(self, *x):
+			if RELOAD: reload(scratch)
+			scratch.Form_copy_solan_data(self)
 
 
 	def clear_data(self, *x):

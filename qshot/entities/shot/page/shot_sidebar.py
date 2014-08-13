@@ -59,10 +59,8 @@ class SideBar(sidebar.SideBar):
 		                               config_page=self.config_page)
 		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
 
-		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic3',
-		                                       'solan2_animatic35','solan2_animatic4'):
-
-
+		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
+		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
 			def add_newstyle_box(key, label, class_):
 				boxes[key] = class_(self, self.page_type, self._projectname)
 				accordions[key] = add(label, boxes[key], False)
@@ -322,7 +320,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    ('sm_schedule', 'Schedule', dconfig.SCHEDULE),
 		    ('sm_breakdown_status',
 		                     'Breakdown',   ['same', 'reject', 'missing']),
-		    ('sm_anm_source','Animatic',    ['2', '3'])]:
+		    ('sm_anm_source','Animatic',    ['2', '3', '4'])]:
 			combo = self._build_comboBox(data)
 			setattr(self, 'f_'+code, combo)
 			self._add_label_widget_pair(label, combo)

@@ -850,7 +850,7 @@ class Config(DictMixin):
 			self._copy_settings_from_previous(settings)
 
 		try:
-			if settings.get('last_version_used') != qshot.__doc_version__:
+			if settings.get('last_version_used').split(' ')[0] != qshot.__doc_version__:
 				settings.pop('initial_page', None)
 				settings['last_version_used'] = qshot.__version__
 		except:
@@ -864,7 +864,7 @@ class Config(DictMixin):
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
-		settings['last_version_used'] = qshot.__version__
+		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
 		#settings = self.skip_settings(settings, others=True, geometry=True, state=True)

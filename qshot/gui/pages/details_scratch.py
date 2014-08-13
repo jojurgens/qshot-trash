@@ -325,6 +325,11 @@ def set_webviewBABY(self, rows):
 			movie_path = (FEATURE+'solan2_animatic35/editorial/sequences/%s/shots/animatic/'
 			              '%s_animatic35.mov') % (rows[0]['seqname'], rows[0]['code'])
 
+		elif rows and self.projectname=='solan2_animatic4':
+			# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
+			movie_path = (FEATURE+'solan2_animatic4/editorial/sequences/%s/shots/animatic/'
+			              '%s_animatic4.mov') % (rows[0]['seqname'], rows[0]['code'])
+
 		elif rows and rows[0].get('thumbnail') and rows[0]['thumbnail'].get('movie'):
 			movie_path = rows[0]['thumbnail']['movie']['path'].replace('\\','/')
 
@@ -501,6 +506,7 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 	other = Shot.find_one(Shot.id==that_id)
 
 	if other:
+		animatic_name = other.projectname.replace('solan2_animatic','')
 
 		keys, skip = [],[]
 		keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
@@ -509,13 +515,14 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 		for k in keys:
 			if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
 				continue
-			#print k, getattr(other, k)
+			print k, getattr(other, k)
 			setattr(this, k, getattr(other, k))
-		message = 'Breakdown data copied from Animatic 2/%s' % other.code
-		if this.sm_notes:
-			this.sm_notes += '\n\n' + message
-		else:
-			this.sm_notes = message
+		if 'Breakdown data copied from' not in other.sm_notes:
+			message = 'Breakdown data copied from Animatic %s/%s' % (animatic_name, other.code)
+			if this.sm_notes:
+				this.sm_notes += '\n\n' + message
+			else:
+				this.sm_notes = message
 
 		this.commit()
 		self.clear()

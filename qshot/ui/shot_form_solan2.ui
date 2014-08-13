@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1204</width>
-    <height>805</height>
+    <height>825</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -49,7 +49,7 @@
         <x>0</x>
         <y>0</y>
         <width>1193</width>
-        <height>785</height>
+        <height>805</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -820,7 +820,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>693</height>
+               <height>713</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -1042,6 +1042,86 @@ p, li { white-space: pre-wrap; }
                           </property>
                          </widget>
                         </item>
+                        <item>
+                         <layout class="QHBoxLayout" name="horizontalLayout_24">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_17">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                            <property name="maximumSize">
+                             <size>
+                              <width>57</width>
+                              <height>16777215</height>
+                             </size>
+                            </property>
+                            <property name="font">
+                             <font>
+                              <weight>75</weight>
+                              <bold>true</bold>
+                             </font>
+                            </property>
+                            <property name="text">
+                             <string>Schedule</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="ComboBox" name="f_sm_schedule">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                            <property name="editable">
+                             <bool>true</bool>
+                            </property>
+                            <property name="maxVisibleItems">
+                             <number>25</number>
+                            </property>
+                            <property name="insertPolicy">
+                             <enum>QComboBox::InsertAlphabetically</enum>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QPushButton" name="button_loadSchedule">
+                            <property name="maximumSize">
+                             <size>
+                              <width>20</width>
+                              <height>16777215</height>
+                             </size>
+                            </property>
+                            <property name="focusPolicy">
+                             <enum>Qt::NoFocus</enum>
+                            </property>
+                            <property name="toolTip">
+                             <string>Load all shots belonging to same Shot Group as current</string>
+                            </property>
+                            <property name="statusTip">
+                             <string>Load all shots belonging to same Shot Group as current</string>
+                            </property>
+                            <property name="text">
+                             <string/>
+                            </property>
+                            <property name="icon">
+                             <iconset>
+                              <normaloff>../../icons/icons/arrow/thin_right_8.png</normaloff>../../icons/icons/arrow/thin_right_8.png</iconset>
+                            </property>
+                            <property name="flat">
+                             <bool>true</bool>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </item>
                        </layout>
                       </item>
                      </layout>
@@ -1081,7 +1161,7 @@ p, li { white-space: pre-wrap; }
                         <widget class="CompletionTextEdit" name="f_sm_notes">
                          <property name="minimumSize">
                           <size>
-                           <width>280</width>
+                           <width>0</width>
                            <height>0</height>
                           </size>
                          </property>
@@ -1159,80 +1239,6 @@ p, li { white-space: pre-wrap; }
                              <width>237</width>
                              <height>34</height>
                             </size>
-                           </property>
-                          </widget>
-                         </item>
-                        </layout>
-                       </item>
-                       <item>
-                        <layout class="QHBoxLayout" name="horizontalLayout_24">
-                         <property name="spacing">
-                          <number>0</number>
-                         </property>
-                         <item>
-                          <widget class="QLabel" name="label_17">
-                           <property name="minimumSize">
-                            <size>
-                             <width>36</width>
-                             <height>0</height>
-                            </size>
-                           </property>
-                           <property name="font">
-                            <font>
-                             <weight>75</weight>
-                             <bold>true</bold>
-                            </font>
-                           </property>
-                           <property name="text">
-                            <string>Sched</string>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="ComboBox" name="f_sm_schedule">
-                           <property name="minimumSize">
-                            <size>
-                             <width>217</width>
-                             <height>0</height>
-                            </size>
-                           </property>
-                           <property name="editable">
-                            <bool>true</bool>
-                           </property>
-                           <property name="maxVisibleItems">
-                            <number>25</number>
-                           </property>
-                           <property name="insertPolicy">
-                            <enum>QComboBox::InsertAlphabetically</enum>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="QPushButton" name="button_loadSchedule">
-                           <property name="maximumSize">
-                            <size>
-                             <width>20</width>
-                             <height>16777215</height>
-                            </size>
-                           </property>
-                           <property name="focusPolicy">
-                            <enum>Qt::NoFocus</enum>
-                           </property>
-                           <property name="toolTip">
-                            <string>Load all shots belonging to same Shot Group as current</string>
-                           </property>
-                           <property name="statusTip">
-                            <string>Load all shots belonging to same Shot Group as current</string>
-                           </property>
-                           <property name="text">
-                            <string/>
-                           </property>
-                           <property name="icon">
-                            <iconset>
-                             <normaloff>../../icons/icons/arrow/thin_right_8.png</normaloff>../../icons/icons/arrow/thin_right_8.png</iconset>
-                           </property>
-                           <property name="flat">
-                            <bool>true</bool>
                            </property>
                           </widget>
                          </item>
@@ -1978,7 +1984,7 @@ p, li { white-space: pre-wrap; }
                         <x>0</x>
                         <y>0</y>
                         <width>364</width>
-                        <height>268</height>
+                        <height>261</height>
                        </rect>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout">
@@ -3211,7 +3217,7 @@ p, li { white-space: pre-wrap; }
                <x>0</x>
                <y>0</y>
                <width>584</width>
-               <height>369</height>
+               <height>379</height>
               </rect>
              </property>
              <property name="styleSheet">

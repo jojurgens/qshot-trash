@@ -264,27 +264,27 @@ def copy_breakdown_data(source, dest):
 		setattr(dest, k, getattr(source, k))
 
 
-##
-##if __name__=='__main__':
-##	existing_seqs = execute("SELECT `seqname` FROM Shot "
-##	                        "WHERE projectname = 'solan2_animatic35' AND seqname IS NOT NULL "
-##	                        "GROUP BY seqname ORDER BY seqname")
-##	existing_seqs = [q['seqname'] for q in existing_seqs]
-##	edls = Path('N:/solan2_animatic35/editorial/publish/edl/').files('*.edl')
-##	all_seqs = [edl.stem.split('_')[0] for edl in edls]
-##	new_seqs = [q for q in all_seqs if q not in existing_seqs]
-##	for seq in all_seqs:
-##		if seq not in ('q160.0'):
-##			continue
-##		print seq
-##		get_paths(seq)
-##		import_sequence(seq, overwrite_data=True)
-##		seq
-##	seq
+
+if __name__=='__main__':
+	existing_seqs = execute("SELECT `seqname` FROM Shot "
+	                        "WHERE projectname = 'solan2_animatic35' AND seqname IS NOT NULL "
+	                        "GROUP BY seqname ORDER BY seqname")
+	existing_seqs = [q['seqname'] for q in existing_seqs]
+	edls = Path('N:/solan2_animatic35/editorial/publish/edl/').files('*.edl')
+	all_seqs = [edl.stem.split('_')[0] for edl in edls]
+	new_seqs = [q for q in all_seqs if q not in existing_seqs]
+	for seq in all_seqs:
+		if seq not in ('q112.0'):
+			continue
+		print seq
+		get_paths(seq)
+		import_sequence(seq, overwrite_data=True)
+		seq
+	seq
 ### Incorrect key file for table '/tmp/#sql_2b98_0.MYI'; try to repair it
 ##seqs = Sequence.find(Sequence.projectname=='solan2_animatic35', joinedload=['shots'])
 ##for q in seqs:
 ##	if not q.shots:
 ##		print q
 ##		q.retired = True
-##Sequence.commit()
+####Sequence.commit()

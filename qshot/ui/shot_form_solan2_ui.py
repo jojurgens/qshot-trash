@@ -10,7 +10,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(1204, 805)
+		Form.resize(1204, 825)
 		Form.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1193, 785))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 1193, 805))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -314,7 +314,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 693))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 713))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -415,6 +415,40 @@ class Ui_Form(object):
 		self.f_sm_anim.setObjectName(_fromUtf8("f_sm_anim"))
 
 		self.verticalLayout_17.addWidget(self.f_sm_anim)
+		self.horizontalLayout_24 = QtGui.QHBoxLayout()
+		self.horizontalLayout_24.setSpacing(0)
+		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
+
+		self.label_17 = QtGui.QLabel(self.solan_demoFrame)
+		self.label_17.setMinimumSize(QtCore.QSize(0, 0))
+		self.label_17.setMaximumSize(QtCore.QSize(57, 16777215))
+		font = QtGui.QFont()
+		font.setWeight(75)
+		font.setBold(True)
+		self.label_17.setFont(font)
+		self.label_17.setObjectName(_fromUtf8("label_17"))
+
+		self.horizontalLayout_24.addWidget(self.label_17)
+		self.f_sm_schedule = ComboBox(self.solan_demoFrame)
+		self.f_sm_schedule.setMinimumSize(QtCore.QSize(0, 0))
+		self.f_sm_schedule.setEditable(True)
+		self.f_sm_schedule.setMaxVisibleItems(25)
+		self.f_sm_schedule.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
+		self.f_sm_schedule.setObjectName(_fromUtf8("f_sm_schedule"))
+
+		self.horizontalLayout_24.addWidget(self.f_sm_schedule)
+		self.button_loadSchedule = QtGui.QPushButton(self.solan_demoFrame)
+		self.button_loadSchedule.setMaximumSize(QtCore.QSize(20, 16777215))
+		self.button_loadSchedule.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_loadSchedule.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_loadSchedule.setIcon(icon)
+		self.button_loadSchedule.setFlat(True)
+		self.button_loadSchedule.setObjectName(_fromUtf8("button_loadSchedule"))
+
+		self.horizontalLayout_24.addWidget(self.button_loadSchedule)
+		self.verticalLayout_17.addLayout(self.horizontalLayout_24)
 		self.verticalLayout_18.addLayout(self.verticalLayout_17)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_18)
 		self.frame_2 = QtGui.QFrame(self.solan_demoFrame)
@@ -435,7 +469,7 @@ class Ui_Form(object):
 
 		self.verticalLayout_16.addWidget(self.label_8)
 		self.f_sm_notes = CompletionTextEdit(self.frame_2)
-		self.f_sm_notes.setMinimumSize(QtCore.QSize(280, 0))
+		self.f_sm_notes.setMinimumSize(QtCore.QSize(0, 0))
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		self.f_sm_notes.setFont(font)
@@ -470,39 +504,6 @@ class Ui_Form(object):
 
 		self.horizontalLayout_21.addWidget(self.f_tagstr)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_21)
-		self.horizontalLayout_24 = QtGui.QHBoxLayout()
-		self.horizontalLayout_24.setSpacing(0)
-		self.horizontalLayout_24.setObjectName(_fromUtf8("horizontalLayout_24"))
-
-		self.label_17 = QtGui.QLabel(self.frame_2)
-		self.label_17.setMinimumSize(QtCore.QSize(36, 0))
-		font = QtGui.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		self.label_17.setFont(font)
-		self.label_17.setObjectName(_fromUtf8("label_17"))
-
-		self.horizontalLayout_24.addWidget(self.label_17)
-		self.f_sm_schedule = ComboBox(self.frame_2)
-		self.f_sm_schedule.setMinimumSize(QtCore.QSize(217, 0))
-		self.f_sm_schedule.setEditable(True)
-		self.f_sm_schedule.setMaxVisibleItems(25)
-		self.f_sm_schedule.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
-		self.f_sm_schedule.setObjectName(_fromUtf8("f_sm_schedule"))
-
-		self.horizontalLayout_24.addWidget(self.f_sm_schedule)
-		self.button_loadSchedule = QtGui.QPushButton(self.frame_2)
-		self.button_loadSchedule.setMaximumSize(QtCore.QSize(20, 16777215))
-		self.button_loadSchedule.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.button_loadSchedule.setText(_fromUtf8(""))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_loadSchedule.setIcon(icon)
-		self.button_loadSchedule.setFlat(True)
-		self.button_loadSchedule.setObjectName(_fromUtf8("button_loadSchedule"))
-
-		self.horizontalLayout_24.addWidget(self.button_loadSchedule)
-		self.verticalLayout_16.addLayout(self.horizontalLayout_24)
 		self.horizontalLayout_19 = QtGui.QHBoxLayout()
 		self.horizontalLayout_19.setSpacing(0)
 		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
@@ -812,7 +813,7 @@ class Ui_Form(object):
 		self.scrollArea_puppet_rig.setObjectName(_fromUtf8("scrollArea_puppet_rig"))
 
 		self.scrollAreaWidgetContents_4 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 268))
+		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 261))
 		self.scrollAreaWidgetContents_4.setObjectName(_fromUtf8("scrollAreaWidgetContents_4"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_4)
@@ -1260,7 +1261,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 584, 369))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 584, 379))
 		self.scrollAreaWidgetContents_2.setStyleSheet(_fromUtf8(""))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
@@ -1493,6 +1494,9 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_anim (Alt+A)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
+		self.label_17.setText(QtGui.QApplication.translate("Form", "Schedule", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_loadSchedule.setToolTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
+		self.button_loadSchedule.setStatusTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_8.setText(QtGui.QApplication.translate("Form", "Notes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_notes.setStatusTip(QtGui.QApplication.translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_notes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -1501,9 +1505,6 @@ class Ui_Form(object):
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\">f_sm_notes (Alt+N)</span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_16.setText(QtGui.QApplication.translate("Form", "Tags", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_17.setText(QtGui.QApplication.translate("Form", "Sched", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadSchedule.setToolTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadSchedule.setStatusTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_13.setText(QtGui.QApplication.translate("Form", "Same", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_showShotGroup.setToolTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
 		self.button_showShotGroup.setStatusTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
