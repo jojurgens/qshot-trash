@@ -50,8 +50,6 @@ class qVBoxLayout(_QtContext, QtGui.QVBoxLayout):
 	pass
 
 class qWidget(_QtContext, QtGui.QWidget):
-	signal_mousePressed = QtCore.pyqtSignal(object)
-	signal_mouseReleased = QtCore.pyqtSignal(object)
 
 	def spacer(self, layout, width, height):
 		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -59,13 +57,7 @@ class qWidget(_QtContext, QtGui.QWidget):
 		layout.addItem(spacerItem)
 		return spacerItem
 
-	def mousePressEvent(self, event):
-		super(qWidget, self).mousePressEvent(event)
-		self.signal_mousePressed.emit(event)
 
-	def mouseReleaseEvent(self, event):
-		super(qWidget, self).mouseReleaseEvent(event)
-		self.signal_mouseReleased.emit(event)
 
 
 class qTabWidget(_QtContext, QtGui.QTabWidget):

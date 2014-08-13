@@ -484,12 +484,6 @@ class EntityPage(object):
 		tm = time.time()
 		parent_layout = self.page_layout._splitter_center__bottom_layout
 		parent_widget = self.page_layout._splitter_center__bottom_frame
-
-		def ON_MOUSE_PRESSED(event):
-			print 'ON_MOUSE_PRESSED', parent_widget, event
-		parent_widget.setMouseTracking(True)
-		parent_widget.signal_mouseReleased.connect(ON_MOUSE_PRESSED)
-
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
 			import qshot.gui.pages.entity_tabs as entity_tabs
 			SUBTAB_ARGS = {'projectname': self.projectname,
@@ -500,7 +494,6 @@ class EntityPage(object):
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
 			                                       HACK_SHIT_daddy_Page=self)
 			parent_layout.addWidget(sub_tabs)
-			#sub_tabs.setStyleSheet('background-color:blue')
 
 			sub_tabs.signal_window_torn_off.connect(
 			    lambda: on_subtabs_tearoff(parent_widget))
