@@ -479,6 +479,17 @@ class Base(object):
 		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
 		return columns
 
+
+	@classmethod
+	def instrumented_attributes(class_):
+		svette = {}
+		for k in dir(class_):
+			attr = getattr(class_, k)
+			if 'InstrumentedAttribute' in str(type(attr)):
+				svette[k] = attr
+		return svette
+
+
 	@classmethod
 	def get_column_info(cls, column=None, detailed=False, print_=False):
 		'''
