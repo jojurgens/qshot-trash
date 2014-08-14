@@ -57,6 +57,10 @@ class ToolBar(QtGui.QToolBar):
 				self.apply_settings()
 			except Exception as err:
 				print 'Failed to apply toolbar settings:', repr(err)
+
+	def apply_settings(self):
+		pass
+
 	def add_spacer(self, width, height, expanding):
 		add_spacer(self.mainLayout, width, height, expanding)
 
