@@ -97,7 +97,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
+			files_fullres    = paths['exposure_dir'].files('*.'+dconfig.RAW_EXT)
 
 
 	# Real length of take, ie number of jpg frames.

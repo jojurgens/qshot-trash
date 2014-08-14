@@ -70,7 +70,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 
 		super(ToolBar, self).add_items()
 
-		qth.createSpacer(self.mainLayout, 10, 1, True)
+		#qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def set_rv_option(self, key, value):
 		print 'set_rv_option', key, value

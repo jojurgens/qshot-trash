@@ -77,7 +77,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			butt = widgets.FlatHoverButt(self,
 			                             icon=qicons2.actions.new.getQIcon())
-			butt.clicked[bool].connect(self.signal_create)
+			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 			self.mainLayout.addWidget(butt)
 
 

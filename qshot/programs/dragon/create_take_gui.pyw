@@ -332,7 +332,7 @@ class CreateTakeGui(window2.MainWindow):
 			#paths = self.DADDY.get_paths()
 			shoot_test_frame(paths)
 
-		# refresh qshot's take data
+		# auto refresh qshot's take data
 		if self.form.gui.shoot_frames_refreshCheckBox.isChecked():
 			self.form.scan_scene()
 			self.take_saved.emit(self.form.current_take)
@@ -570,8 +570,8 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_widget_value2('length', longest_length)
 		self.gui.f_status.setValue(take['status'])
 
-		self.gui.label_layer_take.setText('%s, take %i' % (self.current_take['layer'],
-		                                               self.current_take['takenum']))
+		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
+		                                                   self.current_take['takenum']))
 		self._setting_initial_values = False
 
 
