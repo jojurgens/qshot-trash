@@ -47,11 +47,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			  'cellClass': TakeCodeCell,
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
-		    ('name',          '',          'str',        False, {}),
+		    ('name',          '',          'str',        True, {}),
 		    qgrid.StatusColumn(gridConfig=gridConfig,
 		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
 		                       private = not CONFIG.NEW_STYLE_STATUSES),
 		    # ('status',        '',          'str',        False, {}),
+
+		    ('description',   '',           'str',       True, {'hidden': False,
+		                                                        'wordwrap': 1}),
 
 		    ('shotname',      'Shot',      'str',        False, {'hidden': True,
 		                                                         'wordwrap': 1}),
@@ -93,8 +96,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': ['projectname', 'seqname', 'scenename',
-		                    'shotname', 'seconds','cut_in', 'cut_out', 'edit_in',
-		                    'edit_out', 'cut_duration'],
+		                    'cut_in', 'cut_out', 'edit_in',
+		                    'edit_out'],
 		    'defaultColumnWidths': {'animator': 50,
 		                            'aperture': 28,
 		                            'aspect': 31,

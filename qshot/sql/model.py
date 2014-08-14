@@ -868,8 +868,9 @@ class Take(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin, _b.SequenceLink_mixin):
 	__tablename__ =  cap('Take')
 
-	code          = sq.Column(sq.String(64)) # name
+	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
+	description   = sq.Column(sq.Unicode(64)) # name
 	#started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced       = sq.Column(sq.DateTime)
