@@ -44,7 +44,8 @@ pages = {
 }
 
 projects = {
-    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'hakkebakke_pilot']
+    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'solan2_animatic35',
+                  'hakkebakke_pilot']
 }
 
 

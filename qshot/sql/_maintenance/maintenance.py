@@ -90,7 +90,7 @@ def cleanup_task_users(commit=True, events=False):
 
 
 @timing
-def cleanup_projectname(events=False):
+def cleanup_projectname(events=False, commit=True):
 	qshot.sql.events.NO_EVENTS = not events
 	def clean(table):
 		changed = 0

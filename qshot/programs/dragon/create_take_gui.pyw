@@ -121,6 +121,7 @@ class CreateTakeGui(window2.MainWindow):
 	             lazy = False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
+
 		self.DICT = self.__dict__
 
 		# okay, just do it here. We dont wasnna have to query database and all that
@@ -170,7 +171,7 @@ class CreateTakeGui(window2.MainWindow):
 
 	def fetch_takes(self):
 		from qshot.sql.model import Take
-		self.takes = Take.find(Take.projectname=='solan2',
+		self.takes = Take.find(Take.projectname==self.args['projectname'],
 		                       Take.shotname==self.args['shotname'])
 		return self.takes
 
@@ -339,6 +340,7 @@ class CreateTakeGui(window2.MainWindow):
 
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
+
 	def save(self):
 		if self.form._setting_initial_values:
 			return
@@ -389,6 +391,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self._build()
 		self._connect_slots()
 
+
 	def _build(self):
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self.DADDY)
@@ -402,7 +405,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
 		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
-		statuses = config_tasks.get_statuses('Take', 'solan2')
+		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
 		self.gui.f_status.addItems(statuses)
 
 		self.gui.f_status.view().setMinimumHeight(220)
@@ -573,6 +576,11 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
 		                                                   self.current_take['takenum']))
 		self._setting_initial_values = False
+		if not take.created:
+			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
+			                          ('This take is planned, but does not exist on disk.\n'
+			                           'Creating planned takes does not work yet.'),
+							  QtGui.QMessageBox.Ok)
 
 
 	def get_values(self):

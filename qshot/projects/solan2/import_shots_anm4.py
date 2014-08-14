@@ -278,10 +278,12 @@ if __name__=='__main__':
 	edls = Path('N:/solan2_animatic4/editorial/publish/edl/').files('*.edl')
 	all_seqs = [edl.stem.split('_')[0] for edl in edls]
 	new_seqs = [q for q in all_seqs if q not in existing_seqs]
+	print new_seqs
+
 	for seq in new_seqs:
 		print seq
 		get_paths(seq)
-		import_sequence(seq, overwrite_data=True)
+		#import_sequence(seq, overwrite_data=True)
 		seq
 	seq
 ### Incorrect key file for table '/tmp/#sql_2b98_0.MYI'; try to repair it

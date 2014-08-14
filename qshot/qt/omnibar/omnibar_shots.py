@@ -136,7 +136,7 @@ class ShotOmnibar(QtGui.QLineEdit):
 		#self.setPlaceholderText('Search Projects...')
 
 		if showSearchButton:
-			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'loader.gif'))
+			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
 			import qshot.icons2 as qicons2
 			self.button = QtGui.QToolButton(self)
 			self.button.setIcon(qicons2.actions.search.getQIcon())

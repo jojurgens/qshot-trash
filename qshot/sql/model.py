@@ -870,7 +870,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64)) # name
-	description   = sq.Column(sq.Unicode(64)) # name
+	description   = sq.Column(sq.Unicode(256)) # name
 	#started      = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
 	#synced       = sq.Column(sq.DateTime)
@@ -909,6 +909,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	audio         = sq.Column(sq.String(256)) # 'filePath_audio',
 	audio_offset  = sq.Column(sq.Integer) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
+	created       = sq.Column(sq.Boolean)
 	#xml          = sq.Column(sq.VARCHAR(256))
 
 ##	#@property

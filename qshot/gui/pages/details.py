@@ -1,8 +1,10 @@
 # -*- coding: utf-8-*-
 
 """
-hugo
 Re shotting town pass
+
+I working on the sheet for the renaming, but I checking that everything fits also I'm some other info
+
 
 """
 import datetime as dt

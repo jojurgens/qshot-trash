@@ -284,20 +284,20 @@ class ToolBar(tb3.ToolBar):
 		import qshot.qt.qthelpers as qth
 		if settings.get('link_type'):
 			qth.setValue(self.link_type, settings['link_type'], True)
-		if settings['show_latest_version']:
+		if settings.get('show_latest_version'):
 			qth.setValue(self.show_latest_version, True, True)
 ##		if settings.get('link_type')=='Shot':
 ##			self.show_latest_version.show()
-		if settings['status']:
+		if settings.get('status'):
 			self.status_combo.set_value(settings['status'], True)
 
-		qth.setValue(self.text_search_path, settings['path'], True)
-		qth.setValue(self.text_search_code, settings['comment'], True)
+		qth.setValue(self.text_search_path, settings.get('path',''), True)
+		qth.setValue(self.text_search_code, settings.get('comment',''), True)
 ####		if settings['type']:
 ####			qth.setValue(self.filter_type, settings['type'])
 ####		if settings['status']:
 ####			qth.setValue(self.status_combo, settings['status'], True)
-		if settings['date_checkbox']:
+		if settings.get('date_checkbox'):
 			qth.setValue(self.date_added_checkbox, True, True)
 			qth.setValue(self.date_added_edit, settings['date_added'], True)
 			self.date_added_edit.setEnabled(True)

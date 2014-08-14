@@ -77,6 +77,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            sequence = shot.sequence,
 	            layer = takedata['layer'],
 	            takenum = takedata['takenum'],
+	            created = True,
 	            #exposure_num = takedata['exposure_num']
 	            )
 
@@ -105,7 +106,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	# todo: Just get the version first, then use that count
 	DATA['length_real'] = len(files_fullres)
 
-	if not TAKE.status or TAKE.status in ('wtg','rdy'): # set status if it isnt set
+	if not TAKE.status or TAKE.status in ('wtg','rdy','Planned'): # set status if it isnt set
 		DATA['status']  = ['rdy','ip'][TAKE.length_real > 0]
 
 	_log_dict(2, DATA, vrb)
