@@ -99,7 +99,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('animatic2', 'breakdown', 'xsheet', 'anim', 'light','clean', 'comp'),
+                Shot = ('anim', 'light', 'clean', 'comp'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')
@@ -177,7 +177,7 @@ CONFIG = _(
     ) # end tasks
 )
 
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'solan2',
+NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic35', 'solan2_animatic4',]
 for prj in NO_TASKS:
 	CONFIG.tasks[prj] = {'steps': {'Asset': False, 'Shot': False}}
