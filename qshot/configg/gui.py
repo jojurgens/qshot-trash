@@ -43,6 +43,10 @@ pages = {
     'has_retire': ['Asset', 'Shot','Version','Task','Take']
 }
 
+projects = {
+    'has_takes': ['solan', 'solan2', 'solan2_animatic4', 'hakkebakke_pilot']
+}
+
 
 def get_gui_config(page_type, project, what, **kwargs):
 	if what=='solan_sidebar_hack'\

@@ -20,6 +20,7 @@ from qshot import Path
 from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
+import qshot.configg.gui as config_gui
 import qshot.configg.colors.dark as dark
 
 _LOGNAME = 'qgui.entity_tabs'
@@ -185,7 +186,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Shot > Take/Shotcards
 		if page_type == 'Shot':
-			if self.config_page['projectname'] in ('solan','solan2', 'hakkebakke_pilot'):
+			if self.config_page['projectname'] in config_gui.projects['has_takes']:
 				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 

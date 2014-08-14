@@ -23,7 +23,7 @@ from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading qshot.qgrid')
 import qshot.loggers
 import qshot.config as CONFIG
-import qshot.configg.gui as config2
+import qshot.configg.gui as config_gui
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
@@ -94,8 +94,8 @@ class PageManager(QtGui.QWidget):
 		self.emptyWidget.projectname = 'hacky schmacky'
 		self.stackedLayout.addWidget(self.emptyWidget)
 
-		if config2.look['colors']['fuckShot']:
-			self.setStyleSheet(config2.look['colors']['fuckShot'])
+		if config_gui.look['colors']['fuckShot']:
+			self.setStyleSheet(config_gui.look['colors']['fuckShot'])
 		butt = QtGui.QPushButton
 
 		# backwards compatible hackiness
@@ -264,7 +264,7 @@ class PageManager(QtGui.QWidget):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
-		if page_type=='Take' and project['code'] not in ('solan','solan2','hakkebakke_pilot'):
+		if page_type=='Take' and project['code'] not in config_gui.projects['has_takes']:
 			page_type = 'Shot'
 		self.__debug('')
 		if add_to_history:
