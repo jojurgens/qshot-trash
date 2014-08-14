@@ -67,6 +67,8 @@ class Page(shot_page.Page):
 	def _command_delegator(self, what, args):
 		if what=='edit':
 			self.show_edit_gui()
+		elif what=='quick_create_take':
+			self.cmd_quick_create(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
@@ -76,6 +78,16 @@ class Page(shot_page.Page):
 			return self.show_error('No shot selected', title='Error')
 		#take_actions.show_create_gui(self.widget, self, shots[0])
 		self.show_create_gui2(shots[0])
+
+
+	def cmd_quick_create(self, text):
+		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+		if not shots:
+			return self.show_error('No shot selected', title='Error')
+		take_actions.quick_create(shots[0], text,
+		                          lambda x: self.show_error2('Error', x))
+		self.GRID.reload(_caller='cmd_quick_create')
+
 
 	def show_create_gui2(self, shot):
 		if CONFIG.reload_dragon:

@@ -21,6 +21,10 @@ def show_create_gui2(parent, daddy, shot):
 	gui.show()
 	return gui
 
+def quick_create(shot, text, error_callback=None):
+	import qshot.programs.dragon.create_take as cr
+	reload(cr)
+	cr.quick_create(shot, text=text)
 
 def show_edit_gui(page):
 	import qshot.programs.dragon.create_take_gui as cr

@@ -65,6 +65,30 @@ def _resolve_first_arg(arg1, seqname, shotname, code='',
 		shot = resolve_entity('Shot', shotname, arg1, joinedload=joinedload)
 	return shot
 
+
+def quick_create(shot, text):
+	from qshot.api._base import resolve_entity
+	from qshot.sql.model import Take
+	shot = resolve_entity('Shot', shot, joinedload=['takes', 'sequence', 'project'])
+
+##	            _thumbnail = str({'thumbnail_sizes': [(320, 320)],
+##	                              'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/Assetfile/4970/thumbnail_320.png'}),
+
+	args = dict(code     = '%s - x%i' % (shot.code, len(shot.takes)+1),
+	            name     = text,
+	            shots    = [shot],
+	            project  = shot.project,
+	            shotname = shot.code,
+	            status   = 'Planned',
+	            # _thumbnail = str(thumb),
+	            sequence = shot.sequence)
+	take = Take(**args)
+	take.add_to_session()
+	take.commit()
+	return take
+
+
+
 #  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
