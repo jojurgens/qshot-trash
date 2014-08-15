@@ -1,7 +1,6 @@
 import qshot
 import qshot.gui.toolbar3 as tb3
 import qshot.qgrid.gridCombo as gridCombo
-from qshot.gui.main import GlobalSignals
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

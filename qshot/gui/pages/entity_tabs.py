@@ -177,6 +177,12 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 			self
 
+		# ShotCards
+		if page_type == 'Shot'\
+	       and  'solan' in self.config_page['projectname']:
+			self.tabs['Asset'] = LinkedAssetsTab(self, self.config_page)
+			ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+
 		# todo: only import/load entity tabs when tab first shown
 		if page_type in ('Shot', 'Task', 'Take'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
@@ -184,22 +190,18 @@ class EntityTabWidget(TearOffableTabWidget):
 					qicons.shotgun.Version.getQIcon(),
 					"Versions")
 
-# Shot > Take/Shotcards
+		# Shot > Take/Shotcards
 		if page_type == 'Shot':
 			if self.config_page['projectname'] in config_gui.projects['has_takes']:
 				self.tabs['Take'] = LinkedTakesTab(self, self.config_page)
 				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
-			if 'solan2' in self.config_page['projectname']:
-				self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
-				ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
-
-# Sequence > Shot
+		# Sequence > Shot
 		if page_type == 'Sequence':
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
-# Misc > Gallery
+		# Misc > Gallery
 		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot'):
 			self.tabs['Assetfile'] = AssetfileTab(self,
 						                          self.config_page,
@@ -208,7 +210,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					qicons.icons.gallery_grey.getQIcon(),
 					'Gallery')
 
-# Project > Users/FileSizes
+		# Project > Users/FileSizes
 		if page_type == 'Project':
 			try:
 				self.tabs['User'] =  ProjectUsersTab(self, **self.config_page)
@@ -219,15 +221,26 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
 			ADD_TAB(self.tabs['filesizes'], "File Sizes")
 
-# LinkedTasks
+		if page_type == 'Asset' and 'solan2' in self.config_page['projectname']:
+			self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
+			ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+
+		# LinkedTasks
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
 			ADD_TAB(self.tabs['Task'], 'Related Tasks')
+
 		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], 'Tasks')
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
-# Sequence > SmCuts
+		# ShotCards
+		if page_type == 'Shot'\
+		   and  'solan' in self.config_page['projectname']:
+			self.tabs['ShotCards'] = ShotCardTab(self, self.config_page)
+			ADD_TAB(self.tabs['ShotCards'], qicons2.view.shotcard_form.getQIcon(), 'ShotCards')
+
+		# Sequence > SmCuts
 		if page_type == 'Sequence':
 			if self.config_page['projectname'] == 'solan2':
 				import qshot.entities.smcuts.page.smcuts_tab as tab
@@ -273,16 +286,19 @@ class EntityTabWidget(TearOffableTabWidget):
 		page_type = self.SUBTAB_ARGS['page_type']
 
 		def _load_assetfile():
+			tm = time.time()
 			self.__info('Assetfile.load start')
 			self.tabs['Assetfile'].load(data)
 			self.__info('Assetfile.load done - %s seconds'%round(time.time()-tm, 4))
 
 		def _load_shots():
+			tm = time.time()
 			self.__info('LinkedShotsTab.load start')
 			self.tabs['Shot'].load(data)
 			self.__info('LinkedShotsTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 		def load_exploretab(page_type, dev=False):
+			tm = time.time()
 			self.__info('ExploreTab.load start')
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
@@ -293,8 +309,6 @@ class EntityTabWidget(TearOffableTabWidget):
 			if visible_tab._widget_namex=='Task':
 				visible_tab.load(data)
 				return
-
-		tm = time.time()
 
 # Project > Explore/Users/FileSizes
 		if page_type=='Project':
@@ -315,8 +329,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif page_type=='Asset':
 			if visible_tab._widget_namex=='Explore':
 				load_exploretab('Asset')
-			else:
+			elif visible_tab._widget_namex=='Assetfile':
 				_load_assetfile()
+			else:
+				visible_tab.load(data)
 
 			return
 
@@ -541,7 +557,31 @@ class LinkedShotsTab(EntityTab):
 			'operator': 'and'}}
 		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
 
+class Linked_Asset_to_Shots_Tab(EntityTab):
+	_widget_namex = 'Linked_Asset_to_Shots_Tab'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
 
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Shots_Tab'
+		super(Linked_Asset_to_Shots_Tab, self).__init__(parent, 'Shot', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [a['id'] for a in data])
+		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
+FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
+WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
+	AND `Asset`.id IN (%s)''' % ', '.join(ids)
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
+			'operator': 'and'}}
+		filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots_Tab')
 
 SHOW_SUBPANEL = False
 class LinkedVersionsTab(EntityTab):
@@ -743,6 +783,9 @@ class ShotCardTab(EntityTab):
 
 	def get_html(self, data, dark_background=True):
 		import qshot.programs.dragon.shotcards.shotcard as shotcard
+		if 'qshot-dev' in __file__:
+			print 'reload shotcard'
+			reload(shotcard)
 		html = shotcard.write(data)
 
 		css_url = ('file:///' +  os.path.dirname(shotcard.__file__).replace('\\','/') +\
