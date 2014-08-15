@@ -57,11 +57,18 @@ span.Mel{color: #96F;  font-size:18px; }
 	font-size:14px;
 	float: left;
 	margin-right: 5px;
-     background: orange;
-     border-radius: 0 90px 0 0;
+    background: orange;
+    border-radius: 0 90px 0 0;
 	line-height:25px;
 }
 
+#others {
+	float: left;
+	height:25px;
+	font-size:14px;
+	font-weight: 300px;
+	line-height:25px;
+}
 
 
 div {overflow:hidden;}

@@ -38,15 +38,15 @@ SET_COLORS = {
 
 from qshot.lib.dicts import odict
 ASS_SHORTNAMES = odict()
-ASS_SHORTNAMES['solan']   = ['So',  'circle',     'orange']
-ASS_SHORTNAMES['ludvig']  = ['Lu',  'circle',     '#0F3']
-ASS_SHORTNAMES['reodor']  = ['Re',  'circle',     '#3CF']
-ASS_SHORTNAMES['frimand'] = ['Plo', 'halfCircle', '#B0BEF7']
-ASS_SHORTNAMES['melvind'] = ['Mel', 'halfCircle', '#9FC']
-ASS_SHORTNAMES['robot']   = ['Ro',  'halfCircle', '#F99']
-ASS_SHORTNAMES['olvar']   = ['Kle', 'square',     '#D2BCFC']
-ASS_SHORTNAMES['olram']   = ['Olr', 'square',     'pink']
-ASS_SHORTNAMES['emanuel'] = ['Em',  'square',     '#F9F']
+ASS_SHORTNAMES[4632] = [0, 'So',  'circle',     'orange']
+ASS_SHORTNAMES[4626] = [1, 'Lu',  'circle',     '#0F3']
+ASS_SHORTNAMES[4629] = [2, 'Re',  'circle',     '#3CF']
+ASS_SHORTNAMES[4628] = [3, 'Plo', 'halfCircle', '#B0BEF7']
+ASS_SHORTNAMES[4631] = [4, 'Mel', 'halfCircle', '#9FC']
+ASS_SHORTNAMES[4819] = [5, 'Ro',  'halfCircle', '#F99']
+ASS_SHORTNAMES[4625] = [6, 'Kle', 'square',     '#D2BCFC']
+ASS_SHORTNAMES[4630] = [7, 'Olr', 'square',     'pink']
+ASS_SHORTNAMES[4624] = [8, 'Em',  'square',     '#F9F']
 
 
 
@@ -61,7 +61,7 @@ def write(shots, outpath='', demo=False):
 	card = card[0] + '{puppets}' + card[1].split('<!--/puppets-->')[1]
 	cards = []
 
-	shotdata = extract_shotdata(shots, demo)
+	shotdata = extract_shotdata(shots)
 	for s in shotdata:
 		cards.append(card.format(**s))
 
@@ -72,13 +72,12 @@ def write(shots, outpath='', demo=False):
 	return html
 
 
-def extract_shotdata(shots, demo=False):
-	if demo:
-		shots = Path(Path(__file__).parent, 'shots.pcw').read(pickle=True)
-	elif not shots:
-		from qshot.sql.model import Shot, or_
-		dbshots = Shot.find(Shot.projectname=='solan2')
-		shots = Path(Path(__file__).parent, 'shots.pcw').write([x.extract() for x in dbshots], pickle=True)
+def extract_shotdata(shots):
+	from qshot.sql.model import Shot, or_
+	dbshots = Shot.find(Shot.id.in_([s['id'] for s in shots]),
+                        joinedload=['assets','takes'])
+	shots = [x.extract() for x in dbshots]
+	#shots = Path(Path(__file__).parent, 'shots.pcw').write([x.extract() for x in dbshots], pickle=True)
 
 	shotdata = []
 	for s in shots:#[100:300][::2]:
@@ -109,7 +108,7 @@ def do_shot(s):
 	    'code':    s['code'].replace('_',' '),
 	    'title':   s['title'],
 	    'length':  length,
-	    'puppets': _puppets(s['sm_puppet']),
+	    'puppets': _puppets(s['assets']),
 	    'props':   s['sm_prop_anim'],
 	    'rig':     s['sm_rig'],
 	    'set':     s['location'],
@@ -133,18 +132,23 @@ def do_shot(s):
 	return shot
 
 if PUPPET_SHAPES:
-	def _puppets(text):
-		if not text:
+	def _puppets(assets):
+		if not assets:
 			return '&nbsp'
-		text = text.lower()
 		entries = []
-		for k, (sn,css,color) in ASS_SHORTNAMES.items():
-			if k in text:
-				entries.append('<div id=%s style="background-color:%s">%s</div>' % (css, color, sn))
-		if not entries:
-			return '&nbsp'
-		space = '\n                        	'
-		return space + space.join(entries)
+		for ass in assets:
+			if ass['id'] in ASS_SHORTNAMES:
+				(weight, shortname, shape, color) = ASS_SHORTNAMES[ass['id']]
+				entries.append((weight, '<div id=%s style="background-color:%s">%s</div>' \
+				                % (shape, color, ass['shortname'])))
+			elif 'crowd' in ass['code']:
+				entries.append((666, '<div id="others" style="color:rgb(111,111,111); margin-right:5px">%s</div>' \
+				                % ass['shortname']))
+			else:
+				entries.append((555, '<div id="others" style="margin-right:5px">%s</div>' \
+				                % ass['shortname']))
+		entries = [e[1] for e in sorted(entries)]
+		return ' '.join(entries)
 else:
 	def _puppets(text):
 		if not text:
@@ -160,4 +164,4 @@ else:
 		return space + space.join(entries)
 
 if __name__=='__main__':
-	write(None, Path(Path(__file__).parent, 'shotcard_out.html'), demo=True)
+	write(None, Path(Path(__file__).parent, 'shotcard_out.html'), demo=False)

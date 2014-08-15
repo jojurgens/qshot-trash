@@ -284,9 +284,12 @@ if __name__=='__main__':
 		print seq
 		get_paths(seq)
 		#import_sequence(seq, overwrite_data=True)
-		seq
 	seq
-### Incorrect key file for table '/tmp/#sql_2b98_0.MYI'; try to repair it
+
+	for seq in new_seqs:
+		print seq
+		import_sequence(seq, overwrite_data=True)
+
 ##seqs = Sequence.find(Sequence.projectname=='solan2_animatic4', joinedload=['shots'])
 ##for q in seqs:
 ##	if not q.shots:
