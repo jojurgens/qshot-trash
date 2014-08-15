@@ -18,7 +18,7 @@ if 1:
 		assert columnNames == parent.itemData
 
 		groupedRows = {}
-
+		SET_GROUP_VALUE = 0 # debug
 ##		if self.modelGroupBy and self.modelGroupBy not in self.COLUMNS:
 ##			# this may happen if a column has been removed or renamed sinece last time
 ##			self.modelGroupBy = None
@@ -33,15 +33,18 @@ if 1:
 					step, what = self.modelGroupBy.split(':')[1].split('/')
 					if 'task:'+step not in row.keys():
 						groupValue = 'No Task'
+						SET_GROUP_VALUE = 1
 						continue
 
 					#step, what = self.modelGroupBy.split(':')[1].split('/')
 					task = row['task:'+step].value
 					if not task:
 						groupValue = 'No Task'
+						SET_GROUP_VALUE = 2
 					elif what=='artist':
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task['usernames'].split(' ')[0]
+						SET_GROUP_VALUE = 3
 ##						if groupValue:
 ##							groupValue = groupValue[0]
 ##						else:
@@ -49,7 +52,7 @@ if 1:
 					else:
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
-					groupSortValue = groupValue # todo: status sorting
+						SET_GROUP_VALUE = 4
 					#row[self.modelGroupBy].get('value_sort') or groupValue
 
 				else:
@@ -66,13 +69,16 @@ if 1:
 ##						groupValue = ', '.join([e['name'] for e in groupValue])
 ##
 ##					else:
-					groupValue = row[self.modelGroupBy].get('value_grouping',
-					                                        row[self.modelGroupBy]['value_display'])
-					groupSortValue = row[self.modelGroupBy].get('value_sort') or groupValue
+					groupValue = row[self.modelGroupBy].get('value_grouping')\
+					    or row[self.modelGroupBy]['value_display']
+					SET_GROUP_VALUE = 5
+					groupSortValue = row[self.modelGroupBy].get('value_sort')\
+					    or  groupValue
 ##					print groupValue, groupSortValue
 
 				if not groupValue:
 					groupValue = 'none'
+					SET_GROUP_VALUE = 7
 
 				groupedRows.setdefault((groupValue, groupSortValue), [])
 				groupedRows[(groupValue, groupSortValue)].append(row)
