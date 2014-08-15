@@ -251,8 +251,8 @@ such as *char, prop,set, vehicle* and *setdress*.
 					self.ref = None
 		return AssetPath(self)
 
-	def extract(self):
-		data = super(Asset, self).extract()
+	def extract(self, extract_thumbnails=True):
+		data = super(Asset, self).extract(extract_thumbnails)
 		data['ppaths'] = self.ppaths()
 		if data['projectname']=='knutsen':
 			# gonna remove path_root, path_ref
@@ -341,10 +341,10 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	version        = sq.Column(sq.Unicode(256), nullable=True)
 	data           = sq.Column(sq.PickleType)
 
-	def extract(self):
-		data = super(Assetfile, self).extract()
+	def extract(self, extract_thumbnails=True):
+		data = super(Assetfile, self).extract(extract_thumbnails)
 		if data.get('asset'):
-			data['asset'] = self.asset.extract()
+			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
 
 ##	@sq.orm.validates('project')
@@ -427,7 +427,8 @@ Shots may be added later. Each sequence must have unique names on a per project 
 
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(12), nullable=True)
-	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	char_names  = sq.Column(sq.String(888), nullable=True)
+	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
 	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
 	shot_count  = sq.Column(sq.Integer, nullable=True)
@@ -623,7 +624,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return ''
 
 	def extract(self, extract_thumbnails=True):
-		data = super(Shot, self).extract(extract_thumbnails=extract_thumbnails)
+		data = super(Shot, self).extract(extract_thumbnails)
 		data['seconds'] = self.seconds
 		_local_paths_hack('audio', data)
 		return data

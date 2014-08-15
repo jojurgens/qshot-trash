@@ -24,18 +24,21 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		                                                    'delegate': 'shot'}),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
-		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
+##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {}),
+		    ('char_names',    ['Chars','Puppets']['solan2' not in projectname],
+		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
-		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True,
-				                                                 'hidden': not SOLAN}),
 
-		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True,
-				                                                 'hidden': not SOLAN}),
+##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True,
+##				                                                 'hidden': not SOLAN}),
+##
+##		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
+##		                                                         'lineBreaks': True,
+##		                                                         'showTooltip': True,
+##				                                                 'hidden': not SOLAN}),
 
 	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
@@ -51,10 +54,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('shot_count',     '',          'int',  False, {}),
 
 			('path_root',      '',          'str',  True,  {'wordwrap': True,
-		                                                    'hidden': True}),
-			('screenplay',     '',          'str',  True,  {'hidden': False,
-		                                                    'showTooltip':True,
-		                                                    'lineBreaks': True}),
+		                                                    'hidden': False}),
+##			('screenplay',     '',          'str',  True,  {'hidden': False,
+##		                                                    'showTooltip':True,
+##		                                                    'lineBreaks': True}),
 			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]

@@ -19,7 +19,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
 from qshot.qt.widgets.separator import Separator
@@ -268,11 +268,21 @@ class Box_SolanMisc(sidebar_box2.Box):
 		# TEXT SEARCH
 		import qshot.api.cache as api_cache
 		project_id = self.parent().config_page['project']['id']
+
+		# tags
 		tags = api_cache.Tags.get('Shot', project_id)
 		self.f_tagstr = self._build_comboBox(tags)
+		row = self._add_label_widget_pair('Tags', self.f_tagstr, True)
+		icon = QtGui.QPushButton('')
+		icon.setFlat(True)
+		icon.setIcon(qicons2.qshot.Tag.getQIcon())
+		icon.setMaximumWidth(16)
+		row.layout().insertWidget(0, icon)
+		row.label.setMinimumWidth(50)
+		row.label.setMaximumWidth(50)
+		#row.widget.setMinimumWidth(175)
 
-		self._add_label_widget_pair('Tags', self.f_tagstr, True)
-
+		# text search combo
 		self.textSearchCombo = QtGui.QComboBox()
 		self.textSearchCombo.setFocusPolicy(Qt.NoFocus)
 		for name, code in dconfig.TEXTSEARCH_COLUMNS:

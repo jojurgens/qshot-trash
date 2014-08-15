@@ -76,6 +76,7 @@ class Box(QtGui.QFrame):
 		row = WidgetRow(self, label, widget, clearButton)
 		self.mainLayout.addWidget(row)
 		self.widgets.append(widget)
+		return row
 
 
 
@@ -97,7 +98,7 @@ class WidgetRow(QtGui.QFrame):
 
 		layout.addWidget(label)
 		layout.addWidget(widget)
-
+		self.label = label
 ##		if clearButton:
 ##			self.clearButton = QtGui.QPushButton('')
 ##			#self.clearButton.setMi
