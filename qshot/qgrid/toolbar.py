@@ -24,64 +24,43 @@ class ViewButtonsController(QtCore.QObject):
 		self.buttons = self.buttonWidget.buttons
 		self.menu = self.menuButton._menu
 
-		if QCONFIG.VIEWBUTTONS:
-			for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
-				for name, what in [('setView_grid', 'gridView'),
-								   ('setviewLayout_box', 'boxView'),
-								   ('setView_cards', 'cardView')]:
-					#butts[name].clicked[bool].connect(
-					#               lambda x, w=what: self.signal_setView.emit(w))
-					butts[name].clicked[bool].connect(
-						lambda x, w=what: self.on_something_clicked(w))
+		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
+			for name, what in [('setView_grid', 'gridView'),
+		                       ('setviewLayout_box', 'boxView'),
+		                       ('setView_cards', 'cardView')]:
+				#butts[name].clicked[bool].connect(
+				#               lambda x, w=what: self.signal_setView.emit(w))
+				butts[name].clicked[bool].connect(
+			        lambda x, w=what: self.on_something_clicked(w))
 
-				# signal_reload_grid is emitted from toolbar
-				butts['reload'].clicked[bool].connect(lambda x: \
-								                      self.parent().signal_reload_grid.emit())
-##				signal = self.parent().signal_reload_grid
-##				butts['reload'].clicked[bool].connect(
-##				    lambda x: self.on_something_clicked('reload', signal=signal))
+			# signal_reload_grid is emitted from toolbar
+			butts['reload'].clicked[bool].connect(lambda x: \
+		                                          self.parent().signal_reload_grid.emit())
+			# column vis menu
+			menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
+		                                         viewController.COLUMNS)
+			def gagag(X):
+				viewController.gridView.showHideColumn(X)
+			menu.sig_showHideColumn.connect(gagag)
+			butts['setColumnVisibility'].setMenu(menu)
 
-				# column vis menu
-				menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
-								                     viewController.COLUMNS)
-				def gagag(X):
-					viewController.gridView.showHideColumn(X)
-				menu.sig_showHideColumn.connect(gagag)
-				butts['setColumnVisibility'].setMenu(menu)
+			# groupingMenu
+			menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
+		                                          viewController.COLUMNS, '', viewController.gridView)
+			butts['setGrouping'].setMenu(menu)
 
-####				def gagag(X):
-####					viewController.gridView.showHideColumn(X)
-##				callback = viewController.gridView.showHideColumn
-##				menu.sig_showHideColumn.connect(
-##				    lambda col: self.on_something_clicked('showHideColumn', callback, col))
-##				butts['setColumnVisibility'].setMenu(menu)
+			menu.sig_setGrouping.connect(   lambda colName: viewController.setGroupingNEW(colName))
+			menu.sig_setGroupingOff.connect(lambda *x: viewController.gridView.setGroupingOff(*x))
+			menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
+			menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
 
-				# groupingMenu
-				menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
-								                      viewController.COLUMNS, '', viewController.gridView)
-				butts['setGrouping'].setMenu(menu)
+		self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
+	        lambda x: self.signal_setThumbSize.emit(x))
+		self.menuRow.viewSlider_thumbnails.valueChanged.connect(
+	        lambda x: self.signal_setThumbSize.emit(x))
 
-				menu.sig_setGrouping.connect(   lambda *x: viewController.setGroupingNEW())
-				menu.sig_setGroupingOff.connect(lambda *x: viewController.gridView.setGroupingOff(*x))
-				menu.sig_expandGroups.connect(  lambda *x: viewController.gridView.expandGroups(*x))
-				menu.sig_collapseGroups.connect(lambda *x: viewController.gridView.collapseGroups(*x))
-
-			self.buttonWidget.viewSlider_thumbnails.valueChanged.connect(
-				lambda x: self.signal_setThumbSize.emit(x))
-			self.menuRow.viewSlider_thumbnails.valueChanged.connect(
-				lambda x: self.signal_setThumbSize.emit(x))
-
-			# ugly hack: Call controller from here, to hook up the signals etc
-			viewController.setupViewButtons2(self)
-
-		else:
-			viewController.setupViewButtons(parent,
-						                    button_grid       = self.buttons['setView_grid'],
-						                    button_thumbnails = self.buttons['setviewLayout_box'],
-						                    button_cards      = self.buttons['setView_cards'],
-						                    button_visibility = self.buttons['setColumnVisibility'],
-						                    button_grouping   = self.buttons['setGrouping'],
-						                    thumbSlider       = self.buttonWidget.viewSlider_thumbnails)
+		# ugly hack: Call controller from here, to hook up the signals etc
+		viewController.setupViewButtons2(self)
 
 
 	def on_something_clicked(self, what):
@@ -101,18 +80,17 @@ class ViewButtonsController(QtCore.QObject):
 		self.buttonWidget.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 		self.menuRow.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 
+	def on_first_show(self):
+		self.menuButton.setActive(self.menuRow.isVisible())
+
 
 
 class ViewButtonRow(QtGui.QFrame):
-	def __init__(self, parent, config=None,
-		         GROUPING_FIX_THIS=False,
-		         direction='',
-		         sliderBelow=False):#, page_type, config):
+	def __init__(self, parent, config=None, direction='', sliderBelow=False):#, page_type, config):
 		super(ViewButtonRow, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.config = config
 		self.sliderBelow = sliderBelow
-		self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
 
 		if sliderBelow:
 			vertLayout = QtGui.QVBoxLayout()
@@ -135,7 +113,6 @@ class ViewButtonRow(QtGui.QFrame):
 
 			self.mainLayout = QtGui.QHBoxLayout()
 			self.shitWidget.setLayout(self.mainLayout)
-			self.GROUPING_FIX_THIS = GROUPING_FIX_THIS
 
 			self.setContentsMargins(0,0,0,0) # ltrb
 			self.firstLayout.setContentsMargins(0,0,0,0)
@@ -145,11 +122,13 @@ class ViewButtonRow(QtGui.QFrame):
 			self.add_items(direction)
 		self.hideSlider()
 
+
 	def showSlider(self):
 		if self.sliderBelow:
 			self.viewSlider_thumbnails.setEnabled(True)
 		else:
 			self.viewSlider_thumbnails.show()
+
 
 	def hideSlider(self):
 		if self.sliderBelow:
@@ -159,9 +138,7 @@ class ViewButtonRow(QtGui.QFrame):
 
 
 	def add_items(self, direction):
-		self.buttons = add_view_buttons(self, self.mainLayout,
-				                        self.config, self.GROUPING_FIX_THIS,
-				                        direction)
+		self.buttons = add_view_buttons(self, self.mainLayout, self.config, direction)
 
 		self.buttons['setView_grid'].clicked[bool].connect(
 			lambda x: self.hideSlider())
@@ -181,6 +158,7 @@ class ViewButtonRow(QtGui.QFrame):
 		slider.setValue(200)
 		slider.setOrientation(QtCore.Qt.Horizontal)
 		return slider
+
 
 	def set_view_state(self, state, blockSignals=True):
 		button = {'gridView': self.buttons['setView_grid'],
@@ -255,6 +233,7 @@ class ViewMenuButton(QtGui.QPushButton):
 		self.setFlat(True)
 		self.setActive(True)
 
+
 	def setActive(self, state):
 		if state is False:
 			self.setFlat(True)
@@ -271,6 +250,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			self.setText("")
 			self.setMaximumWidth(45)
 			self._hasButtonRow = True
+
 
 	def onRowHide(self):
 		if not self._hasButtonRow:
@@ -291,6 +271,7 @@ class ViewMenuButton(QtGui.QPushButton):
 
 			self._hasButtonRow = True
 			self.show()
+
 
 	def onRowShow(self):
 		if self._hasButtonRow:
@@ -330,7 +311,7 @@ def set_view_icon(button, icon_on, icon_disabled='', size=ICON_SIZE):
 	button.setIcon(icon)
 
 
-def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
+def add_view_buttons(slef, layout,config_page, direction=''):
 	slef.viewSlider_thumbnails = slef._addSlider()
 	layout.addWidget(slef.viewSlider_thumbnails)
 	qth.createSpacer(slef.mainLayout, 1, 10, False)
@@ -356,7 +337,7 @@ def add_view_buttons(slef, layout,config_page, GROUPING_FIX_THIS, direction=''):
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
 
-		if not GROUPING_FIX_THIS and objectName=='setGrouping':
+		if not QCONFIG.VIEW_GROUPING and objectName=='setGrouping':
 			butt.hide()
 
 	buttons['setviewLayout_box'].setStyleSheet((
