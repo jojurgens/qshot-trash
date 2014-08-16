@@ -55,7 +55,7 @@ class Page(shot_page.Page):
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 		if len(seqs) < 15:
-			box.select_all()
+			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
 		elif seqs:
 			box.content.select_items([seqs[0]['code']])

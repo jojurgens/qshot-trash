@@ -103,7 +103,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		box = self.sidebar.boxes['seqlist']
 		seqs = box.get_sequences()
 		if len(seqs) < 15:
-			box.select_all()
+			box.select_all(blockSignals=True)
 			self.load(_caller='_auto_load')
 		elif seqs:
 			if not hasattr(box.content, '_shit_has_been_selected_hack'):

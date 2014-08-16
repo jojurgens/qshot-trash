@@ -226,7 +226,7 @@ class Box_SeqList(sidebar.Box):
 		                QPushButton::hover {color: rgb(200,200,200);}"""
 		self.button_selectAll = widgets.FlatHoverButt('Select All', width=55)
 		self.button_selectAll.setStyleSheet(stylesheet)
-		self.button_selectAll.clicked[bool].connect(self.select_all)
+		self.button_selectAll.clicked.connect(lambda *x: self.select_all())
 
 		self.button_clear = widgets.FlatHoverButt('Clear', width=45)
 		self.button_clear.setStyleSheet(stylesheet)
@@ -246,10 +246,11 @@ class Box_SeqList(sidebar.Box):
 		self.__debug('')
 		return self.content.sequences
 
-	def select_all(self, *x):
+	def select_all(self, blockSignals=False):
 		self.__debug('')
 		self.content.selectAll()
-		self.content.entitylist_selection_changed.emit([])
+		if not blockSignals:
+			self.content.entitylist_selection_changed.emit([])
 
 	def clear_selection(self, *x):
 		self.__debug('')
