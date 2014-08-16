@@ -791,7 +791,7 @@ class TreeModel(TreeModelCore):
 
 		self.config = {
 			'rowCheckBox': True,
-			#'doubleHeader': doubleHeader
+##			'doubleHeader': doubleHeader
 		}
 
 		self._call_counter = {
@@ -806,7 +806,7 @@ class TreeModel(TreeModelCore):
 			'setupModelData_addRow': 0
 		}
 
-		self.groupable = True
+##		self.groupable = True
 		self.modelGroupBy = modelGroupByFORFUCKSSAKE
 		self.modelSortConfig = sortConfig
 		self.dark = darkScheme
@@ -820,10 +820,10 @@ class TreeModel(TreeModelCore):
 		self.__debug('')
 		self.rows = sdict()
 
-		#if groupBy:
-		#	self.modelGroupBy = groupBy
-		#self.modelGroupBy = None
-		#self.headers =
+##		if groupBy:
+##			self.modelGroupBy = groupBy
+##		self.modelGroupBy = None
+##		self.headers =
 
 		self.DATA = data
 		self.COLUMNS = columns
@@ -843,9 +843,9 @@ class TreeModel(TreeModelCore):
 			self.layoutChanged.emit()
 
 
-	def setGrouping(self, colname):
+	def setGrouping(self, grouping):
 		self.clear(emitLayoutChanged=False)
-		self.modelGroupBy = colname
+		self.modelGroupBy = grouping
 		self.setupModelData()
 
 		sort = self.modelSortConfig

@@ -24,19 +24,24 @@ if 1:
 ##			self.modelGroupBy = None
 
 		if self.modelGroupBy:
+			# 2014-08-16 grouping
+			if isinstance(self.modelGroupBy, basestring):
+				GROUP_COLNAME = self.modelGroupBy
+			else:
+				GROUP_COLNAME = self.modelGroupBy['columns'][0]
 ##			self.__debug('grouping by '+self.modelGroupBy)
 			for row in self.DATA:
 				#  TASK GROUPING
-				if 'task:' in self.modelGroupBy:
+				if 'task:' in GROUP_COLNAME:
 					# the step columns are keyed as task:step in the DisplayData
 					# The sort setting values are 'task:step/key' - for example 'task:anim/artist'
-					step, what = self.modelGroupBy.split(':')[1].split('/')
+					step, what = GROUP_COLNAME.split(':')[1].split('/')
 					if 'task:'+step not in row.keys():
 						groupValue = 'No Task'
 						SET_GROUP_VALUE = 1
 						continue
 
-					#step, what = self.modelGroupBy.split(':')[1].split('/')
+					#step, what = GROUP_COLNAME.split(':')[1].split('/')
 					task = row['task:'+step].value
 					if not task:
 						groupValue = 'No Task'
@@ -53,26 +58,26 @@ if 1:
 ##						tasks_by_step = dict((t['step'],t) for t in row['tasks'])
 						groupValue = task[what]
 						SET_GROUP_VALUE = 4
-					#row[self.modelGroupBy].get('value_sort') or groupValue
+					#row[GROUP_COLNAME].get('value_sort') or groupValue
 
 				else:
 					# OTHER GROUPING
-					colConfig = self.COLUMNS[self.modelGroupBy]
+					colConfig = self.COLUMNS[GROUP_COLNAME]
 
 # some outdated delegates - Shot/Asset whatever
 ##					if colConfig['datatype'] == 'entitylist':
 ##						groupValue = sorted([e['name'] \
-##						                     for e in row[self.modelGroupBy]['value']])
+##						                     for e in row[GROUP_COLNAME]['value']])
 ##						groupValue = ', '.join(groupValue)
 ##
 ##					elif colConfig['datatype'] == 'entity':
 ##						groupValue = ', '.join([e['name'] for e in groupValue])
 ##
 ##					else:
-					groupValue = row[self.modelGroupBy].get('value_grouping')\
-					    or row[self.modelGroupBy]['value_display']
+					groupValue = row[GROUP_COLNAME].get('value_grouping')\
+					    or row[GROUP_COLNAME]['value_display']
 					SET_GROUP_VALUE = 5
-					groupSortValue = row[self.modelGroupBy].get('value_sort')\
+					groupSortValue = row[GROUP_COLNAME].get('value_sort')\
 					    or  groupValue
 ##					print groupValue, groupSortValue
 
@@ -112,11 +117,17 @@ if 1:
 ##		if not itemType:
 ##			itemType = self.DATA.data[0].get('entity_type', 'item')
 ##		itemType = str_plural(itemType)
+
+		if isinstance(self.modelGroupBy, basestring):
+			GROUP_COLNAME = self.modelGroupBy
+		else:
+			GROUP_COLNAME = self.modelGroupBy['columns'][0]
+
 		itemType = 'item'
 		if groupValue not in self.rows:
 			# create top level node (ie project, when showing project/seq/shot
-			if 'task:' in self.modelGroupBy:
-				step, what = self.modelGroupBy.split(':')[1].split('/')
+			if 'task:' in GROUP_COLNAME:
+				step, what = GROUP_COLNAME.split(':')[1].split('/')
 				icon = self.COLUMNS['task:'+step]['headerIcon'].path
 
 				status_icon = ''
@@ -136,8 +147,8 @@ if 1:
 				        'count': count,
 				        'type': itemType}
 			else:
-				groupByname = self.modelGroupBy.capitalize()
-				colNiceName = self.COLUMNS.get(self.modelGroupBy).niceName
+				groupByname = GROUP_COLNAME.capitalize()
+				colNiceName = self.COLUMNS.get(GROUP_COLNAME).niceName
 				if count==1:
 					groupText = '%s: <b>%s</b>' % (colNiceName, groupValue)
 				else:

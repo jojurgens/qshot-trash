@@ -326,7 +326,7 @@ class Controller(QtCore.QObject):
 			controller = self,
 			model = self.MODEL,
 			sortBy = self.getSort(),
-			groupBy = self.getGrouping(),
+			groupBy = self.grouping(),
 
 			initialView = self.args['initialView'],
 
@@ -549,6 +549,11 @@ class Controller(QtCore.QObject):
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG):
 		self.__debug(str(grouping_NEW_CONFIG))
+		if not hasattr(self, 'gridView'):
+			# 2014-08-16 grouping: This may be called by viewManager during build,
+			# at which point view doesnt exist yet
+			return
+
 		if not grouping_NEW_CONFIG and self.model().modelGroupBy:
 			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
 
@@ -567,6 +572,7 @@ class Controller(QtCore.QObject):
 
 			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0])
 			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0])
+			self._grouping = grouping_NEW_CONFIG
 
 
 	def __settings(self):pass
@@ -682,10 +688,14 @@ class Controller(QtCore.QObject):
 				'direction':Qt.AscendingOrder}
 
 
-	def getGrouping(self):
-		if hasattr(self, 'MODEL'):
-			return self.MODEL.modelGroupBy
-		return self.savedSettings.get('group', self.args.get('groupBy'))
+	def grouping(self):
+		# 2014-08-16 grouping
+		if not hasattr(self, '_grouping'):
+			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
+		return self._grouping
+##		if hasattr(self, 'MODEL'):
+##			return self.MODEL.modelGroupBy
+##		return self.savedSettings.get('group', self.args.get('groupBy'))
 
 	def getSourceData(self):
 		return self.DATA.sourceData
