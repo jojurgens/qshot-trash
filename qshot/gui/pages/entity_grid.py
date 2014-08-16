@@ -89,6 +89,10 @@ class Grid(object):
 				pass
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
+		if CONFIG.TASK_TOTAL:
+			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
+			    lambda *x: self.reload(limit=0))
+
 	def __load(): pass
 
 	def load(self,
@@ -101,7 +105,8 @@ class Grid(object):
 	         _caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
-	         LOAD_ID = None):
+	         LOAD_ID = None,
+	         limit = CONFIG.TASK_TOTAL):
 		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		print("%s.load() - caller: %s" % (self.__class__.__name__, _caller))
 		if SPLASH.VISIBLE:
@@ -158,7 +163,7 @@ class Grid(object):
 ##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
 
 			else:
-				entity_list2 = self.GET_FUCKSHIT(filters)#, 'versions'
+				entity_list2 = self.GET_FUCKSHIT(filters, limit=limit)#, 'versions'
 			if entity_list2 == 'FUCK OFF':
 				return
 
@@ -280,7 +285,7 @@ class Grid(object):
 			print ('-'*80) + '# 8788','\n'
 
 
-	def GET_FUCKSHIT(self, filters, joinedload=None):
+	def GET_FUCKSHIT(self, filters, joinedload=None, limit=CONFIG.TASK_TOTAL):
 		import qshot.reader2
 		projectname = self.projectname
 		if projectname == 'Qvisten':
@@ -299,11 +304,19 @@ class Grid(object):
 		                                  filters,
 		                                  joinedload,
 		                                  step = self.__dict__.get('STEPSTEPSTEP'),
-		                                  LOAD_ID = self.LOAD_ID)
+		                                  LOAD_ID = self.LOAD_ID,
+		                                  limit = limit)
+
 
 	"""Dont make new load_id when just reloading"""
-	def reload(self, _caller='', clear=False, filters=None, force_load=None,
-	           select_rows=None, busyCursor=True, emit_selection_changed=False):
+	def reload(self, _caller='',
+	           clear = False,
+	           filters = None,
+	           force_load = None,
+	           select_rows = None,
+	           busyCursor = True,
+	           emit_selection_changed = False,
+	           limit = CONFIG.TASK_TOTAL):
 		self.__debug('')
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
@@ -328,7 +341,7 @@ class Grid(object):
 
 		self.load(filters, _caller=_caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
-		          emit_selection_changed=emit_selection_changed)
+		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
 			self.view2().setCursor(Qt.ArrowCursor)
 
@@ -417,7 +430,6 @@ class Grid(object):
 		tm,xx,message = self._print_timing2('5 - Grid._on_data_loaded - LOADED %s %s'\
 		                                    %(len(entitylist), self.page_type.lower()), tm)
 		self.__info(message)
-
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loaded data', True)

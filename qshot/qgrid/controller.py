@@ -31,6 +31,7 @@ class Controller(QtCore.QObject):
 ##	__error  = lambda *x: x
 
 	signal_load_called = QtCore.pyqtSignal(object, dict)
+	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
 
 	signal_command = QtCore.pyqtSignal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
@@ -430,10 +431,10 @@ class Controller(QtCore.QObject):
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
 		import qshot.scratch
-		#reload(qshot.scratch)
-		if data:
-			qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
-		#self.signal_dataLoaded.emit(data or [])
+####	reload(qshot.scratch)
+##		if data:
+##			qshot.scratch.print_CKCOKFUCKSHITBLOOD(self)
+####	self.signal_dataLoaded.emit(data or [])
 
 		if QCONFIG.VIEW_GROUPING:
 			self.doGroupingShit()
@@ -454,7 +455,10 @@ class Controller(QtCore.QObject):
 
 
 		#self.signal_dataLoaded.emit(data)
-		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, data)
+		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
+			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData().data)
+		else:
+			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
 
 		if emit_layout_changed:
 			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)

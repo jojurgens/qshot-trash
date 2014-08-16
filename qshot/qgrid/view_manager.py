@@ -178,6 +178,29 @@ class ViewManager(object):
 		self.verticalLayout.addWidget(self.boxView)
 		self.mainLayout.addLayout(self.verticalLayout)
 
+		# bottom limit warning label
+		self.bottomBar = QtGui.QWidget()
+		self.bottomBar.setMaximumHeight(25)
+
+		l = QtGui.QHBoxLayout(self.bottomBar)
+		l.setMargin(0)
+
+		l.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
+		                            QtGui.QSizePolicy.Minimum))
+
+		self.bottomLabel = QtGui.QLabel('satan pupp')
+		self.bottomLabel.setOpenExternalLinks(False)
+		self.bottomLabel.setStyleSheet('color: rgb(180,180,180);')
+		l.addWidget(self.bottomLabel)
+		self.bottomBar.setContentsMargins(0, 5, 20, 0)
+
+		def SATAN_I_HELVETE(*x):
+			self.controller.signal_reload_no_limit_for_fucks_sake.emit()
+		self.bottomLabel.linkActivated.connect(SATAN_I_HELVETE)
+
+		self.verticalLayout.addWidget(self.bottomBar)
+		self.bottomBar.hide()
+
 		return self.mainLayout
 
 

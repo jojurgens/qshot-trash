@@ -5,7 +5,7 @@ import qshot.gui.pages.entity_grid
 
 class Grid(qshot.gui.pages.entity_grid.Grid):
 
-	def GET_FUCKSHIT(self, filters, load_id=None):
+	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
 		import qshot.sql.model as m
 		query = m.User.query().order_by(m.User.code)
 	##		if filters['active'] and filters['long_gone']:
