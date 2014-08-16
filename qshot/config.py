@@ -59,6 +59,9 @@ INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False
 
+TASK_TOTAL = 1000
+tasks_label_link = True
+
 NEW_WIDGETNAME_HACKS = True
 
 LAZY_DATA_INIT = False

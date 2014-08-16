@@ -14,7 +14,10 @@ NO_VALUE = qshot.NO_VALUE
 FLUSH = False
 if 1:
 	def GET_FUCKSHIT(entity_type, project, filters,
-	                 joinedload=None, step='', LOAD_ID=None):
+	                 joinedload=None,
+	                 step='',
+	                 LOAD_ID=None,
+	                 limit=CONFIG.TASK_TOTAL):
 		tm = time.time()
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
@@ -34,9 +37,7 @@ if 1:
 		if entity_type=='Shot':
 			if 'IGNORE_PROJECT_YOU_FUCK' in filters:
 				filters.pop('IGNORE_PROJECT_YOU_FUCK')
-				result = find_shots(joinedload = joinedload,
-					                step = step,
-					                **filters)
+				result = find_shots(joinedload=joinedload, step = step, **filters)
 			else:
 				result = find_shots(project = projectname,
 					                joinedload = joinedload,
@@ -59,7 +60,7 @@ if 1:
 		elif entity_type=='Task':
 
 				if CONFIG.LOAD_SETTINGS['tasks']:
-					result = find_tasks_new(filters)
+					result = find_tasks_new(filters, limit)
 				else:
 					result = find_tasks_old(filters)
 
@@ -496,7 +497,7 @@ def find_shots(conditions=None,
 	return entities
 
 
-def find_tasks_new(filters):
+def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 	import qshot.api.task as api_task
 	import qshot.sql.base as base
 
@@ -506,7 +507,18 @@ def find_tasks_new(filters):
 	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
 
 	tm = time.time()
+	if CONFIG.TASK_TOTAL:
+		count = query.query.count()
+##		limit = 0
+##		print 'COUNT %i %s' % (count, round(time.time()-tm, 3))
+##		if count > CONFIG.TASK_TOTAL:
+##			limit = CONFIG.TASK_TOTAL
+##		if limit:
+		if limit:
+			query.query = query.query.limit(limit)
+
 	statement = query.format_query()
+
 	import qshot.sql.helpers as sqh
 	raw_result = sqh.execute(statement)
 	#print 'RAW QUERY', round(time.time()-tm, 3)
@@ -552,9 +564,8 @@ def find_tasks_new(filters):
 								record[kk] = None
 					else:
 						record[kk] = None
-	#print 'RAW extract', round(time.time()-tm, 3)
+	print 'RAW extract', round(time.time()-tm, 3)
 
-	result = raw_result
 	tm = time.time()
 
 	statement = statement.split('\nFROM ')[1]
@@ -564,7 +575,32 @@ def find_tasks_new(filters):
 ##		self.view2().setToolTip('%s<pre>%s\n\nSELECT * FROM %s</pre>'
 ##		                        % (round(time.time()-tm, 3), pprint.pformat(filters), statement))
 
-	return result
+	if CONFIG.TASK_TOTAL:
+		result = QueryResult({
+		    'api_version': 1,
+		    'query':      query,
+		    'load_id':    None, #return_settings['load_id'],
+		    'datatype':   'dict',
+		    'records':    None,
+		    'data':       raw_result,
+		    'count':      len(raw_result),
+		    'total_count':count,
+		    'limit':      limit,
+		    'offset':     0,
+		    'args':       None,
+		    'time':       None,
+		    'start_date': None,#query_start_date,
+		    'end_date':   None,#_dt.datetime.now(),
+		    'statement': statement
+		})
+		return result
+	else:
+		return raw_result
+
+from UserList import UserList
+class QueryResult(UserList):
+	def __init__(self, result):
+		self.__dict__ = result
 
 
 def find_tasks_old(filters):

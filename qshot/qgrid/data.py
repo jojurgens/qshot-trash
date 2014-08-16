@@ -292,12 +292,6 @@ class DisplayData(QtCore.QObject):
 		self.gridConfig = gridConfig
 
 		data = data or []
-		for i, d in enumerate(data):
-			# TEMP HACK IF THERE EVER WAS ONE!!!
-			if str(type(d)) == "<class 'qshot.entities.shotlist_old.Shot'>":
-				data[i] = d.extract()
-
-
 		self.sourceData = data
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
@@ -307,25 +301,36 @@ class DisplayData(QtCore.QObject):
 ##		self._setMissingData(data)
 ##		self._typeCheck(data, columns)
 
-		display_data = []
 		self.__debug('DisplayData > setRowData')
-		for i, row in enumerate(data):
+##		if qshotConfig.TASK_TOTAL:
+		self.rows = []
+		for i, row in enumerate(self.sourceData):
 			if self.DIE:
 				return
-			display_data.append(self.setRowData(i, row))
+			self.rows.append(self.setRowData(i, row))
 			self.__debug('DisplayData > setRowData %i' % i)
-		self.__debug('DisplayData > setRowData DONE')
 
-		self.data = display_data
-		self.DATA_ROWS = display_data
+##		else:
+##
+##			display_data = []
+##			for i, row in enumerate(data):
+##				if self.DIE:
+##					return
+##				display_data.append(self.setRowData(i, row))
+##				self.__debug('DisplayData > setRowData %i' % i)
+##
+##			self.data = display_data
+##			self.DATA_ROWS = display_data
+
+		self.__debug('DisplayData > setRowData DONE')
 		self.___DEBUG__DisplayData__init__ = 398398
 		for r in self.data:
 			r.___DEBUG__DisplayData__init__ = 398398
 
+
 		for d in self.sourceData:
 			if not isinstance(d, dict):
 				raise TypeError('sourceData has been changed')
-		self.data
 
 ##	def _typeCheck(self, data, columns):
 ##		"""Assert that value for int/float cells isn't string (will sort
@@ -361,6 +366,11 @@ class DisplayData(QtCore.QObject):
 ##		#self.COLS = data
 ##		#self.data = data
 
+
+	if qshotConfig.TASK_TOTAL:
+		@property
+		def data(self):
+			return self.rows
 
 	def highlightRows(self, rows):
 		#return
