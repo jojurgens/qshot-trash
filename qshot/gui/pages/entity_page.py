@@ -447,12 +447,11 @@ class EntityPage(object):
 
 		self._init_slots_after_build()
 		self._after_build() # this must be last
+		self.page_layout.insert_grid(self.CONTROLLER)
 
 		self._built = True
-
 		self.__info('parent views to layout')
 
-		self.page_layout.insert_grid(self.CONTROLLER)
 
 		# we're iserting the toolbar into the grid's mainLayout, so do that last
 		# todo: maybe we should do the toolbar WITH the grid? No, I think it needs stuff from page

@@ -23,7 +23,7 @@ except:
 __packagename__ = 'qShot'
 __previous_version__ = '2.2.3'
 __version_string__ = '%s' % __version__
-__doc_version__ = '2.2.5'
+__doc_version__ = '2.2.6'
 __api_version__ = 2.25
 
 # used when saving qt settings

@@ -461,6 +461,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         toolbar_module = None):
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
+		self._built = False
 
 		try:
 			self.HACKSHIT_EntityTabWidget_Page = parent.HACK_SHIT_daddy_Page
@@ -500,6 +501,13 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			is_subtab = True
 		)
 		self.build()
+
+	def showEvent(self, event):
+		super(EntityTab, self).showEvent(event)
+		if not self._built:
+			if hasattr(self.content, 'toolBar'):
+				tb = self.content.toolBar.view_buttons_controller.on_first_show()
+		self._built = True
 
 	def build(self):
 		self.__debug('')
