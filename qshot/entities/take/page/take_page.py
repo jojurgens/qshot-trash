@@ -81,7 +81,10 @@ class Page(shot_page.Page):
 
 
 	def cmd_quick_create(self, text):
-		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+		if hasattr(self, 'current_shots'):
+			shots = self.current_shots
+		else:
+			shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
 			return self.show_error('No shot selected', title='Error')
 		take_actions.quick_create(shots[0], text,

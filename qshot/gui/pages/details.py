@@ -890,6 +890,10 @@ class Form(_FormBase):
 		self.gui.button_cameraAttachment.hide()
 		self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
+		self.gui.layers_to_shoot.build(self.DADDY)
+		self.gui.layers_to_shoot.setMaximumHeight(90)
+		self.gui.f_sm_passes.hide()
+
 
 	def _fill_combos(self):
 		self.gui.f_location.blockSignals(True)
@@ -1097,6 +1101,7 @@ class Form(_FormBase):
 		# 545454231
 
 		self._load_shotgroup(sourcedata[0], self.gui.shot_group)
+		self.gui.layers_to_shoot.load(ent['id'])
 
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
@@ -1155,7 +1160,6 @@ class Form(_FormBase):
 			butt.blockSignals(True)
 			butt.setChecked(value)
 			butt.blockSignals(False)
-
 
 	def _save_breakdown_status(self, what):
 		self.set_widget_value('sm_breakdown_status',

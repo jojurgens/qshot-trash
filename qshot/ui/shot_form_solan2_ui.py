@@ -314,7 +314,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 713))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 771))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -355,6 +355,10 @@ class Ui_Form(object):
 		self.label_7.setObjectName(_fromUtf8("label_7"))
 
 		self.verticalLayout_18.addWidget(self.label_7)
+		self.layers_to_shoot = LayersToShoot(self.solan_demoFrame)
+		self.layers_to_shoot.setObjectName(_fromUtf8("layers_to_shoot"))
+
+		self.verticalLayout_18.addWidget(self.layers_to_shoot)
 		self.f_sm_passes = CompletionTextEdit(self.solan_demoFrame)
 		self.f_sm_passes.setMinimumSize(QtCore.QSize(0, 71))
 		self.f_sm_passes.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -813,7 +817,7 @@ class Ui_Form(object):
 		self.scrollArea_puppet_rig.setObjectName(_fromUtf8("scrollArea_puppet_rig"))
 
 		self.scrollAreaWidgetContents_4 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 261))
+		self.scrollAreaWidgetContents_4.setGeometry(QtCore.QRect(0, 0, 364, 251))
 		self.scrollAreaWidgetContents_4.setObjectName(_fromUtf8("scrollAreaWidgetContents_4"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_4)
@@ -1693,6 +1697,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(QtGui.QApplication.translate("Form", "Alt+A", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt import QtWebKit
+from qshot.gui.pages.details_widgets import LayersToShoot
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import TagTextEdit, ComboBox, CompletionTextEdit, LineEdit

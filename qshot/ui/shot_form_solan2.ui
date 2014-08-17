@@ -820,7 +820,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>713</height>
+               <height>771</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -895,6 +895,9 @@ QPushButton::pressed {
                          <string>Layers</string>
                         </property>
                        </widget>
+                      </item>
+                      <item>
+                       <widget class="LayersToShoot" name="layers_to_shoot"/>
                       </item>
                       <item>
                        <widget class="CompletionTextEdit" name="f_sm_passes">
@@ -1984,7 +1987,7 @@ p, li { white-space: pre-wrap; }
                         <x>0</x>
                         <y>0</y>
                         <width>364</width>
-                        <height>261</height>
+                        <height>251</height>
                        </rect>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout">
@@ -3604,6 +3607,11 @@ QPushButton::pressed {
    <class>TagTextEdit</class>
    <extends>QTextEdit</extends>
    <header location="global">qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>LayersToShoot</class>
+   <extends>QTreeView</extends>
+   <header>qshot.gui.pages.detail_widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>

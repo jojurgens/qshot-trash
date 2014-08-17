@@ -23,6 +23,8 @@ elif not 'nuke' in sys.executable.lower() and not 'hiero' in sys.executable.lowe
 import QtGui
 import QtCore
 Qt = QtCore.Qt
+Qg = QtGui
+Qc = QtCore
 QT_VERSION = QtGui.QT_VERSION
 PYSIDE_QSETTINGS = True
 
