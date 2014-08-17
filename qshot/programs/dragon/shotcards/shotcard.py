@@ -1,7 +1,7 @@
 import datetime
 from qshot import Path
 
-
+# background-color:#099
 PUPPET_SHAPES = True
 SHOT_COLORS = {
         'red':  [(1,1,1), (255,57,57)],
@@ -63,7 +63,16 @@ def write(shots, outpath='', demo=False):
 
 	shotdata = extract_shotdata(shots)
 	for s in shotdata:
-		cards.append(card.format(**s))
+		if s['takes']:
+			for i in range(len(s['takes'])+1):
+				html = card
+
+				if s['shortname'].startswith('w') or s['shortname'].startswith('m'):
+					html = html.replace('({shortname_color})">',
+					                    '({shortname_color}); font-size:60px">')
+				cards.append(html.format(**s))
+		else:
+			cards.append(card.format(**s))
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
 
@@ -91,6 +100,7 @@ def do_shot(s):
 	has_dialogue = s['has_dialogue'] not in (False,0,None)
 	has_vfx = any([s[x] not in (False,None,'') \
 	               for x in s.keys() if x.startswith('vfx')])
+	takes = [t['description'].strip() for t in s['takes']]
 
 	length = '%s fr - %s sec' % (s['cut_duration'],
 	                             round(s['cut_duration']/24.0, 1))
@@ -104,17 +114,26 @@ def do_shot(s):
 	shortname_color = SHOT_COLORS.get(s['_color'], '')
 	if shortname_color:
 		shortname_color = '%i,%i,%i' % shortname_color[1]
+
+	for k in 'title sm_prop_anim location shortname time_of_day sm_moco sm_rig'.split(' '):
+		if not s[k]:
+			s[k] = ''
+	if not s['code'][-1].isdigit():
+		s['code'] = s['code'][0:-3]+s['code'][-1]
 	shot = {
 	    'code':    s['code'].replace('_',' '),
 	    'title':   s['title'],
 	    'length':  length,
 	    'puppets': _puppets(s['assets']),
 	    'props':   s['sm_prop_anim'],
-	    'rig':     s['sm_rig'],
-	    'set':     s['location'],
-	    's':       s['shortname'],
-	    'tod':     s['time_of_day'],
-	    'moco':    s['sm_moco'],
+	    'take_lines':'<br>'.join(takes),
+	    'takes':   s['takes'],
+	    'rig':     s['sm_rig'].replace('\n','<br>'),
+	    'set':     s['location'] or '&nbsp',
+	    's':       s['shortname'] or '&nbsp',
+	    'shortname': s['shortname'],
+	    'tod':     s['time_of_day'] or '&nbsp',
+	    'moco':    s['sm_moco'] or '&nbsp',
 	    'dl': ('','Dlg')[has_dialogue],
 	    'fx': ('','Vfx')[has_vfx],
 	    'group':   '&nbsp',#s['shotgroup_name'],

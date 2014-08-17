@@ -30,7 +30,7 @@
 						background-color: white"
 						width=100%>
 						<tr>
-							<td width="229" class="border"><strong><span style="font-size: 34px">{code}</span></strong></td>
+							<td width="229" class="border"><strong><span style="font-size: 34px; overflow:hidden">{code}</span></strong></td>
 							<td
 								class='lightGreyBorder'
 								style="vertical-align:bottom;
@@ -55,7 +55,7 @@
 		<!-- MAIN TABLE -->
 		<table class=kuk width=710 style="table-layout:fixed;">
 			<tr>
-				<td colspan=2 valign=top>
+				<td colspan=2 rowspan=2 valign=top>
 					<!-- Thumbnail/shortname table -->
 					<table style="border: 1px solid grey;
 						border-collapse: collapse;
@@ -83,12 +83,23 @@
 					</table>
 					<!-- END Thumbnail/shortname table -->
 				</td>
+                <td colspan=2>
+					<!-- LAYERS -->
+					<div style="border: 1px solid grey;
+						margin-left:5px;
+						height:30px;
+                        padding:5px;
+                        font-size:12px;
+						border-collapse: collapse;
+						background-color: white">{take_lines}</div>
+				</td>
+                </tr><tr>
 
 				<td>
 					<!-- PROPS -->
 					<div style="border: 1px solid grey;
 						margin-left:5px;
-						height:124px;
+						height:80px;
                         padding:5px;
                         font-size:12px;
 						border-collapse: collapse;
@@ -98,13 +109,12 @@
 					<!-- RIG -->
 					<div style="border: 1px solid grey;
 						margin-left:5px;
-						height:124px;
+						height:80px;
                         padding:5px;
                         font-size:12px;
 						border-collapse: collapse;
 						background-color: white">{rig}</div>
 				</td>
-
 
 			</tr>
 			<tr>
@@ -125,9 +135,11 @@
                             <div id=halfCircle style="background-color:#B0BEF7">Pl</div>
                             <div id=halfCircle style="background-color:#9FC">Mel</div>
                             <div id=halfCircle style="background-color:#F99">Ro</div>
-                        	<!--/puppets-->
+						</div>
+                        <!--/puppets-->
 				</td>
 				<td colspan=2>
+                	<!--group-->
 					<div style="border: 1px solid grey;
 						margin-top:5px;
 						margin-left:5px;
@@ -145,16 +157,16 @@
 					</div>
 				</td>
 				<td width="165" id="td_bottomRow" style="padding:0px">
+                	<!-- dialogue vfx tod-->
 					<div id="div_bottomRow" style="padding:0px">
-
-                    <table style="table-layout:fixed; font-size:14px; padding:0px" border=0>
-                        <tr>
-                            <td width=28px style="padding:1px; color:green;"><b>{dl}<b></td>
-                            <td width=1px></td>
-                            <td width=25px  style="padding:1px; padding-left:8px; color:blue;"><b>{fx}</b></td>
-                            <td width=1px></td>
-                            <td width=90px%px  style="padding:1px;">{tod}</td>
-                        </tr></table>
+                        <table style="table-layout:fixed; font-size:14px; padding:0px" border=0>
+                            <tr>
+                                <td width=28px style="padding:1px; color:green;"><b>{dl}</b></td>
+                                <td width=1px></td>
+                                <td width=25px  style="padding:1px; padding-left:8px; color:blue;"><b>{fx}</b></td>
+                                <td width=1px></td>
+                                <td width=90px%px  style="padding:1px;">{tod}</td>
+                            </tr></table>
                   </div>
 				</td>
                 <td width="236"  id="td_bottomRow">
