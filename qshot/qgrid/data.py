@@ -367,10 +367,10 @@ class DisplayData(QtCore.QObject):
 ##		#self.data = data
 
 
-	if qshotConfig.TASK_TOTAL:
-		@property
-		def data(self):
-			return self.rows
+	#if qshotConfig.TASK_TOTAL:
+	@property
+	def data(self):
+		return self.rows
 
 	def highlightRows(self, rows):
 		#return
