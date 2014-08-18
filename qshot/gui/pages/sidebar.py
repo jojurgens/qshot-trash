@@ -119,7 +119,11 @@ class SideBar(stateful.StatefulScrollArea):
 
 			box_order = []
 			for i in range(self.accordion_widget.widget().layout().count()-1):
-				box_order.append(self.accordion_widget.itemAt(i)._code)
+				itemAt = self.accordion_widget.itemAt(i)
+				if hasattr(itemAt, '_code'):
+					box_order.append(self.accordion_widget.itemAt(i)._code)
+				else:
+					print 'ERROR accordion save'
 
 			if 'qshot-dev' in __file__:
 				d0o_it(collapse, box_order)
