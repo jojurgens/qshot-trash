@@ -764,6 +764,15 @@ class ViewBase(DragDropMixin):
 		selected = [idx.row() for idx in self.getSelectedIndexes()]
 		#print selected != self.selectedRowsOnMouseDown, selected, self.selectedRowsOnMouseDown
 		#print selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+		if selected == self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+			# hmmm, should we call super or will that mess up dragging or what
+			# i think this works, but let's be careful
+			self._super_mouseReleaseEvent(event)
+			selected = [idx.row() for idx in self.getSelectedIndexes()]
+			if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
+				self._emit_AFTER_selectionChanged()
+			return
+
 		if selected != self.selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			self._emit_AFTER_selectionChanged()
 
