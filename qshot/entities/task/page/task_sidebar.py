@@ -111,15 +111,24 @@ class SideBar(sidebar.SideBar):
 		self.boxes = odict()
 		self.accordion_items = {}
 		self.loading = False
-		add = self.accordion_widget.addItem
 
-		self._add_box('project2', 'Projects')
-		self._add_box(kUSERS, 'Assignees', 200, False)
-		self._add_box('status2', 'Status')
-		self._add_box('date', 'Date')
-		self._add_box('step_asset', 'Asset Steps')
-		self._add_box('step_shot', 'Shot Steps')
-		#self._add_box('notes', 'Notes')
+		settings = self.get_saved_settings()
+		collapse = settings.get('collapse',{})
+
+		boxes = odict()
+		boxes.project2   = ('project2',  'Projects',     None, collapse.get('project2'))
+		boxes.users      = (kUSERS,      'Assignees',     200, collapse.get('users'))
+		boxes.status2    = ('status2',   'Status',       None, collapse.get('status2'))
+		boxes.date       = ('date',      'Date',         None, collapse.get('date'))
+		boxes.step_asset = ('step_asset','Asset Steps',  None, collapse.get('step_asset'))
+		boxes.step_shot  = ('step_shot', 'Shot Steps',   None, collapse.get('step_shot'))
+
+		box_order = settings.get('box_order', boxes.keys())
+
+		for code in box_order:
+			code, title, height, collapse  = boxes[code]
+			self._add_box(code, title, height, collapse)
+
 		self._add_checkBoxes()
 		self.accordions['date'].setCollapsed(True)
 
@@ -131,35 +140,35 @@ class SideBar(sidebar.SideBar):
 		#self.search_lineedit_UGLY
 
 
-	def _add_box(self, what, label, height=None, collapsed=False):
-		if what=='project2':
-			self.boxes[what] = ProjectBox(self, 'project')
+	def _add_box(self, code, label, height=None, collapsed=False):
+		if code=='project2':
+			self.boxes[code] = ProjectBox(self, 'project')
 
-		if what == kUSERS:
-			self.boxes[what] = UserBox(self, kUSERS, None, height)
-		elif what == 'notes':
-			self.boxes[what] = NoteFilters(self)
-		elif what=='date':
-			self.boxes[what] = DateBox(self)
-		elif what=='status2':
-			self.boxes[what] = StatusBox2(self, 'status2')
-		elif what.startswith('step'):
-			self.boxes[what] = StepBox2(self, what)
+		if code == kUSERS:
+			self.boxes[code] = UserBox(self, kUSERS, None, height)
+		elif code == 'notes':
+			self.boxes[code] = NoteFilters(self)
+		elif code=='date':
+			self.boxes[code] = DateBox(self)
+		elif code=='status2':
+			self.boxes[code] = StatusBox2(self, 'status2')
+		elif code.startswith('step'):
+			self.boxes[code] = StepBox2(self, code)
 
-		BOX = self.boxes[what]
-		self.accordions[what] = \
-			self.accordion_widget.addItem(label, BOX, collapsed)
+		BOX = self.boxes[code]
+		self.accordions[code] = \
+			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
 		if isinstance(BOX, sidebar.FilterBox2)\
-		     or what=='date':
+		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
-				lambda dirty: self.set_sidebar_dirty(self.accordions[what], dirty))
-			self.accordions[what].clear_selection.connect(BOX.clear_selection)
-			self.accordions[what].clear_selection.connect(self._set_box_height)
+				lambda dirty: self.set_sidebar_dirty(self.accordions[code], dirty))
+			self.accordions[code].clear_selection.connect(BOX.clear_selection)
+			self.accordions[code].clear_selection.connect(self._set_box_height)
 
-			if what=='status2':
+			if code=='status2':
 				def load_statuses2():
 					gui_values = self.get_gui_values()
 					BOX.load(gui_values)
@@ -171,10 +180,10 @@ class SideBar(sidebar.SideBar):
 						self.FILTERS_CHANGED('load_statuses2', True)
 
 				BOX.signal_show_work_steps.connect(load_statuses2)
-				self.accordions[what].clear_selection.connect(self._set_box_height)
+				self.accordions[code].clear_selection.connect(self._set_box_height)
 
-		elif what != 'notes':
-			self.accordions[what].clear_selection.connect(BOX.listWidget.clearSelection)
+		elif code != 'notes':
+			self.accordions[code].clear_selection.connect(BOX.listWidget.clearSelection)
 			BOX.listWidget.signal_selection_changed.connect(self.FILTERS_CHANGED)
 
 	def _add_checkBoxes(self):

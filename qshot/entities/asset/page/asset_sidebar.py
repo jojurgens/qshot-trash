@@ -53,11 +53,11 @@ class SideBar(sidebar.SideBar):
 
 		acc = self.accordion_items
 		box = self.boxes
-		add = self.accordion_widget.addItem
+		ADD = self.accordion_widget.addItem
 
-		acc['asset_type']    = add('Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
-		acc['asset_subtype'] = add('SubType',      box['asset_subtype'], False)#settings['collapse_state'][boxname])
-		acc['taskfilters']   = add('Task Filters', box['taskfilters'], False)#settings['collapse_state'][boxname])
+		acc['asset_type']    = ADD('asset_type', 'Type',         box['asset_type'], False)#settings['collapse_state'][boxname])
+		acc['asset_subtype'] = ADD('asset_subtype', 'SubType',   box['asset_subtype'], False)#settings['collapse_state'][boxname])
+		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
 
 		# hide if not using subtype with this project
 		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()

@@ -21,14 +21,14 @@ class SideBar(shot_sidebar.SideBar):
 		self.layers = {}
 
 	def add_items(self):
-		add = self.accordion_widget.addItem
+		ADD = self.accordion_widget.addItem
 		boxes, accordions = self.boxes, self.accordions
 
 		# Sequences
 		boxes['seqlist'] = shot_sidebar.Box_SeqList(self, self.page_type,
 		                                            self._projectname, height=250,
 		                                            config_page=self.config_page)
-		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
+		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
 
 		# Step
 		steps = cnf_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
@@ -39,7 +39,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		self.boxes['step'] = sidebar.FilterBox(self, 'step', steps3, 130) # used to be 90, with less steps on none-knutsen
 
-		acc = self.accordion_widget.addItem('Pipeline Step', self.boxes['step'], False)
+		acc = ADD('step', 'Pipeline Step', self.boxes['step'], False)
 		self.accordions['step'] = acc
 
 		#self.boxes['step'].listWidget.signal_selection_changed.connect(
@@ -63,7 +63,7 @@ class SideBar(shot_sidebar.SideBar):
 
 		# status
 		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUSES, 155)
-		acc = self.accordion_widget.addItem('Status', self.boxes['status'], False)
+		acc = ADD('status', 'Status', self.boxes['status'], False)
 		self.accordions['status'] = acc
 		self.accordions['status'].hide()
 
@@ -74,7 +74,7 @@ class SideBar(shot_sidebar.SideBar):
 ##		self.accordions['render_status'].hide()
 
 		boxes['tasks'] = shot_sidebar.sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
-		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
+		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 
 
 		for name in ('step',):#, 'status'):

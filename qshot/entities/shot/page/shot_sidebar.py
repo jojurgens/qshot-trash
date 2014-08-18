@@ -43,6 +43,19 @@ class SideBar(sidebar.SideBar):
 	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 
+	def _add_box(self, code, title, collapse=False, height=None, new_style=False):
+		if code == 'seqlist':
+			box = Box_SeqList(self, self.page_type,
+			                  self._projectname,
+			                  height=height,
+			                  config_page=self.config_page)
+		elif code == 'sm_misc':
+			box = Box_SolanMisc(self, self.page_type, self._projectname)
+		elif code == 'sm_vfx':
+			box = Box_SolanVfx(self, self.page_type, self._projectname)
+		elif code=='tasks':
+			box = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+
 	def add_items(self, seqlist_height=120):
 		# very ugly code: gonna refactor this, baby
 		self.__debug2('')
@@ -50,68 +63,63 @@ class SideBar(sidebar.SideBar):
 ##		                                       'knerten3','kurt','kutoppen','knutsen'):
 		seqlist_height = 250
 
-		add = self.accordion_widget.addItem
-		boxes, accordions = self.boxes, self.accordions
-
-		boxes['seqlist'] = Box_SeqList(self, self.page_type,
-		                               self._projectname,
-		                               height=seqlist_height,
-		                               config_page=self.config_page)
-		accordions['seqlist'] = add('Sequence', boxes['seqlist'], False)
+		from qshot.lib.dicts import odict
+		boxes = odict()
+		boxes.seqlist = ('seqlist', 'Sequence',  collapse.get('seqlist'), 250, False)
 
 		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
 		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
-			def add_newstyle_box(key, label, class_):
-				boxes[key] = class_(self, self.page_type, self._projectname)
-				accordions[key] = add(label, boxes[key], False)
+			boxes.sm_misc = ('sm_misc', 'Search Shot Data', collapse.get('sm_misc'), None, True)
+			boxes.sm_vfx = ('sm_vfx', 'Search Vfx', collapse.get('sm_vfx'), None, True)
 
-				boxes[key].signal_box2_is_dirty.connect(
-				    lambda x: accordions[key].setShowClearButton(x, True))
+		boxes.tasks = ('tasks', 'Tasks', collapse.get('tasks'), None, False)
 
-				boxes[key].signal_box2_changed.connect(
-				    lambda x: self._emit_filters_changed())
+		box_order = boxes.keys()
+		for code in box_order:
+			code, title, height, collapse  = boxes[code]
+			self._add_box(code, title, height, collapse)
 
-				accordions[key].clear_selection.connect(
-					lambda *x: boxes[key].clear_selection())
 
-			add_newstyle_box('sm_misc', 'Search Shot Data', Box_SolanMisc)
-			add_newstyle_box('sm_vfx',  'Search Vfx', Box_SolanVfx)
-
-##			boxes['sm_misc'] = Box_SolanMisc(self, self.page_type, self._projectname)
-##			accordions['sm_misc'] = add('Search Shot Data', boxes['sm_misc'], False)
-##			boxes['sm_misc'].signal_box2_is_dirty.connect(
-##			    lambda x: accordions['sm_misc'].setShowClearButton(x, True))
+##		ADD = self.accordion_widget.addItem
+##		boxes, accordions = self.boxes, self.accordions
 ##
-##			boxes['sm_vfx'] = Box_SolanVfx(self, self.page_type, self._projectname)
-##			accordions['sm_vfx'] = add('Search Vfx', boxes['sm_vfx'], False)
+##		boxes['seqlist'] = Box_SeqList(self, self.page_type,
+##		                               self._projectname,
+##		                               height=seqlist_height,
+##		                               config_page=self.config_page)
+##		accordions['seqlist'] = ADD('seqlist', 'Sequence', boxes['seqlist'], False)
+##
+##		if self.config_page['projectname'] in ('solan','solan2','solan2_animatic2',
+##		                    'solan2_animatic3','solan2_animatic35','solan2_animatic4'):
+##
+##
+##			add_newstyle_box('sm_misc', 'Search Shot Data', Box_SolanMisc)
+##			add_newstyle_box('sm_vfx',  'Search Vfx', Box_SolanVfx)
+##
+##		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
+##		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 
-		boxes['tasks'] = sidebar.Box_TaskFilters(self, self.page_type, self._projectname)
-		accordions['tasks'] = add('Tasks', boxes['tasks'], False)
-
-		for name in ('seqlist', 'tasks'):
-			accordions[name].clear_selection.connect(
+		for code in ('seqlist', 'tasks'):
+			accordions[code].clear_selection.connect(
 			        lambda: boxes[name].content.clear_selection())
-
-			accordions['tasks'].clear_selection.connect(
-			        lambda: boxes['tasks'].content.clear_selection())
 
 		self.boxes['seqlist'].content.entitylist_selection_changed.connect(self._emit_filters_changed)
 		self.boxes['tasks'].content.taskfilters_changed.connect(self._emit_filters_changed)
 
-##		if 'sm_vfx' in self.boxes:
-##			boxes['sm_misc'].signal_box2_changed.connect(self._emit_filters_changed)
-##			boxes['sm_vfx'].signal_box2_changed.connect(self._emit_filters_changed)
-##
-##			accordions['sm_misc'].clear_selection.connect(
-##			    lambda *x: boxes['sm_misc'].clear_selection())
-##			accordions['sm_vfx'].clear_selection.connect(
-##			    lambda *x: boxes['sm_vfx'].clear_selection())
-##
-##			#accordions['sm_misc'].clear_selection.connect(boxes['sm_misc'])
-##			#accordions['sm_vfx'].signal_box2_changed.connect(self._emit_filters_changed)
-
 		self._setup_custom_search_widgets()
 
+	def _add_newstyle_box(code, title, class_):
+		boxes[code] = class_(self, self.page_type, self._projectname)
+		accordions[code] = ADD(code, title, boxes[code], False)
+
+		boxes[code].signal_box2_is_dirty.connect(
+	        lambda x: accordions[code].setShowClearButton(x, True))
+
+		boxes[code].signal_box2_changed.connect(
+	        lambda x: self._emit_filters_changed())
+
+		accordions[code].clear_selection.connect(
+	        lambda *x: boxes[code].clear_selection())
 
 	def _setup_custom_search_widgets(self):
 		self.custom_search_checkbox = QtGui.QCheckBox('Custom Search')

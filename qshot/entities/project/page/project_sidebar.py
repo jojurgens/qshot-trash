@@ -105,33 +105,22 @@ class SideBar(sidebar.SideBar):
 	def add_items(self):
 		self.__debug('')
 
-		add = self.accordion_widget.addItem
+		ADD = self.accordion_widget.addItem
 
 		self.boxes['status'] = sidebar.FilterBox(self, 'status', STATUS, 130)
-		self.accordions['status'] = add('Status', self.boxes['status'], False)
+		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
 		self.boxes['project_type'] = sidebar.FilterBox(self, 'project_type', TYPE, 210)
-		self.accordions['project_type'] = add('Type', self.boxes['project_type'], False)
+		self.accordions['project_type'] = ADD('project_type', 'Type', self.boxes['project_type'], False)
 
 		self.boxes['technique'] = sidebar.FilterBox(self, 'technique', TECHNIQUE, 120)
-		self.accordions['technique'] = add('Technique', self.boxes['technique'], False)
+		self.accordions['technique'] = ADD('technique', 'Technique', self.boxes['technique'], False)
 
 		self.boxes['year'] = sidebar.FilterBox(self, 'year', YEAR, 100)
-		self.accordions['year'] = add('Year', self.boxes['year'], False)
+		self.accordions['year'] = ADD('year', 'Year', self.boxes['year'], False)
 
 		self.boxes['location'] = sidebar.FilterBox(self, 'location', LOCATION, 140)
-		self.accordions['location'] = add('Location', self.boxes['location'], False)
-
-##		self.boxes['asset_subtype'] = \
-##		    Box_FilterColumn(self, 'Asset', self._projectname, 'subtype')
-##		self.boxes['taskfilters'] = \
-##		    sidebar.Box_TaskFilters(self, 'Asset', self._projectname)
-
-
-		#settings['collapse_state'][boxname])
-		#acc['asset_type']    = add('Type',      box['type'], False)#settings['collapse_state'][boxname])
-##		acc['asset_subtype'] = add('SubType',      box['asset_subtype'], False)#settings['collapse_state'][boxname])
-##		acc['taskfilters']   = add('Task Filters', box['taskfilters'], False)#settings['collapse_state'][boxname])
+		self.accordions['location'] = ADD('location', 'Location', self.boxes['location'], False)
 
 		for name in self.boxes.keys():
 			box = self.boxes[name]

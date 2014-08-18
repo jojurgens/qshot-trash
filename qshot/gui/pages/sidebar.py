@@ -105,6 +105,34 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
+	if CONFIG.SAVE_SIDEBAR_SETTINGS:
+		def save_settings(self):
+			def d0o_it(collapse_state, box_order):
+				qsettings = QtCore.QSettings(*qshot.__id__)
+				qsettings.setValue('widgets///'+self._WIDGETNAMEX,
+					               {'collapse': collapse_state,
+				                    'box_order': box_order})
+
+			collapse = {}
+			for code, accordion in self.accordions.items():
+				collapse[code] = accordion.isCollapsed()
+
+			box_order = []
+			for i in range(self.accordion_widget.widget().layout().count()-1):
+				box_order.append(self.accordion_widget.itemAt(i)._code)
+
+			if 'qshot-dev' in __file__:
+				d0o_it(collapse, box_order)
+			else:
+				try: d0o_it(collapse, box_order)
+				except Exception as err: print 'Failed to save sidebar settings:', repr(err)
+
+	def get_saved_settings(self):
+		if not CONFIG.SAVE_SIDEBAR_SETTINGS:
+			return {}
+		qsettings = QtCore.QSettings(*qshot.__id__)
+		return qsettings.value('widgets///'+self._WIDGETNAMEX, {})
+
 
 class Box(QtGui.QFrame):
 	changed = QtCore.pyqtSignal()
