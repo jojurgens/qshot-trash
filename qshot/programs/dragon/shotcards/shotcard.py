@@ -38,15 +38,15 @@ SET_COLORS = {
 
 from qshot.lib.dicts import odict
 ASS_SHORTNAMES = odict()
-ASS_SHORTNAMES[4632] = [0, 'So',  'circle',     'orange']
-ASS_SHORTNAMES[4626] = [1, 'Lu',  'circle',     '#0F3']
-ASS_SHORTNAMES[4629] = [2, 'Re',  'circle',     '#3CF']
-ASS_SHORTNAMES[4628] = [3, 'Plo', 'halfCircle', '#B0BEF7']
-ASS_SHORTNAMES[4631] = [4, 'Mel', 'halfCircle', '#9FC']
-ASS_SHORTNAMES[4819] = [5, 'Ro',  'halfCircle', '#F99']
+ASS_SHORTNAMES[4632] = [0, 'So',  'circle',     '#FFC082']
+ASS_SHORTNAMES[4626] = [1, 'Lu',  'circle',     '#D6FF97']
+ASS_SHORTNAMES[4629] = [2, 'Re',  'circle',     '#AED7FF']
+ASS_SHORTNAMES[4628] = [3, 'Plo', 'halfCircle', '#FF9797']
+ASS_SHORTNAMES[4631] = [4, 'Mel', 'halfCircle', '#91ECC0']
+ASS_SHORTNAMES[4819] = [5, 'Ro',  'halfCircle', '#DBC08E']
 ASS_SHORTNAMES[4625] = [6, 'Kle', 'square',     '#D2BCFC']
-ASS_SHORTNAMES[4630] = [7, 'Olr', 'square',     'pink']
-ASS_SHORTNAMES[4624] = [8, 'Em',  'square',     '#F9F']
+ASS_SHORTNAMES[4630] = [7, 'Olr', 'square',     '#FFDD75']
+ASS_SHORTNAMES[4624] = [8, 'Em',  'square',     '#FFB3E8']
 
 
 
@@ -76,7 +76,7 @@ def write(shots, outpath='', demo=False):
 
 		# page-break after every 3 cards when printing
 		if (i+1) % 3 == 0:
-			cards.append('%s %s BREAK<HR style="page-break-after:always;">' % (i+1, (i+1) % 3))
+			cards.append('<span style="page-break-after:always;">')
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
 
