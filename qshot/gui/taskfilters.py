@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.loggers
 import qshot.config_tasks
@@ -26,8 +27,8 @@ class TaskFilters(QtGui.QWidget):
 		self.useBoringCombo = useBoringCombo
 		self.rows = {}
 
-		self.layout = QtGui.QVBoxLayout(self)
-		self.layout.setMargin(5)
+		layout = QtGui.QVBoxLayout(self)
+		layout.setMargin(5)
 
 		if not lazy:
 			self.build()
@@ -50,16 +51,21 @@ class TaskFilters(QtGui.QWidget):
 			row = TaskFilterRow(self, 'Shot', step, self.projectname,
 			                    users = self.users_per_step[step],
 			                    useBoringCombo = self.useBoringCombo)
-			self.layout.addWidget(row)
+			self.layout().addWidget(row)
 			self.rows[step] = row
 
 			row.task_filters_changed.connect(self._emit_changed)
 			row.signal_something_changed2.connect(self._emit_changed_with_args)
 
-		lay = QtGui.QHBoxLayout()
-		self.layout.addLayout(lay)
-		lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                              QtGui.QSizePolicy.Minimum))
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			self.match = MatchOptions(self)
+			self.layout().addWidget(self.match)
+
+##		lay = QtGui.QHBoxLayout()
+##		self.layout.addLayout(lay)
+##		lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+##		                              QtGui.QSizePolicy.Minimum))
+
 
 
 	def clear_selection(self, blockSignals=False):
@@ -177,19 +183,22 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def _add_status_combo(self, step):
-		statuses = qshot.config_tasks.get_statuses('Shot',
+		statuses = qshot.config_tasks.get_statuses('Task',
 		                                           self.projectname, step)
+		statuses = statuses[:]
+
 		if CONFIG.MORE_TASKFILTERS_OPTIONS:
 			class Bobby:
 				def __init__(self, name):
 					self.name = name
 					self.code = name
-					self.icon = None
+					self.icon = qicons2.arrow.thin_right_8
 					self.checkBox = False
-			statuses = statuses[:]
-			statuses.insert(0, Bobby('All not started'))
-			statuses.insert(1, Bobby('All in progress'))
-			statuses.insert(2, Bobby('All done'))
+			statuses.insert(0, Bobby('Not started'))
+			statuses.insert(1, Bobby('Working'))
+			statuses.insert(2, Bobby('Approval'))
+			statuses.insert(3, Bobby('Not Final'))
+			statuses.insert(4, '')
 
 		if self.useBoringCombo:
 			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
@@ -229,6 +238,45 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _on_something_selected(self, what, thing):
 		self.signal_something_changed2.emit(what, self.step, thing)
+
+
+
+class MatchOptions(QtGui.QWidget):
+	def __init__(self, parent=None):
+		super(MatchOptions, self).__init__(parent)
+		self.verticalLayout = QtGui.QVBoxLayout(self)
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+
+		self.label_2 = QtGui.QLabel(self)
+
+		self.horizontalLayout_2.addWidget(self.label_2)
+		self.rb_match_all = QtGui.QRadioButton(self)
+		self.rb_match_all.setChecked(True)
+
+		self.horizontalLayout_2.addWidget(self.rb_match_all)
+		self.rb_match_any = QtGui.QRadioButton(self)
+
+		self.horizontalLayout_2.addWidget(self.rb_match_any)
+		self.combo_comparison = QtGui.QComboBox(self)
+
+		self.combo_comparison.addItem('is')
+		self.combo_comparison.addItem('is not')
+		self.horizontalLayout_2.addWidget(self.combo_comparison)
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
+
+		self.label_2.setText("Match:")
+		self.rb_match_all.setToolTip("Find shots matching ALL the selected checkboxes")
+		self.rb_match_all.setStatusTip("Find shots matching ALL the selected checkboxes")
+		self.rb_match_all.setText("All")
+		self.rb_match_any.setToolTip("Find shots matching ANY of the selected checkboxes")
+		self.rb_match_any.setStatusTip("Find shots matching ANY of the selected checkboxes")
+		self.rb_match_any.setText("Any")
+		self.combo_comparison.setToolTip("<b>is:</b> Find shots matching the selected checkboxes. <br><b>is not:</b>  Find shots NOT matching selected boxes.")
+		self.combo_comparison.setStatusTip("IS: Find shots matching the selected checkboxes. IS NOT: Find shots NOT matching selected boxes.")
+
 
 if __name__ == '__main__':
 	from qshot.qgrid._dependencies.window2 import launch
