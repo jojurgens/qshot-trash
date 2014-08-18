@@ -278,10 +278,67 @@ def save(self, widget, key, value):
 			#try:
 			completer = details_widgets.DictionaryCompleter(tags, self.DADDY.widget)
 			self.form.gui.f_tagstr.setCompleter(completer)
+
+	if key=='sm_puppet':
+		try:
+			add_puppet_assets(int(self.gui.f_id.text()), value)
+			self.DADDY.sub_tabs.tabs['Asset'].load([self.current_entity])
+		except Exception as err:
+			print repr(err)
 ##			except Exception as err:
 ##				print repr(err)
 ##				self.form.gui.f_tagstr.setCompleter(
 ##				    details_widgets.DictionaryCompleter(tags, self.DADDY))
+
+
+def add_puppet_assets(shot_id, asset_text):
+	import qshot.sql.model as m
+	SHOT = m.Shot.find_one(m.Shot.id==shot_id)
+	if not asset_text:
+		SHOT.assets = []
+		SHOT.commit()
+		return
+	assert asset_text == SHOT.sm_puppet
+
+	ASSETS = m.Asset.find(m.Asset.projectname=='solan2',
+	                      m.Asset.type=='char',
+	                      precommit=False)
+
+	ASSETS = dict((a.code.lower(), a) for a in ASSETS)
+	ASSETS['shop lady']   = ASSETS['coffeseller/shop lady']
+	ASSETS['slappen']     = ASSETS['olram slaapen']
+	ASSETS['plosen']      = ASSETS['frimand plosen']
+	ASSETS['postman']     = ASSETS['postmann']
+	ASSETS['extra man']   = ASSETS['felleskjop mann']
+	ASSETS['extra man 1'] = ASSETS['felleskjop mann']
+	ASSETS['extra man 2'] = ASSETS['junkie']
+	ASSETS['felleskjop man'] = ASSETS['felleskjop mann']
+	ASSETS['reodor']      = ASSETS['reodor felgen']
+	ASSETS['post man']    = ASSETS['postmann']
+	ASSETS['melvin']      = ASSETS['melvind snerken']
+
+
+	pupp1 = asset_text.split('\n')
+	pupp2 = [p.split(' - ')[0]\
+                        .split(' no ')[0]\
+                        .split(' on ')[0]\
+                        .split('?')[0]\
+                        .split(' (')[0]\
+                        .split(' not')[0]\
+                        .split(' scarf')[0]\
+                        .split('backpack')[0]\
+                        .split('bouncingboots')[0]\
+                        .split('cheeseharness')[0]\
+                        .split(' skates')[0]\
+                        .strip() for p in pupp1 if p]
+	shot_assets = []
+	for p in sorted(pupp2):
+		if p.lower() not in ASSETS:
+			print 'missing:', SHOT.code, p
+		else:
+			shot_assets.append(ASSETS[p.lower()])
+	SHOT.assets = shot_assets
+	SHOT.commit()
 
 
 
