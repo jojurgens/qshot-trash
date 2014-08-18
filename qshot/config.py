@@ -35,9 +35,7 @@ class DatabaseError(BaseException):
 # debug and beta settings
 
 database = 'mysql'
-IS_DEV = 'qshot-dev' in __file__
 IS_DEV = False
-IS_DEV2 = False
 IS_MAYA = False
 
 BETA = False
@@ -59,7 +57,8 @@ INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False
 
-TASK_TOTAL = 1000
+TASK_TOTAL = 0
+SAVE_SIDEBAR_SETTINGS = True
 
 NEW_WIDGETNAME_HACKS = True
 

@@ -1,6 +1,6 @@
 import os, sys
 from qshot.qt import QtCore, QtGui
-from qshot.qt.widgets.accordion import AccordionWidget, AccordionItem
+from qshot.qt.widgets.accordion import AccordionWidget
 
 from qshot.lib.dicts import odict
 from qshot.lib.qpath import Path

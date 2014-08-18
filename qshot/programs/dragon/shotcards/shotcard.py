@@ -62,7 +62,7 @@ def write(shots, outpath='', demo=False):
 	cards = []
 
 	shotdata = extract_shotdata(shots)
-	for s in shotdata:
+	for i, s in enumerate(shotdata):
 		if s['takes']:
 			for i in range(len(s['takes'])+1):
 				html = card
@@ -73,6 +73,10 @@ def write(shots, outpath='', demo=False):
 				cards.append(html.format(**s))
 		else:
 			cards.append(card.format(**s))
+
+		# page-break after every 3 cards when printing
+		if (i+1) % 3 == 0:
+			cards.append('%s %s BREAK<HR style="page-break-after:always;">' % (i+1, (i+1) % 3))
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
 

@@ -20,15 +20,9 @@ class ToolBar(tb3.ToolBar):
 	__debug = register_logger(_LOGNAME+'.Page').debug
 
 
-	def add_items(self):
-		self.__debug('')
-		super(ToolBar, self).add_items()
-
-##		import qshot.qt.widgets.completer as cmpl
-##		completer = cmpl.CompleterWidget(self.parent())
-##		completer
-		self.addWidget(QtGui.QLabel('BETA BEAST'))
-		#self.addWidget(completer)
+##	def add_items(self):
+##		self.__debug('')
+##		super(ToolBar, self).add_items()
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

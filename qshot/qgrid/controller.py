@@ -146,9 +146,6 @@ class Controller(QtCore.QObject):
 		self._app_id = app_id
 		self._name = name
 
-		if data:
-			data
-
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
@@ -402,8 +399,8 @@ class Controller(QtCore.QObject):
 			                       controller = self)
 
 		self.___DEBUG__Controller_setupData = 96989
-		for r in self.DATA:
-			r.___DEBUG__Controller_setupData = 96989
+##		for r in self.DATA:
+##			r.___DEBUG__Controller_setupData = 96989
 		return self.DATA
 
 

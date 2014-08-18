@@ -1023,8 +1023,6 @@ class Config(DictMixin):
 		self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
-##		qsettings.setValue('fast_load',
-##		                   self._parent.gui.live_dangerously.isChecked())
 		self.__debug('Saved settings in %s seconds'%round(time.time()-tm, 4))
 
 

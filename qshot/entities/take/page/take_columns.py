@@ -4,12 +4,9 @@ _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
 import qshot.entities.qgrid as qgrid
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripColumn
-from qshot.entities.version.column import VersionColumn, TakeCodeCell
-from qshot.entities.version.column import VersionColumn
+from qshot.gui.datatypes.thumbnail import FilmStripColumn
+import qshot.entities.version.column as version_column
 import qshot.qgrid.delegates
 
 
@@ -47,7 +44,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('code',          '',          'str',        False,
 			 {'hidden': True,
 		      'html': True,
-			  'cellClass': TakeCodeCell,
+			  'cellClass': version_column.TakeCodeCell,
 			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',          'str',        True, {}),
@@ -83,7 +80,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('shutter',        '',          'str',       True,  {}),
 		    ('aspect',         '',          'str',       True,  {'hidden':True}),
 		    ('image_quality',  '',          'str',       True,  {'hidden':True}),
-		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
+		    version_column.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 		    ('comment',        '',          'str',       True,  {'wordwrap': True,
 		                                                         'lineBreaks': True}),
 		    ('audio',          '',          'str',       True,  {'hidden':True}),
