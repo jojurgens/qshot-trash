@@ -76,7 +76,7 @@ def write(shots, outpath='', demo=False):
 
 		# page-break after every 3 cards when printing
 		if (i+1) % 3 == 0:
-			cards.append('<span style="page-break-after:always;">')
+			cards.append('<br><br><hr style="page-break-after:always;">')
 
 	html = head + '<br>'.join(cards) + '	</body>\n</html>'
 
