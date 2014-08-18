@@ -591,8 +591,6 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 		filters['IGNORE_PROJECT_YOU_FUCK'] = True
 		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots_Tab')
 
-	def reload(self, *args, **kwargs):
-		self.load()
 
 SHOW_SUBPANEL = False
 class LinkedVersionsTab(EntityTab):

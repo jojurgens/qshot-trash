@@ -344,6 +344,7 @@ class Box_SolanMisc(sidebar_box2.Box):
 		    'time_of_day':  ['is',       getValue(self.f_time_of_day)],
 		    'sm_anm_source':['is',       getValue(self.f_sm_anm_source)],
 		    'tagstr':       ['contains',getValue(self.f_tagstr)],
+		    'sm_schedule':  ['is', getValue(self.f_sm_schedule)],
 		    'sm_breakdown_status': ['is', getValue(self.f_sm_breakdown_status)]
 		}
 
