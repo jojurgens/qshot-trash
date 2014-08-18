@@ -130,8 +130,8 @@ def import_sequence(seqname, version_name='v001', create=True,
 		if 'animatic35' in cut.clip_name:
 			# matching shot in 35
 			source = A3_SHOTS.get(code)
-			SHOT.sm_anm_source = source.sm_anm_source
 			if source:
+				SHOT.sm_anm_source = source.sm_anm_source
 				copy_breakdown_data(source, SHOT)
 		else:
 			SHOT.sm_anm_source = 4
@@ -269,6 +269,13 @@ def copy_breakdown_data(source, dest):
 		setattr(dest, k, getattr(source, k))
 
 
+##def copy_fuckshitbang(shotname):
+##	shot_3 = A3_SHOTS.get(shotname)
+##	shot_4 = A4_SHOTS.get(shotname)
+##	if shot_3 and shot_4:
+##		copy_breakdown_data(shot_3, shot_4)
+##		if shot_3.takes:
+##			shot_4.takes = shot_3.takes
 
 if __name__=='__main__':
 	existing_seqs = execute("SELECT `seqname` FROM Shot "

@@ -37,6 +37,71 @@ import qshot.ui.icons_gui.gui_qrc
 ##	return text
 
 
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+	widget = WIDGET
+	layout.addWidget(widget)
+	app.exec_()
+
+def rename_shots(page):
+	seqname = page.ENTITY_LIST2[0]['seqname']
+	dialog = RenameShots(page.widget, page, seqname)
+	dialog.show()
+
+
+def do_rename_shots(old_seqname, new_seqname, screenplay, daddy):
+	from qshot.sql.model import Shot
+	shots = Shot.query(joinedload=['sequence']).order_by(Shot.edit_in)\
+	                                           .filter(Shot.project_id==409,
+	                                                   Shot.seqname==old_seqname)
+	shots = shots.all()
+	if screenplay:
+		shots[0].sequence.screenplay = screenplay
+
+	if old_seqname != new_seqname:
+		shots[0].sequence.code = new_seqname
+		for s in shots:
+			s.seqname = new_seqname
+	for i, s in enumerate(shots):
+		s.code = '%s_s%03d.0' % (new_seqname, i+1)
+	Shot.commit()
+	daddy.get_sequences('solan2')
+	daddy.GRID.reload()
+
+
+class RenameShots(QtGui.QDialog):
+	def __init__(self, parent, daddy, old_seqname):
+		super(RenameShots, self).__init__(parent)
+		layout = QtGui.QVBoxLayout(self)
+
+		f_seqname = QtGui.QLineEdit(self)
+		f_seqname.setText(old_seqname)
+
+		f_screenplay = QtGui.QLineEdit(self)
+
+		layout.addWidget(QtGui.QLabel('Sequence:'))
+		layout.addWidget(f_seqname)
+
+		layout.addWidget(QtGui.QLabel('Screenplay Seq Number(s):'))
+		layout.addWidget(f_screenplay)
+
+		butt = QtGui.QPushButton('Oh YEAH!')
+		def go_baby(*x):
+			new_seqname = f_seqname.text()
+			from qconfig.naming import is_seqname
+			if not is_seqname(new_seqname):
+				QtGui.QMessageBox.critical(self, 'Nope, sorry',
+				                           "The sequence name does not follow Qvisten's naming conventions",
+							  QtGui.QMessageBox.Ok)
+				return
+			do_rename_shots(old_seqname, new_seqname, f_screenplay.text(), daddy)
+			self.close()
+		butt.clicked.connect(go_baby)
+		layout.addWidget(butt)
+
 def _after_grid_selection_changed(self, view, rows):
 	if not rows:
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):

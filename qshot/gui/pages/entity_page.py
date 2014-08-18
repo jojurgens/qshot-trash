@@ -862,6 +862,7 @@ class EntityPage(object):
 				return
 			self.tab_details._load_shot_grid(self.ENTITY_LIST2,
 			                                 self.GRID._current_filters)
+		#self.get_sequences(self.projectname)
 
 
 	def clear_subtabs(self):
@@ -889,10 +890,11 @@ class EntityPage(object):
 			'seqs': sorted(set([s.seqname for s in self.ENTITY_LIST2]))
 		}
 
-	# DECREPATE THIS!!!
+
 	def get_sequences(self, projectname, emit=True):
 		'''Returns list of sequence names for current project.
-		Used by Shot, Task, Version pages'''
+		Used by Shot, Task, Version pages.
+		Fills the sidebar seqlist'''
 		# Note: we end up here in a rather roundabout weay. Check the trace
 		if not projectname:
 			self.__debug('get_sequences > no projectname')
@@ -1473,20 +1475,26 @@ class EntityPage(object):
 		if what == 'jump_to':
 			self.widget.signal_command.emit(what, args)
 
-		if what == 'open_dir':
-			self.cmd_open_dir(args)
-		if what == 'open_dir_signalBanana':
+		elif what=='rename_shots':
+			import qshot.gui.pages.details_scratch as details_scratch
+			reload(details_scratch)
+			details_scratch.rename_shots(self)
+
+		elif what == 'open_dir':
 			self.cmd_open_dir(args)
 
-		if what == 'reload_subtab':
+		elif what == 'open_dir_signalBanana':
+			self.cmd_open_dir(args)
+
+		elif what == 'reload_subtab':
 			self.sub_tabs.tabs[args['tab']].reload()
 			#if args.get('processEvents'):
 			#	QtGui.QApplication.processEvents()
 
-		if what == 'play':
+		elif what == 'play':
 			self.cmd_play(**args)
 
-		if what=='save_multiple':
+		elif what=='save_multiple':
 			import qshot.gui.pages.details_scratch as scratch
 			scratch.save_MULTI_SHITBANG(self, **args)
 

@@ -424,11 +424,12 @@ Shots may be added later. Each sequence must have unique names on a per project 
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
 	status      = sq.Column(sq.String(16), nullable=True)
+	old_name    = sq.Column(sq.String(32), nullable=True)
 
 	location    = sq.Column(sq.String(64), nullable=True)
 	int_ext     = sq.Column(sq.String(12), nullable=True)
 	char_names  = sq.Column(sq.String(888), nullable=True)
-	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
+	screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
 	time_of_day = sq.Column(sq.Unicode(256), nullable=True)
 	shot_count  = sq.Column(sq.Integer, nullable=True)
@@ -487,6 +488,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256), nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
+	old_name    = sq.Column(sq.String(32), nullable=True)
 	_color      = sq.Column(sq.String(16), nullable=True)
 
 	title       = sq.Column(sq.String(256), nullable=True)

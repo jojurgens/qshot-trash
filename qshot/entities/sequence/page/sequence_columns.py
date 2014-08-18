@@ -19,6 +19,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
+
+			('old_name',     '',           'str',  False, {'visible': projectname=='solan2',
+		                                                   'private': projectname!='solan2'}),
+
 		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
@@ -55,9 +59,9 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 			('path_root',      '',          'str',  True,  {'wordwrap': True,
 		                                                    'hidden': False}),
-##			('screenplay',     '',          'str',  True,  {'hidden': False,
-##		                                                    'showTooltip':True,
-##		                                                    'lineBreaks': True}),
+			('screenplay',     '',          'str',  True,  {'hidden': False,
+		                                                    'showTooltip':True,
+		                                                    'lineBreaks': True}),
 			#('path_thumbnail','',          'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 			#('path_thumbnail_source','',   'str',  False, {'wordwrap': True, 'hidden': not IS_DEV, 'private':True}),
 		]

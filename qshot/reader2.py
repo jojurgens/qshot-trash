@@ -137,7 +137,8 @@ def get_seqnames(projectname, title=False, status=False, caller=''):
 		fields.append(Q.title)
 	if status:
 		fields.append(Q.status)
-
+	if projectname=='solan2':
+		fields.append(Q.old_name)
 	return Q.find_columns(fields, [Q.projectname==projectname, Q.exclude_omit()])
 
 

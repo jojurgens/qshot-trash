@@ -579,7 +579,16 @@ class SeqListWidget(sidebar.EntityListWidget):
 			item = QtGui.QListWidgetItem(self)
 			item.DATA = seq
 			self.items.append(item)
-			if seq['title']:
+
+			if self.config_page['projectname'] == 'solan2':
+				# TEMP HACK FOR HUGO 2014-08-18
+				if seq['title']:
+					self.item(i).setText('%s (%s) - %s'\
+					                     % (seq['code'], seq['old_name'], seq['title']))
+				else:
+					self.item(i).setText('%s (%s)' % (seq['code'], seq['old_name']))
+
+			elif seq['title']:
 				self.item(i).setText('%s - %s' % (seq['code'], seq['title']))
 			else:
 				self.item(i).setText(seq['code'])

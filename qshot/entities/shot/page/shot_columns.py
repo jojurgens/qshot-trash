@@ -40,9 +40,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 			('code',          'Name',      'str',      projectname=='solan2_animatic4' ,
-		                                               {'wordwrap': True,
-		                                                'delegate': 'shot',
-		                                                'columnGroup': 'Main'}),
+		                                                        {'wordwrap': True,
+		                                                         'delegate': 'shot',
+		                                                         'columnGroup': 'Main'}),
+
+			('old_name',     '',           'str',     False,    {'visible': projectname=='solan2',
+		                                                         'private': projectname!='solan2',
+		                                                         'columnGroup': 'Main'}),
+
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': not SOLAN2,'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
