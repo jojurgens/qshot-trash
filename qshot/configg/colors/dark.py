@@ -321,6 +321,37 @@ TABWIDGET = """
              margin: 0; /* if there is only one tab, we don't want overlapping margins */
          }"""
 
+TABWIDGET = """
+        QTabWidget::pane { /* The tab widget frame */
+             border-top: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 3px;
+             border-top: 1px solid rgb(55,55,55);
+         }
+         QTabBar::tab {
+             background: transparent;
+             border: 1px solid transparent;
+             border-bottom: 0px;
+             border-top-left-radius: 4px;
+             border-top-right-radius: 4px;
+             min-width: 8ex;
+             font-size: 11px;
+
+             padding: 2px;
+             padding-right: 10px;
+             padding-top: 10px;
+         }
+         QTabBar::tab:hover {
+             color:white;
+         }
+         QTabBar::tab:!selected {
+             color:rgb(222,222,222);
+         }
+         QTabBar::tab:selected {
+             font-weight: bold;
+             color:rgb(254,194,58);
+         }"""
+
 TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
                          .replace('T2', colors['tab_2'])\
                          .replace('T3', colors['tab_3'])\
@@ -367,6 +398,7 @@ TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
 
 
 def default_stylesheet():
+	return ''
 	# note that this is defined in a function, not in main namespace, because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc

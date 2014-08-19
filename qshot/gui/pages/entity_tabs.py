@@ -21,7 +21,7 @@ from qshot.configg.gui import look
 from qshot.gui.widgets import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
-import qshot.configg.colors.dark as dark
+from qshot.configg.gui import scheme
 
 _LOGNAME = 'qgui.entity_tabs'
 
@@ -60,7 +60,8 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._icon = qicons.gui.open_in_new_window.getQPixmap()
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)
-		self.setStyleSheet(dark.TABWIDGET)
+		self.setStyleSheet(scheme.TABWIDGET)
+		#self.setContentsMargins(40,0,0,0)
 
 
 	def _clickAreaRect( self ):
@@ -518,8 +519,11 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTab = self
 
 		self.content.build()
-		self.setContentsMargins(0,0,0,0)
-		self.content.widget.setContentsMargins(0,0,0,0)
+##		self.setContentsMargins(0,0,0,0)
+##		self.content.widget.setContentsMargins(0,0,0,0)
+##		self.content.widget.layout().setContentsMargins(0,0,0,0)
+##		self.setStyleSheet('background-color:blue')
+##		self.content.widget.setStyleSheet('background-color:red')
 
 	def load(self, data):
 		#filters = ['id', 'is', [d['id'] for d in data]]

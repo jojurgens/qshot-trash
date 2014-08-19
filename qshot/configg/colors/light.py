@@ -82,7 +82,7 @@ look['colors'].update({
 
 look['colors']['accordion'].update({
                 'headerColor': (136,201,134),
-                'textColor': (93,174,90),
+                'textColor': (22,22,22),
                 'highlightColor': (255,245,130), # (68, 121, 186))
                 'textColor_disabled': 150
             })
@@ -90,3 +90,6 @@ look['colors']['accordion'].update({
 
 look['stylesheets']['header_menu'] = \
         look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
+
+
+TABWIDGET = ''
