@@ -332,8 +332,8 @@ TABWIDGET = """
              background: transparent;
              border: 1px solid transparent;
              border-bottom: 0px;
-             border-top-left-radius: 4px;
-             border-top-right-radius: 4px;
+             border-top-left-radius: 0px;
+             border-top-right-radius: 0px;
              min-width: 8ex;
              font-size: 11px;
 
@@ -342,14 +342,16 @@ TABWIDGET = """
              padding-top: 10px;
          }
          QTabBar::tab:hover {
-             color:white;
+             color:red;
          }
          QTabBar::tab:!selected {
              color:rgb(222,222,222);
          }
          QTabBar::tab:selected {
              font-weight: bold;
-             color:rgb(254,194,58);
+             /*color:rgb(254,194,58);*/
+             color: white;
+             border-bottom: 2px solid grey;
          }"""
 
 TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\

@@ -61,6 +61,7 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)
 		self.setStyleSheet(scheme.TABWIDGET)
+		self.setMouseTracking(True)
 		#self.setContentsMargins(40,0,0,0)
 
 
