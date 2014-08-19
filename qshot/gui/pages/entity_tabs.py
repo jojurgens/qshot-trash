@@ -143,6 +143,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 ##		if look['colors']['EntityTabWidget']:
 ##			self.setStyleSheet(look['colors']['EntityTabWidget'])
+		self.tabBar().setObjectName('EntityTabs-tabBar')
 		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 
 		for k in ('projectname', 'app_id', 'config_global'):
@@ -641,32 +642,40 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		if page_type=='Asset':
-			entities = Task.find(Task.asset_id.in_(ids))
+			records = Task.find(Task.asset_id.in_(ids))
 		elif page_type=='Shot':
-			entities = Task.find(Task.shot_id.in_(ids))
+			records = Task.find(Task.shot_id.in_(ids))
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				entities = Task.find(or_(Task.asset_id.in_(asset_ids),
+				records = Task.find(or_(Task.asset_id.in_(asset_ids),
 								         Task.shot_id.in_(shot_ids)))
 			elif asset_ids:
-				entities = Task.find(Task.asset_id.in_(asset_ids))
+				records = Task.find(Task.asset_id.in_(asset_ids))
 			elif shot_ids:
-				entities = Task.find(Task.shot_id.in_(shot_ids))
+				records = Task.find(Task.shot_id.in_(shot_ids))
 
-		if not entities:
+		if not records:
 			self.content.clear()
 			return
 
 		import qshot.config_tasks as config_tasks
-		entities = [e.extract() for e in entities]
-		entities = config_tasks.sort_tasks_by_step(entities)
-		for i, e in enumerate(entities):
+		extract = [e.extract() for e in records]
+		extract = config_tasks.sort_tasks_by_step(extract)
+		for i, e in enumerate(extract):
 			e['SORT_FIELD'] = i
 
-		self.content.GRID._on_data_loaded(entities, caller='LinkedTasksTab.load')
+		if CONFIG.TASK_TOTAL:
+			from qshot.reader2 import QueryResult
+			result = QueryResult({
+			    'records':    records,
+			    'data':       extract
+			})
+			self.content.GRID._on_data_loaded(result, caller='LinkedTasksTab.load')
+		else:
+			self.content.GRID._on_data_loaded(extract, caller='LinkedTasksTab.load')
 
 
 class TabBar(QtGui.QTabBar):

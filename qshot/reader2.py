@@ -601,6 +601,30 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 from UserList import UserList
 class QueryResult(UserList):
 	def __init__(self, result):
+
+		defaults = {'api_version': 1,
+		            'args': None,
+		            'count': None,
+		            'data': None,
+		            'datatype': 'dict',
+		            'limit': 0,
+		            'load_id': None,
+		            'offset': 0,
+		            'query': None,
+		            'records': None,
+		            'start_date': None,
+		            'end_date': None,
+		            'statement': '',
+		            'time': None,
+		            'total_count': None}
+		for k,v in defaults.items():
+			if k not in result:
+				result[k] = v
+		if not result['count'] and result['data']:
+			result['count'] = len(result['data'])
+			if not result['total_count']:
+				result['total_count'] = result['count']
+
 		self.__dict__ = result
 
 
