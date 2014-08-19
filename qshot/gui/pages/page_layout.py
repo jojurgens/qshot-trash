@@ -23,7 +23,7 @@ _COLORS = {
 	'color_index': 0
 }
 _MAIN_AREA_TABS = False
-_MAINTAB_DOCUMENTMODE = True
+_MAINTAB_DOCUMENTMODE = False
 SPACE_ABOVE = 10
 if _LABELS:
 	from qshot.gui.widgets import RotatedLabel
@@ -361,6 +361,8 @@ def _silly_frame(owner, name, parent, direction='vertical'):
 class ShitTab(stateful.StatefulTabWidget):
 	def __init__(self, parent, _WIDGETNAMEX):
 		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
+		import qshot.configg.gui as gucnf
+		self.setStyleSheet(gucnf.scheme.TABWIDGET2)
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):

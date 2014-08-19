@@ -196,7 +196,7 @@ class Details(QtGui.QWidget):
 
 		self.GRID.STEPSTEPSTEP = 'animatic2'
 
-		layout = self.gui.verticalLayout_20
+		layout = self.gui.debugLabel.parent().layout()
 		self.gui.placeholder_shot_tab.hide()
 		self.gui.debugLabel.hide()
 
@@ -401,9 +401,9 @@ class Details(QtGui.QWidget):
 				view.setAutoScroll(True)
 				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
 		"""
-		if self.gui.tabWidget.currentIndex()==1:
-			self.gui.tab_takes.load(sourcedata)
-			return
+##		if self.gui.tabWidget.currentIndex()==1:
+##			self.gui.tab_takes.load(sourcedata)
+##			return
 
 
 	def select_rows_like_daddy(self):

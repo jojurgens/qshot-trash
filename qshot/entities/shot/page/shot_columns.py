@@ -32,14 +32,17 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 ##			('projectname',    'Project',   'str',     False,   {'hidden': True,
 ##		                                                         'columnGroup': 'Main'}),
-			('seqname',        'Sequence',  'str',     False,   {'hidden': True,
+			('seqname',        'Sequence',  'str',     SOLAN2,  {'hidden': True,
+		                                                         'columnGroup': 'Main'}),
+			('sequence_id',    '',          'int',     SOLAN2,  {'hidden': True,
 		                                                         'columnGroup': 'Main'}),
 			('scenename',      'Scene',     'str',     False,   {'hidden': not _MAYA,
 		                                                         'wordwrap': True,
+		                                                         'private': SOLAN2,
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      projectname=='solan2_animatic4' ,
+			('code',          'Name',      'str',      SOLAN2,
 		                                                        {'wordwrap': True,
 		                                                         'delegate': 'shot',
 		                                                         'columnGroup': 'Main'}),
@@ -49,18 +52,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
-		                                                       'hidden': not SOLAN2,'private': not SOLAN2,
+		                                                       'hidden': not SOLAN2,
+		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 
 			('title',          '',         'str',      True,    {'hidden': not SOLAN and projectname!='kongsberg_uae',
 		                                                         'wordwrap': 1,
 		                                                         'columnGroup': 'Main'}),
-
-			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
-		                                                         'hidden': not SOLAN,
-		                                                         'showTooltip': True,
-		                                                         'wordwrap': True,
-		                                                         'lineBreaks': True}),
 
 		    qgrid.StatusColumn(gridConfig = gridConfig,
 		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
@@ -80,6 +78,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                 'cellDelegateClass': shot_cell.FuckYouShortcutDelegate,
 		                                                                 'columnGroup': 'Solan Animatic Merge'}),
 
+
+			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SOLAN,
+		                                                         'hidden': not SOLAN,
+		                                                         'showTooltip': True,
+		                                                         'wordwrap': True,
+		                                                         'lineBreaks': True}),
+
 		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': False,
 		                                                        'cellDelegateClass': shot_cell.TagDelegate,
 		                                                        'lineBreaks': True,
@@ -94,10 +99,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
-			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
 
 			('location',       '',         'str',      True,    {'hidden': not SOLAN}),
 		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
@@ -107,6 +108,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                 'width':50,
 ##		                                                         'showTooltip': True,
 ##				                                                 'cellDelegateClass': PriorityColorDelegate}),
+		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
+			('seconds',       'Seconds',   'str',      False,   {'align': 'right',
+		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,

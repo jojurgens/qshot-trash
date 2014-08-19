@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1204</width>
+    <width>907</width>
     <height>825</height>
    </rect>
   </property>
@@ -48,7 +48,7 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>1193</width>
+        <width>957</width>
         <height>805</height>
        </rect>
       </property>
@@ -836,7 +836,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>771</height>
+               <height>740</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -920,13 +920,13 @@ QPushButton::pressed {
                         <property name="minimumSize">
                          <size>
                           <width>0</width>
-                          <height>71</height>
+                          <height>0</height>
                          </size>
                         </property>
                         <property name="maximumSize">
                          <size>
                           <width>16777215</width>
-                          <height>16777215</height>
+                          <height>40</height>
                          </size>
                         </property>
                         <property name="font">
@@ -942,6 +942,9 @@ QPushButton::pressed {
                         </property>
                         <property name="tabChangesFocus">
                          <bool>false</bool>
+                        </property>
+                        <property name="readOnly">
+                         <bool>true</bool>
                         </property>
                         <property name="html">
                          <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -3235,8 +3238,8 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>584</width>
-               <height>379</height>
+               <width>348</width>
+               <height>672</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -3348,56 +3351,17 @@ p, li { white-space: pre-wrap; }
            </widget>
           </item>
           <item>
-           <widget class="QTabWidget" name="tabWidget">
-            <property name="focusPolicy">
-             <enum>Qt::NoFocus</enum>
-            </property>
-            <property name="currentIndex">
-             <number>0</number>
-            </property>
-            <property name="documentMode">
-             <bool>true</bool>
-            </property>
-            <widget class="QWidget" name="tab_shot">
-             <attribute name="title">
-              <string>Shots</string>
-             </attribute>
-             <layout class="QVBoxLayout" name="verticalLayout_20">
-              <property name="leftMargin">
-               <number>0</number>
-              </property>
-              <property name="topMargin">
-               <number>9</number>
-              </property>
-              <property name="rightMargin">
-               <number>0</number>
-              </property>
-              <property name="bottomMargin">
-               <number>0</number>
-              </property>
-              <item>
-               <widget class="QLabel" name="debugLabel">
-                <property name="text">
-                 <string>debugLabel</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="placeholder_shot_tab">
-                <property name="text">
-                 <string>tab_shot</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_11">
-                <item>
-                 <widget class="QPushButton" name="breakdown_same">
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
+           <widget class="QWidget" name="widget_3" native="true">
+            <layout class="QVBoxLayout" name="verticalLayout_15">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_11">
+               <item>
+                <widget class="QPushButton" name="breakdown_same">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(100,100,100);
@@ -3413,22 +3377,22 @@ QPushButton::checked {
     background: green;
 	color: white;
  }</string>
-                  </property>
-                  <property name="text">
-                   <string>  Same  </string>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="breakdown_reject">
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
+                 </property>
+                 <property name="text">
+                  <string>  Same  </string>
+                 </property>
+                 <property name="checkable">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="breakdown_reject">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(100,100,100);
@@ -3444,22 +3408,22 @@ QPushButton::checked {
     background: red;
 	color: white;
  }</string>
-                  </property>
-                  <property name="text">
-                   <string>  Reject  </string>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="breakdown_missing">
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
+                 </property>
+                 <property name="text">
+                  <string>  Reject  </string>
+                 </property>
+                 <property name="checkable">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="breakdown_missing">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: rgb(100,100,100);
@@ -3475,28 +3439,28 @@ QPushButton::checked {
     background: orange;
 	color: white;
  }</string>
-                  </property>
-                  <property name="text">
-                   <string>  Missing  </string>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="breakdown_copy">
-                  <property name="minimumSize">
-                   <size>
-                    <width>0</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
+                 </property>
+                 <property name="text">
+                  <string>  Missing  </string>
+                 </property>
+                 <property name="checkable">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="breakdown_copy">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: #4479BA;
@@ -3512,25 +3476,25 @@ QPushButton::pressed {
     background: yellow;
 	color: black;
  }</string>
-                  </property>
-                  <property name="text">
-                   <string>  Copy  </string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="breakdown_clear">
-                  <property name="minimumSize">
-                   <size>
-                    <width>0</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">QPushButton {
+                 </property>
+                 <property name="text">
+                  <string>  Copy  </string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="breakdown_clear">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
     background: #4479BA;
@@ -3546,29 +3510,42 @@ QPushButton::pressed {
     background: yellow;
 	color: black;
  }</string>
-                  </property>
-                  <property name="text">
-                   <string>  Clear  </string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="horizontalSpacer_7">
-                  <property name="orientation">
-                   <enum>Qt::Horizontal</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>40</width>
-                    <height>20</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-               </layout>
-              </item>
-             </layout>
-            </widget>
+                 </property>
+                 <property name="text">
+                  <string>  Clear  </string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer_7">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QLabel" name="debugLabel">
+               <property name="text">
+                <string>debugLabel</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="placeholder_shot_tab">
+               <property name="text">
+                <string>tab_shot</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
            </widget>
           </item>
          </layout>

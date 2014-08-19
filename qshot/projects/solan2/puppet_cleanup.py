@@ -2,8 +2,8 @@ from qshot.sql.model import Shot, Asset
 import time
 
 def add_puppet_assets(projectname):
-	SHOTS = Shot.find(Shot.projectname=='solan2_animatic35')
-	ASSETS = Asset.find(Asset.projectname=='solan2')
+	SHOTS = Shot.find(Shot.projectname==projectname)
+	ASSETS = Asset.find(Asset.projectname==projectname)
 
 
 	ASSETS = dict((a.code.lower(), a) for a in ASSETS)
@@ -21,6 +21,7 @@ def add_puppet_assets(projectname):
 
 	PIPS = []
 	for s in SHOTS:
+		shot_assets = []
 		if s.sm_puppet:
 			pupp1 = s.sm_puppet.split('\n')
 			pupp2 = [p.split(' - ')[0]\
@@ -40,11 +41,12 @@ def add_puppet_assets(projectname):
 					print 'missing:', s.code, p
 				else:
 					asset = ASSETS[p.lower()]
-					if asset not in s.assets:
-						s.assets.append(asset)
-	for s in SHOTS:
-		for a in s.assets:
-			print s.code, a.code
+					shot_assets.append(asset)
+##					if asset not in s.assets:
+##						s.assets.append(asset)
+		shot_assets = sorted(shot_assets, key=lambda s: (s.type, s.code))
+		s.assets = shot_assets
+
 	Shot.commit()
 
 
@@ -128,6 +130,7 @@ def sequence_puppetnames(projectname):
 
 if __name__=='__main__':
 	#'solan2_animatic35'
+	add_puppet_assets('solan2')
 	sequence_puppetnames()
 
 

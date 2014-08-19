@@ -1182,7 +1182,13 @@ class EntityPage(object):
 			                                        sourcedata)
 		self.__debug('_after_grid_selection_changed done')
 
-		if self.config_page['main_area_tabs_for_fucks_sake']\
+		if hasattr(self, 'PARENT_DETAILS_PAGE') \
+		   and not self.config_page['main_area_tabs_for_fucks_sake']:
+			# oh but what the fuck
+			import qshot.gui.pages.details_scratch as details_scratch
+			details_scratch._after_grid_selection_changed(self, view, rows)
+
+		elif self.config_page['main_area_tabs_for_fucks_sake']\
 		   or self.config_page['solan_sidebar_hack']:
 			import qshot.gui.pages.details_scratch as details_scratch
 			#reload(details_scratch)
