@@ -254,103 +254,203 @@ colors = {
 ##
 ##				                         stop: 0.4 rgb(S2,S2,S2),
 ##				                         stop: 0.5 rgb(S3,S3,S3),
-TABWIDGET = """
+##TABWIDGET_STYLESHIT = """
+##        QTabWidget::pane { /* The tab widget frame */
+##             border-top: 1px solid rgb(35,35,35);
+##             margin: 0px,0px,0px,10px;
+##             border: 0px;
+##             border-top: 1px solid rgb(55,55,55);
+##         }
+##         /*
+##         QTabWidget::tab-bar {
+##             left: 5px; / * move to the right by 5px * /
+##         }
+##         */
+##
+##         /* Style the tab using the tab sub-control. Note that
+##             it reads QTabBar _not_ QTabWidget */
+##
+##         QTabBar::tab {
+##             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##                                         stop: 0 rgb(T1,T1,T1),
+##                                         stop: 1.0 rgb(T4,T4,T4));
+##             border: 1px solid rgb(50,50,50);
+##             border-bottom: 0px;
+##             /*border-bottom-color: pink; */
+##             border-top-left-radius: 4px;
+##             border-top-right-radius: 4px;
+##             min-width: 8ex;
+##
+##             padding: 2px;
+##             padding-left: 5px;
+##             padding-right: 5px;
+##         }
+##
+##         QTabBar::tab:selected, QTabBar::tab:hover {
+##             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+##                                         stop: 0 rgb(S1,S1,S1),
+##                                         stop: 1.0 rgb(S4,S4,S4));
+##         }
+##         /*
+##         QTabBar::tab:selected {
+##             border-color: #9B9B9B;
+##             border-bottom-color: yellow; * same as pane color *
+##         }
+##         */
+##
+##         QTabBar::tab:!selected {
+##             margin-top: 3px; /* make non-selected tabs look smaller */
+##         }
+##
+##         /* make use of negative margins for overlapping tabs */
+##         QTabBar::tab:selected {
+##             /* expand/overlap to the left and right by 4px */
+##             margin-left: 0px;
+##             margin-right: 0px;
+##         }
+##
+##         QTabBar::tab:first:selected {
+##             margin-left: 0; /* the first selected tab has nothing to overlap with on the left */
+##         }
+##
+##         QTabBar::tab:last:selected {
+##             margin-right: 0; /* the last selected tab has nothing to overlap with on the right */
+##         }
+##
+##         QTabBar::tab:only-one {
+##             margin: 0; /* if there is only one tab, we don't want overlapping margins */
+##         }"""
+##
+##TABWIDGET_STYLESHIT = TABWIDGET_STYLESHIT.replace('T1', colors['tab_1'])\
+##                         .replace('T2', colors['tab_2'])\
+##                         .replace('T3', colors['tab_3'])\
+##                         .replace('T4', colors['tab_4'])\
+##                         .replace('S1', colors['sel_1'])\
+##                         .replace('S2', colors['sel_2'])\
+##                         .replace('S3', colors['sel_3'])\
+##                         .replace('S4', colors['sel_4'])
+TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
              margin: 0px,0px,0px,10px;
-             border: 0px;
+             border: 3px;
              border-top: 1px solid rgb(55,55,55);
          }
-         /*
-         QTabWidget::tab-bar {
-             left: 5px; / * move to the right by 5px * /
-         }
-         */
-
-         /* Style the tab using the tab sub-control. Note that
-             it reads QTabBar _not_ QTabWidget */
-
          QTabBar::tab {
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                         stop: 0 rgb(T1,T1,T1),
-                                         stop: 1.0 rgb(T4,T4,T4));
-             border: 1px solid rgb(50,50,50);
-             border-bottom: 0px;
-             /*border-bottom-color: pink; */
+             background: transparent;
+             border: transparent;
+             /*border-left: 1px solid rgb(55,55,55);*/
+             border-bottom: 2px solid transparent;
              border-top-left-radius: 4px;
              border-top-right-radius: 4px;
              min-width: 8ex;
-
-             padding: 2px;
-             padding-left: 5px;
-             padding-right: 5px;
-         }
-
-         QTabBar::tab:selected, QTabBar::tab:hover {
-             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                         stop: 0 rgb(S1,S1,S1),
-                                         stop: 1.0 rgb(S4,S4,S4));
-         }
-         /*
-         QTabBar::tab:selected {
-             border-color: #9B9B9B;
-             border-bottom-color: yellow; * same as pane color *
-         }
-         */
-
-         QTabBar::tab:!selected {
-             margin-top: 3px; /* make non-selected tabs look smaller */
-         }
-
-         /* make use of negative margins for overlapping tabs */
-         QTabBar::tab:selected {
-             /* expand/overlap to the left and right by 4px */
-             margin-left: 0px;
-             margin-right: 0px;
-         }
-
-         QTabBar::tab:first:selected {
-             margin-left: 0; /* the first selected tab has nothing to overlap with on the left */
-         }
-
-         QTabBar::tab:last:selected {
-             margin-right: 0; /* the last selected tab has nothing to overlap with on the right */
-         }
-
-         QTabBar::tab:only-one {
-             margin: 0; /* if there is only one tab, we don't want overlapping margins */
-         }"""
-
-TABWIDGET = """
-        QTabWidget::pane { /* The tab widget frame */
-             border-top: 1px solid rgb(35,35,35);
-             margin: 0px,0px,0px,10px;
-             border: 3px;
-             border-top: 1px solid rgb(55,55,55);
-         }
-         QTabBar::tab {
-             background: transparent;
-             border: 1px solid transparent;
-             border-bottom: 0px;
-             border-top-left-radius: 0px;
-             border-top-right-radius: 0px;
-             min-width: 8ex;
              font-size: 11px;
-
-             padding: 2px;
+             margin-top:10px;
+             padding-left: 10px;
              padding-right: 10px;
-             padding-top: 10px;
+             padding-top: 4px;
+             padding-bottom: 2px;
          }
-         QTabBar::tab:hover {color:red;}
+         QTabBar::tab:first {
+             border-left: 1px solid transparent;
+             padding-left: 5px;}
+         QTabBar::tab:hover {
+             color: orange;
+             font-color: yellow;
+             background: rgb(71,71,71);
+             border-bottom: 2px solid lightGrey;
+        }
          QTabBar::tab:!selected {color:rgb(222,222,222);}
          QTabBar::tab:selected {
              font-weight: bold;
-             /*color:rgb(254,194,58);*/
+             background: rgb(79,79,79);
              color: white;
-             border-bottom: 2px solid grey;
+             border: 1px solid rgb(55,55,55);
+             border-bottom: 1px solid grey;
          }"""
+##TABWIDGET_STYLESHIT = """
+##        QTabWidget::pane { /* The tab widget frame */
+##             border-top: 1px solid rgb(35,35,35);
+##             margin: 0px,0px,0px,10px;
+##             border: 3px;
+##             border-top: 1px solid rgb(55,55,55);
+##         }
+##         QTabBar::tab {
+##             background: transparent;
+##             border: transparent;
+##             border-bottom: 2px solid transparent;
+##             border-top-left-radius: 4px;
+##             border-top-right-radius: 4px;
+##             min-width: 8ex;
+##             font-size: 11px;
+##             margin-top:10px;
+##             padding-left: 10px;
+##             padding-right: 10px;
+##             padding-top: 4px;
+##             padding-bottom: 2px;
+##         }
+##         QTabBar::tab:first {
+##             border-left: 1px solid transparent;
+##             padding-left: 5px;}
+##         QTabBar::tab:hover {
+##             color: orange;
+##             font-color: yellow;
+##             background: rgb(75,75,75);
+##             border-bottom: 2px solid transparent;
+##        }
+##         QTabBar::tab:!selected {color:rgb(222,222,222);}
+##         QTabBar::tab:selected {
+##             font-weight: bold;
+##             background: rgb(64,64,64);
+##             background: rgb(72,72,72);
+##             color: white;
+##             border: 1px solid rgb(58,58,58);
+##             border-bottom: 1px solid rgb(68,68,68);
+##             border-bottom: 2px solid rgb(95,95,95);
+##         }"""
 
-TABWIDGET2 = """
+
+### documentMode TRue
+##TABWIDGET_STYLESHIT = """
+##        QTabWidget::pane { /* The tab widget frame */
+##             border-top: 1px solid rgb(35,35,35);
+##             margin: 0px,0px,0px,10px;
+##             border: 3px;
+##             border-top: 1px solid rgb(55,55,55);
+##         }
+##         QTabBar::tab {
+##             background: transparent;
+##             border: transparent;
+##             border-bottom: 1px solid rgb(55,55,55);
+##             border-top-left-radius: 4px;
+##             border-top-right-radius: 4px;
+##             min-width: 8ex;
+##             font-size: 11px;
+##             margin-top:10px;
+##             padding-left: 10px;
+##             padding-right: 10px;
+##             padding-top: 4px;
+##             padding-bottom: 2px;
+##         }
+##         QTabBar::tab:first {
+##             border-left: 1px solid transparent;
+##             padding-left: 5px;}
+##         QTabBar::tab:hover {
+##             color: orange;
+##             font-color: yellow;
+##             background: rgb(72,72,72);
+##        }
+##         QTabBar::tab:!selected {color:rgb(222,222,222);}
+##         QTabBar::tab:selected {
+##             font-weight: bold;
+##             color: orange;
+##             border: 1px solid rgb(58,58,58);
+##             border-bottom: 1px solid rgb(68,68,68);
+##             border-bottom: 1px solid rgb(99,99,99);
+##             border-bottom: 1px solid transparent;
+##         }"""
+
+TABWIDGET_STYLESHIT2 = """
         QTabWidget::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
              margin: 0px,0px,0px,10px;
@@ -359,36 +459,41 @@ TABWIDGET2 = """
          }
          QTabBar::tab {
              background: transparent;
-             border: 1px solid transparent;
+             border: transparent;
+             /*border-left: 1px solid rgb(55,55,55);*/
              border-bottom: 1px solid rgb(55,55,55);
-             border-top-left-radius: 0px;
-             border-top-right-radius: 0px;
+             border-top-left-radius: 4px;
+             border-top-right-radius: 4px;
              min-width: 8ex;
              font-size: 11px;
-
-             padding: 2px;
+             /*margin-top:10px;*/
+             margin-botton:1px;
+             padding-left: 10px;
              padding-right: 10px;
-             padding-top: 10px;
-             margin-bottom: 1px;
+             padding-top: 4px;
+             padding-bottom: 1px;
          }
-         QTabBar::tab:hover {color:red;}
+         QTabBar::tab:first {
+             border-left: 1px solid transparent;
+             padding-left: 5px;}
+         QTabBar::tab:hover {
+             color: orange;
+             font-color: yellow;
+             background: rgb(75,75,75);
+             border-bottom: 1px solid rgb(100,100,100);
+        }
          QTabBar::tab:!selected {color:rgb(222,222,222);}
          QTabBar::tab:selected {
              font-weight: bold;
-             /*color:rgb(254,194,58);*/
-             color: white;
-             border-bottom: 2px solid grey;
+             background: rgb(64,64,64);
+             color: orange;
+             border: 1px solid rgb(58,58,58);
+             border-bottom: 1px solid rgb(68,68,68);
+             border-bottom: 1px solid grey;
          }"""
 
-TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
-                         .replace('T2', colors['tab_2'])\
-                         .replace('T3', colors['tab_3'])\
-                         .replace('T4', colors['tab_4'])\
-                         .replace('S1', colors['sel_1'])\
-                         .replace('S2', colors['sel_2'])\
-                         .replace('S3', colors['sel_3'])\
-                         .replace('S4', colors['sel_4'])
-
+TABWIDGET_STYLESHIT = ''
+TABWIDGET_STYLESHIT2 = ''
 
 HORIZONTAL_TABS = """
         QTabWidget::pane {
@@ -414,14 +519,14 @@ HORIZONTAL_TABS = """
              background: rgb(65,1,S4);
          }"""
 
-TABWIDGET = TABWIDGET.replace('T1', colors['tab_1'])\
-                         .replace('T2', colors['tab_2'])\
-                         .replace('T3', colors['tab_3'])\
-                         .replace('T4', colors['tab_4'])\
-                         .replace('S1', colors['sel_1'])\
-                         .replace('S2', colors['sel_2'])\
-                         .replace('S3', colors['sel_3'])\
-                         .replace('S4', colors['sel_4'])
+HORIZONTAL_TABS = HORIZONTAL_TABS.replace('T1', colors['tab_1'])\
+    .replace('T2', colors['tab_2'])\
+    .replace('T3', colors['tab_3'])\
+    .replace('T4', colors['tab_4'])\
+    .replace('S1', colors['sel_1'])\
+    .replace('S2', colors['sel_2'])\
+    .replace('S3', colors['sel_3'])\
+    .replace('S4', colors['sel_4'])
 
 
 

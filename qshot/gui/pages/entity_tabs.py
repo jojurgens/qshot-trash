@@ -60,7 +60,6 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		self._icon = qicons.gui.open_in_new_window.getQPixmap()
 		super(TearOffableTabWidget, self).__init__(parent, *args, **kwargs)
 		self.setDocumentMode(False)
-		self.setStyleSheet(scheme.TABWIDGET)
 		self.setMouseTracking(True)
 		#self.setContentsMargins(40,0,0,0)
 
@@ -89,9 +88,9 @@ class TearOffableTabWidget(qshot.qt.widgets.stateful.StatefulTabWidget):
 		else:
 			event.ignore()
 
-	def mouseMoveEvent(self, event):
-		print 'mouseMoveEvent', event.pos()
-		super(TearOffableTabWidget, self).mouseMoveEvent(event)
+##	def mouseMoveEvent(self, event):
+##		print 'mouseMoveEvent', event.pos()
+##		super(TearOffableTabWidget, self).mouseMoveEvent(event)
 
 	def tearOff(self):
 		if not self._window:
@@ -142,8 +141,9 @@ class EntityTabWidget(TearOffableTabWidget):
 		self.LOAD_ID = None
 		super(EntityTabWidget, self).__init__(parent)
 
-		if look['colors']['EntityTabWidget']:
-			self.setStyleSheet(look['colors']['EntityTabWidget'])
+##		if look['colors']['EntityTabWidget']:
+##			self.setStyleSheet(look['colors']['EntityTabWidget'])
+		self.setStyleSheet(scheme.TABWIDGET_STYLESHIT)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
