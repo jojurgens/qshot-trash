@@ -16,7 +16,15 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		fileTabParent = QtGui.QWidget()
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
 		self.fileTab = QtGui.QTabWidget(self)
-		self.fileTab.setDocumentMode(True)
+		self.fileTab.setDocumentMode(False)
+
+		styleshit = """
+        QTabWidget::pane { }
+         QTabBar::tab {}
+         QTabBar::tab:selected, QTabBar::tab:hover {}"""
+
+		self.fileTab.setStyleSheet(styleshit)
+
 		fileTabParentLayout.addWidget(self.fileTab)
 		#self.sub_panel.setRoot(CONFIG.FEATURE+'solan2/editorial/sequences/q349.8/audio/shots')
 
@@ -34,12 +42,8 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 		self.xsheetFileView = XsheetFileView(self)
 
-		self.fileTab.addTab(audioPanel, 'Audio')
-		self.fileTab.addTab(self.xsheetFileView, 'X-Sheet')
-
-
-		#self.sub_panel.audioButton = self.audioButton
-		#self.sub_panel.setContentsMargins(35,35,35,35)
+		self.fileTab.addTab(audioPanel, '  Audio  ')
+		self.fileTab.addTab(self.xsheetFileView, '  X-Sheet  ')
 
 		#self.addWidget(self.content.widget)
 		self.addWidget(fileTabParent)
@@ -60,6 +64,8 @@ class XsheetFileView(QtGui.QTreeView):
 		super(XsheetFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
 		self.setModel(model)
+		self.setContentsMargins(0,10,0,0) # ltrb
+
 
 	def setRoot(self, path):
 		if not os.path.exists(path):
