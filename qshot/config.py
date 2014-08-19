@@ -38,7 +38,7 @@ database = 'mysql'
 IS_DEV = False
 IS_MAYA = False
 
-BETA = False
+BBETA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False
@@ -57,7 +57,7 @@ INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False
 
-TASK_TOTAL = 0
+TASK_TOTAL = [0,1000][BBETA]
 SAVE_SIDEBAR_SETTINGS = True
 
 NEW_WIDGETNAME_HACKS = True
@@ -81,7 +81,6 @@ LOAD_SETTINGS = {
         }
     }
 
-TRUE = True
 debug = {
     'load_asset_sidebarWTF': True,
     'build_subtabs':      True,
@@ -108,7 +107,7 @@ debug = {
     'reload_paint_thumbnail': False,
 
     'load_time_total':     False,
-    'show_layout_labels':  TRUE,
+    'show_layout_labels':  True,
     'show_menu_labels':    LOCATE,
     'show_tooltip_cell_pformat': False,
     'joinload_entities_with_notes': False,
@@ -116,7 +115,6 @@ debug = {
     'show_request_as_tooltip': False
 }
 reload_dragon = debug['reload_dragon_create']
-del(TRUE)
 
 if not IS_DEV:
 	for k in debug.keys():

@@ -303,6 +303,15 @@ class Ui_Form(object):
 		self.verticalLayout_19.addItem(spacerItem3)
 		self.horizontalLayout_22.addWidget(self.frame_aboveScrollBar)
 		self.verticalLayout_24.addLayout(self.horizontalLayout_22)
+		self.solan_2_warning = QtGui.QLabel(self.mainFrame_left)
+		font = QtGui.QFont()
+		font.setWeight(75)
+		font.setBold(True)
+		self.solan_2_warning.setFont(font)
+		self.solan_2_warning.setStyleSheet(_fromUtf8("color:yellow"))
+		self.solan_2_warning.setObjectName(_fromUtf8("solan_2_warning"))
+
+		self.verticalLayout_24.addWidget(self.solan_2_warning)
 		self.left_scrollArea = QtGui.QScrollArea(self.mainFrame_left)
 		self.left_scrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		self.left_scrollArea.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -1481,6 +1490,7 @@ class Ui_Form(object):
 		self.button_create_take.setText(QtGui.QApplication.translate("Form", "Create Takes", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))
+		self.solan_2_warning.setText(QtGui.QApplication.translate("Form", "This sequence has been added to Solan2. Do not edit here!", None, QtGui.QApplication.UnicodeUTF8))
 		self.label_7.setText(QtGui.QApplication.translate("Form", "Layers", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_sm_passes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"

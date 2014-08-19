@@ -1748,12 +1748,12 @@ def main(*args):
 			_INSTANCE.show()
 		else:
 			import weakref
-			gui = QshotWindow.launch(dark=True,
+			gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
 			                         sysexit = 'cProfile' not in args,
 			                         clear_settings='clear_settings' in args)
 			_INSTANCE = weakref.proxy(gui)
 	else:
-		gui = QshotWindow.launch(dark=True,
+		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args)
 		return gui

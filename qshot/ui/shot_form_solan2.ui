@@ -786,6 +786,22 @@ QPushButton::pressed {
            </layout>
           </item>
           <item>
+           <widget class="QLabel" name="solan_2_warning">
+            <property name="font">
+             <font>
+              <weight>75</weight>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">color:yellow</string>
+            </property>
+            <property name="text">
+             <string>This sequence has been added to Solan2. Do not edit here!</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QScrollArea" name="left_scrollArea">
             <property name="minimumSize">
              <size>

@@ -341,6 +341,16 @@ class Details(QtGui.QWidget):
 		                                    entity['thumbnail'].get('movie'))
 
 
+	def load_shotgroup(self):
+		if RELOAD: reload(scratch)
+		scratch.Form__load_shotgroup(self)
+
+
+	def	_load_schedule(self, *x):
+		if RELOAD: reload(scratch)
+		scratch.Form__load_schedule(self)
+
+
 	def clear(self): # from messy home version. test this!
 		self.__debug('DetailsTab.clear_form')
 		#super(DetailsTab, self).clear()
@@ -433,7 +443,7 @@ class Details(QtGui.QWidget):
 		self.GRID.inject_column(colname, data)
 
 
-	def __edit():pass
+	def __save():pass
 
 
 	def save(self, widget, value):
@@ -892,6 +902,7 @@ class Form(_FormBase):
 
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
+		self.gui.solan_2_warning.hide()
 		#self.gui.f_sm_passes.hide()
 
 
@@ -914,6 +925,8 @@ class Form(_FormBase):
 		take_subtab_page = self.DADDY.DADDY.sub_tabs.tabs['Take'].content
 		take_subtab_page.show_create_gui2(self.DADDY.current_entity)
 
+
+	def __events(): pass
 
 	def _on_take_edited(self, *x):
 		if CONFIG.reload_dragon:
@@ -1059,6 +1072,8 @@ class Form(_FormBase):
 			print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
 
+	def __load(): pass
+
 	def load(self, sourcedata):
 		super(Form, self).load(sourcedata)
 
@@ -1106,6 +1121,7 @@ class Form(_FormBase):
 		brk = sourcedata[0]['sm_breakdown_status']
 		self._set_breakdown_status_buttons(brk=='same', brk=='reject', brk=='missing')
 		self.DADDY.setting_initial_values = None
+		self.gui.solan_2_warning.setVisible('x' in ent['seqname'])
 
 
 	def _set_shortname_label(self, ent):
@@ -1141,6 +1157,15 @@ class Form(_FormBase):
 				widget.setText(collection[0]['name'])
 				return
 		widget.setText('')
+
+
+	def load_shotgroup(self):
+		if RELOAD: reload(scratch)
+		scratch.Form__load_shotgroup(self)
+
+	def	_load_schedule(self, *x):
+		if RELOAD: reload(scratch)
+		scratch.Form__load_schedule(self)
 
 
 	def clear(self, save=False):
@@ -1202,15 +1227,6 @@ class Form(_FormBase):
 	def	show_shot_group_dialog(self, *x):
 		if RELOAD: reload(scratch)
 		scratch.Form__show_shot_group_dialog(self)
-
-
-	def load_shotgroup(self):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_shotgroup(self)
-
-	def	_load_schedule(self, *x):
-		if RELOAD: reload(scratch)
-		scratch.Form__load_schedule(self)
 
 	if COPY_SOLAN_DATA_BUTTON:
 		def _copy_solan_data(self, *x):

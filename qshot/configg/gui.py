@@ -78,7 +78,7 @@ permissions = sdict(
     }))
 
 # http://web.njit.edu/~kevin/rgb.txt.html
-SCHEME = 'darker'
+SCHEME = 'dark'
 
 if SCHEME in ('dark', 'darker'):
 	from qshot.configg.colors.dark import *
