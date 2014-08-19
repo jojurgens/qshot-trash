@@ -368,6 +368,9 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_command.connect(self.signal_command)
 
+		if not self.grouping():
+			vm.gridView.hideColumn(' ')
+
 
 	def onSelectionChanged(self, which, indexes):
 		self.__debug('')
