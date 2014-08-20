@@ -450,6 +450,65 @@ TABWIDGET_STYLESHIT = """
 ##             border-bottom: 1px solid transparent;
 ##         }"""
 
+TABWIDGET_STYLESHIT = """
+        QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
+             border-top: 1px solid rgb(35,35,35);
+             margin: 0px,0px,0px,10px;
+             border: 3px;
+             background-color: pink;
+             border-top: 1px solid rgb(55,55,55);
+         }
+         QTabBar#EntityTabs-tabBar::tab {
+             background: transparent;
+             border: 1px solid transparent;
+             border-bottom: 1px solid rgb(55,55,55);
+             border-top-left-radius: 5px;
+             border-top-right-radius: 5px;
+             min-width: 8ex;
+             font-size: 11px;
+             color: rgb(200,200,200);
+
+             padding: 2px;
+             padding-left: 10px;
+             padding-right: 10px;
+             padding-top: 3px;
+             margin-top:10px;
+         }
+         QTabBar#EntityTabs-tabBar::tab:hover {
+             background: rgb(74,74,74);
+             /*border-top-left-radius: 0px;
+             border-top-right-radius: 0px;*/
+
+             border-top: 1px solid rgb(55,55,55);
+             border-left: 1px solid rgb(55,55,55);
+             border-right: 1px solid rgb(55,55,55);
+
+             /*border-bottom: 1px solid grey;*/
+        }
+         QTabBar#EntityTabs-tabBar::tab:!selected {
+             color:rgb(222,222,222);
+         }
+         QTabBar#EntityTabs-tabBar::tab:selected {
+
+             font-weight: bold;
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(80,80,80),
+                                         stop: 1.0 rgb(72,72,72));
+             color: white;
+             border: 1px solid rgb(55,55,55);
+             border-bottom: transparent;
+             /*
+             font-weight: bold;
+             background: rgb(79,79,79);
+             background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                         stop: 0 rgb(79,79,79),
+                                         stop: 1.0 rgb(69,69,69));
+             color: white;
+             border: 1px solid rgb(55,55,55);
+             border-bottom: 1px solid grey;
+            */
+         }"""
+
 TABWIDGET_STYLESHIT2 = """
         QTabWidget::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
@@ -477,10 +536,8 @@ TABWIDGET_STYLESHIT2 = """
              border-left: 1px solid transparent;
              padding-left: 5px;}
          QTabBar::tab:hover {
-             color: orange;
-             font-color: yellow;
-             background: rgb(75,75,75);
-             border-bottom: 1px solid rgb(100,100,100);
+             background: rgb(79,79,79);
+             border-bottom: 1px solid orange;
         }
          QTabBar::tab:!selected {color:rgb(222,222,222);}
          QTabBar::tab:selected {
@@ -492,7 +549,6 @@ TABWIDGET_STYLESHIT2 = """
              border-bottom: 1px solid grey;
          }"""
 
-TABWIDGET_STYLESHIT = ''
 TABWIDGET_STYLESHIT2 = ''
 
 HORIZONTAL_TABS = """
