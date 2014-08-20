@@ -167,7 +167,12 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.setCurrentIndex(1)
 
 
+	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
+                      u'pombar_2010_watermonster', u'solan', u'solan2',
+                      u'solan2_animatic35', u'test_project']
+
 	def build_tabs(self, page_type):
+		# todo: only import/load entity tabs when tab first shown
 		ADD_TAB = self.addTab
 
 		if page_type in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take'):
@@ -180,13 +185,16 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.__critical('LOAD EXPLORER: %s seconds' % round(time.time()-tm, 4))
 			self
 
-		# ShotCards
-		if page_type == 'Shot'\
-	       and  'solan' in self.config_page['projectname']:
-			self.tabs['Asset'] = LinkedAssetsTab(self, self.config_page)
-			ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+		# Shot/Asset
+		if page_type == 'Shot':
+			if self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'LinkedAssetsTab')
+			elif self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Shot', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'LinkedAssetsTab')
 
-		# todo: only import/load entity tabs when tab first shown
+		# Version
 		if page_type in ('Shot', 'Task', 'Take'):
 			self.tabs['Version'] = LinkedVersionsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Version'],
@@ -200,7 +208,15 @@ class EntityTabWidget(TearOffableTabWidget):
 				ADD_TAB(self.tabs['Take'], qicons2.qshot.take.getQIcon(), 'Takes')
 
 		# Sequence > Shot
+		# Sequence > Asset
 		if page_type == 'Sequence':
+			if self.config_page['projectname'] == 'knutsen':
+				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'LinkedAssetsTab')
+			elif self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'SeqTab_Linked_Assets')
+
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
@@ -224,14 +240,20 @@ class EntityTabWidget(TearOffableTabWidget):
 			self.tabs['filesizes'] = ProjectFileSizes(self, self.config_page)
 			ADD_TAB(self.tabs['filesizes'], "File Sizes")
 
-		if page_type == 'Asset' and 'solan2' in self.config_page['projectname']:
-			self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
-			ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
+		# linked seqs/shots
+		if page_type == 'Asset':
+			if self.config_page['projectname'] in self.has_asset_shot:
+				self.tabs['Linked_Asset_to_Seqs'] =  Linked_Asset_to_Seqs_Tab(self, self.config_page)
+				ADD_TAB(self.tabs['Linked_Asset_to_Seqs'], qicons2.shotgun.Shot.getQIcon(), 'Linked_Asset_to_Seqs')
+				if self.config_page['projectname'] != 'knutsen':
+					self.tabs['Linked_Asset_to_Shots'] =  Linked_Asset_to_Shots_Tab(self, self.config_page)
+					ADD_TAB(self.tabs['Linked_Asset_to_Shots'], qicons2.shotgun.Shot.getQIcon(), 'Linked_Asset_to_Shots')
+
 
 		# LinkedTasks
 		if page_type == 'Task':
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
-			ADD_TAB(self.tabs['Task'], 'Related Tasks')
+			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Related Tasks')
 
 		elif page_type in ('Asset','Shot'):
 			self.tabs['Task'] =  LinkedTasksTab(self, self.config_page)
@@ -284,6 +306,7 @@ class EntityTabWidget(TearOffableTabWidget):
 		if not visible_tab or self.height()==0:
 			self.__debug('no entity_tabs visible')
 			return
+		tab_name = visible_tab._widget_namex
 
 		self.setEnabled(True)
 		page_type = self.SUBTAB_ARGS['page_type']
@@ -309,19 +332,35 @@ class EntityTabWidget(TearOffableTabWidget):
 		set_shitfucker = self.tabs['Explore'].content.set_shitfucker
 
 		if page_type in ('Asset','Shot','Task'):
-			if visible_tab._widget_namex=='Task':
+			if tab_name=='Task':
 				visible_tab.load(data)
 				return
 
+
+		if tab_name=='Linked_Asset_to_Seqs':
+			self.tabs['Linked_Asset_to_Seqs'].load(data)
+			return
+		elif tab_name=='Linked_Asset_to_Shots':
+			self.tabs['Linked_Asset_to_Shots'].load(data)
+			return
+		elif tab_name=='LinkedAssetsTab':
+			self.tabs['Asset'].load(data)
+			return
+		elif tab_name=='SeqTab_Linked_Assets':
+			self.tabs['Asset'].load(data)
+
+
+
+
 # Project > Explore/Users/FileSizes
 		if page_type=='Project':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Project')
-			elif visible_tab._widget_namex=='ProjectUsers':
+			elif tab_name=='ProjectUsers':
 				self.__info('ProjectUsers.load start')
 				self.tabs['User'].load(project_id=data[0]['id'])
 				self.__info('ProjectUsers.load done - %s seconds'%round(time.time()-tm, 4))
-			elif visible_tab._widget_namex == 'ProjectFileSizes':
+			elif tab_name == 'ProjectFileSizes':
 				self.tabs['filesizes'].load(data[0])
 			else:
 				_load_assetfile()
@@ -330,9 +369,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Asset > Explore/Gallery
 		elif page_type=='Asset':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Asset')
-			elif visible_tab._widget_namex=='Assetfile':
+			elif tab_name=='Assetfile':
 				_load_assetfile()
 			else:
 				visible_tab.load(data)
@@ -341,7 +380,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Take
 		elif page_type=='Take':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				load_exploretab('Take')
 			else:
 				visible_tab.load(data)
@@ -349,10 +388,10 @@ class EntityTabWidget(TearOffableTabWidget):
 		elif page_type=='Task':
 			# just do this here for now, move to reader
 			# Tasks dont load shots by default, so get it now
-			if visible_tab._widget_namex=='Assetfile':
+			if tab_name=='Assetfile':
 # Task > Gallery
 				_load_assetfile()
-			elif visible_tab._widget_namex=='Version':
+			elif tab_name=='Version':
 # Task > Version
 				steps    = list(set([d['step'] for d in data]))
 				shot_ids = list(set([d['shot_id'] for d in data]))
@@ -369,7 +408,7 @@ class EntityTabWidget(TearOffableTabWidget):
 					'operator': 'and'}}
 				visible_tab.content.load(filters, clear=False, _caller='EntityTabWidget')
 
-			elif visible_tab._widget_namex=='Explore':
+			elif tab_name=='Explore':
 # Task > Explorer
 				import qshot.sql.model as m
 				if data[0]['link_type']=='Shot':
@@ -399,7 +438,7 @@ class EntityTabWidget(TearOffableTabWidget):
 
 # Sequence
 		elif page_type=='Sequence':
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 				filters = {'conditions': {
 					'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
 					'operator': 'and'}}
@@ -407,11 +446,11 @@ class EntityTabWidget(TearOffableTabWidget):
 				set_shitfucker('Sequence', what, data,
 							   projectname=self.SUBTAB_ARGS['projectname'],
 							   seqname=seqname)
-			elif visible_tab._widget_namex == 'Assetfile':
+			elif tab_name == 'Assetfile':
 				_load_assetfile()
-			elif visible_tab._widget_namex == 'LinkedShotsTab':
+			elif tab_name == 'LinkedShotsTab':
 				_load_shots()
-			elif visible_tab._widget_namex == 'SmCutsTab':
+			elif tab_name == 'SmCutsTab':
 				seqname = data[-1]['code']
 				self.tabs['SmCuts'].load(seqname)
 
@@ -420,7 +459,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			if projectname=='':
 				raise ValueError('projectname')
 
-			if visible_tab._widget_namex=='Explore':
+			if tab_name=='Explore':
 # Shot > Explorer
 				if not data:
 					# when a sequence is selected in gui, this is called from
@@ -439,7 +478,7 @@ class EntityTabWidget(TearOffableTabWidget):
 								   shotname = data[0]['code'])
 			else:
 # Shot > Take
-				if visible_tab._widget_namex == 'LinkedTakesTab':
+				if tab_name == 'LinkedTakesTab':
 					visible_tab.load(data, LOAD_ID=LOAD_ID)
 				else:
 # Shot > misc
@@ -571,8 +610,94 @@ class LinkedShotsTab(EntityTab):
 			'operator': 'and'}}
 		self.content.load(filters, clear=False, _caller='LinkedShotsTab')
 
+
+class Linked_Asset_to_Seqs_Tab(EntityTab):
+	_widget_namex = 'Linked_Asset_to_Seqs'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Seqs_Tab').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/Linked_Asset_to_Seqs_Tab'
+		super(Linked_Asset_to_Seqs_Tab, self).__init__(parent, 'Sequence', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [x['id'] for x in data])
+		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+			SHITTY_HACK = """
+			    SELECT Asset.id AS asset_id,
+			           Asset.code AS asset_code,
+			           Sequence_1.code AS sequence_code,
+			           Sequence_1.id AS sequence_id
+			    FROM `Asset`
+			    LEFT OUTER JOIN `x_Sequence_Asset` AS `x_Sequence_Asset_1` ON `Asset`.id = `x_Sequence_Asset_1`.`Asset_id`
+			    LEFT OUTER JOIN `Sequence` AS `Sequence_1` ON `Sequence_1`.id = `x_Sequence_Asset_1`.`Sequence_id`
+			    WHERE `Asset`.retired != 1
+			      AND `Asset`.id IN (%s)""" % ', '.join(ids)
+		else:
+			SHITTY_HACK	= """
+				SELECT Asset.id AS asset_id,
+				       Asset.code AS asset_code,
+				       Shot_1.seqname AS seqname,
+				       Shot_1.sequence_id AS sequence_id
+				FROM `Asset`
+				LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+				LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
+				WHERE `Asset`.retired != 1
+				  AND `Asset`.project_id = %s
+				  AND `Asset`.id IN (%s)
+				GROUP BY Shot_1.sequence_id, `Asset`.id""" % (data[0]['project_id'], ', '.join(ids))
+
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+			'conditions': [['id', 'is', [d['sequence_id'] for d in SHITTY_HACK_result]]],
+			'operator': 'and'}}
+		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+
+
+
+class SeqTab_Linked_Assets(EntityTab):
+	_widget_namex = 'SeqTab_Linked_Assets'
+	__debug = qshot.loggers.register_logger(_LOGNAME+'.SeqTab_Linked_Assets').debug
+
+	def __init__(self, parent, config_page):
+		self.__debug('')
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/SeqTab_Linked_Assets'
+		super(SeqTab_Linked_Assets, self).__init__(parent, 'Asset', config_page)
+
+
+	def load(self, data):
+		# VERSION TAB REFACTOR THIS, MAN!
+		import qshot.sql.helpers as sqh
+		ids = map(str, [x['id'] for x in data])
+		if data[0]['projectname']=='knutsen': # if track_assets_on=='Sequence'
+			raise Exception('not on knutsen')
+
+		SHITTY_HACK	= """
+	        SELECT Asset.id AS asset_id,
+	               Asset.code AS asset_code,
+	               Shot_1.seqname AS seqname,
+	               Shot_1.sequence_id AS sequence_id
+	        FROM Asset
+	        LEFT OUTER JOIN x_Shot_Asset AS x_Shot_Asset_1 ON Asset.id = x_Shot_Asset_1.Asset_id
+	        LEFT OUTER JOIN Shot AS Shot_1 ON Shot_1.id = x_Shot_Asset_1.Shot_id
+	        WHERE Asset.retired != 1
+	          AND Asset.project_id = %s
+	          AND Shot_1.sequence_id IN (%s)
+	        GROUP BY Shot_1.sequence_id, Asset.id""" % (data[0]['project_id'], ', '.join(ids))
+
+		SHITTY_HACK_result = sqh.execute(SHITTY_HACK)
+		filters = {'conditions': {
+		    'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
+		    'operator': 'and'}}
+		#filters['IGNORE_PROJECT_YOU_FUCK'] = True
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Seqs')
+
 class Linked_Asset_to_Shots_Tab(EntityTab):
-	_widget_namex = 'Linked_Asset_to_Shots_Tab'
+	_widget_namex = 'Linked_Asset_to_Shots'
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.Linked_Asset_to_Shots_Tab').debug
 
 	def __init__(self, parent, config_page):
@@ -595,7 +720,8 @@ WHERE (`Asset`.retired != 1 OR `Asset`.retired IS NULL)
 			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
 			'operator': 'and'}}
 		filters['IGNORE_PROJECT_YOU_FUCK'] = True
-		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots_Tab')
+		self.content.load(filters, clear=False, _caller='Linked_Asset_to_Shots')
+
 
 
 SHOW_SUBPANEL = False
@@ -697,19 +823,29 @@ class AssetfileTab(EntityTab):
 class LinkedAssetsTab(EntityTab):
 	_widget_namex = 'LinkedAssetsTab'
 
-	def __init__(self, parent, config_page):
+	def __init__(self, parent, linked_entity_type, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedAssetsTab'
 		import qshot.entities.asset.page.linked_assets_toolbar as module
+		self.linked_entity_type = linked_entity_type
 		super(LinkedAssetsTab, self).__init__(parent, 'Asset', config_page,
 				                              initialView='gridView',
 				                              toolbar_module = module)
 
 	def load(self, data):
-		ids = [d['id'] for d in data]
-		from qshot.sql.model import Asset,Shot
+		from qshot.sql.model import Asset,Shot,Sequence
+		if self.linked_entity_type=='Sequence':
+			if data[0]['entity_type'] == 'Shot':
+				ids = [x['sequence_id'] for x in data]
+				ids = list(set(ids))
+			else:
+				ids = [x['id'] for x in data]
 
-		assets = Asset.query(joinedload=['tasks'])\
-			.filter(Asset.shots.any(Shot.id.in_(ids))).all()
+			assets = Asset.query(joinedload=['tasks'])\
+				.filter(Asset.sequences.any(Sequence.id.in_(ids))).all()
+		else:
+			ids = [d['id'] for d in data]
+			assets = Asset.query(joinedload=['tasks'])\
+				.filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
 		#find(Asset.shot_id.in_(ids))
 		assets = [a.extract() for a in assets]
