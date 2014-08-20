@@ -348,8 +348,14 @@ if 1:
 					return
 
 		if data.get('pixmap'):
+##			if r.width() > 30:
 			painter.drawPixmap((option.rect.left() + 2),
-			                   option.rect.y()+2, data['pixmap'])
+		                       option.rect.y()+2, data['pixmap'])
+##			else:
+##				# draw icon centered
+##				painter.drawPixmap((option.rect.left() + 6),
+##					               option.rect.y()+2, data['pixmap'])
+
 
 		fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
@@ -373,7 +379,7 @@ if 1:
 		if data.highlighted:
 			grey = QtGui.QColor(66,66,66)
 
-		if r.width() > 27:
+		if r.width() > 30:
 			if status in ('fin','omt'):
 				fontColor = QtGui.QColor(*GREY[scheme])
 				painter.setPen(fontColor.toRgb())
@@ -419,7 +425,7 @@ if 1:
 
 		# draw the date, man
 		#if (due or duration) and status not in ('fin','omt'):
-		if show_time_range or not task_display_options['show_time_range']:
+		if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
 			_paint_dates(self, painter, option, index, r,
 			             data.value.get('step'), duration, status, due, data)
 
@@ -441,7 +447,7 @@ if 1:
 
 
 				if r.height() < notes_new_line:
-					painter.drawPixmap((r.x()+option.rect.width() - 5),
+					painter.drawPixmap((r.x()+option.rect.width() - 9),
 						               option.rect.y()+3, note_icon)
 
 	##
