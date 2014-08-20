@@ -226,6 +226,7 @@ class ExportMovieWindow(MainWindow):
 
 		self.toolbar = ToolBar(self.gui.centralwidget,
 		                       config_global = self.config_global,
+		                       config_page = {'name': 'MovieDrop'},
 		                       view_controller=self.CONTROLLER)
 
 		layout = self.gui.view_parentFrame.findChildren(QtGui.QVBoxLayout)[0]

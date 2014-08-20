@@ -65,6 +65,8 @@ class ToolBar(QtGui.QToolBar):
 		add_spacer(self.mainLayout, width, height, expanding)
 
 	def add_items_first(self):
+		if self.config_page['name'] == 'MovieDrop':
+			return
 		self._add_create_button()
 		self._add_open_dir_button()
 
