@@ -66,6 +66,8 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_items_first(self):
+		if self.config_page['name'] == 'MovieDrop':
+			return
 		self._add_create_button()
 		self._add_edit_button()
 		self._add_open_dir_button()
