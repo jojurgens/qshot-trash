@@ -26,7 +26,7 @@ def quick_create(shot, text, error_callback=None):
 	reload(cr)
 	cr.quick_create(shot, text=text)
 
-def show_edit_gui(page):
+def show_edit_gui(page, noisy=True):
 	import qshot.programs.dragon.create_take_gui as cr
 	import qshot.api.shot as api_shot
 	if CONFIG.reload_dragon:
@@ -42,6 +42,8 @@ def show_edit_gui(page):
 		if len(page.ENTITY_LIST2)==1:
 			take = page.ENTITY_LIST2[0]
 		else:
+			if not noisy:
+				return False
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.critical(page.widget, 'Error',
 			                           'Nothing selected', QtGui.QMessageBox.Ok)
@@ -63,6 +65,7 @@ def show_edit_gui(page):
                            load_take = take)
 	gui.take_saved.connect(lambda r: on_take_edited(page, r))
 	gui.show()
+	return gui
 
 
 def on_take_edited(page, takes):

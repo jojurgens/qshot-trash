@@ -1,4 +1,4 @@
-from qshot.qt import QtGui
+from qshot.qt import Qg, Qc
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
@@ -21,5 +21,40 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.signal_command.emit('quick_create_take', {'text': text})
 		qth.setValue(self.quick_add_take_lineEdit, '', True)
 
-##	def _emit_create(self, *x):
-##		self.signal_create.emit()
+
+	def add_items_first(self):
+		import qshot.gui.widgets as widgets
+		import qshot.icons2 as qicons2
+
+		butt = widgets.FlatHoverButt(self,
+		                             icon=qicons2.film.camera_negative.getQIcon(),
+		                             tip = ("Open Qtake. If a take is selected below, "
+		                                    "Qtake will open in edit mode \n"
+		                                    "with that take loaded. If not, it will open in create mode"))
+		butt.clicked.connect(lambda *x: self.signal_command.emit('show_qtake', {}))
+		self.mainLayout.addWidget(butt)
+
+		butt = widgets.FlatHoverButt(self,
+		                             icon=qicons2.actions.hammer_wrench_20x16.getQIcon())
+		butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
+		self.mainLayout.addWidget(butt)
+		menu = MenuShitBang(self)
+		butt.setMenu(menu)
+		butt.setMaximumWidth(35)
+		butt.setIconSize(Qc.QSize(20,16))
+
+		self._add_open_dir_button()
+
+
+class MenuShitBang(Qg.QMenu):
+	def __init__(self, parent):
+		super(MenuShitBang, self).__init__(parent)
+		import qshot.icons2 as qicons2
+
+		qth.makeAction(self, 'Refresh Take Data')
+		qth.makeAction(self, 'Search for Takes')
+		self.addSeparator()
+		qth.makeAction(self, 'Virtual Conform')
+		self.addSeparator()
+		qth.makeAction(self, 'Request Approval')
+		qth.makeAction(self, 'Publish')
