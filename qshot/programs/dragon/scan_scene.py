@@ -35,7 +35,6 @@ def _log1(level, text, verbosity, start_time=0):
 
 
 def find_takes(shots):
-	# solan hack
 	for shot in shots: # shot = shits[0]
 		paths = take_paths.get_paths(**shot)
 		if paths['scene_dir'].exists():
@@ -187,8 +186,27 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA):
 			DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
 			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
 			DATA['audio']         = xmldata['audio']['soundFile']
-			DATA['length_xsheet'] = len(xmldata['edl'])
-			DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
+		DATA['length_xsheet'] = len(xmldata['edl'])
+		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
+
+		CUTS = {'head': 1,
+		        'cut_in': 10, # assume default to be true unless an x-sheet note tells us differently
+		        'cut_out': None,
+		        'tail': None}
+
+		for frame in sorted(xmldata['notes']['notes'].keys()):
+			note = xmldata['notes']['notes'][frame]
+			if note.lower()=='head':
+				CUTS['head'] = int(frame)
+			if note.lower()=='start':
+				CUTS['cut_in'] = int(frame)
+			if note.lower()=='end':
+				CUTS['cut_out'] = int(frame)
+
+		# Only set tail if end is set and total length is more
+		if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
+			CUTS['tail'] = DATA['length_xsheet']
+		DATA.update(CUTS)
 
 	if 'qshot-dev' in __file__:
 		return read()
@@ -223,18 +241,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
 
 ##	# HQ PROXY DIRTY HACK
-# no, no - you silly man
-##	paths = take_paths.get_paths(**takedata)
-##	args['render_subdirs'] = paths['hq_dir']
-##	versions_on_disk2 = scan.find_versions_on_disk(**args)
-##	v1, v2 = versions_on_disk[0], versions_on_disk2[0]
-##
-##	v1._fullres = v1._proxy
-##	v1._proxy = v2._proxy
-##	# hackfix path_base
-##	#v1.path_base = v1.path_root
-##	v1.errors = None
-
+## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
 	# save versions on current shot
 	args = dict(projectdir = FEATURE+'solan2',
 	            versions_on_disk = versions_on_disk,

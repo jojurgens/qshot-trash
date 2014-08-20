@@ -888,11 +888,17 @@ class Take(_b.EntityBase, DeclarativeBase,
 	exposures     = sq.Column(sq.Integer)
 	image_quality = sq.Column(sq.String(16))
 	status        = sq.Column(sq.String(32))
+
 	length_full   = sq.Column(sq.Integer) # 'cache_frameCount_total',
 	length_real   = sq.Column(sq.Integer)
 	length_xsheet = sq.Column(sq.Integer)
 	head          = sq.Column(sq.Integer)
 	tail          = sq.Column(sq.Integer)
+	cut_in        = sq.Column(sq.Integer)
+	cut_out       = sq.Column(sq.Integer)
+	audio         = sq.Column(sq.String(256)) # 'filePath_audio',
+	audio_offset  = sq.Column(sq.Integer) # 'filePath_audio',
+
 	animator      = sq.Column(sq.Unicode(32))
 	lighting_camera = sq.Column(sq.Unicode(32)) # 'lightingCameraman',
 	camera_assistant = sq.Column(sq.Unicode(32)) # 'cameraAssistant',
@@ -909,8 +915,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	comment       = sq.Column(sq.Unicode(2048))
 	#path_base    = sq.Column(sq.String(256)) # 'filePath_audio',
 	path_base     = sq.Column(sq.String(256)) # 'filePath_audio',
-	audio         = sq.Column(sq.String(256)) # 'filePath_audio',
-	audio_offset  = sq.Column(sq.Integer) # 'filePath_audio',
 	_thumbnail    = sq.Column(sq.VARCHAR(2048))
 	created       = sq.Column(sq.Boolean)
 	#xml          = sq.Column(sq.VARCHAR(256))
