@@ -62,6 +62,12 @@ class ViewButtonsController(QtCore.QObject):
 		# ugly hack: Call controller from here, to hook up the signals etc
 		viewController.setupViewButtons2(self)
 
+		try:
+			if self.parent().config_page['page_type'] in ('Note','Take'):
+				self.buttons['setView_cards'].hide()
+		except:
+			pass
+
 
 	def on_something_clicked(self, what):
 		print 'CLICKED', what

@@ -13,21 +13,26 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 FAEN TA DETTE ASS:
 
+
+
 På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
 sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
 og langfilmen Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
 
-Etter en sped begynnelse med noen Bad-Bulls tester gjort i 3d Studio Max, og en reklame
-for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i 2004 - med en
-stygg liten fyr for Elkjøp og den første av det som skulle bli mange
-reklamefilmer med den pedofile bjørnen PomBar og hans venn CrissCross.
+Etter en sped begynnelse med noen Bad-Bulls tester, og
+en reklame for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i
+2004 - med filmer for Elkjøp, Solidox og Tine Meierierø og den første
+av det som skulle bli mange reklamefilmer med den ekle tyske bjørnen PomBar
+og hans irriterende venner, krokodillen CrissCross og reven Lily the Fox.
 
-De første årene ble filmene animert i Maya, og så rendret i 3ds Max med
-V-Ray. Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
-Det medførte mye sorg og smerte, med uendelige mengder feilrenders og andre
-problemer - så gleden var stor da Qvisten som første studio i Norge fikk
+Mens de tidligste 3d-produksjonene ble gjort med 3dStudio Max, gikk Qvisten snart
+over til Maya, som har vørt hovedprogram siden den gang. De første årene ble ting rendret med V-Ray iDe første årene ble filmene animert i Maya, og så rendret i 3ds Max med
+V-Ray.
+
+Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
+MentalRay er no drit, så gleden var stor da Qvisten som første studio i Norge fikk
 bli med i beta-programmet tilgang på en beta av rnder-programmet Arnold.
-Alle QVisten produksjoner siden det har blitrt gjort i Arnold
+Alle Qvisten produksjoner siden det har blitrt gjort i Arnold
 
 Qvisten første større 3d-produksjon var TV serien Kutoppen. Selv om det
 ferdige resultatet så ut som flat tegnefilm, ble den faktisk animert og
@@ -36,9 +41,25 @@ ville gi mye bedre karakter-animasjons muligheter, og ville gi Qvisten
 mulighet til å utvikle seg på data animasjon før man gikk gang med mer
 ambisiøse prosjekter.
 
-Ettersom Kutoppen kun besto av flate polyginkarakterer uten skygge, gikk
-rendringen på noen få sekunder pr frame. Det skulle blis siste gang. Dette
-suger.
+Ettersom Kutoppen kun besto av flate polygonkarakterer uten skygge, gikk
+rendringen på noen få sekunder pr frame. Det skulle bli siste gang.
+
+--------------------------------------------------------------------------------
+
+Render 1
+De tre Rema Lompelurt filmene fra 2006 var de mest ambisøse
+3d produksjonene Qvisten hadde laget opp til det tidspukt. Men det var
+såvidt de ble levert - rett før deadline gikk rendertiden i taket.
+Rendermaskinene sto og kokte i over 9 timer på hver eneste bilderute og det
+ville ta over en måned å rendre alt som skulle leveres om tre dager.
+
+Mens 3d-teamet jobbet i 24-timers økter, ble renderjobben sendt til et
+datasenter i Alabama, som klarte å rendre filmen ferdig med et nødsskrik. I
+ettertid viste det se ut at vår alltid like ambisiøse renderansvarlig hadde
+skrudd opp refleksjonene i pølsepakke-plastikken til et nivå som tok
+knekken på alle datamaskinene i huset.
+
+--------------------------------------------------------------------------------
 
 Kurt blir Grusom var Qvistens første 3d langfilm. Arbeidet ble delt mellom
 Qvisten og det som på den tiden var Skandinavias største animasjonsstudio -
@@ -51,6 +72,39 @@ Modellering: Maya, MudBox, ZBrush
 Render: Arnold
 Comp: Nuke
 
+
+
+Render 2
+Den sommeren vi rendra Pelle (klassisk oppvekstsroman fra 70-tallet) var det
+ekstremt varmt - faktisk så varmt at folk gikk inn på serverrommet for å
+kjøle seg med i ny og ne. Svetten fra de hardt arbeidende artistene førte
+imidlertid til at det oppsto kondens i kjøleanlegget, og en natt kortslutta
+hele herligheten, mens renderfarmen pumpa videre. Da folk kom på jobb dagen
+etter merket man raskt at YouTube var nede, og at døra til serverrommet var
+glovarm. Det var nok flere som så for seg scener fra Backdraft og lignende
+filmer, men en modig teksturør (nå produsent) gikk inn og fikk slått av
+sikringen til maskinene - med en trepinne. Det var ca 90 grader der inne, og
+endel maskiner hadde bokstavelig talt smelta fast til gulvet.
+
+--------------------------------------------------------------------------------
+
+Render 3
+Qvisten har kommet langt siden Ove og Fredrik filmet sine første
+plastelina-animasjons forsøk opp på loftet med et gammelt Bolex 16mm kamera.
+Programmene kræsjer omtrent like ofte som før, men ting går jo etterhvert raskere.
+
+På Pelle2 leide vi en gigantmaskin med 300 prosessorkjerner og 500 gigabyte
+ram. Etter mange lange diskusjoner endte vi opp med å kalle den BoneCrusher
+(alle nerder vet at navn på maskiner er viktig). Riktignok fikk den
+strømmen til å gå en gang i blant, og Ove måtte opp om natta og slå den
+av en gang eller to når de ringte fra Securitas og sa det var for varmt på
+serverrommet - men den rendret store deler av Pelle 2 på egen håmd, mens
+de andre rendermaskinene satt i hjørnet og furtet.
+
+
+
+
+Qvisten har [ipeline
 Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede pipeline systemet Qshot.
 Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
 
@@ -120,7 +174,6 @@ class CreateTakeGui(window2.MainWindow):
 	             load_take = None,
 	             lazy = False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
-		self.setWindowIcon(qicons2.film.clapper_green.getQIcon())
 
 		self.DICT = self.__dict__
 
@@ -417,16 +470,6 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.f_shutter.addItem(x)
 
 
-	def scan_scene(self, refresh_thumbnail=None):
-		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
-		if refresh_thumbnail is None:
-			refresh_thumbnail = self.gui.shoot_frames_thumbnailCheckBox.isChecked()
-		scan.scan_takedir(self.current_take,
-		                  refresh_thumbnail=True)
-		self.DADDY.take_saved.emit(self.current_take)
-
-
 	def _connect_slots(self):
 		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(
@@ -446,14 +489,24 @@ class Form(QtCore.QObject, details._FormBase):
 
 		self.gui.f_status.signal_combo_changed.connect(lambda *x: self.signal_save.emit())
 
+		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
 		self.gui.f_takenum.valueChanged.connect(self.set_path)
+
 		self.gui.f_length.valueChanged.connect(self._on_set_length)
 		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
 
-		self.gui.mode_create.clicked.connect(lambda x: self.set_edit_mode('create'))
-		self.gui.mode_edit.clicked.connect(  lambda x: self.set_edit_mode('edit'))
-		self.gui.take_combo.currentIndexChanged.connect(self._set_take_from_combo)
-		self.gui.button_select_shot.clicked.connect(lambda *x: self.show_shot_completer())
+		self.gui.mode_create.clicked.connect(
+		    lambda x: self.set_edit_mode('create'))
+
+		self.gui.mode_edit.clicked.connect(
+		    lambda x: self.set_edit_mode('edit'))
+
+		self.gui.take_combo.currentIndexChanged.connect(
+		    lambda num: self._set_take_from_combo(num))
+
+		self.gui.button_select_shot.clicked.connect(
+		    lambda *x: self.show_shot_completer())
 
 		if FAKE_TAKE:
 			from PyQt4.phonon import Phonon
@@ -554,6 +607,9 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def _set_take_from_combo(self, num):
 		self._setting_initial_values = True
+		if num==0:
+			self.clear()
+			return
 		take = self.takes[num-1]
 		self.current_take = take
 		if take.thumbnail:
@@ -578,9 +634,10 @@ class Form(QtCore.QObject, details._FormBase):
 		self._setting_initial_values = False
 		if not take.created:
 			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
-			                          ('This take is planned, but does not exist on disk.\n'
+			                          ('The selected take is planned, but does not exist on disk.\n'
 			                           'Creating planned takes does not work yet.'),
 							  QtGui.QMessageBox.Ok)
+		self.set_path()
 
 
 	def get_values(self):
@@ -630,15 +687,13 @@ class Form(QtCore.QObject, details._FormBase):
 			widget.setDirty(False)
 
 
-	def set_dirty(self, state):
+	def set_dirty(self, state, caller=''):
 		if self.gui.mode_create.isChecked():
 			state = False
 		self._dirty = state
 
 
 	def set_path(self, *x):
-		print 'set_path DISABLED'
-		#return
 		if CONFIG.IS_DEV:
 			paths = self.DADDY.get_paths()
 			self.gui.f_path.setText(paths['take_dir'])
@@ -690,6 +745,17 @@ class Form(QtCore.QObject, details._FormBase):
 			if isinstance(select_take, dict):
 				select_take = select_take['code']
 			qth.setValue(self.gui.take_combo, select_take)
+
+		self.set_path()
+
+	def scan_scene(self, refresh_thumbnail=None):
+		import qshot.programs.dragon.scan_scene as scan
+		reload(scan)
+		if refresh_thumbnail is None:
+			refresh_thumbnail = self.gui.shoot_frames_thumbnailCheckBox.isChecked()
+		scan.scan_takedir(self.current_take,
+		                  refresh_thumbnail=True)
+		self.DADDY.take_saved.emit(self.current_take)
 
 
 

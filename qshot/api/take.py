@@ -38,13 +38,18 @@ def update(take,
 ##           exposure_num = qshot.NO_VALUE,
            exposures    = qshot.NO_VALUE,
            status       = qshot.NO_VALUE,
+           created      = qshot.NO_VALUE,
 
            image_quality= qshot.NO_VALUE,
            length_full  = qshot.NO_VALUE,
            length_real  = qshot.NO_VALUE,
            length_xsheet= qshot.NO_VALUE,
+
            head         = qshot.NO_VALUE,
+           cut_in       = qshot.NO_VALUE,
+           cut_out      = qshot.NO_VALUE,
            tail         = qshot.NO_VALUE,
+
            animator     = qshot.NO_VALUE,
            lighting_camera = qshot.NO_VALUE,
            camera_assistant = qshot.NO_VALUE,

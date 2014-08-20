@@ -318,7 +318,12 @@ QPushButton::hover {
               </item>
               <item>
                <property name="text">
-                <string>Cesar</string>
+                <string>Danail</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Elodie</string>
                </property>
               </item>
               <item>
@@ -328,17 +333,12 @@ QPushButton::hover {
               </item>
               <item>
                <property name="text">
-                <string>Jens</string>
+                <string>Kristian</string>
                </property>
               </item>
               <item>
                <property name="text">
-                <string>Marcos</string>
-               </property>
-              </item>
-              <item>
-               <property name="text">
-                <string>Steve</string>
+                <string>Michael</string>
                </property>
               </item>
               <item>
@@ -420,12 +420,12 @@ QPushButton::hover {
               </item>
               <item>
                <property name="text">
-                <string>Truls</string>
+                <string>Baard</string>
                </property>
               </item>
               <item>
                <property name="text">
-                <string>Ove</string>
+                <string>Knut</string>
                </property>
               </item>
              </widget>

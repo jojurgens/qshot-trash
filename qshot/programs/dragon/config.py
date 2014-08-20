@@ -20,8 +20,12 @@ SHUTTER = ("30'' 25'' 20'' 15'' 13'' 10'' 8'' 6'' 5'' 4'' 3''2 2''5 2'' 1''6 1''
 DRAGON_SET_APERTURE = False
 """When shooting with completely manual lenses (eg Canon cameras with Nikon
 lenses), Dragon can't set the aperture, so the aperture value in
-take.xml will be wrong. If so, allow setting Aperture in gui and don't
-extract from take.xml."""
+take.xml will be wrong.
+
+If ``True``, aperture settings are extracted from take.xml, while setting
+aperture is disabled in gui.
+
+If ``False``, setting aperture is enabled in gui not extracted from take.xml. """
 
 
 PROJECT_CONFIG = {

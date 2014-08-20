@@ -1,7 +1,9 @@
 import sys
 EDIT = True
+import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
+import qshot.entities.qgrid as qgrid
 from qshot.entities.task.page.task_cell import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
@@ -26,6 +28,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    #('old_code',      'Old Name','str',    True   , {'private': projectname not in ('solan2','solan2_animatic2','knutsen')}),
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
+
+		    qgrid.StatusColumn(gridConfig = gridConfig,
+		                       hidden = not CONFIG.NEW_STYLE_STATUSES,
+		                       private = not CONFIG.NEW_STYLE_STATUSES),
 
 			('location',       '',         'str',      True   , {'wordwrap': True, }),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),

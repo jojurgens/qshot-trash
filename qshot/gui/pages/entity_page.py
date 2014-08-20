@@ -1493,7 +1493,11 @@ class EntityPage(object):
 			self.cmd_open_dir(args)
 
 		elif what == 'reload_subtab':
-			self.sub_tabs.tabs[args['tab']].reload()
+			if hasattr(self, 'PARENT_DETAILS_PAGE'):
+				# hack, if this is called from SHotForm grid
+				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs.tabs[args['tab']].reload()
+			else:
+				self.sub_tabs.tabs[args['tab']].reload()
 			#if args.get('processEvents'):
 			#	QtGui.QApplication.processEvents()
 
