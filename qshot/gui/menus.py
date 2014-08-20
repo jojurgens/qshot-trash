@@ -108,7 +108,10 @@ class ViewContextMenu(QtGui.QMenu):
 			task_menu.file_operations_menu(self)
 
 		if self.first.columnConfig['datatype'] == 'filmstrip':
-			self.setup_thumbnail_actions()
+			self.setup_thumbnail_actions(submenu=False)
+			self.addSeparator()
+		elif 'ListView' in str(self.parent()):
+			self.setup_thumbnail_actions(submenu=True)
 			self.addSeparator()
 
 		if data['entity_type'] in ('Shot', 'Version')\
