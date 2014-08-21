@@ -273,10 +273,11 @@ from qshot 	import Path
 import datetime
 class DataLoader(loader.LoaderThread):
 	"""Thread to populate the initial file list"""
-	def __init__(self, root='', mask=None, func=None, parent=None):
+	def __init__(self, root='', mask=None, func=None, parent=None, additional_columns=None):
 		super(DataLoader, self).__init__(func, parent)
 		self._root = root
 		self._mask = mask
+		self._additional_columns = additional_columns or []
 
 	def __len__(self):
 		"""Returns how much of the long name to trim"""
@@ -284,9 +285,9 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		from qshot.sql.helpers import execute
-		shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
+		shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
 		                 "FROM Shot WHERE projectname='solan2' and retired!=1 "
-		                 "ORDER BY code"),
+		                 "ORDER BY code") % (', '.join(self._additional_columns)),
 		                scoped_session=True)
 		for s in shots:
 			s['entity_type'] = 'Shot'

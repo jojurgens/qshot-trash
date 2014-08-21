@@ -22,7 +22,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		tm = time.time()
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
-		print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
+##		print 'INIT SESSION:', SESSION_COUNT, session, round(time.time()-tm, 4)
 	else:
 		# ALWAYS commit before any transaction. Otherwise, SqlAlchemy won't
 		# know about changes made in the database to already loaded records

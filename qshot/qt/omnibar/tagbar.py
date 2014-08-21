@@ -182,7 +182,7 @@ class Omnibar(QtGui.QLineEdit):
 		self._completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 
 
-"""
+	"""
 
 
 		self._completer = OmniCompleter(self._proxy, self)
