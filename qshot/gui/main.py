@@ -1392,18 +1392,24 @@ class Header(qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history():
-			import qshot.gui.history as history
-			self.task_history_window = history.show_history('Task',
-			                                                standalone=False,
-			                                                projectname=self.parent().projectname)
+			here = Path(__file__).parent / '_task_history.pyw'
+			here.startfile()
+
+##			import qshot.gui.history as history
+##			self.task_history_window = history.show_history('Task',
+##			                                                standalone=False,
+##			                                                projectname=self.parent().projectname)
 
 		self.toolMenu.signal_show_task_history.connect(show_task_history)
 
 		def show_editorial_history():
-			import qshot.gui.history as history
-			self.editorial_history_window = history.show_history('Editorial',
-			                                                standalone=False,
-			                                                projectname=self.parent().projectname)
+			here = Path(__file__).parent / '_editorial_history.pyw'
+			here.startfile()
+
+##			import qshot.gui.history as history
+##			self.editorial_history_window = history.show_history('Editorial',
+##			                                                standalone=False,
+##			                                                projectname=self.parent().projectname)
 
 		self.toolMenu.signal_show_editorial_history.connect(show_editorial_history)
 

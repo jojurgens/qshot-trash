@@ -91,18 +91,18 @@ class TaskHistory(QtGui.QWidget):
 
 			is_task = self.what=='Task'
 			for code, typ, hid in [
-				('id', 'int', True),
-				('code', 'str', True),
+				#('id', 'int', True),
+				#('code', 'str', True),
 				('user', 'str', False),
 				('created_at', 'str', False),
 				('time_ago', 'str', False),
-				('event_type', 'str', True),
-				('entity_type', 'str', True),
+				#('event_type', 'str', True),
+				#('entity_type', 'str', True),
 				('entity_name', 'str', False),
 				('attribute_name', 'str', False),
-				('old_value', 'str', is_task),
-				('new_value', 'str', is_task),
-				('projectname', 'str', True),
+				#('old_value', 'str', is_task),
+				#('new_value', 'str', is_task),
+				#('projectname', 'str', True),
 				('description', 'str', False)
 				]:
 				columns.append({
@@ -122,11 +122,19 @@ class TaskHistory(QtGui.QWidget):
 			#data = data)
 
 	def query(self, **kwargs):
-		return (
-		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
-		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
-		    " AND created_at > '{date}'{text}{projectname}{skip_omni}{task_id}"
-		    " ORDER BY id DESC").format(**kwargs)
+		return ("""
+SELECT created_at, user, description, entity_name, attribute_name
+FROM eventlog
+WHERE entity_type = 'Task'
+  AND description NOT LIKE '%(RETIRED)%'
+  AND attribute_name IN ('due_date',
+                         'start_date',
+                         'duration',
+                         'status',
+                         'users')
+  AND created_at > '2014-08-11'
+  AND projectname = 'knutsen'
+ORDER BY id DESC""").format(**kwargs)
 
 
 	def load(self, task_id=None):
@@ -210,7 +218,12 @@ WHERE
 class EventLog(TaskHistory):
 	def query(self, **kwargs):
 		kwargs['user'] = "AND USER != 'jo'"
-		kwargs['project'] = "AND projectname = '%s'" % kwargs['projectname']
+		# WHAT THE FUCK FUCK
+		if 'AND projectname' in kwargs['projectname']:
+			kwargs['project'] = kwargs['projectname']
+		else:
+			kwargs['project'] = "AND projectname = '%s'" % kwargs['projectname']
+
 		query = """SELECT * FROM EventLog WHERE
 (	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
   OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile','AudioFile') {user}  )
@@ -349,5 +362,5 @@ def show_history(what, standalone=False, projectname=''):
 
 
 if __name__=='__main__':
-	show_history('EventLog', True, 'knutsen')
+	show_history('Task', True, 'knutsen') # OH MY GOD< DID I FUCK UP, MAN
 	Eve
