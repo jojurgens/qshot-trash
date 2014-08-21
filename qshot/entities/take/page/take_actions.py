@@ -79,7 +79,7 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities(quiet=True)
-	shot = None
+	shot, take = None, None
 	if slected:
 		take = slected[0]
 	else:
@@ -108,16 +108,10 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 		                     code = take['shotname'],
 		                     api2 = True,
 		                     return_new=True)
-	shot = shot['data'][0]
+		shot = shot['data'][0]
 
 	# launch the gui
-	gui = cr.CreateTakeGui(projectname = shot['projectname'],
-	                       seqname     = shot['seqname'],
-	                       shotname    = shot['code'],
-	                       shot_id     = shot['id'],
-	                       shot_length = shot['cut_duration'],
-	                       shot_seconds= shot['seconds'],
-                           load_take = take)
+	gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
 	gui.take_saved.connect(lambda r: on_take_edited(page, r))
 	gui.show()
 	return gui

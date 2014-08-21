@@ -19,15 +19,18 @@ På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
 sjeldenhetene. Noen få studioer laget reklame, Filmkameratene laget Elias,
 og langfilmen Slipp Jimmy fri hadde vært i produksjon siden slutten av 60-tallet,.
 
-Etter en sped begynnelse med noen Bad-Bulls tester, og
-en reklame for Ballerina kjeks i 2003, begynte Qvisten for fullt med 3d i
-2004 - med filmer for Elkjøp, Solidox og Tine Meierierø og den første
-av det som skulle bli mange reklamefilmer med den ekle tyske bjørnen PomBar
-og hans irriterende venner, krokodillen CrissCross og reven Lily the Fox.
+I likhet med mange andre, beyhnte Qvisten såvidt å eksperimentere med data
+animasjon rundt tusenårskiftet. Etter en sped begynnelse med noen Bad-Bulls
+tester, og en reklame for Ballerina kjeks i 2003, begynte Qvisten for fullt
+med 3d i 2004 - med filmer for Elkjøp, Solidox og Tine Meierier, og den
+første av det som skulle bli mange reklamefilmer med den ekle tyske bjørnen
+PomBar og hans irriterende venner, krokodillen CrissCross og reven Lily the
+Fox.
 
-Mens de tidligste 3d-produksjonene ble gjort med 3dStudio Max, gikk Qvisten snart
-over til Maya, som har vørt hovedprogram siden den gang. De første årene ble ting rendret med V-Ray iDe første årene ble filmene animert i Maya, og så rendret i 3ds Max med
-V-Ray.
+Mens de tidligste 3d-produksjonene ble gjort med 3dStudio Max, gikk Qvisten
+snart over til Maya, som har vært hovedprogram siden den gang. De første
+årene ble ting rendret med V-Ray iDe første årene ble filmene animert i
+Maya, og så rendret i 3ds Max med V-Ray.
 
 Etterhvert gikk Qvisten over til å også rendre i Maya med MentalRay.
 MentalRay er no drit, så gleden var stor da Qvisten som første studio i Norge fikk
@@ -98,13 +101,13 @@ ram. Etter mange lange diskusjoner endte vi opp med å kalle den BoneCrusher
 (alle nerder vet at navn på maskiner er viktig). Riktignok fikk den
 strømmen til å gå en gang i blant, og Ove måtte opp om natta og slå den
 av en gang eller to når de ringte fra Securitas og sa det var for varmt på
-serverrommet - men den rendret store deler av Pelle 2 på egen håmd, mens
+serverrommet - men den rendret store deler av Pelle 2 på egen hånd, mens
 de andre rendermaskinene satt i hjørnet og furtet.
 
 
 
 
-Qvisten har [ipeline
+Qvisten har pipeline
 Qvisten brukte tidligere Shotgun, men har nå gått over til det egenutviklede pipeline systemet Qshot.
 Dette består av over 100 000 linjer Python kode, og et tilsvarende antall bugs
 
@@ -128,7 +131,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
@@ -153,15 +156,21 @@ import qshot.programs.dragon.config as dragon_config
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 FAKE_TAKE = CONFIG.IS_DEV or 'qshot-dev' in __file__
 
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+loggers.start()
+
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
+	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 	def __init__(self,
 	             parent=None,
 	             projectname  = '',
 	             seqname      = '',
 	             shotname     = '',
+	             shot_record  = None,
 	             shot_id      = None,
 	             shot_length  = None,
 	             shot_seconds = None,
@@ -174,6 +183,8 @@ class CreateTakeGui(window2.MainWindow):
 	             load_take = None,
 	             lazy = False):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
+		set_windows_app_id('Qtake')
+		self.__debug('CLEAR_LOGVIEW!')
 
 		self.DICT = self.__dict__
 
@@ -200,13 +211,19 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def build(self):
+		self.__debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
-		self.form.set_values_from_shot(**self.args)
+		if 'shot_record' in self.args:
+			# this is stupid - called in different ways when loading from qhsot and when setting  shot inside here
+			self.load_shot(self.args['shot_record'])
+		else:
+			self.form.set_values_from_shot(**self.args)
 
 
 	def settingsWrite(self):
+		self.__debug('')
 		settings = super(CreateTakeGui, self).settingsWrite()
 		settings.beginGroup('guiValues')
 		settings.endGroup()
@@ -214,15 +231,30 @@ class CreateTakeGui(window2.MainWindow):
 	def __load():pass
 
 	def load_shot(self, shot):
+		self.__debug('')
+
 		args = dragon_commands.extract_args_from_shot(shot)
 		shot = api.resolve('Shot', shot)
 		tasks = shot.tasks
 
 		print 'resolved',shot
-		self.form.set_values_from_shot(**shot.extract())
+		shotdata = shot.extract()
+		self.args['shotname'] = shot.code
+		self.args['shot_seconds'] = shot.seconds
+		self.args['shot_length'] = shot.cut_duration
+
+		if shot['tasks']:
+			tasks = dict((t['step'],t) for t in shot['tasks'])
+			if 'anim' in tasks:
+				self.args['animator'] = tasks['anim']['usernames']
+			if 'light' in tasks:
+				self.args['lighting_camera'] = tasks['anim']['usernames']
+
+		self.form.set_values_from_shot(**self.args)
 
 
 	def fetch_takes(self):
+		self.__debug('')
 		from qshot.sql.model import Take
 		self.takes = Take.find(Take.projectname==self.args['projectname'],
 		                       Take.shotname==self.args['shotname'])
@@ -230,6 +262,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def get_paths(self):
+		self.__debug('')
 		return paths.get_paths(self.args['projectname'], self.args['seqname'],
 		                       self.args['shotname'],
 		                       self.form.gui.f_layer.currentText(),
@@ -237,6 +270,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def get_takedata(self):
+		self.__debug('')
 		takepaths = self.get_paths()
 		return paths.resolve_takedata_from_path(takepaths['take_dir'])
 
@@ -247,6 +281,7 @@ class CreateTakeGui(window2.MainWindow):
 	def __commands(): pass
 
 	def open_dir(self):
+		self.__debug('')
 		try:
 			Path(self.form.gui.f_path.text()).startfile()
 		except Exception as err:
@@ -255,6 +290,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def create_take(self, create_db=True, create_files=True):
+		self.__debug('')
 		import qshot.programs.dragon.create_take as create
 		reload(create)
 		paths = self.get_paths()
@@ -334,6 +370,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_xsheet(self, xsheet_path):
+		self.__debug('')
 		# todo: also check audio
 		if not xsheet_path.exists():
 			message = message =(
@@ -355,6 +392,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_length(self):
+		self.__debug('')
 		if 'anim' in self.form.get('layer'):
 			if self.form.get('length') != self.lengths['length_with_handles']:
 				msg = QtGui.QMessageBox
@@ -369,6 +407,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def shoot(self):
+		self.__debug('')
 		import qshot.lib.qpath.qpath as qpath
 		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
@@ -395,6 +434,7 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def save(self):
+		self.__debug('')
 		if self.form._setting_initial_values:
 			return
 		if not self.form.current_take:
@@ -429,9 +469,11 @@ import qshot.gui.pages.details as details
 class Form(QtCore.QObject, details._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
+	__debug = loggers.register_logger(_LOGNAME+'.CreateTakeGui').debug
 
 
 	def __init__(self, daddy):
+		self.__debug('')
 		super(Form, self).__init__(daddy)
 
 		self.form = self
@@ -446,6 +488,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def _build(self):
+		self.__debug('')
 		self.gui = Ui_MainWindow()
 		self.gui.setupUi(self.DADDY)
 
@@ -471,6 +514,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def _connect_slots(self):
+		self.__debug('')
 		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
 		self.gui.button_create_take.clicked[bool].connect(
 		        lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
@@ -520,6 +564,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def _handle_commands(self, what):
+		self.__debug('')
 		lengths = self.DADDY.lengths
 		if what=='set_length_default':
 			if 'anim' in self.get('layer'):
@@ -533,6 +578,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def show_shot_completer(self):
+		self.__debug('')
 		if not self.shotCompleter:
 			import qshot.qt.omnibar.omnibar_shots as omshots
 
@@ -547,25 +593,27 @@ class Form(QtCore.QObject, details._FormBase):
 		self.shotCompleter.show()
 		self.shotCompleter.raise_()
 		self.shotCompleter.setFocus()
+		self.shotCompleter.somethingSelected.connect(self._omnibar_shot_selected)
 		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
 		#self.shotCompleter.move(parent.mapToGlobal(parent.pos()))
 		#self.shotCompleter.move(10,10)
 		point = QtGui.QCursor.pos()
 		self.shotCompleter.move(point.x()-10, point.y()+10)
 
-		def onSomethingSelected(x):
-			if not x:
-				return
-			self.shotCompleter.hide()
-			self.DADDY.load_shot(x)
+	def _omnibar_shot_selected(self, x):
+		if not x:
+			return
+		self.shotCompleter.hide()
+		self.__debug('_omnibar_shot_selected > call load_shot')
+		self.DADDY.load_shot(x)
 ##			text = parent.text().split(' ')
 ##			text.append(x['code'])
 ##			text = ' '.join(sorted(set(text)))
 ##			parent.setText(text)
-		self.shotCompleter.somethingSelected.connect(onSomethingSelected)
 
 
 	def load_takes_in_combo(self, *x):
+		self.__debug('')
 		# todo: Move all of this up and just use signals
 		# there are lots of other places where we may load the takes from
 		self.takes = self.DADDY.fetch_takes()
@@ -580,7 +628,8 @@ class Form(QtCore.QObject, details._FormBase):
 
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
 	                         camera_assistant='', status='', thumbnail='',
-	                         shot_length=0, shot_seconds='', **swallow):
+	                         shot_length=0, shot_seconds='', **kwargs):
+		self.__debug('')
 		self._setting_initial_values = True
 		self.gui.label_shotname.setText(shotname)
 
@@ -600,12 +649,14 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
 		self.gui.label_layer_take.setStyleSheet('color:grey')
+
 		if shot_length and shot_seconds:
 			self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 		self._setting_initial_values = False
 
 
 	def _set_take_from_combo(self, num):
+		self.__debug('')
 		self._setting_initial_values = True
 		if num==0:
 			self.clear()
@@ -641,6 +692,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def get_values(self):
+		self.__debug('')
 		values = {}
 		for k, widget in self.gui.__dict__.items():
 			if k.startswith('f_'):
@@ -652,6 +704,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def get(self, key, default=-666):
+		self.__debug('')
 		values = self.get_values()
 		if key not in values and default==-666:
 			raise KeyError(key)
@@ -659,6 +712,7 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_layer(self, what):
+		self.__debug('')
 		if 'anim' in what:
 			length = self.DADDY.lengths.get(what,
 			                                self.DADDY.lengths['length_with_handles'])
@@ -666,15 +720,20 @@ class Form(QtCore.QObject, details._FormBase):
 			#self.gui.f_length.setValue(length)
 		else:
 			length = self.DADDY.lengths.get(what, 1)
-		self.gui.f_length.setValue(length)
+		if length:
+			self.gui.f_length.setValue(length)
+		else:
+			print 'ERROR: Missing length'
 
 	def _on_set_length(self, value):
+		self.__debug('')
 		self.DADDY.lengths[self.get('layer')] = value
 
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
 		This fires off ``save``."""
+		self.__debug('')
 		if not self._dirty:
 			return
 		key = widget.objectName()[2:]
@@ -688,12 +747,14 @@ class Form(QtCore.QObject, details._FormBase):
 
 
 	def set_dirty(self, state, caller=''):
+		self.__debug('')
 		if self.gui.mode_create.isChecked():
 			state = False
 		self._dirty = state
 
 
 	def set_path(self, *x):
+		self.__debug('')
 		if CONFIG.IS_DEV:
 			paths = self.DADDY.get_paths()
 			self.gui.f_path.setText(paths['take_dir'])
@@ -705,6 +766,7 @@ class Form(QtCore.QObject, details._FormBase):
 				self.gui.f_path.setText(repr(err))
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
+		self.__debug(str(mode))
 		if hasattr(self, 'HACKFUCK'):
 			return
 		gui = self.gui
@@ -749,6 +811,7 @@ class Form(QtCore.QObject, details._FormBase):
 		self.set_path()
 
 	def scan_scene(self, refresh_thumbnail=None):
+		self.__debug('')
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		if refresh_thumbnail is None:
