@@ -1507,8 +1507,19 @@ class EntityPage(object):
 			self.cmd_play(**args)
 
 		elif what=='save_multiple':
-			import qshot.gui.pages.details_scratch as scratch
-			scratch.save_MULTI_SHITBANG(self, **args)
+			if self.page_type=='Shot':
+				import qshot.gui.pages.details_scratch as scratch
+				scratch.save_MULTI_SHITBANG(self, **args)
+			else:
+				data = []
+				for id in args['ids']:
+					data.append({'entity_type': self.page_type, 'id': id})
+
+				self.GRID._on_data_edited(column = {'code': args['colname']},
+							              rowdata = data,
+							              value = args['value'],
+							              bugfixwhore = None,
+							              MULTI_SAVE = True)
 
 		elif what == 'create_xsheet':
 			import qshot.entities.shot.page.shot_actions as ac
