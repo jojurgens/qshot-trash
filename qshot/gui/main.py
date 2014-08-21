@@ -1206,6 +1206,31 @@ class Header(qshot_ui.Ui_MainWindow):
 
 		self.button_open_projectdir.setIcon(qicons2.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
+		self._setup_header_contextmenus()
+
+	def _setup_header_contextmenus(self):
+		#self.pageLink_menus = {}
+		class ProjectMenuHackbang(misc.ProjectButtonMenu):
+			signal_select_shit = QtCore.pyqtSignal(dict, str)
+			def _on_project_selected(self, project, icon):
+				name = project['name'].replace('&','&&')
+				self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+
+		def switchSHIT(project, page_type):
+			self._parent.set_page2(project, page_type)
+
+		self._page_switch_menu = ProjectMenuHackbang(self.widget, self._parent, None)
+		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
+		def contextMenuEvent(entity_type, event, button):
+			self._page_switch_menu.ENTITY_TYPE = entity_type
+			self._page_switch_menu.exec_(event.globalPos())
+
+		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
+		              'Version', 'Assetfile', 'Take'):
+			button = getattr(self, 'pageLink_'+thing)
+			button.contextMenuEvent = lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
+			#menu = misc.ProjectButtonMenu(self.widget, self._parent, button)
+			#button.setMenu(menu)
 
 
 	def _open_projectdir(self):
