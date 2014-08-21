@@ -13,7 +13,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import __version__
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 from qshot.qgrid.controller import Controller
@@ -25,6 +25,8 @@ import qshot.apps.schedule.msproject_sync as msproject_sync
 class ChangeList(QtGui.QMainWindow):
 	def __init__(self, parent=None, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
+		set_windows_app_id('MsProjectSync')
+
 		self.DICT = self.__dict__
 		self.setWindowTitle(u'ProjectSync %s - © Vandelay Industries 1963' % __version__)
 		self.setWindowIcon(qicons.get_qvisten_icon().getQIcon())

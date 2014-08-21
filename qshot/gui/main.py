@@ -113,6 +113,7 @@ class QshotWindow(qtwindow.MainWindow):
 	             load_entity = None,
 	             **kwargs):
 		self.__debug('START')
+		qshot.qt.set_windows_app_id('Qshot')
 		self.parts_of_gui_hidden = False
 		self.DICT = self.__dict__
 		tm = time.time()
@@ -141,8 +142,8 @@ class QshotWindow(qtwindow.MainWindow):
 			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]
 			entity = execute(query, scoped_session=True)
 			if entity:
-				self._load_entity = entity[0]
-				self._load_entity['entity_type'] = load_entity[0]
+				load_entity = entity[0]
+				load_entity['entity_type'] = load_entity[0]
 
 		self.popup = None
 
@@ -164,7 +165,7 @@ class QshotWindow(qtwindow.MainWindow):
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
-		if self._load_entity:
+		if load_entity: # 2014-08-21 not finished
 			self.set_project(_DEFAULT_PROJECTS['solan2'], set_page=False)
 			self.pages.set_page(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
@@ -1783,10 +1784,10 @@ def main(*args):
 	args = list(args)
 	args.append('load:Shot/21716')
 	load_entity = []
-	for a in args:
-		if a.startswith('load:'):
-			load_entity = a.split('load:')[1].split('/')
-			load_entity = load_entity[0], int(load_entity[1])
+##	for a in args:
+##		if a.startswith('load:'):
+##			load_entity = a.split('load:')[1].split('/')
+##			load_entity = load_entity[0], int(load_entity[1])
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:

@@ -16,7 +16,7 @@ import MySQLdb
 import MySQLdb.cursors
 
 import database_config as qsconfig
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qwidgets
 
@@ -280,6 +280,7 @@ class StatusWindow(MainWindow):
 	#columns[1]['nicename']
 
 	def __init__(self, parent, entity_type, projectname):
+		set_windows_app_id('TaskStatus')
 		self.DICT = self.__dict__
 		self._entity_type = entity_type
 		self._projectname = projectname
