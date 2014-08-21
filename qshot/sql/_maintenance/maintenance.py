@@ -121,18 +121,16 @@ def cleanup_projectname(events=False, commit=True):
 
 
 #@timing
-def task_set_note_count(tasks=None, prnt=True, commit=True, events=False):
-	qshot.sql.events.NO_EVENTS = not events #m.not_(m.Projectj
+def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
+	qshot.sql.events.NO_EVENTS = not events
 
-	#tasks = tasks or m.Task.find(m.not_(table.projectname.in_(SKIP_PROJECTS)),
-	#                             joinedload=['notes'])#m.Task.projectname=='knutsen', m.Task.code=='amanda_rig',
-	#updated_count = 0
-
-	projects_query, projects, project_ids = project_tasks_query('')
-
-	tasks = m.Task.find(m.Task.project_id.in_(project_ids),
-	                    joinedload=['notes'],
-	                    precommit=False)
+	# when user sets note step, tasks are passed. When running maintenance,
+	# fetch all tasks for active projects
+	if not tasks:
+		projects_query, projects, project_ids = project_tasks_query('', precommit=precommit)
+		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
+			                joinedload=['notes'],
+			                precommit=False)
 
 	tm = TM = time.time()
 	changed = []
@@ -142,7 +140,6 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False):
 				t._note_count = None
 				changed.append(t)
 			continue
-		#if not t._note_count: continue
 
 		closed_notes = [n for n in t.notes if n.closed]
 		open_notes = [n for n in t.notes if not n.closed]
@@ -157,7 +154,7 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False):
 			if all([count[k]==t.note_count[k]\
 		        for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
 				continue
-		# [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
+##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 
 		t._note_count = str(count)
 		print repr(t), t._note_count
@@ -181,7 +178,7 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS = False
 
 
-def project_tasks_query(projectname):
+def project_tasks_query(projectname, precommit=True):
 	projects_query = '''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
 	FROM Task
 	INNER JOIN Project ON Task.project_id = Project.id
@@ -193,7 +190,7 @@ def project_tasks_query(projectname):
 		projects_query = projects_query.replace('GROUP BY',
 		                        "WHERE projectname NOT IN (%s)\n\tGROUP BY" % str(SKIP_PROJECTS)[1:-1])
 
-	projects = sqh.execute(projects_query)
+	projects = sqh.execute(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
 	return projects_query, projects, project_ids
 
