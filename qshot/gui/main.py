@@ -66,12 +66,6 @@ _DEFAULT_PROJECTS = {
         'name': 'Solan og Ludvig 2',
         'project_type': 'Feature Film',
         'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'project_type': 'Feature Film',
-        'status': 'Active'},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
         'id': 98L,
@@ -116,6 +110,7 @@ class QshotWindow(qtwindow.MainWindow):
 	             no_chrome = NO_CHROME,
 	             error_log = '',
 	             clear_settings = False,
+	             load_entity = None,
 	             **kwargs):
 		self.__debug('START')
 		self.parts_of_gui_hidden = False
@@ -141,6 +136,14 @@ class QshotWindow(qtwindow.MainWindow):
 		self._unMaximisedSize = None
 		self._shown = False
 
+		if load_entity:
+			from qshot.sql.helpers import execute
+			query = 'SELECT id, project_id, sequence_id, code from Shot WHERE id=%i' % load_entity[1]
+			entity = execute(query, scoped_session=True)
+			if entity:
+				self._load_entity = entity[0]
+				self._load_entity['entity_type'] = load_entity[0]
+
 		self.popup = None
 
 		self.config_global = Config(self, clear_settings)
@@ -161,9 +164,13 @@ class QshotWindow(qtwindow.MainWindow):
 		# select what to show initially
 		self.project = None
 		self.projectname = ''
-		self.set_project(set_page=False)
-
-		self._set_initial_page()
+		if self._load_entity:
+			self.set_project(_DEFAULT_PROJECTS['solan2'], set_page=False)
+			self.pages.set_page(self.project, 'Shot',
+			                    select_initial_entity=self._load_entity)
+		else:
+			self.set_project(set_page=False)
+			self._set_initial_page()
 
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 ##		self._stayin_alive()
@@ -1742,6 +1749,13 @@ class StatusBarContents(object):
 
 _INSTANCE = None
 def main(*args):
+	args = list(args)
+	args.append('load:Shot/21716')
+	load_entity = []
+	for a in args:
+		if a.startswith('load:'):
+			load_entity = a.split('load:')[1].split('/')
+			load_entity = load_entity[0], int(load_entity[1])
 	global _INSTANCE
 	if 'maya' in sys.executable.lower():
 		if _INSTANCE:
@@ -1754,6 +1768,7 @@ def main(*args):
 			_INSTANCE = weakref.proxy(gui)
 	else:
 		gui = QshotWindow.launch(dark=True,#config_gui.SCHEME=='darker',
+		                         load_entity = load_entity,
 		                         sysexit = 'cProfile' not in args,
 		                         clear_settings='clear_settings' in args)
 		return gui

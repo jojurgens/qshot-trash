@@ -172,6 +172,7 @@ class EntityPage(object):
 	             initialView = '',
 	             widget_name = '',
 	             parentPage = None, # PARENT GRID HACK
+	             select_initial_entity = None,
 	             is_subtab = False,
 	             **swallow):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
@@ -204,7 +205,8 @@ class EntityPage(object):
 		    'projectname':  projectname,
 		    'config_global':config_global,
 		    'initialView': initialView,
-		    'is_subtab':   is_subtab
+		    'is_subtab':   is_subtab,
+		    'select_initial_entity': select_initial_entity
 		})
 		if CONFIG.NEW_WIDGETNAME_HACKS:
 			self.config_page['widget_name__aug2014'] = self.config_page['name']

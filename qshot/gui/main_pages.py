@@ -107,7 +107,7 @@ class PageManager(QtGui.QWidget):
 			self.add_page('pelle2', 'Shot') # decr
 
 	# linkbar
-	def add_page(self, project, etype, build=True):
+	def add_page(self, project, etype, build=True, select_initial_entity=None):
 		self.__debug('')
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -125,7 +125,8 @@ class PageManager(QtGui.QWidget):
 				raise Exception('page already added')
 
 			page = self.pages[etype][project['code']] =\
-			    self.add_entity_page(etype, project=project)
+			    self.add_entity_page(etype, project=project,
+			                         select_initial_entity=select_initial_entity)
 
 		try:
 			self.stackedLayout.addWidget(page.widget)
@@ -259,7 +260,8 @@ class PageManager(QtGui.QWidget):
 
 
 	def set_page(self, project, page_type, after_switch_args=None,
-	             add_to_history=True, clear=False, processEvents=None):
+	             add_to_history=True, clear=False, processEvents=None,
+	             select_initial_entity=None):
 		self.__debug('')
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -306,7 +308,8 @@ class PageManager(QtGui.QWidget):
 				page = self.pages[page_type]
 		else:
 			if not self.pages.get(page_type, {}).get(project['code']):
-				page = self.add_page(project, page_type)
+				page = self.add_page(project, page_type,
+				                     select_initial_entity=select_initial_entity)
 				if not page:
 					return
 
