@@ -34,7 +34,7 @@ def show_edit_gui(page, noisy=True):
 		reload(api_shot)
 
 	# get selected take to edit - or just the take if it's only one
-	slected = page.get_selected_entities()
+	slected = page.get_selected_entities(quiet=True)
 	if slected:
 		take = slected[0]
 	else:
@@ -53,6 +53,61 @@ def show_edit_gui(page, noisy=True):
 	                     code = take['shotname'],
 	                     api2 = True,
 	                     return_new=True)
+	shot = shot['data'][0]
+
+	# launch the gui
+	gui = cr.CreateTakeGui(projectname = shot['projectname'],
+	                       seqname     = shot['seqname'],
+	                       shotname    = shot['code'],
+	                       shot_id     = shot['id'],
+	                       shot_length = shot['cut_duration'],
+	                       shot_seconds= shot['seconds'],
+                           load_take = take)
+	gui.take_saved.connect(lambda r: on_take_edited(page, r))
+	gui.show()
+	return gui
+
+
+
+def show_QTAKE___edit_or_create(page, noisy=True):
+	from qshot.qt import QtGui
+	import qshot.programs.dragon.create_take_gui as cr
+	import qshot.api.shot as api_shot
+	if CONFIG.reload_dragon:
+		reload(cr)
+		reload(api_shot)
+
+	# get selected take to edit - or just the take if it's only one
+	slected = page.get_selected_entities(quiet=True)
+	shot = None
+	if slected:
+		take = slected[0]
+	else:
+		if hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
+			# if this is subtab of shot page, load Create mode for selected shot
+			shots = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+			if not shots:
+				QtGui.QMessageBox.critical(page.widget, 'Error',
+				                           'No shot selected', QtGui.QMessageBox.Ok)
+				# todo: shoud we just open empty Qtake?
+				return
+			shot = shots[0]
+		else:
+			# if nothing selected but only ONE take visible, use that
+			if len(page.ENTITY_LIST2)==1:
+				take = page.ENTITY_LIST2[0]
+			else:
+				if not noisy:
+					return False
+				QtGui.QMessageBox.critical(page.widget, 'Error',
+					                       'Nothing selected', QtGui.QMessageBox.Ok)
+				return
+	# fetch the shot from database
+	if not shot:
+		shot = api_shot.find(projectname = take['projectname'],
+		                     code = take['shotname'],
+		                     api2 = True,
+		                     return_new=True)
 	shot = shot['data'][0]
 
 	# launch the gui

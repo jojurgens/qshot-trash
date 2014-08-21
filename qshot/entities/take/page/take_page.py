@@ -87,14 +87,14 @@ class Page(shot_page.Page):
 		self.GRID.reload(_caller='cmd_quick_create')
 
 
-	def cmd_create(self):
+	def cmd_create(self): # decrepate
 		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
 			return self.show_error('No shot selected', title='Error')
 		#take_actions.show_create_gui(self.widget, self, shots[0])
 		self.show_create_gui2(shots[0])
 
-	def show_create_gui2(self, shot):
+	def show_create_gui2(self, shot): # decrepate
 		if CONFIG.reload_dragon:
 			reload(take_actions)
 		gui = take_actions.show_create_gui2(self.widget, self, shot)
@@ -108,7 +108,7 @@ class Page(shot_page.Page):
 		gui = take_actions.show_edit_gui(self)
 
 	def show_qtake(self):
-		gui = take_actions.show_edit_gui(self, noisy=False)
+		gui = take_actions.show_QTAKE___edit_or_create(self, noisy=True)
 		if gui is False:
 			self.cmd_create()
 
