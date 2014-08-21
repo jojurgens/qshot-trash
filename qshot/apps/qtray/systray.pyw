@@ -193,6 +193,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def __init__(self, parent=None,app=None):
 		QtGui.QSystemTrayIcon.__init__(self, parent)
 		self.gui = None
+		self.launcher = None
 		self.app = app
 		self.menus = {}
 
@@ -218,10 +219,10 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.menu.setTearOffEnabled(True)
 
 		self.createMenuItems(CONTENTS)
-
-		self.connect(self,
-		             QtCore.SIGNAL("activated(QSystemTrayIcon::ActivationReason)"),
-		             self.on_sysTray_activated)
+		self.activated.connect(self.on_sysTray_activated)
+##		self.connect(self,
+##		             QtCore.SIGNAL("activated(QSystemTrayIcon::ActivationReason)"),
+##		             self.on_sysTray_activated)
 
 	def getIcon(self, die=False):
 		if die:
@@ -237,13 +238,26 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		return systray_icon
 
 
+	def mousePressEvent(self, event):
+		super(TrayIcon, self).mousePressEvent(event)
+
 	def on_sysTray_activated(self, activationReason):
 		'''
 		click: 3
 		doubleClick: 2
 		rightClick: 1
 		'''
-		if activationReason==2:
+		print 'on_sysTray_activated', activationReason
+		if activationReason in (2,3):
+			if not self.launcher:
+				import qshot.apps.qtray.launcher_solan as launcher
+				self.launcher = launcher.QLaunch()
+			self.launcher.show()
+			self.launcher.raise_()
+			self.launcher.setFocus(True)
+			QtGui.QApplication.processEvents()
+			self.launcher.omnibar.setFocus(False)
+		elif activationReason==2:
 			rv(False)
 		#if activationReason==3 and 'qscripts_jj' in __file__:
 		#	#self.menu.show()
