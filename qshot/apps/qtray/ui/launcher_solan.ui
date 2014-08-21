@@ -887,7 +887,7 @@ QPushButton::checked {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/head.png</normaloff>../../../../icons/logos/head.png</iconset>
+               <normaloff>../../../../icons/logos/dragonframe.png</normaloff>../../../../icons/logos/dragonframe.png</iconset>
              </property>
              <property name="iconSize">
               <size>

@@ -8,7 +8,10 @@ class QLaunch(QtGui.QMainWindow, ui.Ui_MainWindow):
 		self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
 		self.setupUi(self)
-		self.widget.setContentsMargins(10,10,10,10)
+		#self.widget.setContentsMargins(10,10,10,10)
+		self.setContentsMargins(0,0,0,0)
+		self.centralwidget.setContentsMargins(0,0,0,0)
+		self.centralwidget.layout().setContentsMargins(0,0,0,0)
 		self.widget_2.setContentsMargins(10,10,10,10)
 
 		desktop = QtGui.QApplication.desktop()
@@ -30,11 +33,13 @@ class QLaunch(QtGui.QMainWindow, ui.Ui_MainWindow):
 		              'nuke7', 'nuke8'
 
 		              ):
-			button = getattr(self, 'b_'+thing)
-			func   = getattr(self, '_launch_'+thing)
-			print thing, button, func
-			button.clicked.connect(func)
-		print 'YEAH'
+			try:
+				button = getattr(self, 'b_'+thing)
+				func   = getattr(self, '_launch_'+thing)
+				print thing, button, func
+				button.clicked.connect(func)
+			except:
+				print 'Fail:', thing
 
 	def leaveEvent(self, event):
 		self.hide()

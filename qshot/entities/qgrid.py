@@ -239,6 +239,7 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('emit_set_status %s' % (status_code))
 		#self.set_status.emit(ids, status_code)
 		ids = [e.sourcedata['id'] for e in self.selected]
+
 		self.signal_command.emit('save_multiple', {'colname': 'status',
 		                                           'ids': ids,
 		                                           'value':status_code})

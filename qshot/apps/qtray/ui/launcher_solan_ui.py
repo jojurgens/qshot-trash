@@ -408,7 +408,7 @@ class Ui_MainWindow(object):
 		self.b_dragonframe.setMaximumSize(QtCore.QSize(64, 64))
 		self.b_dragonframe.setText(_fromUtf8(""))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/logos/head.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/logos/dragonframe.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_dragonframe.setIcon(icon6)
 		self.b_dragonframe.setIconSize(QtCore.QSize(64, 64))
 		self.b_dragonframe.setFlat(True)

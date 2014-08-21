@@ -285,10 +285,17 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		from qshot.sql.helpers import execute
-		shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
-		                 "FROM Shot WHERE projectname='solan2' and retired!=1 "
-		                 "ORDER BY code") % (', '.join(self._additional_columns)),
-		                scoped_session=True)
+		if self._additional_columns:
+			shots = execute(("SELECT id, code, %s, cut_duration, title, _thumbnail "
+				             "FROM Shot WHERE projectname='solan2' and retired!=1 "
+				             "ORDER BY code") % (', '.join(self._additional_columns)),
+			                scoped_session=True)
+		else:
+			shots = execute(("SELECT id, code, cut_duration, title, _thumbnail "
+		                     "FROM Shot WHERE projectname='solan2' and retired!=1 "
+		                     "ORDER BY code"),
+		                    scoped_session=True)
+
 		for s in shots:
 			s['entity_type'] = 'Shot'
 			thumbnail = ''

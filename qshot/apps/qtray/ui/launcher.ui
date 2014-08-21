@@ -448,7 +448,51 @@
       <property name="styleSheet">
        <string notr="true">background-color:rgb(55,55,55)</string>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_10">
+      <layout class="QHBoxLayout" name="horizontalLayout_7">
+       <property name="leftMargin">
+        <number>2</number>
+       </property>
+       <property name="topMargin">
+        <number>2</number>
+       </property>
+       <property name="rightMargin">
+        <number>3</number>
+       </property>
+       <item>
+        <widget class="FilmStripButton" name="button_shoot">
+         <property name="minimumSize">
+          <size>
+           <width>41</width>
+           <height>41</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>41</width>
+           <height>41</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>../../../../icons/icons/qvisten/cow_big.png</normaloff>../../../../icons/icons/qvisten/cow_big.png</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>92</width>
+           <height>92</height>
+          </size>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
        <item>
         <widget class="QLabel" name="label_10">
          <property name="font">
@@ -465,7 +509,72 @@
          <property name="text">
           <string>QLaunch</string>
          </property>
+         <property name="alignment">
+          <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+         </property>
         </widget>
+       </item>
+       <item>
+        <spacer name="horizontalSpacer_6">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>143</width>
+           <height>30</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <layout class="QVBoxLayout" name="verticalLayout_10">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QPushButton" name="pushButton_8">
+           <property name="maximumSize">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="icon">
+            <iconset>
+             <normaloff>../../../../icons/gui/icon_close.png</normaloff>../../../../icons/gui/icon_close.png</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+           <property name="flat">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="verticalSpacer_4">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
        </item>
       </layout>
      </widget>
@@ -882,7 +991,7 @@
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_20">
            <item>
-            <widget class="QPushButton" name="b_qube_2">
+            <widget class="QPushButton" name="b_dragonframe">
              <property name="maximumSize">
               <size>
                <width>64</width>
@@ -894,7 +1003,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/head.png</normaloff>../../../../icons/logos/head.png</iconset>
+               <normaloff>../../../../icons/logos/dragonframe.png</normaloff>../../../../icons/logos/dragonframe.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1394,6 +1503,13 @@
    </property>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>FilmStripButton</class>
+   <extends>QPushButton</extends>
+   <header>qshot.qt.widgets.filmstrip</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

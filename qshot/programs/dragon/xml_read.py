@@ -1,7 +1,7 @@
 import sys
 import qshot
-if (qshot.ROOT_EXTERNAL + '/untangle') not in sys.path:
-    sys.path.append(qshot.ROOT_EXTERNAL + '/untangle')
+if qshot.ROOT_EXTERNAL not in sys.path:
+    sys.path.append(qshot.ROOT_EXTERNAL)
 import untangle
 from qshot import Path
 

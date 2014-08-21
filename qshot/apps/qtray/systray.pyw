@@ -1,4 +1,14 @@
 import os, sys
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
 print sys.executable
 print __file__
 #from threading import Thread
@@ -8,7 +18,7 @@ try:
 except:
 	from PyQt4 import QtCore, QtGui
 
-from stuff import *
+from qshot.apps.qtray.stuff import *
 
 try:
 	import qshot
@@ -250,13 +260,13 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			if not self.launcher:
-				import qshot.apps.qtray.launcher_solan as launcher
+				import qshot.apps.qtray.launcher as launcher
 				self.launcher = launcher.QLaunch()
 			self.launcher.show()
 			self.launcher.raise_()
-			self.launcher.setFocus(True)
-			QtGui.QApplication.processEvents()
-			self.launcher.omnibar.setFocus(False)
+			#self.launcher.setFocus(True)
+			#QtGui.QApplication.processEvents()
+			#self.launcher.omnibar.setFocus(False)
 		elif activationReason==2:
 			rv(False)
 		#if activationReason==3 and 'qscripts_jj' in __file__:

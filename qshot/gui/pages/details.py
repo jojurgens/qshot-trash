@@ -549,6 +549,7 @@ class _FormBase(object):
 	__debug2 = register_logger(_LOGNAME+'._FormBase').warn
 
 	def __init__(self, daddy):
+		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
 		self.shot_group_dialog = None
@@ -596,6 +597,7 @@ class _FormBase(object):
 
 
 	def load(self, sourcedata):
+		self.__debug('_FormBase.load')
 		self.__debug('set values on %i sourcedata'%len(sourcedata))
 
 		self.set_dirty(False, '_load_form')
@@ -627,7 +629,11 @@ class _FormBase(object):
 
 
 	def set_widget_value(self, name, widget, rows):
-		self.__debug(name)
+		try:
+			self.__debug('set_widget_value %s %s' % (name, widget))
+		except:
+			self.__debug('set_widget_value UNICODE')
+
 		if isinstance(widget, QtGui.QLabel):
 			if name=='code':
 				widget.setText(rows[0]['code'])
@@ -671,6 +677,11 @@ class _FormBase(object):
 
 
 	def set_widget_value2(self, widget, value):
+		try:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+		except:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
 		if isinstance(widget, QtGui.QRadioButton):
@@ -706,6 +717,7 @@ class _FormBase(object):
 
 
 	def clear(self, save=False):
+		self.__debug('')
 		self.check_for_unsaved_changes()
 		# 'setting_initial_values' cancels set_dirty() while setting values
 		# Make sure you also set this in clear() methods on child classes
@@ -737,7 +749,8 @@ class _FormBase(object):
 
 
 	def is_dirty(self, widgets=None):
-		LOG('')
+		self.__debug('')
+		#LOG('')
 		if self.DADDY.setting_initial_values:
 			return
 		if widget and not isinstance(widgets, (list, tuple)):
@@ -753,6 +766,7 @@ class _FormBase(object):
 
 
 	def set_dirty(self, dirty=None, caller=''):
+		self.__debug('')
 		if dirty is None:
 			dirty = self.is_dirty()
 
@@ -762,6 +776,7 @@ class _FormBase(object):
 
 
 	def check_for_unsaved_changes(self):
+		self.__debug('')
 		#self.__debug2('dirty: %s'%self.dirty)
 		#self.gui.dirty.hide()
 		if not AUTO_SAVE and self.dirty:

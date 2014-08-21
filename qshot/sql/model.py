@@ -757,7 +757,8 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif self.linked_entity_type=='Shot':
 			linked_ids = [x.id for x in self.shots]
 			tasks = Task.find(Task.shot_id.in_(linked_ids),
-						      Task.step == step)
+						      Task.step == step,
+			                  precommit = False)
 		else:
 			raise Exception('not implemented')
 		if not linked_ids:
