@@ -1064,25 +1064,67 @@ BUTTON_STYLESHEET = {
 
 
 if __name__=='__main__':
-	ARGS = {'lazy': False,
-	        'seqname': u'q002.0',
-	        'parent': None,
-	        'load_take': None,
-	        'shotname': u'q002.0_s001.0',
-	        'shot_seconds': '3.2 sec',
-	        'length_with_handles': None,
-	        'lighting_camera': '',
-	        'shot_length': 79,
+	SHOT = {'code': u'q349.9_s001.0',
+	        'entity_type': 'Shot',
+	        'cut_duration': 24,
+	        'cut_in': 0,
+	        'cut_order': None,
+	        'cut_out': 23,
+	        'edit_in': 0,
+	        'edit_out': 23,
+	        'has_dialogue': True,
+	        'id': 20145,
+	        'project': {'code': u'solan2',
+	                    'id': 409,
+	                    'name': u'Solan og Ludvig 2',
+	                    },
+	        'project_id': 409,
 	        'projectname': u'solan2',
-	        'total_length': 0,
-	        'audiopath': '',
-	        'shot_id': 18574,
-	        'thumbnail': None,
-	        'animator': u'Cesar'}
+	        'seconds': '1.0 sec',
+	        'tasks': [{'step': u'anim',
+	                   'usernames': u'Bobby Bang'},
+	                  {'step': u'light',
+	                   'usernames': u'Morten.s'},
+	                  {'step': u'xsheet',
+	                   'usernames': u'Carl'}],
+	        'thumbnail': {'filmstrip': {'frames': 12,
+	                                    'gapsize': 2,
+	                                    'imageHeight': 180,
+	                                    'imageWidth': 3840,
+	                                    'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_filmstrip_%i.jpg',
+	                                    'sizes': '320'},
+	                      'thumbnail': {'imageHeight': 288,
+	                                    'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
+	                                    'sizes': [64, 128, 240, 320, 512, 720]}}}
+	import qshot.programs.dragon.commands as take_commands
+	ARGS = take_commands.extract_args_from_shot(SHOT)
+
+
+	assert ARGS == {'animator': u'Bobby Bang',
+	                'lighting_camera': u'Morten.s',
+	                'projectname': u'solan2',
+	                'seqname': u'q349.9',
+	                'shot_id': 20145L,
+	                'shot_length': 24L,
+	                'shot_seconds': '1.0 sec',
+	                'shotname': u'q349.9_s001.0'}
 
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	gui = CreateTakeGui(**ARGS)
-	applyScheme(gui)
-	gui.show()
+	window = CreateTakeGui(**ARGS)
+	applyScheme(window)
+	window.show()
+
+	ui = window.form.gui
+
+	def assert_gui_value(code, value):
+		widget = getattr(ui, code)
+		assert qth.getValue(widget) == value
+
+	assertions = [('f_animator', 'Bobby Bang'),
+	              ('f_lighting_camera', 'Morten.s'),
+	              ('f_camera_assistant', '')]
+	for ass in assertions:
+		assert_gui_value(*ass)
+
 	sys.exit(app.exec_())

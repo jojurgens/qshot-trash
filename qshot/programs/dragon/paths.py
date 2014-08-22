@@ -159,6 +159,8 @@ def resolve_takedata_from_path(takedir):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
 	#if takedir.endswith('.jpg') or
+	if 'qshot_unittests' in takedir:
+		takedir = takedir.splitroot()[1]
 
 	if takedir[-2] != 'X':
 		raise ArithmeticError('resolve_takedata_from_path() only accepts the exposure folder as argument')
