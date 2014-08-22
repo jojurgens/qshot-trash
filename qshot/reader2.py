@@ -465,16 +465,18 @@ def find_shots(conditions=None, project=None, sequences=None, linked=None,
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    'thumbnail': 'deferred'
+		    #'thumbnail': 'deferred'
 		})
-		try:
-			if sequences:
-				if 'solan' not in project or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred'
-			elif 'solan' not in project:
-					data['_thumbnail'] = 'deferred'
-		except:
-			pass
+		if data['projectname']!='kongsberg_uae':
+			data['thumbnail'] = 'deferred'
+			try:
+				if sequences:
+					if 'solan' not in project or sequences[0]['code']=='q349.8':
+						data['_thumbnail'] = 'deferred'
+				elif 'solan' not in project:
+						data['_thumbnail'] = 'deferred'
+			except:
+				pass
 
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
