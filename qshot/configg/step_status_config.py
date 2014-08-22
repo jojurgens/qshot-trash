@@ -170,7 +170,7 @@ CONFIG = _(
 
         kongsberg_uae = _(
             steps = _(Asset = ('model', 'proxy', 'texture', 'shading', 'rig'),
-                      Shot  = ('layout', 'anim', 'light', 'render', 'vfx', 'comp'))
+                      Shot  = ('block', 'anim', 'light', 'render', 'vfx', 'comp'))
             ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
