@@ -148,8 +148,6 @@ def extract_args_from_shot(shot):
 	"""Extracts the arguments required by CreateTakeGui from a shot"""
 	import qshot.api._base as api
 	shot = api.resolve('Shot', shot)
-	anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
-	light_task = [t for t in shot['tasks'] if t['step']=='light']
 	ARGS = dict(projectname = shot['projectname'],
                 seqname     = shot['seqname'],
                 shotname    = shot['code'],
@@ -158,10 +156,13 @@ def extract_args_from_shot(shot):
                 shot_seconds= shot['seconds'],
                 #thumbnail   = shot['thumbnail']
                 )
-	if anim_task:
-		ARGS['animator'] = anim_task[0]['usernames']
-	if light_task:
-		ARGS['lighting_camera'] = light_task[0]['usernames']
+	if shot['tasks']:
+		anim_task  = [t for t in shot['tasks'] if t['step']=='anim']
+		light_task = [t for t in shot['tasks'] if t['step']=='light']
+		if anim_task:
+			ARGS['animator'] = anim_task[0]['usernames']
+		if light_task:
+			ARGS['lighting_camera'] = light_task[0]['usernames']
 	return ARGS
 
 

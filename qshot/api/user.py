@@ -24,7 +24,7 @@ User = _m.User
 ##	return entity
 
 
-def create_user(firstname, lastname='', code='', assert_unique=True, commit=True, **kwargs):
+def create(firstname, lastname='', code='', assert_unique=True, commit=True, **kwargs):
 	name = kwargs.pop('name', '%s %s' % (firstname, lastname))
 	U = User
 	if not code:

@@ -271,9 +271,14 @@ class EntityPage(object):
 			# configs that are passed explicitely to this constructor trump everything else
 			for k, v in config_page.items():
 				if isinstance(v, dict):
-					self.config_page.setdefault(k, {})
-					for kk, vv in v.items():
-						self.config_page[k][kk] = vv
+					if self.config_page.get(k, -38837837) is None:
+						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
+						self.config_page[k] = v
+					else:
+						# eh, so should we update the dict if values not present or what?
+						self.config_page.setdefault(k, {})
+						for kk, vv in v.items():
+							self.config_page[k][kk] = vv
 				else:
 					self.config_page[k] = v
 

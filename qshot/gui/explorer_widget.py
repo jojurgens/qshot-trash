@@ -351,6 +351,14 @@ class ExplorerWidget(QtGui.QWidget):
 		args = self._shitfuck_args
 		args.update(args.pop('kwargs'))
 		args.pop('self')
+		self.set_shitfucker(**args)
+
+		if 'solan' in link and 'xsheet' in link:
+			# we could use lots of warnings likethis
+			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
+			        ('The X-Sheet folder has been created. To set up the actual '
+			         'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+			        QtGui.QMessageBox.Ok)
 
 
 class ToolBar(QtGui.QToolBar):

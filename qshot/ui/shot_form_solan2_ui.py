@@ -1700,7 +1700,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(QtGui.QApplication.translate("Form", "Alt+A", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt import QtWebKit
-from qshot.gui.pages.detail_widgets import LayersToShoot
+from qshot.gui.pages.details_widgets import LayersToShoot
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import TagTextEdit, ComboBox, CompletionTextEdit, LineEdit

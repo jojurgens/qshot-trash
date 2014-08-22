@@ -28,6 +28,8 @@ aperture is disabled in gui.
 If ``False``, setting aperture is enabled in gui not extracted from take.xml. """
 
 
+SET_TAKE_LENGTH_IN_GUI = False
+
 PROJECT_CONFIG = {
   'hakkebakke_pilot': {
     'take_padding':  1,

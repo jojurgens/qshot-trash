@@ -191,11 +191,11 @@ class CreateUsers(CreateEntity):
 	ui_file = create_user_ui
 
 	def _create_entities(self, firstname, lastname, email, email_private, phone, working, **kwargs):
-		import qshot.sql.api as api
+		import qshot.api.user as api_user
 		try:
-			create = api.create_user(firstname, lastname, email=email, email_private=email_private,
-			                         phone=phone, working=working)
-		except api.UniqueNameError as err:
+			create = api_user.create(firstname, lastname, email=email, email_private=email_private,
+			                              phone=phone, working=working)
+		except api_user.UniqueNameError as err:
 			self.show_error('Duplicate name error', err)
 			return False
 		return [create]
@@ -440,6 +440,6 @@ def show_dialog(parent, entity_type, project=None):
 
 
 if __name__=='__main__':
-	cuts = CreateAsset.launch(dark=True, project='knutsen')
-	cuts = CreateUsers.launch(dark=True, project='knutsen')
+	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
+	cuts = CreateUsers.launch(dark=True, sysexit=False)
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

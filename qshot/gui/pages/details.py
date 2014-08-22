@@ -677,15 +677,16 @@ class _FormBase(object):
 
 
 	def set_widget_value2(self, widget, value):
-		try:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
-		except:
-			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
 		if isinstance(widget, QtGui.QRadioButton):
 			return
+		try:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), value))
+		except UnicodeDecodeError:
+			self.__debug('set_widget_value2 %s %s' % (widget.objectName(), 'UNICODE'))
+
 		widget.setStyleSheet('')
 
 		if hasattr(widget, 'setValue') \
