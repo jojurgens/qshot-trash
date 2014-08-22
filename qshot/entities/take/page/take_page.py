@@ -97,9 +97,9 @@ class Page(shot_page.Page):
 	def show_create_gui2(self, shot): # decrepate
 		if CONFIG.reload_dragon:
 			reload(take_actions)
-		gui = take_actions.show_create_gui2(self.widget, self, shot)
+		gui = take_actions.show_create_gui__receive_shot_arg(self.widget, self, shot)
 
-		#self.DADDY._take_guis.append(weakref.proxy(gui))
+		#self.DADDY._take_guis.append(weakref.pro	xy(gui))
 		self._create_take_guis.append(weakref.proxy(gui))
 
 	def show_edit_gui(self):
@@ -109,6 +109,9 @@ class Page(shot_page.Page):
 
 	def show_qtake(self):
 		gui = take_actions.show_QTAKE___edit_or_create(self, noisy=True)
+		self._create_take_guis.append(object)
+		import weakref
+		self._create_take_guis.append(weakref.proxy(gui))
 		if gui is False:
 			self.cmd_create()
 

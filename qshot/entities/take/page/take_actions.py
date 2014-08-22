@@ -1,24 +1,28 @@
+import time
 import qshot.config as CONFIG
 
-def show_create_gui2(parent, daddy, shot):
+def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None):
 	import qshot.programs.dragon.create_take_gui as cr
 	if CONFIG.reload_dragon:
 		reload(cr)
-	# Note: When called from Shot page, the CreateTake gui is child of the take
-	# subtab page, so that it's the same when CreateTake is launched from Details tab
-	# or from the Take subtab.
-	# If this is called from main take page, that is the parent
-	if shot:
-		import qshot.programs.dragon.commands as dragon_commands
-		args = dragon_commands.extract_args_from_shot(shot)
-		gui = cr.CreateTakeGui(parent, **args)
-	else:
-		gui = cr.CreateTakeGui(parent)
+	"""
+	Note: When called from Shot page, the CreateTake gui is child of the take
+	subtab page, so that it's the same when CreateTake is launched from Details tab
+	or from the Take subtab.
+	If this is called from main take page, that is the parent."""
+	tm = time.time()
+	import qshot.programs.dragon.commands as dragon_commands
+	args = dragon_commands.extract_args_from_shot(shot_record)
+	print 'resolved shot', round(time.time()-tm, 3)
+
+	tm = time.time()
+	gui = cr.CreateTakeGui(parent, load_take=load_take, **args)
 
 	gui.take_created.connect(lambda t: on_take_edited(daddy, t))
 	gui.take_saved.connect(  lambda t: on_take_edited(daddy, t))
 
 	gui.show()
+	print 'built gui', round(time.time()-tm, 3)
 	return gui
 
 def quick_create(shot, text, error_callback=None):
@@ -111,9 +115,10 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 		shot = shot['data'][0]
 
 	# launch the gui
-	gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
-	gui.take_saved.connect(lambda r: on_take_edited(page, r))
-	gui.show()
+	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
+	gui = show_create_gui__receive_shot_arg(None, page, shot_record=shot, load_take = take)
+	#gui.take_saved.connect(lambda r: on_take_edited(page, r))
+	#gui.show()
 	return gui
 
 
