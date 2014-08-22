@@ -21,7 +21,7 @@ elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
 	mysql_test_database = False
 	print 'QVISTEN USER'
 
-elif os.getenv('USER', os.getenv('USERNAME'))=='xxxxjo' \
+elif os.getenv('USER', os.getenv('USERNAME'))=='jxo' \
      and socket.gethostname().lower()=='stasjon70':
 	mysql_hostname = 'stasjon70'
 	mysql_user = 'root'

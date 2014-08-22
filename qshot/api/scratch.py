@@ -2,6 +2,25 @@ import re
 import qshot.sql.model as m
 
 
+def get_next_shotnumber(shots, insert_after=None):
+	if not shots:
+		return 1
+	import qconfig.naming as nm
+	nm.shotnum(shots[-1])
+	if not insert_after:
+		shotnum = nm.shotnum(shots[-1])
+		shotnum = int(str(shotnum).split('.')[0]) + 1
+		return shotnum
+
+
+def get_insert_shotnums(num_shots, insert_after, insert_before):
+	import qconfig.naming as nm
+	start = nm.shotnum(insert_after) + 1
+	end = nm.shotnum(insert_before) - 1
+	if not insert_after:
+		shotnum = nm.shotnum(shots[-1])
+		shotnum = int(str(shotnum).split('.')[0]) + 1
+		return shotnum
 
 def expand_shotname(text):
 	try:
