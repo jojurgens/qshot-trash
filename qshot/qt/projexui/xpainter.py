@@ -26,7 +26,7 @@ __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
 
-from xqt import QtGui
+from qshot.qt import QtGui
 
 
 class XPainter(QtGui.QPainter):

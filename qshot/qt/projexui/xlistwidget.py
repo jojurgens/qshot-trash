@@ -17,14 +17,15 @@ __email__           = 'team@projexsoftware.com'
 
 #------------------------------------------------------------------------------
 
-import projex.text
+#import projex.text
 import re
 import weakref
 
-from projex.text import nativestring
-from projexui import resources
-from xqt import QtCore, QtGui
-from projexui.xpainter import XPainter
+#from projex.text import nativestring
+nativestring = unicode
+##from projexui import resources
+from qshot.qt import QtCore, QtGui
+from qshot.qt.projexui.xpainter import XPainter
 
 DATATYPE_FILTER_EXPR = re.compile('((\w+):([\w,\*]+|"[^"]+"?))')
 
@@ -125,8 +126,8 @@ class XListGroupItem(QtGui.QListWidgetItem):
         btn.setSizePolicy(QtGui.QSizePolicy.Expanding,
                           QtGui.QSizePolicy.Preferred)
 
-        ico = 'img/treeview/triangle_down.png'
-        btn.setIcon(QtGui.QIcon(resources.find(ico)))
+##        ico = 'img/treeview/triangle_down.png'
+##        btn.setIcon(QtGui.QIcon(resources.find(ico)))
 
         font = btn.font()
         font.setBold(True)
@@ -269,7 +270,7 @@ class XListGroupItem(QtGui.QListWidgetItem):
 class XListWidget(QtGui.QListWidget):
     """ Advanced QTreeWidget class. """
 
-    __designer_icon__ = resources.find('img/ui/listbox.png')
+##    __designer_icon__ = resources.find('img/ui/listbox.png')
 
     def __init__( self, *args ):
         super(XListWidget, self).__init__(*args)
@@ -611,13 +612,3 @@ class XListWidget(QtGui.QListWidget):
 
 # define the designer properties
 __designer_plugins__ = [XListWidget]
-if __name__=='__main__':
-    from projexui.qt import QtGui
-    app = QtGui.QApplication([])
-    widget = XListWidget(None)
-    widget.addItem('akka')
-    widget.addItem('bakka')
-    widget.addItem('bonka')
-    widget.setHint('k')
-    widget.show()
-    app.exec_()

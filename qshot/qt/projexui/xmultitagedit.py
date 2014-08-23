@@ -10,14 +10,19 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software, LLC'
 __email__           = 'team@projexsoftware.com'
 
-import projexui
-from projex.text import nativestring
-from projexui.qt import Signal, Slot, Property
-from projexui.qt.QtCore import QSize,\
+# qshot changes
+ROUNDED_RECT = 5
+PAINT_UGLY_BORDER = False
+
+#import projexui
+#from projex.text import nativestring
+nativestring = unicode
+from qshot.qt.QtCore import Signal, Slot, Property
+from qshot.qt.QtCore import QSize,\
                                Qt,\
                                QMimeData
 
-from projexui.qt.QtGui import QListWidgetItem,\
+from qshot.qt.QtGui import QListWidgetItem,\
                               QItemDelegate,\
                               QFontMetrics,\
                               QPixmap,\
@@ -26,8 +31,8 @@ from projexui.qt.QtGui import QListWidgetItem,\
                               QColor,\
                               QApplication
 
-from projexui import resources
-from projexui.widgets.xlistwidget import XListWidget
+##from projexui import resources
+from qshot.qt.projexui.xlistwidget import XListWidget
 
 #------------------------------------------------------------------------------
 
@@ -87,7 +92,8 @@ class XMultiTagDelegate(QItemDelegate):
 
         :return     <QWidget> || None
         """
-        multi_tag = projexui.ancestor(self, XMultiTagEdit)
+        multi_tag = self.parent()
+        #projexui.ancestor(self, XMultiTagEdit)
 
         edit = QLineEdit(parent)
         edit.setFrame(False)
