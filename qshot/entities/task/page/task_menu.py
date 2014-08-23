@@ -6,17 +6,19 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.entities.user.find as find
 import qshot.qgrid.menus
+import qshot.entities.asset.asset_menus as asset_menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 SHOW_EXTRA_SHIT = True
 
+"""
+asset actions refactor
 def file_operations_menu(self, parent_menu=None, task_specific=True):
 	import qshot.programs.maya.maya_overrides as maya_overrides
 	maya_overrides.file_operations_menu(self, parent_menu)
-
-
+"""
 class _TaskSummaryMenu_base(object):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'._TaskSummaryMenu_base').debug
@@ -26,7 +28,10 @@ class _TaskSummaryMenu_base(object):
 		self.__debug('')
 		self.parent_menu = parent_menu or self
 
-		file_operations_menu(self, parent_menu)
+		# asset actions refactor
+		# file_operations_menu(self, parent_menu)
+		asset_menus.taskmenu_asset_commands(self, parent_menu)
+
 		self.addSeparator()
 
 		step = self.columnConfig.step

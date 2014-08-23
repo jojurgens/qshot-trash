@@ -123,8 +123,13 @@ class ViewContextMenu(QtGui.QMenu):
 	def add_items(self):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Asset':
+			"""
+			asset actions refactor
 			import qshot.programs.maya.maya_overrides as maya_overrides
 			maya_overrides.none_task_file_operations(self)
+			"""
+			import qshot.entities.asset.asset_menus as asset_menus
+			asset_menus.assetmenu_file_operations(self)
 
 
 	def add_items_last(self):
