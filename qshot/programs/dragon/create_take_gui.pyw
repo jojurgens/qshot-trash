@@ -1,6 +1,10 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+"""BUGS:
+resolve_takedata_from_path Fails when more than 10 takes
+"""
+
 """
 http://en.wikipedia.org/wiki/Kernel_panic
 http://en.wikipedia.org/wiki/Sleeping_barber_problem
@@ -13,6 +17,9 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 FAEN TA DETTE ASS:
 
+SELECT * FROM eventlog
+WHERE (projectname='solan2' AND entity_name='q016.0_s001.0' AND created_at>'2014-08-03')
+OR (projectname='solan2_animatic35' AND entity_name='q019.0_s001.0')
 
 
 På begynnelsen av 2000 tallet tilhørte data animasjon fortsatt
@@ -207,6 +214,7 @@ class CreateTakeGui(window2.MainWindow):
 		    }
 		if not lazy:
 			self.build()
+		self.setWindowTitle('QTake #%s'%id(self))
 
 		# a bit hacky, but hey
 		if load_take:
@@ -223,7 +231,7 @@ class CreateTakeGui(window2.MainWindow):
 ##			self.load_shot(self.args['shot_record'])
 ##		else:
 		# no, gui MUST be called correctly!
-			self.form.set_values_from_shot(**self.args)
+		self.form.set_values_from_shot(**self.args)
 
 
 	def settingsWrite(self):
@@ -305,7 +313,7 @@ class CreateTakeGui(window2.MainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		if not self._validate_length():
+		if dragon_config.SET_TAKE_LENGTH_IN_GUI and not self._validate_length():
 			return
 		if not self._validate_xsheet(paths['xsheet']):
 			return
@@ -358,7 +366,8 @@ class CreateTakeGui(window2.MainWindow):
 			self.form.set_edit_mode('edit', reload_takes=True,
 			                        select_take=new_take.code)
 
-			self.showInformation('Happy', 'Take created')
+			if not self.args['_show_messageboxes']:
+				self.showInformation('Happy', 'Take created')
 
 
 	def keyPressEvent(self, event):
@@ -375,6 +384,8 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def _validate_xsheet(self, xsheet_path):
+		if not self.args['_show_messageboxes']:
+			return True
 		self.__debug('')
 		# todo: also check audio
 		if not xsheet_path.exists():
@@ -396,19 +407,21 @@ class CreateTakeGui(window2.MainWindow):
 		return True
 
 
-	def _validate_length(self):
-		self.__debug('')
-		if 'anim' in self.form.get('layer'):
-			if self.form.get('length') != self.lengths['length_with_handles']:
-				msg = QtGui.QMessageBox
-				ask = msg.question(self,
-				        'Not default length',
-				        ('The correct length for this shot is %i (including handles).\n'
-				        'Are you sure you want to create a take with different length') \
-				        % self.lengths['length_with_handles'],
-				        msg.Yes | msg.No, msg.Yes)
-				return ask == msg.Yes
-		return True
+	if dragon_config.SET_TAKE_LENGTH_IN_GUI:
+		def _validate_length(self):
+			return
+			self.__debug('')
+			if 'anim' in self.form.get('layer'):
+				if self.form.get('length') != self.lengths['length_with_handles']:
+					msg = QtGui.QMessageBox
+					ask = msg.question(self,
+						    'Not default length',
+						    ('The correct length for this shot is %i (including handles).\n'
+						    'Are you sure you want to create a take with different length') \
+						    % self.lengths['length_with_handles'],
+						    msg.Yes | msg.No, msg.Yes)
+					return ask == msg.Yes
+			return True
 
 
 	def shoot(self):
@@ -516,6 +529,10 @@ class Form(QtCore.QObject, details._FormBase):
 		self.gui.f_shutter.addItem('')
 		for x in dragon_config.SHUTTER:
 			self.gui.f_shutter.addItem(x)
+
+		if not dragon_config.SET_TAKE_LENGTH_IN_GUI:
+			self.gui.f_length.hide()
+			self.gui.button_length.hide()
 
 
 	def _connect_slots(self):
@@ -873,7 +890,6 @@ class AngryBobby(QtGui.QDialog):
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
 
-		self.setWindowTitle(title)
 		self.gui.message.setText(message)
 
 		if showOk and showCancel:

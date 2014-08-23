@@ -171,6 +171,7 @@ def resolve_takedata_from_path(takedir):
 	shotname     = takedir.name[:13].replace('-','.')
 	layer        = takedir.name[14:-6]
 	exposure_num = int(takedir[-1])
+	# BUG: This fails with more than 10 takes!
 	takenum      = int(takedir[-4])
 	#takestr      = 't%0'+str(1)+'d'
 	code         = takedir.name

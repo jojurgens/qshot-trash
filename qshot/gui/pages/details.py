@@ -90,6 +90,7 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 		self.form._setupUi()
 		self.form._connect_slots()
+		self.form._setup_completers()
 		self.form._fill_combos()
 		self._signalProxy_resized = \
 	        qshot.qt.delayedSignalProxy.SignalProxy(self._resized,
@@ -956,6 +957,7 @@ class Form(_FormBase):
 		self._connect_help(DADDY)
 		self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(DADDY)
+		self._set_widget_stylesheets()
 		self._connect_puppet_widgets()
 
 		self.gui.button_showShotGroup.clicked.connect(
@@ -1018,12 +1020,16 @@ class Form(_FormBase):
 				widget.currentIndexChanged[str].connect(
 			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
 
-			elif isinstance(widget, (details_widgets.CompletionTextEdit, details_widgets.LineEdit)):
+			elif isinstance(widget, (details_widgets.CompletionTextEdit,
+			                         details_widgets.LineEdit)):
 				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-				widget.looseFocus.connect(self._on_widget_lost_focus)
+				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+
+			elif isinstance(widget, details_widgets.TagWidget):
+				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
@@ -1036,6 +1042,31 @@ class Form(_FormBase):
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
 
 
+	def _set_widget_stylesheets(self):
+		return
+##		for name, widget in self.widgets().items():
+##			try:
+##				widget.setFrame(QtGui.QFrame.NoFrame)
+##			except:
+##				pass
+##			if isinstance(widget, (QtGui.QComboBox,
+##			                       QtGui.QTextEdit,
+##			                       QtGui.QLineEdit,
+##			                       QtGui.QListWidget)):
+##				palette = widget.palette()
+##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
+##				brush.setStyle(QtCore.Qt.SolidPattern)
+##				palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
+##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
+##				brush.setStyle(QtCore.Qt.SolidPattern)
+##				palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+##				brush = QtGui.QBrush(QtGui.QColor(0, 255, 0))
+##				brush.setStyle(QtCore.Qt.SolidPattern)
+##				palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+##				widget.setPalette(palette)
+##				print 'PALETTE',name
+
+
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
 			if name.startswith('add_puppet_'):
@@ -1044,6 +1075,7 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
+	def _setup_completers(self):
 		puppet_names = []
 		for pu in cnf.PUPPET:
 			puppet_names.extend(pu.split(' '))
@@ -1063,7 +1095,7 @@ class Form(_FormBase):
 		self.gui.f_sm_rig.setCompleter(
 	                  details_widgets.DictionaryCompleter(cnf.PUPPET+cnf.PROP, self.DADDY))
 
-
+		# tags completer
 		import qshot.api.cache as api_cache
 		project_id = self.DADDY.config_page['project']['id']
 		tags = api_cache.Tags.get('Shot', project_id)

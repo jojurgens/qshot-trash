@@ -27,7 +27,7 @@
   </property>
   <property name="windowIcon">
    <iconset>
-    <normaloff>../../icons/icons/film/camera.png</normaloff>../../icons/icons/film/camera.png</iconset>
+    <normaloff>../../icons/icons/film/camera_red_circle.png</normaloff>../../icons/icons/film/camera_red_circle.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -470,7 +470,6 @@ QPushButton::hover {
           </item>
          </layout>
          <zorder>button_shoot</zorder>
-         <zorder>groupBox</zorder>
          <zorder>verticalSpacer_4</zorder>
          <zorder></zorder>
         </widget>
@@ -1546,7 +1545,7 @@ QPushButton::checked {
       <zorder>frame</zorder>
       <zorder>groupBox</zorder>
       <zorder>groupBox_2</zorder>
-      <zorder></zorder>
+      <zorder>horizontalSpacer</zorder>
      </widget>
     </item>
     <item>

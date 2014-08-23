@@ -74,6 +74,7 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
                   projectdir = '',
                   head=HEAD, tail=TAIL, fps=FPS, offset=OFFSET,
                   is_first=False, is_last=False):
+	# todo: seq_in, seq_out are same as edit_in, edit_out
 	pre_silence = 0
 	post_silence = 0
 	if is_first:
@@ -181,12 +182,16 @@ def get_cutlist(projectname='', seqname='', shots=None):
 	                           Shot.seqname==seqname)
 	cutlist = []
 	for i, s in enumerate(shots):
+		project_root = s.project.path_root
+		if not project_root:
+			# what the fuckbang. investigate later
+			project_root = s.project.rootdir
 		cut = get_frameshit(s.projectname,
 		                    s.seqname,
 		                    s.code,
 		                    s.edit_in,
 		                    s.edit_out,
-		                    s.project.path_root,
+		                    project_root,
 		                    is_first = (i==0),
 		                    is_last = (i==len(shots)-1))
 		# Add the shot instance to each cut entry here. Dont do it in get_frameshit();

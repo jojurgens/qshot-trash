@@ -1597,6 +1597,8 @@ class Header(qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.big_buck_bunny.getQIcon())
 		elif project['code'] in ('all','assetlib'):
 			self.logoButton.setIcon(qicons.qvisten.stratos.getQIcon())
+		elif 'kongsberg' in project['code']:
+			self.logoButton.setIcon(qicons.qvisten.kongsberg.getQIcon())
 		else:
 			self.logoButton.setIcon(qicons.qvisten.cow_big.getQIcon())
 

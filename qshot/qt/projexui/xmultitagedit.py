@@ -22,6 +22,7 @@ from qshot.qt.QtCore import QSize,\
      Qt,\
      QMimeData
 
+from qshot.qt import QtGui
 from qshot.qt.QtGui import QListWidgetItem,\
      QItemDelegate,\
      QFontMetrics,\
@@ -129,7 +130,7 @@ class XMultiTagDelegate(QItemDelegate):
                     index   | <QModelIndex>
         """
         if not PAINT_UGLY_BORDER:
-			option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
+            option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
         # draw the background
         edit = self.parent()
         item = edit.item(index.row())
