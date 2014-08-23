@@ -170,25 +170,28 @@ class CreateTakeGui(window2.MainWindow):
 	             projectname  = '',
 	             seqname      = '',
 	             shotname     = '',
-	             shot_record  = None,
+##	             shot_record  = None,
 	             shot_id      = None,
 	             shot_length  = None,
 	             shot_seconds = None,
 	             length_with_handles = None,
 	             animator     = '',
 	             lighting_camera = '',
-	             audiopath    = '',
+	             #audiopath    = '',
 	             thumbnail    = None,
-	             total_length = 0,
+	             #total_length = 0,
 	             load_take = None,
-	             lazy = False):
+	             lazy = False,
+
+	             # unittest hacks
+	             _show_messageboxes = True):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		set_windows_app_id('Qtake')
 		self.__debug('CLEAR_LOGVIEW!')
 
 		self.DICT = self.__dict__
 
-		# okay, just do it here. We dont wasnna have to query database and all that
+		# okay, just do it here. We dont wanna have to query database and all that
 		# in order to use dragon.cuts,get_cutlist()
 		if not length_with_handles and shot_length:
 			length_with_handles  = shot_length + 20
@@ -215,10 +218,11 @@ class CreateTakeGui(window2.MainWindow):
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
-		if 'shot_record' in self.args:
-			# this is stupid - called in different ways when loading from qhsot and when setting  shot inside here
-			self.load_shot(self.args['shot_record'])
-		else:
+##		if self.args.get('shot_record'):
+##			# this is stupid - called in different ways when loading from qhsot and when setting  shot inside here
+##			self.load_shot(self.args['shot_record'])
+##		else:
+		# no, gui MUST be called correctly!
 			self.form.set_values_from_shot(**self.args)
 
 
@@ -230,27 +234,28 @@ class CreateTakeGui(window2.MainWindow):
 
 	def __load():pass
 
-	def load_shot(self, shot):
-		self.__debug('')
-
-		args = dragon_commands.extract_args_from_shot(shot)
-		shot = api.resolve('Shot', shot)
-		tasks = shot.tasks
-
-		print 'resolved',shot
-		shotdata = shot.extract()
-		self.args['shotname'] = shot.code
-		self.args['shot_seconds'] = shot.seconds
-		self.args['shot_length'] = shot.cut_duration
-
-		if shot['tasks']:
-			tasks = dict((t['step'],t) for t in shot['tasks'])
-			if 'anim' in tasks:
-				self.args['animator'] = tasks['anim']['usernames']
-			if 'light' in tasks:
-				self.args['lighting_camera'] = tasks['anim']['usernames']
-
-		self.form.set_values_from_shot(**self.args)
+##	def load_shot(self, shot_record):
+##		self.__debug('')
+##		# NO!
+##		shot_record = dragon_commands.extract_args_from_shot(shot_record)
+##		self.args.update(shot_record)
+####		shot = api.resolve('Shot', shot)
+####		tasks = shot.tasks
+##
+####		print 'resolved',shot
+####		shotdata = shot.extract()
+####		self.args['shotname'] = shot.code
+####		self.args['shot_seconds'] = shot.seconds
+####		self.args['shot_length'] = shot.cut_duration
+####
+####		if shot['tasks']:
+####			tasks = dict((t['step'],t) for t in shot['tasks'])
+####			if 'anim' in tasks:
+####				self.args['animator'] = tasks['anim']['usernames']
+####			if 'light' in tasks:
+####				self.args['lighting_camera'] = tasks['anim']['usernames']
+##
+##		self.form.set_values_from_shot(**self.args)
 
 
 	def fetch_takes(self):
