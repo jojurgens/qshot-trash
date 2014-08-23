@@ -304,6 +304,7 @@ def StatusCell_set_data(self):
 ##				self._icons[status[0].code] = QtGui.QPixmap(img)
 ##				self.pixmap = self._icons[status[0].code]
 
+RELOAD_STATUS_PAINT = False
 def StatusDelegate__paint(self, painter, option, index, data):
 	data = data or index.internalPointer().itemData[index.column()]
 
@@ -321,32 +322,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\
 	   and data.value.code not in ('rej', 'omt','hld'):
-		try:
-			progress = int((w/100.0) * (data.value.progress * 1))
-		except Exception as err:
-			progress = None
-			print 'paint error', data.value.code, repr(err)
-		if progress:
-			rect_dimensions = x, y, progress, (h,40)[h>40]
-			rect = QtCore.QRect(*rect_dimensions)
-			color = QtGui.QColor(76,116,59) # green
-			#color = QtGui.QColor(76, 128, 191) # very blue
-			color = QtGui.QColor(68, 121, 186) # blue
-
-			#pen = QtGui.QPen(color)
-			#pen.setColor(color)
-			#pen.setWidth(22)
-			painter.setPen(color.toRgb())
-			painter.drawRect(rect) # ltrb
-			painter.fillRect(rect, color)
-
-			if h<43:
-				pen = QtGui.QPen(QtGui.QColor(57,57,57))
-				pen.setWidth(1)
-				painter.setPen(pen)
-				painter.drawLine(x,y,w+1066,y)
-
-
+		draw_progress_bar(painter, data, x, y+16, w, 2)
 
 	fontColor = QtGui.QColor(*COLORS['text'][1])
 	painter.setPen(fontColor.toRgb())
@@ -374,4 +350,60 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	                     h - 2,
 	                     Qt.AlignLeft | Qt.AlignTop,
 	                     data.value_display)
+
+def draw_progress_bar(painter, data, x, y, w, h, FISTFUCK=None):
+	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
+		return
+	status = data.value.code
+	if FISTFUCK:
+		y = FISTFUCK.y() + FISTFUCK.height() - 19
+		h = 2
+	try:
+		progress = int((w/100.0) * (data.value.progress * 1))
+	except Exception as err:
+		progress = None
+		print 'paint error', status, repr(err)
+	if progress:
+		rect_dimensions = x, y, progress, h
+		rect = QtCore.QRect(*rect_dimensions)
+		if status in ('wtg', 'rdy'):
+			color = QtGui.QColor(105,105,105) # grey
+		elif status in ('layout', 'setup', 'block'):
+			color =QtGui.QColor(196,211,246)	 # blue
+			#color =QtGui.QColor(158,0,93)	 # lilla
+		elif status == 'anim':
+			color = QtGui.QColor(143,150,235)
+		elif status in ('sim', 'fx'):
+			color = QtGui.QColor(146,175,236)
+		elif status == 'light':
+			color =QtGui.QColor(255,235,159)
+		elif status in ('render', 'vfx'):
+			color =QtGui.QColor(255,178,106)
+		elif status=='comp':
+			color = QtGui.QColor(76,116,59) # green
+			color = QtGui.QColor(255,203,245) # light pink
+		elif status=='fin':
+			color = QtGui.QColor(95,160,95) # green
+		else:
+			color = QtGui.QColor(1,160,102) # green
+
+		#color = QtGui.QColor(76, 128, 191) # very blue
+		#color = QtGui.QColor(68, 121, 186)	 # blue
+
+		#pen = QtGui.QPen(color)
+		#pen.setColor(color)
+		#pen.setWidth(22)
+		painter.setPen(color.toRgb())
+		painter.drawRect(rect) # ltrb
+		painter.fillRect(rect, color)
+
+		if h<43:
+			pen = QtGui.QPen(QtGui.QColor(57,57,57))
+			pen.setWidth(1)
+			painter.setPen(pen)
+			painter.drawLine(x,y,w+1066,y)
+
 	#painter.drawLine(x, y, x+20, y)
+
+
+

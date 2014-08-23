@@ -4,6 +4,7 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
+import qshot.scratch
 
 if 1:
 	def _paintFilmStrip(self, painter, option, index,
@@ -222,6 +223,11 @@ if 1:
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
 
+		rowdata = data._rowSourceData
+		if VIEW_TYPE=='boxView' and rowdata['entity_type'] == 'Shot':
+			if qshot.scratch.RELOAD_STATUS_PAINT:
+				reload(qshot.scratch)
+			qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, rect)
 		painter.restore()
 		if index:
 			self.drawGrid(painter, option, index)

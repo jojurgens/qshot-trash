@@ -199,10 +199,9 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
-		#import qshot.scratch
-		#reload(qshot.scratch)
+		if qshot.scratch.RELOAD_STATUS_PAINT:
+			reload(qshot.scratch)
 		qshot.scratch.StatusDelegate__paint(self, painter, option, index, data)
-
 
 
 

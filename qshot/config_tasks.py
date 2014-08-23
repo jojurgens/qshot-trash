@@ -325,21 +325,28 @@ def get_steps3(entity_type, projectname, playable=False):
 	if steps is False:
 		return []
 	return steps
+
 def get_artists(entity_type, projectname, step=None):
 	return CONFIG.tasks.get(projectname,{}).get('assignees', {}).get(step)
 
+
+
+import time
+STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
 def get_statuses(entity_type, projectname, step='', caller=''):
+	global STATUS_TOTAL_TIME
+	tm = time.time()
 	#print 'get_statuses', caller
 	if not entity_type:
-		raise ValueError('entity_type')
+		raise ArithmeticError('entity_type')
 
-	if entity_type == 'Shot':
-		status_list = STATUSES._projects.get(projectname, {}).get('Shot', [])
-		if not status_list:
-			status_list = get_shot_statuses('Shot', projectname)
+##	if entity_type == 'Shot':
+##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
+##		#if not status_list:
+##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
 
-	elif entity_type=='Task':
+	if entity_type=='Task':
 		if projectname not in ('pelle2','solan','solan2'):
 			codes = CONFIG.tasks.default.status
 			status_list = map_statuslist(codes)
@@ -353,26 +360,29 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
 		if not status_list:
-			status_list = get_shot_statuses('Version', projectname)
+			status_list = get_cached_statuses('Version', projectname)
 
 	else:
-		STATUSES._projects.setdefault(projectname, sdict())
-		status_list = STATUSES._projects[projectname].get('Take', [])
-		if not status_list:
-			status_list = CONFIG.status.default.Take
-			status_list = map_statuslist(status_list)
-			for i, st in enumerate(status_list):
-				print i, st, st.code, st.progress
-			STATUSES._projects[projectname]['Take'] = status_list
+		status_list = get_cached_statuses(entity_type, projectname)
+##		STATUSES._projects.setdefault(projectname, sdict())
+##		status_list = STATUSES._projects[projectname].get('Take', [])
+##		if not status_list:
+##			status_list = CONFIG.status.default.Take
+##			status_list = map_statuslist(status_list)
+##			for i, st in enumerate(status_list):
+##				print i, st, st.code, st.progress
+##			STATUSES._projects[projectname]['Take'] = status_list
 
 	# Annoying bug on knutsen/shot status - fix later
 	for i, st in enumerate(status_list):
 		if st is None:
 			status_list.pop(i)
 
-	# do some standard cleanup
+	# do some standard cleanup (hacky)
 	if step=='design':
 		status_list = [st for st in status_list if st.code not in ['tchk','tfix']]
+	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
+	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
 	return status_list
 
 
@@ -382,19 +392,39 @@ STEPS = Steps()
 STEPS2 = Steps2()
 STEPS3 = Steps3()
 
-def get_shot_statuses(entity_type, projectname):
+
+
+
+def get_cached_statuses(entity_type, projectname): # NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
+	## first see if a specific list of statuses have been defined for entities of given type on given project
+	cached_statuses = STATUSES.__class__._projects
+	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
+	if status_list:
+		return status_list
 	status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	# was in get_statuses
+	#status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 	if status_list:
 		status_list = status_list[:]
-	else:
+	else: # Just use the default statuses, if any have been defined
 		status_list = CONFIG.status.get('default', {}).get(entity_type)
 		if not status_list:
-			status_list = ['DEFAULT %s STATUS'%entity_type, 'wtg', 'rdy']
-			status_list.extend(get_steps3('Shot', projectname))
+			# on most none-task entity types, we use the task steps as statuses
+			tm = str(time.time()).split('.')[0]
+			ID = 'DEFAULT %s STATUS - %s' % (entity_type, tm)
+			status_list = [ID, 'wtg', 'rdy']
+			status_list.extend(get_steps3(entity_type, projectname))
 			status_list.extend(['fin', 'omt', 'hld'])
+	# cast entries to Status, and set weight
 	status_list = map_statuslist(status_list, unique=True)
-	STATUSES.__class__._projects[projectname] = _(entity_type = status_list)
+	cached_statuses.setdefault(projectname, sdict())
+	cached_statuses[projectname][entity_type] = status_list
 	return status_list
+
+
+
+
+
 
 def map_statuslist(status_list, unique=False):
 	for i, st in enumerate(status_list):
