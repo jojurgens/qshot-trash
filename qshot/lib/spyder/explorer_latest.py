@@ -362,6 +362,7 @@ class DirView(QTreeView):
 
 	def mouseDoubleClickEvent(self, event):
 		"""Reimplement Qt method"""
+		self.__debug('')
 		QTreeView.mouseDoubleClickEvent(self, event)
 		self.clicked()
 
@@ -373,9 +374,11 @@ class DirView(QTreeView):
 				self.directory_clicked(fname)
 			else:
 				self.open([fname])
+				self.__debug("open '%s'"%fname)
 
 	def directory_clicked(self, dirname):
 		"""Directory was just clicked"""
+		self.__debug('')
 		pass
 
 	#---- Drag
@@ -402,6 +405,8 @@ class DirView(QTreeView):
 	#---- File/Directory actions
 	def open(self, fnames=None):
 		"""Open files with the appropriate application"""
+		self.__debug('')
+		# OPEN FILE
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 		for fname in fnames:
