@@ -19,17 +19,17 @@ PAINT_UGLY_BORDER = False
 nativestring = unicode
 from qshot.qt.QtCore import Signal, Slot, Property
 from qshot.qt.QtCore import QSize,\
-                               Qt,\
-                               QMimeData
+     Qt,\
+     QMimeData
 
 from qshot.qt.QtGui import QListWidgetItem,\
-                              QItemDelegate,\
-                              QFontMetrics,\
-                              QPixmap,\
-                              QLineEdit,\
-                              QCompleter,\
-                              QColor,\
-                              QApplication
+     QItemDelegate,\
+     QFontMetrics,\
+     QPixmap,\
+     QLineEdit,\
+     QCompleter,\
+     QColor,\
+     QApplication
 
 ##from projexui import resources
 from qshot.qt.projexui.xlistwidget import XListWidget
@@ -128,6 +128,8 @@ class XMultiTagDelegate(QItemDelegate):
                     option  | <QStyleOption>
                     index   | <QModelIndex>
         """
+        if not PAINT_UGLY_BORDER:
+			option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
         # draw the background
         edit = self.parent()
         item = edit.item(index.row())
@@ -137,7 +139,10 @@ class XMultiTagDelegate(QItemDelegate):
             else:
                 painter.setBrush(edit.tagColor())
 
-            painter.drawRect(option.rect)
+            if ROUNDED_RECT:
+                painter.drawRoundedRect(option.rect, 5,5) # jj
+            else:
+                painter.drawRect(option.rect)
 
         painter.setBrush(Qt.NoBrush)
         painter.setPen(item.foreground().color())
@@ -149,7 +154,11 @@ class XMultiTagDelegate(QItemDelegate):
         if ( not isinstance(item, XMultiTagCreateItem) ):
             painter.setPen(edit.borderColor())
             painter.setBrush(Qt.NoBrush)
-            painter.drawRect(option.rect)
+            if ROUNDED_RECT:
+                painter.drawRoundedRect(option.rect, ROUNDED_RECT, ROUNDED_RECT) # jj
+            else:
+                painter.drawRect(option.rect) # jj
+
             painter.drawText(option.rect.right() - 14,
                              option.rect.top() + 1,
                              16,
@@ -160,7 +169,7 @@ class XMultiTagDelegate(QItemDelegate):
     def setModelData(self, editor, model, index):
         super(XMultiTagDelegate, self).setModelData(editor, model, index)
 
-        multi_tag = projexui.ancestor(editor, XMultiTagEdit)
+        multi_tag = self.parent()#projexui.ancestor(editor, XMultiTagEdit)
         multi_tag.setFocus()
 
 #------------------------------------------------------------------------------
@@ -169,7 +178,8 @@ class XMultiTagEdit(XListWidget):
     tagCreated = Signal(str)
     tagRemoved = Signal(str)
 
-    __designer_icon__ = resources.find('img/ui/tags.png')
+# jj
+##    __designer_icon__ = resources.find('img/ui/tags.png')
 
     def __init__( self, parent = None ):
         super(XMultiTagEdit, self).__init__(parent)
@@ -370,6 +380,7 @@ class XMultiTagEdit(XListWidget):
         :return     <bool> | consumed
         """
         if event.type() == event.KeyPress:
+##            print 'keyPress', event.key(), event.key() in (Qt.Key_Return, Qt.Key_Enter)
             if event.key() == Qt.Key_Backspace:
                 is_line_edit = isinstance(object, QLineEdit)
                 if not (is_line_edit and object.text()):
@@ -509,7 +520,7 @@ class XMultiTagEdit(XListWidget):
             return
 
         elif ( event.key() == Qt.Key_V and \
-             event.modifiers() == Qt.ControlModifier ):
+               event.modifiers() == Qt.ControlModifier ):
             self.paste()
             event.accept()
             return
@@ -759,9 +770,32 @@ class XMultiTagEdit(XListWidget):
 
 __designer_plugins__ = [XMultiTagEdit]
 
+TAGS = '''aardvark alligator anteater antelope ape armadillo ass
+badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
+canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
+coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
+elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
+gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
+hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
+jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
+llama lovebird lynx mandrill mare mink mole mongoose monkey moose
+mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
+newt ocelot opossum orangutan otter ox panda panther parakeet parrot
+peccary pig platypus polar pony porcupine porpoise prairie@dog puma
+puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
+sheep silver@fox skunk sloth snake springbok squirrel stallion steer
+tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
+wolf wolverine wombat woodchuck'''
+TAGS = TAGS.replace('\n', ' ').split(' ')
+TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
 if __name__=='__main__':
-    from projexui.qt import QtGui
+    import qshot.gui.pages.details_widgets as dw
+    from qshot.qt import QtGui
     app = QtGui.QApplication([])
     widget = XMultiTagEdit(None)
+    widget.setTags(['kangaroo','kid','kitten','koala'])
+    widget.setCompleter(QtGui.QCompleter(TAGS, widget))
     widget.show()
     app.exec_()
+
+    # aardvark,alligator,anteater,antelope
