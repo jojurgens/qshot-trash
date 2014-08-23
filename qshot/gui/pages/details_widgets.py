@@ -367,6 +367,30 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
+import qshot.qt.projexui.xmultitagedit as tagedit
+class TagWidget(tagedit.XMultiTagEdit):
+	valueChanged = Qc.pyqtSignal(object, unicode)
+
+	def __init__(self, parent=None):
+		super(TagWidget, self).__init__(parent)
+		self._defaultValue = None
+
+		self.tagCreated.connect(self._emitValueChanged)
+		self.tagRemoved.connect(self._emitValueChanged)
+
+	def setValue(self, value, blockSignals=True):
+		self._defaultValue = value
+		self.clear()
+		if not value:
+			return
+		if isinstance(value, basestring):
+			value = value.split(CONFIG.tag_separator)
+		self.setTags(value)
+
+	def _emitValueChanged(self, *x):
+		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
+
+
 class TagTextEdit(CompletionTextEdit):
 	def setValue(self, text, blockSignals=True):
 		self.blockSignals(blockSignals)
@@ -383,6 +407,13 @@ class TagTextEdit(CompletionTextEdit):
 			Qg.QMessageBox.warning(self, 'Error',
 			                          'Commas not allowed', Qg.QMessageBox.Ok)
 		super(TagTextEdit, self)._onTextChanged(*x)
+
+	def focusOutEvent(self, event):
+		super(TagTextEdit, self).focusOutEvent(event)
+		print 'focusOutEvent', self.objectName()
+		tags = self.tags()
+		self.looseFocus.emit(self, ','.join(tags))
+
 ##			#self.blockSignals(True)
 ##			text = text.replace(',',' ').replace('  ',' ')
 ##			self.setValue(text)

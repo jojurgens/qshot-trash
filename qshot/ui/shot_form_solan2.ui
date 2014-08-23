@@ -836,7 +836,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>740</height>
+               <height>720</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -926,7 +926,7 @@ QPushButton::pressed {
                         <property name="maximumSize">
                          <size>
                           <width>16777215</width>
-                          <height>40</height>
+                          <height>20</height>
                          </size>
                         </property>
                         <property name="font">
@@ -1249,17 +1249,11 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="TagTextEdit" name="f_tagstr">
-                           <property name="minimumSize">
-                            <size>
-                             <width>0</width>
-                             <height>0</height>
-                            </size>
-                           </property>
+                          <widget class="TagWidget" name="f_tagstr">
                            <property name="maximumSize">
                             <size>
-                             <width>237</width>
-                             <height>34</height>
+                             <width>16777215</width>
+                             <height>55</height>
                             </size>
                            </property>
                           </widget>
@@ -3597,14 +3591,14 @@ QPushButton::pressed {
    <header>qshot.qgrid.gridCombo</header>
   </customwidget>
   <customwidget>
-   <class>TagTextEdit</class>
-   <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>LayersToShoot</class>
    <extends>QTreeView</extends>
-   <header>qshot.gui.pages.detail_widgets</header>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>TagWidget</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>
@@ -3612,7 +3606,6 @@ QPushButton::pressed {
   <tabstop>f_sm_passes</tabstop>
   <tabstop>f_sm_anim</tabstop>
   <tabstop>f_sm_notes</tabstop>
-  <tabstop>f_tagstr</tabstop>
   <tabstop>f_sm_schedule</tabstop>
   <tabstop>shot_group</tabstop>
   <tabstop>f_sm_set</tabstop>

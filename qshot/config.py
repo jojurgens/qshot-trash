@@ -67,6 +67,7 @@ BETA_DELAYED_BUILD = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 
 MULTI_EXPOSURE = False # Take paths
+tag_separator = '#'
 # ------------------------------------------------------------------------------
 
 # more debug and beta settings
@@ -101,7 +102,7 @@ debug = {
     'reload_task_contextMenu': False,
     'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
-    'reload_dragon_create':   True,
+    'reload_dragon_create':   False,
     'reload_grid_menus':   False,
     'reload_take_find':    False,
     'reload_paint_thumbnail': False,

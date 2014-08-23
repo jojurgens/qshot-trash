@@ -323,7 +323,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 740))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 720))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -370,7 +370,7 @@ class Ui_Form(object):
 		self.verticalLayout_18.addWidget(self.layers_to_shoot)
 		self.f_sm_passes = CompletionTextEdit(self.solan_demoFrame)
 		self.f_sm_passes.setMinimumSize(QtCore.QSize(0, 0))
-		self.f_sm_passes.setMaximumSize(QtCore.QSize(16777215, 40))
+		self.f_sm_passes.setMaximumSize(QtCore.QSize(16777215, 20))
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		self.f_sm_passes.setFont(font)
@@ -511,9 +511,8 @@ class Ui_Form(object):
 		self.label_16.setObjectName(_fromUtf8("label_16"))
 
 		self.horizontalLayout_21.addWidget(self.label_16)
-		self.f_tagstr = TagTextEdit(self.frame_2)
-		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 0))
-		self.f_tagstr.setMaximumSize(QtCore.QSize(237, 34))
+		self.f_tagstr = TagWidget(self.frame_2)
+		self.f_tagstr.setMaximumSize(QtCore.QSize(16777215, 55))
 		self.f_tagstr.setObjectName(_fromUtf8("f_tagstr"))
 
 		self.horizontalLayout_21.addWidget(self.f_tagstr)
@@ -1463,8 +1462,7 @@ class Ui_Form(object):
 		Form.setTabOrder(self.f_title, self.f_sm_passes)
 		Form.setTabOrder(self.f_sm_passes, self.f_sm_anim)
 		Form.setTabOrder(self.f_sm_anim, self.f_sm_notes)
-		Form.setTabOrder(self.f_sm_notes, self.f_tagstr)
-		Form.setTabOrder(self.f_tagstr, self.f_sm_schedule)
+		Form.setTabOrder(self.f_sm_notes, self.f_sm_schedule)
 		Form.setTabOrder(self.f_sm_schedule, self.shot_group)
 		Form.setTabOrder(self.shot_group, self.f_sm_set)
 		Form.setTabOrder(self.f_sm_set, self.f_sm_prop_anim)
@@ -1700,10 +1698,9 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(QtGui.QApplication.translate("Form", "Alt+A", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.qt import QtWebKit
-from qshot.gui.pages.details_widgets import LayersToShoot
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import TagTextEdit, ComboBox, CompletionTextEdit, LineEdit
+from qshot.gui.pages.details_widgets import ComboBox, LayersToShoot, CompletionTextEdit, LineEdit, TagWidget
 
 if __name__ == "__main__":
 	import sys
