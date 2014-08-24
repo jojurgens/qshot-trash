@@ -595,35 +595,45 @@ def get_days_in_week(year=None, week=None, offset=0):
 
 
 
-
+MULTI_ALIAS = False
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 	#_LOG.debug(h.unicode_hack(task_filters))
 	table = m.TABLES[entity_type]
 
 	from sqlalchemy.orm import aliased
 	none_user_clauses = []
-	aliases = []
+	if MULTI_ALIAS:
+		aliases = []
 	user_condition = []
 	for condition_group in task_filters['conditions']:
 		for condition in condition_group['conditions']:
 			if condition[0] == 'task_assignees':
 				condition[0] = 'usernames'
 				condition[2] = [condition[2][0]['shortname']]
-		aliases.append(aliased(m.Task))
-		clause  = query_condition.do_condition(aliases[-1], condition_group)
+		if MULTI_ALIAS:
+			aliases.append(aliased(m.Task))
+			clause  = query_condition.do_condition(aliases[-1], condition_group)
+		else:			
+			clause  = query_condition.do_condition(m.Task, condition_group)
 		none_user_clauses.append(clause)			
 
 	if none_user_clauses:
-		aliases.append(table.tasks)
+		if MULTI_ALIAS:
+			aliases.append(table.tasks)
 		if task_filters['operator']=='any':
-			alias = aliased(m.Task)
-			shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+			if MULTI_ALIAS:
+				alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+			else:				
+				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
 		else:
-			alias = aliased(m.Task)
-			shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
+			if MULTI_ALIAS:
+				alias = aliased(m.Task)
+				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
+			else:
+				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
 	
 	shot_query = shot_query.group_by(m.Shot.id)
-	shot_query = shot_query.group_by(m.Shot.code)
 	return shot_query
 
 
