@@ -75,9 +75,15 @@ def has_subdirectories(path, include, exclude, show_all):
 		return False
 
 
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+
+
 class DirView(QTreeView):
+	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent=None):
+		self.__debug('')
 		super(DirView, self).__init__(parent)
 		self.name_filters = None
 		self.parent_widget = parent
@@ -90,6 +96,7 @@ class DirView(QTreeView):
 		self.fsmodel = None
 		self.setup_fs_model()
 		self._scrollbar_positions = None
+		self.DICT = self.__dict__
 
 	#---- Model
 	def setup_fs_model(self):

@@ -97,9 +97,12 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		values = []
 
-		operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
-		comparision = self.matchOptions.combo_comparison.currentText()
-		comparision = ['is_not','is'][comparision=='Status is']
+		if CONFIG.MORE_TASKFILTERS_OPTIONS:
+			operator = ['any','all'][self.matchOptions.rb_match_all.isChecked()]
+			comparision = self.matchOptions.combo_comparison.currentText()
+			comparision = ['is_not','is'][comparision=='Status is']
+		else:
+			comparision = 'is'			
 
 		conditions = []
 		for step, row in self.rows.items():

@@ -61,12 +61,12 @@ class LineEdit(Qg.QLineEdit):
 		print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.text())
 
-	def setDirty(self, onOff):
-		if onOff:
+	def setDirty(self, state):
+		if state:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		else:
 			self.setStyleSheet('border: 2px solid transparent')
-		self.dirty = onOff
+		self.dirty = state
 		if not self._defaultValue:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
@@ -218,20 +218,27 @@ class CompletionTextEdit(Qg.QTextEdit):
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
-	def setDirty(self, onOff=None):
-		#print 'setDirty', onOff, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
-		if onOff is None:
+	def setDirty(self, state=None):
+		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
+		if state is None:
 			currentText = self.toPlainText()
 			if currentText in (None, '') and self._defaultValue in (None, ''):
-				onOff = False
+				state = False
 			else:
-				onOff = currentText != self._defaultValue
-		if onOff and self._highlightDirty:
+				state = currentText != self._defaultValue
+		if state and self._highlightDirty:
 			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		else:
 			self.setStyleSheet('')
-		self.dirty = onOff
-
+		self.dirty = state
+		
+	def hasChanged(self):
+		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
+		if self.getValue() in ('',None) and self._defaultValue in ('',None):
+			return False
+		return self.getValue() != self._defaultValue
+		
+		
 	def afterSave(self, value):
 		self._defaultValue = value
 		self.setDirty(False)

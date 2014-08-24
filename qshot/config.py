@@ -38,18 +38,17 @@ database = 'mysql'
 IS_DEV = False
 IS_MAYA = False
 
-BBETA = True
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = False
 PRINT_TIMING = False
 LOCATE = False
 
-##VIEWBUTTONS = False
-##VIEWBUTTONS_VERSION = 3
+NEW_STYLE_STATUSES = False
+MORE_TASKFILTERS_OPTIONS = False
+TASK_TOTAL = [0,1000][False]
+
 VIEW_GROUPING = True
-NEW_STYLE_STATUSES = BBETA
-MORE_TASKFILTERS_OPTIONS = BBETA
 EMIT_DATA = True
 EMIT_INDEXES = True
 INJECT = True
@@ -57,7 +56,6 @@ INFINITE_TASK_LOAD_FIX = True
 process_events = False
 process_events_on_row_select = False
 
-TASK_TOTAL = [0,1000][BBETA]
 SAVE_SIDEBAR_SETTINGS = True
 
 NEW_WIDGETNAME_HACKS = True

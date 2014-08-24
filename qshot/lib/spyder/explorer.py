@@ -56,8 +56,8 @@ str_lower = to_text_string.lower
 
 # hacky way of adding another column. This will have to be implemented later -
 # with Subversion icons or something like that
-class FunkyQFileSystemModel(QFileSystemModel):
-	pass
+##class FunkyQFileSystemModel(QFileSystemModel):
+##	pass
 ##	def columnCount(self, parent=None):
 ##		result = super(FunkyQFileSystemModel, self).columnCount(parent)
 ##		#print 'columnCount', result
@@ -131,7 +131,7 @@ _LOGNAME = get_logname(__file__)
 
 
 class DirView(QTreeView):
-	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
+	__debug = register_logger(_LOGNAME+'.DirView').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent=None):
 		self.__debug('')
@@ -1338,7 +1338,7 @@ class ExplorerTreeWidget(DirView):
 		return True
 
 
-class ExplorerWidget(QWidget):
+class _ExplorerWidget(QWidget):
 	"""Explorer widget"""
 	sig_option_changed = Signal(str, object)
 	sig_open_file = Signal(str)
@@ -1422,13 +1422,13 @@ class ExplorerWidget(QWidget):
 			else:
 				widget.setToolButtonStyle(Qt.ToolButtonIconOnly)
 
-class FileExplorerTest(QWidget):
+class _FileExplorerTest(QWidget):
 	def __init__(self, rootdir=''): # jj: added rootdir argument
 		QWidget.__init__(self)
 		vlayout = QVBoxLayout()
 		vlayout.setMargin(5)
 		self.setLayout(vlayout)
-		self.explorer = ExplorerWidget(self, rootdir=rootdir, show_cd_only=None)
+		self.explorer = _ExplorerWidget(self, rootdir=rootdir, show_cd_only=None)
 		vlayout.addWidget(self.explorer)
 
 		hlayout1 = QHBoxLayout()
@@ -1480,8 +1480,7 @@ if __name__ == "__main__":
 	print 'import shit:',time.time()-tm
 	tm = time.time()
 	app = QtGui.QApplication([])
-	#test = FileExplorerTest(rootdir=r'C:/')
-	test = FileExplorerTest(rootdir=r'C:/')
+	test = _FileExplorerTest(rootdir=r'C:/')
 #    test = ProjectExplorerTest()
 	test.resize(640, 480)
 	test.show()

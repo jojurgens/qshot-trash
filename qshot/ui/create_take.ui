@@ -95,6 +95,9 @@
           <height>16777215</height>
          </size>
         </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
     color:  grey;
@@ -1692,6 +1695,9 @@ background-color:   transparent;</string>
          </item>
          <item>
           <widget class="QCheckBox" name="shoot_frames_refreshCheckBox">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <property name="text">
             <string>rfr</string>
            </property>
