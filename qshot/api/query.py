@@ -18,6 +18,7 @@ import qshot.sql.model as m
 import qshot.api._base as api
 import qshot.api.scratch as api_scratch
 from qshot.sql.session import SESSION
+import qshot.api.query_condition as query_condition
 #import qshot.sql._find.helpers as fh
 
 
@@ -113,7 +114,7 @@ decrepated from __init__
 
 """
 
-PRINT = False
+PRINT = True
 class QuerySet(object):
 	__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -337,12 +338,15 @@ class QuerySet(object):
 
 	def add_linked(self, linked):
 		if linked and linked.get('Task'):
-			import qshot.sql._find.find_tasks as f
-			self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
-			                                            self.query, linked['Task'])
+			if CONFIG.MORE_TASKFILTERS_OPTIONS:
+				self.query = _find_shots_by_task__NEW_STYLE(self.entity_type,
+				                                            self.query, linked['Task'])
+			else:
+				import qshot.sql._find.find_tasks as f
+				self.query = f._find_shots_by_task__aw_yeah(self.entity_type,
+				                                            self.query, linked['Task'])
 		else:
-			# new style linked
-			linked
+			raise NotImplementedError('tasks only')
 
 	def add_joins(self, joins):
 		if len(joins)>1:
@@ -437,7 +441,6 @@ class QuerySet(object):
 		return result
 
 	def do_condition(self, E, condition):
-		import qshot.api.query_condition as query_condition
 		if CONFIG.debug['reload_query_condition']: reload(query_condition)
 		return query_condition.do_condition(E, condition)
 
@@ -591,6 +594,41 @@ def get_days_in_week(year=None, week=None, offset=0):
 ##	return query.filter(basj)
 
 
+
+
+def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
+	#_LOG.debug(h.unicode_hack(task_filters))
+	table = m.TABLES[entity_type]
+
+	from sqlalchemy.orm import aliased
+	none_user_clauses = []
+	aliases = []
+	user_condition = []
+	for condition_group in task_filters['conditions']:
+		for condition in condition_group['conditions']:
+			if condition[0] == 'task_assignees':
+				condition[0] = 'usernames'
+				condition[2] = [condition[2][0]['shortname']]
+		aliases.append(aliased(m.Task))
+		clause  = query_condition.do_condition(aliases[-1], condition_group)
+		none_user_clauses.append(clause)			
+
+	if none_user_clauses:
+		aliases.append(table.tasks)
+		if task_filters['operator']=='any':
+			alias = aliased(m.Task)
+			shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
+		else:
+			alias = aliased(m.Task)
+			shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
+	
+	shot_query = shot_query.group_by(m.Shot.id)
+	shot_query = shot_query.group_by(m.Shot.code)
+	return shot_query
+
+
+
 if __name__=='__main__':
 	api_query = QuerySet('Take',
 	            fancyfilters=['shots>Shot.id', 'is', [19011]])
+
