@@ -177,16 +177,13 @@ class CreateTakeGui(window2.MainWindow):
 	             projectname  = '',
 	             seqname      = '',
 	             shotname     = '',
-##	             shot_record  = None,
 	             shot_id      = None,
 	             shot_length  = None,
 	             shot_seconds = None,
 	             length_with_handles = None,
 	             animator     = '',
 	             lighting_camera = '',
-	             #audiopath    = '',
 	             thumbnail    = None,
-	             #total_length = 0,
 	             load_take = None,
 	             lazy = False,
 
@@ -226,11 +223,6 @@ class CreateTakeGui(window2.MainWindow):
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
-##		if self.args.get('shot_record'):
-##			# this is stupid - called in different ways when loading from qhsot and when setting  shot inside here
-##			self.load_shot(self.args['shot_record'])
-##		else:
-		# no, gui MUST be called correctly!
 		self.form.set_values_from_shot(**self.args)
 
 
@@ -241,29 +233,6 @@ class CreateTakeGui(window2.MainWindow):
 		settings.endGroup()
 
 	def __load():pass
-
-##	def load_shot(self, shot_record):
-##		self.__debug('')
-##		# NO!
-##		shot_record = dragon_commands.extract_args_from_shot(shot_record)
-##		self.args.update(shot_record)
-####		shot = api.resolve('Shot', shot)
-####		tasks = shot.tasks
-##
-####		print 'resolved',shot
-####		shotdata = shot.extract()
-####		self.args['shotname'] = shot.code
-####		self.args['shot_seconds'] = shot.seconds
-####		self.args['shot_length'] = shot.cut_duration
-####
-####		if shot['tasks']:
-####			tasks = dict((t['step'],t) for t in shot['tasks'])
-####			if 'anim' in tasks:
-####				self.args['animator'] = tasks['anim']['usernames']
-####			if 'light' in tasks:
-####				self.args['lighting_camera'] = tasks['anim']['usernames']
-##
-##		self.form.set_values_from_shot(**self.args)
 
 
 	def fetch_takes(self):
@@ -325,14 +294,8 @@ class CreateTakeGui(window2.MainWindow):
 				                 showCancel = True)
 			message.exec_()
 			return
-##		if not self._verify_not_exists(paths):
-##			return
-##
-##		if create_files and paths['xml'].exists() and not create.OVERWRITE:
-##			err = AngryBobby(self, message='Take already exists', showCancel=False)
-##			return
-##		else:
-		if 1:
+
+		if 1: # try except
 			def _on_error(message):
 				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
 
@@ -515,9 +478,9 @@ class Form(QtCore.QObject, details._FormBase):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
 
-		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
-		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
-		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
+##		self.gui.frameLengthMenu = FrameLengthMenu(self.DADDY)
+##		self.gui.frameLengthMenu.signal_command.connect(self._handle_commands)
+##		self.gui.button_length.setMenu(self.gui.frameLengthMenu)
 
 		statuses = config_tasks.get_statuses('Take', self.DADDY.args['projectname'])
 		self.gui.f_status.addItems(statuses)
@@ -1046,42 +1009,6 @@ BUTTON_STYLESHEET = {
             border-radius: 4px;
          }"""
     }
-
-
-##def main(parent, projectname, seqname, shotname, DEBUG=None):
-##	if DEBUG:
-##		return CreateTakeGui(**DEBUG)
-##
-##	import qshot.api.shot as shot_api
-##	import qshot.programs.dragon.cuts as drcuts
-##	reload(shot_api)
-##	reload(drcuts)
-##	shots = shot_api.find(project=projectname,
-##	                      seqname=seqname,
-##	                      joinedload=['audio_file','tasks','takes'],
-##	                      query = False)
-##	cuts = drcuts.get_cutlist(shots=shots)
-##	cut = [c for c in cuts if c['shotname']==shotname][0]
-##	shot = cut['shot']
-##
-##	tasks = dict((t['step'],t) for t in shot['tasks'])
-##	animator, dop, audio_path = '','',''
-##	if 'anim' in tasks:
-##		animator = tasks['anim']['usernames']
-##	if 'light' in tasks:
-##		dop = tasks['light']['usernames']
-##
-##	gui = CreateTakeGui(parent      = parent,
-##	                    projectname = projectname,
-##	                    seqname     = seqname,
-##	                    shotname    = shot.code,
-##	                    #shot_id     = shot.id,
-##	                    animator    = animator,
-##	                    lighting_camera = dop,
-##	                    #total_length = cut['length_take'],
-##	                    audiopath    = shot.audio is not None,
-##	                    thumbnail    = shot.thumbnail)
-##	return gui
 
 
 if __name__=='__main__':
