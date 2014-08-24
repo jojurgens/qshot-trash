@@ -21,44 +21,114 @@ import qshot.programs.dragon.paths as take_paths
 take_paths.DRIVE = 'c:/qshot_unittests/'
 
 
-_PROJECTNAME = 'sm_%i' % random.randint(1,999)
+def setup_project():
+	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
+	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
+	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
+	PRJ   = api_project.create(code=_PROJECTNAME,
+		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
 
-_SEQNAME     = 'q%03d.0' % random.randint(1,999)
-_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
+	SEQ   = api_sequence.create(code=_SEQNAME, project=PRJ, commit=False)
 
-##PRJ = m.Project('p')
-##SEQ     = m.Sequence('q1', project=PRJ, rootdir='c:/qvisten_pipeline/sm')
-##SHOT    = m.Shot('q1_s1', sequence=SEQ, project=PRJ)
-##SHOT.add_to_session()
-##TASKS = [m.Task('task_anim', shot=SHOT, )
-##SHOT.commit()
+	SHOT  = api_shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
+		                    cut_in=1, cut_out=100, edit_in=1, edit_out=100,
+		                    audio_shot = take_paths.DRIVE + 'beep.wav',
+		                    assert_unique=False, commit=False)
 
-PRJ   = api_project.create(code=_PROJECTNAME,
-                           rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
+	BOBBY = api_user.create('Bobby', 'Bang', commit=False)
+	BILLY = api_user.create('Billy', 'Boing', commit=False)
 
-SEQ   = api_sequence.create(code=_SEQNAME, project=PRJ, commit=False)
+	TASK_anim  = api_task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
+	TASK_light = api_task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
 
-SHOT  = api_shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
-                        cut_in=1, cut_out=100, edit_in=1, edit_out=100,
-                        audio_shot = take_paths.DRIVE + 'beep.wav',
-                        assert_unique=False, commit=False)
+	PRJ.commit()
 
-BOBBY = api_user.create('Bobby', 'Bang', commit=False)
-BILLY = api_user.create('Billy', 'Boing', commit=False)
+	for record in (PRJ, SEQ, SHOT, BOBBY, TASK_anim):
+		assert record.id == 1
 
-TASK_anim  = api_task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
-TASK_light = api_task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
+	#return PRJ, SEQ, SHOT, BOBBY, BILLY, TASK_anim, TASK_light
+	return {
+	    'drive': take_paths.DRIVE,
+	    'project': PRJ,
+	    'projectname': PRJ.code,
+	    'sequence': SEQ,
+	    'seqname': SEQ.code,
+	    'shot':SHOT,
+	    'shotname':SHOT.code,
+	    'scenename': SHOT.code.replace('.','-'),
+	    'bobby': BOBBY,
+	    'billy': BILLY,
+	    'task_anim': TASK_anim,
+	    'task_light': TASK_light
+	}
 
-PRJ.commit()
 
-for record in (PRJ, SEQ, SHOT, BOBBY, TASK_anim):
-	assert record.id == 1
+def show_gui(layer='anim2', takenum=2):
+	print '    Setup project'
+	values = setup_project()
+	ARGS = take_commands.extract_args_from_shot(values['shot'].id)
+	print '    ', ARGS
+	#assert_dicts_equal(expect, ARGS)
 
-##assert SHOT.cut_duration == 100
-##assert SHOT.seconds == '4.1 sec'
+	print '    Starting window'
+	app = QtGui.QApplication([])
+	window = crui.CreateTakeGui(_show_messageboxes=False, **ARGS)
+	#applyScheme(window)
+	window.show()
+	print '    Showed window'
+	form = window.form.gui
+
+	if layer:
+		qth.setValue(form.f_layer, layer, True)
+		values['layer'] = qth.getValue(form.f_layer)
+		print '    Set layer'
+	if takenum:
+		qth.setValue(form.f_takenum, takenum, False)
+		values['takenum'] = qth.getValue(form.f_takenum)
+		print '    Set takenum'
+
+	if layer and takenum:
+		path = qth.getValue(form.f_path)
+
+		scenename = values['shot'].code.replace('.','-')
+		assert path == ('{drive}{projectname}/footage/{seqname}/takes/{scenename}.dgn/'
+			            '{scenename}_Take_{layer}-t{takenum}').format(**values)
+
+		expect = {'animator': u'Bobby',
+		          'lighting_camera': u'Billy',
+		          'projectname': values['projectname'],
+		          'seqname': values['projectname'],
+		          'shot_id': values['shot'].id,
+		          'shotname': values['shotname'],
+		          'shot_length': 100,
+		          'shot_seconds': '4.1 sec'}
+
+		assertions = [('f_animator', 'Bobby'),
+			          ('f_lighting_camera', 'Billy'),
+			          ('f_camera_assistant', '')]
+		for ass in assertions:
+			assert_gui_value(form, *ass)
+	values['window'] = window
+	values['app'] = app
+	return values
 
 
-# ------------------------------------------------------------------------------
+def create_take(values=None, shoot_frames=3):
+	#values = values or show_gui()
+	form = values['window'].form.gui
+	print '    Click button_create_take'
+	QtGui.QApplication.processEvents()
+	QTest.mouseClick(form.button_create_take, Qt.LeftButton)
+	print '    Clicked button_create_take'
+	#for i in range(shoot_frames):
+	#	QTest.mouseClick(form.button_shoot, Qt.LeftButton)
+	return values
+
+
+def assert_gui_value(gui, code, value):
+	widget = getattr(gui, code)
+	assert qth.getValue(widget) == value
+
 
 def assert_dicts_equal(first, second):
 	for k in first.keys():
@@ -71,47 +141,78 @@ def assert_dicts_equal(first, second):
 		if second[k] != v:
 			raise AssertionError("Different values for key '%s" % k)
 
+
+def scan_take(values=None, expect_take_values=None):
+	#values = values or show_gui()
+	form = values['window'].form.gui
+	QTest.mouseClick(form.button_open_refresh_qshot, Qt.LeftButton)
+
+
+	TAKE = values['shot'].takes[-1].DATA
+	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
+	          'length_full', 'camera', 'path_base', 'aperture', u'created_by_id', 'camera_motion']:
+		assert TAKE[k] is None, k
+
+	expect = {'animator': u'Bobby',
+	          #'audio': u'c:/qshot_unittests/sm_979/editorial/sequences/q255.0/audio/shots/q255.0_s915.0_v001.wav',
+	          'audio_offset': 0,
+	          'code': values['shot'].code + '_anim2_t2',
+	          'cut_in': 10,
+	          'cut_out': -1,
+	          'head': 1,
+	          'id': 1,
+	          'image_quality': u'Med Normal JPG',
+	          'iso': u'100',
+	          'layer': u'anim2',
+	          'length_real': 3,
+	          'length_xsheet': 3,
+	          'lighting_camera': u'Billy',
+	          'name': values['shot'].code + '_anim2_t2',
+	          'project_id': 1,
+	          'projectname': values['projectname'],
+	          'seqname': values['seqname'],
+	          'sequence_id': 1,
+	          'shotname': values['shotname'],
+	          'shutter': u'1/125',
+	          'status': u'rdy',
+	          'tail': 3,
+	          'takenum': 2
+		      }
+	if expect_take_values:
+		expect.update(expect_take_values)
+	for k,v in expect.items():
+		if  TAKE[k] != v:
+			print '\n',k,'\n',TAKE[k],'\n', v
+
+	return values
+
 if __name__=='__main__':
-	expect = {'animator': u'Bobby', 'lighting_camera': u'Billy',
-	          'projectname': _PROJECTNAME, 'seqname': _SEQNAME,
-	          'shot_id': 1, 'shotname': _SHOTNAME,
-	          'shot_length': 100, 'shot_seconds': '4.1 sec'}
-	ARGS = take_commands.extract_args_from_shot(SHOT.id)
-	assert_dicts_equal(expect, ARGS)
+	values = show_gui()
+	values = create_take(values)
+	values = scan_take(values)
+	values
 
-	# LAUNCH GUI
-	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
-	window = crui.CreateTakeGui(_show_messageboxes=False,
-	                            **ARGS)
-	#applyScheme(window)
-	window.show()
+	# create take b
+	# shoot more frames on a, not b
+	# refresh qshot
+	form = values['window'].form.gui
 
-	ui = window.form.gui
-
-	def assert_gui_value(code, value):
-		widget = getattr(ui, code)
-		assert qth.getValue(widget) == value
-
-	assertions = [('f_animator', 'Bobby'),
-	              ('f_lighting_camera', 'Billy'),
-	              ('f_camera_assistant', '')]
-	for ass in assertions:
-		assert_gui_value(*ass)
-
-	# set values before creating take
-	qth.setValue(ui.f_layer, 'anim2', True)
-	qth.setValue(ui.f_takenum, 2, False)
-	path = qth.getValue(ui.f_path)
+	qth.setValue(form.f_layer, 'anim3', True)
+	QtGui
 
 
-	assert path == ('{drive}{projectname}/footage/{seqname}/takes/{scenename}.dgn/'
-	                '{scenename}_Take_anim2-t2').format(drive=take_paths.DRIVE,
-	                                                   projectname=_PROJECTNAME,
-		                                               seqname=_SEQNAME,
-		                                               scenename=_SHOTNAME.replace('.','-'))
+	#import qshot
+	#qshot.qshot()
 
-	QTest.mouseClick(ui.button_create_take, Qt.LeftButton)
+
+	TAKE = SHOT.takes[0].DATA
+	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
+	          'length_full', 'camera', 'path_base', 'aperture', u'created_by_id', 'camera_motion']:
+		assert TAKE[k] is None, k
+
+
+
+
 
 	import sys
 	sys.exit(app.exec_())
