@@ -61,12 +61,12 @@ class LineEdit(Qg.QLineEdit):
 		print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.text())
 
-	def setDirty(self, onOff):
-		if onOff:
+	def setDirty(self, state):
+		if state:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		else:
 			self.setStyleSheet('border: 2px solid transparent')
-		self.dirty = onOff
+		self.dirty = state
 		if not self._defaultValue:
 			self.setStyleSheet('border: 1px solid rgb(%i, %i, %i)' % (99,99,99))
 
@@ -218,20 +218,27 @@ class CompletionTextEdit(Qg.QTextEdit):
 		#print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.toPlainText())
 
-	def setDirty(self, onOff=None):
-		#print 'setDirty', onOff, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
-		if onOff is None:
+	def setDirty(self, state=None):
+		#print 'setDirty', state, 'default: %s, current: %s' % (self._defaultValue, self.toPlainText())
+		if state is None:
 			currentText = self.toPlainText()
 			if currentText in (None, '') and self._defaultValue in (None, ''):
-				onOff = False
+				state = False
 			else:
-				onOff = currentText != self._defaultValue
-		if onOff and self._highlightDirty:
+				state = currentText != self._defaultValue
+		if state and self._highlightDirty:
 			self.setStyleSheet('border: 2px solid rgb(%i, %i, %i)' % HIGHLIGHT_COLOR)
 		else:
 			self.setStyleSheet('')
-		self.dirty = onOff
-
+		self.dirty = state
+		
+	def hasChanged(self):
+		# this is already covered by setDirty, but somehow it didnt work in QTake comment field
+		if self.getValue() in ('',None) and self._defaultValue in ('',None):
+			return False
+		return self.getValue() != self._defaultValue
+		
+		
 	def afterSave(self, value):
 		self._defaultValue = value
 		self.setDirty(False)
@@ -367,6 +374,30 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.completer.complete(cr) ## popup it up!
 
 
+import qshot.qt.projexui.xmultitagedit as tagedit
+class TagWidget(tagedit.XMultiTagEdit):
+	valueChanged = Qc.pyqtSignal(object, unicode)
+
+	def __init__(self, parent=None):
+		super(TagWidget, self).__init__(parent)
+		self._defaultValue = None
+
+		self.tagCreated.connect(self._emitValueChanged)
+		self.tagRemoved.connect(self._emitValueChanged)
+
+	def setValue(self, value, blockSignals=True):
+		self._defaultValue = value
+		self.clear()
+		if not value:
+			return
+		if isinstance(value, basestring):
+			value = value.split(CONFIG.tag_separator)
+		self.setTags(value)
+
+	def _emitValueChanged(self, *x):
+		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
+
+
 class TagTextEdit(CompletionTextEdit):
 	def setValue(self, text, blockSignals=True):
 		self.blockSignals(blockSignals)
@@ -383,6 +414,13 @@ class TagTextEdit(CompletionTextEdit):
 			Qg.QMessageBox.warning(self, 'Error',
 			                          'Commas not allowed', Qg.QMessageBox.Ok)
 		super(TagTextEdit, self)._onTextChanged(*x)
+
+	def focusOutEvent(self, event):
+		super(TagTextEdit, self).focusOutEvent(event)
+		print 'focusOutEvent', self.objectName()
+		tags = self.tags()
+		self.looseFocus.emit(self, ','.join(tags))
+
 ##			#self.blockSignals(True)
 ##			text = text.replace(',',' ').replace('  ',' ')
 ##			self.setValue(text)

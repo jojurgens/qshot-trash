@@ -1,4 +1,5 @@
 import time
+import qshot.config as CONFIG
 import qshot.sql.helpers as sqh
 
 
@@ -108,7 +109,7 @@ class Tags(object):
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
-				tags.extend(t['tagstr'].split(' '))
+				tags.extend(t['tagstr'].split(CONFIG.tag_separator))
 
 		class_._tags.setdefault(entity_type, {})
 		class_._tags[entity_type][project_id] = sorted(set(tags))

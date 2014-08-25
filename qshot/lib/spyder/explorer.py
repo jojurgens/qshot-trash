@@ -47,13 +47,17 @@ from qshot.lib.spyder.lib import misc, encoding, programs, scm
 #from spyder.lib.baseconfig import _
 #from spyder.lib.config import get_icon
 
+# spyder original version compatibility (makes diffing easier)
 _ = unicode
+to_text_string = unicode
+str_lower = to_text_string.lower
+
 # /jj import fixes
 
 # hacky way of adding another column. This will have to be implemented later -
 # with Subversion icons or something like that
-class FunkyQFileSystemModel(QFileSystemModel):
-	pass
+##class FunkyQFileSystemModel(QFileSystemModel):
+##	pass
 ##	def columnCount(self, parent=None):
 ##		result = super(FunkyQFileSystemModel, self).columnCount(parent)
 ##		#print 'columnCount', result
@@ -91,15 +95,15 @@ def fixpath(path):
 def create_script(fname):
 	"""Create a new Python script"""
 	text = os.linesep.join(["# -*- coding: utf-8 -*-", "", ""])
-	encoding.write(unicode(text), fname, 'utf-8')
+	encoding.write(to_text_string(text), fname, 'utf-8')
 
 
 def listdir(path, include='.', exclude=r'\.pyc$|^\.', show_all=False,
             folders_only=False):
 	"""List files and directories"""
 	namelist = []
-	dirlist = [unicode(osp.pardir)]
-	for item in os.listdir(unicode(path)):
+	dirlist = [to_text_string(osp.pardir)]
+	for item in os.listdir(to_text_string(path)):
 		if re.search(exclude, item) and not show_all:
 			continue
 		if osp.isdir(osp.join(path, item)):
@@ -108,8 +112,8 @@ def listdir(path, include='.', exclude=r'\.pyc$|^\.', show_all=False,
 			continue
 		elif re.search(include, item) or show_all:
 			namelist.append(item)
-	return sorted(dirlist, key=unicode.lower) + \
-	       sorted(namelist, key=unicode.lower)
+	return sorted(dirlist, key=str_lower) + \
+		   sorted(namelist, key=str_lower)
 
 
 def has_subdirectories(path, include, exclude, show_all):
@@ -117,7 +121,7 @@ def has_subdirectories(path, include, exclude, show_all):
 	try:
 		# > 1 because of '..'
 		return len( listdir(path, include, exclude,
-		                    show_all, folders_only=True) ) > 1
+				            show_all, folders_only=True) ) > 1
 	except (IOError, OSError):
 		return False
 
@@ -127,15 +131,13 @@ _LOGNAME = get_logname(__file__)
 
 
 class DirView(QTreeView):
-	__debug = register_logger(_LOGNAME+'.ExplorerWidget').debug
+	__debug = register_logger(_LOGNAME+'.DirView').debug
 	"""Base file/directory tree view"""
 	def __init__(self, parent=None):
 		self.__debug('')
 		super(DirView, self).__init__(parent)
 		self.name_filters = None
 		self.parent_widget = parent
-		self.file_operations = self
-		self.daddy = self
 		self.valid_types = None
 		self.show_all = None
 		self.menu = None
@@ -308,7 +310,7 @@ class DirView(QTreeView):
 ####			if paths[0]['entity_type'] == 'Asset':
 ####				operation = 'reference'
 			#paths = 'qshot_drag|%s|%s|%s' #% (entity_type,operation, paths)
-			#path = self.daddy._ExplorerTreeWidget__last_folder + '/' + path
+			#path = self._ExplorerTreeWidget__last_folder + '/' + path
 			#url = QtCore.QUrl.fromLocalFile(path)
 			mimeData.setUrls(urls)
 			#    r"P:\fjordland\fjordland_alver\footage\q001.0_alvefilm2013\q001.0_s002.0\output_comp\v003\q001.0_s002.0_comp_v003.0325.png")])
@@ -370,7 +372,7 @@ class DirView(QTreeView):
 	def setup_fs_model(self):
 		"""Setup filesystem model"""
 		filters = QDir.AllDirs | QDir.Files | QDir.Drives | QDir.NoDotAndDotDot
-		self.fsmodel = FunkyQFileSystemModel(self)
+		self.fsmodel = QFileSystemModel(self)
 		self.fsmodel.setFilter(filters)
 		self.fsmodel.setNameFilterDisables(False)
 
@@ -382,7 +384,7 @@ class DirView(QTreeView):
 		"""Setup view"""
 		self.install_model()
 		self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-		             lambda: self.resizeColumnToContents(0))
+				     lambda: self.resizeColumnToContents(0))
 		self.setAnimated(False)
 		self.setSortingEnabled(True)
 		self.sortByColumn(0, Qt.AscendingOrder)
@@ -409,7 +411,7 @@ class DirView(QTreeView):
 	def get_filename(self, index):
 		"""Return filename associated with *index*"""
 		if index:
-			return osp.normpath(unicode(self.fsmodel.filePath(index)))
+			return osp.normpath(to_text_string(self.fsmodel.filePath(index)))
 
 	def get_index(self, filename):
 		"""Return index associated with filename"""
@@ -437,7 +439,7 @@ class DirView(QTreeView):
 
 	#---- Tree view widget
 	def setup(self, name_filters=['*.py', '*.pyw'],
-	          valid_types= ('.py', '.pyw'), show_all=False):
+		      valid_types= ('.py', '.pyw'), show_all=False):
 		"""Setup tree widget"""
 		self.setup_view()
 
@@ -468,11 +470,11 @@ class DirView(QTreeView):
 	def edit_filter(self):
 		"""Edit name filters"""
 		filters, valid = QInputDialog.getText(self, _('Edit filename filters'),
-		                                      _('Name filters:'),
-		                                      QLineEdit.Normal,
-		                                      ", ".join(self.name_filters))
+				                              _('Name filters:'),
+				                              QLineEdit.Normal,
+				                              ", ".join(self.name_filters))
 		if valid:
-			filters = [f.strip() for f in unicode(filters).split(',')]
+			filters = [f.strip() for f in to_text_string(filters).split(',')]
 			self.parent_widget.sig_option_changed.emit('name_filters', filters)
 			self.set_name_filters(filters)
 
@@ -487,21 +489,21 @@ class DirView(QTreeView):
 		if not fnames:
 			return []
 		new_file_act = create_action(self, _("File..."), icon='filenew.png',
-		                             triggered=lambda:
-		                             self.file_operations.new_file(fnames[-1]))
+				                     triggered=lambda:
+				                     self.new_file(fnames[-1]))
 		new_module_act = create_action(self, _("Module..."), icon='py.png',
-		                               triggered=lambda:
-		                               self.file_operations.new_module(fnames[-1]))
+				                       triggered=lambda:
+				                       self.new_module(fnames[-1]))
 		new_folder_act = create_action(self, _("Folder..."),
-		                               icon='folder_new.png',
-		                               triggered=lambda:
-		                               self.file_operations.new_folder(fnames[-1]))
+				                       icon='folder_new.png',
+				                       triggered=lambda:
+				                       self.new_folder(fnames[-1]))
 		new_package_act = create_action(self, _("Package..."),
-		                                icon=get_icon('package_collapsed.png'),
-		                                triggered=lambda:
-		                                self.file_operations.new_package(fnames[-1]))
+				                        icon=get_icon('package_collapsed.png'),
+				                        triggered=lambda:
+				                        self.new_package(fnames[-1]))
 		return [new_file_act, new_folder_act, None,
-		        new_module_act, new_package_act]
+				new_module_act, new_package_act]
 
 	def create_file_import_actions(self, fnames):
 		"""Return actions for submenu 'Import...'"""
@@ -511,23 +513,23 @@ class DirView(QTreeView):
 		"""Return file management actions"""
 		only_files = all([osp.isfile(_fn) for _fn in fnames])
 		only_modules = all([osp.splitext(_fn)[1] in ('.py', '.pyw', '.ipy')
-		                    for _fn in fnames])
+				            for _fn in fnames])
 		only_valid = all([osp.splitext(_fn)[1] in self.valid_types
-		                  for _fn in fnames])
+				          for _fn in fnames])
 		run_action = create_action(self, _("Run"), icon="run_small.png",
-		                           triggered=self.file_operations.run)
+				                   triggered=self.run)
 		edit_action = create_action(self, _("Edit"), icon="edit.png",
-		                            triggered=self.clicked)
+				                    triggered=self.clicked)
 		move_action = create_action(self, _("Move..."),
-		                            icon="move.png",
-		                            triggered=self.file_operations.move)
+				                    icon="move.png",
+				                    triggered=self.move)
 		delete_action = create_action(self, _("Delete..."),
-		                              icon="delete.png",
-		                              triggered=self.file_operations.delete)
+				                      icon="delete.png",
+				                      triggered=self.delete)
 		rename_action = create_action(self, _("Rename..."),
-		                              icon="rename.png",
-		                              triggered=self.file_operations.rename)
-		open_action = create_action(self, _("Open"), triggered=self.file_operations.open)
+				                      icon="rename.png",
+				                      triggered=self.rename)
+		open_action = create_action(self, _("Open"), triggered=self.open)
 
 		actions = []
 		if only_modules:
@@ -542,19 +544,19 @@ class DirView(QTreeView):
 			actions.append(move_action)
 		actions += [None]
 
-		# SCM support is quite limited for now, so we are enabling the SCM
+		# VCS support is quite limited for now, so we are enabling the VCS
 		# related actions only when a single file/folder is selected:
 		dirname = fnames[0] if osp.isdir(fnames[0]) else osp.dirname(fnames[0])
-		if len(fnames) == 1 and scm.is_scm_repository(dirname):
-			scm_ci = create_action(self, _("Commit"),
-			                       icon="scm_commit.png",
-			                       triggered=lambda fnames=[dirname]:
-			                       self.file_operations.scm_command(fnames, tool='commit'))
-			scm_log = create_action(self, _("Browse repository"),
-			                        icon="scm_browse.png",
-			                        triggered=lambda fnames=[dirname]:
-			                        self.file_operations.scm_command(fnames, tool='browse'))
-			actions += [None, scm_ci, scm_log]
+		if len(fnames) == 1 and vcs.is_vcs_repository(dirname):
+			vcs_ci = create_action(self, _("Commit"),
+						           icon="vcs_commit.png",
+						           triggered=lambda fnames=[dirname]:
+						           self.vcs_command(fnames, 'commit'))
+			vcs_log = create_action(self, _("Browse repository"),
+						            icon="vcs_browse.png",
+						            triggered=lambda fnames=[dirname]:
+						            self.vcs_command(fnames, 'browse'))
+			actions += [None, vcs_ci, vcs_log]
 
 		return actions
 
@@ -566,20 +568,14 @@ class DirView(QTreeView):
 		else:
 			_title = _("Open terminal here")
 		action = create_action(self, _title, icon="cmdprompt.png",
-		                       triggered=lambda fnames=fnames:
-		                       self.file_operations.open_terminal(fnames))
+				               triggered=lambda fnames=fnames:
+				               self.open_terminal(fnames))
 		actions.append(action)
 		_title = _("Open Python interpreter here")
 		action = create_action(self, _title, icon="python.png",
-		                       triggered=lambda fnames=fnames:
-		                       self.file_operations.open_interpreter(fnames))
+				               triggered=lambda fnames=fnames:
+				               self.open_interpreter(fnames))
 		actions.append(action)
-		if programs.is_module_installed('IPython', '0.10'):
-			_title = _("Open IPython here")
-			action = create_action(self, _title, icon="ipython.png",
-			                       triggered=lambda fnames=fnames:
-			                       self.file_operations.open_ipython(fnames))
-			actions.append(action)
 		return actions
 
 	def create_context_menu_actions(self):
@@ -703,13 +699,16 @@ class DirView(QTreeView):
 		if fnames is None:
 			fnames = self.get_selected_filenames()
 		if 'maya' in sys.executable.lower():
-			import qshot.programs.maya.maya_overrides as maya_overrides
-			maya_overrides.explorer_loadCommand(self, fnames)
+			# asset actions refactor
+			# import qshot.programs.maya.maya_overrides as maya_overrides
+			# maya_overrides.explorer_loadCommand(self, fnames)
+			import qshot.entities.asset.asset_actions as assact
+			assact._explorerInsideMaya_open_Command(self, fnames)
 			return
 
 		for fname in fnames:
 			ext = osp.splitext(fname)[1]
-			if osp.isfile(fname) and ext in self.daddy.valid_types:
+			if osp.isfile(fname) and ext in self.valid_types:
 				self.parent_widget.sig_open_file.emit(fname)
 			else:
 				self.open_outside_spyder([fname])
@@ -733,12 +732,7 @@ class DirView(QTreeView):
 		for path in sorted(fnames):
 			self.parent_widget.emit(SIGNAL("open_interpreter(QString)"), path)
 
-	def open_ipython(self, fnames):
-		"""Open IPython"""
-		for path in sorted(fnames):
-			self.parent_widget.emit(SIGNAL("open_ipython(QString)"), path)
-
-	def run(self, fnames):
+	def run(self, fnames=None):
 		"""Run Python scripts"""
 		if fnames is None:
 			fnames = self.get_selected_filenames2()
@@ -767,7 +761,7 @@ then deleted permanently within a few days.
 
 (Actually, nothing will be done. This will be implemented later. Sorry, man")'''
 			message = message[1:].replace('\n','<br>')
-			answer = QMessageBox.warning(self.daddy, _("Purge"),
+			answer = QMessageBox.warning(self, _("Purge"),
 			                             message % osp.basename(fname), buttons)
 			return
 
@@ -789,8 +783,10 @@ Do you really want to delete <b>%s</b>?'''
 ##(Actually, no Subversion stuff will be done. That will be implemented later.)'''
 			message = message[1:].replace('\n','<br>')
 
-			answer = QMessageBox.warning(self.daddy, _("Delete"),
-			                             message % osp.basename(fname), buttons)
+			answer = QMessageBox.warning(self, _("Delete"),
+						                 _("Do you really want "
+						                   "to delete <b>%s</b>?"
+						                   ) % osp.basename(fname), buttons)
 			if answer == QMessageBox.No:
 				return yes_to_all
 			elif answer == QMessageBox.Cancel:
@@ -801,18 +797,18 @@ Do you really want to delete <b>%s</b>?'''
 			if osp.isfile(fname):
 				misc.remove_file(fname)
 				self.parent_widget.emit(SIGNAL("removed(QString)"),
-				                        fname)
+								        fname)
 			else:
 				self.remove_tree(fname)
 				self.parent_widget.emit(SIGNAL("removed_tree(QString)"),
-				                        fname)
+								        fname)
 			return yes_to_all
-		except EnvironmentError, error:
+		except EnvironmentError as error:
 			action_str = _('delete')
-			QMessageBox.critical(self.daddy, _("Project Explorer"),
-			                     _("<b>Unable to %s <i>%s</i></b>"
-			                       "<br><br>Error message:<br>%s"
-			                       ) % (action_str, fname, unicode(error)))
+			QMessageBox.critical(self, _("Project Explorer"),
+						         _("<b>Unable to %s <i>%s</i></b>"
+						           "<br><br>Error message:<br>%s"
+						           ) % (action_str, fname, to_text_string(error)))
 		return False
 
 	def delete(self, fnames=None):
@@ -841,30 +837,30 @@ Do you really want to delete <b>%s</b>?'''
 
 	def rename_file(self, fname):
 		"""Rename file"""
-		path, valid = QInputDialog.getText(self.daddy, _('Rename'),
-		                                   _('New name:'), QLineEdit.Normal,
-		                                   osp.basename(fname))
+		path, valid = QInputDialog.getText(self, _('Rename'),
+				                           _('New name:'), QLineEdit.Normal,
+				                           osp.basename(fname))
 		if valid:
-			path = osp.join(osp.dirname(fname), unicode(path))
+			path = osp.join(osp.dirname(fname), to_text_string(path))
 			if path == fname:
 				return
 			if osp.exists(path):
-				if QMessageBox.warning(self.daddy, _("Rename"),
-				                       _("Do you really want to rename <b>%s</b> and "
-				                         "overwrite the existing file <b>%s</b>?"
-				                         ) % (osp.basename(fname), osp.basename(path)),
-				                       QMessageBox.Yes|QMessageBox.No) == QMessageBox.No:
+				if QMessageBox.warning(self, _("Rename"),
+								       _("Do you really want to rename <b>%s</b> and "
+								         "overwrite the existing file <b>%s</b>?"
+								         ) % (osp.basename(fname), osp.basename(path)),
+								       QMessageBox.Yes|QMessageBox.No) == QMessageBox.No:
 					return
 			try:
 				misc.rename_file(fname, path)
 				self.parent_widget.emit( \
-				    SIGNAL("renamed(QString,QString)"), fname, path)
+					SIGNAL("renamed(QString,QString)"), fname, path)
 				return path
-			except EnvironmentError, error:
-				QMessageBox.critical(self.daddy, _("Rename"),
-				                     _("<b>Unable to rename file <i>%s</i></b>"
-				                       "<br><br>Error message:<br>%s"
-				                       ) % (osp.basename(fname), unicode(error)))
+			except EnvironmentError as error:
+				QMessageBox.critical(self, _("Rename"),
+								     _("<b>Unable to rename file <i>%s</i></b>"
+								       "<br><br>Error message:<br>%s"
+								       ) % (osp.basename(fname), to_text_string(error)))
 
 	def rename(self, fnames=None):
 		"""Rename files"""
@@ -894,11 +890,11 @@ Do you really want to delete <b>%s</b>?'''
 			basename = osp.basename(fname)
 			try:
 				misc.move_file(fname, osp.join(folder, basename))
-			except EnvironmentError, error:
-				QMessageBox.critical(self.daddy, _("Error"),
-				                     _("<b>Unable to move <i>%s</i></b>"
-				                       "<br><br>Error message:<br>%s"
-				                       ) % (basename, unicode(error)))
+			except EnvironmentError as error:
+				QMessageBox.critical(self, _("Error"),
+								     _("<b>Unable to move <i>%s</i></b>"
+								       "<br><br>Error message:<br>%s"
+								       ) % (basename, to_text_string(error)))
 
 	def create_new_folder(self, current_path, title, subtitle, is_package):
 		"""Create new folder"""
@@ -906,30 +902,31 @@ Do you really want to delete <b>%s</b>?'''
 			current_path = ''
 		if osp.isfile(current_path):
 			current_path = osp.dirname(current_path)
-		name, valid = QInputDialog.getText(self.daddy, title, subtitle,
-		                                   QLineEdit.Normal, "")
+		name, valid = QInputDialog.getText(self, title, subtitle,
+				                           QLineEdit.Normal, "")
 		if valid:
-			dirname = osp.join(current_path, unicode(name))
+			dirname = osp.join(current_path, to_text_string(name))
 			try:
 				os.mkdir(dirname)
-			except EnvironmentError, error:
-				QMessageBox.critical(self.daddy, title,
-				                     _("<b>Unable "
-				                       "to create folder <i>%s</i></b>"
-				                       "<br><br>Error message:<br>%s"
-				                       ) % (dirname, unicode(error)))
+			except EnvironmentError as error:
+				QMessageBox.critical(self, title,
+								     _("<b>Unable "
+								       "to create folder <i>%s</i></b>"
+								       "<br><br>Error message:<br>%s"
+								       ) % (dirname, to_text_string(error)))
 			finally:
 				if is_package:
 					fname = osp.join(dirname, '__init__.py')
 					try:
-						file(fname, 'wb').write('#')
+						open(fname, 'wb').write('#')
 						return dirname
-					except EnvironmentError, error:
-						QMessageBox.critical(self.daddy, title,
-						                     _("<b>Unable "
-						                       "to create file <i>%s</i></b>"
-						                       "<br><br>Error message:<br>%s"
-						                       ) % (fname, unicode(error)))
+					except EnvironmentError as error:
+						QMessageBox.critical(self, title,
+											 _("<b>Unable "
+											   "to create file <i>%s</i></b>"
+											   "<br><br>Error message:<br>%s"
+											   ) % (fname,
+												    to_text_string(error)))
 
 	def new_folder(self, basedir):
 		"""New folder"""
@@ -951,17 +948,17 @@ Do you really want to delete <b>%s</b>?'''
 		if osp.isfile(current_path):
 			current_path = osp.dirname(current_path)
 		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), False)
-		fname, _selfilter = getsavefilename(self.daddy, title, current_path, filters)
+		fname, _selfilter = getsavefilename(self, title, current_path, filters)
 		self.parent_widget.emit(SIGNAL('redirect_stdio(bool)'), True)
 		if fname:
 			try:
 				create_func(fname)
 				return fname
-			except EnvironmentError, error:
-				QMessageBox.critical(self.daddy, _("New file"),
-				                     _("<b>Unable to create file <i>%s</i>"
-				                       "</b><br><br>Error message:<br>%s"
-				                       ) % (fname, unicode(error)))
+			except EnvironmentError as error:
+				QMessageBox.critical(self, _("New file"),
+								     _("<b>Unable to create file <i>%s</i>"
+								       "</b><br><br>Error message:<br>%s"
+								       ) % (fname, to_text_string(error)))
 
 	def new_file(self, basedir):
 		"""New file"""
@@ -972,7 +969,7 @@ Do you really want to delete <b>%s</b>?'''
 			if osp.splitext(fname)[1] in ('.py', '.pyw', '.ipy'):
 				create_script(fname)
 			else:
-				file(fname, 'wb').write('')
+				open(fname, 'wb').write('')
 		fname = self.create_new_file(basedir, title, filters, create_func)
 		if fname is not None:
 			self.open([fname])
@@ -982,25 +979,28 @@ Do you really want to delete <b>%s</b>?'''
 		title = _("New module")
 		filters = _("Python scripts")+" (*.py *.pyw *.ipy)"
 		create_func = lambda fname: self.parent_widget.emit( \
-		    SIGNAL("create_module(QString)"), fname)
+			SIGNAL("create_module(QString)"), fname)
 		self.create_new_file(basedir, title, filters, create_func)
 
-	#----- SCM actions
-	def scm_command(self, fnames, tool):
-		"""SCM command (Mercurial, git...)"""
+	#----- VCS actions
+	def vcs_command(self, fnames, action):
+		"""VCS action (commit, browse)"""
 		try:
 			for path in sorted(fnames):
-				scm.run_scm_tool(path, tool=tool)
-		except RuntimeError, error:
-			QMessageBox.critical(self.daddy, _("Error"),
-			                     _("<b>Unable to find external program.</b>"
-			                       "<br><br>%s") % unicode(error))
+				vcs.run_vcs_tool(path, action)
+		except vcs.ActionToolNotFound as error:
+			msg = _("For %s support, please install one of the<br/> "
+					"following tools:<br/><br/>  %s")\
+				% (error.vcsname, ', '.join(error.tools))
+			QMessageBox.critical(self, _("Error"),
+						         _("""<b>Unable to find external program.</b><br><br>%s""")
+						         % to_text_string(msg))
 
 	#----- Settings
 	def get_scrollbar_position(self):
 		"""Return scrollbar positions"""
 		return (self.horizontalScrollBar().value(),
-		        self.verticalScrollBar().value())
+				self.verticalScrollBar().value())
 
 	def set_scrollbar_position(self, position):
 		"""Set scrollbar positions"""
@@ -1038,7 +1038,7 @@ Do you really want to delete <b>%s</b>?'''
 
 	def restore_directory_state(self, fname):
 		"""Restore directory expanded state"""
-		root = osp.normpath(unicode(fname))
+		root = osp.normpath(to_text_string(fname))
 		if not osp.exists(root):
 			# Directory has been (re)moved outside Spyder
 			return
@@ -1052,18 +1052,18 @@ Do you really want to delete <b>%s</b>?'''
 				self.setExpanded(self.get_index(path), True)
 		if not self.__expanded_state:
 			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-			                self.restore_directory_state)
+						    self.restore_directory_state)
 
 	def follow_directories_loaded(self, fname):
 		"""Follow directories loaded during startup"""
 		if self._to_be_loaded is None:
 			return
-		path = osp.normpath(unicode(fname))
+		path = osp.normpath(to_text_string(fname))
 		if path in self._to_be_loaded:
-			self._to_be_loaded.pop(self._to_be_loaded.index(path))
+			self._to_be_loaded.remove(path)
 		if self._to_be_loaded is not None and len(self._to_be_loaded) == 0:
 			self.disconnect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-			                self.follow_directories_loaded)
+						    self.follow_directories_loaded)
 			if self._scrollbar_positions is not None:
 				# The tree view need some time to render branches:
 				QTimer.singleShot(50, self.restore_scrollbar_positions)
@@ -1074,9 +1074,9 @@ Do you really want to delete <b>%s</b>?'''
 			# In the old project explorer, the expanded state was a dictionnary:
 			if isinstance(self.__expanded_state, list):
 				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-				             self.restore_directory_state)
+							 self.restore_directory_state)
 				self.connect(self.fsmodel, SIGNAL('directoryLoaded(QString)'),
-				             self.follow_directories_loaded)
+							 self.follow_directories_loaded)
 
 
 class ProxyModel(QSortFilterProxyModel):
@@ -1089,8 +1089,8 @@ class ProxyModel(QSortFilterProxyModel):
 
 	def setup_filter(self, root_path, path_list):
 		"""Setup proxy model filter parameters"""
-		self.root_path = osp.normpath(unicode(root_path))
-		self.path_list = [osp.normpath(unicode(p)) for p in path_list]
+		self.root_path = osp.normpath(to_text_string(root_path))
+		self.path_list = [osp.normpath(to_text_string(p)) for p in path_list]
 		self.invalidateFilter()
 
 	def sort(self, column, order=Qt.AscendingOrder):
@@ -1102,7 +1102,7 @@ class ProxyModel(QSortFilterProxyModel):
 		if self.root_path is None:
 			return True
 		index = self.sourceModel().index(row, 0, parent_index)
-		path = osp.normpath(unicode(self.sourceModel().filePath(index)))
+		path = osp.normpath(to_text_string(self.sourceModel().filePath(index)))
 		if self.root_path.startswith(path):
 			# This is necessary because parent folders need to be scanned
 			return True
@@ -1151,14 +1151,14 @@ class FilteredDirView(DirView):
 		"""Set folder names"""
 		assert self.root_path is not None
 		path_list = [osp.join(self.root_path, dirname)
-		             for dirname in folder_names]
+				     for dirname in folder_names]
 		self.proxymodel.setup_filter(self.root_path, path_list)
 
 	def get_filename(self, index):
 		"""Return filename from index"""
 		if index:
 			path = self.fsmodel.filePath(self.proxymodel.mapToSource(index))
-			return osp.normpath(unicode(path))
+			return osp.normpath(to_text_string(path))
 
 
 class ExplorerTreeWidget(DirView):
@@ -1167,7 +1167,7 @@ class ExplorerTreeWidget(DirView):
 	(True/False: enable/disable the option
 	 None: enable the option and do not allow the user to disable it)"""
 
-	dir_changed = QtCore.Signal(unicode) # jj
+	dir_changed = QtCore.Signal(to_text_string) # jj
 	on_selection_changed = QtCore.Signal(list) # jj
 
 	def __init__(self, parent=None, show_cd_only=None):
@@ -1209,17 +1209,17 @@ class ExplorerTreeWidget(DirView):
 			colnum = currentIndex.column()
 
 			rows.append(sdict(
-				item =      item,
-				row =      item,
-				treeItemx = item,
-				index =    index,
-				currentIndex = currentIndex,
-				rownum =   index.row(),
-				colnum =   colnum,
-				rowdata =  item.itemData,
-				sourcedata = {},
-				columnConfig = item.itemData[colnum]._column,
-				celldata = item.itemData[colnum]
+			    item =      item,
+			    row =      item,
+			    treeItemx = item,
+			    index =    index,
+			    currentIndex = currentIndex,
+			    rownum =   index.row(),
+			    colnum =   colnum,
+			    rowdata =  item.itemData,
+			    sourcedata = {},
+			    columnConfig = item.itemData[colnum]._column,
+			    celldata = item.itemData[colnum]
 			))
 			if not item.isGroupingRow:
 				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
@@ -1238,8 +1238,8 @@ class ExplorerTreeWidget(DirView):
 		else:
 			# Show current directory only
 			cd_only_action = create_action(self,
-			                               _("Show current directory only"),
-			                               toggled=self.toggle_show_cd_only)
+						                   _("Show current directory only"),
+						                   toggled=self.toggle_show_cd_only)
 			cd_only_action.setChecked(self.show_cd_only)
 			self.toggle_show_cd_only(self.show_cd_only)
 			actions.append(cd_only_action)
@@ -1266,23 +1266,20 @@ class ExplorerTreeWidget(DirView):
 			self.setRootIndex(index)
 		return index
 
-##	if JJ:
-##		set_previous_enabled = Signal(bool)
-
 	def refresh(self, new_path=None, force_current=False):
 		"""Refresh widget
 		force=False: won't refresh widget if path has not changed"""
 		if new_path is None:
-			new_path = os.getcwdu()
+			new_path = getcwd()
 		if force_current:
 			index = self.set_current_folder(new_path)
 			self.expand(index)
 			self.setCurrentIndex(index)
 		self.emit(SIGNAL("set_previous_enabled(bool)"),
-		          self.histindex is not None and self.histindex > 0)
+				  self.histindex is not None and self.histindex > 0)
 		self.emit(SIGNAL("set_next_enabled(bool)"),
-		          self.histindex is not None and \
-		          self.histindex < len(self.history)-1)
+				  self.histindex is not None and \
+				  self.histindex < len(self.history)-1)
 
 	#---- Events
 	def directory_clicked(self, dirname):
@@ -1306,14 +1303,14 @@ class ExplorerTreeWidget(DirView):
 
 	def update_history(self, directory):
 		"""Update browse history"""
-		directory = osp.abspath(unicode(directory))
+		directory = osp.abspath(to_text_string(directory))
 		if directory in self.history:
 			self.histindex = self.history.index(directory)
 
 	def chdir(self, directory=None, browsing_history=False):
 		"""Set directory as working directory"""
 		if directory is not None:
-			directory = osp.abspath(unicode(directory))
+			directory = osp.abspath(to_text_string(directory))
 		if browsing_history:
 			directory = self.history[self.histindex]
 		elif directory in self.history:
@@ -1327,15 +1324,13 @@ class ExplorerTreeWidget(DirView):
 			   (self.history and self.history[-1] != directory):
 				self.history.append(directory)
 			self.histindex = len(self.history)-1
-		directory = unicode(directory)
+		directory = to_text_string(directory)
 		try:
 			os.chdir(directory)
 		except Exception as err:
 			print err
 			return False
-##		except Exception as err:
-##			prinxt err
-##			return
+
 		self.parent_widget.emit(SIGNAL("open_dir(QString)"), directory)
 		self.refresh(new_path=directory, force_current=True)
 
@@ -1343,7 +1338,7 @@ class ExplorerTreeWidget(DirView):
 		return True
 
 
-class ExplorerWidget(QWidget):
+class _ExplorerWidget(QWidget):
 	"""Explorer widget"""
 	sig_option_changed = Signal(str, object)
 	sig_open_file = Signal(str)
@@ -1360,45 +1355,45 @@ class ExplorerWidget(QWidget):
 
 		self.treewidget = ExplorerTreeWidget(self, show_cd_only=show_cd_only)
 		self.treewidget.setup(name_filters=name_filters,
-		                      valid_types=valid_types, show_all=show_all)
+				              valid_types=valid_types, show_all=show_all)
 		#rootdir = rootdir or os.getcwdu() # jj
 		if rootdir:
 			self.treewidget.chdir(rootdir) # jj
 
 		toolbar_action = create_action(self, _("Show toolbar"),
-		                               toggled=self.toggle_toolbar)
+				                       toggled=self.toggle_toolbar)
 		icontext_action = create_action(self, _("Show icons and text"),
-		                                toggled=self.toggle_icontext)
+				                        toggled=self.toggle_icontext)
 		self.treewidget.common_actions += [None,
-		                                   toolbar_action, icontext_action]
+				                           toolbar_action, icontext_action]
 
 		# Setup toolbar
 		self.toolbar = QToolBar(self)
 		self.toolbar.setIconSize(QSize(16, 16))
 
-		self.previous_action = create_action(self, text=[_("Previous"), ''][JJ_HACK],
-		                                     icon=get_icon('previous.png'),
-		                                     triggered=self.treewidget.go_to_previous_directory)
+		self.previous_action = create_action(self, text=_("Previous"),
+				                             icon=get_icon('previous.png'),
+				                             triggered=self.treewidget.go_to_previous_directory)
 		self.toolbar.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
 		self.connect(self.treewidget, SIGNAL("set_previous_enabled(bool)"),
-		             self.previous_action.setEnabled)
+				     self.previous_action.setEnabled)
 
-		self.next_action = create_action(self, text=[_("Next"), ''][JJ_HACK],
-		                                 icon=get_icon('next.png'),
-		                                 triggered=self.treewidget.go_to_next_directory)
+		self.next_action = create_action(self, text=_("Next"),
+				                         icon=get_icon('next.png'),
+				                         triggered=self.treewidget.go_to_next_directory)
 		self.toolbar.addAction(self.next_action)
 		self.next_action.setEnabled(False)
 		self.connect(self.treewidget, SIGNAL("set_next_enabled(bool)"),
-		             self.next_action.setEnabled)
+				     self.next_action.setEnabled)
 
-		parent_action = create_action(self, text=[_("Parent"), ''][JJ_HACK],
-		                              icon=get_icon('up.png'),
-		                              triggered=self.treewidget.go_to_parent_directory)
+		parent_action = create_action(self, text=_("Parent"),
+				                      icon=get_icon('up.png'),
+				                      triggered=self.treewidget.go_to_parent_directory)
 		self.toolbar.addAction(parent_action)
 
-		options_action = create_action(self, text=_("Options"),
-		                               icon=get_icon('tooloptions.png'))
+		options_action = create_action(self, text='', tip=_("Options"),
+				                       icon=get_icon('tooloptions.png'))
 		self.toolbar.addAction(options_action)
 		widget = self.toolbar.widgetForAction(options_action)
 		widget.setPopupMode(QToolButton.InstantPopup)
@@ -1427,13 +1422,13 @@ class ExplorerWidget(QWidget):
 			else:
 				widget.setToolButtonStyle(Qt.ToolButtonIconOnly)
 
-class FileExplorerTest(QWidget):
+class _FileExplorerTest(QWidget):
 	def __init__(self, rootdir=''): # jj: added rootdir argument
 		QWidget.__init__(self)
 		vlayout = QVBoxLayout()
 		vlayout.setMargin(5)
 		self.setLayout(vlayout)
-		self.explorer = ExplorerWidget(self, rootdir=rootdir, show_cd_only=None)
+		self.explorer = _ExplorerWidget(self, rootdir=rootdir, show_cd_only=None)
 		vlayout.addWidget(self.explorer)
 
 		hlayout1 = QHBoxLayout()
@@ -1453,7 +1448,7 @@ class FileExplorerTest(QWidget):
 		self.label2 = QLabel()
 		hlayout2.addWidget(self.label2)
 		self.connect(self.explorer, SIGNAL("open_dir(QString)"),
-		             self.label2.setText)
+				     self.label2.setText)
 
 		hlayout3 = QHBoxLayout()
 		vlayout.addLayout(hlayout3)
@@ -1463,10 +1458,10 @@ class FileExplorerTest(QWidget):
 		self.label3 = QLabel()
 		hlayout3.addWidget(self.label3)
 		self.explorer.sig_option_changed.connect(
-		    lambda x, y: self.label3.setText('option_changed: %r, %r' % (x, y)))
+			lambda x, y: self.label3.setText('option_changed: %r, %r' % (x, y)))
 
 		self.connect(self.explorer, SIGNAL("open_parent_dir()"),
-		             lambda: self.explorer.listwidget.refresh('..'))
+				     lambda: self.explorer.listwidget.refresh('..'))
 
 class ProjectExplorerTest(QWidget):
 	def __init__(self, parent=None):
@@ -1485,8 +1480,7 @@ if __name__ == "__main__":
 	print 'import shit:',time.time()-tm
 	tm = time.time()
 	app = QtGui.QApplication([])
-	#test = FileExplorerTest(rootdir=r'C:/')
-	test = FileExplorerTest(rootdir=r'C:/')
+	test = _FileExplorerTest(rootdir=r'C:/')
 #    test = ProjectExplorerTest()
 	test.resize(640, 480)
 	test.show()

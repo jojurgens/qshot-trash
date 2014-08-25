@@ -179,8 +179,9 @@ def make_project_clause(table, project):
 		condition = cls__project_id == project
 	elif isinstance(project, (basestring)):
 		# todo: cache project names - NO, just pass the project id you sucker
-		project = m.Project.query().filter(m.Project.code == project).one()
-		condition = cls__project_id == project.id
+		projects = m.Project.query().filter(m.Project.code == project).all()
+		if projects:
+			condition = cls__project_id == projects[0].id
 	elif isinstance(project, m.Project):
 		condition = cls__project_id == project.id
 	elif isinstance(project, dict) and 'id' in project:

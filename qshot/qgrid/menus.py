@@ -347,11 +347,10 @@ class GroupingMenu(BaseMenu):
 		self.addItems()
 
 	def addItems(self):
-		import qshot.scratch as scratc
-##		if QCONFIG.debug['reload_grid_menus']:
-##			reload(scratc)
-		reload(scratc)
-		scratc.groupingMenu_addItems(self)
+		import qshot.scratch as scratch
+		if QCONFIG.debug['reload_grid_menus']:
+			reload(scratch)
+		scratch.groupingMenu_addItems(self)
 
 	def onShow(self):
 		self.__debug('')

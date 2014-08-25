@@ -73,6 +73,9 @@ class StatefulWidget(object):
 			return None
 
 
+##import qshot.qt.projexui.xsplitter as xsplitter
+##class SplitterHandle(xsplitter.XSplitterHandle):
+
 class SplitterHandle(QtGui.QSplitterHandle):
 	def __init__(self, orientation,  parent):
 		super(SplitterHandle, self).__init__(orientation, parent)
@@ -87,8 +90,9 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		index = splitter.indexOf(self)
 		splitter.emit(QtCore.SIGNAL('doubleClicked(int,int)'), index, int(event.buttons()))
 
+##class StatefulSplitter(xsplitter.XSplitter, StatefulWidget):
 
-class StatefulSplitter(QtGui.QSplitter , StatefulWidget):
+class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,

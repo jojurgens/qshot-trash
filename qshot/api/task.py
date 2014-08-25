@@ -252,8 +252,8 @@ def create(entity,
 		code = entity.code+'_'+step.lower()
 
 		task = Task(code = code,
-	            project = entity.project,
-	            step = step) # may
+		            project = entity.project,
+		            step = step) # may
 	#            status = status,
 	#            artist = artist)
 	#if not artist:

@@ -14,7 +14,7 @@ del(imp, startup)
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
-import qshot.lib.spyder.explorer as ex
+import qshot.lib.spyder.explorer_qshot as ex
 import qshot.config as CONFIG
 import qshot.projectpaths
 import qshot.gui.explorer_widget_scratch as scratch
@@ -38,24 +38,25 @@ class Svn(object):
 		log
 
 
-class PathCompleterLineEdit(QtGui.QLineEdit):
-	def __init__(self, parent):
-		super(PathCompleterLineEdit, self).__init__(parent)
-		self.dirModel = dirModel = QtGui.QFileSystemModel()
-		dirModel.setRootPath(QtCore.QDir.currentPath())
-		dirModel.setFilter(QtCore.QDir.AllDirs | QtCore.QDir.NoDotAndDotDot | QtCore.QDir.Files)
-		dirModel.setNameFilterDisables(0)
-		self.completer = completer = QtGui.QCompleter(dirModel,self)
-		completer.setModel(dirModel)
-		#print dir(completer)
-		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
-		self.setCompleter(completer)
-
-	def setText(self, path):
-		index = self.dirModel.setRootPath(path)
-		super(PathCompleterLineEdit, self).setText(path)
-		self.completer.popup().setRootIndex(index)
-		#self.dirModel.setRootPath(path)
+##class PathCompleterLineEdit(QtGui.QLineEdit):
+##	def __init__(self, parent):
+##		super(PathCompleterLineEdit, self).__init__(parent)
+##		self.dirModel = dirModel = QtGui.QFileSystemModel()
+##		dirModel.setRootPath(QtCore.QDir.currentPath())
+##		dirModel.setFilter(QtCore.QDir.AllDirs | QtCore.QDir.NoDotAndDotDot | QtCore.QDir.Files)
+##		dirModel.setNameFilterDisables(0)
+##		self.completer = completer = QtGui.QCompleter(dirModel,self)
+##		completer.setModel(dirModel)
+##		#print dir(completer)
+##		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+##		self.setCompleter(completer)
+##
+##	def setText(self, path):
+##		index = self.dirModel.setRootPath(path)
+##		super(PathCompleterLineEdit, self).setText(path)
+##		self.completer.popup().setRootIndex(index)
+##		#self.dirModel.setRootPath(path)
+PathCompleterLineEdit = QtGui.QLineEdit
 
 class AdressBar(QtGui.QToolBar):
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
@@ -107,9 +108,10 @@ class AdressBar(QtGui.QToolBar):
 				self.parent().treewidget.hide()
 				self.parent().spacer.show()
 
-		self.previous_action =  ex.create_action(self, text='',
-		                    icon=ex.get_icon('previous.png'),
-		                    triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
+		self.previous_action =\
+		    ex.create_action(self, text='',
+		                     icon=ex.get_icon('previous.png'),
+		                     triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
 		self.previous_action.setEnabled(False)
@@ -351,6 +353,14 @@ class ExplorerWidget(QtGui.QWidget):
 		args = self._shitfuck_args
 		args.update(args.pop('kwargs'))
 		args.pop('self')
+		self.set_shitfucker(**args)
+
+		if 'solan' in link and 'xsheet' in link:
+			# we could use lots of warnings likethis
+			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
+			        ('The X-Sheet folder has been created. To set up the actual '
+			         'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+			        QtGui.QMessageBox.Ok)
 
 
 class ToolBar(QtGui.QToolBar):
@@ -754,6 +764,8 @@ class FileInfoTab(QtGui.QWidget):
 		self.treewidget.setVisible(which=='treewidget')
 
 	def load(self, path):
+		if os.path.isdir(path):
+			return True
 		if path.endswith('take.xml'):
 			import qshot.programs.dragon.untangle_xml as untangle
 			data = untangle.extract(path)
@@ -1083,13 +1095,15 @@ class ArtLabel(QtGui.QLabel):
 
 
 if __name__ == "__main__":
-
+	import time
+	tm = time.time()
 	from qshot.lib.spyder.lib.qthelpers import qapplication
-	print 'import shit:',time.time()-ex.tm
+	print 'import shit:',time.time()-tm
 	tm = time.time()
 	app = qapplication()
 	test = ExplorerWidget(rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
 	                      SUBTAB_ARGS={'page_type':'Shot',
+	                                   'app_id': 's;ldkslk',
 	                                   'projectname':'pelle2'})
 	test.resize(900, 900)
 	test.show()

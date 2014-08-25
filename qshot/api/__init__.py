@@ -1,3 +1,18 @@
+"""
+	A ``condition`` is a ``condition_group`` dict, containing
+	an ``operator`` and a ``condition_list``: ::
+
+	    {'operator': 'and',
+		'conditions': [['status', 'is', ['rdy']],
+	                   ['usernames', 'is', [u'Jo']]]}
+
+	A ``condition_list`` can contain other ``condition_group`` entries,
+	or individual ``condition_expression`` lists:
+
+	"""
+
+
+
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug

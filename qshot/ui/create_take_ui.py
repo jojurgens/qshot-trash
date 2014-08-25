@@ -13,7 +13,7 @@ class Ui_MainWindow(object):
 		MainWindow.setMinimumSize(QtCore.QSize(779, 0))
 		MainWindow.setMaximumSize(QtCore.QSize(779, 16777215))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/film/camera.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/film/camera_red_circle.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))

@@ -37,9 +37,10 @@ THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
 
 DURATION_STR = True
-
 DONT_CREATE_IF_NO_TASK = False
 
+"""
+asset actions refactor
 
 def _show_error(parent, text):
 	QtGui.QMessageBox.critical(parent, 'Error', text, QtGui.QMessageBox.Ok)
@@ -229,9 +230,7 @@ def create_shitbang_validate(parent, asset, step, task, item):
 
 	return True
 
-
-
-
+"""
 def is_this_week(date):
 	if not date:
 		return False

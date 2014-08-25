@@ -402,7 +402,6 @@ class _FilmStripMixin(object):
 class FilmStripDelegate(BaseDelegate, _FilmStripMixin):
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
-		self._transparent_png = qicons.gui.transparent.QPixmap
 
 	def paint(self, painter, option, index):
 		data = index.internalPointer().itemData[index.column()]

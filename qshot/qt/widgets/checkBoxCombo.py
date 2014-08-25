@@ -124,8 +124,7 @@ class CheckBoxCombo(QComboBox):
 		self.completarooni = completarooni
 
 		self.setFocusPolicy(Qt.NoFocus)
-		self.setStyleSheet("""QComboBox QAbstractItemView { outline: 0px;
-}""")
+		self.setStyleSheet('QComboBox QAbstractItemView { outline: 0px;}')
 
 		self.CHECKED = []
 		self.setEditable(False)
@@ -203,8 +202,10 @@ class CheckBoxCombo(QComboBox):
 		#self.__debug(','.join([it.code for it in checked]))
 		return checked
 
-	def getCheckedData(self):
+	def getCheckedData(self, key=''):
 		self.__debug2('')
+		if key:
+			return [item.DATA[key] for item in self.getCheckedItems()]
 		return [item.DATA for item in self.getCheckedItems()]
 
 

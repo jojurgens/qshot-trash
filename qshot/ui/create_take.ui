@@ -27,7 +27,7 @@
   </property>
   <property name="windowIcon">
    <iconset>
-    <normaloff>../../icons/icons/film/camera.png</normaloff>../../icons/icons/film/camera.png</iconset>
+    <normaloff>../../icons/icons/film/camera_red_circle.png</normaloff>../../icons/icons/film/camera_red_circle.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -94,6 +94,9 @@
           <width>65</width>
           <height>16777215</height>
          </size>
+        </property>
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
         </property>
         <property name="styleSheet">
          <string notr="true">QPushButton {
@@ -470,7 +473,6 @@ QPushButton::hover {
           </item>
          </layout>
          <zorder>button_shoot</zorder>
-         <zorder>groupBox</zorder>
          <zorder>verticalSpacer_4</zorder>
          <zorder></zorder>
         </widget>
@@ -1546,7 +1548,7 @@ QPushButton::checked {
       <zorder>frame</zorder>
       <zorder>groupBox</zorder>
       <zorder>groupBox_2</zorder>
-      <zorder></zorder>
+      <zorder>horizontalSpacer</zorder>
      </widget>
     </item>
     <item>
@@ -1693,6 +1695,9 @@ background-color:   transparent;</string>
          </item>
          <item>
           <widget class="QCheckBox" name="shoot_frames_refreshCheckBox">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <property name="text">
             <string>rfr</string>
            </property>

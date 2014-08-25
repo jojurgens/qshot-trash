@@ -399,6 +399,13 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
+		"""
+		DEAL WITH THIS:
+		.. versionchanged:: 0.6
+            ``one()`` fully fetches all results instead of applying
+            any kind of limit, so that the "unique"-ing of entities does not
+            conceal multiple object identities.
+		"""
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
 
 

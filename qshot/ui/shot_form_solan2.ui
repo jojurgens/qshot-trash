@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>907</width>
-    <height>825</height>
+    <width>1164</width>
+    <height>845</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -48,8 +48,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>957</width>
-        <height>805</height>
+        <width>1153</width>
+        <height>825</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -836,7 +836,7 @@ QPushButton::pressed {
                <x>0</x>
                <y>0</y>
                <width>565</width>
-               <height>740</height>
+               <height>714</height>
               </rect>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_12">
@@ -913,7 +913,45 @@ QPushButton::pressed {
                        </widget>
                       </item>
                       <item>
-                       <widget class="LayersToShoot" name="layers_to_shoot"/>
+                       <widget class="LayersToShoot" name="layers_to_shoot">
+                        <property name="palette">
+                         <palette>
+                          <active>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>65</red>
+                              <green>65</green>
+                              <blue>65</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </active>
+                          <inactive>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>65</red>
+                              <green>65</green>
+                              <blue>65</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </inactive>
+                          <disabled>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>240</red>
+                              <green>240</green>
+                              <blue>240</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </disabled>
+                         </palette>
+                        </property>
+                       </widget>
                       </item>
                       <item>
                        <widget class="CompletionTextEdit" name="f_sm_passes">
@@ -926,8 +964,45 @@ QPushButton::pressed {
                         <property name="maximumSize">
                          <size>
                           <width>16777215</width>
-                          <height>40</height>
+                          <height>20</height>
                          </size>
+                        </property>
+                        <property name="palette">
+                         <palette>
+                          <active>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>65</red>
+                              <green>65</green>
+                              <blue>65</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </active>
+                          <inactive>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>65</red>
+                              <green>65</green>
+                              <blue>65</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </inactive>
+                          <disabled>
+                           <colorrole role="Base">
+                            <brush brushstyle="SolidPattern">
+                             <color alpha="255">
+                              <red>240</red>
+                              <green>240</green>
+                              <blue>240</blue>
+                             </color>
+                            </brush>
+                           </colorrole>
+                          </disabled>
+                         </palette>
                         </property>
                         <property name="font">
                          <font>
@@ -957,6 +1032,9 @@ p, li { white-space: pre-wrap; }
                       </item>
                       <item>
                        <layout class="QVBoxLayout" name="verticalLayout_17">
+                        <property name="spacing">
+                         <number>0</number>
+                        </property>
                         <item>
                          <layout class="QHBoxLayout" name="horizontalLayout_9">
                           <item>
@@ -1041,6 +1119,43 @@ p, li { white-space: pre-wrap; }
                             <height>16777215</height>
                            </size>
                           </property>
+                          <property name="palette">
+                           <palette>
+                            <active>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </active>
+                            <inactive>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </inactive>
+                            <disabled>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>240</red>
+                                <green>240</green>
+                                <blue>240</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </disabled>
+                           </palette>
+                          </property>
                           <property name="font">
                            <font>
                             <pointsize>9</pointsize>
@@ -1063,6 +1178,22 @@ p, li { white-space: pre-wrap; }
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;f_sm_anim (Alt+A)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                           </property>
                          </widget>
+                        </item>
+                        <item>
+                         <spacer name="horizontalSpacer_12">
+                          <property name="orientation">
+                           <enum>Qt::Horizontal</enum>
+                          </property>
+                          <property name="sizeType">
+                           <enum>QSizePolicy::Fixed</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>1</width>
+                            <height>6</height>
+                           </size>
+                          </property>
+                         </spacer>
                         </item>
                         <item>
                          <layout class="QHBoxLayout" name="horizontalLayout_24">
@@ -1101,6 +1232,43 @@ p, li { white-space: pre-wrap; }
                               <width>0</width>
                               <height>0</height>
                              </size>
+                            </property>
+                            <property name="palette">
+                             <palette>
+                              <active>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </active>
+                              <inactive>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </inactive>
+                              <disabled>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>240</red>
+                                  <green>240</green>
+                                  <blue>240</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </disabled>
+                             </palette>
                             </property>
                             <property name="editable">
                              <bool>true</bool>
@@ -1187,6 +1355,70 @@ p, li { white-space: pre-wrap; }
                            <height>0</height>
                           </size>
                          </property>
+                         <property name="palette">
+                          <palette>
+                           <active>
+                            <colorrole role="Button">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>0</red>
+                               <green>255</green>
+                               <blue>0</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                            <colorrole role="Base">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>65</red>
+                               <green>65</green>
+                               <blue>65</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                           </active>
+                           <inactive>
+                            <colorrole role="Button">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>0</red>
+                               <green>255</green>
+                               <blue>0</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                            <colorrole role="Base">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>65</red>
+                               <green>65</green>
+                               <blue>65</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                           </inactive>
+                           <disabled>
+                            <colorrole role="Button">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>0</red>
+                               <green>255</green>
+                               <blue>0</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                            <colorrole role="Base">
+                             <brush brushstyle="SolidPattern">
+                              <color alpha="255">
+                               <red>240</red>
+                               <green>240</green>
+                               <blue>240</blue>
+                              </color>
+                             </brush>
+                            </colorrole>
+                           </disabled>
+                          </palette>
+                         </property>
                          <property name="font">
                           <font>
                            <pointsize>9</pointsize>
@@ -1249,18 +1481,76 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="TagTextEdit" name="f_tagstr">
-                           <property name="minimumSize">
-                            <size>
-                             <width>0</width>
-                             <height>0</height>
-                            </size>
-                           </property>
+                          <widget class="TagWidget" name="f_tagstr">
                            <property name="maximumSize">
                             <size>
-                             <width>237</width>
-                             <height>34</height>
+                             <width>16777215</width>
+                             <height>71</height>
                             </size>
+                           </property>
+                           <property name="palette">
+                            <palette>
+                             <active>
+                              <colorrole role="Light">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>170</red>
+                                 <green>170</green>
+                                 <blue>0</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>65</red>
+                                 <green>65</green>
+                                 <blue>65</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </active>
+                             <inactive>
+                              <colorrole role="Light">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>170</red>
+                                 <green>170</green>
+                                 <blue>0</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>65</red>
+                                 <green>65</green>
+                                 <blue>65</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </inactive>
+                             <disabled>
+                              <colorrole role="Light">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>170</red>
+                                 <green>170</green>
+                                 <blue>0</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>240</red>
+                                 <green>240</green>
+                                 <blue>240</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </disabled>
+                            </palette>
                            </property>
                           </widget>
                          </item>
@@ -1303,6 +1593,43 @@ p, li { white-space: pre-wrap; }
                              <width>195</width>
                              <height>16777215</height>
                             </size>
+                           </property>
+                           <property name="palette">
+                            <palette>
+                             <active>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>65</red>
+                                 <green>65</green>
+                                 <blue>65</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </active>
+                             <inactive>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>65</red>
+                                 <green>65</green>
+                                 <blue>65</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </inactive>
+                             <disabled>
+                              <colorrole role="Base">
+                               <brush brushstyle="SolidPattern">
+                                <color alpha="255">
+                                 <red>240</red>
+                                 <green>240</green>
+                                 <blue>240</blue>
+                                </color>
+                               </brush>
+                              </colorrole>
+                             </disabled>
+                            </palette>
                            </property>
                            <property name="text">
                             <string/>
@@ -1461,6 +1788,43 @@ p, li { white-space: pre-wrap; }
                             </item>
                             <item>
                              <widget class="CompletionTextEdit" name="f_sm_set">
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
+                              </property>
                               <property name="font">
                                <font>
                                 <pointsize>9</pointsize>
@@ -1640,6 +2004,43 @@ p, li { white-space: pre-wrap; }
                                 <height>16777215</height>
                                </size>
                               </property>
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
+                              </property>
                               <property name="font">
                                <font>
                                 <pointsize>9</pointsize>
@@ -1776,6 +2177,43 @@ p, li { white-space: pre-wrap; }
                                 <height>16777215</height>
                                </size>
                               </property>
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
+                              </property>
                               <property name="font">
                                <font>
                                 <pointsize>9</pointsize>
@@ -1809,6 +2247,43 @@ p, li { white-space: pre-wrap; }
                                   <height>16777215</height>
                                  </size>
                                 </property>
+                                <property name="palette">
+                                 <palette>
+                                  <active>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>65</red>
+                                      <green>65</green>
+                                      <blue>65</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </active>
+                                  <inactive>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>65</red>
+                                      <green>65</green>
+                                      <blue>65</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </inactive>
+                                  <disabled>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>240</red>
+                                      <green>240</green>
+                                      <blue>240</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </disabled>
+                                 </palette>
+                                </property>
                                 <property name="focusPolicy">
                                  <enum>Qt::NoFocus</enum>
                                 </property>
@@ -1830,6 +2305,43 @@ p, li { white-space: pre-wrap; }
                                   <width>60</width>
                                   <height>16777215</height>
                                  </size>
+                                </property>
+                                <property name="palette">
+                                 <palette>
+                                  <active>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>65</red>
+                                      <green>65</green>
+                                      <blue>65</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </active>
+                                  <inactive>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>65</red>
+                                      <green>65</green>
+                                      <blue>65</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </inactive>
+                                  <disabled>
+                                   <colorrole role="Base">
+                                    <brush brushstyle="SolidPattern">
+                                     <color alpha="255">
+                                      <red>240</red>
+                                      <green>240</green>
+                                      <blue>240</blue>
+                                     </color>
+                                    </brush>
+                                   </colorrole>
+                                  </disabled>
+                                 </palette>
                                 </property>
                                 <property name="focusPolicy">
                                  <enum>Qt::NoFocus</enum>
@@ -1863,6 +2375,43 @@ p, li { white-space: pre-wrap; }
                             </item>
                             <item>
                              <widget class="ComboBox" name="f_time_of_day">
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
+                              </property>
                               <property name="font">
                                <font>
                                 <pointsize>9</pointsize>
@@ -1948,6 +2497,43 @@ p, li { white-space: pre-wrap; }
                             </item>
                             <item>
                              <widget class="CompletionTextEdit" name="f_sm_moco">
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
+                              </property>
                               <property name="font">
                                <font>
                                 <pointsize>9</pointsize>
@@ -2411,6 +2997,43 @@ p, li { white-space: pre-wrap; }
                           </item>
                           <item>
                            <widget class="CompletionTextEdit" name="f_sm_puppet">
+                            <property name="palette">
+                             <palette>
+                              <active>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </active>
+                              <inactive>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </inactive>
+                              <disabled>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>240</red>
+                                  <green>240</green>
+                                  <blue>240</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </disabled>
+                             </palette>
+                            </property>
                             <property name="font">
                              <font>
                               <pointsize>9</pointsize>
@@ -2485,6 +3108,43 @@ p, li { white-space: pre-wrap; }
                                 <width>150</width>
                                 <height>16777215</height>
                                </size>
+                              </property>
+                              <property name="palette">
+                               <palette>
+                                <active>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </active>
+                                <inactive>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>65</red>
+                                    <green>65</green>
+                                    <blue>65</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </inactive>
+                                <disabled>
+                                 <colorrole role="Base">
+                                  <brush brushstyle="SolidPattern">
+                                   <color alpha="255">
+                                    <red>240</red>
+                                    <green>240</green>
+                                    <blue>240</blue>
+                                   </color>
+                                  </brush>
+                                 </colorrole>
+                                </disabled>
+                               </palette>
                               </property>
                               <property name="font">
                                <font>
@@ -2745,6 +3405,43 @@ p, li { white-space: pre-wrap; }
                               <height>16777215</height>
                              </size>
                             </property>
+                            <property name="palette">
+                             <palette>
+                              <active>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </active>
+                              <inactive>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>65</red>
+                                  <green>65</green>
+                                  <blue>65</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </inactive>
+                              <disabled>
+                               <colorrole role="Base">
+                                <brush brushstyle="SolidPattern">
+                                 <color alpha="255">
+                                  <red>240</red>
+                                  <green>240</green>
+                                  <blue>240</blue>
+                                 </color>
+                                </brush>
+                               </colorrole>
+                              </disabled>
+                             </palette>
+                            </property>
                             <property name="font">
                              <font>
                               <pointsize>9</pointsize>
@@ -2950,6 +3647,43 @@ p, li { white-space: pre-wrap; }
                         </item>
                         <item>
                          <widget class="ComboBox" name="f_sm_mattepaint">
+                          <property name="palette">
+                           <palette>
+                            <active>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </active>
+                            <inactive>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </inactive>
+                            <disabled>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>240</red>
+                                <green>240</green>
+                                <blue>240</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </disabled>
+                           </palette>
+                          </property>
                           <property name="font">
                            <font>
                             <pointsize>9</pointsize>
@@ -2990,6 +3724,43 @@ p, li { white-space: pre-wrap; }
                             <width>16777215</width>
                             <height>16777215</height>
                            </size>
+                          </property>
+                          <property name="palette">
+                           <palette>
+                            <active>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </active>
+                            <inactive>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>65</red>
+                                <green>65</green>
+                                <blue>65</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </inactive>
+                            <disabled>
+                             <colorrole role="Base">
+                              <brush brushstyle="SolidPattern">
+                               <color alpha="255">
+                                <red>240</red>
+                                <green>240</green>
+                                <blue>240</blue>
+                               </color>
+                              </brush>
+                             </colorrole>
+                            </disabled>
+                           </palette>
                           </property>
                           <property name="font">
                            <font>
@@ -3202,6 +3973,43 @@ p, li { white-space: pre-wrap; }
                  <height>0</height>
                 </size>
                </property>
+               <property name="palette">
+                <palette>
+                 <active>
+                  <colorrole role="Base">
+                   <brush brushstyle="SolidPattern">
+                    <color alpha="255">
+                     <red>65</red>
+                     <green>65</green>
+                     <blue>65</blue>
+                    </color>
+                   </brush>
+                  </colorrole>
+                 </active>
+                 <inactive>
+                  <colorrole role="Base">
+                   <brush brushstyle="SolidPattern">
+                    <color alpha="255">
+                     <red>65</red>
+                     <green>65</green>
+                     <blue>65</blue>
+                    </color>
+                   </brush>
+                  </colorrole>
+                 </inactive>
+                 <disabled>
+                  <colorrole role="Base">
+                   <brush brushstyle="SolidPattern">
+                    <color alpha="255">
+                     <red>240</red>
+                     <green>240</green>
+                     <blue>240</blue>
+                    </color>
+                   </brush>
+                  </colorrole>
+                 </disabled>
+                </palette>
+               </property>
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
@@ -3238,8 +4046,8 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>348</width>
-               <height>672</height>
+               <width>544</width>
+               <height>692</height>
               </rect>
              </property>
              <property name="styleSheet">
@@ -3597,14 +4405,14 @@ QPushButton::pressed {
    <header>qshot.qgrid.gridCombo</header>
   </customwidget>
   <customwidget>
-   <class>TagTextEdit</class>
-   <extends>QTextEdit</extends>
-   <header location="global">qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>LayersToShoot</class>
    <extends>QTreeView</extends>
-   <header>qshot.gui.pages.detail_widgets</header>
+   <header>qshot.gui.pages.details_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>TagWidget</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
  </customwidgets>
  <tabstops>
@@ -3612,7 +4420,6 @@ QPushButton::pressed {
   <tabstop>f_sm_passes</tabstop>
   <tabstop>f_sm_anim</tabstop>
   <tabstop>f_sm_notes</tabstop>
-  <tabstop>f_tagstr</tabstop>
   <tabstop>f_sm_schedule</tabstop>
   <tabstop>shot_group</tabstop>
   <tabstop>f_sm_set</tabstop>
