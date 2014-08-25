@@ -135,6 +135,8 @@ def getValue(widget):#, setGetHack=False):
 
 
 	if hasattr(widget, 'setValue') and not isinstance(widget, QtGui.QSpinBox):
+		if 'details_widgets.CompletionTextEdit' in str(widget):
+			return widget.getValue()
 		print 'Warning: Widget %s already has a getValue method' % (str(widget))
 ##		if setGetHack:
 ##			return widget.getValue()

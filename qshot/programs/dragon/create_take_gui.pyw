@@ -3,6 +3,8 @@
 
 """BUGS:
 resolve_takedata_from_path Fails when more than 10 takes
+folder takename: q121.0_s349.0_anim2-t2
+    db takename: q121.0_s349.0_anim2_t2
 """
 
 """
@@ -155,7 +157,6 @@ LOGVIEW = qshot.shitdir + '/external/logview/logview2.pyw'
 
 import qshot.config_tasks as config_tasks
 from qshot.ui.create_take_ui import Ui_MainWindow
-#import qshot.programs.dragon.create_take as create
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as dragon_commands
 import qshot.programs.dragon.config as dragon_config
@@ -310,15 +311,16 @@ class CreateTakeGui(window2.MainWindow):
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
-
-			new_take.status           = self.form.get('status')
+			
+			if self.form.get('status'):
+				new_take.status = self.form.get('status').code
 			new_take.animator         = self.form.get('animator')
 			new_take.lighting_camera  = self.form.get('lighting_camera')
 			new_take.camera_assistant = self.form.get('camera_assistant')
 
 			new_take.lens             = self.form.get('lens')
-			new_take.comment          = self.form.get('comment')
 			new_take.camera           = self.form.get('camera')
+			new_take.comment          = self.form.get('comment')
 			if not dragon_config.DRAGON_SET_APERTURE:
 				new_take.camera       = self.form.get('aperture')
 
@@ -329,7 +331,7 @@ class CreateTakeGui(window2.MainWindow):
 			self.form.set_edit_mode('edit', reload_takes=True,
 			                        select_take=new_take.code)
 
-			if not self.args['_show_messageboxes']:
+			if self.args['_show_messageboxes']:
 				self.showInformation('Happy', 'Take created')
 
 
@@ -403,7 +405,6 @@ class CreateTakeGui(window2.MainWindow):
 
 		for i in range(self.form.gui.shoot_frames_spinBox.value()):
 			self.form.click.play()
-			#paths = self.DADDY.get_paths()
 			shoot_test_frame(paths)
 
 		# auto refresh qshot's take data
@@ -415,11 +416,11 @@ class CreateTakeGui(window2.MainWindow):
 
 
 	def save(self):
-		self.__debug('')
 		if self.form._setting_initial_values:
 			return
 		if not self.form.current_take:
 			return
+		self.__debug('')
 ##			AngryBobby(self, message=("Something isn't working.\n"
 ##			                          "Please tell Jo that error 82912 ocurred"))
 		import qshot.api.take as api_take
@@ -501,9 +502,11 @@ class Form(QtCore.QObject, details._FormBase):
 	def _connect_slots(self):
 		self.__debug('')
 		self.gui.button_open_dir.clicked[bool].connect(self.DADDY.open_dir)
-		self.gui.button_create_take.clicked[bool].connect(
-		        lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
+		def daf(*x):
+			self.DADDY.create_take(create_db=True, create_files=True)
+		self.gui.button_create_take.clicked[bool].connect(daf)
 		self.gui.button_open_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
+		
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self.gui.widget,
@@ -540,12 +543,15 @@ class Form(QtCore.QObject, details._FormBase):
 		if FAKE_TAKE:
 			from PyQt4.phonon import Phonon
 			self.click = Click(self)
-			self.gui.button_shoot.clicked[bool].connect(lambda *x: self.signal_shoot_frame.emit())
+			self.gui.button_shoot.clicked[bool].connect(
+			    lambda *x: self.signal_shoot_frame.emit())
 
-		self.gui.f_comment.valueChanged.connect(
-		    lambda *x: self.set_dirty(True))
-
-		self.gui.f_comment.looseFocus.connect(self._on_widget_lost_focus)
+##		self.gui.f_comment.valueChanged.connect(
+##		    lambda *x: self.set_dirty(True))
+		def comment_lost_focus(*x):
+			if self.gui.f_comment.hasChanged():
+				self.signal_save.emit()				
+		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
 
 	def _handle_commands(self, what):
@@ -590,7 +596,8 @@ class Form(QtCore.QObject, details._FormBase):
 			return
 		self.shotCompleter.hide()
 		self.__debug('_omnibar_shot_selected > call load_shot')
-		self.DADDY.load_shot(x)
+		ARGS = take_commands.extract_args_from_shot(x)
+		self.set_values_from_shot(**ARGS)
 ##			text = parent.text().split(' ')
 ##			text.append(x['code'])
 ##			text = ' '.join(sorted(set(text)))
@@ -757,6 +764,7 @@ class Form(QtCore.QObject, details._FormBase):
 		gui = self.gui
 		if mode=='edit':
 			self.HACKFUCK = True
+			self.current_take = None # oh dagg
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -892,7 +900,7 @@ class AngryBobby(QtGui.QDialog):
 		self.resultText = what
 		self.close()
 
-
+"""
 class FrameLengthMenu(QtGui.QMenu):
 	signal_command = QtCore.pyqtSignal(str)
 	def __init__(self, parent, take=None):
@@ -927,7 +935,7 @@ def show_cuts(parent, shotname):
 	dialog.resize(1100, 500)
 	dialog.show()
 	widget.load(shotname.split('_')[0])
-
+"""
 
 def shoot_test_frame(paths):
 	files = paths['exposure_dir'].files('*.jpg')
@@ -1047,32 +1055,9 @@ if __name__=='__main__':
 	import qshot.programs.dragon.commands as take_commands
 	ARGS = take_commands.extract_args_from_shot(SHOT)
 
-
-	assert ARGS == {'animator': u'Bobby Bang',
-	                'lighting_camera': u'Morten.s',
-	                'projectname': u'solan2',
-	                'seqname': u'q349.9',
-	                'shot_id': 20145L,
-	                'shot_length': 24L,
-	                'shot_seconds': '1.0 sec',
-	                'shotname': u'q349.9_s001.0'}
-
 	from qshot.qt.darkscheme import applyScheme
 	app = QtGui.QApplication([])
-	window = CreateTakeGui(**ARGS)
+	window = CreateTakeGui()
 	applyScheme(window)
 	window.show()
-
-	ui = window.form.gui
-
-	def assert_gui_value(code, value):
-		widget = getattr(ui, code)
-		assert qth.getValue(widget) == value
-
-	assertions = [('f_animator', 'Bobby Bang'),
-	              ('f_lighting_camera', 'Morten.s'),
-	              ('f_camera_assistant', '')]
-	for ass in assertions:
-		assert_gui_value(*ass)
-
 	sys.exit(app.exec_())
