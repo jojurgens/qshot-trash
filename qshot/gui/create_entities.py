@@ -1,7 +1,17 @@
 # -*- coding: utf-8-*-
-
 import os, sys, time
 
+# ------------------------------------------------------------------------------
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+
+import qshot
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.lib.helpers as h
@@ -12,6 +22,7 @@ import qshot.icons2 as qicons
 import qshot.ui.create.create_user_ui as create_user_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
+import qshot.ui.create.create_shots_ui as create_shots_ui
 
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -27,7 +38,7 @@ class CreateEntity(qtwindow.MainWindow):
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
 
-	def __new__(cls, parent, project=None):
+	def __new__(cls, parent, project=None, sequence=None):
 		# dont remeber why we're using __new__
 		cls._version_number = qshot.__version__
 		cls._app_id = ('qScripts','CreateUser_%s%s' \
@@ -56,8 +67,12 @@ class CreateEntity(qtwindow.MainWindow):
 
 
 	def initSlots(self):
-		self.gui.saveButton.clicked[bool].connect(self.save)
-		self.gui.clearButton.clicked[bool].connect(self.clear)
+		if hasattr(self.gui, 'saveButton'):
+			self.gui.saveButton.clicked[bool].connect(self.save)
+		else:
+			self.gui.buttonBox.accepted.connect(self.save)
+		if hasattr(self.gui, 'clearButton'):
+			self.gui.clearButton.clicked[bool].connect(self.clear)
 		if hasattr(self.gui, 'testButton'):
 			self.gui.testButton.clicked[bool].connect(self.test)
 
@@ -426,7 +441,146 @@ class CreateSequence(CreateEntity):
 		m.commit()
 		return entities
 
-def show_dialog(parent, entity_type, project=None):
+
+import qshot.api.scratch as api_scratch
+class CreateShots(CreateEntity):
+	entity_type = 'Shot'
+	ui_file = create_shots_ui
+	def __init__(self, parent, project, sequence):
+		super(CreateShots, self).__init__(parent, project)
+		from qshot.sql.model import Project
+		from qshot.api._base import resolve
+
+		self.project = resolve('Project', project)
+		self.sequence = resolve('Sequence', sequence, self.project,
+		                        joinedload=['shots'])
+		self.shots = self.sequence.shots
+		self.shots_by_name = dict((s.code,s) for s in self.sequence.shots)
+		self._fill_shot_combo()
+		#self.resize(370,250)
+
+		self.gui.f_add_num_shots.valueChanged.connect(self.update)
+		self.gui.f_insert_after.currentIndexChanged.connect(self.update)
+		self.gui.l_insert_after.hide()
+		self.gui.f_insert_after.hide()
+		self.gui.l_warning.hide()
+
+	def _fill_shot_combo(self):
+		combo = self.gui.f_insert_after
+		combo.clear()
+		combo.addItem('')
+		for s in sorted(self.shots_by_name.keys()):
+			combo.addItem(s)
+
+	def update(self, *x):
+		self.get_next_shotnumber()
+		add    = self.gui.f_add_num_shots.value()
+		insert_after = self.gui.f_insert_after.currentText()
+		#insert = self.gui.f_insert_num_shots.value()
+		setText = self.gui.f_preview.setPlainText
+
+		if not add:
+			setText('')
+
+		self.gui.l_info.setVisible(insert_after=='')
+		self.gui.l_warning.setVisible(insert_after!='')
+
+
+		new_names = []
+##		if insert_after:
+##			shotnames = sorted(self.shots_by_name)
+##
+##			reload(api_scratch)
+####			next_num = self.get_next_shotnumber(insert_after)
+####			next_name = self.shotname(next_num)
+####			#if next_name in self.shots_by_name:
+####			next_name = insert_after
+####			abc = dict(zip(range(26), list('abcdefghijklmnopqrstuvwxyz')))
+####			for i in range(add):
+####				new_names.append(next_name + abc[i])
+##
+##		else:
+		next_num = self.get_next_shotnumber()
+		for i in range(next_num, next_num+add):
+			new_names.append(self.shotname(i))
+
+		setText('\n'.join(new_names))
+
+
+	def get_next_shotnumber(self, insert_after=None):
+		reload(api_scratch)
+		return api_scratch.get_next_shotnumber(self.shots, insert_after)
+
+	#def get_insert_shotnums(self, insert+
+
+	def shotname(self, num):
+		return '%s_s%03d.0' % (self.sequence.code, num)
+
+
+	def save(self):
+		import qconfig.naming as nm
+		shotnames = self.gui.f_preview.toPlainText().split('\n')
+		wrong_names = []
+		exist = []
+		for s in shotnames:
+			if not nm.is_shotname(s):
+				wrong_names.append(s)
+			if s in self.shots_by_name:
+				exist.append(s)
+
+		if len(wrong_names)>1:
+			message = "%i shots have names that don't follow Qvisten's naming conventions:<br><b>%s</b>"\
+			    % (len(wrong_names), ', '.join(wrong_names))
+		elif wrong_names:
+			message = 'The name <b>%s</b> does not follow Qvisten naming conventions' % wrong_names[0]
+		if wrong_names:
+			QtGui.QMessageBox.critical(self, 'Error', message,
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		if len(exist)>1:
+			message = "%i shots already exist:<br><b>%s</b>"\
+			    % (len(exist), ', '.join(exist))
+		elif exist:
+			message = 'The shot <b>%s</b> already exists' % exist[0]
+		if exist:
+			QtGui.QMessageBox.critical(self, 'Error', message,
+			                           QtGui.QMessageBox.Ok)
+			return
+
+		self._do_save(shotnames)
+
+	def _do_save(self, shotnames):
+		self.setCursor(Qt.BusyCursor)
+		self.gui.saveButton.setDisabled(True)
+		self.before_save.emit()
+
+		from qshot.sql.model import Shot
+		new_shots = []
+		for s in shotnames:
+			s = Shot(s, project=self.project, sequence=self.sequence)
+			s.add_to_session()
+			new_shots.append(s)
+		Shot.commit()
+
+		if new_shots:
+			self.after_save.emit(new_shots)
+
+		self.setCursor(Qt.ArrowCursor)
+		self.gui.saveButton.setDisabled(False)
+
+		if len(new_shots)>1:
+			message = 'Created %i shots' % len(new_shots)
+		else:
+			message = 'Created shot'
+
+		QtGui.QMessageBox.information(self, 'Happy', message,
+		                              QtGui.QMessageBox.Ok)
+		print new_shots
+
+
+
+def show_dialog(parent, entity_type, project=None, sequence=None):
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)
 		dialog.show()
@@ -436,10 +590,14 @@ def show_dialog(parent, entity_type, project=None):
 	if entity_type == 'Sequence':
 		dialog = CreateSequence(parent, project)
 		dialog.show()
+	if entity_type == 'Shot':
+		dialog = CreateShots(parent, project, sequence)
+		dialog.show()
 	return dialog
 
 
 if __name__=='__main__':
+	shots = CreateShots.launch(dark=True, project='kongsberg_uae', sequence='q001.0')
 	cuts = CreateAsset.launch(dark=True, project='knutsen')
 	cuts = CreateUsers.launch(dark=True, project='knutsen')
 	cuts = CreateSequence.launch(dark=True, project='knutsen')

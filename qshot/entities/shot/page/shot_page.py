@@ -241,3 +241,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			print 'START thumb.SHOT_export_quciktime'
 			thumb.SHOT_export_quciktime(self, self.ENTITY_LIST2)
 			print 'END thumb.SHOT_export_quciktime'
+
+	def cmd_create(self):
+		if self.page_type == 'Shot': # also used by Sequence page etc
+			def after_save(records):
+				ids = [r.id for r in records]
+				self.GRID.reload(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			import qshot.gui.create_entities as cr
+			reload(cr)
+			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
+			if len(slected_seq) != 1:
+				self.show_error2('Error', 'More than one sequence selected')
+				return
+
+
+			gui = cr.show_dialog(self.widget, self.page_type,
+				                 project = self.projectname,
+				                 sequence = slected_seq[0])
+			gui.after_save.connect(after_save)
+		else:
+			super(Page, self).cmd_create()

@@ -34,7 +34,7 @@ pages = {
 	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	'has_notes': ['Asset', 'Task', 'Shot'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-    'has_add_entity': ['User','Asset','Sequence','Take'],
+    'has_add_entity': ['Shot', 'User','Asset','Sequence','Take'],
     'has_edit_entity': ['Take'],
     'has_open_dir':   ['Asset','Sequence','Take','Shot','Version'],
     'has_tabs': ['Shot'],
