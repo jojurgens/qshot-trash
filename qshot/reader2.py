@@ -1,5 +1,7 @@
-"""Manages communication between the qShot gui and the api.
-All requests shhould go through here"""
+"""
+Manages communication between the qShot gui and the api.
+All requests should go through here
+"""
 import time
 import qshot
 import qshot.lib.helpers as h
@@ -33,7 +35,7 @@ if 1:
 		else:
 			projectname = project['code']
 
-# SHOT
+		# SHOT
 		if entity_type=='Shot':
 			if 'IGNORE_PROJECT_YOU_FUCK' in filters:
 				filters.pop('IGNORE_PROJECT_YOU_FUCK')
@@ -43,20 +45,20 @@ if 1:
 					                joinedload = joinedload,
 					                step = step,
 					                **filters)
-# TAKE
+		# TAKE
 		elif entity_type=='Take':
 			raise Exception('NEW STYLE FUCKMONKEY')
 
-# VERSION
+		# VERSION
 		elif entity_type=='Version':
 			result = find_versions(project=projectname, **filters)
 
-# PROJECT
+		# PROJECT
 		elif entity_type=='Project':
 			import qshot.entities.project.find as f
 			result = f.find(filters)
 
-# TASK
+		# TASK
 		elif entity_type=='Task':
 
 				if CONFIG.LOAD_SETTINGS['tasks']:
@@ -64,12 +66,14 @@ if 1:
 				else:
 					result = find_tasks_old(filters)
 
-# ASSETFILE
+		# ASSETFILE
 		elif entity_type=='Assetfile':
 			import qshot.api.gallery as api_gallery
 			reload(api_gallery)
 			result_api = api_gallery.find(**filters)
+			return result_api
 
+			"""
 			if 'qshot-dev' in __file__:
 				import qshot.api.query
 				queryset = qshot.api.query.QuerySet(entity_type,
@@ -94,9 +98,8 @@ if 1:
 
 			else:
 				print 'gallery same size'
-
-			return result_api
-# OTHERS
+			"""
+		# OTHERS
 		else:
 			import qshot.sql._find.find_shots as OLD_FIND_SHOTS
 			if isinstance(filters, int):
@@ -465,16 +468,18 @@ def find_shots(conditions=None,
 		    'versions': 'deferred_load',
 		    'version_latest': 'deferred_load',
 		    'tasks': 'deferred_load',
-		    'thumbnail': 'deferred'
+		    #'thumbnail': 'deferred'
 		})
-		try:
-			if sequences:
-				if 'solan' not in project or sequences[0]['code']=='q349.8':
-					data['_thumbnail'] = 'deferred'
-			elif 'solan' not in project:
-					data['_thumbnail'] = 'deferred'
-		except:
-			pass
+		if data['projectname']!='kongsberg_uae':
+			data['thumbnail'] = 'deferred'
+			try:
+				if sequences:
+					if 'solan' not in project or sequences[0]['code']=='q349.8':
+						data['_thumbnail'] = 'deferred'
+				elif 'solan' not in project:
+						data['_thumbnail'] = 'deferred'
+			except:
+				pass
 
 		data['audio_offset_frames'] = data['audio_offset'] # do we neeed this?
 
