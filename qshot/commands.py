@@ -1,4 +1,4 @@
-"""Misc commands called from gui. Unlie actions; these are not dependent on the gui"""
+"""Misc commands called from gui. Unlike actions; these are not dependent on the gui"""
 
 from qshot import Path
 import qshot.projectpaths.projectpaths as prp

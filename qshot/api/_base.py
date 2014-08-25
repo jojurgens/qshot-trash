@@ -262,7 +262,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			                           errors, joinedload, precommit) )
 
 		elif isinstance(pattern, dict):
-			if pattern['entity_type'] != entity_type:
+			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
 			resolved.append( _find_one(table, table.id, pattern['id'], project_id,

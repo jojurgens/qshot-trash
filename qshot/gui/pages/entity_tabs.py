@@ -216,11 +216,12 @@ class EntityTabWidget(TearOffableTabWidget):
 				self.tabs['Asset'] = LinkedAssetsTab(self, 'Sequence', self.config_page)
 				if 'qshot-dev' in __file__:
 					self.tabs['Asset'].setToolTip('LinkedAssetsTab')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
 			elif self.config_page['projectname'] in self.has_asset_shot:
 				self.tabs['Asset'] = SeqTab_Linked_Assets(self, self.config_page)
 				if 'qshot-dev' in __file__:
 					self.tabs['Asset'].setToolTip('SeqTab_Linked_Assets')
-			ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
+				ADD_TAB(self.tabs['Asset'], qicons2.shotgun.Asset.getQIcon(), 'Assets')
 
 			self.tabs['Shot'] = LinkedShotsTab(self, self.config_page)
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
