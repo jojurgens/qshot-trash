@@ -1,3 +1,6 @@
+#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 import sys
 import qshot
 if qshot.ROOT_EXTERNAL not in sys.path:
@@ -9,6 +12,7 @@ def read(xmlfile):
     from qshot import Path
     xmlfile = Path(xmlfile)
     text = xmlfile.read()
+    text = text.encode('utf-8')
     tree = untangle.parse(text)
 
     NOTES = {}
@@ -164,7 +168,10 @@ def _cleanup(item):
                or v[0]=='-' and all([x.isdigit() for x in v[1:]]):
                 item[k] = int(v)
             else:
-                item[k] = str(v)
+                try:
+                    item[k] = unicode(v)
+                except UnicodeEncodeError:
+                    pass
         else:
             item[k] = str(v)
 ##                elif all([x.isdigit() for x in v.replace('.','')]):
