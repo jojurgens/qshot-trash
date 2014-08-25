@@ -47,21 +47,20 @@ if __name__=='__main__':
 	app.exec_()
 
 def rename_shots(page):
-	seqname = page.ENTITY_LIST2[0]['seqname']
-	dialog = RenameShots(page.widget, page, seqname)
+	seq_id = page.ENTITY_LIST2[0]['sequence_id']
+	dialog = RenameShots(page.widget, page, seq_id)
 	dialog.show()
 
 
-def do_rename_shots(old_seqname, new_seqname, screenplay, daddy):
+def do_rename_shots(seq_id, new_seqname, screenplay, daddy):
 	from qshot.sql.model import Shot
 	shots = Shot.query(joinedload=['sequence']).order_by(Shot.edit_in)\
-	                                           .filter(Shot.project_id==409,
-	                                                   Shot.seqname==old_seqname)
+	                                           .filter(Shot.sequence_id==seq_id)
 	shots = shots.all()
 	if screenplay:
 		shots[0].sequence.screenplay = screenplay
 
-	if old_seqname != new_seqname:
+	if shots[0].sequence.code != new_seqname:
 		shots[0].sequence.code = new_seqname
 		for s in shots:
 			s.seqname = new_seqname
@@ -73,12 +72,14 @@ def do_rename_shots(old_seqname, new_seqname, screenplay, daddy):
 
 
 class RenameShots(QtGui.QDialog):
-	def __init__(self, parent, daddy, old_seqname):
+	def __init__(self, parent, daddy, seq_id):
 		super(RenameShots, self).__init__(parent)
 		layout = QtGui.QVBoxLayout(self)
+		from qshot.sql.model import Sequence
+		seq = Sequence.find_one(Sequence.id==seq_id)
 
 		f_seqname = QtGui.QLineEdit(self)
-		f_seqname.setText(old_seqname)
+		f_seqname.setText(seq.code)
 
 		f_screenplay = QtGui.QLineEdit(self)
 
@@ -97,7 +98,7 @@ class RenameShots(QtGui.QDialog):
 				                           "The sequence name does not follow Qvisten's naming conventions",
 							  QtGui.QMessageBox.Ok)
 				return
-			do_rename_shots(old_seqname, new_seqname, f_screenplay.text(), daddy)
+			do_rename_shots(seq_id, new_seqname, f_screenplay.text(), daddy)
 			self.close()
 		butt.clicked.connect(go_baby)
 		layout.addWidget(butt)

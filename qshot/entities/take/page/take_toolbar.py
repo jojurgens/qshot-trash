@@ -27,7 +27,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.icons2 as qicons2
 
 		butt = widgets.FlatHoverButt(self,
-		                             icon=qicons2.film.camera_red_circle_16.getQIcon(),
+		                             icon=qicons2.film.camera_negative.getQIcon(), # camera_red_circle_16
 		                             #icon=qicons2.film.camera_negative.getQIcon(),
 		                             tip = ("Open Qtake. If a take is selected below, "
 		                                    "Qtake will open in edit mode \n"

@@ -8,7 +8,6 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-
 print sys.executable
 print __file__
 #from threading import Thread
@@ -128,7 +127,7 @@ class Menu(object):
 				QtGui.QApplication.processEvents()
 			except:
 				pass
-			refresh_pth_file()
+			#refresh_pth_file()
 			#refresh_pth_file()
 			time.sleep(5)
 			pyfile = __file__
@@ -206,6 +205,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.launcher = None
 		self.app = app
 		self.menus = {}
+		self.setToolTip(__file__)
 
 		self.setIcon(self.getIcon().getQIcon())
 
@@ -215,14 +215,12 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		message = ('You are using the beta version of qTray.\n'
 		           'You should always use the release version (green icon),\n'
 		           'unless you have been told otherwise')
-		if 'c:' in __file__.lower():
-			self.showMessage('qTray', message, icon, 100)
+		if 'qshot-dev' in __file__.lower():
+			self.showMessage('Qtray', message, icon, 100)
 		elif 'jj' in __file__:
-			self.showMessage('qTray', message, icon, 100)
+			self.showMessage('Qtray', message, icon, 100)
 		elif 'beta' in __file__:
-			self.showMessage('qTray', message, icon, 100)
-		#else:
-		#	self.showMessage('qTray', 'Qvisten SysTray (Release Version)', icon, 100)
+			self.showMessage('Qtray', message, icon, 100)
 
 		self.menu = QtGui.QMenu()
 		self.setContextMenu(self.menu)
@@ -237,8 +235,8 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def getIcon(self, die=False):
 		if die:
 			return qicons.qvistenIcons.qvisten_bw
-		if 'c:' in __file__.lower():
-			systray_icon = qicons.qvistenIcons.qvistenBlue
+		if 'qshot-dev' in __file__.lower():
+			systray_icon = qicons.qvistenIcons.qvistenYellow
 		elif 'beta' in __file__:
 			systray_icon = qicons.qvistenIcons.qvistenYellow
 		elif 'jj' in __file__:
@@ -260,18 +258,12 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		print 'on_sysTray_activated', activationReason
 		if activationReason in (2,3):
 			if not self.launcher:
-				import qshot.apps.qtray.launcher as launcher
+				import qshot.apps.qtray.launcher_solan as launcher
 				self.launcher = launcher.QLaunch()
 			self.launcher.show()
 			self.launcher.raise_()
-			#self.launcher.setFocus(True)
-			#QtGui.QApplication.processEvents()
-			#self.launcher.omnibar.setFocus(False)
 		elif activationReason==2:
 			rv(False)
-		#if activationReason==3 and 'qscripts_jj' in __file__:
-		#	#self.menu.show()
-		#	self.menu.exec_(self.mapToGlobal(event.pos()))
 
 	#def quit(self):
 

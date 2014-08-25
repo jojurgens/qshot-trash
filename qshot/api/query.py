@@ -613,9 +613,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 		if MULTI_ALIAS:
 			aliases.append(aliased(m.Task))
 			clause  = query_condition.do_condition(aliases[-1], condition_group)
-		else:			
+		else:
 			clause  = query_condition.do_condition(m.Task, condition_group)
-		none_user_clauses.append(clause)			
+		none_user_clauses.append(clause)
 
 	if none_user_clauses:
 		if MULTI_ALIAS:
@@ -624,7 +624,7 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 			if MULTI_ALIAS:
 				alias = aliased(m.Task)
 				shot_query = shot_query.join(*aliases).filter(m.or_(*none_user_clauses))
-			else:				
+			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(m.or_(*none_user_clauses))
 		else:
 			if MULTI_ALIAS:
@@ -632,8 +632,9 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 				shot_query = shot_query.join(*aliases).filter(*none_user_clauses)
 			else:
 				shot_query = shot_query.join(m.Task, table.tasks).filter(*none_user_clauses)
-	
+
 	shot_query = shot_query.group_by(m.Shot.id)
+	sqh.print_query(shot_query)
 	return shot_query
 
 

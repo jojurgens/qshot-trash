@@ -920,7 +920,7 @@ class Form(_FormBase):
 		self.gui.layers_to_shoot.build(self.DADDY)
 		self.gui.layers_to_shoot.setMaximumHeight(90)
 		self.gui.solan_2_warning.hide()
-		#self.gui.f_sm_passes.hide()
+		self.gui.f_sm_passes.hide()
 
 
 	def _fill_combos(self):

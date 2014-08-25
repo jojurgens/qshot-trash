@@ -99,6 +99,8 @@ def kill_pythons():
 	#for i in range(10):
 	os.system("taskkill /im python.exe /f")
 	os.system("taskkill /im pythonw.exe /f")
+	os.system("taskkill /im qshot.exe /f")
+	os.system("taskkill /im qtray.exe /f")
 
 
 def set_qscripts_version(qtray, what):

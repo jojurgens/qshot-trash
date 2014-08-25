@@ -323,7 +323,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 714))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 565, 744))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -381,7 +381,7 @@ class Ui_Form(object):
 		self.verticalLayout_18.addWidget(self.layers_to_shoot)
 		self.f_sm_passes = CompletionTextEdit(self.solan_demoFrame)
 		self.f_sm_passes.setMinimumSize(QtCore.QSize(0, 0))
-		self.f_sm_passes.setMaximumSize(QtCore.QSize(16777215, 20))
+		self.f_sm_passes.setMaximumSize(QtCore.QSize(16777215, 50))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(65, 65, 65))
 		brush.setStyle(QtCore.Qt.SolidPattern)

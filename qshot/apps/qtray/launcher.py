@@ -1,5 +1,6 @@
 import os, time, subprocess
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.widgets.separator import Separator
 from qshot import Path
 import qshot.apps.qtray.ui.launcher_ui as ui
 PYTHON = 'c:/python26/python.exe'

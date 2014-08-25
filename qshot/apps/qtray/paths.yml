@@ -1,0 +1,35 @@
+mari_linux: 'Mari2.6'
+mari_mac: /Applications/Mari2.6v2
+mari_win: 'C:\Program Files\Mari2.6v2\Mari2.6.exe'
+
+
+# Maya
+maya_win: C:\Program Files\Autodesk\Maya2014\bin\maya.exe
+maya_mac: /Applications/Autodesk/maya2015/Maya.app
+maya_linux: maya
+
+
+# Nuke
+nuke_mac: /Applications/Nuke8.0v5/Nuke8.0v5.app
+nuke_win: 'C:\Program Files\Nuke7.0v*\Nuke7.0.exe'
+nuke_linux: Nuke8.0
+
+
+# Hiero
+hiero_mac: /Applications/Hiero1.8v2/Hiero1.8v2.app
+hiero_win: C:\Program Files\The Foundry\Hiero*\hiero.exe
+hiero_linux: /usr/local/Hiero1.8v2/bin/Hiero1.8v2
+
+# HieroPlayer
+hieroplayer_win: C:\Program Files\The Foundry\HieroPlayer*\hieroplayer.exe
+
+# Rv
+rv_mac: /Applications/RV64.app
+rv_win: C:\qvisten_pipeline\programfiles\rv\bin\rv.exe
+rv_linux: rv
+
+# DragonFrame
+dragonframe_win: C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe
+
+# Qube
+qube_win: C:\Program Files (x86)\pfx\qube\bin\qube.exe

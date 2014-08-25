@@ -53,6 +53,7 @@ def get_paths(seqname, version_name='v001'):
 	if missing:
 		print 'MISSING:'
 		print '\n'.join(missing)
+		return False
 		#raise OSError('missing files')
 
 

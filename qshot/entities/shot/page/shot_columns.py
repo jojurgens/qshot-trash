@@ -47,12 +47,16 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'delegate': 'shot',
 		                                                         'columnGroup': 'Main'}),
 
-			('old_name',     '',           'str',     False,    {'visible': projectname=='solan2',
-		                                                         'private': projectname!='solan2',
+			('old_name',     '',           'str',     False,    {'hidden': not SOLAN2,
+		                                                         'private': not SOLAN2,
 		                                                         'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': not SOLAN2,
+		                                                       'private': not SOLAN2,
+		                                                       'columnGroup': 'Main'}),
+			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
+		                                                       'hidden': True,
 		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 
@@ -85,7 +89,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'wordwrap': True,
 		                                                         'lineBreaks': True}),
 
-		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': False,
+		    ('tagstr',        'Tags',     'str',      edit   , {'hidden': not SOLAN2,
+		                                                        'private': not SOLAN2,
 		                                                        'cellDelegateClass': shot_cell.TagDelegate,
 		                                                        'lineBreaks': True,
 		                                                        'width':100,
