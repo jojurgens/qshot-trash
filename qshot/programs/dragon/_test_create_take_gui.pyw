@@ -22,6 +22,7 @@ take_paths.DRIVE = 'c:/qshot_unittests/'
 
 
 def setup_project():
+	m.set_sqlite_session()
 	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
 	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
 	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
@@ -114,39 +115,47 @@ def show_gui(layer='anim2', takenum=2):
 
 
 def create_take(values=None, shoot_frames=3):
-	#values = values or show_gui()
-	form = values['window'].form.gui
+	values = values or show_gui()
+	gui = values['window'].form.gui
 	print '    Click button_create_take'
-	QtGui.QApplication.processEvents()
-	QTest.mouseClick(form.button_create_take, Qt.LeftButton)
+	assert gui.mode_create.isChecked()
+	
+	QTest.mouseClick(gui.button_create_take, Qt.LeftButton)
 	print '    Clicked button_create_take'
+	assert gui.mode_edit.isChecked()
 	#for i in range(shoot_frames):
 	#	QTest.mouseClick(form.button_shoot, Qt.LeftButton)
 	return values
 
 
-def assert_gui_value(gui, code, value):
-	widget = getattr(gui, code)
-	assert qth.getValue(widget) == value
-
-
-def assert_dicts_equal(first, second):
-	for k in first.keys():
-		if k not in second:
-			raise AssertionError("Key '%s' missing in second dict")
-	for k in second.keys():
-		if k not in second:
-			raise AssertionError("Key '%s' missing in second dict" % k)
-	for k, v in first.items():
-		if second[k] != v:
-			raise AssertionError("Different values for key '%s" % k)
+def edit_take(values=None):
+	values = values or create_take()
+	gui = values['window'].form.gui
+	
+	for k in ('animator', 'lighting_camera', 'camera_assistant', 
+	          'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
+	 	qth.setValue(getattr(gui, 'f_'+k), '-1', blockSignals=False)
+	QTest.keyClicks(gui.f_comment, 'hello world')
+	
+# cant get signals to fire correctly
+##	gui.f_comment.setValue('happy monkey')
+##	gui.f_comment.looseFocus.emit(gui.f_comment, gui.f_comment.toPlainText())
+	
+	gui.f_status.setValue('rev')
+	
+	take = values['shot'].takes[0]
+	for k in ('animator', 'lighting_camera', 'camera_assistant', 
+	          'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
+		assert take.DATA[k] == '-1', (k, take.DATA[k])
+	assert take.iso == '100' # iso not set
+	assert take.shutter == '1/125' # iso not set
+##	assert take.comment == 'hello world'
 
 
 def scan_take(values=None, expect_take_values=None):
-	#values = values or show_gui()
+	values = values or create_take()
 	form = values['window'].form.gui
 	QTest.mouseClick(form.button_open_refresh_qshot, Qt.LeftButton)
-
 
 	TAKE = values['shot'].takes[-1].DATA
 	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
@@ -185,37 +194,36 @@ def scan_take(values=None, expect_take_values=None):
 			print '\n',k,'\n',TAKE[k],'\n', v
 
 	return values
+	
+
+
+def assert_gui_value(gui, code, value):
+	widget = getattr(gui, code)
+	assert qth.getValue(widget) == value
+
+
+def assert_dicts_equal(first, second):
+	for k in first.keys():
+		if k not in second:
+			raise AssertionError("Key '%s' missing in second dict")
+	for k in second.keys():
+		if k not in second:
+			raise AssertionError("Key '%s' missing in second dict" % k)
+	for k, v in first.items():
+		if second[k] != v:
+			raise AssertionError("Different values for key '%s" % k)
 
 if __name__=='__main__':
+	# run chained tests (faster)	
+##	values = show_gui()
+##	values = create_take(values)
+##	values = scan_take(values)
+##	edit_take(values)
+	# tests independent of each other
+	edit_take()
+	values = scan_take()
+	values = create_take()
 	values = show_gui()
-	values = create_take(values)
-	values = scan_take(values)
-	values
-
-	# create take b
-	# shoot more frames on a, not b
-	# refresh qshot
-	form = values['window'].form.gui
-
-	qth.setValue(form.f_layer, 'anim3', True)
-	QtGui
-
-
-	#import qshot
-	#qshot.qshot()
-
-
-	TAKE = SHOT.takes[0].DATA
-	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
-	          'length_full', 'camera', 'path_base', 'aperture', u'created_by_id', 'camera_motion']:
-		assert TAKE[k] is None, k
-
-
-
-
-
-	import sys
-	sys.exit(app.exec_())
 
 
 
