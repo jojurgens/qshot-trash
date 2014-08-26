@@ -151,6 +151,7 @@ class Details(QtGui.QWidget):
 		self.gui.f_id.setVisible(CONFIG.IS_DEV)
 		self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
 		self.gui.f_id.setMinimumWidth(80)
+		self.gui.button_loadSchedule.hide()
 
 		return self.gui
 
@@ -347,7 +348,7 @@ class Details(QtGui.QWidget):
 		scratch.Form__load_shotgroup(self)
 
 
-	def	_load_schedule(self, *x):
+	def	_load_schedule(self, *x): # decrepatish
 		if RELOAD: reload(scratch)
 		scratch.Form__load_schedule(self)
 
@@ -933,6 +934,7 @@ class Form(_FormBase):
 
 		self.gui.f_time_of_day.fill(cnf.TIME_OF_DAY, firstEmpty=True)
 		self.gui.f_sm_mattepaint.fill(cnf.MATTEPAINT, firstEmpty=True)
+		self.gui.f_sm_schedule.fill(cnf.SCHEDULE, firstEmpty=True)
 
 
 	def create_take(self, *x):
@@ -966,8 +968,8 @@ class Form(_FormBase):
 		self.gui.button_loadShotGroup.clicked.connect(
 		    self.load_shotgroup)
 
-		self.gui.button_loadSchedule.clicked.connect(
-		    self._load_schedule)
+##		self.gui.button_loadSchedule.clicked.connect(
+##		    self._load_schedule)
 
 
 	def _connect_help(self, DADDY):
@@ -1211,7 +1213,7 @@ class Form(_FormBase):
 		if RELOAD: reload(scratch)
 		scratch.Form__load_shotgroup(self)
 
-	def	_load_schedule(self, *x):
+	def	_load_schedule(self, *x): # decrepatish
 		if RELOAD: reload(scratch)
 		scratch.Form__load_schedule(self)
 
@@ -1412,6 +1414,13 @@ class AssetContextMenu(qshot.gui.menus.ViewContextMenu):
 				callback = lambda x, value=entry: \
 			        self.save_MULTI_SHITBANG('sm_mattepaint', value)
 				self.makeAction(entry, callback)
+
+##		if code =='sm_schedule':
+##			for entry in cnf.SCHEDULE:
+##				#callback = lambda x, value=entry: \
+##			    #    self.save_MULTI_SHITBANG('sm_schedule', value)
+##				combo = self.
+##				self.makeAction(entry, callback)
 
 		self.addSeparator()
 		self.makeAction('Clear', callback = \

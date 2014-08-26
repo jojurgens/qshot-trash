@@ -151,7 +151,7 @@ TIME_OF_DAY.extend([x['time_of_day'] for x in _tits_of_day])
 _schedule = sqh.execute(("SELECT sm_schedule FROM Shot "
                          "WHERE projectname LIKE 'solan2%' AND retired!=1 "
                          "GROUP BY sm_schedule  ORDER BY sm_schedule "))
-SCHEDULE = [x['sm_schedule'] for x in _schedule if x]
+SCHEDULE = [x['sm_schedule'] for x in _schedule if x['sm_schedule']]
 
 # ------------------------------------------------------------------------------
 

@@ -795,7 +795,7 @@ def Form__load_shotgroup(self):
 				                 'underMouse':True})
 
 
-def Form__load_schedule(self):
+def Form__load_schedule(self): # decrepatish
 	if getattr(self.gui.button_loadSchedule, 'CLEAR_SEARCH_hackhackhack', False):
 		self.gui.button_loadSchedule.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 		self.gui.button_loadSchedule.CLEAR_SEARCH_hackhackhack = False
