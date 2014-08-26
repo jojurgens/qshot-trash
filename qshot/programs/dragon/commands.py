@@ -121,12 +121,13 @@ def get_missing_audio(projectname, seqname, cutlist=None, shots=None):
 
 
 def export_audio(projectname, seqname,
-                 overwrite=False, skip_existing=False):
+                 overwrite=False, skip_existing=False,
+                 callback=None):
 
 	aud.main(projectname, seqname,
 	         overwrite=overwrite,
 	         skip_existing=skip_existing,
-	         error_callback=error_callback)
+	         callback=callback)
 
 def export_audio_command(projectname, seqname, callback=None, bat=False):
 	'''Build a commandline string to call ``export_audio``'''
@@ -164,6 +165,23 @@ def extract_args_from_shot(shot):
 		if light_task:
 			ARGS['lighting_camera'] = light_task[0]['usernames']
 	return ARGS
+
+
+
+
+def export_audio_exception_message(widget, x):
+	from qshot.qt import QtGui
+	if isinstance(x, (OSError, WindowsError)):
+		message = unicode(x)
+	else:
+		message = repr(x)
+
+
+	from qshot.lib.error_handling import stacktrace
+	stack = stacktrace(x)
+
+	import qshot.programs.dragon.create_take_gui as crui
+	crui.AngryBobby(widget, 'Fail fail fail', message, more_text='\n'.join(stack))
 
 
 if __name__=='__main__':

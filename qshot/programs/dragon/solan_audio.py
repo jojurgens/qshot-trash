@@ -26,7 +26,7 @@ from qshot.lib.edl import f2t
 
 def export_shot_audio(audio_seq='', audio_shot='',
                       start=0, length_audio=-1, offset_sec=-1, fps=-1,
-                      skip_existing=True, overwrite=False, error_callback=None,
+                      skip_existing=True, overwrite=False, callback=None,
                       **swallow):
 	rvio = RVIO
 	movieproc = 'solid,red=1,green=1,blue=1,start={start},end={length_audio},fps={fps}.movieproc'.format(**locals())
@@ -39,19 +39,21 @@ def export_shot_audio(audio_seq='', audio_shot='',
 		if skip_existing:
 			return False
 		elif not overwrite:
-			if error_callback:
-				return error_callback('Shot audio already exists: ' + audio_shot)
+			if callback:
+				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
 
 	if not audio_seq.exists():
-		if error_callback:
-			return error_callback('Sequence audio missing: ' + audio_seq)
+		#if error_callback:
+		#	return error_callback('Sequence audio missing: ' + audio_seq)
 		raise OSError('Sequence audio missing: ' + audio_seq)
 
 
 	print rv_command
 	pr = subprocess.Popen(rv_command)
 	print pr.communicate()
+	if callback:
+		callback('Info', 'Exported ' + Path(audio_shot).name)
 
 	return True
 
@@ -119,7 +121,7 @@ def print_table(cutlist):
 
 
 def main(projectname, seqname, shots=None, skip_existing=True,
-         overwrite=False, error_callback=None):
+         overwrite=False, callback=None):
 	shots = shots or Shot.find(Shot.projectname==projectname,
 	                           Shot.seqname==seqname,
 	                           joinedload='audio_file')
@@ -130,13 +132,20 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	for cut in cutlist:
 		cut['written'] = export_shot_audio(overwrite=overwrite,
 		                                   skip_existing=skip_existing,
-		                                   error_callback=error_callback,
+		                                   callback=callback,
 		                                   **cut)
-		cut['db'] = create_audiofile_db(cut, False)
+		cut['db'] = "create_audiofile_db(cut, False)"
+		#if callback:
+		#	callback(self, 'Done')
 	Shot.commit()
 
-	print_table(cutlist)
+	try:
+		print_table(cutlist)
+	except Exception as err:
+		print 'print_table failed (none-critical):', err
+
 	return cutlist
+
 
 
 if __name__=='__main__':

@@ -64,7 +64,30 @@ class ToolBar(tb3.ToolBar):
 		self.view_buttons.set_viewButtons_visibility(False)
 
 	def _export_audio(self, *x):
-		drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
+		#drcommands.export_audio_command('solan2', self.SEQNAME, bat=True)
+		self.setCursor(Qt.BusyCursor)
+		callback_messages = []
+		def callback(level, message, **kwargs):
+			if level != 'error':
+				callback_messages.append(message)
+
+		if self.__dict__.get('SEQNAME') in (None,''):
+			QtGui.QMessageBox.warning(self, 'No!', 'No sequence selected',
+			                          QtGui.QMessageBox.Ok)
+			return
+		if 1:
+			drcommands.export_audio('solan2', self.SEQNAME,
+			                        callback=callback)
+			if callback_messages:
+				QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+				                              QtGui.QMessageBox.Ok)
+			else:
+				QtGui.QMessageBox.information(self, 'Done', '\n'.join(callback_messages),
+				                              QtGui.QMessageBox.Ok)
+		#except Exception as err:
+		#	drcommands.export_audio_exception_message(self, err)
+		self.setCursor(Qt.ArrowCursor)
+
 
 	def _create_xsheets(self, *x):
 		import qshot.programs.dragon.commands
@@ -90,3 +113,4 @@ class ToolBar(tb3.ToolBar):
 			                           QtGui.QMessageBox.Ok)
 			return
 		xdir.startfile()
+
