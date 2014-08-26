@@ -508,7 +508,7 @@ def find_tasks_new(filters, limit=CONFIG.TASK_TOTAL):
 	import qshot.sql.base as base
 
 	filters = {'conditions': filters['conditions'],
-	           'dates': filters.get('dates'),
+	           'dates':       filters.get('dates'),
 	           'text_search': filters.get('text_search')}
 	query = api_task.find(caller='Main Grid.load', api_version=1, **filters)
 

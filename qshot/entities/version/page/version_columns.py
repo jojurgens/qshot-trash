@@ -74,10 +74,10 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('_render_passes', 'Render Passes','str',  False,   {'hidden': True}),
 		    #('equal_length',  'Equal Length', 'str',  False,   {'hidden': True}),
 		    #('overshoot',     'Overshoot',    'str',  False,   {'hidden': True}),
-		    ('audio_offset',   '',             'int',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('audio',          '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',             'str',  False,   {'wordwrap': True, 'hidden': True}),
-		    ('path_base',      '',             'str',  False,   {'wordwrap': True,
+		    ('audio_offset',   '',             'int',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('audio',          '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('path_root',      '',             'str',  True,   {'wordwrap': True, 'hidden': True}),
+		    ('path_base',      '',             'str',  True,   {'wordwrap': True,
 		                                                         'showTooltip': True,
 		                                                         'hidden': False})
 		]
