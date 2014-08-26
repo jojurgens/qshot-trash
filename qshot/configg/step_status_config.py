@@ -9,7 +9,8 @@ _status_defaults = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', '
 
 # custom solan status (delivered)
 _t = _solan_task_statuses_2 = {'clean': _status_defaults[:],
-                               'breakdown':  ['SOLAN XSHEET STATUS', 'rdy','ip','apr','rej','fin','hld','omt']}
+                               'xsheet': ['omt','rej','fin'][:],
+                               'breakdown':  ['rdy','ip','apr','rej','fin','hld','omt']}
 _t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
 
 
@@ -99,7 +100,7 @@ CONFIG = _(
 
         solan2 = _(
             steps = _(
-                Shot = ('anim', 'light', 'clean', 'comp'),
+                Shot = ('xsheet',),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor')

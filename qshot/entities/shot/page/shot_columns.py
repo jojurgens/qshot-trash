@@ -241,7 +241,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			task_column = task_cell.TaskSummaryColumn('task:'+step,
 						                    step.capitalize(),
 						                    editable = False,
-						                    width = 66,
+						                    width = [66,20][step=='xsheet'],
 			                                columnGroup = 'Tasks',
 						                    step = step,
 						                    headerIcon = config_tasks.get_step_icon(step).getQPixmap())

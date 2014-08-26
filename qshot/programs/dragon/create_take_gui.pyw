@@ -19,13 +19,13 @@ http://en.wikipedia.org/wiki/Thundering_herd_problem
 
 """
 Mappestrukt
-   Automatisert mappestruktur. 
-   Mappestruktur templates 
+   Automatisert mappestruktur.
+   Mappestruktur templates
    Registering av millioner av filer i database, med avanserte søkemuligheter
-   
-Filsøk   
+
+Filsøk
    Mulighet for å søke etter filer på alle servere .
-   
+
 Videreutvikle database system med API'er for registering og tracking av alle produksjonselementer.
 Videreutvikle grafiske brukergrensesnitt
 Utvikle systemer for databasestyring av arbeidsoppgaver, timeplan, etc
@@ -263,7 +263,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
 		self.form.set_values_from_shot(**self.args)
-		
+
 	def showEvent(self, event):
 		if SPLASHSCREEN:
 			SPLASHSCREEN.hide()
@@ -355,7 +355,7 @@ class CreateTakeGui(window2.MainWindow):
 			                                 error_callback=_on_error)
 			if not new_take:
 				return
-			
+
 			if self.form.get('status'):
 				new_take.status = self.form.get('status').code
 			new_take.animator         = self.form.get('animator')
@@ -550,7 +550,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.DADDY.create_take(create_db=True, create_files=True)
 		self.gui.button_create_take.clicked[bool].connect(daf)
 		self.gui.button_open_refresh_qshot.clicked[bool].connect(lambda x: self.scan_scene())
-		
+
 		self.gui.actionShow_LogWindow.triggered[bool].connect(lambda *x: os.startfile(LOGVIEW))
 		self.gui.actionShow_CutList.triggered[bool].connect(
 		    lambda x: show_cuts(self.gui.widget,
@@ -594,7 +594,7 @@ class Form(QtCore.QObject, details._FormBase):
 ##		    lambda *x: self.set_dirty(True))
 		def comment_lost_focus(*x):
 			if self.gui.f_comment.hasChanged():
-				self.signal_save.emit()				
+				self.signal_save.emit()
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
 
@@ -823,8 +823,8 @@ class Form(QtCore.QObject, details._FormBase):
 				qth.setValue(self.gui.f_take_id, select_take['id'])
 			else:
 				qth.setValue(self.gui.f_take_id, None)
-				
-			
+
+
 			self.gui.mode_create.setChecked(True)
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -890,6 +890,7 @@ class Click(QtCore.QObject):
 class AngryBobby(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
 	def __init__(self, parent=None, title='Error', message="I'm Angry Now",
+	             more_text = '',
 	             buttons = None,
 	             showOk = True,
 	             showYes = False,
@@ -913,6 +914,10 @@ class AngryBobby(QtGui.QDialog):
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
 
 		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.hide()
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
@@ -1107,7 +1112,7 @@ if __name__=='__main__':
 	ARGS = take_commands.extract_args_from_shot(SHOT)
 
 	from qshot.qt.darkscheme import applyScheme
-	
+
 	window = CreateTakeGui()
 	applyScheme(window)
 	window.show()
