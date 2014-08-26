@@ -65,6 +65,7 @@ class Icon(Path):
 	def QPixmap(self):
 		return self.getQPixmap()
 
+_MISSING_ICONS = []
 
 class _Icons(_sdict):
 	def __init__(self, path):
@@ -76,7 +77,9 @@ class _Icons(_sdict):
 	def __getattr__(self, k):
 		if k.startswith('.'):
 			k = k[1:]
-		return self.__dict__.get(k, '')
+		if k not in _MISSING_ICONS:
+			_MISSING_ICONS.append(k)
+		return Icon(ICONS + 'gui/grey_16.png')
 
 ICONS = Icon(_ROOT)
 
