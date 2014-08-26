@@ -2123,7 +2123,7 @@ class ReadWrite(object):
 				    .replace(u'\r', u'\n')
 				    .replace(u'\x85', u'\n')
 				    .replace(u'\u2028', u'\n'))
-	text = read
+	#text = read
 
 	def write_text(self, text, encoding=None, errors='strict', linesep=os.linesep, append=False):
 		r""" Write the given text to this file.

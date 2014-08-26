@@ -3,15 +3,8 @@ _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT
                    'locationX="0" expanded="false" locationY="0"/>')
                   for i in range(99)])
 
+CANON_700D = """
 
-XML = u"""\
-<scen:scene tvOverlayHD="true" tvOverlayTitleSafe="false" aspectMaskOpacity="0.25" gridVerticalSections="5" maskPushInEnabled="true" gridHorizontalSections="5" cameraOperator="" endFrame="{endFrame}" aspectMaskText="false" maskPushIn="0.025" xmlns:scen="http://caliri.com/motion/scene" stereoExposureL="1" aspectMaskShow="true" stereoExposureR="1" aspectMask="1.85" aspectMaskCrosshairs="false" videoCompressionLevel="100" tvOverlayActionSafe="false">
-  <scen:pass automatic="true" dmx="" name="X1" color="-13092808">
-    <scen:cameraSettings camera="UScreenCapture">
-      <scen:setting property="Output Format" value="TIFF"/>
-      <scen:setting property="Frame Averaging" value="No Averaging"/>
-      <scen:setting property="Noise Reduction" value="Off"/>
-    </scen:cameraSettings>
     <scen:cameraSettings camera="Canon EOS 700D">
       <scen:setting property="External Flash" value="Off"/>
       <scen:setting property="Exposure Preview Offset" value="0"/>
@@ -22,14 +15,27 @@ XML = u"""\
       <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
       <scen:setting property="White Balance" value="Tungsten"/>
     </scen:cameraSettings>
-    <scen:cameraSettings camera="Canon EOS 7D">
+"""
+CANON_700D = ''
+
+
+
+XML = u"""\
+<scen:scene tvOverlayHD="true" tvOverlayTitleSafe="false" aspectMaskOpacity="0.25" gridVerticalSections="5" maskPushInEnabled="true" gridHorizontalSections="5" cameraOperator="" endFrame="{endFrame}" aspectMaskText="false" maskPushIn="0.025" xmlns:scen="http://caliri.com/motion/scene" stereoExposureL="1" aspectMaskShow="true" stereoExposureR="1" aspectMask="1.85" aspectMaskCrosshairs="false" videoCompressionLevel="100" tvOverlayActionSafe="false">
+  <scen:pass automatic="true" dmx="" name="X1" color="-13092808">
+    <scen:cameraSettings camera="UScreenCapture">
+      <scen:setting property="Output Format" value="TIFF"/>
+      <scen:setting property="Frame Averaging" value="No Averaging"/>
+      <scen:setting property="Noise Reduction" value="Off"/>
+    </scen:cameraSettings>{canon_700d}
+    <scen:cameraSettings exposureValue="-18" camera="Canon EOS 7D">
       <scen:setting property="External Flash" value="Off"/>
       <scen:setting property="Exposure Preview Offset" value="0"/>
       <scen:setting property="Aperture" value="00"/>
       <scen:setting property="Shutter Speed" value="1/125"/>
       <scen:setting property="ISO" value="100"/>
       <scen:setting property="Picture Style" value="Standard"/>
-      <scen:setting property="Image Quality" value="Med Normal JPG"/>
+      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
       <scen:setting property="White Balance" value="Tungsten"/>
     </scen:cameraSettings>
   </scen:pass>
@@ -96,4 +102,5 @@ def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffs
     * clipLength
 
     """
+    
     return XML.format(**locals())

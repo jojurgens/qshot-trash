@@ -16,6 +16,23 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
+
+"""
+Mappestrukt
+   Automatisert mappestruktur. 
+   Mappestruktur templates 
+   Registering av millioner av filer i database, med avanserte søkemuligheter
+   
+Filsøk   
+   Mulighet for å søke etter filer på alle servere .
+   
+Videreutvikle database system med API'er for registering og tracking av alle produksjonselementer.
+Videreutvikle grafiske brukergrensesnitt
+Utvikle systemer for databasestyring av arbeidsoppgaver, timeplan, etc
+
+
+"""
+
 """
 FAEN TA DETTE ASS:
 
@@ -138,9 +155,25 @@ del(imp, startup)
 
 import qshot
 from qshot import Path
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+
+SPLASHSCREEN = None
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	if 1:
+		from random import randint
+		files = Path(Path(__file__).parent, 'resources').files('*.jpg')
+		img = files[randint(0, len(files)-1)]
+		_splash_pix = QtGui.QPixmap(img)
+		SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
+		SPLASHSCREEN.show()
+##	except:
+##		pass
+import time
+tm = time.time()
+
 import qshot.config as CONFIG
 import qshot.api._base as api
-from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.window2 as window2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
@@ -168,6 +201,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 loggers.start()
 
+print 'IMPORTS', round(time.time()-tm, 3)
 class CreateTakeGui(window2.MainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
@@ -216,6 +250,10 @@ class CreateTakeGui(window2.MainWindow):
 
 		# a bit hacky, but hey
 		if load_take:
+##			# just fetch that cocksucker take from the db over again
+##			from qshot.sql.model import Take
+##			load_take = Take.find_one(Take.id==load_take['id'])
+##			print 'FIND TAKE', load_take, load_take.comment
 			self.form.set_edit_mode('edit', reload_takes=True, select_take=load_take)
 
 
@@ -225,6 +263,12 @@ class CreateTakeGui(window2.MainWindow):
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.shoot)
 		self.form.set_values_from_shot(**self.args)
+		
+	def showEvent(self, event):
+		if SPLASHSCREEN:
+			SPLASHSCREEN.hide()
+			SPLASHSCREEN.deleteLater()
+		super(CreateTakeGui, self).showEvent(event)
 
 
 	def settingsWrite(self):
@@ -329,7 +373,7 @@ class CreateTakeGui(window2.MainWindow):
 			self.take_created.emit(new_take)
 
 			self.form.set_edit_mode('edit', reload_takes=True,
-			                        select_take=new_take.code)
+			                        select_take=new_take)
 
 			if self.args['_show_messageboxes']:
 				self.showInformation('Happy', 'Take created')
@@ -764,7 +808,6 @@ class Form(QtCore.QObject, details._FormBase):
 		gui = self.gui
 		if mode=='edit':
 			self.HACKFUCK = True
-			self.current_take = None # oh dagg
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -775,6 +818,13 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			self.HACKFUCK = True
+			self.current_take = None # oh dagg
+			if select_take:
+				qth.setValue(self.gui.f_take_id, select_take['id'])
+			else:
+				qth.setValue(self.gui.f_take_id, None)
+				
+			
 			self.gui.mode_create.setChecked(True)
 			self.gui.mode_create.clicked.emit(True)
 			del(self.HACKFUCK)
@@ -797,9 +847,10 @@ class Form(QtCore.QObject, details._FormBase):
 		if reload_takes:
 			self.load_takes_in_combo()
 		if select_take:
-			if isinstance(select_take, dict):
-				select_take = select_take['code']
-			qth.setValue(self.gui.take_combo, select_take)
+			#if isinstance(select_take, dict):
+			#	select_take = select_take['code']
+			qth.setValue(self.gui.take_combo, select_take['code'])
+			qth.setValue(self.gui.f_take_id, select_take['id'])
 
 		self.set_path()
 
@@ -1056,7 +1107,7 @@ if __name__=='__main__':
 	ARGS = take_commands.extract_args_from_shot(SHOT)
 
 	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
+	
 	window = CreateTakeGui()
 	applyScheme(window)
 	window.show()

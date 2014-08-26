@@ -767,8 +767,8 @@ class FileInfoTab(QtGui.QWidget):
 		if os.path.isdir(path):
 			return True
 		if path.endswith('take.xml'):
-			import qshot.programs.dragon.untangle_xml as untangle
-			data = untangle.extract(path)
+			import qshot.programs.dragon.xml_read as untangle
+			data = untangle.read(path)
 			import pprint
 			text = pprint.pformat(data)
 			self.text.setText(text)

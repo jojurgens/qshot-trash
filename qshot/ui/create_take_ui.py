@@ -43,6 +43,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addItem(spacerItem)
 		self.button_select_shot = QtGui.QPushButton(self.centralwidget)
 		self.button_select_shot.setMaximumSize(QtCore.QSize(65, 16777215))
+		self.button_select_shot.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_select_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
 "    color:  grey;\n"
 "	text-align:right;\n"
@@ -640,6 +641,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_3.addWidget(self.button_length)
 		self.horizontalLayout.addLayout(self.horizontalLayout_3)
 		self.shoot_frames_refreshCheckBox = QtGui.QCheckBox(self.groupBox_3)
+		self.shoot_frames_refreshCheckBox.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.shoot_frames_refreshCheckBox.setChecked(False)
 		self.shoot_frames_refreshCheckBox.setObjectName(_fromUtf8("shoot_frames_refreshCheckBox"))
 
@@ -878,6 +880,8 @@ class Ui_MainWindow(object):
 		self.f_length.setStatusTip(QtGui.QApplication.translate("MainWindow", "For anim takes, the total length of the shot - inclusing head and tail. For other layers, the default is a single frame.", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_refreshCheckBox.setText(QtGui.QApplication.translate("MainWindow", "rfr", None, QtGui.QApplication.UnicodeUTF8))
 		self.shoot_frames_thumbnailCheckBox.setText(QtGui.QApplication.translate("MainWindow", "thm", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_take_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "take id", None, QtGui.QApplication.UnicodeUTF8))
+		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("MainWindow", "shot id", None, QtGui.QApplication.UnicodeUTF8))
 		self.menuDo_Shit.setTitle(QtGui.QApplication.translate("MainWindow", "Sequence", None, QtGui.QApplication.UnicodeUTF8))
 		self.menuDebug.setTitle(QtGui.QApplication.translate("MainWindow", "Debug", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionExport_Audio.setText(QtGui.QApplication.translate("MainWindow", "Export Audio", None, QtGui.QApplication.UnicodeUTF8))

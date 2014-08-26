@@ -1730,6 +1730,9 @@ background-color:   transparent;</string>
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
            </property>
+           <property name="placeholderText">
+            <string>take id</string>
+           </property>
           </widget>
          </item>
          <item>
@@ -1745,6 +1748,9 @@ background-color:   transparent;</string>
            </property>
            <property name="focusPolicy">
             <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="placeholderText">
+            <string>shot id</string>
            </property>
           </widget>
          </item>
@@ -1849,14 +1855,14 @@ background-color:   transparent;</string>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.gui.pages.details_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
    <header>qshot.qt.widgets.filmstrip</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.pages.details_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>

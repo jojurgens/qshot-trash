@@ -112,7 +112,8 @@ if 1:
 		return self.chdir(path)
 
 	def set_take(self, what, data, step=''):
-		path = data[0]['path_root']
+		#path = data[0]['path_root']
+		path = 'N:/solan2/' + data[0]['path_base']
 		return self.chdir(path)
 
 	def set_shot(self, what, data, projectname='', seqname='', shotname='',

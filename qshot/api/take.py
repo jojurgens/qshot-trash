@@ -80,11 +80,11 @@ def update(take,
 			if v in ('',None) and current_value in ('', None):
 				continue
 			#if v != getattr(take, k):
-			print 'Update %s' % take
-			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
+##			print 'Update %s' % take # UNICODE
+##			print "    %s = '%s' (was '%s')" % (k, v, getattr(take, k))
 			changed.append([take, k, v])
-
 			setattr(take, k, v)
+			
 	if commit:
 		take.commit()
 	return take

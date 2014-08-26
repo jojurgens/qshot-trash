@@ -77,9 +77,8 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 	from qshot.qt import QtGui
 	import qshot.programs.dragon.create_take_gui as cr
 	import qshot.api.shot as api_shot
-	if CONFIG.reload_dragon:
+	if CONFIG.debug['reload_dragon_gui']:
 		reload(cr)
-		reload(api_shot)
 
 	# get selected take to edit - or just the take if it's only one
 	slected = page.get_selected_entities(quiet=True)
@@ -116,7 +115,9 @@ def show_QTAKE___edit_or_create(page, noisy=True):
 
 	# launch the gui
 	#gui = cr.CreateTakeGui(shot_record=shot, load_take = take)
-	gui = show_create_gui__receive_shot_arg(None, page, shot_record=shot, load_take = take)
+	gui = show_create_gui__receive_shot_arg(None, page, 
+	                                        shot_record=shot, 
+	                                        load_take = take)
 	#gui.take_saved.connect(lambda r: on_take_edited(page, r))
 	#gui.show()
 	return gui

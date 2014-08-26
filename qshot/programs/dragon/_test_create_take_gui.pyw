@@ -49,18 +49,18 @@ def setup_project():
 
 	#return PRJ, SEQ, SHOT, BOBBY, BILLY, TASK_anim, TASK_light
 	return {
-	    'drive': take_paths.DRIVE,
-	    'project': PRJ,
-	    'projectname': PRJ.code,
-	    'sequence': SEQ,
-	    'seqname': SEQ.code,
-	    'shot':SHOT,
-	    'shotname':SHOT.code,
-	    'scenename': SHOT.code.replace('.','-'),
-	    'bobby': BOBBY,
-	    'billy': BILLY,
-	    'task_anim': TASK_anim,
-	    'task_light': TASK_light
+		'drive': take_paths.DRIVE,
+		'project': PRJ,
+		'projectname': PRJ.code,
+		'sequence': SEQ,
+		'seqname': SEQ.code,
+		'shot':SHOT,
+		'shotname':SHOT.code,
+		'scenename': SHOT.code.replace('.','-'),
+		'bobby': BOBBY,
+		'billy': BILLY,
+		'task_anim': TASK_anim,
+		'task_light': TASK_light
 	}
 
 
@@ -93,20 +93,20 @@ def show_gui(layer='anim2', takenum=2):
 
 		scenename = values['shot'].code.replace('.','-')
 		assert path == ('{drive}{projectname}/footage/{seqname}/takes/{scenename}.dgn/'
-			            '{scenename}_Take_{layer}-t{takenum}').format(**values)
+				        '{scenename}_Take_{layer}-t{takenum}').format(**values)
 
 		expect = {'animator': u'Bobby',
-		          'lighting_camera': u'Billy',
-		          'projectname': values['projectname'],
-		          'seqname': values['projectname'],
-		          'shot_id': values['shot'].id,
-		          'shotname': values['shotname'],
-		          'shot_length': 100,
-		          'shot_seconds': '4.1 sec'}
+				  'lighting_camera': u'Billy',
+				  'projectname': values['projectname'],
+				  'seqname': values['projectname'],
+				  'shot_id': values['shot'].id,
+				  'shotname': values['shotname'],
+				  'shot_length': 100,
+				  'shot_seconds': '4.1 sec'}
 
 		assertions = [('f_animator', 'Bobby'),
-			          ('f_lighting_camera', 'Billy'),
-			          ('f_camera_assistant', '')]
+				      ('f_lighting_camera', 'Billy'),
+				      ('f_camera_assistant', '')]
 		for ass in assertions:
 			assert_gui_value(form, *ass)
 	values['window'] = window
@@ -119,7 +119,7 @@ def create_take(values=None, shoot_frames=3):
 	gui = values['window'].form.gui
 	print '    Click button_create_take'
 	assert gui.mode_create.isChecked()
-	
+
 	QTest.mouseClick(gui.button_create_take, Qt.LeftButton)
 	print '    Clicked button_create_take'
 	assert gui.mode_edit.isChecked()
@@ -131,21 +131,21 @@ def create_take(values=None, shoot_frames=3):
 def edit_take(values=None):
 	values = values or create_take()
 	gui = values['window'].form.gui
-	
+
 	for k in ('animator', 'lighting_camera', 'camera_assistant', 
-	          'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
-	 	qth.setValue(getattr(gui, 'f_'+k), '-1', blockSignals=False)
+		      'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
+		qth.setValue(getattr(gui, 'f_'+k), '-1', blockSignals=False)
 	QTest.keyClicks(gui.f_comment, 'hello world')
-	
+
 # cant get signals to fire correctly
 ##	gui.f_comment.setValue('happy monkey')
 ##	gui.f_comment.looseFocus.emit(gui.f_comment, gui.f_comment.toPlainText())
-	
+
 	gui.f_status.setValue('rev')
-	
+
 	take = values['shot'].takes[0]
 	for k in ('animator', 'lighting_camera', 'camera_assistant', 
-	          'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
+		      'lens', 'camera', 'aperture'):#, 'shutter', 'iso'):
 		assert take.DATA[k] == '-1', (k, take.DATA[k])
 	assert take.iso == '100' # iso not set
 	assert take.shutter == '1/125' # iso not set
@@ -159,33 +159,33 @@ def scan_take(values=None, expect_take_values=None):
 
 	TAKE = values['shot'].takes[-1].DATA
 	for k in ['comment', 'description', 'camera_assistant', 'finished', 'aspect', 'lens',
-	          'length_full', 'camera', 'path_base', 'aperture', u'created_by_id', 'camera_motion']:
+		      'length_full', 'camera', 'path_base', 'aperture', u'created_by_id', 'camera_motion']:
 		assert TAKE[k] is None, k
 
 	expect = {'animator': u'Bobby',
-	          #'audio': u'c:/qshot_unittests/sm_979/editorial/sequences/q255.0/audio/shots/q255.0_s915.0_v001.wav',
-	          'audio_offset': 0,
-	          'code': values['shot'].code + '_anim2_t2',
-	          'cut_in': 10,
-	          'cut_out': -1,
-	          'head': 1,
-	          'id': 1,
-	          'image_quality': u'Med Normal JPG',
-	          'iso': u'100',
-	          'layer': u'anim2',
-	          'length_real': 3,
-	          'length_xsheet': 3,
-	          'lighting_camera': u'Billy',
-	          'name': values['shot'].code + '_anim2_t2',
-	          'project_id': 1,
-	          'projectname': values['projectname'],
-	          'seqname': values['seqname'],
-	          'sequence_id': 1,
-	          'shotname': values['shotname'],
-	          'shutter': u'1/125',
-	          'status': u'rdy',
-	          'tail': 3,
-	          'takenum': 2
+		      #'audio': u'c:/qshot_unittests/sm_979/editorial/sequences/q255.0/audio/shots/q255.0_s915.0_v001.wav',
+		      'audio_offset': 0,
+		      'code': values['shot'].code + '_anim2_t2',
+		      'cut_in': 10,
+		      'cut_out': -1,
+		      'head': 1,
+		      'id': 1,
+		      'image_quality': u'Med Normal JPG',
+		      'iso': u'100',
+		      'layer': u'anim2',
+		      'length_real': 3,
+		      'length_xsheet': 3,
+		      'lighting_camera': u'Billy',
+		      'name': values['shot'].code + '_anim2_t2',
+		      'project_id': 1,
+		      'projectname': values['projectname'],
+		      'seqname': values['seqname'],
+		      'sequence_id': 1,
+		      'shotname': values['shotname'],
+		      'shutter': u'1/125',
+		      'status': u'rdy',
+		      'tail': 3,
+		      'takenum': 2
 		      }
 	if expect_take_values:
 		expect.update(expect_take_values)
@@ -194,7 +194,7 @@ def scan_take(values=None, expect_take_values=None):
 			print '\n',k,'\n',TAKE[k],'\n', v
 
 	return values
-	
+
 
 
 def assert_gui_value(gui, code, value):
@@ -215,15 +215,16 @@ def assert_dicts_equal(first, second):
 
 if __name__=='__main__':
 	# run chained tests (faster)	
-##	values = show_gui()
-##	values = create_take(values)
-##	values = scan_take(values)
-##	edit_take(values)
-	# tests independent of each other
-	edit_take()
-	values = scan_take()
-	values = create_take()
 	values = show_gui()
+	values = create_take(values)
+	values = scan_take(values)
+	edit_take(values)
+##	a
+##	# tests independent of each other
+##	edit_take()
+##	values = scan_take()
+##	values = create_take()
+##	values = show_gui()
 
 
 
