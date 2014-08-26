@@ -41,7 +41,7 @@ def find_takes(shots):
 			takedirs = paths['scene_dir'].dirs()
 			for takedir in takedirs: # takedir = takedirs[0]
 				try:
-					takedata = take_paths.resolve_takedata_from_path2(takedir)
+					takedata = take_paths.resolve_takedata_from_path(takedir)
 				except:
 					continue
 				scan_takedir(takedata)

@@ -1,4 +1,4 @@
-from qshot import Path
+from qshot import Path, ArgumentError
 from qshot.config import FEATURE, COMMERCIAL, SYMLINK
 if SYMLINK:
 	DRIVE = SYMLINK
@@ -159,67 +159,36 @@ def get_paths(projectname='', seqname='', shotname='',
 
 # fixme: resolves takenum wrong
 #N:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
-def resolve_takedata_from_path(takedir):
+def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	"""Extracts data from the path to a Dragon take folder.
 	This *only* works with Qvisten naming conventions."""
-	takedir_orig_arg = takedir
-	#if takedir.endswith('.jpg') or
 	if 'qshot_unittests' in takedir:
 		takedir = takedir.splitroot()[1]
-
-	if takedir[-2] != 'X':
-		raise ArithmeticError('resolve_takedata_from_path() only accepts the exposure folder as argument')
-
-	takedir = Path(takedir)
-	if takedir.contains('c:/qvisten'): # symlink hack
-		takedir = Path(takedir[2:])
-		               
-	projectname = takedir.splitall()[1] # ugly hack
-	seqname      = takedir.name[:6].replace('-','.')
-	shotname     = takedir.name[:13].replace('-','.')
-	layer        = takedir.name[14:-6]
-	exposure_num = int(takedir[-1])
-	# BUG: This fails with more than 10 takes!
-	takenum      = int(takedir[-4])
-	#takestr      = 't%0'+str(1)+'d'
-	code         = takedir.name[:-3]
-	name         = takedir.name[14:].lower()
-	xml          = takedir.parent / 'take.xml'
-
-	if 'xsheet' in takedir:
-		seqname = takedir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
-		layer = 'xsheet'
-		exposure_num = 0
-		takenum = 0
-		code = shotname + '_xsheet'
-		name = code
 	
-	result = locals().copy()
-	svekling2 = resolve_takedata_from_path3(takedir_orig_arg, True)
-	for k,v in svekling2.items():
-		if k in result:
-			assert result[k] == svekling2[k]
-			#print 'p1', result[k] == svekling2[k], result[k], svekling2[k]
-
-	return result
-
-
-def resolve_takedata_from_path2(takedir):
-	"""Extracts data from the path to a Dragon take folder.
-	This *only* works with Qvisten naming conventions."""
-	takedir_orig_arg = takedir
-
-	if takedir[-2] == 'X':
-		raise ArithmeticError('resolve_takedata_from_path2() does not accept the exposure folder as argument')
-
 	takedir = Path(takedir)
 	if takedir.contains('c:/qvisten'): # symlink hack
 		takedir = Path(takedir[2:])
 		               
+##	if exposure_dir and takedir[-2] != 'X':
+##		raise ArgumentError('resolve_takedata_from_path() only accepts the exposure folder as argument')
+##	elif not exposure_dir and takedir[-2] == 'X':
+##		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
+	if takedir[-3:-1] == '_X' and takedir[-1].isdigit():
+		raise ArgumentError('resolve_takedata_from_path() does not accept the exposure folder as argument')
+	
 	projectname = takedir.splitall()[1] # ugly hack
 	seqname      = takedir.name[:6].replace('-','.')
 	shotname     = takedir.name[:13].replace('-','.')
+##	if exposure_dir:
+##		layer        = takedir.name[14:-6]
+##		exposure_num = int(takedir[-1])
+##		# BUG: This fails with more than 10 takes!
+##		takenum      = int(takedir[-4])
+##		code         = takedir.name[:-3]
+##		name         = takedir.name[14:].lower()
+##		xml          = takedir.parent / 'take.xml'
+##
+##	else:
 	layer        = takedir.split('Take_')[-1].split('-')[0]
 	takenum      = int(takedir[-1])
 	code         = takedir.name.replace('_Take_', '_')
@@ -234,76 +203,25 @@ def resolve_takedata_from_path2(takedir):
 		takenum = 0
 		code = shotname + '_xsheet'
 		name = code
-	
-	result = locals().copy()
-	svekling2 = resolve_takedata_from_path3(takedir_orig_arg, False)
-	for k,v in svekling2.items():
-		if k in result:
-			#print 'p2', result[k] == svekling2[k], result[k], svekling2[k]
-			assert result[k] == svekling2[k]
-	return result
-
-def resolve_takedata_from_path3(takedir, exposure_dir):
-	"""Extracts data from the path to a Dragon take folder.
-	This *only* works with Qvisten naming conventions."""
-	if 'qshot_unittests' in takedir:
-		takedir = takedir.splitroot()[1]
-	
-	takedir = Path(takedir)
-	if takedir.contains('c:/qvisten'): # symlink hack
-		takedir = Path(takedir[2:])
-		               
-	if exposure_dir and takedir[-2] != 'X':
-		raise ArithmeticError('resolve_takedata_from_path() only accepts the exposure folder as argument')
-	elif not exposure_dir and takedir[-2] == 'X':
-		raise ArithmeticError('resolve_takedata_from_path2() does not accept the exposure folder as argument')
-	
-	projectname = takedir.splitall()[1] # ugly hack
-	seqname      = takedir.name[:6].replace('-','.')
-	shotname     = takedir.name[:13].replace('-','.')
-	if exposure_dir:
-		layer        = takedir.name[14:-6]
-		exposure_num = int(takedir[-1])
-		# BUG: This fails with more than 10 takes!
-		takenum      = int(takedir[-4])
-		code         = takedir.name[:-3]
-		name         = takedir.name[14:].lower()
-		xml          = takedir.parent / 'take.xml'
-
-	else:
-		layer        = takedir.split('Take_')[-1].split('-')[0]
-		takenum      = int(takedir[-1])
-		code         = takedir.name.replace('_Take_', '_')
-		name         = code[14:].lower()
-		xml          = takedir / 'take.xml'
-
-	if 'xsheet' in takedir:
-		seqname = takedir.name[7:13].replace('-','.')
-		shotname = seqname + '_' + takedir.name[14:20].replace('-','.')
-		layer = 'xsheet'
-		exposure_num = 0
-		takenum = 0
-		code = shotname + '_xsheet'
-		name = code
 	return locals()
 
 
 if __name__=='__main__':
 	takepath = 'C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1'
-	p1a = resolve_takedata_from_path(takepath+'/q002-0_s001-0_anim1-t1_X1')
-	p1b = resolve_takedata_from_path3(takepath+'/q002-0_s001-0_anim1-t1_X1',True)
-	for k,v in p1a.items():
-		if k in p1b:
-			if p1b[k] != v:
-				print 'FAIL', k,  p1b[k], v
-	
-	p2a = resolve_takedata_from_path2(takepath)
-	p2b = resolve_takedata_from_path3(takepath, False)
-	for k,v in p2a.items():
-		if k in p2b:
-			if p2b[k] != v:
-				print 'FAIL', k,  p2b[k], v
-	
+##	p1a = resolve_takedata_from_path(takepath+'/q002-0_s001-0_anim1-t1_X1')
+##	p1b = resolve_takedata_from_path3(takepath+'/q002-0_s001-0_anim1-t1_X1',True)
+##	for k,v in p1a.items():
+##		if k in p1b:
+##			if p1b[k] != v:
+##				print 'FAIL', k,  p1b[k], v
+##	
+##	p2a = resolve_takedata_from_path2(takepath)
+##	p2b = resolve_takedata_from_path3(takepath, False)
+##	for k,v in p2a.items():
+##		if k in p2b:
+##			if p2b[k] != v:
+##				print 'FAIL', k,  p2b[k], v
+	p1a = resolve_takedata_from_path('C:/qvisten/solan2/footage/q002.0/takes/q002-0_s001-0.dgn/q002-0_s001-0_Take_anim1-t1')
 	
 	expect = {'code': u'q002-0_s001-0_anim1-t1',
 	          'layer': u'anim1',
