@@ -58,7 +58,7 @@ def export_shot_audio(audio_seq='', audio_shot='',
 	return True
 
 def create_audiofile_db(args, commit=True):
-	shot = args['shot']
+	shot = args.pop('shot')
 	audiofile = None
 	path_root = shot.project.path_root,
 	path_base = args['audio_shot'].lower().replace('n:/solan2','')
@@ -70,6 +70,7 @@ def create_audiofile_db(args, commit=True):
 	#if not audiofile:
 	audiofile = Audiofile(code='%s-%s' % (shot.projectname, shot.code),
                           shot       = shot,
+	                      data       = args,
                           sourcefile = args['audio_seq'],
                           #source_in  = args['take_in'],
                           #source_out = args['take_out'],
@@ -130,13 +131,14 @@ def main(projectname, seqname, shots=None, skip_existing=True,
 	cutlist = cuts.get_cutlist(projectname, seqname)
 
 	for cut in cutlist:
+		shot = cut['shot']
 		cut['written'] = export_shot_audio(overwrite=overwrite,
 		                                   skip_existing=skip_existing,
 		                                   callback=callback,
 		                                   **cut)
-		cut['db'] = "create_audiofile_db(cut, False)"
-		#if callback:
-		#	callback(self, 'Done')
+		create_audiofile_db(cut, commit=False)
+		shot.audio = '%s/%s' % (cut['path_root'], cut['path_base'])
+		shot.audio_offset = 0
 	Shot.commit()
 
 	try:
